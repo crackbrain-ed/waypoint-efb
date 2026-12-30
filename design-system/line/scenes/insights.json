@@ -1028,7 +1028,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "none seen"
+      "text": "none online"
      }
     ],
     "ground": false,
@@ -1038,7 +1038,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -1365,7 +1365,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -1426,9 +1426,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -2791,7 +2791,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -2852,9 +2852,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -4216,7 +4216,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -4277,9 +4277,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -5160,7 +5160,7 @@
     "open": "Open this flight"
    },
    "said": [
-    "wayPoint names one thing after 10 flights on one type, or 20 in all. 1 so far."
+    "wayPoint suggests a goal after 10 flights on one type, or 20 in all. 1 so far."
    ],
    "change": false,
    "goals": []
@@ -5235,7 +5235,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -5280,9 +5280,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -6184,7 +6184,7 @@
     "open": "Open this flight"
    },
    "said": [
-    "wayPoint names one thing after 10 flights on one type, or 20 in all. 3 so far."
+    "wayPoint suggests a goal after 10 flights on one type, or 20 in all. 3 so far."
    ],
    "change": false,
    "goals": []
@@ -6259,7 +6259,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -6304,9 +6304,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -7560,7 +7560,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -7621,9 +7621,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -8658,7 +8658,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "none seen"
+      "text": "none online"
      }
     ],
     "ground": false,
@@ -8668,7 +8668,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -8995,7 +8995,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -9079,9 +9079,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Example Turboprop: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Example Turboprop: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -10451,7 +10451,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -10512,9 +10512,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -11877,7 +11877,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -11938,9 +11938,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -13249,7 +13249,7 @@
       {
        "id": "runway",
        "question": "Where on the runway do I come down?",
-       "answer": "Can't tell. The scenery where you landed doesn't fit wayPoint's data.",
+       "answer": "Not known. The scenery where you landed doesn't fit wayPoint's data.",
        "opens": false
       },
       {
@@ -13303,7 +13303,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -13364,9 +13364,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -14043,7 +14043,7 @@
     "open": "Open this flight"
    },
    "said": [
-    "wayPoint names one thing after 10 flights on one type, or 20 in all. 1 so far."
+    "wayPoint suggests a goal after 10 flights on one type, or 20 in all. 1 so far."
    ],
    "change": false,
    "goals": []
@@ -14118,7 +14118,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -14163,9 +14163,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -15533,7 +15533,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -15594,9 +15594,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -16647,7 +16647,7 @@
     "open": "Open this flight"
    },
    "said": [
-    "wayPoint names one thing once your older flights are worked out: 12 flights to go. You can already choose one with Change."
+    "wayPoint suggests a goal once your older flights are worked out: 12 flights to go. Or choose your own with Change."
    ],
    "change": true,
    "goals": []
@@ -16723,7 +16723,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -16784,9 +16784,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -17815,7 +17815,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "none seen"
+      "text": "none online"
      }
     ],
     "ground": false,
@@ -17825,7 +17825,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -18152,7 +18152,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -18213,9 +18213,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -18230,7 +18230,7 @@
     "landing": true
    },
    "say": "All 2 values wayPoint knows are inside your usual.",
-   "noSlip": "The recording of this flight can't be read.",
+   "noSlip": "The recording of this flight was not read.",
    "notes": [
     {
      "kind": "good",
@@ -18284,7 +18284,7 @@
       },
       "outside": false,
       "said": "16 of your last 20 started down between 4 min early and 5 min late.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "speed",
@@ -18319,7 +18319,7 @@
       },
       "outside": false,
       "said": "16 of your last 20 were between 5 and 21 kt over the touchdown speed there.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "touchdown",
@@ -18388,7 +18388,7 @@
       },
       "outside": false,
       "said": "16 of your last 20 came down about 1,100 to 2,200 ft past the threshold.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "centreline",
@@ -18423,7 +18423,7 @@
       },
       "outside": false,
       "said": "18 of your last 20 were about 0 to 30 ft off it.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "airTime",
@@ -18458,7 +18458,7 @@
       },
       "outside": false,
       "said": "16 of your last 20 were between 3 min under and 4 min over the planned air time.",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "pushback",
@@ -18823,7 +18823,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used.",
        "opens": false
       }
      ]
@@ -18884,9 +18884,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -20518,7 +20518,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -20579,9 +20579,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -21640,7 +21640,7 @@
       },
       {
        "id": "tool",
-       "name": "Waiting for a tool",
+       "name": "Waiting for an app",
        "figure": "6 min",
        "beside": ", the middle 7",
        "mark": 0.22580645161290322,
@@ -22001,7 +22001,7 @@
       {
        "id": "fuel",
        "question": "Do I burn what the plan says?",
-       "answer": "The sim's fuel reading may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
+       "answer": "The sim's fuel may not be your aircraft's own, so it is not used. The plan had 3,100 kg to burn on the last flight.",
        "opens": false
       }
      ]
@@ -22062,9 +22062,9 @@
    "link": "How this is measured",
    "title": "Insights",
    "measure": {
-    "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+    "source": "wayPoint's recordings of your flights in the sim",
     "age": "Through 9 Jan",
-    "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. For the landing over all types it is from 20 landings. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. For the next flight wayPoint names what was missed most often on your last 20 flights with the type you flew last, at least 3 times; under 10 flights on it, on the last 20 of all types. A goal of yours is counted on your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G reading can't be judged, whatever its rate, and ends a run. So does a flight that can't be read. Every flight in the logbook is counted this way, so a run and its milestone can have changed once, and one already reached can be gone where its landings have no G. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. In the landing score they count only for flights from 1.0.16 on. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+    "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Over all types, first and last 10 need 20 landings. wayPoint suggests what you missed most in your last 20 flights. It needs at least 3 misses. It counts the type flown last. Under 10 flights on that type, it counts all types. Your own goal counts your last 20 flights of all types. A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read. A place marked \"about\" is worked out from the recording. The landing score counts touchdown point and centreline only from 1.0.16 on. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
     "stale": false,
     "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
    }
@@ -22073,21 +22073,21 @@
  "first": {
   "start": "Start a flight",
   "first": {
-   "says": "Nothing here yet, and that is fine. Your first debrief will be full on day one.",
+   "says": "No flights yet.",
    "scores": {
     "title": "Your scores",
-    "none": "Fly once and your landing, your approach and your flight against the plan show up here."
+    "none": "Your landing and your approach show here after your first flight."
    },
    "coming": {
     "title": "What comes when",
     "rows": [
      {
       "when": "After 1 flight",
-      "name": "The evening beside its plan, your landing on the runway, told and met"
+      "name": "Your evening beside its plan, your landing on the runway, weather told and met"
      },
      {
       "when": "After 10 on one type",
-      "name": "Your usual, and one thing for the next flight. That one also after 20 in all"
+      "name": "Your usual, and a suggested goal. The goal also after 20 in all"
      },
      {
       "when": "After 60 on one type",
@@ -22109,7 +22109,7 @@
  "imported": {
   "start": "Start a flight",
   "imported": {
-   "says": "6 hours online before your first flight with wayPoint. Imported history fills the calendar and the airport list; landings start with your first flight.",
+   "says": "6 hours online before your first flight with wayPoint. Imported history fills the calendar and the airport list. Landings start with your first flight.",
    "name": "Flights, imported",
    "rows": [
     {
@@ -22207,7 +22207,7 @@
      "measure": {
       "source": "VATSIM's public history for the VATSIM ID in your VATSIM connection",
       "age": "Brought in at 09:00Z",
-      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 flight plans. Hours are time connected, not block time. A session is a flight wayPoint recorded, and counts there once, when the two overlap by half of either and the callsign or the route agrees, or nothing differs. Unclear is not matched. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method imported 1.",
+      "method": "Past sessions as VATSIM publishes them, with routes from your last 50 flight plans. Hours are time connected, not block time. A session that matches a flight wayPoint recorded counts once, as that flight. They match when they overlap by half of either and callsign or route agrees. Where neither agrees, they still match if nothing differs. If that is not clear, the session counts as a flight of its own. A long session that matches one short flight is left out whole. Airports come from the flight plan. Method imported 1.",
       "footer": "Imported history has routes, dates and hours only. It is never used for landing or fuel notes."
      }
     },

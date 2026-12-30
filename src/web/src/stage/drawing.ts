@@ -15,6 +15,7 @@ import type { StageDrawing } from './model.ts';
 import { planRow, underRows, type StageList } from './more.ts';
 import { netOf } from './net.ts';
 import { pictureOf } from './picture.ts';
+import { planSource } from './planPart.ts';
 import { mostUrgent, notAnswering, unheard, warningSentence, withPause, type StageSentence } from './sentence.ts';
 import { byItself, selfRows, silentRows } from './self.ts';
 import { stepOf } from './step.ts';
@@ -35,17 +36,22 @@ export interface Told {
   shape: Shape;
 }
 
+/** The values with a time of the line, by the stop it is of. */
+const TIMES: Partial<Record<string, string>> = { 'dis.dep': 'off', 'std.off': 'off', 'txo.toff': 'to', 'air.tod': 'tod', 'air.eta': 'ld', 'txi.onb': 'on' };
 const question = (key: string, sentence: StageSentence, ways: StageButton[] = []): StageQuestion => ({ key, sentence, filled: null, quiet: null, ways, copies: [], wrong: false });
 
 export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
-  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, atc = atcOf(s, page), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
+  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, shows = !call && !gone && (!away || away.atc), atc = atcOf(s, page, shows), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
   // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
   // While still or again connected in a time away a controller can call too: the call stands beside the step (dispatch.ts), its frequency for the one of the station here.
   const leads = call?.value, values = away ? (leads ? [leads, ...away.values(own.filter((v) => v !== fuel)).filter((v) => v?.wire !== 'atc.here')] : away.values(own)) : leads ? [leads, ...own.filter((v) => v !== fuel)] : own;
   const list: StageList = { title: stage.title, rows: [
-    ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(call || gone || (away && !away.atc) ? atc?.value.more.rows ?? [] : []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} kg`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
+    ...(told?.rows ?? []), ...droppedRows(s), ...(away?.rows ?? []), ...(shows ? [] : atc?.value.more.rows ?? []), ...(leads && fuel?.figure ? planRow('air.fuel', 'Fuel', `${fuel.figure} ${fuel.unit}`) : []), ...(none.wire === 'air.level' && !values.some((v) => v?.wire === 'air.level') ? settingRows(s, page) : []), ...silentRows(s), ...stage.rows, ...selfRows(s),
   ], ...underRows(stage) };
   const clear: StageButton | null = told && flight ? { press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: page.lost } : null, there = inOrder(s, page, list, ...values);
+  // Where a value has the time of a stop, or the name under it, the stop has none. A countdown is no time.
+  const timed = ({ id }: { id: string }) => there.some((v) => TIMES[v.wire] === id && (v.unit === 'Z' || (v.wire === 'std.off' && !!v.under))), named = ({ note }: { note: string | null }) => note !== null && there.some((v) => v.figure === note);
+  const drawn = { ...line, nodes: line.nodes.map((n) => (timed(n) || named(n) ? { ...n, time: timed(n) ? null : n.time, note: named(n) ? null : n.note } : n)) };
   // An altimeter that is wrong is wrong now, so it is said before the warning on the route, which may stand for an hour.
   const cautions = [altimeterSentence(s, page), warningSentence(s, page)];
   // What a time away says is the pilot's next step. Only while nothing is wanted does a caution come before it.
@@ -62,8 +68,8 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     // Not while a controller waits, nor where nothing of the sim could call the pilot back: it stays in the menu of the online state.
     buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: call || unheard(s) ? null : stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
-    list, stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line, picture: pictureOf(line, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
-    atc: atc && !call && !gone && (!away || away.atc) ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
+    list, planSource: planSource(s), stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line: drawn, picture: pictureOf(drawn, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
+    atc: atc && shows ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
   };
 }
 /** In the air nothing is left to read only where the sim gives nothing at all. */

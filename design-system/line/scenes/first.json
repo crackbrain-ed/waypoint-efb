@@ -76,8 +76,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Weather of the hour.",
-     "It is not running."
+     "Weather of the hour."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -106,7 +105,6 @@
     "way": null,
     "says": [
      "Boarding and fuel.",
-     "It is not running.",
      "It starts with the sim."
     ],
     "rows": [],
@@ -120,8 +118,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Connects you to the network.",
-     "It is not running."
+     "Connects you to the network."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -133,8 +130,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Follows your flight for your airline.",
-     "It is not running."
+     "Follows your flight for your airline."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -145,9 +141,7 @@
     "on": false,
     "notes": [],
     "way": null,
-    "says": [
-     "It is not running."
-    ],
+    "says": [],
     "rows": [],
     "press": "flows.app.on"
    },
@@ -157,9 +151,7 @@
     "on": false,
     "notes": [],
     "way": null,
-    "says": [
-     "It is not running."
-    ],
+    "says": [],
     "rows": [],
     "press": "flows.app.on"
    }
@@ -243,8 +235,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Weather of the hour.",
-     "It is not running."
+     "Weather of the hour."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -273,7 +264,6 @@
     "way": null,
     "says": [
      "Boarding and fuel.",
-     "It is not running.",
      "It starts with the sim."
     ],
     "rows": [],
@@ -287,8 +277,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Connects you to the network.",
-     "It is not running."
+     "Connects you to the network."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -300,8 +289,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Follows your flight for your airline.",
-     "It is not running."
+     "Follows your flight for your airline."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -312,9 +300,7 @@
     "on": false,
     "notes": [],
     "way": null,
-    "says": [
-     "It is not running."
-    ],
+    "says": [],
     "rows": [],
     "press": "flows.app.on"
    },
@@ -324,9 +310,7 @@
     "on": false,
     "notes": [],
     "way": null,
-    "says": [
-     "It is not running."
-    ],
+    "says": [],
     "rows": [],
     "press": "flows.app.on"
    }
@@ -550,7 +534,7 @@
   ],
   "asked": {
    "title": "How do you fly?",
-   "says": "Pick any. wayPoint asks next only for what they need.",
+   "says": "Choose any that fit. wayPoint asks next only for what they need.",
    "under": []
   },
   "rows": [],
@@ -594,7 +578,7 @@
   ],
   "notes": [
    "Fly opens with Example Air online on ExNet.",
-   "When you press Dispatch, wayPoint books, plans and files in windows of its own, starts your apps and connects. You sign in there once. Any of it can be switched off in Flows."
+   "When you press Dispatch, wayPoint books, plans and files in windows of its own. You sign in there once. wayPoint also starts your apps and connects. Any of it can be switched off in Flows."
   ]
  },
  "airline": {
@@ -666,9 +650,9 @@
    "says": "Its address, from the address bar of your browser.",
    "hint": "https://",
    "under": [
-    "You sign in once, in a window of wayPoint. wayPoint never sees your password. If you fly for several airlines, Settings lists them once you are signed in.",
+    "You sign in once, in a window of wayPoint. wayPoint never sees your password. Several airlines: Settings lists them once you are signed in.",
     "What you get: Your airline's booking page.",
-    "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
+    "If you skip this, wayPoint asks before the first flight that needs it. You can add it later in Settings, Accounts."
    ]
   },
   "rows": [],
@@ -680,7 +664,7 @@
   },
   "book": {
    "label": "Book for me",
-   "note": "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
+   "note": "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
    "on": true
   }
  },
@@ -757,7 +741,7 @@
    "under": [
     "wayPoint reads your latest plan once, to show it is yours.",
     "What you get: The plan and its waypoints.",
-    "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
+    "If you skip this, wayPoint asks before the first flight that needs it. You can add it later in Settings, Accounts."
    ]
   },
   "rows": [
@@ -871,7 +855,7 @@
    "under": [
     "wayPoint reads public data for it.",
     "What you get: Who is online, and the flight plan check.",
-    "Example Air online on ExNet will ask for it before the first flight. You can add it any time in Settings, under Accounts."
+    "If you skip this, wayPoint asks before the first flight that needs it. You can add it later in Settings, Accounts."
    ]
   },
   "rows": [],
@@ -956,7 +940,7 @@
    "title": "A PIN",
    "says": "Only if you want wayPoint on a phone or tablet.",
    "under": [
-    "It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks."
+    "Phones and tablets ask for it. This PC asks when wayPoint starts and after it locks."
    ]
   },
   "rows": [],
@@ -1041,8 +1025,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Weather of the hour.",
-     "It is not running."
+     "Weather of the hour."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -1071,7 +1054,6 @@
     "way": null,
     "says": [
      "Boarding and fuel.",
-     "It is not running.",
      "It starts with the sim."
     ],
     "rows": [],
@@ -1085,8 +1067,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Connects you to the network.",
-     "It is not running."
+     "Connects you to the network."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -1098,8 +1079,7 @@
     "notes": [],
     "way": null,
     "says": [
-     "Follows your flight for your airline.",
-     "It is not running."
+     "Follows your flight for your airline."
     ],
     "rows": [],
     "press": "flows.startTool.start"
@@ -1111,7 +1091,6 @@
     "notes": [],
     "way": null,
     "says": [
-     "It is not running.",
      "Change this on the PC."
     ],
     "rows": [],
@@ -1124,7 +1103,6 @@
     "notes": [],
     "way": null,
     "says": [
-     "It is not running.",
      "Change this on the PC."
     ],
     "rows": [],

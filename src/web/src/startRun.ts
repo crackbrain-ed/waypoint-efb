@@ -26,11 +26,11 @@ export const runShort = (run: Starting | null | undefined): run is Starting => !
 /** What is missing, in words: the one program by its name, or how many run. Null when nothing is. */
 export function missingWords(run: Starting): string | null {
   // Read back after a restart: what ran is looked for first.
-  if (run.missing.length === 0) return runShort(run) ? 'Checking what runs' : null;
+  if (run.missing.length === 0) return runShort(run) ? 'Checking what is running' : null;
   if (run.missing.length > 1 || run.live) return `${run.up} of ${run.of} running`;
   const t = run.tools.find((x) => x.id === run.missing[0])!;
   if (t.why === 'changed') return `${startName(t)} changed`;
-  return t.state === 'cantTell' ? `Can't tell if ${startName(t)} runs` : t.state === 'didntStart' ? `${startName(t)} didn't start` : `${startName(t)} is not running`;
+  return t.state === 'cantTell' ? `wayPoint doesn't know if ${startName(t)} is running` : t.state === 'didntStart' ? `${startName(t)} didn't start` : `${startName(t)} is not running`;
 }
 
 /** The run with nothing missing: "3 running, 2 closed by you". */
@@ -46,7 +46,7 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
     if (run.skipped) return { line: `You skipped ${step ?? 'a step'}. Your apps have not started.`, press: { words: 'Start the apps anyway', type: 'startAnyway' } };
     return {
       title: 'Your apps have not started yet',
-      line: `They start in this order once the flight is ${gateDone(scenario)}. Stop now and nothing was started.`, press: null,
+      line: `They start in this order once the flight is ${gateDone(scenario)}. Stop now, and none of them starts.`, press: null,
     };
   }
   const next = run.next ?? 'the next app';
@@ -59,7 +59,7 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
 
 /** Why a program didn't start, short enough for its row. */
 const whyNot: Record<string, string> = {
-  needsAdmin: 'it asks for administrator rights', noFile: "wayPoint can't find its file", refused: "Windows didn't start it",
+  needsAdmin: 'it asks for administrator rights', noFile: "wayPoint can't find its file",
   badOptions: 'start options can have up to 200 characters, on one line',
   notSeen: 'it was not seen running', notRecorded: "wayPoint can't save the flight", changed: 'its file has changed',
   interrupted: 'the flight was interrupted', stopped: 'wayPoint was closed',
@@ -77,13 +77,13 @@ export interface RowSays { icon: string | null; status: 'ok' | 'starting' | 'wai
 export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' | 'closed' | null = null, called = startName): RowSays {
   const t = run.tools[at];
   if (t.id === 'msfs2024' && sim === 'closed') return { icon: 'stopped', status: 'stopped', words: 'Closed' };
-  if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: 'Loading, not ready yet' };
+  if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: sim === 'notReady' ? 'Not ready' : 'Still loading' };
   switch (t.state) {
     case 'running': return { icon: null, status: 'ok', words: upWords(t) };
     case 'wasRunning': return { icon: null, status: 'ok', words: 'Already running' };
     case 'starting': return { icon: 'loader', status: 'starting', words: 'Starting' };
     case 'withSim': return { icon: 'hourglass', status: 'waiting', words: 'Starts with the sim' };
-    case 'didntStart': return { icon: 'failed', status: 'failed', words: ["Didn't start", whyNot[t.why ?? '']].filter(Boolean).join(': ') };
+    case 'didntStart': return { icon: 'failed', status: 'failed', words: t.why === 'refused' ? "Windows didn't start it" : ["Didn't start", whyNot[t.why ?? '']].filter(Boolean).join(': ') };
     case 'cantTell': return { icon: 'unknown', status: 'unknown', words: 'Not known' };
     case 'left': return { icon: 'stopped', status: 'stopped', words: ranBefore(t) ? 'Closed' : 'Not started' };
     case 'waiting': return waits(run, at, called);

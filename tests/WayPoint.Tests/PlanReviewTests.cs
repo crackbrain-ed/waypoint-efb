@@ -341,11 +341,11 @@ public sealed class PlanRaceTests : IDisposable
         await Until(() => w.Source.Count == 1);
 
         held.Job!.Told.BriefingSeen();
-        Assert.Equal("SimBrief made the plan. wayPoint is reading it. Nothing to press.", (await MakeAsk(w)).Line);
+        Assert.Equal("SimBrief has generated it.", (await MakeAsk(w)).Line);
         w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => w.Source.Count == 2);
         // The earlier read's answer says nothing about the plan just made.
-        Assert.Equal("SimBrief made the plan. wayPoint is reading it. Nothing to press.", (await MakeAsk(w)).Line);
+        Assert.Equal("SimBrief has generated it.", (await MakeAsk(w)).Line);
 
         w.Source.Asked[1].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => MakeAsk(w).GetAwaiter().GetResult().Line.StartsWith("SimBrief showed a plan, but"));
@@ -367,7 +367,7 @@ public sealed class PlanRaceTests : IDisposable
         sink.TryWrite(new SimConnected(sim.Hand.GetUtcNow(), "MSFS 2024"));
         sink.TryWrite(new SimFlightLoaded(sim.Hand.GetUtcNow(), false, false));
         await Until(() => w.Source.Count == 2);
-        Assert.Equal((0, "SimBrief made the plan. wayPoint is reading it. Nothing to press."), (held.Stops, (await MakeAsk(w)).Line));
+        Assert.Equal((0, "SimBrief has generated it."), (held.Stops, (await MakeAsk(w)).Line));
     }
 
     [Fact]
@@ -397,7 +397,7 @@ public sealed class PlanRaceTests : IDisposable
         Assert.Empty(opener.Opened);
 
         held.Job!.Told.NoWindow();
-        Assert.StartsWith("wayPoint's own browser can't run on this PC", (await MakeAsk(w)).Line);
+        Assert.StartsWith("wayPoint can't open its own window on this PC. SimBrief is open in your browser", (await MakeAsk(w)).Line);
         Assert.Equal(held.Job.Address, Assert.Single(opener.Opened));
 
         await w.Worker.SkipAskAsync(started.Flight!.Id, AskId.MakePlan);
@@ -524,7 +524,7 @@ public sealed class PlanRaceTests : IDisposable
         Assert.Equal((CommandResult.Ok, "checking"), (result, answer.Flight!.PlanRead!.State));
         // The wait names what it waits for and who acts next (1.0.11, N3.4).
         var ask = answer.Flight.Asks.Single(x => x.Id == "makePlan");
-        Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (ask.Title, ask.Line));
+        Assert.Equal(("Reading your plan", "Waiting for SimBrief."), (ask.Title, ask.Line));
         w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await saving;
         await Until(() => w.Source.Count == 2);
@@ -539,11 +539,11 @@ public sealed class PlanRaceTests : IDisposable
         var setup = new SetupService(new Memory(), new PlanReader(source), new FixedProgramDetector(Support.Programs));
         var first = setup.SimBriefAsync("first-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
         var second = setup.SimBriefAsync("second-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
-        Assert.Equal("Checking…", setup.View().ProofProblem);
+        Assert.Equal("Waiting for SimBrief.", setup.View().ProofProblem);
         source.Asked[0].Answer.SetResult(firstKnown ? Plans.Read("matching.json") : new PlanAnswer.UnknownPilot());
         await first;
         await Until(() => source.Count == 2);
-        Assert.Equal(("Checking…", null), (setup.View().ProofProblem, setup.View().Proof));
+        Assert.Equal(("Waiting for SimBrief.", null), (setup.View().ProofProblem, setup.View().Proof));
         Assert.Equal("second-pilot", source.Asked[1].Id.Value);
         source.Asked[1].Answer.SetResult(Plans.Read("differs.json"));
         Assert.Equal(SetupResult.Ok, await second);

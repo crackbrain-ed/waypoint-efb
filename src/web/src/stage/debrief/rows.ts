@@ -22,7 +22,7 @@ export interface Below {
   scores: ScoreView[];
   notes: NoteView[];
   touch: { sub: string; say: string | null; facts: Fact[]; how: How };
-  approach: { sub: string; verdicts: { heading: string; stable: boolean; rows: Fact[] }[]; how: How };
+  approach: { verdicts: { heading: string; stable: boolean; rows: Fact[] }[]; how: How };
   path: { sub: string; chart: PathView; title: string; facts: Fact[]; how: How };
   real: RealView | null;
   times: { facts: Fact[]; legs: Fact[]; how: How };

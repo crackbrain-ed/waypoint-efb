@@ -4,6 +4,9 @@ import { asksAgain, askPlace } from './askPlace.ts';
 import { flightBand, gateRows } from './flightBand.ts';
 import { atcBox, flapsText, machText, openLeg, runwayDeg, runwayOf, services } from './openLeg.ts';
 import type { AskId, Snapshot, WeatherReport } from './state.ts';
+import { askQueue } from './asks.ts';
+import { inPounds } from './testing/stageViews.ts';
+import { ticketView } from './ticket.ts';
 import { load, names, planNames, twinNames, vamsysNames, vatsimNames, type Name } from './testing/snapshots.ts';
 import { codeWords, noseWords, roughly, weatherCard } from './weatherWords.ts';
 
@@ -143,6 +146,14 @@ test('services only as GSX says them: a bar where it counts, none without it', (
   Object.assign(s.flight!.loading!, { fuelNowKg: 7000, boarded: 12, paxPlanned: null });
   assert.deepEqual(services(s).map((l) => [l.spoken, l.share]), [['Fuel: 7,000 of the 6,500 kg on the plan.', 1], ['Cargo: Loading.', null], ['Passengers: 12.', null]]);
   assert.equal(openLeg(s, false).title, 'Loading at the stand');
+  // Done, the line says what is on board, and whose the figure is where none was read.
+  const done = { state: 'done' as const, words: 'Done' }, said = (more: object) => { Object.assign(s.flight!.loading!, { boarding: done, refuel: done, paxPlanned: 120 }, more); return services(s).map((l) => l.spoken); };
+  assert.deepEqual(said({ fuelNowKg: 6489, boarded: 118, cargoPercent: 100 }), ['Fuel: 6,480 kg.', 'Cargo: 100 %.', 'Passengers: 118 of the 120 on the plan.']);
+  assert.deepEqual(said({ fuelNowKg: null, boarded: null, cargoPercent: null }), ['Fuel, plan: 6,500 kg.', 'Cargo: no reading.', 'Passengers, plan: 120.']);
+  assert.deepEqual(said({ fuelPlanKg: null, paxPlanned: null }), ['Fuel: no reading.', 'Cargo: no reading.', 'Passengers: no reading.']);
+  assert.equal(said({ paxPlanned: 0 })[2], 'Passengers, plan: 0.');
+  Object.assign(s.flight!.loading!, { boarding: { state: 'running', words: 'Boarding' }, boarded: 0 });
+  assert.equal(services(s)[2].spoken, 'Passengers: 0.');
   s.flight!.loading = null;
   assert.deepEqual(services(s), []);
 });
@@ -154,14 +165,36 @@ test('the fuel never says more than is loaded, and its bar is full only once the
   assert.deepEqual([fuel(6494, 6495), fuel(6495, 6495), fuel(6499, 6495)], [['6,490', false], ['6,495', true], ['6,495', true]]);
 });
 
-test('the cargo goes with the boarding, and is done only when a percent was read', () => {
+test('with a plan in pounds the fuel counts in pounds, and what is reached is still judged in kilograms', () => {
+  const s = inPounds(load('plan-loading')), loading = s.flight!.loading!, kg = (lb: number) => lb * 0.45359237;
+  const fuel = (now: number, plan = 14325) => { Object.assign(loading, { fuelNowKg: now, fuelPlanKg: kg(plan) }); const [f] = services(s); return [f.count!.now, f.count!.unit, f.count!.plan, f.share === 1]; };
+  assert.deepEqual(fuel(kg(14324)), ['14,320', 'lb', '14,325', false]);
+  assert.deepEqual(fuel(kg(14325)), ['14,325', 'lb', '14,325', true]);
+  // 14,325 in kilograms is far over the plan's 6,498.
+  assert.deepEqual(fuel(14325), ['31,580', 'lb', '14,325', true]);
+  for (let lb = 10; lb < 9000; lb += 10) assert.equal(fuel(kg(lb))[0], lb.toLocaleString('en-US'), 'a whole ten stays one');
+  Object.assign(loading, { fuelNowKg: kg(11796.4) });
+  assert.equal(services(s)[0].spoken, 'Fuel: 11,790 of the 14,325 lb on the plan.');
+});
+
+test('the plan at the stand and in Dispatch is told in its own unit', () => {
+  for (const name of flights) for (const pounds of [false, true]) {
+    const s = load(name);
+    if (!s.flight!.plan) continue;
+    const said = JSON.stringify([openLeg(pounds ? inPounds(s) : s, false), ticketView(s, askQueue(s, null), null)]);
+    assert.doesNotMatch(said, pounds ? /\bkg\b/ : /\blb\b/, name);
+    if (!pounds) assert.doesNotMatch(said, /pounds/, name);
+  }
+});
+
+test('the cargo goes with the boarding, and its figure is there only when a percent was read', () => {
   const s = load('plan-loading');
   const loading = s.flight!.loading!;
-  const cargo = () => services(s).find((l) => l.id === 'cargo')!.word;
+  const of = () => services(s).find((l) => l.id === 'cargo')!, cargo = () => of().word;
   Object.assign(loading, { boarding: { state: 'done', words: 'Boarding done in GSX' }, cargoPercent: null });
-  assert.equal(cargo(), 'Not known');
+  assert.deepEqual([cargo(), of().count, of().share], ['Done', null, null]);
   loading.cargoPercent = 100;
-  assert.equal(cargo(), 'Done');
+  assert.deepEqual([cargo(), of().count?.now], ['Done', '100']);
   Object.assign(loading, { boarding: { state: 'unavailable', words: 'Bypassed in GSX' }, cargoPercent: null });
   assert.equal(cargo(), 'Skipped');
 });
@@ -179,7 +212,7 @@ test('who is online: one station once, nobody in plain words, and a feed not rea
   assert.deepEqual(box.rows.map((r) => r.note), ['likely here', 'at destination', 'at destination']);
   s.flight!.atc = { ...s.flight!.atc!, here: [], next: [] };
   s.flight!.network!.arrival!.online = [];
-  assert.match(atcBox(s)!.empty!, /^Nobody is online at X/);
+  assert.match(atcBox(s)!.empty!, /^No ATC online at X/);
   s.flight!.network!.arrival!.online = null;
   assert.match(atcBox(s)!.empty!, /VATSIM not read/);
   s.flight!.network!.state = 'unknown';
@@ -297,7 +330,7 @@ test('V8, risk 1: an autopilot the aircraft has not shown is "not reported", nev
     assert.deepEqual([none.measure.source, none.measure.age], ['None', 'no reading'], name);
     const unseen = reads(name, { autopilot: null }, 'notDriven');
     const zero = tile(unseen, 'autopilot')!;
-    assert.deepEqual([zero.value, zero.state, zero.flag, zero.plan], [null, 'unknown', 'Not known', "Not seen on yet, so wayPoint can't tell."], name);
+    assert.deepEqual([zero.value, zero.state, zero.flag, zero.plan], [null, 'unknown', 'Not known', 'Not seen on yet in this flight.'], name);
     assert.deepEqual([zero.measure.source, zero.measure.age, zero.measure.stale], ['MSFS', tile(unseen, 'altitude')!.measure.age, false], name);
     assert.match(zero.measure.method, /reads 0\. That can mean off, or that this aircraft doesn't report it\./);
     const old = tile(unseen, 'autopilot', true)!;

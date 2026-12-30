@@ -11,8 +11,8 @@ export const always = {
   'more.registration': { shows: "The aircraft's registration", reads: ['live.planRegistration', 'live.registration'], shape: ['stage/head.ts'], missing: 'hide', pace: 'once' },
   'more.real': { shows: 'The real flight on this route with the credit of its source, or why it was not looked up', reads: ['live.realFlight'], shape: ['twin.twinLine', 'stage/realFlight.ts'], missing: 'hide', pace: 'press' },
   'more.record': {
-    shows: 'The flight record: each stage, when it began or what the plan has, its asks, and what was not recorded',
-    reads: ['live.stages', 'live.stage', 'live.interruption', 'live.start', 'live.asks', 'live.planOffBlocks', 'live.planTakeOff', 'live.planTopOfClimb', 'live.planTopOfDescent', 'live.planLanding', 'live.planOnBlocks'], shape: ['viewModel.stageRail', 'stage/dialogs.ts'],
+    shows: 'The flight record: each stage, when it began or is expected, its asks, and what was not recorded',
+    reads: ['live.stages', 'live.stage', 'live.interruption', 'live.start', 'live.asks', 'live.planOffBlocks', 'live.planTakeOff', 'live.planTopOfClimb', 'live.planTopOfDescent', 'live.planLanding', 'live.planOnBlocks', 'live.figures', 'live.landingAbout'], shape: ['viewModel.stageRail', 'stage/dialogs.ts', 'stage/linePlace.ts'],
     missing: { sign: 'Not recorded' }, pace: 'step',
   },
   'more.ask': { shows: 'An ask or a step of this flight, and whether it is now, later or done', reads: ['live.asks', 'live.away', 'live.raisesNothing'], shape: ['asks.askQueue', 'stage/dialogs.ts'], missing: 'hide', pace: 'step' },
@@ -35,7 +35,7 @@ export const always = {
   },
   'say.since': { shows: 'How long a step works', reads: ['live.asks', 'live.starting'], shape: ['stage/working.ts'], missing: { says: 'the ring without a time' }, stale: { says: 'it stops' }, pace: 'snap' },
   'line.position': {
-    shows: 'Where the aircraft is on the line', reads: ['live.stage', 'live.toGo', 'live.toTopOfClimb', 'live.toTopOfDescent', 'live.topOfDescentMinutes', 'live.stages'], shape: ['stage/linePlace.ts'],
+    shows: 'Where the aircraft is on the line', reads: ['live.stage', 'live.toGo', 'live.toTopOfClimb', 'live.toTopOfDescent', 'live.topOfDescentMinutes', 'live.stages', 'live.ground', 'live.figures', 'live.plan'], shape: ['stage/linePlace.ts'],
     missing: { says: 'where it was last placed, else the node the stage began with, dim' }, stale: { says: 'it stands at the last reading' }, pace: 'snap',
   },
   'line.profile': { shows: 'Height of the line', reads: ['live.planFixes', 'live.profile'], shape: ['planProfile.outline'], missing: { says: 'a flat line, nothing ahead' }, pace: 'snap' },

@@ -46,6 +46,18 @@ export function formatNumber(value: number): string {
   return Math.abs(Math.round(value)).toLocaleString('en-US');
 }
 
+const KG_PER_LB = 0.45359237;
+
+/** Every weight comes in kilograms and is compared in them. `pounds`: the plan of its flight was made in pounds, so it is shown in them. */
+export const inPlanUnit = (kg: number, pounds: boolean | null | undefined): number => (pounds ? kg / KG_PER_LB : kg);
+
+export const weight = (kg: number, pounds: boolean | null | undefined) => ({ text: formatNumber(inPlanUnit(kg, pounds)), unit: pounds ? 'lb' : 'kg' });
+
+export function weightText(kg: number, pounds: boolean | null | undefined): string {
+  const { text, unit } = weight(kg, pounds);
+  return `${text} ${unit}`;
+}
+
 /** Flight level from pressure altitude at or above 18,000 ft, else feet. No minus sign. */
 export function altitudeText(pressure: number | null, altitude: number | null): { text: string; unit: string } | null {
   if (pressure !== null && pressure >= 18000) return { text: `FL${String(Math.round(pressure / 100)).padStart(3, '0')}`, unit: '' };
@@ -90,4 +102,4 @@ export function positionText(latitude: number, longitude: number): string {
 }
 
 /** The short sign of a value that can't be read. Why stands beside it: never this alone. */
-export const CANT_TELL = "can't tell";
+export const NOT_KNOWN = 'not known';

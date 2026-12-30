@@ -17,8 +17,8 @@ after(() => { window.close(); return close(); });
 const NAMED = /\b((?!(?<=Windows )Settings, System\b)Settings(?:,| ›) [A-Z][\w ]*|Logbook, on [A-Z]\w*|see [A-Z][a-z]+|(?:on|line) in Flows)/;
 /** By how each begins; a value in it is an underscore. What it is about, and the place that has it. */
 const about: [RegExp, string, string][] = [
-  [/^wayPoint can't read what _ sent\. Check your _ ID/, 'Accounts', "the network's ID"], [/^Save your _ ID/, 'Accounts', "the network's ID"],
-  [/^Add a _ key/, 'Accounts', 'the key'], [/^Finish setup for this scenario/, 'Accounts', 'every account'], [/^Add it in/, 'Accounts', 'every account'],
+  [/^_'s answer was not read\. Look at your _ ID/, 'Accounts', "the network's ID"], [/^Save your _ ID/, 'Accounts', "the network's ID"],
+  [/^Add a _ key/, 'Accounts', 'the key'], [/^_ did not accept the key\./, 'Accounts', 'the key'], [/^Finish setup for this scenario/, 'Accounts', 'every account'], [/^Add it in/, 'Accounts', 'every account'],
   [/^Switch filing on in/, 'Flows', 'the switch of the filing'], [/^The _ plugin: remove it from/, 'Flows', "the client's plugin"],
   [/^Switch it on in/, 'Plugins', 'the switch of a plugin'],
   [/^Fly for several airlines\?/, 'Accounts', 'the airlines'], [/^--bind _ is refused/, 'Phone and tablet', 'the phone'],

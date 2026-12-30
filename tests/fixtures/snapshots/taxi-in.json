@@ -1435,7 +1435,7 @@
         "readAt": null,
         "report": null,
         "text": null,
-        "why": "wayPoint can\u0027t tell if Active Sky runs.",
+        "why": "wayPoint doesn\u0027t know if Active Sky is running.",
         "differs": null,
         "zone": -120
       },
@@ -1448,7 +1448,7 @@
         "readAt": null,
         "report": null,
         "text": null,
-        "why": "wayPoint can\u0027t tell if Active Sky runs.",
+        "why": "wayPoint doesn\u0027t know if Active Sky is running.",
         "differs": null
       }
     },
@@ -1459,7 +1459,7 @@
         "id": "landing:1768041860000",
         "kind": "landing",
         "title": "Your landing",
-        "body": "Landing rate 150 ft/min. wayPoint can\u0027t tell the G.",
+        "body": "Landing rate 150 ft/min. G: no reading.",
         "at": "2026-01-10T10:44:57\u002B00:00"
       }
     ],
@@ -1469,6 +1469,11 @@
       "wrong": null,
       "qnhHpa": null,
       "qnhInHg": null
+    },
+    "ground": {
+      "part": "taxiIn",
+      "since": "2026-01-10T10:44:52\u002B00:00",
+      "from": "movement"
     }
   },
   "values": {

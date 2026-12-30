@@ -1,26 +1,27 @@
-// What was so at one minute of a flight, in words: under its evening, where the aircraft stands. What the recording does not hold is "can't tell".
+// What was so at one minute of a flight, in words: under its evening, where the aircraft stands. What the recording does not hold is "not known".
 import { PIECE_WORDS } from '../../insights.ts';
+import { READ_AGAIN } from '../../phrases.ts';
 import { REASON_WORDS } from '../../score.ts';
 import type { AtcMoment, FlightMoments, Moment, MomentPhase } from '../../state.ts';
 import { stageName } from '../../viewModel.ts';
-import { CANT_TELL, formatNumber, formatTime } from '../../wire/format.ts';
+import { NOT_KNOWN, formatNumber, formatTime } from '../../wire/format.ts';
 import { alongText } from './flight.ts';
 import { spanOf, STEPS, type PartId, type Slip } from './slip.ts';
 
-export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight…', unread: "The minutes of this flight can't be read now.", again: 'Try again', nothing: 'Nothing was recorded at this minute.' };
+export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight', unread: "The minutes of this flight were not read.", again: READ_AGAIN, nothing: 'Nothing was recorded at this minute.' };
 
 export interface Value { id: string; name: string; text: string; under?: string; air?: boolean }
 /** `wind`: against the way flown, where it is known in the air and at the touchdown. */
 export interface Now { values: Value[]; ground: boolean; says: string[]; words: string; wind: { along: number; across: number } | null }
 
-const stageOf = ({ stage, step }: MomentPhase) => (step ? STEPS[step] ?? PIECE_WORDS.unknown : stage && stageName(stage)) ?? CANT_TELL;
+const stageOf = ({ stage, step }: MomentPhase) => (step ? STEPS[step] ?? PIECE_WORDS.unknown : stage && stageName(stage)) ?? NOT_KNOWN;
 const ATC: Record<NonNullable<AtcMoment['kind']>, string> = { centre: 'Centre', approach: 'Approach', tower: 'Tower' };
 const atcOf = ({ state, name, callsign, kind }: AtcMoment): string =>
-  ({ station: name ?? callsign ?? (kind && ATC[kind]) ?? CANT_TELL, noneSeen: 'none seen', unknown: CANT_TELL, notKept: 'not kept' })[state];
+  ({ station: name ?? callsign ?? (kind && ATC[kind]) ?? NOT_KNOWN, noneSeen: 'none online', unknown: NOT_KNOWN, notKept: 'not kept' })[state];
 const partsText = (along: number, across: number) => [along ? alongText(along) : null, across ? `${Math.abs(across)} kt from the ${across > 0 ? 'left' : 'right'}` : null].filter(Boolean).join(', ') || 'none';
 function windOf({ wind, along, across, plan }: Moment): Pick<Value, 'text' | 'under'> {
   const under = plan === null ? 'what was told not known' : `told ${alongText(plan)}`;
-  if (along === null || across === null) return wind === null ? { text: CANT_TELL, under } : { text: `${formatNumber(wind)} kt, from which side not known`, under };
+  if (along === null || across === null) return wind === null ? { text: NOT_KNOWN, under } : { text: `${formatNumber(wind)} kt, from which side not known`, under };
   return { text: partsText(along, across), under };
 }
 
@@ -50,10 +51,10 @@ export function nowOf(moments: FlightMoments, { row, at }: { row: Moment; at: nu
   const wind = landed ? { along, across } : !down && row.along !== null && row.across !== null ? { along: row.along, across: row.across } : null;
   const values: Value[] = [
     timeAt(base, at), { id: 'stage', name: 'Stage', text: stageOf(moments.phases[row.phase] ?? { stage: null, step: null }) },
-    { id: 'height', name: 'Height', air: true, ...(down ? { text: 'on the ground' } : height === null ? { text: CANT_TELL } : { text: `about ${formatNumber(Math.round(height / 100) * 100)} ft`, under: 'above sea level' }) },
-    { id: 'speed', name: 'Over the ground', text: speed === null ? CANT_TELL : speed ? `${formatNumber(speed)} kt` : 'standing' },
+    { id: 'height', name: 'Height', air: true, ...(down ? { text: 'on the ground' } : height === null ? { text: NOT_KNOWN } : { text: `about ${formatNumber(Math.round(height / 100) * 100)} ft`, under: 'above sea level' }) },
+    { id: 'speed', name: 'Over the ground', text: speed === null ? NOT_KNOWN : speed ? `${formatNumber(speed)} kt` : 'standing' },
     landed ? { id: 'wind', name: 'Wind', text: partsText(along, across), under: 'at the touchdown' } : { id: 'wind', name: 'Wind', air: true, ...(down ? { text: 'on the ground' } : windOf(row)) },
-    { id: 'atc', name: 'ATC where you were', text: moments.atc[row.atc] ? atcOf(moments.atc[row.atc]) : CANT_TELL },
+    { id: 'atc', name: 'ATC where you were', text: moments.atc[row.atc] ? atcOf(moments.atc[row.atc]) : NOT_KNOWN },
   ];
   const empty = height === null && ground === null && speed === null && row.wind === null;
   return {

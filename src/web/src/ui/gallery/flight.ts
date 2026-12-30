@@ -5,13 +5,13 @@ import type { Step, StepState, StepsWords } from '../line/StepsUnder.tsx';
 
 export const WORDS: LineWords = {
   states: { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' },
-  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC seen online', turbulence: 'turbulence', storms: 'thunderstorms' }, likely: 'likely',
+  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC online', turbulence: 'turbulence', storms: 'thunderstorms' }, likely: 'likely',
 };
 export const STEP_WORDS: StepsWords = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
 
 const stop = (id: string, at: number, icon: string, label: string, last: string, above = false): Omit<LineStop, 'state'> => ({ id, at, icon, label, note: last, above });
 const STOPS = [
-  stop('book', -10, 'ticket', 'Book', 'Example Air'), stop('plan', -8, 'route-plane', 'Plan', 'the planner'), stop('file', -6, 'globe', 'File', 'the network'), stop('start', -4, 'power', 'Start', '4 apps'), stop('connect', -2, 'headset', 'Connect', 'the client'),
+  stop('book', -10, 'ticket', 'Book', 'Example Air'), stop('plan', -8, 'route-plane', 'Plan', 'the planner'), stop('file', -6, 'globe', 'File', 'the network'), stop('start', -4, 'power', 'Launch', '4 apps'), stop('connect', -2, 'headset', 'Connect', 'the client'),
   stop('gateOut', -0.7, 'stand', 'At the gate', ''), stop('off', 0, 'off-blocks', 'Off blocks', '10:03Z'), stop('taxiOut', 0.5, 'stage-taxi-out', 'Taxi out', 'to runway 07'), stop('to', 1, 'takeoff', 'Take-off', '10:07Z'), stop('toc', 4.4, 'stage-cruise', 'Top of climb', '10:19Z', true),
   stop('tod', 8.2, 'stage-descent', 'Top of descent', '10:28Z', true), stop('ld', 11.5, 'landing', 'Landing', '10:39Z'), stop('taxiIn', 12.05, 'stage-taxi-in', 'Taxi in', 'to the stand'), stop('on', 12.6, 'on-blocks', 'On blocks', '10:43Z'), stop('gateIn', 13.9, 'stand', 'At the gate', ''),
 ];
@@ -42,7 +42,7 @@ type Stage = Pick<LineProps, 'model' | 'steps' | 'activity' | 'route'>;
 export const STAGES: Record<string, Stage> = {
   ready: { model: flight(START, [-11.75, 1.4, 0.5]) },
   book: { model: flight(START, BEFORE, { busy: ['book', 'working'] }), activity: { kind: 'run', from: START, to: -10, work: true }, steps: steps('book', ['Open the booking page', 'done'], ['Find XAMPLE1', 'done'], ['Aircraft XX-AAA', 'work'], ['Off blocks 10:03Z', 'toCome'], ['Network', 'toCome'], ['Booked', 'toCome']) },
-  plan: { model: flight(-10, BEFORE, { busy: ['plan', 'working'] }), route: 2 / 3, activity: { kind: 'run', from: -10, to: -8, work: true, doneAt: -10 }, steps: steps('plan', ['Open the planner', 'done'], ['XEXA to XEXB', 'done'], ['Make the plan', 'work'], ['Read the plan', 'toCome']) },
+  plan: { model: flight(-10, BEFORE, { busy: ['plan', 'working'] }), route: 2 / 3, activity: { kind: 'run', from: -10, to: -8, work: true, doneAt: -10 }, steps: steps('plan', ['Open the planner', 'done'], ['XEXA to XEXB', 'done'], ['Generate the plan', 'work'], ['Read the plan', 'toCome']) },
   file: { model: flight(-6, FILING, { busy: ['file', 'turn'] }), route: 1, steps: steps('file', ['Open the network page', 'done'], ['Fill in the form', 'done'], ['Tick the box on its page', 'turn'], ['Send', 'toCome']) },
   sent: { model: flight(-6, FILING, { busy: ['file', 'working', 'checking'] }), route: 1, activity: { kind: 'ask', from: -6, to: -6, work: true }, steps: steps('file', ['Sent', 'done'], ['The network has it', 'work']) },
   start: { model: flight(-6, [-9, 1.4, 0.6], { busy: ['start', 'working', '2 of 4'] }), route: 1, activity: { kind: 'run', from: -6, to: -4, work: true }, steps: steps('start', ['Example Sim', 'done'], ['Example Weather', 'done'], ['Example Tracker', 'work'], ['Example Client', 'toCome']) },
@@ -66,9 +66,9 @@ export const STAGES: Record<string, Stage> = {
 /** The scenes' list for the screen reader. The page builds its own from its words. */
 export function said(p: LinePicture): string[] {
   const looks: Record<StretchKind, string> = {
-    flown: p.aircraft.at < 0 ? 'Done to here.' : 'Flown to here.', flownOffline: 'Flown offline.', aheadAtc: 'ATC online ahead.', aheadNoAtc: 'Then no ATC seen online.', aheadUnknown: 'The rest is still to come.', turbulence: 'Turbulence ahead.', storms: 'Storms ahead.', untold: 'Warnings not read.',
+    flown: p.aircraft.at < 0 ? 'Done to here.' : 'Flown to here.', flownOffline: 'Flown offline.', aheadAtc: 'ATC online ahead.', aheadNoAtc: 'Then no ATC online.', aheadUnknown: 'The rest is still to come.', turbulence: 'Turbulence ahead.', storms: 'Storms ahead.', untold: 'Warnings not read.',
   };
-  const lines = p.stretches.map((s) => ({ at: s.from, last: (s.kind === 'turbulence' || s.kind === 'storms'), text: s.kind === 'aheadNoAtc' && s.from <= p.aircraft.at ? 'No ATC seen online here.' : looks[s.kind] }));
+  const lines = p.stretches.map((s) => ({ at: s.from, last: (s.kind === 'turbulence' || s.kind === 'storms'), text: s.kind === 'aheadNoAtc' && s.from <= p.aircraft.at ? 'No ATC online here.' : looks[s.kind] }));
   const sectors = p.marks.filter((m) => m.kind === 'sector' && m.at > p.aircraft.at).map((m) => ({ at: m.at, last: false, text: `ATC ahead: ${[m.label, m.likely && 'likely', m.frequency].filter(Boolean).join(', ')}.` }));
   // A sector mark says more than the look of its stretch.
   const plain = sectors.length ? lines.filter((l) => l.text !== looks.aheadAtc) : lines;

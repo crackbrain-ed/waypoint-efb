@@ -25,14 +25,6 @@ export function proofLine(view: SetupView): { ok: boolean; text: string } | null
   return p ? { ok: true, text: `Latest plan there: ${p.from} to ${p.to}, made ${madeText(p.madeAt)}.` } : null;
 }
 
-const countWords = ['', 'one', 'two', 'three', 'four'];
-
-/** "X will", "Both scenarios will", "All three scenarios will". */
-export function waitingWords(using: string[]): string {
-  return using.length === 1 ? `${scenarioName(using[0])} will`
-    : using.length === 2 ? 'Both scenarios will' : `All ${countWords[using.length] ?? using.length} scenarios will`;
-}
-
 export const found = (view: SetupView) => view.detected.filter((d) => d.found);
 
 export interface DoneRow { key: string; icon: string; tint?: string; title: string; meta: string; mono?: string; tiles?: string[]; tool?: string; skipped?: boolean; change: StepId | null }
@@ -45,7 +37,7 @@ const accountTile = (role: Role) => {
 export function doneRows(view: SetupView): DoneRow[] {
   const ticked = view.tools.filter((t) => t.ticked).map((t) => t.id);
   const rows: DoneRow[] = [
-    { key: 'scenarios', icon: 'flows', title: 'Your scenarios', meta: view.scenarios.map(scenarioName).join(' · ') || 'None picked', change: 'scenarios' },
+    { key: 'scenarios', icon: 'flows', title: 'Your scenarios', meta: view.scenarios.map(scenarioName).join(' · ') || 'None chosen', change: 'scenarios' },
     { key: 'found', icon: 'app', title: `Found on this PC (${found(view).length})`, meta: toolNames(ticked), tiles: ticked, change: 'found' },
   ];
   if (view.scenarios.some(hasPlan)) {

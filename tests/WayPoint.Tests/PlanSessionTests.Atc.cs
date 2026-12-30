@@ -19,11 +19,13 @@ public abstract partial class PlanSessionSetUp
     protected void VPilot(VPilotState link) => _session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, link);
 
     /// <summary>A feed with ATC. SUEO_FSS is the outline over the invented airports.</summary>
-    protected void Feed(NetworkPilot? pilot, params string[] online)
+    protected void Feed(NetworkPilot? pilot, params string[] online) => Feed(pilot, PlacesTold.Known, online);
+
+    protected void Feed(NetworkPilot? pilot, PlacesTold places, params string[] online)
     {
         var ticket = _session.NetworkRequest()!;
         _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(
-            Plugins.VatsimPlugged.Online(At(_t), pilot, online), At(_t))), At(_t));
+            Plugins.VatsimPlugged.Online(At(_t), Dated(pilot), online) with { Places = places }, At(_t))), At(_t));
     }
 }
 
@@ -36,9 +38,15 @@ public sealed partial class PlanSessionTests
         Online();
         Assert.Null(Flight(_t).Atc);
         Taxi();
-        Assert.Equal("VATSIM's data can't be read.", Flight(_t).Atc!.Why);
+        Assert.Equal("No connection to VATSIM.", Flight(_t).Atc!.Why);
         Feed(Pilot(), "SUEO_FSS", "XEXB_TWR", "SU_OBS");
         Assert.Equal("SUEO_FSS", Assert.Single(Flight(_t).Atc!.Here).Callsign);
+        // Who is online was read, and only where they are was not.
+        Go(16, _ => Ground());
+        Feed(Pilot(), PlacesTold.CantTell, "SUEO_FSS");
+        Go(16, _ => Ground());
+        Assert.Equal(("cantTell", "The sectors of VATSIM are not known."), (Flight(_t).Atc!.State, Flight(_t).Atc!.Why));
+        Feed(Pilot(), "SUEO_FSS", "XEXB_TWR", "SU_OBS");
         Climb();
         Go(150, t => Air(8000, t));
         Assert.Equal(("cantTell", false), (Flight(_t).Atc!.State, Flight(_t).Atc!.HereKnown));
@@ -122,7 +130,7 @@ public sealed partial class PlanSessionTests
         var at = At(_t);
         VPilot(Off);
         Assert.Equal(at, Flight(_t).OffSince);
-        Assert.Equal(("You are off VATSIM", $"The connection ended at {at.UtcDateTime:HH:mm}Z. wayPoint doesn't see why. Reconnect or stay off on the flight page."),
+        Assert.Equal(("You are off VATSIM", $"The connection ended at {at.UtcDateTime:HH:mm}Z. Not known why. Reconnect or stay off on the flight page."),
             (OffAlert!.Title, OffAlert.Body));
         Assert.False(OffAlert.Connected);
         // The feed still shows the pilot for a while: the plugin's word counts.

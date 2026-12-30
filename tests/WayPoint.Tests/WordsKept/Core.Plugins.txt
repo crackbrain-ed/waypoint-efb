@@ -1,0 +1,3 @@
+ManifestCheck.cs: over 14 words: it declares how long its answers are kept in a way that is not valid
+OwnProfiles.cs: over 14 words: wayPoint looks at no more than {} files in the folder and reads at most {} profiles
+PluginGuard.cs: "answer in time": no answer in time

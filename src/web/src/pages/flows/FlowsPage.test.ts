@@ -478,7 +478,7 @@ test('Forget this app asks first; Keep it sends nothing, Forget it sends one pos
   change(view.view, 'x-1', { name });
   const told = await openFlowsPage(view), { page, sent, press } = told;
   await press('[data-press="flows.app.forget"]');
-  assert.match(dialog()!.textContent!, /^Forget <img src=x onerror=alert\(1\)>\?.*Flights you have flown keep its name/);
+  assert.match(dialog()!.textContent!, /^Forget <img src=x onerror=alert\(1\)>\?.*wayPoint forgets its start options, where its file is and your approval of it\. The app itself stays on this PC and is not closed\. Flights you have flown keep its name\. A copy you saved with Reset still holds its options\./);
   assert.equal(document.querySelector('img'), null);
   page.click(dialog()!.querySelector<HTMLElement>('[data-press="flows.app.keep"]')!);
   await tick();
@@ -487,7 +487,7 @@ test('Forget this app asks first; Keep it sends nothing, Forget it sends one pos
   page.click(dialog()!.querySelector<HTMLElement>('[data-press="flows.app.forget"]')!);
   await tick();
   assert.deepEqual([dialog(), sent.length, said(told)], [null, 1, ['apps/app', { id: 'x-1', forget: true }]]);
-  await saved(told, (v) => { v.apps!.groups.pop(); for (const all of Object.values(v.flows!)) all.splice(all.findIndex((l) => l.id === 'x-1'), 1); });
+  await saved(told, (v) => { v.apps!.groups.pop(); v.apps!.groups.flatMap((g) => g.apps).find((a) => a.id === 'talk')!.state = 'running'; for (const all of Object.values(v.flows!)) all.splice(all.findIndex((l) => l.id === 'x-1'), 1); });
   assert.deepEqual([page.all('[data-opens="x-1"]').length, document.activeElement!.getAttribute('data-press')], [0, 'flows.add.open']);
   // Only an app the pilot added has it.
   await press('[data-opens="talk"]');
@@ -507,7 +507,7 @@ test('with a flight open the page says so and leads back to it', async () => {
 test('a setup that could not be read is told, and is read again; without the core nothing is drawn as known', async () => {
   const told = await openFlowsPage(flowsViews.line(), { fails: { setup: new Response('', { status: 500 }) } }), { page, holds, press } = told;
   assert.deepEqual([page.all('.wl-step-list__step').length, page.all('[data-v="flows.count"]').length], [0, 0]);
-  assert.match(page.find('.wl-page-flows__problem').textContent!, /Your flows could not be read\./);
+  assert.match(page.find('.wl-page-flows__problem').textContent!, /Your flows were not read\./);
   holds.fails = undefined;
   await press('.wl-page-flows__problem [data-press="set.read"]');
   await tick();
@@ -647,7 +647,7 @@ test('a project is saved once, says that it is being saved, and the row tells at
   await saved(told, (v) => versions(v, { 'x-1': { project: 'example/other-map', verdict: 'cantTell', newest: undefined, page: undefined, unmatched: true } }));
   assert.equal(typedIn(page).value, 'example/other-map');
   assert.match(projectOf(page).textContent!, /Saved$/);
-  assert.match(row(page, 'Example Moving Map').textContent!, /Version2\.3\.0wayPoint can't compare this project's versions with the program's\./);
+  assert.match(row(page, 'Example Moving Map').textContent!, /Version2\.3\.0wayPoint can't compare this project's versions with the app's\./);
   // Empty and saved: it is forgotten.
   type(typedIn(page), '');
   await press(saveProject);

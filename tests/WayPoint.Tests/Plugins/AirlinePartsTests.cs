@@ -29,7 +29,7 @@ public sealed class AirlinePartsTests
         var flow = new PlanFlow(Id, Start, [], Pick, plugins: Example);
         var ask = flow.Asks().Single(a => a.Id == "makePlan");
         Assert.Equal(("current", "Book your flight with Example Air",
-            "Book it on your airline's site and make its plan in SimBrief. Come back and press I've booked it: wayPoint then reads the plan."), (ask.State, ask.Title, ask.Line));
+            "Book it on your airline's site and generate its plan in SimBrief. Press I've booked it here after that: wayPoint then reads the plan."), (ask.State, ask.Title, ask.Line));
         Assert.DoesNotContain("vAMSYS", string.Join(' ', flow.Asks().Select(a => $"{a.Title} {a.Line}")));
         // The pilot's own plan carries no tag of the airline's.
         flow.Read(AirlinePlanTestsPlan("wp-anything"), Support.At(40));
@@ -89,10 +89,10 @@ public sealed class AirlinePartsTests
         var got = AirlinePlanTestsPlan(tag);
         flow.Read(got, Support.At(40));
         Assert.Equal((null, "cantTell"), (flow.Plan, flow.ReadView.Latest!.Verdict));
-        Assert.DoesNotContain("make its plan", flow.Asks().Single(a => a.Id == "makePlan").Line);
+        Assert.DoesNotContain("generate its plan", flow.Asks().Single(a => a.Id == "makePlan").Line);
         var ask = flow.Asks().Single(a => a.Id == "makePlan");
-        Assert.Equal((null, "wayPoint can't tell which plan is yours",
-            "wayPoint doesn't know how this airline marks its plans, so it can't tell whether SimBrief's latest plan, XEXA to XEXB, is your booking's. If it is, press Use this plan."), (flow.Plan, ask.Title, ask.Line));
+        Assert.Equal((null, "Is this your booking's plan?",
+            "SimBrief's latest is XEXA to XEXB. Press Use this plan if it is right."), (flow.Plan, ask.Title, ask.Line));
         var offer = ask.Offers!;
         Assert.Equal(("XEXA", "XEXB"), (offer.From, offer.To));
         flow.UseOffered(offer.RequestId, Support.At(43));
@@ -169,9 +169,9 @@ public sealed class AirlinePartsTests
 
     /// <summary>"Send to" the network is said of an airline whose booking has that button, and of no other: there the pilot files as without an airline.</summary>
     [Theory]
-    [InlineData("vamsys", "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.", "https://airline.example/", null)]
-    [InlineData("exampleair", "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.", "https://my.vatsim.net/", false)]
-    [InlineData("gone", "Press File it myself: myVATSIM opens, filled in from your plan, and Submit there files it.", "https://my.vatsim.net/", false)]
+    [InlineData("vamsys", "Press Send to VATSIM on your booking at your airline's site.", "https://airline.example/", null)]
+    [InlineData("exampleair", "myVATSIM opens filled in from your plan. Press File Plan there.", "https://my.vatsim.net/", false)]
+    [InlineData("gone", "myVATSIM opens filled in from your plan. Press File Plan there.", "https://my.vatsim.net/", false)]
     public void How_the_pilot_files_goes_by_what_the_airline_said_of_its_bookings(string airline, string line, string opens, bool? onBooking)
     {
         var plugins = Registries.Start([() => new ExampleAir(), .. WayPoint.Plugins.BuiltIn.All], _ => { }, scenarios: Registries.With(airline));
@@ -227,11 +227,11 @@ public sealed class AirlinePartsTests
             var flow = new PlanFlow(Id, Start, [], Pick, plugins: SimBriefPlugged.Quiet) { Booking = step, BooksInWindow = window, BookPressed = used };
             return flow.Asks().Single(a => a.Id == "makePlan").Line!;
         }
-        Assert.Equal("wayPoint can't book in vAMSYS now, so your airline's site is in your browser. Press Create Booking there, then come back and press I've booked it.",
+        Assert.Equal("wayPoint can't book in vAMSYS now. It opened vAMSYS in your browser. Press Create Booking there, then I've booked it here.",
             Said(new(BookingAt.NoRuntime) { NoPart = true }));
-        Assert.Equal("wayPoint could not press Create Booking. Press Look at the form and press it there, or press Try again.", Said(new(BookingAt.NotPressed) { NoPart = true }));
+        Assert.Equal("wayPoint did not press Create Booking. Press it on the form, or press Try again.", Said(new(BookingAt.NotPressed) { NoPart = true }));
         // A press may have booked: nothing invites another.
-        Assert.Equal("wayPoint pressed Create Booking once and can't tell if it was booked. Press Try again: wayPoint only looks for the booking.", Said(new(BookingAt.NotPressed) { NoPart = true }, used: true));
+        Assert.Equal("wayPoint pressed Create Booking once, so your flight may already be booked. wayPoint books nothing now.", Said(new(BookingAt.NotPressed) { NoPart = true }, used: true));
     }
 
     /// <summary>The same plans match as by the pattern of before, for every tag near it.</summary>

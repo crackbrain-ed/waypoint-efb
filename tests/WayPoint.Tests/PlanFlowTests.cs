@@ -52,6 +52,54 @@ public sealed partial class PlanFlowTests
         Assert.IsType<Verdict.Tonights>(TonightsPlan.Judge(plan with { StaticId = "other" }, Typed, Static, [gone]));
     }
 
+    /// <summary>A second plan is made by mistake where the words forget wayPoint's own press, or name one that never was.</summary>
+    [Theory]
+    [InlineData("failed", "The plan was not read")]
+    [InlineData("cut off", "The plan is not read yet")]
+    [InlineData("two", "Two plans fit this flight")]
+    [InlineData("none", "The new plan isn't there yet")]
+    [InlineData("still the old one", "The new plan isn't there yet")]
+    [InlineData("older", "SimBrief has an older plan")]
+    [InlineData("cancelled", "SimBrief has an older plan")]
+    [InlineData("cancelled, another route", "The new plan isn't there yet")]
+    [InlineData("chosen is gone", "The plan you chose isn't the latest any more")]
+    [InlineData("untagged", "The new plan isn't there yet")]
+    [InlineData("unsure", "Is this your booking's plan?")]
+    [InlineData("unsure, another route", "The new plan isn't there yet")]
+    public void Every_plan_that_is_not_there_names_wayPoints_press_only_after_one(string state, string title)
+    {
+        var flow = NotThere(state);
+        var planner = state is "two" or "none" ? "Example Planner" : "SimBrief";
+        string[] ofPress = ["wayPoint does not generate", "only if it is missing", $"look in {planner} first"];
+        var before = Ask(flow, "makePlan");
+        Assert.Equal(title, before.Title);
+        Assert.Matches("(press I've (generated|booked) it|[Pp]ress Use this plan)", before.Line);
+        Assert.All(ofPress, words => Assert.DoesNotContain(words, before.Line));
+        flow.Press(At(700));
+        var after = Ask(flow, "makePlan");
+        Assert.Equal(title, after.Title);
+        Assert.Contains(ofPress[0], after.Line);
+        Assert.True(after.Line.Contains(ofPress[1]) || after.Line.Contains(ofPress[2]), after.Line);
+    }
+
+    private static PlanFlow NotThere(string state)
+    {
+        if (state == "two") return ExamplePlannerTests.Pressed($"{ExamplePlannerTests.Good("a")}\n{ExamplePlannerTests.Good("b", made: 70)}").Flow;
+        if (state == "none") return ExamplePlannerTests.Pressed(ExamplePlannerTests.Good(off: 4 * 3600)).Flow;
+        var late = Typed with { At = At(600), To = state is "still the old one" || state.EndsWith("another route") ? "XEXD" : "XEXB" };
+        if (state is "untagged" || state.StartsWith("unsure")) late = late with { Scenario = Tools.VamsysOffline };
+        var flow = new PlanFlow(Id, late, [], state == "chosen is gone" ? new("X-EXMP", "XTWN", null, At(3600), PlanId: "900000009") : null,
+            cancelled: state.StartsWith("cancelled") ? [new CancelledFlight(At(700), "wp-gone", false, [])] : [],
+            plugins: state.StartsWith("unsure") ? TestPlugin.Started([new WayPoint.Plugins.SimBrief.SimBriefPlugin()]).Registry : BuiltIns());
+        flow.Read(state is "failed" or "cut off" ? new PlanAnswer.NotFound() : Plans.Read("matching.json", "wp-gone"), At(710));
+        if (state == "cut off")
+        {
+            flow.Checking();
+            flow.Idle();
+        }
+        return flow;
+    }
+
     [Theory]
     [InlineData("stopped Dispatch at 10:01Z", 60)]
     [InlineData("stopped Dispatch at 10:08Z", 480, 300, 10)]
@@ -61,7 +109,7 @@ public sealed partial class PlanFlowTests
     {
         var flow = new PlanFlow(Id, Typed with { At = At(600) }, All, cancelled: stops.Select(at => new CancelledFlight(At(at), "wp-gone", false, [])).ToList(), plugins: BuiltIns());
         flow.Read(Plans.Read("matching.json", "wp-gone"), At(610));
-        Assert.Equal($"This plan, XEXA to XEXB, was made 10:00Z, before you {says}. If it is this flight's, press Use this plan.", Ask(flow, "makePlan").Line);
+        Assert.Equal($"XEXA to XEXB, made 10:00Z, before you {says}. If it is this flight's, press Use this plan.", Ask(flow, "makePlan").Line);
     }
 
     [Fact]
@@ -102,7 +150,7 @@ public sealed partial class PlanFlowTests
         var effects = flow.Read(Plans.Read("matching.json", Static), At(40));
         Assert.Equal([EventKind.PlanPicked, EventKind.AskSeen], effects.Events.Select(e => e.Kind));
         var ask = Ask(flow, "makePlan");
-        Assert.Equal(("seen", "Plan made 10:00Z, XEXA to XEXB."), (ask.State, ask.Fact));
+        Assert.Equal(("seen", "Plan read, made 10:00Z, XEXA to XEXB."), (ask.State, ask.Fact));
         Assert.Equal("current", Ask(flow, "loadAtOrigin").State);
         Assert.Equal("Load the XTWN at XEXA", Ask(flow, "loadAtOrigin").Title);
     }
@@ -174,6 +222,30 @@ public sealed partial class PlanFlowTests
         Assert.Equal(("running", (int?)10, (int?)120), (After(5, 5, 10).Boarding.State, flow.Loading()!.Boarded, flow.Loading()!.PaxPlanned));
         Assert.Equal("done", After(6, 6, 120).Boarding.State);
         Assert.Equal(("done", "done"), (After(1, 1).Boarding.State, flow.Loading()!.Refuel.State));
+        // The count goes back to 0 at pushback, and may do so while the state is still at done.
+        Assert.Equal(((int?)120, (int?)120), (flow.Loading()!.Boarded, After(6, 6).Boarded));
+        // Done with no count ever read is not "0 on board", nor what stood there before it was called off.
+        flow.SimGone();
+        Assert.Null(After(6, 6).Boarded);
+        flow.SimGone();
+        After(5, 5, 90);
+        After(1, 5, 90);
+        Assert.Equal(((int?)0, (int?)null), (After(5, 5).Boarded, After(6, 6).Boarded));
+    }
+
+    [Theory]
+    [InlineData("5:180 5:10 5:120 6:120", 120)]
+    [InlineData("5:180 5:10 5:120 6:0", 120)]
+    [InlineData("5:165 6:165 5:20 5:120 6:120", 120)]
+    [InlineData("5:165 6:165 1:0 5:0 5:20 5:120 6:0 1:0", 120)]
+    [InlineData("5:110 6:120 6:0 1:0", 120)]
+    [InlineData("5:110 0:0 5:0 6:0", 110)]
+    public void The_count_held_is_this_boardings_own(string series, int held)
+    {
+        var flow = Picked();
+        foreach (var one in series.Split(' ').Select(x => x.Split(':').Select(int.Parse).ToArray()))
+            flow.Sample(AtStand.Own("gsx.boarding", one[0]).Own("gsx.boarded", one[1]), true, At(50));
+        Assert.Equal(("done", (int?)held), (flow.Loading()!.Boarding.State, flow.Loading()!.Boarded));
     }
 
     [Fact]
@@ -447,6 +519,20 @@ public sealed partial class PlanFlowTests
         var slow = Assert.IsType<RoutePlace>(PlanRoute.Place(plan, -35, -23.4, 10, At(0)));
         Assert.Null(slow.ToGoMinutes);
         Assert.Null(slow.LandingAbout);
+    }
+
+    /// <summary>TOC and TOD of the plan are at 23.72 W and 22.54 W. A plan that names neither says nothing of them.</summary>
+    [Fact]
+    public void The_route_says_which_top_is_behind()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        (bool, bool)? Tops(double lon, PlanSummary? of = null) => PlanRoute.Ahead(of ?? plan, -35, lon) is { } at ? (at.TopOfDescentAhead, at.TopOfClimbBehind) : null;
+        Assert.Equal((true, false), Tops(-24.95));
+        Assert.Equal((true, true), Tops(-23.4));
+        Assert.Equal((false, true), Tops(-21.5));
+        Assert.Equal((false, false), Tops(-23.4, plan with { Fixes = [.. plan.Fixes.Where(f => f.Ident is not ("TOC" or "TOD"))] }));
+        Assert.InRange(PlanRoute.Ahead(plan, -35, -23.4)!.ToGoNm, 117, 122);
+        Assert.Null(PlanRoute.Ahead(plan, -33, -23.4));
     }
 
     [Fact]

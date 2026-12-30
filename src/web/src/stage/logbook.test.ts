@@ -77,7 +77,7 @@ test('a route has the names of its airports; a code without one stands for itsel
 test('the counts, for one and for more; nothing is said when every flight could be read', () => {
   const view = twenty();
   assert.deepEqual([countSay(view), countSay({ ...view, flights: 1 })], ['20 flights', '1 flight']);
-  assert.deepEqual([0, 1, 3].map((unreadable) => leftOut({ ...view, unreadable })), [null, "1 flight can't be read and is left out.", "3 flights can't be read and are left out."]);
+  assert.deepEqual([0, 1, 3].map((unreadable) => leftOut({ ...view, unreadable })), [null, "1 flight not read and left out.", "3 flights not read and left out."]);
 });
 
 test('risk 6: an imported session has its mark and its route as filed, and no figure of a landing', () => {
@@ -89,7 +89,7 @@ test('risk 6: an imported session has its mark and its route as filed, and no fi
 
 test('risk 1: the limit of a type says where it is from', () => {
   assert.equal(limitSay('XTWN', { g: 2, source: 'Example source', quality: 'official', general: false }), 'XTWN: hard from 2 G (Example source, an official source).');
-  assert.match(limitSay('XTWN', { g: 1.75, source: 'Example source', quality: 'general', general: true }), /a general limit, as wayPoint has no figure for this type/);
+  assert.match(limitSay('XTWN', { g: 1.75, source: 'Example source', quality: 'general', general: true }), /a general limit \(Example source\)\. wayPoint has no figure for this type\./);
 });
 
 test('risk 1: the preview says what is missing, and not what is not', () => {
@@ -97,7 +97,7 @@ test('risk 1: the preview says what is missing, and not what is not', () => {
   const whole = said({ controllers: 0, unfinished: 0 });
   assert.deepEqual(whole.lines, ["Last session 8 Jan. VATSIM's total for you: 402 h."]);
   assert.equal(whole.alert, undefined);
-  assert.deepEqual(said({ controllers: 2, unreadable: 3 }).lines[1], "Left out: 2 controller sessions, 1 not finished, 3 that can't be read.");
+  assert.deepEqual(said({ controllers: 2, unreadable: 3 }).lines[1], "Left out: 2 controller sessions, 1 not finished, 3 not read.");
   assert.equal(said({ incomplete: 'This is not all of it.' }).alert, 'This is not all of it.');
   assert.match(said({ pilotHours: null }).lines[0], /total for you: not in VATSIM's history\.$/);
   const nothing = said({ new: 0, controllers: 0, unfinished: 0 });

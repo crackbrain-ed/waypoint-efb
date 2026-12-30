@@ -9,10 +9,12 @@ Bypassed
 Cancel
 Cancelling
 Card
+Choosing
 Clear
 Community
 Complete
 Connecting
+Correct
 Crashed
 Create
 Delivery
@@ -23,8 +25,9 @@ Disconnecting
 Enter
 Exception
 Explorer
-Fill
+Finding
 Forgot
+Generating
 GitHub
 I'm
 I've
@@ -40,6 +43,7 @@ MSFS
 Microsoft
 Minimise
 Networks
+Opening
 Operate
 Orchestrate
 PIN
@@ -52,6 +56,7 @@ Radar
 Reconnect
 Registrations
 Reported
+Restart
 Restrictions
 Safety
 Saving
@@ -69,7 +74,6 @@ Unlock
 Velopack
 Windows
 World
-Wrong
 You're
 a
 about
@@ -131,6 +135,7 @@ anything
 anyway
 anywhere
 app
+app's
 appear
 applies
 approach
@@ -217,7 +222,6 @@ browser's
 browsers
 buffer
 build
-built
 busy
 but
 button
@@ -254,7 +258,6 @@ checking
 checks
 choices
 choose
-choosing
 chose
 chosen
 cid
@@ -290,6 +293,7 @@ completes
 confidence
 config
 confirm
+confirmed
 connect
 connected
 connection
@@ -303,7 +307,6 @@ copied
 copies
 copy
 cor
-correct
 corrected
 coui
 could
@@ -352,7 +355,6 @@ details
 device
 did
 didn't
-difference
 differs
 digits
 disabled
@@ -439,11 +441,12 @@ filed
 files
 filing
 filings
+fill
 filled
+filling
 fills
 final
 find
-finding
 finds
 finish
 finished
@@ -491,12 +494,12 @@ full
 function
 gap
 gaps
-gate
 gauge
 gear
 general
 generate
 generated
+generates
 get
 gforce
 give
@@ -575,6 +578,7 @@ installer
 installing
 instead
 international
+internet
 interrupted
 intl
 into
@@ -599,7 +603,6 @@ keeping
 keeps
 kept
 key
-key's
 keyboard
 kg
 kgs
@@ -620,6 +623,7 @@ late
 later
 latest
 latitude
+lb
 lbs
 leads
 leave
@@ -674,18 +678,16 @@ mach
 made
 main
 maintenance
-make
-makes
 making
 management
 manifest
 manual
 many
 map
-marks
 match
 matched
 matches
+matching
 may
 me
 medium
@@ -783,7 +785,6 @@ online
 only
 open
 opened
-opening
 opens
 operator
 optional
@@ -807,9 +808,11 @@ params
 parked
 parking
 part
+partly
 parts
 pass
 passengers
+passes
 password
 past
 paste
@@ -826,7 +829,6 @@ phone
 phones
 pick
 picked
-picks
 picture
 pictures
 pilot
@@ -870,7 +872,6 @@ processes
 profile
 profiles
 program
-program's
 programs
 progress
 project
@@ -900,6 +901,7 @@ reads
 ready
 real
 reason
+rebuilt
 record
 recorded
 recording
@@ -922,6 +924,7 @@ removes
 rename
 renamed
 reopen
+replace
 replacing
 replay
 report
@@ -1090,7 +1093,6 @@ tailwind
 take
 taken
 takes
-tap
 taxi
 tell
 tells
@@ -1146,6 +1148,7 @@ touched
 tour
 trace
 track
+tracked
 tracker
 tracking
 tracks
@@ -1162,7 +1165,6 @@ ttf
 tue
 turbulence
 turn
-turned
 twice
 twin
 two
@@ -1173,7 +1175,6 @@ typical
 unable
 unauthorised
 unavailable
-unchecked
 under
 understand
 understood
@@ -1239,7 +1240,6 @@ website
 wed
 weights
 welcome
-well
 went
 were
 wgst
@@ -1262,7 +1262,6 @@ with
 within
 without
 word
-wording
 words
 work
 worked
@@ -1271,6 +1270,7 @@ works
 would
 write
 written
+wrong
 wwwroot
 year
 yes

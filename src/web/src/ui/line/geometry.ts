@@ -9,7 +9,7 @@ export interface LineStop {
   id: string; at: number; icon: string; label: string; state: NodeState;
   /** Its time as words, "10:39Z". */
   time?: string | null;
-  /** Its last line where there is no time: a program, where a taxi leads, "filed". */
+  /** Its last line, or the end of it after the time: a program, "filed". */
   note?: string | null;
   /** Its words stand above the line. */
   above?: boolean;
@@ -165,9 +165,20 @@ export const EDGE = 6;
 const BESIDE = 21;
 /** The two ends of the flight. They have a name and no time. */
 const GATES = ['gateOut', 'gateIn'], isGate = (n: LineStop) => GATES.includes(n.id);
+/** On the ground the picture stays in the ground part when it takes in less. */
+const GROUND = ['gateOut', 'off', 'taxiOut', 'ld', 'taxiIn'], held = (from: number, to: number, at: number, most: number): [number, number] => { const low = clamp(at - most / 2, from, to - most); return [low, low + most]; };
+/** So far from the gate the first sector is still brought into the picture. */
+const FIRST = 7.4;
 /** How far a stop's words reach to each side. */
 const half = (n: LineStop, words: LineWords) => Math.max(MARK, Math.max(wide(n.label), wide(lastLine(n, words))) / 2);
-export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : n.time ?? n.note ?? (n.state === 'failed' || n.state === 'turn' ? states[n.state] : ''));
+/** The gates of the flight have a time, or may get one. The picture has room for the longest, "about 10:39Z", so it stands still when a time changes its words. */
+const TIMED = ['off', 'to', 'toc', 'tod', 'ld', 'on'], LONGEST = 12;
+const roomOf = (n: LineStop, words: LineWords) => Math.max(half(n.time ? { ...n, note: null } : n, words), TIMED.includes(n.id) ? (LONGEST * TEXT) / 2 : 0);
+/** The mark of the stop that starts the apps is red, and what failed is said by their own rows. */
+const saysState = (n: LineStop) => n.state === 'turn' || (n.state === 'failed' && n.id !== 'start');
+export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : (n.time && n.note ? `${n.time}, ${n.note}` : n.time ?? n.note) ?? (saysState(n) ? states[n.state] : ''));
+/** The stops without the note that a row under the line has as its name. */
+export const besideRows = <N extends { note?: string | null }>(nodes: readonly N[], rows: readonly { name: string }[] = []): N[] => nodes.map((n) => (rows.some((r) => r.name === n.note) ? { ...n, note: null } : n));
 /** The place the steps hang from, and how far under it they begin: clear of the stop's words, or of the aircraft. */
 const hangsAt = (p: LinePicture, now: Drawn, h: Hanging) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: stop && !stop.above ? 72 : 36 }; };
 
@@ -249,21 +260,33 @@ function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge
   if (own) {
     const beside = [p.nodes.filter((n) => n.at < own.at).at(-1), p.nodes.find((n) => n.at > own.at)].filter((n) => n !== undefined);
     // So many places fit, where its words stand clear of those of both neighbours. One that stands alone is in nobody's way.
-    const most = !beside.length ? Infinity : width / Math.max(...beside.map((n) => (half(own, p.words) + half(n, p.words) + 6) / Math.abs(n.at - own.at)));
+    const most = !beside.length ? Infinity : width / Math.max(...beside.map((n) => (roomOf(own, p.words) + roomOf(n, p.words) + 6) / Math.abs(n.at - own.at)));
     // At the gate the next frequency is one to set: the stop then goes to the side, as far as the sector needs to be in the picture.
-    const sector = isGate(own) ? p.marks.filter((m) => m.kind === 'sector' && m.at > own.at && m.at <= to).sort((a, b) => a.at - b.at)[0] : undefined, end = sector && own.at + (sector.at - own.at) * (1 + (fade + EDGE * 3) / (width - fade * 2 - half(own, p.words) - BESIDE - EDGE * 5));
-    if (most < to - from) [from, to] = end && end > own.at + most / 2 ? [Math.max(from, end - Math.max(most, end - own.at)), end] : [own.at - most / 2, own.at + most / 2];
+    const sector = isGate(own) ? p.marks.filter((m) => m.kind === 'sector' && m.at > own.at && m.at <= Math.max(to, own.at + FIRST)).sort((a, b) => a.at - b.at)[0] : undefined, end = sector && own.at + (sector.at - own.at) * (1 + (fade + EDGE * 3) / (width - fade * 2 - half(own, p.words) - BESIDE - EDGE * 5));
+    if (most < to - from) [from, to] = end && end > own.at + most / 2 ? [Math.max(from, end - Math.max(most, end - own.at)), end] : GROUND.includes(own.id) ? held(from, to, own.at, most) : [own.at - most / 2, own.at + most / 2];
+    else if (end) to = Math.max(to, end);
   }
-  const flying = share(-1.9, -0.7, now.at), plane = share(-1.4, -0.2, now.at);
+  const flying = share(-1.9, -1, now.at), plane = share(-1.7, -0.5, now.at);
   // The aircraft, the stop with the steps, and the outer stops of the picture stand beside the fade: the picture takes in a little more.
   const seen = p.nodes.filter((n) => n.at >= from && n.at <= to), hung = p.nodes.filter((n) => n.id === hanging?.under);
-  const kept = [...new Set([...hung, ...seen.slice(0, 1), ...seen.slice(-1)])].map((n) => ({ at: n.at, side: half(n, p.words), always: false }));
-  kept.push({ at: now.at, side: plane > 0 ? usual(width) * 0.63 : MARK, always: true });
-  for (let pass = 0; pass < 4; pass++) for (const { at, side, always } of kept) {
-    const low = (first < from ? fade : 0) + side + EDGE + 3, high = width - (last > to ? fade : 0) - side - EDGE - 3, x = ((at - from) / (to - from)) * width;
-    if (x < low && at < to && (always || first < from)) from = to - ((to - at) * width) / (width - low);
-    else if (x > high && at > from && (always || last > to)) to = from + ((at - from) * width) / high;
-  }
+  const beside = (sideOf: (n: LineStop) => number): [number, number] => {
+    let [a, b] = [from, to];
+    const kept = [...new Set([...hung, ...seen.slice(0, 1), ...seen.slice(-1)])].map((n) => ({ at: n.at, side: sideOf(n), always: false }));
+    kept.push({ at: now.at, side: plane > 0 ? usual(width) * 0.63 : MARK, always: true });
+    for (let pass = 0; pass < 4; pass++) for (const { at, side, always } of kept) {
+      const low = (first < a ? fade : 0) + side + EDGE + 3, high = width - (last > b ? fade : 0) - side - EDGE - 3, x = ((at - a) / (b - a)) * width;
+      if (x < low && at < b && (always || first < a)) a = b - ((b - at) * width) / (width - low);
+      else if (x > high && at > a && (always || last > b)) b = a + ((at - a) * width) / high;
+    }
+    return [a, b];
+  };
+  // The room for a time brings no further stop into the picture: the next one stays where the line fades.
+  const named = beside((n) => (TIMED.includes(n.id) ? Math.max(MARK, wide(n.label) / 2) : half(n, p.words))), gone = fade + EDGE + DOT - 1;
+  const ahead = p.nodes.find((n) => n.at > (seen.at(-1)?.at ?? to) && ((n.at - named[0]) / (named[1] - named[0])) * width > width - gone - 1);
+  [from, to] = beside((n) => roomOf(n, p.words));
+  // Nor does the end of the line, for with it the fade would go.
+  const most = Math.min(ahead ? from + ((ahead.at - from) * width) / (width - gone) : Infinity, named[1] < last ? last - 0.02 : Infinity);
+  to = Math.max(Math.min(to, named[1]), Math.min(to, most));
   if (ends) [from, to] = onEdges(p, ends, { from, to, first, last, width, edge }, plane > 0 ? { at: now.at, side: usual(width) * 0.63 } : null);
   const px = width / (to - from);
 
@@ -401,21 +424,29 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const x = v.x(n.at), y = v.y(n.at);
     if (x < v.inn + DOT || x > v.end - DOT) return;
     const under = aircraft && ax - long / 2 - MARK - 1 < x && x < ax + long / 2 + MARK + 1 && Math.abs(y - ay) < MARK * 2;
-    const k = half(n, p.words), last = lastLine(n, p.words), sign = under && isGate(n) ? wide(n.label) / 2 + BESIDE : 0, before = Math.max(k, sign);
+    // On the ground a taxi may stand on either side of the line, by the true width of its name: on a phone a pixel counts.
+    const taxi = r < 4 && GROUND.includes(p.own ?? ''), k = taxi ? widthOf(n.label, 13) / 2 : half(n, p.words), last = lastLine(n, p.words), sign = under && (isGate(n) || n.state === 'at') ? wide(n.label) / 2 + BESIDE : 0, before = Math.max(k, sign);
     // Beside an end of the line the words move in from the page's edge: over their mark, or as far as they need where the aircraft stands on it.
     const side = Math.max(v.edge ?? 0, EDGE), reach = sign ? Infinity : MARK, real = Math.max(widthOf(n.label, 13), widthOf(last, 13)) / 2;
-    const low = v.fadesIn ? x : Math.min(x + reach, side + Math.max(real, sign)), high = v.fadesOut ? x : Math.max(x - reach, v.width - side - real);
+    // Before the fade only a time that is longer than the name moves them in.
+    const over = x + k + 2 - v.end, moves = TIMED.includes(n.id) && over > 0 && over <= MARK && x + wide(n.label) / 2 + 2 <= v.end;
+    const low = v.fadesIn ? x : Math.min(x + reach, side + Math.max(real, sign)), high = v.fadesOut ? x - (moves ? over : 0) : Math.max(x - reach, v.width - side - real);
     const inside = x < low ? low : x > high ? high : x, dot = { stop: n, last, x, y, look: 'dot' as const, wordsX: inside, wordY: 0, timeY: 0 };
     // On a phone the neighbours of the stop at work give way.
-    const gives = v.small && !!busy && busy !== n && now.at < -0.7 && Math.abs(x - v.x(busy.at)) < 96
+    const gives = v.small && !!busy && busy !== n && now.at < -1 && Math.abs(x - v.x(busy.at)) < 96
       // While a stop is at work Connect is the one named after File: Start, right before it, is a point there.
       || (v.small && !!busy && r < 9 && n.id === 'start' && stops.some((s) => s.stop.id === 'connect' && s.look === 'full'));
     const mark: Box = { left: x - MARK - 1, right: x + MARK + 1, top: y - MARK - 1, bottom: y + MARK + 1 };
     // Beside a gate the last stop has its name and time on one side and the landing on the other: the gate's name then stands further out.
-    const rows = isGate(n) ? [[38, 38], sign ? [-40, -40] : [-23, -23], ...(sign ? [[-58, -58], [-92, -92], [74, 74]] : [])] : [[38, 56], [-40, -23]], sides = n.above ? [rows[1], rows[0]] : rows;
+    // A large aircraft has its tail higher than the words of a small one.
+    const tail = Math.min(-40, -long * 0.34 - 8);
+    const rows = isGate(n) ? [[38, 38], sign ? [tail, tail] : [-23, -23], ...(sign ? [[-58, -58], [-92, -92], [74, 74]] : [])] : [[38, 56], [-40, -23]], sides = n.above ? [rows[1], rows[0]] : rows;
     // The tail of the aircraft at the gate reaches over the words of On blocks: they make way for it.
     const moved = n.id === 'on' && now.at > n.at ? [inside, inside - MARK] : [inside];
-    for (const [name, time, wordsX] of (gives ? [] : r < 4 ? sides.slice(0, 1) : sides).flatMap(([a, b]) => moved.map((m) => [a, b, m]))) {
+    const spots = (gives ? [] : r < 4 && !taxi ? sides.slice(0, 1) : sides).flatMap(([a, b]) => moved.map((m) => [a, b, m]));
+    // An estimate is a word longer: between two others the words of a top stand a little beside its mark, or a line higher, before they go. While away that line is for who is online.
+    if (n.id === 'toc' || n.id === 'tod') spots.push(...spots.flatMap(([a, b, m]) => [[a, b, m - 8], [a, b, m + 8]]), ...(p.away ? [] : [[-40 - LINE - 5, -23 - LINE - 5, inside]]));
+    for (const [name, time, wordsX] of spots) {
       const wordY = y + name, timeY = y + time, words: Box = { left: wordsX - before - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
       if (r < 9 && (!free(words) || (Math.abs(name) > 56 && crossed(words)) || (!under && !free(mark)))) continue;
       taken.push(words);
@@ -445,9 +476,9 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const from = Math.max(v.inn, v.x(s.from)), to = Math.min(v.end, v.x(s.to));
     if (!text || to <= from) return;
     const k = wide(text) / 2, tries: Words[] = [];
-    // Last, words longer than their stretch end or begin with it: on a narrow phone the names of the stops on both sides leave no other room.
-    const over = to - from, beside = k * 2 > over ? [(over - k) / over, k / over] : [];
-    for (const parts of [[0.5, 0.3, 0.7, 0.1, 0.9], beside]) for (const dy of isWarning(s.kind) ? NEAREST : [-12, 24, -30, 42, -48, 60, -66, 78, ...(v.small && v.height < 130 ? [-44] : [])]) for (const part of parts) {
+    // Last, words longer than their stretch end or begin with it, or end a little before: on a narrow phone the names of the stops on both sides leave no other room.
+    const over = to - from, beside = k * 2 > over ? [(over - k) / over, k / over] : [], short = beside.length ? [1, 2, 3].map((n) => (over - k - EDGE * n) / over) : [];
+    for (const parts of [[0.5, 0.3, 0.7, 0.1, 0.9], beside, short]) for (const dy of isWarning(s.kind) ? NEAREST : [-12, 24, -30, 42, -48, 60, -66, 78, ...(v.small && v.height < 130 ? [-44] : [])]) for (const part of parts) {
       const x = clamp(from + (to - from) * part, v.inn + k, Math.max(v.inn + k, v.end - k));
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }
@@ -485,7 +516,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     // The frequency goes under the name where one line has no room for both. On a phone the name alone is the last way; before the take-off, where the line is short and has room under it, its words go further from it first.
     const likely = mark.likely ? p.words.likely : null, rest = [mark.frequency, likely].filter(Boolean).join(', '), near = [-16, 26], far = [36, 46, 56, 66, -26, -36, -46, -56];
     const one = { said: [full, likely].filter(Boolean).join(', '), frequency: mark.frequency ?? null, two: false, at: near }, both = { said: mark.label.length > rest.length ? mark.label : rest, frequency: mark.frequency ?? null, two: true, at: near };
-    const ways = !mark.frequency ? [one] : !v.small ? [one, both] : [one, both, ...(now.at < 1 ? [{ ...one, at: far }, { ...both, at: far }] : []), { said: [mark.label, likely].filter(Boolean).join(', '), frequency: null, two: false, at: near }];
+    const ways = !mark.frequency ? [one] : !v.small ? [one, both] : [one, both, ...(now.at < 2 ? [{ ...one, at: far }, { ...both, at: far }] : []), { said: [mark.label, likely].filter(Boolean).join(', '), frequency: null, two: false, at: near }];
     for (const { said, frequency, two, at } of ways) {
       const more = two ? LINE : 0, boxAt = (w: Words): Box => { const b = boxOf(w, sign); return { ...b, bottom: b.bottom + more }; };
       const found = at.flatMap((dy) => (at === far ? ['start', 'end', 'middle'] as const : ['start', 'end'] as const).map((anchor): Words => ({ x: x + (anchor === 'start' ? 8 : anchor === 'end' ? -8 : 0), y: y + dy - (dy < 0 ? more : 0), text: said, anchor })))

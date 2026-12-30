@@ -70,7 +70,7 @@ internal sealed record Moment(int Step, DateTimeOffset At, string Core = "core",
     public static Moment Of(World world, int step, string core, int run, Snapshot? state, string? page, Kept? kept, bool down = false) => new(step, world.Now, core, run)
     {
         State = state, Page = page, Lock = state is null ? null : OpenAsks.Count(state), Kept = kept, Down = down, StoreFails = world.Is("store", "fails"), Unread = UnreadIn(world).ToHashSet(),
-        Connected = world.Client.Connected, Online = world.Client.Online(world.Network.Stamp), Feed = world.Is("internet", "off") || world.Is("network", "down", "limited") ? null : world.Network.Stamp,
+        Connected = world.Client.Connected, Online = world.Client.Online(world.Network.Stamp)?.Callsign, Feed = world.Is("internet", "off") || world.Is("network", "down", "limited") ? null : world.Network.Stamp,
     };
 
     private static IEnumerable<string> UnreadIn(World world)

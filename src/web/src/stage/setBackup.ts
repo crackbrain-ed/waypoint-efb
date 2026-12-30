@@ -1,5 +1,6 @@
 // The Logbook's own settings: the backups, how they stand, and where the history of the network is brought in.
 import { backupWhen, backupWords } from '../backupWords.ts';
+import { TRY_AGAIN } from '../phrases.ts';
 import type { BackupNotice, Snapshot } from '../state.ts';
 import { say } from '../wire/names.ts';
 import { backup, live } from '../wire/select.ts';
@@ -18,9 +19,9 @@ export interface BackupTold { view: BackupView | null; why: string | null; where
 const NOTICE = 'backup-notice';
 function noticeRow(n: BackupNotice, pc: boolean): SettingRow {
   const { title, body } = backupWords(n), button = (press: string, text: string, args = {}): RowPress => ({ press, args, text });
-  const does = n.state === 'failed' ? [button('set.backup.again', 'Try again'), button('set.backup.leave', 'Not now')]
-    : n.state === 'damaged' ? [button('set.backup.use', 'Use it', { at: n.at, flights: n.flights }), button('set.backup.leave', 'Leave it')]
-      : n.state === 'beside' ? [button('set.backup.leave', 'OK')] : [];
+  const does = n.state === 'failed' ? [button('set.backup.again', TRY_AGAIN), button('set.backup.leave', 'Not now')]
+    : n.state === 'damaged' ? [button('set.backup.use', 'Use it', { at: n.at, flights: n.flights }), button('set.backup.leave', 'Close')]
+      : n.state === 'beside' ? [button('set.backup.leave', 'Close')] : [];
   const [main, other] = pc ? does : [];
   return { key: NOTICE, label: title, note: body, ...(main && { control: { kind: 'button', quiet: true, ...main } }), ...(other && { links: [other] }), ...(!pc && does.length > 1 && { more: 'Answer on the PC.' }) };
 }
@@ -30,7 +31,7 @@ export function backupRows({ view, why, where, back }: BackupTold): SettingRow[]
   if (where === 'tablet') return saidOnce([pcRow(KEY, 'Backups of your logbook'), history]);
   if (!view) return [unreadRow(KEY, LABEL, why, 'set.backup.read'), history];
   const pc = where === 'pc', { state, notice } = view, rows = [switchRow({ key: KEY, label: LABEL, note: stands(view), on: backup.on(view), press: 'set.backup.on', mayPress: pc })];
-  if (state !== 'idle') rows.push({ key: 'backup-work', label: state === 'making' ? 'wayPoint is making a copy now.' : 'wayPoint makes the next copy once your flight has ended.' });
+  if (state !== 'idle') rows.push({ key: 'backup-work', label: state === 'making' ? 'Making a copy.' : 'wayPoint makes the next copy once your flight has ended.' });
   else if (notice) rows.push(noticeRow(notice, pc));
   if (back !== null) rows.push({ key: 'backup-back', label: 'Your flights are back', note: `${back} from the backup. The damaged file is kept.` });
   if (view.upgrade) rows.push({ key: 'backup-upgrade', label: 'Copy from before an upgrade', state: 'Kept' });

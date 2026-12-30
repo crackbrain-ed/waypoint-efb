@@ -79,7 +79,7 @@ test('every app is one press away, in the list behind the count and in More, wit
   end();
 });
 
-test('the signs stand under Start while something else is asked, and never beside the small steps', async () => {
+test('the signs stand under Launch while something else is asked, and never beside the small steps', async () => {
   for (const [name, signs] of [['asked', 1], ['start', 0], ['failed', 0]] as const) {
     const { end } = await openLine(view(name)[0]);
     assert.equal(all('.wl-app-strip').length, signs, name);
@@ -89,11 +89,12 @@ test('the signs stand under Start while something else is asked, and never besid
   }
 });
 
-test('on a phone the apps the sentence names are not named again under Start, and only the report, which is in Settings too, is left out', async () => {
+test('on a phone several apps with a press by name have no rows, on the PC they do, and only the report, which is in Settings too, is left out', async () => {
   for (const phone of [false, true]) {
     media.phone = phone;
     const { end } = await openLine(view('many')[0]), steps = document.querySelector('.wl-steps-under')?.textContent ?? '';
-    assert.equal(/vPilot/.test(steps), !phone);
+    assert.equal(/vPilot, closed/.test(steps), !phone);
+    if (phone) for (const name of ['MSFS 2024', 'vPilot', 'Pegasus']) assert.ok(all('.wl-sentence').some((x) => x.textContent!.includes(name)), name);
     assert.equal(all('.wl-app-shell__stage [data-press="more.bring"]').length, 3);
     end();
     const failed = await openLine(view('failed')[0]);
@@ -110,7 +111,47 @@ test('"Start it again" stands once, over the line, and what is left out of the s
     assert.equal(all('.wl-steps-under button:not([data-press="steps.all"])').length, 0);
     one.end();
     const { end } = await openLine(view('twelveRest')[0]);
-    assert.match(document.querySelector('.wl-steps-under')!.textContent!, /\d more running/);
+    const rows = document.querySelectorAll('.wl-steps-under__step');
+    assert.deepEqual([rows.length, document.querySelector('.wl-steps-under__count')!.textContent], phone ? [1, '13 more'] : [5, '9 more']);
+    assert.match(document.querySelector('.wl-steps-under')!.textContent!, /Pegasus, did not start/);
+    end();
+  }
+});
+
+const rowsOf = () => all('.wl-steps-under li').map((x) => x.textContent!);
+test('on a phone the app that is asked about has its row while the rest is counted, in three rows at most, and the count opens them all', async () => {
+  media.phone = true;
+  for (const [name, says] of [['failed', ['Pegasus, did not start', '5 more']], ['unknown', ['vPilot, not known', '5 more']], ['closed', ['MSFS 2024, closed', 'REX Atmos Core, not started', '3 more']], ['notReady', ['MSFS 2024, not ready', 'REX Atmos Core, not started', '3 more']], ['held', ['Active Sky', 'MSFS 2024', '2 more']]] as const) {
+    const [s] = view(name), { page, end } = await openLine(s), rows = rowsOf();
+    assert.deepEqual(rows.map((r, i) => r.startsWith(says[i])), says.map(() => true), `${name}: ${rows.join(' | ')}`);
+    const last = name === 'closed' || name === 'notReady' ? 'BeyondATC' : 'Any2GSX', opened = () => all('.wl-popover, .wl-bottom-sheet').some((x) => x.textContent!.includes(last));
+    assert.equal(opened(), false);
+    page.click(all('[data-press="steps.all"]')[0]);
+    await tick();
+    assert.ok(opened(), name);
+    end();
+  }
+  const { end } = await openLine(view('start')[0]);
+  assert.equal(all('.wl-steps-under__step').length, 6, 'nothing is asked');
+  end();
+});
+
+test('the client is left out under Connect only while its row is drawn', async () => {
+  for (const [name, phone, there] of [['start', false, false], ['failed', false, false], ['failed', true, true], ['unknown', true, false]] as const) {
+    media.phone = phone;
+    const [s] = view(name), { end } = await openLine(s), said = [...all('.wl-line-node'), ...all('.wl-line__said li'), ...all('.wl-line__press')].map((x) => x.getAttribute('aria-label') ?? x.textContent!).filter((t) => t.startsWith('Connect')).join();
+    assert.equal(/vPilot/.test(said), there, `${name} ${phone}: ${said}`);
+    end();
+  }
+});
+
+test('without the PC a row that failed says when it was read, drawn and aloud', async () => {
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const { end } = await openLine(view('failed')[0], { lost: true }), row = all('.wl-steps-under__step').find((x) => x.textContent!.startsWith('Pegasus'))!;
+    assert.match(row.textContent!, /^Pegasus, did not start, last read \d\d:\d\dZ/);
+    assert.equal(row.querySelector('.wl-said'), null);
+    assert.match(document.querySelector('.wl-steps-under__whole [role="status"]')!.textContent!, /last read \d\d:\d\dZ$/);
     end();
   }
 });

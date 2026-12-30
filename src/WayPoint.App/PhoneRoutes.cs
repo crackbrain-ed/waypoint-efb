@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Session;
 
@@ -10,7 +11,7 @@ public static class PhoneRoutes
 {
     private sealed record SwitchBody(bool? On, string? Address);
 
-    private const string OnThePc = "Phone and tablet access is turned on and off on the PC.";
+    private const string OnThePc = "Phone and tablet access is switched on and off on the PC.";
 
     public static void Map(WebApplication app, PhoneAccess phone, PinLock pin, WebServer.Where where)
     {
@@ -19,7 +20,7 @@ public static class PhoneRoutes
         WebServer.PcOnlyRoute(app.MapPost("/api/settings/phone", async (HttpRequest request) =>
         {
             if (await WebServer.Body<SwitchBody>(request) is not { On: { } on } body)
-                return WebServer.Refused(400, "bad-body", "wayPoint didn't understand that. Nothing was changed.");
+                return WebServer.Refused(400, "bad-body", Words.NotUnderstood);
             if (!on)
             {
                 await phone.TurnOffAsync();

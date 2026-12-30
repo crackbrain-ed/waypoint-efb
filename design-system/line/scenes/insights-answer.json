@@ -1,8 +1,8 @@
 {
  "words": {
   "back": "Insights",
-  "unread": "This answer can't be read now.",
-  "again": "Try again",
+  "unread": "This answer was not read.",
+  "again": "Read again",
   "how": "How this is measured",
   "plain": "Show it without this choice",
   "list": {
@@ -20,9 +20,9 @@
    "how": {
     "title": "How do I touch down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -35,9 +35,9 @@
    "how": {
     "title": "How good is the plan?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Air time is take-off to touchdown. The wind part is the wind met against the wind in the plan, over the same way. One type at a time: types are never mixed in a middle. The wind you met is the sim's: with live weather off, or a preset, it is not the weather the plan was made for. wayPoint can't tell which was set, so those flights count too. Fuel is left out: the sim's reading may not be your aircraft's own. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Air time is take-off to touchdown. The wind part is the wind met against the plan's, over the same way. One type at a time: types are never mixed. The wind you met is the sim's. With live weather off or a preset, the plan was made for other weather. wayPoint doesn't know which was set, so those flights count too. Fuel is left out: the sim's fuel may not be your aircraft's own. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -50,9 +50,9 @@
    "how": {
     "title": "Am I stable at 1,000 ft?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less, sink 1,000 ft/min or less and steady within 400, landing flaps set, gear down, needles within half. The speed over your touchdown speed is shown beside it and is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. Method insights 1, scores draft 3.",
+     "method": "Stable at a gate: speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400. Landing flaps are set, the gear is down and the needles are within half. The speed over your touchdown speed is not part of the gate. Without a reading of the needles that part is left out. Your first 10 flights stand beside your last 10. This takes 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -116,7 +116,7 @@
       },
       {
        "id": "eve",
-       "text": "Hour of Start"
+       "text": "Hour of Dispatch"
       },
       {
        "id": "reg",
@@ -127,7 +127,7 @@
     "what": "Stable at 1,000 ft. All 179 flights with the XTWN, by airport.",
     "signs": null,
     "notes": [
-     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
+     "Groups differ by chance too. This says what goes together, not why."
     ],
     "rows": [
      {
@@ -258,9 +258,9 @@
    "how": {
     "title": "How do I touch down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -311,7 +311,7 @@
       },
       {
        "id": "eve",
-       "text": "Hour of Start"
+       "text": "Hour of Dispatch"
       },
       {
        "id": "reg",
@@ -331,7 +331,7 @@
     "notes": [
      "wayPoint doesn't know where 1 flight belongs, so it is in no group.",
      "1 flight is still being worked out and in no group yet.",
-     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
+     "Groups differ by chance too. This says what goes together, not why."
     ],
     "rows": [
      {
@@ -462,9 +462,9 @@
    "how": {
     "title": "Where do I start down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -511,7 +511,7 @@
       },
       {
        "id": "eve",
-       "text": "Hour of Start"
+       "text": "Hour of Dispatch"
       },
       {
        "id": "reg",
@@ -525,7 +525,7 @@
      "middle": "the middle, from 8 flights on"
     },
     "notes": [
-     "Groups of flights differ by chance too, so no difference is named here: it says what goes together, not why."
+     "Groups differ by chance too. This says what goes together, not why."
     ],
     "rows": [
      {
@@ -827,7 +827,7 @@
   "unknown": {
    "question": "How do I touch down?",
    "title": "wayPoint can't show this answer",
-   "cant": "The address asks for something that this question or your flights do not have."
+   "cant": "The address names a choice that your flights or this question doesn't have."
   },
   "reading": {
    "question": "How do I touch down?",
@@ -836,14 +836,14 @@
    "how": {
     "title": "How do I touch down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
    },
-   "reading": "Reading your logbook…"
+   "reading": "Reading your logbook"
   },
   "unread": {
    "question": "How do I touch down?",
@@ -852,14 +852,14 @@
    "how": {
     "title": "How do I touch down?",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "Through 9 Jan",
-     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the limit of the type, hard from there on. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 values a second and can be off by up to 0.4 G. The sim's G can differ from a real recorder's. Your first 10 flights stand beside the last 10 from 60 flights with that value on one type, for Dispatch to off blocks from 60 flights in all. \"Changed\" stands when at least 16 of your last 20 values each lie beyond 30 of the 40 before them, all on the same side. It takes 60 flights with that value on one type, for Dispatch to off blocks 60 flights in all, and goes once you have opened the answer. Method insights 1, scores draft 3.",
+     "method": "Soft is under 1.2 G, good to 1.5 G, firm to the type's limit. From there it is hard. Soft and good count the same. Softer is not better. The G is the highest of every sim frame around the contact. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Your first 10 flights stand beside your last 10. \"Changed\" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer. Both comparisons take 60 flights with that value on one type. Dispatch to off blocks takes 60 flights in all. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
    },
-   "unread": "wayPoint can't read the flight file."
+   "unread": "Your flights file was not read."
   }
  }
 }

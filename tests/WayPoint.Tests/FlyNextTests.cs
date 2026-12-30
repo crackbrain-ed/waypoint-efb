@@ -34,7 +34,7 @@ public sealed class FlyNextTests
             GoBook.Flight(1, "XEXA", "XEXB", ended: GoBook.At("XEXC"), landed: false), GoBook.Flight(1, "XEXA", "XEXB", ended: GoBook.At("XEXF", -1.5)),
             GoBook.Flight(1, "XEXA", "XEXB", ended: GoBook.At("XEXC", 30)), Flight(1, "XEXA", null),
         })
-            Assert.Equal("Can't tell where your last flight ended. The sim is not read now.", Nothing(View(GoBook.Own(Flight(0, "XEXA", "XEXD"), last))));
+            Assert.Equal("wayPoint doesn't know where your last flight ended. The sim is not read now.", Nothing(View(GoBook.Own(Flight(0, "XEXA", "XEXD"), last))));
     }
 
     private static string Nothing(FlyNextView view)
@@ -98,8 +98,8 @@ public sealed class FlyNextTests
         Assert.Equal([("place", "XEXD")], there.Offers.Select(o => (o.Kind, o.To)));
         Assert.Contains(View(GoBook.Own(Rows), GoBook.Sim("XEXA")).Offers, o => o.Kind == "way");
         // Read, and at no airport or between two: the last flight's stand is not where the aircraft is.
-        Assert.Equal("Can't tell at which airport the sim stands.", Nothing(View(GoBook.Own(Rows), (10, 10))));
-        Assert.Equal("Can't tell at which airport the sim stands.", Nothing(View(GoBook.Own(Rows), (-40.025, -25))));
+        Assert.Equal("Not known at which airport the sim stands.", Nothing(View(GoBook.Own(Rows), (10, 10))));
+        Assert.Equal("Not known at which airport the sim stands.", Nothing(View(GoBook.Own(Rows), (-40.025, -25))));
     }
 
     [Fact]
@@ -151,8 +151,8 @@ public sealed class FlyNextTests
         Assert.Equal((0, 0), (Offer(With(0, 1), "place")!.Unreadable, Offer(With(0, 1), "type")!.Unreadable));
         Assert.Equal((1, 0), (Offer(With(1, 1), "place")!.Unreadable, Offer(With(1, 1), "type")!.Unreadable));
         Assert.Equal((1, 1), (Offer(With(-1, 1), "place")!.Unreadable, Offer(With(3, 1), "type")!.Unreadable));
-        Assert.EndsWith(" there. 1 flight can't be read, and may have been there since.", FlyNext.Say(Offer(With(1, 1), "place")!));
-        Assert.EndsWith(" wayPoint. 2 flights can't be read, and may have been on it since.", FlyNext.Say(Offer(With(3, 2), "type")!));
+        Assert.EndsWith(" there. 1 flight not read; it may have been there since.", FlyNext.Say(Offer(With(1, 1), "place")!));
+        Assert.EndsWith(" wayPoint. 2 flights not read; they may have been on it since.", FlyNext.Say(Offer(With(3, 2), "type")!));
     }
 
     /// <summary>Counted here a second way, from what the flight was made of.</summary>
@@ -218,7 +218,7 @@ public sealed class FlyNextTests
     {
         Assert.Equal("No flight with wayPoint yet.", Nothing(View(GoBook.Own())));
         foreach (var some in new[] { GoBook.Own() with { Unreadable = 1 }, GoBook.Own() with { Unfinished = [Books.Day0] } })
-            Assert.Equal("Can't tell where your last flight ended. The sim is not read now.", Nothing(View(some)));
+            Assert.Equal("wayPoint doesn't know where your last flight ended. The sim is not read now.", Nothing(View(some)));
         Assert.Equal(("XEXC", 0), (View(GoBook.Own(), GoBook.Sim("XEXC")).Stand.Code, View(GoBook.Own(), GoBook.Sim("XEXC")).Offers.Count));
         Assert.Equal([("way", "XEXB")], View(GoBook.Own(Flight(0, "XEXB", "XEXA"))).Offers.Select(o => (o.Kind, o.To)));
         Assert.Equal("Your flights are still being read.", Nothing(View(GoBook.Own(Rows) with { ToCome = 3 })));

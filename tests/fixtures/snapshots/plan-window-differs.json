@@ -109,7 +109,7 @@
         "state": "current",
         "kind": "seen",
         "title": "Generate the plan",
-        "line": "Reg is X-EXMQ on SimBrief\u0027s page, and wayPoint sent X-EXMP. Press Look at the form, correct it, then press Generate Flight there.",
+        "line": "Reg is X-EXMQ on SimBrief\u0027s page, and wayPoint sent X-EXMP. Correct it there, then press Generate Flight.",
         "raisedAt": "2026-01-10T10:00:00\u002B00:00",
         "closedAt": null,
         "fact": null,
@@ -119,7 +119,7 @@
         "open": "Look at the form",
         "differs": {
           "said": "wayPoint did not press Generate Flight: Reg is not the same.",
-          "then": "Check the form, correct it and press Generate Flight there.",
+          "then": "Correct it on the form, then press Generate Flight there.",
           "here": {
             "name": "This flight",
             "value": "X-EXMP"
@@ -139,7 +139,7 @@
         "state": "waiting",
         "kind": "seen",
         "title": "Load the aircraft at XEXA",
-        "line": "In the World Map pick XEXA, a gate and the aircraft, then Fly.",
+        "line": "In the World Map choose a stand there, then press Fly.",
         "raisedAt": "2026-01-10T10:00:00\u002B00:00",
         "closedAt": null,
         "fact": null,

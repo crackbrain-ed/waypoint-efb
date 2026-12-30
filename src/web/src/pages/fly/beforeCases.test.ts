@@ -55,7 +55,7 @@ test('risks 1, 3 and 5: every state of the jumpseat has the words and the presse
   for (const at of JUMPS) {
     const view = jumpsTo(at, { says: 'Example words.' }), b = await openBefore(view), row = activities['act.jumpseat'] as { done: readonly string[] };
     const of = jumpseatSays(view.snapshot.jumpseat!, 'XEXD', 'Example Air', view.snapshot.now), all = `${words(b)} ${text(b, '.wl-page-before__under')}`;
-    assert.ok(all.includes(`${of.words}${of.as ?? ''}`.replaceAll('*', '').replace(/(…|\.)$/, '').trim()), `${at}: ${all}`);
+    assert.ok(all.includes(`${of.words}${of.as ?? ''}`.replaceAll('*', '').replace(/\.$/, '').trim()), `${at}: ${all}`);
     const shown = b.page.all('.wl-app-shell__side button, .wl-page-before__under button').map((e) => e.textContent!.trim());
     for (const p of of.presses) assert.ok(shown.includes(p.words), `${at}: ${p.words} in ${shown.join(', ')}`);
     assert.ok(waysOn(b) > 0 || at === 'reading' || at === 'noAnswer', at);
@@ -123,7 +123,7 @@ test('an airport near the aircraft is not another one, and a position of an earl
 
 test('risk 2: after an unclear answer wayPoint only looks, and nothing on the page asks for a booking', async () => {
   const { dispatchViews } = await import('../../testing/dispatchViews.ts');
-  const views = { unsure: 'Try again', looked: 'Try again', lookedAt: 'Look at vAMSYS', pageUnknown: 'Look at vAMSYS', refused: 'Look at vAMSYS', lookHeld: 'Do the security check', earlier: 'Try again', earlierLooked: 'Try again', earlierLookedAt: 'Look at vAMSYS',
+  const views = { unsure: 'Look for the booking', looked: 'Look for the booking', lookedAt: 'Look at vAMSYS', pageUnknown: 'Look at vAMSYS', refused: 'Look at vAMSYS', lookHeld: 'Do the security check', earlier: 'Look for the booking', earlierLooked: 'Look for the booking', earlierLookedAt: 'Look at vAMSYS',
     inOwnBrowser: 'Look at vAMSYS', locked: 'Try again', unread: 'Look at vAMSYS' } as const;
   for (const [view, button] of Object.entries(views) as [keyof typeof views, string][]) {
     const { page, sent, end } = await openLine(dispatchViews[view]()[0]);
@@ -168,7 +168,7 @@ test('each other press sends what today sends: a sign-in, the window, the report
 });
 
 test("another plan of the planner's: nothing starts before the pilot has chosen, and both ways lead on", async () => {
-  for (const [label, to] of [['Make a new plan', null], ['Fly that plan', 'XEXC']] as const) {
+  for (const [label, to] of [['Generate a new plan', null], ['Fly that plan', 'XEXC']] as const) {
     const b = await openBefore(caseViews.otherPlan());
     assert.equal(words(b), "SimBrief's latest plan is XEXA to XEXC.");
     assert.ok(!dispatch(b));
@@ -186,7 +186,7 @@ test('risks 1 and 3: a jumpseat is said also where the list can not be read: it 
   for (const at of JUMPS) for (const [name, lists] of UNLISTED) {
     const b = await openBefore(jumpsTo(at, { says: 'Example words.' }, lists)), view = jumpsTo(at, { says: 'Example words.' }), all = `${words(b)} ${text(b, '.wl-page-before__under')}`, of = `${at}, ${name}`;
     const said = jumpseatSays(view.snapshot.jumpseat!, null, 'Example Air', view.snapshot.now);
-    assert.ok(all.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '').replace(/(…|\.)$/, '').trim().slice(0, 25)), `${of}: ${all}`);
+    assert.ok(all.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '').replace(/\.$/, '').trim().slice(0, 25)), `${of}: ${all}`);
     assert.equal(!!dispatch(b), !['working', 'reading', 'noAnswer', 'signedOut', 'chooseAirline', 'robotCheck'].includes(at), of);
     if (dispatch(b)) assert.ok(!dispatch(b).disabled, of);
     else assert.ok(!/Press Dispatch/.test(all), of);
@@ -203,7 +203,7 @@ test('signed out by now: what became of the jumpseat is still said, and nothing 
     const view = jumpsTo(at, { says: 'No seat.' });
     Object.assign(view.snapshot, { sessions: { ...view.snapshot.sessions, vamsys: 'signedOut' } });
     const b = await openBefore(view);
-    assert.equal(words(b), 'You are signed out of vAMSYS.');
+    assert.equal(words(b), "You're signed out of vAMSYS.");
     const said = jumpseatSays(view.snapshot.jumpseat!, 'XEXD', 'Example Air', view.snapshot.now), under = text(b, '.wl-page-before__under');
     assert.ok(under.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '')), `${at}: ${under}`);
     assert.equal(b.page.all('[data-press="fly.jumpseat"], [data-press="fly.jumpseat.other"]').filter((e) => !/did not go through/.test(e.textContent!)).length, 0, at);
@@ -214,7 +214,7 @@ test('signed out by now: what became of the jumpseat is still said, and nothing 
 test('a jumpseat that waits for the pilot and a list that asks the same say it once, with one press', async () => {
   for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) for (const list of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
     const b = await openBefore(jumpsTo(at, {}, airlineLists({ at: list }))), under = text(b, '.wl-page-before__under'), same = at === list || (at !== 'signedOut' && list !== 'signedOut');
-    assert.equal(/You are signed out of|asks whether|asks which/.test(under), !same, `${at}, ${list}: ${under}`);
+    assert.equal(/You're signed out of|asks whether|asks which/.test(under), !same, `${at}, ${list}: ${under}`);
     assert.equal(b.page.all('.wl-app-shell__side button, .wl-page-before__under button').filter((e) => /^fly\.(signIn|lists\.show)$/.test((e as HTMLElement).dataset.press!)).length, same ? 1 : 2, `${at}, ${list}`);
     assert.ok(!dispatch(b), at);
     b.end();
@@ -408,7 +408,7 @@ test('E9b.7: every outcome of a switch of the airline is said, also beside a cas
     const airline = { name: 'Example Air', from: 'select' as const, choices: 2, list, switch: { at, name: 'Sample Wings' } }, seen: string[] = [];
     for (const view of [before('vamsysVatsim', booked), caseViews.unsent()]) { const b = await openBefore({ ...view, lists: airlineLists({ airline }) }); seen.push(`${words(b)} ${text(b, '.wl-page-before__under')}`); assert.ok(waysOn(b) > 0 || b.page.all('.wl-select-box').length > 1, at); b.end(); }
     const said = (await import('../../flyModel.ts')).airlineSays(airline).words;
-    if (said) for (const one of seen) assert.ok(one.includes(said.replace(/[….]$/, '')), `${at}: ${said} in ${one}`);
+    if (said) for (const one of seen) assert.ok(one.includes(said.replace(/\.$/, '')), `${at}: ${said} in ${one}`);
   }
 });
 
@@ -445,7 +445,7 @@ test('the last flights stand under the first screen: three rows, a finished one 
   assert.match(rows[1].textContent!, /XEXC to XEXB.*Ended incomplete/);
   b.end();
   // Without flights the words stand in the empty part under the line, and nothing is under the page: it does not scroll.
-  for (const [value, says] of [[[], 'No flights yet.'], [null, "wayPoint can't read the flight file."]] as const) {
+  for (const [value, says] of [[[], 'No flights yet.'], [null, 'Your flights file was not read.']] as const) {
     const view = before('vamsysVatsim');
     view.snapshot.recent = value as never;
     const one = await openBefore(view);

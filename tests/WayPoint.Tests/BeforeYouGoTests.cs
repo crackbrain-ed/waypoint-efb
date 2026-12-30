@@ -105,8 +105,8 @@ public sealed class BeforeYouGoTests
         NotFirst(None1 + " Brought in with this airport: 1 session.", GoBook.Own(one) with { Sessions = [GoBook.Session(-9, "XEXB", "XEXC"), GoBook.Session(-8, "XEXB", "XEXA")] });
         NotFirst(None1 + " Brought in with this airport: 1 session.", GoBook.Own(one) with { Sessions = [GoBook.Session(-9, "XEXC", null)] });
         NotFirst(None1 + " Brought in without both airports: 2 sessions.", GoBook.Own(one) with { Sessions = [GoBook.Session(-9, null, null), GoBook.Session(-8, null, "XEXA")] });
-        NotFirst(None1 + " 1 more can't be read, or was not recorded to the end.", GoBook.Own(one) with { Unreadable = 1 });
-        NotFirst(None1 + " 2 more can't be read, or were not recorded to the end.", GoBook.Own(one) with { Unreadable = 1, Unfinished = [Books.Day0.AddDays(-3)] });
+        NotFirst(None1 + " 1 more not read, or not recorded to the end.", GoBook.Own(one) with { Unreadable = 1 });
+        NotFirst(None1 + " 2 more not read, or not recorded to the end.", GoBook.Own(one) with { Unreadable = 1, Unfinished = [Books.Day0.AddDays(-3)] });
         NotFirst(None1 + " Still to be read: 40 flights.", GoBook.Own(one) with { ToCome = 40 });
         // No airport and no place; cut off in the air, far away; and one that began there.
         const string May = " 1 of them may have been there.";
@@ -121,12 +121,12 @@ public sealed class BeforeYouGoTests
         Assert.Equal("1 landing there in 3 flights with wayPoint. 2 other flights may have been there.", Line(View(GoBook.Own(Flight(0, null), Flight(1), Flight(2, null))), "been"));
         // No flight that counts is not no flight.
         const string Uncounted = "No flight with wayPoint that can be counted yet.";
-        NotFirst(Uncounted + " 1 can't be read, or was not recorded to the end.", GoBook.Own() with { Unreadable = 1 });
-        NotFirst(Uncounted + " 1 can't be read, or was not recorded to the end.", GoBook.Own() with { Unfinished = [Books.Day0] });
+        NotFirst(Uncounted + " 1 not read, or not recorded to the end.", GoBook.Own() with { Unreadable = 1 });
+        NotFirst(Uncounted + " 1 not read, or not recorded to the end.", GoBook.Own() with { Unfinished = [Books.Day0] });
         NotFirst(Uncounted + " Still to be read: 3 flights.", GoBook.Own() with { ToCome = 3 });
         // It began nobody knows where.
         NotFirst("Your 1 flight with wayPoint may have been there.", GoBook.Own(GoBook.Flight(0, null, "XEXB")));
-        NotFirst("Your 1 flight with wayPoint may have been there. 1 more can't be read, or was not recorded to the end.", GoBook.Own(Flight(0, null)) with { Unreadable = 1 });
+        NotFirst("Your 1 flight with wayPoint may have been there. 1 more not read, or not recorded to the end.", GoBook.Own(Flight(0, null)) with { Unreadable = 1 });
 
         // It landed for certain, at no known airport, and far from this one.
         Assert.True(View(GoBook.Own(GoBook.Flight(0, "XEXA", "XEXB", ended: GoBook.At("XEXB", 30)))).Been.First);
@@ -217,9 +217,9 @@ public sealed class BeforeYouGoTests
         Assert.Equal("3:20 h on each of 2 flights on this route on the XTWN.", Line(two, "airTime"));
 
         var four = View(GoBook.Own(Landing(0, 241, 6, true), Landing(1, 60, 9, false), Landing(2, null, 4, null), Landing(3, 241, 0, true)), plan: 5);
-        Assert.Equal("24L on 2 of 4 landings, 06 on 1. Can't tell on 1.", Line(four, "runways"));
-        Assert.Equal("6 min, the middle of 3 landings. The plan gives 5 min. Can't tell on 1.", Line(four, "taxiIn"));
-        Assert.Equal("Stable at 1,000 ft on 2 of 3 landings. Can't tell on 1.", Line(four, "stable"));
+        Assert.Equal("24L on 2 of 4 landings, 06 on 1. Not known on 1.", Line(four, "runways"));
+        Assert.Equal("6 min, the middle of 3 landings. The plan gives 5 min. Not known on 1.", Line(four, "taxiIn"));
+        Assert.Equal("Stable at 1,000 ft on 2 of 3 landings. Not known on 1.", Line(four, "stable"));
         Assert.Equal("4 landings there in 4 flights with wayPoint.", Line(four, "been"));
     }
 

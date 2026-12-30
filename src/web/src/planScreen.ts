@@ -62,7 +62,7 @@ function filingSection(s: Snapshot): Section | null {
   if (active || !plan || !network?.filing.differences.length || !checks.some((c) => c.id === 'filing' && c.state === 'differs')) return null;
   return {
     ...filingDiffer(network, plan.madeAt, networkOf(s.flight?.start?.scenario)),
-    actions: [{ what: 'filingRead', words: 'Check again', disabled: network.filing.reading }],
+    actions: [{ what: 'filingRead', words: 'Look for my plan', disabled: network.filing.reading }],
   };
 }
 

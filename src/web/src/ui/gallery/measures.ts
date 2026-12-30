@@ -56,7 +56,7 @@ export const spread = (name: string, all: readonly (number | null)[]): SpreadRow
 /** The five measures of the last `n` flights. */
 export const spreads = (n: number): SpreadRow[] => ([['Air time', -16, 13, -4], ['Taxi out', -3, 9, 2], ['Taxi in', -3, 6, 1], ['Dispatch to off blocks', -6, 11, 15], ['On stand', -10, 31, 14]] as const).map(([name, from, to, last]) => spread(name, [...jumping(n - 1, from, to), last]));
 export const PLAN: Omit<PlanSpreadProps, 'rows'> = {
-  label: 'Minutes against the plan, a point for each flight.', words: { plan: 'plan', unit: 'min' }, head: ['Measure', 'Last flight', 'Middle', 'Every flight'], none: "can't tell",
+  label: 'Minutes against the plan, a point for each flight.', words: { plan: 'plan', unit: 'min' }, head: ['Measure', 'Last flight', 'Middle', 'Every flight'], none: 'not known',
   signs: { last: 'last flight', each: 'each flight', middle: 'the middle' }, empty: 'No flight had a plan.',
 };
 
@@ -64,13 +64,13 @@ export const WAY: Omit<WayLinesProps, 'points'> = {
   label: 'The wind along the way, told and met.', words: { over: 'behind', under: 'ahead', unit: 'kt', from: 'XEXB', to: '541 NM' }, head: ['Point', 'Told', 'Met'],
   signs: { told: 'told in the plan', met: 'met' }, empty: "The wind along the way can't be drawn.",
 };
-const MILES = [6, 41, 96, 188, 290, 377, 452, 508, 541], blows = (kt: number | null) => (kt === null ? "can't tell" : `${Math.abs(kt)} kt ${kt > 0 ? 'behind' : 'ahead'}`);
+const MILES = [6, 41, 96, 188, 290, 377, 452, 508, 541], blows = (kt: number | null) => (kt === null ? 'not known' : `${Math.abs(kt)} kt ${kt > 0 ? 'behind' : 'ahead'}`);
 export const way = (told: (number | null)[], met: (number | null)[]): WayPoint[] => MILES.map((nm, i) => ({ name: `XAAA${'ABCDEFGHI'[i]}`, nm, told: told[i], met: met[i], toldText: blows(told[i]), metText: blows(met[i]) }));
 
 const aside = (feet: number) => (feet ? `${Math.abs(feet)} ft ${feet > 0 ? 'right' : 'left'}` : 'on the centreline');
 export const landing = (i: number, past: number | null, side: number | null, g: number | null): RunwayLanding => ({
-  id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA`, past, side, touch: g === null ? null : g > 1.5 ? 'firm' : 'soft', figure: g === null ? "can't tell" : `${g.toFixed(2)} G`,
-  place: past === null ? "can't tell" : side === null ? `about ${long(past)} ft past the threshold` : past < 0 ? `about ${long(-past)} ft before the threshold, ${aside(side)}` : `about ${long(past)} ft past the threshold, ${aside(side)}`,
+  id: `f${i}`, name: `${i + 1} Dec, XEXB to XEXA`, past, side, touch: g === null ? null : g > 1.5 ? 'firm' : 'soft', figure: g === null ? 'not known' : `${g.toFixed(2)} G`,
+  place: past === null ? 'not known' : side === null ? `about ${long(past)} ft past the threshold` : past < 0 ? `about ${long(-past)} ft before the threshold, ${aside(side)}` : `about ${long(past)} ft past the threshold, ${aside(side)}`,
 });
 const PLACES: [past: number, side: number, g: number][] = [
   [1200, -10, 1.21], [1300, 0, 1.18], [1300, 10, 1.55], [1300, 20, 1.3], [1400, -10, 1.24], [1400, 20, 1.2], [1500, 20, 1.33], [1600, -30, 1.41], [1600, -10, 1.27], [1600, 0, 1.19], [1700, 0, 1.72], [1800, -10, 1.36], [1800, 10, 1.22], [1800, 20, 1.25], [2100, 10, 1.31], [2200, -10, 1.29], [2300, 10, 1.62], [2100, 0, 1.24],

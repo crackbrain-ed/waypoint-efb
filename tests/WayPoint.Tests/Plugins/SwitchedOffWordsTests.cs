@@ -14,9 +14,9 @@ internal static class SwitchedOffWords
     /// <summary>What wayPoint does with each of them, by the verbs of its sentences.</summary>
     private static string[] Does(string id) => id switch
     {
-        "vamsys" => ["books", "is booking", "fills in", "handles", "completes", "submits"],
-        "simbrief" => ["reads", "makes", "files", "checks", "connects", "handles", "completes", "submits", "picks up", "waits for SimBrief", "is reading", "is filing"],
-        "vatsim" => ["files", "checks", "connects", "is filing", "is checking", "keeps looking"],
+        "vamsys" => ["books", "fills in", "handles", "completes", "submits"],
+        "simbrief" => ["reads", "makes", "files", "checks", "connects", "handles", "completes", "submits", "picks up", "waits for SimBrief", "generates"],
+        "vatsim" => ["files", "checks", "connects", "keeps looking"],
         _ => [],
     };
 
@@ -24,7 +24,8 @@ internal static class SwitchedOffWords
     public static IReadOnlyList<string> Promised(string id, string line) =>
     [
         .. Regex.Matches(line, $@"wayPoint (then )?({string.Join('|', Does(id).DefaultIfEmpty("(?!)"))})\b(?! no plan)").Select(m => m.Value),
-        .. id == "simbrief" ? Regex.Matches(line, "is open in your browser").Select(m => m.Value) : [],
+        // Its sentences at work that don't name wayPoint.
+        .. Regex.Matches(line, id switch { "simbrief" => "is open in your browser|Reading it\\.", "vamsys" => "^(Opening|Finding|Choosing|Setting|Checking) (the|network) ?|^Looking in ", "vatsim" => "^Checking your plan", _ => "(?!)" }).Select(m => m.Value),
     ];
 }
 
@@ -64,7 +65,7 @@ public sealed class SwitchedOffWordsTests
                         foreach (var line in lines) Assert.Empty(SwitchedOffWords.Promised(id, line.Does));
                     // Its own line says that it is off, claims nothing for wayPoint and has no switch.
                     foreach (var own in lines.Where(l => l.Id == id)) Assert.Equal((false, null, true, $"{own.Name} is switched off."), (own.ByWayPoint, own.Control, own.PluginOut, own.Does));
-                    if (id == "adsblol") Assert.DoesNotContain(lines, l => l.Does.Contains("free source is used", StringComparison.Ordinal));
+                    if (id == "adsblol") Assert.DoesNotContain(lines, l => l.Does.Contains("a free source", StringComparison.Ordinal));
                 }
     }
 
@@ -174,7 +175,7 @@ public sealed class SwitchedOffWordsTests
                 Assert.Equal((null, null, null), (ask.Window, ask.Open, ask.Differs));
                 lines.Add(ask.Line);
             }
-        Assert.Equal(["SimBrief is switched off, so wayPoint reads no plan. Make your own, then press I've generated it to go on."], lines.Distinct());
+        Assert.Equal(["SimBrief is switched off, so wayPoint reads no plan. Generate your own, then press I've generated it."], lines.Distinct());
         foreach (var at in Enum.GetValues<BookingAt>().Cast<BookingAt?>().Append(null))
             foreach (var (window, pressed) in new[] { (false, false), (true, false), (true, true) })
             {
@@ -196,7 +197,7 @@ public sealed class SwitchedOffWordsTests
         flow.Read(new PlanAnswer.NoAnswer("timeout"), Support.T0);
         Assert.Contains("again", Ask(flow).Line);
         flow.PlannerOff = true;
-        Assert.Equal((false, "SimBrief is switched off, so wayPoint reads no plan. Make your own, then press I've generated it to go on."), (Ask(flow).Stalled, Ask(flow).Line));
+        Assert.Equal((false, "SimBrief is switched off, so wayPoint reads no plan. Generate your own, then press I've generated it."), (Ask(flow).Stalled, Ask(flow).Line));
     }
 
     /// <summary>The press already made is still waited for, and said so.</summary>
@@ -205,7 +206,7 @@ public sealed class SwitchedOffWordsTests
     {
         var flow = Flow(Tools.SimBriefOffline);
         flow.Press(Support.T0);
-        (flow.PressedInThisRun, flow.Making) = (true, new(MakingAt.Pressed));
-        Assert.Equal(("working", "wayPoint pressed Generate and waits for SimBrief's plan. Nothing to press."), (Ask(flow).Window, Ask(flow).Line.Replace("Generate Flight", "Generate", StringComparison.Ordinal)));
+        flow.Making = new(MakingAt.Pressed);
+        Assert.Equal(("working", "Waiting for SimBrief's plan."), (Ask(flow).Window, Ask(flow).Line));
     }
 }

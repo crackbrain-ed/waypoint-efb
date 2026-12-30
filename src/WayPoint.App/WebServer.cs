@@ -16,6 +16,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using WayPoint.Core;
 using WayPoint.Core.Airports;
 using WayPoint.Core.Apps;
 using WayPoint.Core.Insights;
@@ -343,7 +344,7 @@ public static class WebServer
             var (result, debrief) = await worker.DebriefAsync(id);
             if (debrief is not null) return Results.Json(debrief, Snapshot.Json);
             return result == CommandResult.StoreUnavailable
-                ? Failure(503, "store-unavailable", "wayPoint can't read the flight file.")
+                ? Failure(503, "store-unavailable", Words.FlightFileUnread)
                 : Refusal(result);
         });
         app.MapPost("/api/flights/{id}/plan/open", async (string id, HttpRequest request) =>
@@ -486,7 +487,7 @@ public static class WebServer
                 ResetService.Result.FlightOpen => Failure(409, "flight-open", ResetService.FlightOpenReason),
                 ResetService.Result.WordMissing => Failure(400, "word-missing", $"Type {ResetService.EraseWord} to erase everything. Nothing was changed."),
                 ResetService.Result.CopyClosed => Failure(409, "copy-closed", "No place was chosen for the copy. Nothing was reset."),
-                _ => Failure(503, "copy-failed", "The copy could not be saved there. Nothing was reset."),
+                _ => Failure(503, "copy-failed", "The copy was not saved there. Nothing was reset. Choose another place."),
             };
         }).WithMetadata(new OpensWindow()), OnThePc);
     }
@@ -509,7 +510,7 @@ public static class WebServer
     private sealed record ReadBody(string? Reason);
     private sealed record UsePlanBody(string? RequestId);
     private sealed record NoBookingBody(DateTimeOffset? Press);
-    /// <param name="Plan">With "Yes, fly it": the plan that was shown.</param>
+    /// <param name="Plan">With "Use this plan": the plan that was shown.</param>
     private sealed record FlyBookingBody(string? Scenario, string? Plan, string? From, string? To);
     private sealed record NotItsPlanBody(string? Plan);
     private sealed record FilingOpenBody(bool? Site);
@@ -604,13 +605,13 @@ public static class WebServer
         AppResult.NoProject => Failure(400, "no-project", "Only an app you added can have a project on GitHub. Nothing was changed."),
         AppResult.BadProject => Failure(400, "bad-project", AppProject.Refused),
         AppResult.TooManyProjects => Failure(409, "too-many-projects", $"wayPoint asks about {AppProjects.Most} projects at most. Clear one first."),
-        AppResult.NotAProgram => Failure(400, "not-a-program", "Pick a program file (.exe) on this PC."),
-        AppResult.FileUnreadable => Failure(503, "app-unreadable", "wayPoint can't read that program's file. Nothing was changed."),
+        AppResult.NotAProgram => Failure(400, "not-a-program", "Choose an app's file (.exe) on this PC."),
+        AppResult.FileUnreadable => Failure(503, "app-unreadable", "That app's file was not read. Nothing was changed."),
         AppResult.DialogOpen => Failure(409, "dialog-open", "The file window is already open on the PC."),
         AppResult.NoDialog => Failure(503, "no-dialog", "wayPoint can't open the file window."),
         AppResult.SetupChanged => Failure(409, "setup-changed",
             "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
-        _ => Failure(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
+        _ => Failure(503, "settings-unavailable", Words.SetupNotSaved),
     };
 
     private static void AppRoutes(WebApplication app, AppsService apps, SessionWorker worker, SnapshotHub hub, SetupService? setup)
@@ -783,7 +784,7 @@ public static class WebServer
         return Results.Bytes(bytes, "image/jpeg");
     }
 
-    internal static IResult BadRequest() => Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed.");
+    internal static IResult BadRequest() => Failure(400, "bad-request", Words.NotUnderstood);
 
     /// <summary>The logbook and its coaching. None of these is open while a screen is locked.</summary>
     private static void InsightsRoutes(WebApplication app, SessionWorker worker)
@@ -793,19 +794,19 @@ public static class WebServer
                 : answer.Result == CommandResult.StoreUnavailable ? Failure(503, "store-unavailable", unavailable)
                 : Refusal(answer.Result);
         const string cantSave = "wayPoint can't save that. Nothing was changed.";
-        app.MapGet("/api/insights", async () => Told(await worker.InsightsAsync(), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights", async () => Told(await worker.InsightsAsync(), Words.FlightFileUnread));
         app.MapGet("/api/insights/approaches", async (string? type, string? count, string? range) =>
-            Told(await worker.ApproachesAsync(type, count, range), "wayPoint can't read the flight file."));
-        app.MapGet("/api/insights/answers", async (string? type) => Told(await worker.AnswersAsync(type), "wayPoint can't read the flight file."));
+            Told(await worker.ApproachesAsync(type, count, range), Words.FlightFileUnread));
+        app.MapGet("/api/insights/answers", async (string? type) => Told(await worker.AnswersAsync(type), Words.FlightFileUnread));
         app.MapGet("/api/insights/answer/{id}", async (string id, string? type, string? range, string? split) =>
-            Told(await worker.AnswerPageAsync(id, new(type, range, split)), "wayPoint can't read the flight file."));
+            Told(await worker.AnswerPageAsync(id, new(type, range, split)), Words.FlightFileUnread));
         // The one that writes: when the answer was opened, for a type of the book. Nothing else the request brings along is read.
         app.MapPost("/api/insights/answer/{id}/seen", async (string id, string? type) => Told(await worker.AnswerSeenAsync(id, type), cantSave));
         app.MapGet("/api/insights/flight/{id}", async (string id, CancellationToken gone) =>
-            Told(await worker.FlightPageAsync(id, gone), "wayPoint can't read the flight file."));
+            Told(await worker.FlightPageAsync(id, gone), Words.FlightFileUnread));
         app.MapGet("/api/insights/flight/{id}/moments", async (string id, CancellationToken gone) =>
-            Told(await worker.MomentsAsync(id, gone), "wayPoint can't read the flight file."));
-        app.MapGet("/api/insights/set", async (string? q) => Told(await worker.FlightSetAsync(q), "wayPoint can't read the flight file."));
+            Told(await worker.MomentsAsync(id, gone), Words.FlightFileUnread));
+        app.MapGet("/api/insights/set", async (string? q) => Told(await worker.FlightSetAsync(q), Words.FlightFileUnread));
         app.MapPost("/api/insights/goals", async (HttpRequest request) =>
             await Body<GoalsBody>(request) is { Goals: { } goals } body && goals.All(g => g is not null)
                 ? Told(await worker.SaveGoalsAsync(goals, body.Version), cantSave) : BadRequest());

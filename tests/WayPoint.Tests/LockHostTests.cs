@@ -390,8 +390,8 @@ public class LockHostTests
 
     private static readonly string[] AirlineSecrets =
     [
-        "Book your flight in vAMSYS", "XEXA", "XEXB", "X-EXMP", "XTWN", "refreshPegasus", "Refresh Pegasus, your booking is ready",
-        "Start the flight in Pegasus", "Tracking started in Pegasus", "XAMPLE1", "Plan made",
+        "Book your flight in vAMSYS", "XEXA", "XEXB", "X-EXMP", "XTWN", "refreshPegasus", "Refresh Pegasus", "Your booking is ready.",
+        "Start the flight in Pegasus", "Tracking started in Pegasus", "XAMPLE1", "Plan read, made",
     ];
 
     /// <summary>Loaded, then past the replay's 60 s, where its log first says the aircraft is on the ground.</summary>

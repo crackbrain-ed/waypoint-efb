@@ -55,7 +55,7 @@ test('G leads with its word and the rate stands beside it', () => {
   const view = youViews.full(), { last10, first10 } = view.home.form.touchdown;
   assert.deepEqual(fig(view, 'g'), ['Landing, last 10', `${last10.value!.toFixed(2)} G, good`, `the median; it was ${first10!.toFixed(2)} over your first 10, 1 without a value`]);
   assert.match(fig(view, 'rate')![2]!, /^the median; it was \d+ over your first 10, so it (came down|rose|stayed about the same)$/);
-  assert.match(figuresOf(view).find((f) => f.id === 'g')!.how.measure.method, /has not been held against a real recorder.*XTWN: hard from 1\.75 G/);
+  assert.match(figuresOf(view).find((f) => f.id === 'g')!.how.measure.method, /So their G can differ from this one\..*XTWN: hard from 1\.75 G/);
 });
 
 test('the word of the median follows the limits of the types in the core, and there is none where they differ in it', () => {
@@ -91,7 +91,7 @@ test('few flights: no scores, with the sentence of today', () => {
 
 test('the scores, the months and the firsts have the figures of today', () => {
   const view = youViews.full(), scores = scoresOf(view);
-  assert.equal(scores.sub, 'Your last 20 flights. Each score comes from its parts; open a flight to see them.');
+  assert.equal(scores.sub, 'Your last 20 flights. Open one to see the parts of its score.');
   assert.match(scores.chart!.points[8].said, /no landing score, no flight score\.$/);
   const months = monthsOf(view).chart!;
   assert.deepEqual(months.series, ['XTWN', 'XTRI', 'XQUD']);

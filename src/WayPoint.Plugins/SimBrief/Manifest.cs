@@ -10,10 +10,10 @@ public sealed partial class SimBriefPlugin : IPlugin
     /// <summary>Where the pilot finds the id SimBrief knows them by.</summary>
     private const string AccountHost = "dispatch.simbrief.com";
 
-    public PluginManifest Manifest { get; } = new("simbrief", "SimBrief", PluginKind.Network, "1.0.17", PluginManifest.CurrentContract, "route", "olive",
+    public PluginManifest Manifest { get; } = new("simbrief", "SimBrief", PluginKind.Network, "1.0.18", PluginManifest.CurrentContract, "route", "olive",
         "The plan and its waypoints, and the prefilled planning page.")
     {
-        WhenOff = "No plan is made or read, and it is not offered under \"Fly with\". On an airline's flight the Plan step is yours.",
+        WhenOff = "No plan is generated or read, and it is not offered under \"Fly with\". On an airline's flight the Plan step is yours.",
         Capabilities = [Capability.OutsideHttp, Capability.PageWindow, Capability.MakePlan],
         // It publishes no limit; these are wayPoint's own, modest choice (integrations.md 26).
         Sites =
@@ -29,7 +29,7 @@ public sealed partial class SimBriefPlugin : IPlugin
         [
             "Sign in at SimBrief in your browser and open Account Settings: the Pilot ID is the number shown there. Your username works too.",
             "wayPoint opens SimBrief in a window of its own. Sign in there once, with your Navigraph email and password; wayPoint never sees them. Signed up with Google? Set a password with Forgot your password, or choose Use my browser instead.",
-        ], "Can't find it? The page shows it only once you are signed in; wayPoint couldn't check its wording from outside. Type your username instead.")
+        ], "Can't find it? The page shows it only once you are signed in. Type your username instead.")
             { Link = $"https://{AccountHost}/account", Words = "SimBrief Account Settings" },
         // The profiles the pilot chose, and those the page listed.
         SetupFiles = ["simbrief-profiles.json", "simbrief-airframes.json"],
@@ -57,7 +57,7 @@ public sealed partial class SimBriefPlugin : IPlugin
             },
             new("makePlan", SettingKind.Info, "Generate the plan for me")
             {
-                Help = "wayPoint opens SimBrief in a window you can see, checks the values it filled in and presses Generate Flight once. Off, you press it there.",
+                Help = "wayPoint opens SimBrief in a window you can see. It checks the values it filled in and generates the plan once. Off: you generate it there.",
                 Saved = "makePlan", SavedBy = "makePlan", Use = SettingUse.MakePlan, Link = "flows",
             },
         ],

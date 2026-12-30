@@ -9,7 +9,7 @@
             "state": "waiting",
             "kind": "seen",
             "title": "Complete the flight in Pegasus",
-            "line": "In Pegasus press Complete Flight, then Submit.",
+            "line": "Press Complete Flight, then Submit there.",
             "raisedAt": "2026-01-10T10:47:15+00:00",
             "closedAt": null,
             "fact": null,
@@ -44,7 +44,7 @@
         "asks": {
           "completePegasus": {
             "state": "current",
-            "line": "wayPoint waits for Pegasus to finish the flight.",
+            "line": "Waiting for Pegasus to finish the flight.",
             "window": "working",
             "activity": {"at":"pressed","since":"2026-01-10T10:47:25+00:00","slowAfter":10}
           },
@@ -63,7 +63,7 @@
       "second": 2846,
       "changed": {
         "asks": {
-          "completePegasus": {"line":"In Pegasus press Complete Flight, then Submit.","activity":{"at":"counting","since":"2026-01-10T10:47:26+00:00","slowAfter":"gone"},"window":"gone"},
+          "completePegasus": {"line":"Press Complete Flight, then Submit there.","activity":{"at":"counting","since":"2026-01-10T10:47:26+00:00","slowAfter":"gone"},"window":"gone"},
           "disconnect": {
             "state": "seen",
             "line": "You are parked and still connected: disconnect in vPilot.",
@@ -80,7 +80,7 @@
       "second": 2856,
       "changed": {
         "asks": {
-          "completePegasus": {"line":"wayPoint waits for Pegasus to finish the flight.","window":"working","activity":{"at":"pressed","since":"2026-01-10T10:47:36+00:00","slowAfter":30}}
+          "completePegasus": {"line":"Waiting for Pegasus to finish the flight.","window":"working","activity":{"at":"pressed","since":"2026-01-10T10:47:36+00:00","slowAfter":30}}
         },
         "pegasus": null
       }
@@ -90,6 +90,7 @@
       "changed": {
         "asks": {
           "completePegasus": {
+            "title": "Report not confirmed",
             "line": "Your report may already be sent. Look in Pegasus before you press anything.",
             "activity": {"at":"stopped","since":"2026-01-10T10:48:06+00:00","slowAfter":"gone"},
             "window": "gone"

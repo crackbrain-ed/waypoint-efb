@@ -17,7 +17,7 @@ public interface IBackupJobs
     void Turn(bool mayCopy, bool damaged, string? beside);
 }
 
-public enum BackupAnswer { Ok, Changed, NoRoom, NotWhole, Failed, PutBack, Stuck }
+public enum BackupAnswer { Ok, Changed, NoRoom, NotWhole, Failed, PutBack, Stuck, InPlace }
 
 /// <param name="State">idle, making, or waiting: for the flight under way to end.</param>
 /// <param name="Last">When the newest backup was made; null while there is none.</param>
@@ -187,7 +187,7 @@ public sealed class BackupService(
         return BackupAnswer.Ok;
     }
 
-    /// <summary>"Leave it" and "Not now": nothing is changed.</summary>
+    /// <summary>"Close" and "Not now": nothing is changed.</summary>
     public void PutAway()
     {
         lock (_gate)
@@ -217,11 +217,13 @@ public sealed class BackupService(
 
     private async Task<BackupAnswer> Replace(GoodBackup offer)
     {
+        var inPlace = false;
         try
         {
             var result = backups.Restore(offer.File.Name, out var kept);
             if (result == RestoreResult.Restored)
             {
+                inPlace = true;
                 await worker.Command((s, now) => { s.StoreReplaced(now); return true; });
                 lock (_gate) { _offer = null; Say(null); }
                 return BackupAnswer.Ok;
@@ -245,7 +247,7 @@ public sealed class BackupService(
             // wayPoint is closing, mostly: the next start reads whatever file stands there.
             log($"Backup: ended with {e.GetType().Name}.");
             lock (_gate) Say(_damaged ? new("damaged", At: offer.File.At, Flights: offer.Flights) : null);
-            return BackupAnswer.Failed;
+            return inPlace ? BackupAnswer.InPlace : BackupAnswer.Failed;
         }
         finally { lock (_gate) _doing = ""; }
     }

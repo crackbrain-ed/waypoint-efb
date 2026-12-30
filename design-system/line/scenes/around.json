@@ -537,7 +537,7 @@
            "class": "wl-more-list__name"
           },
           [
-           "Submit the flight plan"
+           "File your flight plan"
           ]
          ],
          [
@@ -817,7 +817,7 @@
            "data-v": "more.record"
           },
           [
-           "Top of descent, plan 10:28Z"
+           "Top of descent, about 10:28Z"
           ]
          ]
         ]
@@ -869,7 +869,7 @@
            "data-v": "more.record"
           },
           [
-           "Landing, plan 10:43Z"
+           "Landing, about 10:39Z"
           ]
          ]
         ]
@@ -896,7 +896,7 @@
            "data-v": "more.record"
           },
           [
-           "On blocks, plan 10:47Z"
+           "On blocks, about 10:43Z"
           ]
          ]
         ]
@@ -2085,7 +2085,7 @@
          "data-press": "more.key"
         },
         [
-         "Enter a new key"
+         "Paste a new key"
         ]
        ]
       ]
@@ -2945,7 +2945,7 @@
           ]
          ],
          " ",
-         "what you picked and typed on Fly."
+         "what you chose and typed on Fly."
         ]
        ]
       ]
@@ -3139,7 +3139,7 @@
           ]
          ],
          " ",
-         "what you picked and typed on Fly."
+         "what you chose and typed on Fly."
         ]
        ]
       ]
@@ -3366,7 +3366,7 @@
           ]
          ],
          " ",
-         "what you picked and typed on Fly."
+         "what you chose and typed on Fly."
         ]
        ]
       ]
@@ -3523,7 +3523,7 @@
          "aria-live": "assertive"
         },
         [
-         "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."
+         "This flight can't be cancelled: it has left its stand, or wayPoint doesn't know if it has. End it instead."
         ]
        ],
        [
@@ -3558,7 +3558,7 @@
          "class": "wl-sentence__words"
         },
         [
-         "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."
+         "This flight can't be cancelled: it has left its stand, or wayPoint doesn't know if it has. End it instead."
         ]
        ]
       ]

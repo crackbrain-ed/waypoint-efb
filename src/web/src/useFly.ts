@@ -149,10 +149,10 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const hhmm = normaliseDeparture(departure);
   // Where From and To come from, in words: each value says it on the pass.
   const stands = offered?.source === 'sim' ? 'where your aircraft stands' : 'where you landed last';
-  const says: Record<RouteBy, string> = { typed: 'typed by you', flown: 'from a flight before', event: 'from the event you picked', idea: 'from Fly next in the Logbook', kept: 'from the flight you cancelled', offered: stands };
+  const says: Record<RouteBy, string> = { typed: 'typed by you', flown: 'from a flight before', event: 'from the event you chose', idea: 'from Fly next in the Logbook', kept: 'from the flight you cancelled', offered: stands };
   const fromSays = openBooking ? 'from the list in vAMSYS' : airline && (!listed || (!row && !listFrom)) ? (airport ? airportSays(airport.at) : null) : airline ? `where ${identity?.name ?? 'your airline'} has you` : plan ? 'from your plan' : from === '' ? null
     : says[typing.from ? 'typed' : route.from === null ? 'offered' : route.fromBy ?? 'typed'];
-  const toSays = airline ? (row ? 'from the flight you picked' : null) : plan ? 'from your plan' : to === '' ? null : says[typing.to ? 'typed' : route.toBy ?? 'typed'];
+  const toSays = airline ? (row ? 'from the flight you chose' : null) : plan ? 'from your plan' : to === '' ? null : says[typing.to ? 'typed' : route.toBy ?? 'typed'];
   // The airline has the pilot at one airport, MSFS at another: said only while the sim says where the aircraft really is.
   const simAt = simAirport(snapshot);
   const simElsewhere = (code: string | null) => (airline && simAt && code && code.length === 4 && simAt !== code ? simAt : null);
@@ -187,7 +187,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const missingWords: Record<NonNullable<typeof missingSlot>, string> = {
     to: airline ? 'a flight from the list' : 'where to', from: 'where from',
     aircraft: !airline && registrationOk(registration) ? 'the SimBrief type' : 'the aircraft',
-    departure: 'the departure time', by: 'a callsign of 2 to 7 letters or digits',
+    departure: 'the off-blocks time', by: 'a callsign of 2 to 7 letters or digits',
   };
   const same = kind === 'planned' && from !== '' && from === to ? 'From and To are the same airport. SimBrief needs two.' : null;
   const waitingFrom = airline && row && from.length < 4 ? "Waiting for the flight's departure airport." : null;

@@ -83,17 +83,17 @@ function unknownAhead(s: Snapshot): { atc: boolean; descent: boolean; why: strin
 const DOWN = ['descent', 'approach'];
 function away(c: Case): Says {
   const { s, away: a, lost } = c, by = need(s, { lost }), who = nameHere(c), COME = 'Come back.';
-  if (a.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not connect.", second: say('You are still off {network}.') };
+  if (a.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save the flight, so it did not connect.", second: say('You are still off {network}.') };
   if (who) return caution('headset', `${who} is online where you are. ${COME}`);
   // Without the sim nothing can be watched, so the page does not say that it is. A silent one is told under this (sentence.ts).
-  if (unheard(s)) return caution('unknown', "wayPoint can't tell when to call you back.", live.sim(s) === 'off' ? 'Sim not connected.' : undefined);
+  if (unheard(s)) return caution('unknown', "wayPoint doesn't know when to call you back.", live.sim(s) === 'off' ? 'Sim not connected.' : undefined);
   if (by?.already && by.by === 'topOfDescent') return caution('stage-descent', `Your aircraft has started down. ${COME}`);
   if (by && by.minutes < SOON) {
     const left = by.minutes < 1 ? 'under 1 min' : `${by.minutes} min`;
     return by.by === 'atc' ? caution('headset', `Next ATC in ${left}. ${COME}`) : caution('stage-descent', `Top of descent in ${left}. ${COME}`);
   }
   const no = unknownAhead(s);
-  if (!by && no.atc && no.descent) return caution('unknown', "wayPoint can't tell when to call you back.", no.why.length ? `How far top of descent and next ATC are is not known. ${no.why.join(' ')}` : 'How far top of descent and next ATC are is not known.');
+  if (!by && no.atc && no.descent) return caution('unknown', "wayPoint doesn't know when to call you back.", no.why.length ? `Top of descent and next ATC: not known. ${no.why.join(' ')}` : 'Top of descent and next ATC: not known.');
   return { tone: 'plain', icon: 'coffee', text: 'You are away. wayPoint watches the flight and calls you.' };
 }
 
@@ -108,8 +108,8 @@ export const awayRows: Record<AwayStep, Row> = {
   askLeave: {
     says: (c) => {
       const who = nameHere(c), tell = who ? say('{network} asks for their permission first.') : null;
-      if (c.away.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not disconnect.", ...(who && { second: `Tell ${who} before you leave.` }) };
-      return who ? turn('headset', `Tell ${who} before you leave.`, both(tell, airline(c.s))) : turn('headset', "wayPoint doesn't know if a controller covers you.", both('If one does, tell them first.', airline(c.s)));
+      if (c.away.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save the flight, so it did not disconnect.", second: say(who ? `Ask ${who} first. Disconnect in {client} once they agree.` : 'If a controller covers you, tell them first. Then disconnect in {client}.') };
+      return who ? turn('headset', `Ask ${who} before you leave.`, both(tell, airline(c.s))) : turn('headset', "wayPoint doesn't know if a controller covers you.", both('If one does, tell them first.', airline(c.s)));
     },
     values: 'own', call: true, filled: press('away.now', 'Leave {network}', 'coffee'), link: stay, atc: true,
   },
@@ -144,7 +144,7 @@ export const awayRows: Record<AwayStep, Row> = {
     says: ({ away: a }) => turn('hand', say('Connect in {client}.'), a.line ?? 'wayPoint goes on once you are connected.'), values: 'away', link: stop, copies: true, at: ['connect', 'turn'],
   },
   lookingForPlan: { says: () => work('Looking for your flight plan.'), values: 'own', filled: mine, link: carryOnMine, at: ['plan', 'work'] },
-  planUnread: { says: () => caution('unknown', "Can't tell if your flight plan is attached.", say("{network}'s data can't be read. wayPoint keeps looking.")), values: 'own', filled: mine, link: carryOn, at: ['plan', 'unknown'] },
+  planUnread: { says: () => caution('unknown', "wayPoint doesn't know if your flight plan is attached.", say('No connection to {network}. wayPoint keeps looking.')), values: 'own', filled: mine, link: carryOn, at: ['plan', 'unknown'] },
   planWaits: { says: () => caution('pending', 'Your flight plan is filed, not attached yet.', 'wayPoint keeps looking.'), values: 'own', filled: mine, link: carryOn, at: ['plan', 'work'] },
   planChanged: {
     says: (c) => turn('mismatch', say('Your flight plan on {network} has changed.'), `It now reads ${c.away.mine}. ${before(c)} ${c.away.theirs}.`), values: 'own',
@@ -162,7 +162,7 @@ export const awayRows: Record<AwayStep, Row> = {
     filled: filing, link: (c) => (c.away.button ? carryOn(c) : null), at: ['file', 'work'],
   },
   filingUnknown: {
-    says: () => caution('unknown', "Can't tell if the plan was filed.", say('{network} does not show it yet. wayPoint keeps looking.')), values: 'own',
+    says: () => caution('unknown', "wayPoint doesn't know if the plan was filed.", say("{network} doesn't show it yet. wayPoint keeps looking.")), values: 'own',
     filled: press('dis.filingOpen', 'Look at {network}', 'external'), link: carryOn, at: ['file', 'unknown'],
   },
   back: {
@@ -282,8 +282,8 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
     sentence: { ...said, icon }, atc: !!r.atc && !(r.call && a.here), values: (own) => valuesOf(c, page, r, own, here),
     buttons: { filled: named(r.filled?.(c)), quiet: named(r.quiet?.(c)), link: named(r.link?.(c)) },
     rows: [
-      ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'none seen' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
-      ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('distance not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "Can't tell since when: wayPoint was not watching." : `since ${formatTime(a.since)}`)] : []),
+      ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'No ATC online' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
+      ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('distance not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "wayPoint doesn't know since when. It was not watching." : `since ${formatTime(a.since)}`)] : []),
       ...(air ? [row('away.step', 'Your airline', say('It may not count time off {network}.'))] : []),
     ],
     step: {

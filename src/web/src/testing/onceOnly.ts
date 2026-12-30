@@ -16,7 +16,7 @@ export interface Seen {
 }
 
 /** Buttons of the other programs, which a sentence may name. */
-const THEIRS = ['Connect', 'Submit', 'Send', 'Next', 'Start Flight', 'Generate', 'Create Booking', 'Fly'];
+const THEIRS = ['Connect', 'Submit', 'Send', 'Next', 'Start Flight', 'Generate', 'Create Booking', 'File Plan', 'Fly'];
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+/).map((t) => t.replace(/[.!?]$/, '').trim()).filter(Boolean);
 const twice = <T>(all: T[]): T[] => [...new Set(all.filter((x, i) => all.indexOf(x) !== i))];
 

@@ -75,7 +75,8 @@ test('risk 2: the flight time stands between the airports at the stand, as the p
     const { page, end } = await openLine(load('plan-loading')), middle = all('.wl-between');
     assert.deepEqual(middle.map((e) => e.textContent), phone ? [] : ['35 min plan']);
     page.click(lead());
-    assert.equal(list().querySelector('[data-v="more.flightTime"]')!.textContent, '35 min plan');
+    const row = list().querySelector('[data-v="more.flightTime"]')!;
+    assert.deepEqual([row.textContent, row.closest('[role="group"]')!.querySelector('h3')!.textContent], ['35 min', 'From the plan']);
     end();
   }
   media.phone = false;
@@ -101,7 +102,7 @@ const checked = (s: Snapshot) => { s.flight!.checks = [{ id: 'filing', state: 'm
 const cut = (s: Snapshot) => { s.flight!.status = 'interrupted'; return s; };
 const FILED = 'Filed on VATSIM as XAMPLE1, 10:00Z', ON = 'Connected as XAMPLE1', SAME = 'Same airports, alternate, level, aircraft and route as the plan.';
 const RUNS = 'MSFS 2024 is running wayPoint is connected to it.';
-const PLAN = 'Make the plan in SimBrief Plan made 10:00Z, XEXA to XEXB.';
+const PLAN = 'Generate the plan in SimBrief Plan read, made 10:00Z, XEXA to XEXB.';
 /** One snapshot after the other, and the message after each. */
 const told: [what: string, steps: [() => Snapshot, string | null][]][] = [
   ['nothing of what was there as the page opened', [[() => load('vatsim-connected'), null], [() => load('vatsim-connected'), null]]],

@@ -1,4 +1,5 @@
 // A row of the Settings page as data: what it says, its one control with the press of the maps it makes, and the rows that open under it.
+import { READ_AGAIN, UNREAD_STATE } from '../phrases.ts';
 import type { SkyNow } from './behind.ts';
 import type { PluginCatalogue, PluginRoute, SetupView, Snapshot } from '../state.ts';
 import type { PcPage } from '../onThePc.ts';
@@ -81,7 +82,7 @@ export interface PinFields {
 export interface OutLink { url: string; words: string; press: string; page?: PcPage }
 
 export const ON_THE_PC = 'Change this on the PC.', PC_ONLY = 'Changed on the PC only.';
-export const NOT_READ = "Can't tell: not read again";
+export const NOT_READ = 'Not known';
 
 /** Where the page stands. The tablet is a screen of this PC, but what a phone leaves to the PC it leaves too. */
 export type Where = 'pc' | 'device' | 'tablet';
@@ -114,7 +115,7 @@ export function saidOnce(rows: readonly SettingRow[], could = rows): SettingRow[
 }
 /** Nothing was read: why, and the press that reads it again. Without a reason it is on its way. */
 export const unreadRow = (key: string, label: string, why: string | null, press: string): SettingRow => (
-  why === null ? { key, label, state: 'Not read yet' } : { key, label, state: 'Could not be read', tone: 'caution', note: why, control: { kind: 'button', press, args: {}, text: 'Read again', name: `Read again: ${label}` } });
+  why === null ? { key, label, state: 'Not read yet' } : { key, label, state: UNREAD_STATE, tone: 'caution', note: why, control: { kind: 'button', press, args: {}, text: READ_AGAIN, name: `Read again: ${label}` } });
 
 /** How the core begins the reason of a plugin that waits for another one. */
 export const NEEDS = 'needs ';

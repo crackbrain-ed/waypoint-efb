@@ -14,7 +14,7 @@ export const onTheLine: Record<string, RegExp> = {
   // The countdown is the sentence, with the press that stops it.
   'trk.count': /class="wl-sentence"[^]*data-press="deb\.leave"/,
   // An unclear answer of the airline's site comes after Dispatch, as the sentence of its step.
-  'pre.case.unsure': /class="wl-sentence"[^]*can't tell if it was booked/,
+  'pre.case.unsure': /class="wl-sentence"[^]*may already be booked/,
   // The row of its own is the same drawing: the frame gives it one in a narrow window.
   'atc.row': /wl-app-shell__side--atc/, 'atc.line': /wl-line__path--(ahead|none)"/, 'atc.mark': /class="wl-sector-mark"/,
   'out.charts.show': /data-press="out\.charts"/, 'out.ofp.show': /data-press="out\.ofp"/, 'out.radar.show': /data-press="net\.track"/,
@@ -29,7 +29,7 @@ export const onTheLine: Record<string, RegExp> = {
   // The page of a flight, or of before and after one, has a stage; every other page has none.
   'sky.other': /class="wl-sky-ground" style=[^]*<main class="wl-app-shell__page"/,
   'sky.page': /class="wl-sky-ground" style=/, 'wx.light.dep': /class="wl-sky-ground" style=/, 'wx.light.arr': /class="wl-sky-ground" style=/, 'line.light': /class="wl-sun-mark"/,
-  'wx.name': /class="wl-weather-block__name"/, 'wx.metar': /class="wl-weather-block__metar"/, 'wx.differs': /class="wl-weather-block__differs"/, 'wx.wind': /class="wl-weather-block__sign"><svg class="wl-wind-arrow"/, 'wx.clear': /wl-weather-block__name">[A-Z]{4}<\/span>, clear</,
+  'wx.name': /class="wl-weather-block__name"/, 'wx.metar': /class="wl-weather-block__metar"/, 'wx.differs': /class="wl-weather-block__differs"/, 'wx.wind': /class="wl-weather-block__sign"><svg class="wl-wind-arrow"/, 'wx.clear': /wl-weather-block__now"><b>clear</,
   'wx.cloud': /class="wl-conditions__cloud"/, 'wx.rain': /class="wl-conditions__rain"/, 'wx.snow': /class="wl-conditions__snow"/, 'wx.fog': /class="wl-conditions__fog"/, 'wx.storm': /class="wl-conditions__storm"/, 'wx.city': /href="#sky-/,
 };
 /** What any press of an open page does beside its own work, or the page once by itself: what shows it stands for it. */

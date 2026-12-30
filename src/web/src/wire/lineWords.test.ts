@@ -1,4 +1,4 @@
-// The words of the new pages: every text of stage/ and pages/ keeps the rules of design-system/line/content-guide.md and stands in the
+// The words of the new pages: every text of stage/ and pages/ keeps the rules of design-system/line/wording.md and stands in the
 // copy inventory (design-system/line/copy), what a stage draws stands there too, a sentence with a name in it reads as today under the
 // shipped catalogue, and what can't be read has its short sign and never a figure.
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ import { calledFor, say } from './names.ts';
 import type { ValueRow } from './rows.ts';
 import { valueRow, values, type ValueId } from './values/index.ts';
 
-const guide = file('design-system/line/content-guide.md');
+const guide = file('design-system/line/wording.md');
 
 // The sentences of the sources beside the pages (src/brief.ts) are listed by a run, and the difference is read:
 //   UPDATE_COPY=1 node --test src/wire/lineWords.test.ts
@@ -65,7 +65,7 @@ test('risk 2: every sentence of the insights has a value it comes from', () => {
   assert.deepEqual(sourceFaults(files, kept), [], 'run UPDATE_SOURCES=1 node --test src/wire/lineWords.test.ts, then name the value of each new sentence in the list');
   const more = (path: string, code: string): Files => files.map(([p, text]) => [p, p === path ? text + code : text]), you = 'stage/insights/you.ts';
   assert.deepEqual(sourceFaults(more(you, "\nexport const planted = 'You are softer than most pilots.';"), kept), [`no value: ${you} planted: You are softer than most pilots.`]);
-  assert.deepEqual(sourceFaults(files.map(([p, text]) => [p, p === you ? text.replace("const LOGBOOK = 'Counted", "const LOGBOOK = 'Nobody knows. Counted") : text]), kept).length, 2);
+  assert.deepEqual(sourceFaults(files.map(([p, text]) => [p, p === you ? text.replace("const LOGBOOK = 'Hours", "const LOGBOOK = 'Nobody knows. Hours") : text]), kept).length, 2);
   assert.deepEqual(sourceFaults(files, kept.map((l, i) => (i ? l : { ...l, value: 'log.rows' }))).length, 1);
 });
 
@@ -162,7 +162,7 @@ const pattern = (says: string): RegExp => {
   return kept;
 };
 const unlisted = (m: Built, copies: Copy[], s?: Snapshot): string[] => {
-  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || ['dispatch', 'stepNote', 'away', 'starting'].includes(c.name))).flatMap((c) => c.entries.map((e) => pattern(e.says)));
+  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || ['dispatch', 'stepNote', 'away', 'starting'].includes(c.name))).flatMap((c) => c.entries.flatMap((e) => [e.says, ...e.says.split(/(?<=\.) /).filter((one) => !one.includes('{'))].map(pattern)));
   // The last line of a stop is the name of the program.
   const names = Object.values(UNTIL_TOLD) as string[], listed = (text: string) => there.some((p) => p.test(text));
   return drawn(m).filter((text) => !names.includes(text) && !listed(text) && !(s && ofCore(text, s, listed)));
@@ -213,7 +213,7 @@ test('the warning ahead says what the inventory has, and nothing of that is left
 
 /** The row of the guide's table for a value, its short sign alone. */
 const signOf = (what: string): string => {
-  const then = guide.split('\n').find((l) => l.startsWith(`| ${what}`))?.split(' | ')[1];
+  const then = guide.split('\n').find((l) => l.startsWith(`| ${what} |`))?.split(' | ')[1];
   const sign = /^"([^"]+)"/.exec(then ?? '')?.[1];
   assert.ok(sign, `the guide has a sign for: ${what}`);
   return sign!;
@@ -221,10 +221,10 @@ const signOf = (what: string): string => {
 /** The five that keep a sign, with their rows of the map. `sign`: as the map has it, with the label where that stands before it. */
 const signed: { what: string; rows: ValueId[]; sign: string; drawnBy?: (m: Built) => { shown: string; figure: string | null } }[] = [
   { what: 'Fuel', rows: ['air.fuel'], sign: 'Fuel, no reading', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'air.fuel'); return { shown: v?.sign ?? '', figure: v?.figure ?? null }; } },
-  { what: 'Altimeter setting', rows: ['air.alt', 'txo.alt'], sign: 'not read', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'txo.alt'); return { shown: v ? v.sign ?? '' : m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: v?.figure ?? null }; } },
-  { what: 'ATC that', rows: ['atc.here', 'atc.row'], sign: "Can't see ATC", drawnBy: (m) => ({ shown: m.atc?.value.sign ?? '', figure: m.atc?.value.figure ?? null }) },
+  { what: 'Altimeter setting, also one that does not follow the aircraft', rows: ['air.alt', 'txo.alt'], sign: 'not read', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'txo.alt'); return { shown: v ? v.sign ?? '' : m.values.find((x) => x.wire === 'air.level')?.tag?.text ?? '', figure: v?.figure ?? null }; } },
+  { what: 'ATC that is not read', rows: ['atc.here', 'atc.row'], sign: 'No connection to {network}', drawnBy: (m) => ({ shown: m.atc?.value.sign ?? '', figure: m.atc?.value.figure ?? null }) },
   { what: 'Network state', rows: ['head.net'], sign: '{network}?', drawnBy: (m) => ({ shown: m.net.text, figure: null }) },
-  { what: 'Squawk', rows: ['away.squawk'], sign: 'Squawk: ask ATC', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'away.squawk'); return { shown: v?.sign ? `${v.label}: ${v.sign}` : '', figure: v?.figure ?? null }; } },
+  { what: 'Squawk, while it is checked', rows: ['away.squawk'], sign: 'Squawk: ask ATC', drawnBy: (m) => { const v = m.values.find((x) => x.wire === 'away.squawk'); return { shown: v?.sign ? `${v.label}: ${v.sign}` : '', figure: v?.figure ?? null }; } },
 ];
 /** What is wrong with what stands there while the value can't be read. */
 const signFault = (sign: string, { shown, figure }: { shown: string; figure: string | null }): string | null =>
@@ -237,11 +237,11 @@ test('risk 1: the guide, the map and the short signs are one', () => {
   }
 });
 
-test('risk 1: a sample that shows a figure, a claim or a bare can\'t tell for an unread value fails, and the sign passes', () => {
+test('risk 1: a sample that shows a figure, a claim or can\'t tell for an unread value fails, and the sign passes', () => {
   learn(wholeCatalogue());
   const samples: Record<string, string[]> = {
-    Fuel: ['0 kg', '5,400', 'about 5,400 kg', ''], 'Altimeter setting': ['STD', 'QNH 1013', '1013 hPa', ''], 'ATC that': ['126.700', 'No ATC', 'XEXA_CTR', ''],
-    'Network state': ['On VATSIM', 'Offline', 'Not online yet', ''], Squawk: ['7000', 'Squawk 2000', '0000', ''],
+    Fuel: ['0 kg', '5,400', 'about 5,400 kg', ''], 'Altimeter setting, also one that does not follow the aircraft': ['STD', 'QNH 1013', '1013 hPa', ''], 'ATC that is not read': ['126.700', 'No ATC', 'XEXA_CTR', ''],
+    'Network state': ['On VATSIM', 'Offline', 'Not online yet', ''], 'Squawk, while it is checked': ['7000', 'Squawk 2000', '0000', ''],
   };
   for (const { what } of signed) {
     const sign = signOf(what);
@@ -257,10 +257,10 @@ test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have thei
   const unread: Record<string, ((s: Snapshot) => void)[]> = {
     Fuel: [(s) => { s.flight!.place = null; }, (s) => { s.flight!.place = { cantTell: 'The plan has no route to place the aircraft on.' }; },
       (s) => { if (s.flight!.place) Object.assign(s.flight!.place, { planFuelHereKg: null }); set(s, 'fuel', { state: 'unavailable', value: 77777 }); }],
-    'Altimeter setting': [(s) => { s.flight!.altimeter = undefined; }, (s) => { s.sim.state = 'paused'; }],
-    'ATC that': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
+    'Altimeter setting, also one that does not follow the aircraft': [(s) => { s.flight!.altimeter = undefined; }, (s) => { s.sim.state = 'paused'; }],
+    'ATC that is not read': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
     'Network state': [(s) => { s.flight!.network = null; }, (s) => { if (s.flight!.network) s.flight!.network.state = 'unknown'; }],
-    Squawk: [(s) => { s.flight!.away!.squawk = null; }],
+    'Squawk, while it is checked': [(s) => { s.flight!.away!.squawk = null; }],
   };
   let seen = 0;
   for (const { what, drawnBy } of signed) if (drawnBy) for (const [name, answer] of [...builtAnswers(), ['back from a time away', awayViews.back()[0]] as [string, Snapshot]]) {
@@ -270,7 +270,7 @@ test('risk 1: fuel, altimeter, ATC and network of a stage: unread they have thei
     // During a time away the core's step says whether the pilot is connected.
     if (what === 'Network state' && answer.flight!.away) continue;
     // The core itself says that it does not know this one: the sign is right.
-    const { altimeter, atc, network } = answer.flight!, unknown = { 'Altimeter setting': !altimeter, 'ATC that': network?.state === 'unknown' || atc?.spans[0]?.kind === 'unknown', 'Network state': network?.state === 'unknown' }[what];
+    const { altimeter, atc, network } = answer.flight!, unknown = { 'Altimeter setting, also one that does not follow the aircraft': !altimeter, 'ATC that is not read': network?.state === 'unknown' || atc?.spans[0]?.kind === 'unknown', 'Network state': network?.state === 'unknown' }[what];
     if (unknown && signFault(signOf(what), before) === null) continue;
     assert.ok(signFault(signOf(what), before), `${name}: ${what} is read there`);
     for (const change of unread[what]) {
@@ -302,16 +302,16 @@ test('risk 2: the words that fail, and those that pass', () => {
     ['an emoji', 'Landed 🛬', 'First score of 90 ★', 'Ready ✨', 'Saved ✓'], ['an exclamation mark', 'Landed!'], ['a long dash', 'Fuel – plan', 'Fuel — plan', 'QNH −3'],
     ['filler', 'Welcome to wayPoint', 'Hello Captain', 'Hi Captain, ready?', 'Ready to fly?', 'Ready to take off?', 'Failed.', 'A great circle and a great day.', 'Enjoy the flight.', 'A great landing.', 'Please wait.', 'Processing', 'Processing your request', 'Something went wrong.',
       'Loading…', 'Error', 'Successfully booked.', "Let's go", 'We make the plan.', "Here's the flight.", 'Easily book a flight.'],
-    ["a bare can't tell", "Can't tell", "can't tell.", "Fuel: can't tell", 'Can’t tell', "{}: can't tell", 'Cannot tell', "Fuel can't tell", "Fuel, can't tell", "Fuel · can't tell", "{network} can't tell"], [UNTOLD, 'The last landing that can be told', 'At 500 ft on all {} that can be told.', 'A chart starts with two flights whose block time can be told.', "Fuel: can't be told.", "The top of climb can't be told.", 'What was met can’t be told: {}', 'Rough air cannot be told', 'Its end could not be told.', 'None of its values can be told.', 'Too few of your last landings can be told.', '{} in your logbook have no block time that can be told.'], ['a sign written as code', "Can&apos;t see ATC"], ["the drawing's example data", 'Turbulence near NISVA'],
+    ["can't tell", "Can't tell", "Can't tell if the app runs", "Can't tell: the app is closed.", "can't tell.", "Fuel: can't tell", 'Can’t tell', "{}: can't tell", 'Cannot tell', "Fuel can't tell", "Fuel, can't tell", "Fuel · can't tell", "{network} can't tell"], [UNTOLD, 'The last landing that can be told', 'At 500 ft on all {} that can be told.', 'A chart starts with two flights whose block time can be told.', "Fuel: can't be told.", "The top of climb can't be told.", 'What was met can’t be told: {}', 'Rough air cannot be told', 'Its end could not be told.', 'None of its values can be told.', 'Too few of your last landings can be told.', '{} in your logbook have no block time that can be told.'], ['a sign written as code', "Can&apos;t see ATC"], ["the drawing's example data", 'Turbulence near NISVA'],
   ];
   for (const [fault, ...texts] of fails) for (const text of texts) assert.ok(wordFaults(text).includes(fault), `${fault}: ${text}`);
-  const pass = ['Not told apart', 'The last landing wayPoint knows enough about', 'Rough air told once, came without being told.', "wayPoint isn't answering.", 'Sim not connected.', "Can't see ATC", 'QNH {}', 'plan {} here', 'M .74', 'Level FL250', 'Went well.', 'To try.', 'Soft', 'Good', 'Hi {name}, where do you want to go today?',
+  const pass = ['Not told apart', 'The last landing wayPoint knows enough about', 'Rough air told once, came without being told.', "wayPoint isn't answering.", 'Sim not connected.', 'No connection to {network}', 'QNH {}', 'plan {} here', 'M .74', 'Level FL250', 'Went well.', 'To try.', 'Soft', 'Good', 'Hi {name}, where do you want to go today?',
     // Names and short forms that the page of today and the drawing have.
     'Add it in Settings, Plugins.', 'Change it in Accounts.', 'Behind the page, in Look', 'Turn on Show tips.', 'Dark or Light', 'Back to Sign in', 'After Step away', 'Swap From and To', 'Most weeks two flights, mostly on Fridays.',
     'Flown in November', '10 Jan', 'Late flaps, until 1 Feb', 'From Dispatch to off blocks', 'You press Start, Complete and Submit yourself.', 'Choose Retry.', 'XEXA Tower', '{} Ground', '{} Nothing is kept until you bring it in.',
     'Example Air has a notice.', 'Any phone on your Wi-Fi', 'Open on GitHub', 'UNICOM 122.800', 'TAF and SIGMET', 'ETA 10:39', 'OK', 'SID and STAR', 'XX-AAA', 'XXAAA', 'Turbulence near XAAAC', 'XA101', 'MSFS 2024 closed.', 'A SELCAL from {}',
     'XEXA_TWR', '{}_APP 119.100', 'Paste them into Details.', 'The plan failed.', '© OpenStreetMap', 'Great circle 104 NM', 'Ready to push back.', "wayPoint doesn't know the top of climb.",
-    'Hi, where do you want to go today?', 'No ATC seen online', 'Landing in {} min. Your turn: Tick the box.', 'Squawk: ask ATC', 'XEXA to XEXB', 'Discuss the status', 'Radar · Charts', "Can't tell if the app runs", 'Loading fuel', 'Turn it on in Settings.', 'File Plan pressed', 'Greater than plan'];
+    'Hi, where do you want to go today?', 'No ATC online', 'Landing in {} min. Your turn: Tick the box.', 'Squawk: ask ATC', 'XEXA to XEXB', 'Discuss the status', 'Radar · Charts', 'Not known if the app runs', 'Loading fuel', 'Turn it on in Settings.', 'File Plan pressed', 'Greater than plan'];
   for (const text of pass) assert.deepEqual(wordFaults(text), [], text);
 });
 
@@ -371,7 +371,7 @@ test('risk 2: a sentence outside the inventory fails, and so does an entry nobod
 
   // A sentence of the maps, whole: the real name of a step and a real short sign.
   const maps = (says: string, from: string) => one('stage/cruise.ts', '', [listing('stage/cruise.json', { says, from })]);
-  assert.deepEqual([...maps('Read the plan', 'wire/activities.ts'), ...maps("Can't see ATC", 'wire/values/atc.ts'), ...maps('not read', 'wire/values/flying.ts')], []);
+  assert.deepEqual([...maps('Read the plan', 'wire/activities.ts'), ...maps('Squawk: ask ATC', 'wire/values/atc.ts'), ...maps('not read', 'wire/values/flying.ts')], []);
   assert.deepEqual(maps('Read a plan', 'wire/activities.ts'), ['copy/stage/cruise.json: wire/activities.ts doesn\'t say it any more: "Read a plan"']);
 
   // A name one sentence needs is told beside it, in its own file, and counts for that one alone.

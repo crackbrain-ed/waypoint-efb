@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using WayPoint.Core;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
@@ -86,7 +87,7 @@ internal static class PluginRoutes
             }
             if (own is null) return Unknown();
             if ((id, key) is (OwnFolder, OpenKey))
-                return own.OpenFolder() ? Now(context) : WebServer.Refused(503, "folder-not-opened", "Windows could not open the folder.");
+                return own.OpenFolder() ? Now(context) : WebServer.Refused(503, "folder-not-opened", $"Windows didn't open the folder. It is in wayPoint's data folder as {OwnProfiles.FolderName}.");
             if (key != PluginCatalogue.UseKey) return Unknown();
             if (body.Value is not { ValueKind: JsonValueKind.True or JsonValueKind.False } value) return BadRequest();
             return await own.SwitchAsync(id, value.GetBoolean(), body.Version) switch
@@ -95,12 +96,12 @@ internal static class PluginRoutes
                 OwnAnswer.Unknown => Unknown(),
                 OwnAnswer.Changed => WebServer.Refused(409, "profile-changed", "That file has changed since this page showed it. Nothing was switched: press Read again."),
                 OwnAnswer.TooMuch => WebServer.Refused(409, "too-many-variables", "Your profiles together ask for more values than wayPoint reads from the sim. Nothing was switched."),
-                _ => WebServer.Refused(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
+                _ => WebServer.Refused(503, "settings-unavailable", Words.SetupNotSaved),
             };
         }).WithMetadata(new OpensWindow()), "Your own aircraft profiles are changed on the PC.");
     }
 
-    private static IResult BadRequest() => WebServer.Refused(400, "bad-request", "wayPoint didn't understand that. Nothing was changed.");
+    private static IResult BadRequest() => WebServer.Refused(400, "bad-request", Words.NotUnderstood);
 
     private static IResult Unknown() => WebServer.Refused(400, "unknown-setting", "wayPoint has no such setting there. Nothing was changed.");
 

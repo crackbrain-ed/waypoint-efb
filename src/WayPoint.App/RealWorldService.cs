@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
@@ -119,7 +120,7 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         var now = system.GetUtcNow();
         if (_rebuildFailed is { } failed && now >= failed && now - failed < RebuildAgain) return;
         _rebuildFailed = await worker.Command((s, _) => s.RebuildStore()) is false ? now : null;
-        if (_rebuildFailed is not null) log("The flight file could not be built anew; it is as it was, and tried again tomorrow.");
+        if (_rebuildFailed is not null) log("Your flights file was not rebuilt and is as it was. wayPoint tries again tomorrow.");
     }
 
     /// <summary>
@@ -149,7 +150,7 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         if (done.Cleared > 0) log($"Old copies cleared of real-world details: {done.Cleared}.");
         // Stopped: the ones it did not come to are due at the next hour.
         _copiesFailed = done is { Failed: > 0, Stopped: false } ? now : null;
-        if (_copiesFailed is not null) log("Old copies that could not be cleared are as they were, and tried again tomorrow.");
+        if (_copiesFailed is not null) log("Some old copies were not cleared and are as they were. wayPoint tries again tomorrow.");
     }
 
     /// <summary>Full summaries of flights found 29 days back or less whose summary is still due. False while the store is closed.</summary>
@@ -443,25 +444,27 @@ internal static class RealFlightRoutes
 
     private static IResult RealRefusal(RealOutcome outcome, int ceiling, bool compare, (string Id, string Name) source, string? free) => outcome.Result switch
     {
-        RealResult.BadFormat => Failure(400, $"{source.Id}-bad-format", $"That does not look like a {source.Name} token."),
-        RealResult.BadKey when compare => Failure(400, $"{source.Id}-bad-key", $"{source.Name} did not accept the key. Nothing was fetched."),
-        RealResult.BadKey => Failure(400, $"{source.Id}-bad-key", $"{source.Name} did not accept this token. Nothing was saved."),
-        RealResult.Unreachable when compare => Failure(503, "real-unreachable", "The real flight's source did not answer. Try again."),
-        RealResult.Unreachable => Failure(503, $"{source.Id}-unreachable", $"{source.Name} did not answer. Nothing was saved; try again."),
-        RealResult.NotSaved => Failure(503, $"{source.Id}-not-saved", "The key could not be saved on this PC."),
-        RealResult.NotRemoved => Failure(503, $"{source.Id}-not-removed", "The key could not be removed. Try again."),
+        RealResult.BadFormat => Failure(400, $"{source.Id}-bad-format", $"That does not look like a {source.Name} key."),
+        RealResult.BadKey when compare => Failure(400, $"{source.Id}-bad-key", $"{source.Name} did not accept the key. Nothing was fetched. Paste a new key in Settings, Accounts."),
+        RealResult.BadKey => Failure(400, $"{source.Id}-bad-key", $"{source.Name} did not accept this key. Nothing was saved."),
+        RealResult.Unreachable when compare => Failure(503, "real-unreachable", "The real flight's source didn't answer. Try again."),
+        RealResult.Unreachable => Failure(503, $"{source.Id}-unreachable", $"{source.Name} didn't answer. Nothing was saved. Try again."),
+        RealResult.NotSaved => Failure(503, $"{source.Id}-not-saved", "The key was not saved on this PC. Try again."),
+        RealResult.NotRemoved => Failure(503, $"{source.Id}-not-removed", "The key was not removed. Try again."),
         RealResult.SetupChanged => Failure(409, "setup-changed",
             "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
         RealResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         RealResult.NotCompleted => Failure(409, "not-completed", "This flight is not finished yet."),
-        RealResult.PlanUnread => Failure(503, "real-plan-unread", "wayPoint can't read this flight's plan now. Nothing was fetched; try again."),
+        RealResult.PlanUnread => Failure(503, "real-plan-unread", "This flight's plan was not read. Nothing was fetched. Try again."),
         RealResult.NoTwin => Failure(409, "real-no-twin", "There is no real flight to compare with."),
         RealResult.NoKey => Failure(409, "real-no-key", $"Add a {source.Name} key in Settings, Accounts to compare with the real flight."),
-        RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched."),
+        RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched. Try again in a moment."),
         RealResult.Ceiling => Failure(409, "real-ceiling", $"This would pass your monthly ceiling of {ceiling:N0} credits."),
         RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),
         RealResult.RateLimited => Results.Json(new { error = new { code = "real-rate-limited", message = outcome.Words ?? "The source asked wayPoint to wait. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
         RealResult.DailyLimit => Results.Json(new { error = new { code = $"{free}-daily-limit", message = "The free source's daily limit is reached. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
-        _ => Failure(503, "store-unavailable", "wayPoint can't read the flight file."),
+        // Also where what was fetched could not be written.
+        _ => Failure(503, "store-unavailable", compare
+            ? "wayPoint can't use your flights file now. Try again later." : "wayPoint can't use your flights file now. Nothing was saved. Try again later."),
     };
 }

@@ -25,14 +25,14 @@ test('H9.1: the tab has every part, each with how it is measured, and nothing of
 test('risk 1: the time is no score: it says so, and has neither a tone nor a giant figure', async () => {
   for (const name of ['full', 'services', 'new plans', 'four'] as const) {
     const { page, end } = await openEvenings(eveningsViews[name]()), all = '.wl-page-logbook__part ';
-    assert.match(part(page, 'evening-bars'), /A fact about your evenings, not part of any score\./, name);
+    assert.match(part(page, 'evening-bars'), /Dispatch to off blocks counts in no score\./, name);
     assert.deepEqual([...new Set(page.all(`${all}[data-tone]`).map((e) => e.dataset.tone))], name === 'four' ? [] : ['muted'], name);
     assert.equal(page.all(`${all}.wl-lead-value, ${all}.wl-sentence, ${all}[data-look="bar-hollow"], ${all}[data-sign="out"]`).length, 0, name);
     end();
   }
   for (const [name, make] of Object.entries(eveningCases)) {
     const { page, end } = await openTwo(make()), all = '.wl-page-insights__section ';
-    assert.match(part(page, 'evening'), /A fact about your evenings, not part of any score\./, name);
+    assert.match(part(page, 'evening'), /Dispatch to off blocks counts in no score\./, name);
     assert.equal(page.all(`${all}[data-tone], ${all}.wl-lead-value, ${all}.wl-sentence, ${all}[data-look="bar-hollow"], ${all}[data-sign="out"]`).length, 0, name);
     end();
   }
@@ -44,7 +44,7 @@ test('risk 2: without a step the words of the kind stand on the line and in its 
   assert.doesNotMatch(text, /\b(Book|Plan|File)\b/);
   end();
   const named = await openEvenings(eveningsViews.full());
-  assert.deepEqual(named.page.all('[data-v="ev.last"] tbody th').map((c) => c.textContent), ['Book', 'Plan', 'File', 'Waiting for a tool', 'Your own time', 'Waiting for a tool', 'Not told apart']);
+  assert.deepEqual(named.page.all('[data-v="ev.last"] tbody th').map((c) => c.textContent), ['Book', 'Plan', 'File', 'Waiting for an app', 'Your own time', 'Waiting for an app', 'Not told apart']);
   named.end();
 });
 
@@ -66,10 +66,10 @@ test('a point says its evening, opens its flight, and is still chosen on the way
 test('few evenings and none: the sentences of today, and no chart', async () => {
   for (const [name, line] of [['four', true], ['one', true], ['no evening', false]] as const) {
     const { page, end } = await openEvenings(eveningsViews[name]());
-    assert.match(part(page, 'evening-bars'), /A trend starts with your fifth flight and two evenings wayPoint knows enough about\./, name);
+    assert.match(part(page, 'evening-bars'), /The trend starts with your fifth flight and two recorded evenings\./, name);
     assert.equal(page.all('[data-v="ev.bars"] .wl-chart').length, 0, name);
     assert.equal(page.all('[data-v="ev.last"] .wl-chart').length, line ? 1 : 0, name);
-    assert.match(part(page, 'caught'), /Last 30 days: nothing to report\./, name);
+    assert.match(part(page, 'caught'), /Last 30 days: nothing\./, name);
     assert.equal(heads(page).includes('Your rhythm'), name === 'no evening', name);
     if (!line) assert.match(part(page, 'evening'), /No flight from Dispatch to off blocks yet\./);
     end();
@@ -79,7 +79,7 @@ test('few evenings and none: the sentences of today, and no chart', async () => 
 test('no flight and only brought-in ones have the words of today and the way to begin', async () => {
   for (const name of ['none', 'imported'] as const) {
     const { page, end } = await openEvenings(eveningsViews[name]());
-    assert.match(page.text('[data-v="log.empty"]'), /^Nothing here yet, and that is fine\./, name);
+    assert.match(page.text('[data-v="log.empty"]'), /^No flights yet\./, name);
     assert.equal(page.all('[data-press="log.start"]').length, 1, name);
     assert.equal(heads(page).length, 0, name);
     end();
@@ -93,6 +93,6 @@ test('the note of a check is text and nothing else, and flights that cannot be r
   const { page, end } = await openEvenings(view);
   assert.equal(page.all('.wl-page-logbook__part img').length, 0);
   assert.ok(part(page, 'caught').includes(note));
-  assert.equal(page.text('[data-v="log.left"]'), "2 flights can't be read and are left out.");
+  assert.equal(page.text('[data-v="log.left"]'), "2 flights not read and left out.");
   end();
 });

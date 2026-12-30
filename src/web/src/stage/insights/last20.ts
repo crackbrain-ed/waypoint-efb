@@ -27,7 +27,7 @@ export const words = {
 };
 /** The words of the drawing. */
 export const chart = {
-  label: (shown: number) => `G at touchdown, stable at 1,000 and 500 ft, and score of your last ${shown} flights`, band: GOOD, scale: { from: 1.05, to: 1.7 }, other: { name: 'ft/min' },
+  label: (shown: number) => `Your last ${shown} flights: G at touchdown, stable at 1,000 and 500 ft, and score`, band: GOOD, scale: { from: 1.05, to: 1.7 }, other: { name: 'ft/min' },
   head: ['Day', 'G at touchdown'] as const, also: { name: 'Landing rate', none: 'Not recorded' }, gates: [{ id: '1000', name: '1,000 ft', short: '1,000' }, { id: '500', name: '500 ft', short: '500' }], score: { name: 'score' },
   gateWords: { yes: 'stable', not: 'not yet stable', none: 'not recorded' }, none: 'No score',
 };

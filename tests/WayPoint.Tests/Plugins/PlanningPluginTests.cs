@@ -396,7 +396,7 @@ public sealed class PlanningPluginTests
         await pages.ForgetChecks(host);
         var flight = (await host.Ok("/api/flights", VatsimRouteTests.OnVatsim)).GetProperty("flight");
         var ask = flight.GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
-        Assert.Equal(("current", "Generate the plan", "Make the plan in Example Planner for this flight, then come back and press I've generated it."),
+        Assert.Equal(("current", "Generate the plan", "Example Planner takes no flight from wayPoint. Generate the plan there, then press I've generated it."),
             (ask.GetProperty("state").GetString(), ask.GetProperty("title").GetString(), ask.GetProperty("line").GetString()));
         await host.Post($"/api/flights/{flight.GetProperty("id").GetString()}/plan/open");
         Assert.Empty(pages.Windows);
@@ -557,14 +557,14 @@ public sealed class PlanningPluginTests
         Assert.True(held.Window.Closed);
         await held.LetGo();
         Assert.Equal((0, 1), (held.Window.Clicks, held.Plugin.Asked));
-        Assert.Equal(("This flight or your SimBrief ID changed after wayPoint filled in the form, so it did not press Generate Flight. Press Fill in SimBrief: wayPoint fills in its form with this flight.", "Fill in SimBrief"),
+        Assert.Equal(("Your flight or SimBrief ID changed, so wayPoint did not press Generate Flight. SimBrief's form needs filling in again.", "Fill in SimBrief"),
             await held.Ask());
         // Filled in anew, and the one yes is used: the press is the pilot's.
         await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
         await held.Looks(40);
         Assert.Equal((2, 0, 1), (held.Pages.Windows.Count, held.Pages.Windows.Sum(w => w.Clicks), held.Plugin.Asked));
         if (what != "id") Assert.NotEqual(held.Window.Address, held.Pages.Window.Address);
-        Assert.StartsWith("SimBrief is filled in. Press Generate it in SimBrief", (await held.Ask()).Line);
+        Assert.StartsWith("SimBrief is filled in. Press Generate Flight there", (await held.Ask()).Line);
     }
 
     [Theory]
@@ -627,7 +627,7 @@ public sealed class PlanningPluginTests
         if (!afterTheYes) await held.AtThePlugin();
         await held.LetGo();
         Assert.Equal((1, 1, false), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
-        Assert.StartsWith("wayPoint pressed Generate Flight and waits", (await held.Ask()).Line);
+        Assert.StartsWith("Waiting for SimBrief's plan.", (await held.Ask()).Line);
     }
 
     [Theory]
@@ -648,7 +648,7 @@ public sealed class PlanningPluginTests
         if (afterTheYes) await held.LetGo();
         else await held.Looks(40);
         Assert.Equal((0, afterTheYes ? 1 : 0, true), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
-        Assert.StartsWith("This flight or your SimBrief ID changed", (await held.Ask()).Line);
+        Assert.StartsWith("Your flight or SimBrief ID changed", (await held.Ask()).Line);
     }
 
     [Theory]
@@ -690,17 +690,17 @@ public sealed class PlanningPluginTests
             await held.LetGo();
             held.Pages.MayShow = () => true;
             await held.Looks(2);
-            Assert.Equal("SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing, then press I've generated it.", (await held.Ask()).Line);
+            Assert.Equal("SimBrief didn't answer. If the plan is missing there, generate it, then press I've generated it.", (await held.Ask()).Line);
         }
         held.Window.Request.Hidden!();
         await held.LetGo();
         Assert.Equal((0, 1), (held.Window.Clicks, held.Plugin.Asked));
-        Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made.", (await held.Ask()).Line);
+        Assert.Equal("SimBrief's page is closed.", (await held.Ask()).Line);
         // The one yes is used all the same: the press is the pilot's.
         await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
         await held.Looks(40);
         Assert.Equal((0, 1), (held.Pages.Windows.Sum(w => w.Clicks), held.Plugin.Asked));
-        Assert.StartsWith("SimBrief is filled in. Press Generate it in SimBrief", (await held.Ask()).Line);
+        Assert.StartsWith("SimBrief is filled in. Press Generate Flight there", (await held.Ask()).Line);
     }
 
     [Fact]
@@ -715,7 +715,7 @@ public sealed class PlanningPluginTests
         await held.Change("time");
         await held.Looks(20);
         Assert.Equal((1, 1, false), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
-        Assert.StartsWith("wayPoint pressed Generate Flight and waits", (await held.Ask()).Line);
+        Assert.StartsWith("Waiting for SimBrief's plan.", (await held.Ask()).Line);
     }
 
     /// <summary>Changed before the yes: the form's values are old, and the yes is not given. Nothing was allowed, so the next window makes the press.</summary>
@@ -730,7 +730,7 @@ public sealed class PlanningPluginTests
         else await held.Change(what);
         await held.Looks(40);
         Assert.Equal((0, 0, true), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
-        Assert.StartsWith("This flight or your SimBrief ID changed", (await held.Ask()).Line);
+        Assert.StartsWith("Your flight or SimBrief ID changed", (await held.Ask()).Line);
         await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
         await held.AtThePlugin();
         await held.LetGo();
@@ -740,7 +740,7 @@ public sealed class PlanningPluginTests
 
     /// <summary>The reading is switched off for its faults after the press: the window stays for the pilot, and closed it says the same.</summary>
     [Fact]
-    public async Task With_the_plugin_off_after_the_press_the_ask_says_that_it_was_pressed_once()
+    public async Task With_the_plugin_off_after_the_press_the_ask_says_that_it_is_not_pressed_again()
     {
         await using var held = await Held.Start();
         await held.AtThePlugin();
@@ -748,11 +748,11 @@ public sealed class PlanningPluginTests
         Assert.Equal(1, held.Window.Clicks);
         held.Plugin.Reads = _ => throw new InvalidOperationException();
         await held.Looks(150);
-        Assert.Equal("SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing, then press I've generated it. wayPoint pressed it once for this Dispatch and does not press again.",
+        Assert.Equal("SimBrief didn't answer. If the plan is missing there, generate it, then press I've generated it. wayPoint does not press Generate Flight again for this Dispatch.",
             (await held.Ask()).Line);
         await held.Host.Setup("simbrief/browser", new { on = true });
         Assert.True(held.Window.Closed);
-        Assert.StartsWith("The plan may already be in SimBrief: look there first", (await held.Ask()).Line);
+        Assert.StartsWith("The plan may already be in SimBrief. Generate it only if it is missing", (await held.Ask()).Line);
         Assert.Empty(held.Host.Opener.Opened);
         Assert.Single(held.Pages.Windows);
         // The page's "Open SimBrief again" opens it, on the pilot's press alone.

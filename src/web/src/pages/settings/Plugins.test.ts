@@ -41,10 +41,13 @@ test('F7.4: the groups and rows are the catalogue\'s, in its order, each with it
 test('each state has its word, and one that failed says why and what wayPoint does meanwhile', async () => {
   const { text, row, end } = await show(...(['on', 'off', 'notFound', 'notSetUp', 'signInNeeded', 'failed', 'notUsed'] as const).map((state) => plugin({ id: state, state, reason: state === 'failed' ? 'It stopped answering.' : state === 'notUsed' ? 'Its file can not be read.' : null })));
   const word = (id: string) => row(`plugin-${id}`).querySelector('.wl-row__state')!.textContent;
-  assert.deepEqual(['on', 'off', 'notFound', 'notSetUp', 'signInNeeded', 'failed', 'notUsed'].map(word), ['On', 'Off', 'Not found on this PC', 'Not set up', 'Sign-in needed', 'Failed', 'Not used']);
-  assert.match(text('plugin-failed'), /It stopped answering\. Its values say can't tell; its step asks you\./);
+  assert.deepEqual(['on', 'off', 'notFound', 'notSetUp', 'signInNeeded', 'failed', 'notUsed'].map(word), ['On', 'Off', 'Not found on this PC', 'Not set up', 'Sign-in needed', 'Not working', 'Not used']);
+  assert.match(text('plugin-failed'), /It stopped answering\. Its values are not known\.(?! )/, 'no step is its own');
   assert.match(text('plugin-notUsed'), /Its file can not be read\./);
   end();
+  const planner = await show(plugin({ id: 'simbrief', state: 'failed', reason: 'It stopped answering.' }));
+  assert.match(planner.text('plugin-simbrief'), /It stopped answering\. Its values are not known; its step asks you\./);
+  planner.end();
 });
 
 test('off, a row says in the catalogue\'s words what is then the pilot\'s, each of several; on, it says what it gives', async () => {
@@ -160,17 +163,22 @@ test('risk 6: without an answer the switch stays as it was, and one that failed 
 });
 
 test('risk 6: with settings that can\'t be read no switch is drawn and nothing is claimed', async () => {
-  const snapshot = load('start-empty'), why = "Example is not used while your settings can't be read.";
+  const snapshot = load('start-empty'), why = "Example is not used while your settings are not read.";
   snapshot.plugins = [{ id: 'gsx', on: false, reason: why }] as unknown as Snapshot['plugins'];
   const { page, text, sent, end } = await openSettings({ snapshot, holds: core(full(), switches()) });
   await allOpen(page);
   assert.equal(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) :is([role="switch"], input)').length, 0);
   assert.match(text('plugin-gsx'), /Switch not read/);
+  assert.match(text('notify-where'), /Not read/);
   for (const key of ['window-startWithWindows', 'window-onTop', 'window-closeToTray', 'window-keepAwake', 'notify-sound', 'notify-needsYou', 'notify-wrongAltimeter']) assert.match(text(key), /Switch not read/, key);
   assert.equal(page.all('[data-press="set.notify"], [data-press="set.notify.sound"], [data-press^="set.window"]').length, 0);
   assert.match(text('account-vatsim'), /^VATSIMAccount not read$/);
   assert.deepEqual(sent, []);
   end();
+  const phone = await openSettings({ snapshot, holds: core(full(), switches()), lock: { here: 'device', pinSet: true } });
+  await allOpen(phone.page);
+  assert.match(phone.text('notify-where'), /Not read/);
+  phone.end();
   // The wait for another plugin is no such fault.
   const waits = load('start-empty');
   waits.plugins = [{ id: 'gsx', on: false, reason: 'needs VATSIM' }] as unknown as Snapshot['plugins'];
@@ -322,7 +330,7 @@ test('risk 2: a name, a benefit, a version, a reason and what is refused are tex
 test('a refused description gives no group, sign or line, and the row still stands', async () => {
   const { text, page, end } = await show({ id: 'bare', name: 'Bare', state: 'failed', reason: 'Its description was refused.' } as Plugin);
   assert.equal(page.text('[data-v="plg.rows"] h3'), 'Other plugins');
-  assert.match(text('plugin-bare'), /^BareFailedIts description was refused\./);
+  assert.match(text('plugin-bare'), /^BareNot workingIts description was refused\./);
   end();
 });
 
@@ -346,8 +354,8 @@ test('plugins that can\'t be read again say so on the page, and no row keeps wha
   await press('plugin-gsx', 'plg.use.app');
   await sent[0].answer(holds.view);
   await tick();
-  assert.match(page.text('.wl-page-settings__problem'), /The plugins could not be read\.\s*It is busy\. Until they are read again their rows can't tell what is on\./);
-  assert.ok(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row').every((r) => /Can't tell: not read again$/.test(r.querySelector('.wl-row__state')!.textContent!)));
+  assert.match(page.text('.wl-page-settings__problem'), /The plugins were not read\.\s*It is busy\. Until they are read again, it is not known which plugins are on\./);
+  assert.ok(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row').every((r) => /Not known$/.test(r.querySelector('.wl-row__state')!.textContent!)));
   assert.equal(page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row :is(input, button)').length, 0);
   delete holds.fails;
   page.click(page.find('.wl-page-settings__problem button'));
@@ -362,7 +370,7 @@ test('an empty list, one that fails and one that is slow each say so', async () 
   assert.match(empty.page.text('[data-v="plg.rows"]'), /wayPoint has no plugins to show\./);
   empty.end();
   const failing = await openSettings({ holds: { ...core(full()), fails: { setup: Response.json(refuse('The file is locked.'), { status: 500 }) } } });
-  assert.match(failing.page.text(), /Your settings could not be read\.\s*The file is locked\./);
+  assert.match(failing.page.text(), /Your settings were not read\.\s*The file is locked\./);
   assert.equal(failing.page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row, #window-onTop, #notify-needsYou').length, 0);
   delete failing.holds.fails;
   failing.page.click(failing.page.button('Read again'));

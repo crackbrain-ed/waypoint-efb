@@ -57,13 +57,15 @@ test('what the core sends is read as it is: its state, since when, and its own l
   // The first ask of a pinned answer that says where it stands.
   const sent = (name: Name) => readers.live.askActivity(load(name))![0];
   const read = (id: keyof typeof activities, name: Name) => { const now = activityOf(activities[id], sent(name).at)!; return [now.state, ...now.steps.map((s) => s.state)]; };
-  assert.deepEqual(read('act.connect', 'vatsim-connect-countdown'), ['work', 'work', 'toCome']);
-  assert.deepEqual(read('act.connect', 'vatsim-connect-sent'), ['work', 'done', 'work']);
+  assert.deepEqual(read('act.connect', 'vatsim-connect-countdown'), ['work', 'work']);
+  assert.deepEqual(read('act.connect', 'vatsim-connect-sent'), ['work', 'work']);
   assert.deepEqual(read('act.file', 'vatsim-file-checking'), ['work', 'work', 'toCome', 'toCome', 'toCome']);
   assert.deepEqual(read('act.plan', 'plan-window-pressed'), ['work', 'done', 'work', 'toCome']);
   assert.deepEqual(read('act.book', 'vamsys-window-form-opening'), ['work', 'done', 'done', 'work', 'toCome', 'toCome', 'toCome', 'toCome']);
   assert.deepEqual(read('act.book', 'vamsys-window-stopped'), ['turn', ...activities['act.book'].steps.map(() => 'toCome')]);
-  assert.deepEqual(read('act.report', 'pegasus-complete-pressed'), ['work', 'done', 'work']);
+  assert.deepEqual(read('act.report', 'pegasus-complete-pressed'), ['work', 'work']);
+  // What counts down is at work, though no step has the name of a countdown.
+  for (const [id, at] of [['act.connect', 'counting'], ['act.report', 'counting'], ['act.disconnect', 'counting'], ['act.closing', 'countdown']] as const) assert.deepEqual([activities[id].steps[0].at.includes(at), activityOf(activities[id], at)!.state, stepsOf(activities[id], at)], [true, 'work', ['work']], id);
   const { ask, since, slowAfter } = sent('vamsys-window-pressed'), now = load('vamsys-window-pressed').now;
   assert.deepEqual([ask, workedFor(since, now), isSlow(since, now, slowAfter), slowAfter], ['makePlan', '0:07', false, 60]);
   assert.equal(readers.live.askActivity(load('vatsim-cruise'))!.length, 0);

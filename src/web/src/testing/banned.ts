@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+
 // The frames' example data. It lives in the frames and nowhere else: the sources, the fixtures and the rendered
 // page are all checked against this one list.
 export const banned = new RegExp([
@@ -10,7 +12,7 @@ export const banned = new RegExp([
   '8,400', '66,240', '1,742', '96 of 162', String.raw`\b1021\b`, '1234567',
 ].join('|'));
 
-// The words of the pages (design-system/line/content-guide.md). A text comes as a source has it, "{}" where something is filled in.
+// The words of the pages (design-system/line/wording.md). A text comes as a source has it, "{}" where something is filled in.
 
 /** Short forms of flying and of the PC that are written in capitals. Everything else in capitals is only loud. */
 const SHORT = new Set(('NM CB OAT STD QNH QFE IAS TAS ATC FL TL TA UTC METAR TAF ATIS SIGMET AIRMET NOTAM CAVOK RVR UNICOM CTAF SELCAL CPDLC ACARS VFR IFR ILS LOC RNAV RNP VOR NDB DME NAV GPS SID STAR '
@@ -44,6 +46,67 @@ export const FILLER = new RegExp(String.raw`\b(${[
   'simply', 'successful(ly)?', 'congrat(s|ulations)', 'well done', 'good job', 'please', 'sorry', 'oops', 'whoops', 'enjoy', 'discover', 'elevate', 'supercharge',
   'your journey', 'all set', 'get started', "let['’]s", 'we', "we['’](re|ll|ve)", 'our', 'us',
 ].join('|')})\b`, 'i');
+/** The rows of the table of the guide whose head begins so, cell by cell. */
+const tableOf = (head: string): string[][] => {
+  const lines = readFileSync(new URL('../../../../design-system/line/wording.md', import.meta.url), 'utf8').split(/\r?\n/), at = lines.findIndex((l) => l.startsWith(head));
+  if (at < 0) throw new Error(`wording.md has no table "${head}"`);
+  const rows = lines.slice(at + 2), end = rows.findIndex((l) => !l.startsWith('|'));
+  return rows.slice(0, end < 0 ? undefined : end).map((l) => l.split('|').slice(1, -1).map((cell) => cell.trim().replaceAll('`', '')));
+};
+/** A phrase of the guide as it is looked for: whole, in every spelling of "can't" and "could not". */
+const finds = (phrase: string) => new RegExp((/^\w/.test(phrase) ? '\\b' : '') + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  .replace("can't", "(can(['’]|&apos;)?t|can ?not)").replace('could not', "could( not|n(['’]|&apos;)t)") + (/\w$/.test(phrase) ? '\\b' : ''), 'i');
+/** The first table of section 5. The second needs a reader. */
+export const NEVER = tableOf('| Say | Never |').flatMap(([, never]) => never.split(', ')).map((phrase) => ({ phrase, finds: finds(phrase) }));
+/** An honest text that has such a phrase in it. */
+const HONEST: [text: string, why: string][] = [
+  ['API token', "the source's own name for its key"],
+  ['could not make the press in', 'a press that failed, no step for the pilot'],
+  ['screen may still turn off', 'the screen does it, it is no setting'],
+  ['Example Tool', 'the name of an invented app'],
+];
+export const neverIn = (text: string): string[] => {
+  const rest = HONEST.reduce((t, [own]) => t.replaceAll(own, '…'), text);
+  return NEVER.filter((n) => n.finds.test(rest)).map((n) => n.phrase);
+};
+
+const most = (cell: string) => (cell === '' ? Infinity : Number(cell));
+/** By the kind of a text: how many sentences, words in one, and characters. */
+const LIMITS = new Map(tableOf('| Kind | Sentences |').map(([kind, ...cells]) => [kind, cells.map(most)]));
+/** What no sentence goes over, whatever its kind. */
+export const MOST_WORDS = Math.max(...[...LIMITS.values()].map(([, words]) => words));
+/** A colon ends the count of words, and no sentence. */
+export const sentencesOf = (text: string): string[] => text.split(/(?<=[.?:])\s+/).filter(Boolean);
+const wordsOf = (text: string) => text.trim().split(/\s+/).length;
+/** What is too long in a text, or has three dots. Without a kind only what holds for every text. What is filled in counts as one word and no character. */
+export function overLimits(text: string, kind?: string): string[] {
+  const all = sentencesOf(text), out = all.filter((one) => wordsOf(one) > MOST_WORDS).map((one) => `over ${MOST_WORDS} words: ${one}`);
+  if (/…|\.\.\./.test(text)) out.push(`three dots: ${text}`);
+  if (kind === undefined) return out;
+  const [sentences, words, characters] = LIMITS.get(kind)!;
+  if (sentences === 0 ? text.endsWith('.') : (text.match(/[.?](?=\s|$)/g) ?? []).length > sentences) out.push(`${kind} ${sentences === 0 ? 'with a full stop' : `over ${sentences} sentences`}: ${text}`);
+  if (all.some((one) => wordsOf(one) > words)) out.push(`${kind} over ${words} words: ${text}`);
+  if (text.replaceAll('{}', '').length > characters) out.push(`${kind} over ${characters} characters: ${text}`);
+  return out;
+}
+
+export const listed = (entries: string[]): string => `[\n${entries.map((e) => `  ${JSON.stringify(e)}`).join(',\n')}\n]\n`;
+/**
+ * What differs between today's hits and the lists of what is still open: testing/kept/<part>.json, one entry on a line, sorted.
+ * A new hit fails, a second copy of a listed one too, and a mended one has to leave. `mine`: the parts this test holds.
+ */
+export function keptFaults(hits: [part: string, hit: string][], mine: (part: string) => boolean, lists = keptLists()): string[] {
+  const found = Map.groupBy(hits, ([part]) => part), parts = new Set([...found.keys(), ...[...lists.keys()].filter(mine)]);
+  return [...parts].flatMap((part) => {
+    const now = (found.get(part) ?? []).map(([, hit], i, all) => { const nth = all.slice(0, i + 1).filter(([, one]) => one === hit).length; return nth > 1 ? `${hit} (${nth})` : hit; }).sort(), text = lists.get(part), kept = JSON.parse(text ?? '[]') as string[];
+    const out = [...now.filter((hit) => !kept.includes(hit)).map((hit) => `new, ${hit}`), ...kept.filter((hit) => !now.includes(hit)).map((hit) => `mended, take it out: ${hit}`)];
+    if (!out.length && text !== (now.length ? listed(now) : undefined)) out.push(now.length ? 'one entry on a line, sorted' : 'empty, delete it');
+    return out.map((fault) => `kept/${part}.json: ${fault}`);
+  });
+}
+const KEPT = new URL('kept/', import.meta.url);
+const keptLists = () => new Map(readdirSync(KEPT).map((f) => [f.replace(/\.json$/, ''), readFileSync(new URL(f, KEPT), 'utf8').replaceAll('\r\n', '\n')]));
+
 /** Openers and whole texts that say nothing of what happens, or to what. */
 const EMPTY = /^(hello|processing|working on it|something went wrong|an error occurred|get ready|ready to (go|fly|explore|roll)\b|ready to [^.]*\?$|sit back|here['’]s|(loading|error|success|unknown error)[.…]*$|failed[.…]+$)/i;
 /** The only greeting there is, with a name and without. */
@@ -68,8 +131,7 @@ export function wordFaults(text: string, names: readonly string[] = []): string[
   check(/[\u2012-\u2015\u2212]/.test(words), 'a long dash');
   check(/&#?\w+;/.test(words), 'a sign written as code');
   check(!GREETING.test(text) && (FILLER.test(words) || EMPTY.test(words)), 'filler');
-  // At the end nothing says why.
-  check(/\b(can['’]?t|can ?not) tell[.…]*$/i.test(words.trim()), "a bare can't tell");
+  check(/\b(can['’]?t|can ?not) tell\b/i.test(words), "can't tell");
   check(/\b(can|could)( ?not|n?['’]?t)? be told\b/i.test(words), UNTOLD);
   return out;
 }

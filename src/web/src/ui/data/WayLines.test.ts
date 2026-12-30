@@ -24,7 +24,7 @@ test('nothing is drawn over a point that was not passed, and the table says so',
   const all = [-4, -12, -22, -25, -24, -21, -20, -9, -3], place = show(way(all, [1, 2, null, 4, null, 6, 7, 8, 9]));
   assert.equal(place.querySelectorAll('[data-way="met"] path').length, 3);
   assert.equal(place.querySelectorAll('[data-way="told"] path').length, 1);
-  assert.deepEqual([...place.querySelectorAll('tbody tr')[2].children].map((c) => c.textContent), ['XAAAC', '22 kt ahead', "can't tell"]);
+  assert.deepEqual([...place.querySelectorAll('tbody tr')[2].children].map((c) => c.textContent), ['XAAAC', '22 kt ahead', 'not known']);
   const signs = (points: WayPoint[]) => [...show(points).querySelectorAll('.wl-chart__key li')].map((l) => l.textContent);
   assert.deepEqual(signs(way(all.map(() => null), all)), ['met']);
   assert.equal(show([]).textContent, "The wind along the way can't be drawn.");

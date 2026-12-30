@@ -58,13 +58,13 @@ public sealed class PegasusAskTests
     {
         var flow = OnStand();
         var off = flow.Asks().Select(a => a.Line).ToList();
-        Assert.Contains("In Pegasus press Complete Flight, then Submit. wayPoint never files it for you.", off);
-        Assert.Contains("In Pegasus press Next, then Start Flight.", off);
+        Assert.Contains("Press Complete Flight, then Submit there. wayPoint never sends it for you.", off);
+        Assert.Contains("Press Next, then Start Flight there.", off);
 
         flow.Handling = Words();
-        Assert.Equal(("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit."),
+        Assert.Equal(("Complete the flight in Pegasus", "Press Complete Flight, then Submit there."),
             (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line));
-        Assert.Equal("In Pegasus press Next, then Start Flight.", Ask(flow, "startPegasus").Line);
+        Assert.Equal("Press Next, then Start Flight there.", Ask(flow, "startPegasus").Line);
 
         flow.Handling = Words() with { Complete = new(null, "a line") };
         Assert.Equal(("Complete the flight in Pegasus", "a line", (string?)null),
@@ -238,18 +238,18 @@ public sealed class PegasusAskTests
         // The refresh ask is first in line before off blocks; off blocks the amber one passes it.
         Assert.Equal("current", Ask(later, "refreshPegasus").State);
         var amber = Ask(later, "startPegasus", true);
-        Assert.Equal(("current", true, "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks."), (amber.State, amber.Amber, amber.Line));
+        Assert.Equal(("current", true, "wayPoint needs you: start the flight in Pegasus now, or press Done if it is tracking."), (amber.State, amber.Amber, amber.Line));
         Assert.Equal("waiting", Ask(later, "refreshPegasus", true).State);
     }
 
-    private const string Doubted = "Pegasus hasn't started the flight. Start it there, or tap Done again to close this.";
+    private const string Doubted = "Pegasus hasn't started the flight. Start it there, or press Done again to close this.";
 
     [Fact]
     public void A_hidden_window_offers_open_pegasus_and_nothing_else_does()
     {
         var flow = Ready();
-        flow.Handling = Words() with { Start = new(null, "Pegasus runs but its window is hidden.") { Hidden = true } };
-        Assert.Equal(("Pegasus runs but its window is hidden.", "Open Pegasus"), (Ask(flow, "startPegasus").Line, Ask(flow, "startPegasus").Open));
+        flow.Handling = Words() with { Start = new(null, "Pegasus is running, but its window is hidden.") { Hidden = true } };
+        Assert.Equal(("Pegasus is running, but its window is hidden.", "Open Pegasus"), (Ask(flow, "startPegasus").Line, Ask(flow, "startPegasus").Open));
         flow.Handling = Words() with { Start = new(null, "a line") };
         Assert.Null(Ask(flow, "startPegasus").Open);
     }
@@ -305,8 +305,12 @@ public sealed class PegasusAskTests
         // The log can't be read: nothing is claimed.
         Assert.Null(Said());
         flow.Tracker(Read(true), false, At(50));
-        Assert.Equal("Pegasus hasn't started the flight. In Pegasus press refresh, so your booking shows.", Said());
-        Assert.Equal("Pegasus hasn't started the flight. wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks.", Said(true));
+        Assert.Equal("Pegasus hasn't started the flight. Refresh Pegasus: your booking is ready.", Said());
+        // The title says all: the bar has nothing else to say it with.
+        flow.Handling = Words() with { Refresh = new("wayPoint refreshes Pegasus", "") { Works = true } };
+        Assert.Equal("Pegasus hasn't started the flight. wayPoint refreshes Pegasus.", Said());
+        flow.Handling = Words();
+        Assert.Equal("Pegasus hasn't started the flight. wayPoint needs you: start the flight in Pegasus now, or press Done if it is tracking.", Said(true));
         flow.Done(AskId.TrackerRefresh, At(51));
         flow.Done(AskId.TrackerStart, At(52));
         Assert.Equal(Doubted, Said());

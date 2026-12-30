@@ -48,7 +48,7 @@
     { "id": "HV11", "rule": "What comes from the plan says \"plan\" and never stands for a reading.", "by": [
       { "file": "src/stage/stages.test.ts", "test": "risk 6: what comes from the plan is tagged so, in every list" },
       { "file": "src/stage/dispatch.test.ts", "test": "risk 9: the facts of the plan are tagged, and without a plan there are none" },
-      { "file": "src/stage/keptDispatch.test.ts", "test": "off blocks: the head has the one of the line, says that it is the plan's, and keeps the pilot's own in its list" }
+      { "file": "src/stage/keptDispatch.test.ts", "test": "off blocks: the head has the time of the plan, says that it is the plan's, and keeps the pilot's own in its list" }
     ] },
     { "id": "HV12", "rule": "An old reading keeps its figure, is muted, says its age and never looks as if it were of now.", "by": [
       { "file": "src/ui/base/Value.test.ts", "test": "${name}, risk 1: an old reading keeps its figure, is muted, does not roll and says its age with a sign" },
@@ -60,10 +60,10 @@
       { "file": "src/stage/missing.test.ts", "test": "risk 3: a sim that stopped or is paused, and a page without the core: no figure is of now, in every stage" },
       { "file": "src/stage/sector.test.ts", "test": "risk 1: a warning is not shown as current without the core, and one by an old place has the time of that place" }
     ] },
-    { "id": "HV14", "rule": "What can't be read has its short sign or no place, never a figure, and \"can't tell\" never stands alone.", "by": [
+    { "id": "HV14", "rule": "What can't be read has its short sign or no place, never a figure, and what is not known is said so: no text has \"can't tell\".", "by": [
       { "file": "src/stage/model.test.ts", "test": "risk 2: a value the core marks unreadable closes its place, also with a figure still in it" },
-      { "file": "src/wire/lineWords.test.ts", "test": "risk 1: a sample that shows a figure, a claim or a bare can't tell for an unread value fails, and the sign passes" },
-      { "file": "src/words.test.ts", "test": "no source of the page holds can't tell alone between quotes or tags" }
+      { "file": "src/wire/lineWords.test.ts", "test": "risk 1: a sample that shows a figure, a claim or can't tell for an unread value fails, and the sign passes" },
+      { "file": "src/words.test.ts", "test": "no text of the page, the tablet, the gallery or a scene says can't tell" }
     ] },
     { "id": "HV15", "rule": "A thing not seen is never told as a fact: no \"nobody online\" by an old or unread list, no autopilot \"Off\" the aircraft never showed, no clear weather nobody reported.", "by": [
       { "file": "src/stage/atc.test.ts", "test": "risks 2 and 7: with an old feed, an unplaced station, no outlines, or a span not known, nothing says that nobody is there" },
@@ -90,8 +90,8 @@
       { "file": "src/pages/flows/FlowsPage.test.ts", "test": "risk 4: \"Not found\", \"Not set up\" and \"Not signed in\" keep their sign and their words, at a step and at an app" },
       { "file": "src/stage/starting.test.ts", "test": "risk 5: one the core can't tell about has its own mark and word, and is never lit or counted as running" }
     ] },
-    { "id": "HV21", "rule": "Off blocks that is late says \"late\" with the tone of a caution. Without its time, or without the core, nothing is counted.", "by": [
-      { "file": "src/stage/minutes.test.ts", "test": "off blocks that is late says so with a caution, and before that it has neither" },
+    { "id": "HV21", "rule": "After the plan's time the value says \"Not off blocks yet\", how long after, and the plan's time. Without its time, or without the core, nothing is counted.", "by": [
+      { "file": "src/stage/minutes.test.ts", "test": "after the plan's time the value says that the aircraft is not off blocks yet, from the first minute, and its stop has no time" },
       { "file": "src/stage/stages.test.ts", "test": "at the stand the plan's time stands while the core is lost" },
       { "file": "src/stage/minutes.test.ts", "test": "a plan without its time off blocks: nothing is counted, and the list says why" }
     ] },

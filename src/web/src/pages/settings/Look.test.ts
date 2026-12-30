@@ -232,7 +232,7 @@ test('risk 5: a file that will not do is refused with its words, nothing is sent
   const o = await openLook();
   assert.equal(o.page.find<HTMLInputElement>('input[type="file"]').accept, 'image/jpeg,image/png,image/webp');
   for (const [name, type, size, words] of [
-    ['a.gif', 'image/gif', 10, 'Pick a JPG, PNG or WebP picture.'], ['a.svg', 'image/svg+xml', 10, 'Pick a JPG, PNG or WebP picture.'], ['private-name.jpg', 'image/jpeg', 20 * 1024 * 1024 + 1, 'The picture is too large: 20 MB at most.'],
+    ['a.gif', 'image/gif', 10, 'Choose a JPG, PNG or WebP picture.'], ['a.svg', 'image/svg+xml', 10, 'Choose a JPG, PNG or WebP picture.'], ['private-name.jpg', 'image/jpeg', 20 * 1024 * 1024 + 1, 'The picture is too large: 20 MB at most.'],
     [`broken${TAG}`, 'image/jpeg', 10, 'That file is not a picture wayPoint can use.'],
   ] as const) {
     await pick(o, name, type, size);

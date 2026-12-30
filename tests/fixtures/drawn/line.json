@@ -59,7 +59,6 @@
   "more.first",
   "more.flightTime",
   "more.flown",
-  "more.fuel.block",
   "more.fuel.landing",
   "more.fuel.tow",
   "more.fuel.trip",
@@ -67,7 +66,6 @@
   "more.level.off",
   "more.method",
   "more.oat",
-  "more.pax",
   "more.planRead",
   "more.real",
   "more.record",
@@ -165,8 +163,8 @@
   "": []
  },
  "scenes": {
-  "pc": 269,
-  "device": 254,
+  "pc": 211,
+  "device": 196,
   "book": 0
  }
 }

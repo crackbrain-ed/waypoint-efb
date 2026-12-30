@@ -119,11 +119,11 @@ test('only a stage with small steps or several questions leaves the drawn weathe
 });
 
 test('the rows of steps: a number for each check size, fewer in a lower window, never none', () => {
-  assert.deepEqual([[1280, 800], [1392, 814], [1024, 768], [800, 1280], [390, 844]].map(([w, high]) => stepRows(w, high)), [7, 7, 6, 16, 6]);
-  assert.equal(stepRows(1280, 799), 6);
-  assert.equal(stepRows(1280, 744), 5);
+  assert.deepEqual([[1280, 800], [1392, 814], [1024, 768], [800, 1280], [390, 844]].map(([w, high]) => stepRows(w, high)), [6, 6, 5, 16, 6]);
+  assert.equal(stepRows(1280, 799), 5);
+  assert.equal(stepRows(1280, 744), 4);
   assert.equal(stepRows(1024, 300), 1);
-  assert.equal(stepRows(1920, 1080), 7);
+  assert.equal(stepRows(1920, 1080), 6);
   // The widths are those of the styles.
   for (const width of [700, 900, 1160]) assert.ok(css.includes(`max-width: ${width}px`), String(width));
 });

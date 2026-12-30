@@ -114,7 +114,7 @@ test('risk 7: Remove asks first; only the answer Remove sends, and Keep it, Esca
 test('F7.12: a key whose plugin is out has one row and one Remove, which asks too; on a device it says where', async () => {
   const kept = (canChange: boolean): PluginCatalogue => { const c = catalogueFor(full()); c.page!.kept = [{ id: 'gone', name: 'Example Gone', label: 'Key', remove: { route: '/api/plugins/gone/settings', with: { key: 'key' } }, canChange }]; return c; };
   const pc = await openSettings({ holds: core(full(), kept(true)) });
-  assert.match(pc.text('kept-gone'), /^Example Gone: KeySaved, but this plugin can't be used now\.Remove$/);
+  assert.match(pc.text('kept-gone'), /^Example Gone: KeySaved, but its plugin is not working\. Look in Settings, Plugins\.Remove$/);
   await pc.press('kept-gone', 'acct.key.remove');
   pc.page.click(answerIn('Remove'));
   await tick();
@@ -241,7 +241,7 @@ test('the sign-in follows the live session, is a press where the site has one, a
   failed.catalogue.plugins.find((p) => p.id === 'vatsim')!.state = 'failed';
   const broken = await openSettings({ snapshot, holds: failed });
   await broken.press('account-vatsim', 'acct.open');
-  assert.match(broken.text(at), /Can't tell while it has failed\./);
+  assert.match(broken.text(at), /Not known while the plugin is not working\./);
   assert.equal(broken.row(at).querySelectorAll('button').length, 0);
   broken.end();
 });
@@ -324,7 +324,7 @@ test('a help link is drawn only over https to a host its plugin declares', async
   }
 });
 
-test('"Enter a new key" opens the account with the focus in the field for it; a device, where no key is entered, says where to do it', async () => {
+test('"Paste a new key" opens the account with the focus in the field for it; a device, where no key is entered, says where to do it', async () => {
   const snapshot = refusedKey();
   for (const here of ['pc', 'device'] as const) {
     const { page, row, end } = await openSettings({ snapshot, holds: core(full(withKey), undefined, snapshot, here === 'device'), lock: { here } });
@@ -333,14 +333,14 @@ test('"Enter a new key" opens the account with the focus in the field for it; a 
     openMore(page);
     if (here === 'device') {
       assert.equal(document.querySelectorAll('[data-press="more.key"]').length, 0);
-      assert.match(document.body.textContent!, /did not accept your key\. Enter a new key on the PC\./);
+      assert.match(document.body.textContent!, /did not accept your key\. Paste a new key on the PC\./);
       end();
       continue;
     }
     page.click(document.querySelector<HTMLElement>('[data-press="more.key"]')!);
     await until(() => document.activeElement!.closest('.wl-row'));
     assert.equal(document.activeElement === input(row('account-fr24-key')), true, 'the focus is in the field');
-    assert.match(row('account-fr24-key').textContent!, /did not accept the saved key/);
+    assert.match(row('account-fr24-key').textContent!, /Flightradar24 did not accept the saved key\. A new one is checked with Flightradar24 before it replaces it\. The key stays on this PC\./);
     end();
   }
 });

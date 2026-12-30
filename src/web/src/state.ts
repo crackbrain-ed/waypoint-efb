@@ -265,7 +265,7 @@ export interface Plan {
   takeoffFuelKg: number | null;
   landingFuelKg: number | null;
   paxCount: number | null;
-  /** The plan was made in pounds. */
+  /** The plan was made in pounds: the page shows every weight of its flight in them (wire/format.ts). */
   converted: boolean;
   times: PlanTimes;
   fixes: PlanFix[];
@@ -391,7 +391,7 @@ export interface DebriefPlan {
   durations: { taxiOutMin: number | null; airMin: number | null; taxiInMin: number | null; blockMin: number | null };
   initialAltitudeFt: number | null;
   callsign: string | null;
-  fuel: { blockKg: number | null; burnKg: number | null; landingKg: number | null };
+  fuel: { blockKg: number | null; burnKg: number | null; landingKg: number | null; /** The plan was made in pounds. */ converted: boolean };
   fixes: PlanFix[];
 }
 
@@ -876,6 +876,9 @@ export interface AltimeterSetting {
   qnhHpa: number | null; qnhInHg: number | null;
 }
 
+/** The part of the ground the aircraft is in and what tells it (WayPoint.Core/Stages/GroundPart.cs). `since` is null when its beginning was not seen. */
+export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn'; since: string | null; from: 'handling' | 'movement' }
+
 /** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
 export interface AtcRow { callsign: string; name: string | null; frequency: string; distanceNm: number | null; minutes: number | null; atArrival: boolean }
 
@@ -1180,6 +1183,8 @@ export interface Snapshot {
     offSince?: string;
     /** Absent while the setting is not read or not seen to follow the aircraft: the page says "not read", and nothing is wrong. */
     altimeter?: AltimeterSetting;
+    /** Absent while wayPoint doesn't know, at the stand, in the air and from an older core. */
+    ground?: GroundPart;
     start: Start | null;
     /** Done was pressed. */
     closed: boolean;

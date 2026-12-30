@@ -87,8 +87,8 @@ export const activities = {
   // Two states more than in the map: changed, where the flight or the ID is another than the form was filled in for; inBrowser, where the
   // page is in the pilot's own browser and the pilot makes the plan there.
   'act.plan': {
-    does: 'Make the plan', under: 'Plan', state: 'making',
-    steps: [{ name: 'Fill in the form and press Generate', at: ['working'] }, { name: 'The planner makes the plan', at: ['pressed'] }, { name: 'Read the plan', at: ['reading'] }],
+    does: 'Generate the plan', under: 'Plan', state: 'making',
+    steps: [{ name: 'Fill in the form and press Generate', at: ['working'] }, { name: 'The planner generates the plan', at: ['pressed'] }, { name: 'Read the plan', at: ['reading'] }],
     // Done is no state of the making: the plan is there.
     done: [], yours: ['signedOut', 'robotCheck', 'yours', 'inBrowser'],
     failed: ['differs', 'missing', 'noButton', 'pageChanged', 'noAnswer', 'notRecorded', 'notFound'], stopped: ['closed', 'noRuntime', 'limited', 'changed'],
@@ -109,18 +109,18 @@ export const activities = {
     reads: ['live.asks', 'live.askActivity', 'live.filingState'], asks: ['submitFiling'], slow: "the filing's limits", moves: { dots: 'File' },
   },
   'act.start': {
-    does: 'Start the apps', under: 'Start', state: 'starting', steps: [{ name: 'Each app, by its name', at: ['waiting', 'starting'] }], done: ['running', 'wasRunning', 'withSim'], yours: [],
+    does: 'Start the apps', under: 'Launch', state: 'starting', steps: [{ name: 'Each app, by its name', at: ['waiting', 'starting'] }], done: ['running', 'wasRunning', 'withSim'], yours: [],
     failed: ['didntStart', 'cantTell'], stopped: ['left'],
     reads: ['live.starting', 'live.startingTools', 'live.startingSim', 'live.startingUp', 'live.startingOf'], asks: ['startRest', 'startMsfs', ASK.startWeather, ASK.startClient, ASK.startTracker],
-    slow: "the sim's own states", moves: { dots: 'Start' },
+    slow: "the sim's own states", moves: { dots: 'Launch' },
   },
   'act.tracker': {
-    does: 'Prepare the tracker', under: 'Start', state: 'tracker', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Press in the tracker', at: ['pressed'] }], done: ['done'], yours: ['held', 'waiting'],
-    failed: [], stopped: ['stopped'], reads: ['live.asks', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.refresh, ASK.start], slow: EACH_PRESS, moves: { dots: 'Start' },
+    does: 'Prepare the tracker', under: 'Launch', state: 'tracker', steps: [{ name: 'The tracker, in its own row', at: ['counting', 'pressed'] }], done: ['done'], yours: ['held', 'waiting'],
+    failed: [], stopped: ['stopped'], reads: ['live.asks', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.refresh, ASK.start], slow: EACH_PRESS, moves: { dots: 'Launch' },
   },
   // One state more than in the map: alreadyConnected, where the client is connected as another callsign.
   'act.connect': {
-    does: 'Connect to the network', under: 'Connect', state: 'client', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Connect', at: ['sent'] }], done: ['connected'], yours: [],
+    does: 'Connect to the network', under: 'Connect', state: 'client', steps: [{ name: 'Connect', at: ['counting', 'sent'] }], done: ['connected'], yours: [],
     failed: ['simNotReady', 'failed', 'noAnswer', 'noEvent', 'noFeed', 'notRecorded', 'alreadyConnected'], stopped: ['stopped'], aside: ['disconnected'],
     reads: ['live.asks', 'live.askActivity', 'live.askCountdown', 'live.online'], asks: ['connect'], slow: "the core's wait for the client, then for the network", moves: { rings: 'Connect' },
   },
@@ -135,16 +135,16 @@ export const activities = {
     failed: ['connectedAs', 'cantTellAtc', 'planUnread', 'planGone', 'filingUnknown'], stopped: [], reads: ['live.awayStep', 'live.awayLine'], moves: { rings: 'the aircraft' },
   },
   'act.report': {
-    does: 'Send the report', under: 'Landing', state: 'tracker', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Press in the tracker', at: ['pressed'] }], done: ['done'], yours: ['held', 'waiting'],
+    does: 'Send the report', under: 'Landing', state: 'tracker', steps: [{ name: 'Submit in the tracker', at: ['counting', 'pressed'] }], done: ['done'], yours: ['held', 'waiting'],
     failed: [], stopped: ['stopped'], reads: ['live.report', 'live.askActivity', 'live.trackerCountdown', 'live.trackerStep'], asks: [ASK.complete], slow: EACH_PRESS, moves: { dots: 'Landing' },
   },
   'act.disconnect': {
-    does: 'Disconnect at the end', under: 'Landing', state: 'client', steps: [{ name: 'Countdown', at: ['counting'] }, { name: 'Disconnecting', at: ['sent'] }], done: ['disconnected'], yours: [],
+    does: 'Disconnect at the end', under: 'Landing', state: 'client', steps: [{ name: 'Disconnecting', at: ['counting', 'sent'] }], done: ['disconnected'], yours: [],
     failed: ['simNotReady', 'failed', 'noAnswer', 'noEvent', 'noFeed', 'notRecorded', 'alreadyConnected'], stopped: ['stopped'], aside: ['connected'],
     reads: ['live.asks', 'live.askActivity', 'live.askCountdown', 'live.online'], asks: ['disconnect'], slow: "the core's wait for the client", moves: { rings: 'Landing' },
   },
   'act.closing': {
-    does: 'Close the apps', under: 'On blocks', state: 'closing', steps: [{ name: 'Countdown', at: ['countdown'] }, { name: 'Each app, by its name', at: ['closing'] }], done: [], yours: ['held', 'flightCantTell'],
+    does: 'Close the apps', under: 'On blocks', state: 'closing', steps: [{ name: 'Each app, by its name', at: ['countdown', 'closing'] }], done: [], yours: ['held', 'flightCantTell'],
     failed: [], stopped: ['left'], reads: ['live.closing', 'live.closingState', 'live.closingTools'], moves: 'nothing',
   },
 

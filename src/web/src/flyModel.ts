@@ -49,7 +49,7 @@ export const rowAirline = (row: FlightRow, identity: AirlineIdentity | null | un
 const unreadAirlines: Record<AirlinesWhy, string> = {
   noCards: "vAMSYS's airline page shows no airline card.",
   badCard: 'an airline card lacks its name, code or id.',
-  noPick: 'an airline card has no pick button wayPoint knows.',
+  noPick: 'an airline card has no button wayPoint knows.',
   notShown: 'vAMSYS did not show its airline page.',
 };
 
@@ -71,23 +71,23 @@ export function airlineSays(identity: AirlineIdentity | null | undefined): Airli
   const says = (words: string | null, window = false) => ({ list, words, window, working: sw?.at === 'working' });
   if (sw) {
     switch (sw.at) {
-      case 'working': return says(`Switching to ${name}…`);
+      case 'working': return says(`Switching to ${name}`);
       case 'done': return says(`vAMSYS now has you at ${name}.`);
       case 'already': return says(`vAMSYS already has you at ${name}. Nothing was pressed.`);
       case 'bookingOpen': return says('You have an open booking in vAMSYS. wayPoint does not switch airlines while one is open.');
-      case 'bookingUnknown': return says("wayPoint can't tell whether a booking is open in vAMSYS, so it did not switch.");
-      case 'notConfirmed': return says(`wayPoint pressed ${name}, but vAMSYS did not confirm it. wayPoint can't tell which airline is active. Read again.`);
+      case 'bookingUnknown': return says("wayPoint doesn't know if a booking is open in vAMSYS. It did not switch your airline.");
+      case 'notConfirmed': return says(`wayPoint pressed ${name}, but vAMSYS did not confirm it. wayPoint doesn't know which airline is active. Read again.`);
       case 'notListed': return says(`vAMSYS no longer lists ${name} as it was shown. Nothing was pressed.`);
-      case 'unreadable': return says("wayPoint can't read your airlines, so it did not switch. Nothing was pressed.", true);
-      case 'signedOut': return says('vAMSYS asks you to sign in, so wayPoint did not switch. Nothing was pressed.', true);
+      case 'unreadable': return says("Your airlines were not read, so wayPoint pressed nothing.", true);
+      case 'signedOut': return says("You're signed out of vAMSYS, so wayPoint pressed nothing. Sign in in the window.", true);
       case 'chooseInWindow': return says('vAMSYS asks which airline. Choose it in the window.', true);
-      case 'noAnswer': return says('vAMSYS did not answer, so wayPoint did not switch. Nothing was pressed.');
+      case 'noAnswer': return says("vAMSYS didn't answer, so wayPoint pressed nothing.");
       case 'notPressed': return says('wayPoint could not make the press in vAMSYS. Nothing was pressed.', true);
     }
   }
   if (identity?.changed) return says(AIRLINE_CHANGED);
-  if (!identity?.list && identity?.why) return { list: null, words: `wayPoint can't read your airlines: ${unreadAirlines[identity.why]} Nothing was pressed.`, window: true, working: false };
-  if (list && !list.some((c) => c.current)) return says("wayPoint can't tell which of your airlines is active.");
+  if (!identity?.list && identity?.why) return { list: null, words: `Your airlines were not read: ${unreadAirlines[identity.why]} wayPoint pressed nothing.`, window: true, working: false };
+  if (list && !list.some((c) => c.current)) return says("wayPoint doesn't know which of your airlines is active.");
   return says(null);
 }
 
@@ -208,7 +208,7 @@ export type ChainId = 'book' | 'plan' | 'file' | 'start' | 'connect' | 'record';
 export type ChainState = 'waiting' | 'working' | 'done' | 'needs' | 'off';
 export interface ChainStep { id: ChainId; name: string; tool: string; state: ChainState }
 
-const names: Record<ChainId, string> = { book: 'Book', plan: 'Plan', file: 'File', start: 'Start', connect: 'Connect', record: 'Track' };
+const names: Record<ChainId, string> = { book: 'Book', plan: 'Plan', file: 'File', start: 'Launch', connect: 'Connect', record: 'Track' };
 
 /** What Dispatch will do for the scenario. Offline drops File and Connect; a free flight only starts and records. */
 export function chainFor(scenario: ScenarioId, startTools: string, planMade = false, inBrowser = false): ChainStep[] {
@@ -250,9 +250,9 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
         const w = making?.window;
         if (planned) return { ...s, state: 'done', tool: w === 'booked' || !flight.plan ? 'Booked' : 'From your plan' };
         if (w === 'booked') return { ...s, state: 'done', tool: 'Booked' };
-        if (w === 'working') return { ...s, state: 'working', tool: 'Booking…' };
-        if (w === 'waiting') return { ...s, state: 'needs', tool: 'Needs you' };
-        if (w === 'stopped') return { ...s, state: 'needs', tool: snapshot.setup.bookForMe ? 'Stopped' : 'Needs you' };
+        if (w === 'working') return { ...s, state: 'working', tool: 'Booking' };
+        if (w === 'waiting') return { ...s, state: 'needs', tool: 'Your turn' };
+        if (w === 'stopped') return { ...s, state: 'needs', tool: snapshot.setup.bookForMe ? 'Stopped' : 'Your turn' };
         if (!open(making)) return s;
         return flight.planRead?.state === 'checking' ? { ...s, state: 'working', tool: readingWords('plan') } : { ...s, state: 'needs', tool: 'Yours to make' };
       }
@@ -262,15 +262,15 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
         if (isAirline(scenario) && making?.window !== 'booked') return s;
         if (!open(making)) return s;
         if (flight.planRead?.state === 'checking') return { ...s, state: 'working', tool: readingWords('plan') };
-        if (isAirline(scenario) || making?.window === 'working') return { ...s, state: 'working', tool: 'Making the plan…' };
+        if (isAirline(scenario) || making?.window === 'working') return { ...s, state: 'working', tool: 'Generating the plan' };
         // Generate is the pilot's to press, or the window waits for them.
-        return { ...s, state: 'needs', tool: inBrowser ? 'Generate in your browser' : 'Needs you' };
+        return { ...s, state: 'needs', tool: inBrowser ? 'Generate in your browser' : 'Your turn' };
       case 'file':
         if (closed(filing)) return { ...s, state: 'done', tool: 'Filed' };
         if (filing?.state === 'skipped') return { ...s, state: 'off', tool: 'Skipped' };
         if (filing?.window === 'limited') return { ...s, state: 'working', tool: filing.until ? `Until ${shortTime(filing.until)}Z` : 'Waiting' };
-        if (filing?.window === 'waiting' || filing?.window === 'stopped') return { ...s, state: 'needs', tool: filing.window === 'waiting' ? 'Needs you' : 'Stopped' };
-        return open(filing) ? { ...s, state: 'working', tool: 'Filing…' } : s;
+        if (filing?.window === 'waiting' || filing?.window === 'stopped') return { ...s, state: 'needs', tool: filing.window === 'waiting' ? 'Your turn' : 'Stopped' };
+        return open(filing) ? { ...s, state: 'working', tool: 'Filing' } : s;
       case 'start': {
         if (!run) return snapshot.sim.state === 'running' || snapshot.sim.state === 'paused' ? { ...s, state: 'done', tool: 'Sim running' } : s;
         if (runHalted(run)) return { ...s, state: 'needs', tool: run.held ? 'Waits for your word' : run.sim === 'closed' ? 'MSFS closed' : 'MSFS not ready' };
@@ -279,14 +279,14 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
         const missing = missingWords(run);
         if (run.missing.length && !run.live) return { ...s, state: 'needs', tool: missing! };
         if (run.sim === 'waiting') return { ...s, state: 'working', tool: `Waiting for MSFS, then ${run.next ?? 'the next app'}` };
-        if (run.live) return { ...s, state: 'working', tool: 'Starting…' };
+        if (run.live) return { ...s, state: 'working', tool: 'Starting' };
         if (simComing(snapshot) === 'loading') return { ...s, state: 'working', tool: 'MSFS is loading' };
         if (missing) return { ...s, tool: missing };
         return { ...s, state: 'done', tool: doneWords(run) };
       }
       case 'connect':
         if (closed(connect)) return { ...s, state: 'done', tool: 'Connected' };
-        return open(connect) ? { ...s, state: 'working', tool: 'Connecting…' } : s;
+        return open(connect) ? { ...s, state: 'working', tool: 'Connecting' } : s;
       case 'record':
         return snapshot.recorder.state === 'recording' ? { ...s, state: 'done', tool: 'Tracking' } : s;
       default:

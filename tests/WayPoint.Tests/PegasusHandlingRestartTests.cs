@@ -103,8 +103,8 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Booked();
         _session.Handle(new SimSampled(At(18), Ground(0, engines: true)));
         Assert.False(_session.TrackerWants(At(18), TimeSpan.FromSeconds(1)));
-        Assert.Equal("In Pegasus press refresh, so your booking shows.", Line());
-        Assert.Equal("In Pegasus press Next, then Start Flight.", Line("startPegasus"));
+        Assert.Equal("Your booking is ready.", Line());
+        Assert.Equal("Press Next, then Start Flight there.", Line("startPegasus"));
     }
 
     [Fact]
@@ -260,7 +260,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     }
 
     private const string NoTracking = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
-    private const string MayBeStarted = "wayPoint may have pressed Start Flight. Look in Pegasus first.";
+    private const string MayBeStarted = "The flight may already be started. Look in Pegasus first.";
     private const string OtherFlight = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
     private const string AsksYou = "Pegasus asks you something. Answer it there: wayPoint presses nothing until then.";
 
@@ -391,7 +391,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
             }
             Assert.Equal(line is null ? "seen" : "current", Start().State);
             if (line is not null) Assert.Equal(line, Start().Line);
-            Assert.Equal(line is null ? [] : ["Start the flight in Pegasus."], _told.Select(t => t[..28]));
+            Assert.Equal(line is null ? [] : [line], _told);
             Assert.Equal(page switch
             {
                 "records" => null, "asks" => AsksYou, "tray" or "unread" or "loading" or "noStep" or "unknownLine" => MayBeStarted, _ => $"Pegasus hasn't started the flight. {line}",
@@ -524,7 +524,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Reopened("neverMoved", byWayPoint: false);
         Look("listed", 3);
         Look("tray", 3);
-        Assert.Equal(("current", "Look in Pegasus first."), (Start().State, Start().Line));
+        Assert.Equal(("current", "Look in Pegasus first. It may already be tracking."), (Start().State, Start().Line));
         Assert.Single(_told);
     }
 

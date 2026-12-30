@@ -3,6 +3,7 @@
 import { findHelp, findLink } from '../findHelp.ts';
 import { airlineName, airlineSays } from '../flyModel.ts';
 import { KEY, SITE, UNTIL_TOLD } from '../oldNames.ts';
+import { READ_AGAIN } from '../phrases.ts';
 import { noteOf, siteOf, stepOf } from '../pluginNotes.ts';
 import { proofLine, siteHost } from '../setup.ts';
 import type { Plugin, PluginSetting, SessionState, Snapshot } from '../state.ts';
@@ -63,7 +64,7 @@ export const airlineOf = (s: Snapshot, id: unknown) => live.listsAirline(s)?.lis
 function airlines(key: string, { s }: Told): SettingRow[] {
   const identity = live.listsAirline(s);
   if (!identity) return [];
-  const says = airlineSays(identity), words = says.words && say(says.words.replaceAll(UNTIL_TOLD.airline, '{airline}').replace(/…$/, '.')), at = `${key}-airline`;
+  const says = airlineSays(identity), words = says.words && say(says.words.replaceAll(UNTIL_TOLD.airline, '{airline}').replace(/\.?$/, '.')), at = `${key}-airline`;
   return [
     says.list ? {
       key: at, label: 'Airline', wide: true, note: say('Switching changes the airline in every {airline} window you have open.'), more: words ?? undefined, still: says.working || live.listsAt(s) === 'reading',
@@ -99,7 +100,7 @@ function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingR
         ...(has && isRoute(one.remove) ? [{ key: `${at}-saved`, label: saved, control: { kind: 'button', press: 'acct.key.remove', args: { remove: one.remove, name: p.name }, text: 'Remove', name: `Remove: ${label}` } } satisfies SettingRow] : []),
         {
           key: at, label, wide: true, control: typing('acct.key.save', 'secret'),
-          note: refused ? say('{realFlights} did not accept the saved key. A new one is checked with {realFlights} before it replaces it. The token stays on this PC.') : one.help,
+          note: refused ? say('{realFlights} did not accept the saved key. A new one is checked with {realFlights} before it replaces it. The key stays on this PC.') : one.help,
         },
         ...steps(p, key, told),
       ];
@@ -111,13 +112,13 @@ function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingR
         may ? { key: at, label, wide: true, note: left, control: typing('acct.key.limit', 'number') } : { key: at, label, state: one.value === undefined ? undefined : String(one.value), note: left, elsewhere },
         ...(has ? [{
           key: `${key}-usage`, label: typeof used === 'number' ? say(`{realFlights} counts ${credits(used)} credits used in the last 30 days`) : say('Credits used in the last 30 days: not read from {realFlights}'),
-          control: { kind: 'button', press: 'acct.key.usage', args: {}, text: 'Read again', name: 'Read again: credits used' },
+          control: { kind: 'button', press: 'acct.key.usage', args: {}, text: READ_AGAIN, name: 'Read again: credits used' },
         } satisfies SettingRow] : []),
       ];
     }
     case 'signIn': {
       const now = sessionOf(one, told);
-      if (failed) return [{ key: at, label, note: "Can't tell while it has failed." }];
+      if (failed) return [{ key: at, label, note: 'Not known while the plugin is not working.' }];
       // Nothing is looked for there: nothing is said.
       if (!now) return [];
       const text = now === 'signedOut' ? 'Sign in' : now === 'cantTell' ? 'Check sign-in' : null;
@@ -161,7 +162,7 @@ function account(p: Plugin, told: Told): SettingRow {
   const may = p.settings?.some((one) => one.canChange && (one.kind !== 'secret' || told.place === 'pc')), first = why && p.settings!.find(lacks)!.canChange && (why !== 'key' || told.place === 'pc');
   const text = open ? 'Close' : first ? (why === 'key' ? 'Add key' : 'Add') : may ? 'Change' : 'Details';
   return {
-    ...base, state: p.state === 'failed' ? 'Failed' : undefined, tone: p.state === 'failed' ? 'caution' : undefined, note: saved(p, told), more: (p.state === 'failed' && p.reason) || undefined,
+    ...base, state: p.state === 'failed' ? 'Not working' : undefined, tone: p.state === 'failed' ? 'caution' : undefined, note: saved(p, told), more: (p.state === 'failed' && p.reason) || undefined,
     control: under.length ? { kind: 'button', press: 'acct.open', args: { key, plugin: p.id }, text, name: `${text}: ${p.name} account`, opens: open } : undefined, under: open ? under : undefined,
   };
 }
@@ -174,7 +175,7 @@ export function accountRows(told: Told): SettingRow[] {
     ...kept.map((one): SettingRow => {
       const may = one.canChange && told.place === 'pc' && isRoute(one.remove);
       return {
-        key: `kept-${one.id}`, sign: { icon: 'lock' }, label: `${one.name}: ${one.label}`, note: "Saved, but this plugin can't be used now.", elsewhere: may ? undefined : PC_ONLY,
+        key: `kept-${one.id}`, sign: { icon: 'lock' }, label: `${one.name}: ${one.label}`, note: "Saved, but its plugin is not working. Look in Settings, Plugins.", elsewhere: may ? undefined : PC_ONLY,
         control: may ? { kind: 'button', press: 'acct.key.remove', args: { remove: one.remove, name: one.name }, text: 'Remove', name: `Remove: ${one.name}, ${one.label}` } : undefined,
       };
     }),

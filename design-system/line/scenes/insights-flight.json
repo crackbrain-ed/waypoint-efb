@@ -1,8 +1,8 @@
 {
  "words": {
   "title": "Flight",
-  "unread": "This flight can't be read now.",
-  "again": "Try again",
+  "unread": "This flight was not read.",
+  "again": "Read again",
   "open": "Open debrief",
   "before": "Flight before",
   "after": "Flight after",
@@ -29,8 +29,8 @@
   "explain": "Flights with the same type, newest first.",
   "close": "Close",
   "reading": "Reading the other flight",
-  "unread": "The other flight can't be read now.",
-  "again": "Try again",
+  "unread": "The other flight was not read.",
+  "again": "Read again",
   "open": "Open the other flight",
   "value": "Value"
  },
@@ -1103,7 +1103,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "none seen"
+       "text": "none online"
       }
      ],
      "ground": false,
@@ -1113,7 +1113,7 @@
       "to": 185,
       "now": 159,
       "name": "The minutes of this flight",
-      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
    },
@@ -1282,9 +1282,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -2940,9 +2940,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 27 Dec 2025",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -4226,9 +4226,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -4248,7 +4248,7 @@
      "landing": true
     },
     "say": "All 2 values wayPoint knows are inside your usual.",
-    "noSlip": "The recording of this flight can't be read.",
+    "noSlip": "The recording of this flight was not read.",
     "notes": [
      {
       "kind": "good",
@@ -4302,7 +4302,7 @@
        },
        "outside": false,
        "said": "16 of your last 20 on this type started down between 4 min early and 5 min late.",
-       "why": "wayPoint can't read the recorded track."
+       "why": "The recorded track was not read."
       },
       {
        "id": "speed",
@@ -4337,7 +4337,7 @@
        },
        "outside": false,
        "said": "16 of your last 20 on this type were between 5 and 21 kt over the touchdown speed there.",
-       "why": "wayPoint can't read the recorded track."
+       "why": "The recorded track was not read."
       },
       {
        "id": "touchdown",
@@ -4406,7 +4406,7 @@
        },
        "outside": false,
        "said": "16 of your last 20 on this type came down about 1,100 to 2,200 ft past the threshold.",
-       "why": "wayPoint can't read the recorded track."
+       "why": "The recorded track was not read."
       },
       {
        "id": "centreline",
@@ -4441,7 +4441,7 @@
        },
        "outside": false,
        "said": "18 of your last 20 on this type were about 0 to 30 ft off it.",
-       "why": "wayPoint can't read the recorded track."
+       "why": "The recorded track was not read."
       },
       {
        "id": "airTime",
@@ -4476,7 +4476,7 @@
        },
        "outside": false,
        "said": "16 of your last 20 were between 3 min under and 4 min over the planned air time.",
-       "why": "wayPoint can't read the recorded track."
+       "why": "The recorded track was not read."
       },
       {
        "id": "pushback",
@@ -4523,33 +4523,33 @@
      "id": "wind",
      "name": "Wind on the way",
      "text": "not known",
-     "note": "wayPoint can't read the recorded track."
+     "note": "The recorded track was not read."
     },
     {
      "id": "storm",
      "name": "Storm at landing",
      "text": "not known",
      "quiet": true,
-     "note": "wayPoint can't read the recorded track."
+     "note": "The recorded track was not read."
     },
     {
      "id": "rough",
      "name": "Rough air",
      "text": "not known",
      "quiet": true,
-     "note": "wayPoint can't read the recorded track."
+     "note": "The recorded track was not read."
     },
     {
      "id": "runway",
      "name": "Runway in the plan",
      "text": "not known",
-     "note": "The plan names no runway. wayPoint can't read the recorded track."
+     "note": "The plan names no runway. The recorded track was not read."
     },
     {
      "id": "across",
      "name": "Across at touchdown",
      "text": "not known",
-     "note": "wayPoint can't read the recorded track."
+     "note": "The recorded track was not read."
     }
    ],
    "score": {
@@ -4563,7 +4563,7 @@
       "max": 35,
       "points": null,
       "of": "of 35",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "touchdown",
@@ -4572,7 +4572,7 @@
       "max": 25,
       "points": null,
       "of": "of 25",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "attitude",
@@ -4581,7 +4581,7 @@
       "max": 15,
       "points": null,
       "of": "of 15",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "aiming",
@@ -4590,7 +4590,7 @@
       "max": 15,
       "points": null,
       "of": "of 15",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      },
      {
       "id": "centreline",
@@ -4599,7 +4599,7 @@
       "max": 10,
       "points": null,
       "of": "of 10",
-      "why": "wayPoint can't read the recorded track."
+      "why": "The recorded track was not read."
      }
     ],
     "open": null,
@@ -4612,7 +4612,7 @@
    },
    "runway": {
     "label": "The runway from above, with this landing.",
-    "empty": "Where it touched down is not known. wayPoint can't read the recorded track.",
+    "empty": "Where it touched down is not known. The recorded track was not read.",
     "landings": [
      {
       "id": "f0",
@@ -4624,16 +4624,16 @@
       "figure": "1.24 G",
       "air": {
        "wind": null,
-       "text": "the wind at touchdown is not known. wayPoint can't read the recorded track."
+       "text": "the wind at touchdown is not known. The recorded track was not read."
       }
      }
     ],
     "say": null,
-    "wind": "The wind at touchdown is not known. wayPoint can't read the recorded track."
+    "wind": "The wind at touchdown is not known. The recorded track was not read."
    },
    "gaps": {
     "rows": [],
-    "say": "wayPoint can't read the recorded track.",
+    "say": "The recorded track was not read.",
     "older": null
    },
    "real": {
@@ -4646,9 +4646,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -4892,7 +4892,7 @@
      ]
     },
     "notes": [
-     "10 Jan 2026: the height is not known. wayPoint can't read the recorded track."
+     "10 Jan 2026: the height is not known. The recorded track was not read."
     ],
     "rows": [
      {
@@ -4907,7 +4907,7 @@
        "missing": true
       },
       "notes": [
-       "Both: wayPoint can't read the recorded track."
+       "Both: The recorded track was not read."
       ]
      },
      {
@@ -4922,7 +4922,7 @@
        "missing": true
       },
       "notes": [
-       "Both: wayPoint can't read the recorded track."
+       "Both: The recorded track was not read."
       ]
      },
      {
@@ -4950,7 +4950,7 @@
        "missing": true
       },
       "notes": [
-       "Both: wayPoint can't read the recorded track."
+       "Both: The recorded track was not read."
       ]
      },
      {
@@ -4965,7 +4965,7 @@
        "missing": true
       },
       "notes": [
-       "Both: wayPoint can't read the recorded track."
+       "Both: The recorded track was not read."
       ]
      },
      {
@@ -4980,7 +4980,7 @@
        "missing": true
       },
       "notes": [
-       "Both: wayPoint can't read the recorded track."
+       "Both: The recorded track was not read."
       ]
      },
      {
@@ -6039,7 +6039,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "none seen"
+       "text": "none online"
       }
      ],
      "ground": false,
@@ -6049,7 +6049,7 @@
       "to": 185,
       "now": 159,
       "name": "The minutes of this flight",
-      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
    },
@@ -6191,9 +6191,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -7229,7 +7229,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "none seen"
+       "text": "none online"
       }
      ],
      "ground": false,
@@ -7239,7 +7239,7 @@
       "to": 185,
       "now": 159,
       "name": "The minutes of this flight",
-      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
    },
@@ -7248,7 +7248,7 @@
      "id": "wind",
      "name": "Wind on the way",
      "text": "told none, met 6 kt behind",
-     "note": "The two are not of the same way."
+     "note": "Told and met cover different parts of the way."
     },
     {
      "id": "storm",
@@ -7375,9 +7375,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -8898,7 +8898,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "none seen"
+       "text": "none online"
       }
      ],
      "ground": false,
@@ -8908,7 +8908,7 @@
       "to": 185,
       "now": 159,
       "name": "The minutes of this flight",
-      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
    },
@@ -9077,9 +9077,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -10602,7 +10602,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "none seen"
+       "text": "none online"
       }
      ],
      "ground": false,
@@ -10612,7 +10612,7 @@
       "to": 185,
       "now": 159,
       "name": "The minutes of this flight",
-      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
    },
@@ -10781,9 +10781,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -12293,7 +12293,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "none seen"
+       "text": "none online"
       }
      ],
      "ground": false,
@@ -12303,7 +12303,7 @@
       "to": 185,
       "now": 159,
       "name": "The minutes of this flight",
-      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
    },
@@ -12472,9 +12472,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -13553,7 +13553,7 @@
       {
        "id": "atc",
        "name": "ATC where you were",
-       "text": "none seen"
+       "text": "none online"
       }
      ],
      "ground": false,
@@ -13563,7 +13563,7 @@
       "to": 185,
       "now": 159,
       "name": "The minutes of this flight",
-      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none seen"
+      "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
    },
@@ -13732,9 +13732,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -13779,7 +13779,7 @@
    "atBeside": true,
    "chosen": "f6",
    "beside": {
-    "unread": "wayPoint can't read the flight file."
+    "unread": "Your flights file was not read."
    }
   },
   "value opened": {
@@ -15254,9 +15254,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -16802,7 +16802,7 @@
        },
        {
         "id": "tool",
-        "name": "Waiting for a tool",
+        "name": "Waiting for an app",
         "figure": "6 min",
         "beside": ", the middle 7",
         "mark": 0.22580645161290322,
@@ -17005,9 +17005,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -18932,9 +18932,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -20225,9 +20225,9 @@
      "ground": false,
      "says": [],
      "state": {
-      "unread": "The minutes of this flight can't be read now.",
-      "second": "wayPoint can't read the flight file.",
-      "again": "Try again"
+      "unread": "The minutes of this flight were not read.",
+      "second": "Your flights file was not read.",
+      "again": "Read again"
      }
     }
    },
@@ -20396,9 +20396,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -21916,7 +21916,7 @@
      "ground": true,
      "says": [],
      "state": {
-      "reading": "Reading the minutes of this flight…"
+      "reading": "Reading the minutes of this flight"
      }
     },
     "inside": {
@@ -22116,9 +22116,9 @@
     "link": "How this is measured",
     "title": "Flight",
     "measure": {
-     "source": "wayPoint's own logbook: its recordings of your flights in the sim",
+     "source": "wayPoint's recordings of your flights in the sim",
      "age": "This flight, 10 Jan 2026",
-     "method": "Your usual is where most of the last 20 values before this flight lie, without the two highest and the two lowest; of 10 to 19 values without the highest and the lowest. Air time without wind and Dispatch to off blocks count all your flights, the other values those on the same type. The value of the flying farthest outside its usual leads; the minutes before off blocks lead only when the flying was as usual. Told is what the plan and the briefing had before the flight, met is what was recorded on it. Touchdown point and centreline are worked out from the recording and wayPoint's list of runways where the sim gave no place, and are then about. G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit, as wayPoint has no figure for this type (The Aeronautical Journal: a typical limit for a large airliner). Method insights 1, scores draft 3.",
+     "method": "Your usual is from the 10 to 20 values before this flight. The one or two highest and lowest are left out. Air time without wind and Dispatch to off blocks count all your flights. The other values count flights on the same type. The value farthest outside its usual leads. The minutes before off blocks lead only when the flying was as usual. Told is from the plan and the briefing, met is what was recorded. A place marked \"about\" is worked out from the recording. G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway. XTWN: hard from 1.75 G, a general limit (The Aeronautical Journal: a typical limit for a large airliner). wayPoint has no figure for this type. Method insights 1, scores 3.",
      "stale": false,
      "footer": "Only ever your own flights. Never compared with other pilots or with the airline's points."
     }
@@ -22609,12 +22609,12 @@
   "reading": {
    "back": "Flights",
    "head": "10 Jan 2026, XEXB to XEXA, XTWN",
-   "reading": "Reading your logbook…"
+   "reading": "Reading your logbook"
   },
   "unread": {
    "back": "Flights",
    "head": "10 Jan 2026, XEXB to XEXA, XTWN",
-   "unread": "wayPoint can't read the flight file."
+   "unread": "Your flights file was not read."
   },
   "gone": {
    "back": "Flights",

@@ -188,7 +188,7 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         return LateAnswer<T>();
     }
 
-    private Answer<T> LateAnswer<T>() where T : notnull => Answer.Missed<T>($"{plugin.Name} did not answer in time.", new(NoAnswerReason.Timeout));
+    private Answer<T> LateAnswer<T>() where T : notnull => Answer.Missed<T>($"{plugin.Name} didn't answer.", new(NoAnswerReason.Timeout));
 
     private void Back(Running running)
     {

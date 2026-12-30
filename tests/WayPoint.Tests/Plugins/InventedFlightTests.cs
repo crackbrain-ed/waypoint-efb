@@ -54,7 +54,7 @@ public sealed class InventedFlightTests
         });
 
         // What no plugin does is the pilot's, in the words of this flight's services.
-        Assert.Equal(["makePlan current: Book your flight with Example Air", "makePlan current: Reading your plan", "submitFiling current: Submit the flight plan",
+        Assert.Equal(["makePlan current: Book your flight with Example Air", "makePlan current: Reading your plan", "submitFiling current: File your flight plan",
             "connect current: Connect to Example Net in your client"], asks);
         var state = (await run.State())["flight"]!;
         Assert.Equal(("completed", "Filed on Example Net as WPT101, 10:01Z", "Connected as WPT101"), (state["status"]!.GetValue<string>(),
@@ -70,11 +70,11 @@ public sealed class InventedFlightTests
         foreach (var other in new[] { "vamsys", "simbrief", "vatsim", "vpilot", "pegasus", "gsx", "active sky" })
             Assert.All(new[] { state.ToJsonString(), debrief.ToJsonString() }, text => Assert.DoesNotContain(other, text, StringComparison.OrdinalIgnoreCase));
         // Nothing is said of a button on its bookings: this airline has none.
-        Assert.Contains("File your plan on Example Net yourself.", lines);
+        Assert.Contains("File it on Example Net yourself.", lines);
         Assert.DoesNotContain(lines, l => l.Contains("Send to"));
         // A press refused now says so of this flight's network.
         var refused = await Assert.ThrowsAnyAsync<Exception>(() => run.Post($"/api/flights/{run.FlightId}/filing/read"));
-        Assert.Contains("only for a flight on Example Net.", refused.Message);
+        Assert.Contains("only on Example Net.", refused.Message);
         // Only the services of this flight were asked, and nothing was started, sent or pressed anywhere else.
         Assert.Equal([ExampleNet.Host, ExamplePlanner.Host], run.Outside.Asked.Select(a => a.Split(' ')[^1].Split('/')[0]).Distinct().Order());
         Assert.DoesNotContain(run.Log, l => l.Contains("is not used") || l.Contains("stopped answering"));

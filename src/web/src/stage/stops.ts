@@ -26,7 +26,7 @@ function taxi(s: Snapshot, page: Page, node: LineNode): StageRow[] {
   const lasts = (from: string | null | undefined, to: string | null | undefined) => (from && to && Date.parse(to) >= Date.parse(from) ? durationText(Date.parse(to) - Date.parse(from)) : null);
   const planned = lasts(planA, planB), took = lasts(a, b);
   return [
-    ...(node.note ? [row(WIRE, 'Way', node.note)] : []), row(WIRE, 'Plan', planned ?? (times ? 'not on the plan' : 'no plan')),
+    row(WIRE, 'Plan', planned ?? (times ? 'not on the plan' : 'no plan')),
     ...(took ? [row(WIRE, 'Actual', took)] : a && !b ? [simRow(s, page, WIRE, 'Until now', durationText(runsUntil(s) - Date.parse(a)))] : node.state === 'done' ? [row(WIRE, 'Actual', 'not seen')] : []),
   ];
 }
@@ -44,7 +44,7 @@ export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[], here: number
     const g = gates.find((x) => x.id === n.id);
     const rows = n.id === 'gateOut' || n.id === 'gateIn' ? end(s, n) : !g ? taxi(s, page, n) : [
       ...gateRows(g).map((r) => row(WIRE, r.label, r.at ? formatTime(r.at) : r.words ?? '')),
-      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state === 'done' ? [] : distance(s, page, g.id)),
+      ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state !== 'ahead' ? [] : distance(s, page, g.id)),
     ];
     return [n.id, { title: n.label, rows }];
   }));

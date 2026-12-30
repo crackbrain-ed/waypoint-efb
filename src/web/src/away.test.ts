@@ -71,12 +71,21 @@ test('what stops the return promises nothing that does not happen', () => {
   assert.deepEqual([other.title, other.line, other.main!.words], ['vPilot is connected as WPT205', 'Connect now ends that and connects WPT101.', 'Connect now']);
 });
 
+test('a disconnect that was not saved says what to do in vPilot, and a connection that ended what is known of it', () => {
+  const kept = "wayPoint can't save the flight, so it did not disconnect.";
+  assert.equal(line('askLeave', { here, notSaved: true }), `${kept} Disconnect in vPilot once they agree.`);
+  assert.equal(line('askLeave', { notSaved: true }), `${kept} If a controller covers you, tell them first. Then disconnect in vPilot.`);
+  const ended = (more: Partial<AwayView>) => line('away', { unasked: true, ifGone: 'files', ...more });
+  assert.equal(ended({}), "wayPoint doesn't know why the connection ended. Reconnect connects vPilot as WPT101 and looks for your flight plan. If it is gone, wayPoint files SimBrief's plan once.");
+  assert.equal(ended({ noPlugin: true, why: 'Example reason.' }), "wayPoint doesn't know why the connection ended. Example reason. Reconnect checks who is online, then shows what to paste in vPilot.");
+});
+
 test('away says top of descent and the next ATC, each as far as it can be told', () => {
   const next = { callsign: 'LOVV_CTR', name: 'Wien', frequency: '134.350', distanceNm: 180.4, minutes: 25.2, atArrival: false };
   const atc = { state: 'ok' as const, why: null, hereKnown: true, here: [], next: [next], nearUnplaced: [], spans: [] };
   assert.match(line('away', {}, { atc }), /^Top of descent in \d+ min · Next ATC LOVV_CTR, likely in 25 min$/);
   assert.match(line('away', {}, { atc: { ...atc, next: [{ ...next, minutes: null }] } }), /likely in 180 NM$/);
-  assert.match(line('away', {}, { atc: { ...atc, state: 'none', next: [] } }), /No ATC seen online ahead$/);
+  assert.match(line('away', {}, { atc: { ...atc, state: 'none', next: [] } }), /No ATC online ahead$/);
   assert.equal(line('away', {}, { place: null }), 'Top of descent: not known · Next ATC: not known');
   assert.match(line('away', { here }), /^LOVV_CTR is online where you are · /);
   const down = away('away');
@@ -94,7 +103,7 @@ test('an airline flight is told its airline may not count the time: at the quest
 
 test('back names the squawk and who is online, or that it cannot be told', () => {
   assert.equal(line('back', { squawk: '4521', online: [here] }), 'Back on VATSIM as WPT101. Check your squawk: 4521 as last assigned. Online here: LOVV_CTR 134.350.');
-  assert.equal(line('back', { online: [] }), 'Back on VATSIM as WPT101. Check your squawk. Online here: nobody.');
+  assert.equal(line('back', { online: [] }), 'Back on VATSIM as WPT101. Check your squawk. Online here: No ATC online.');
   assert.equal(line('back'), "Back on VATSIM as WPT101. Check your squawk. Online here: not known.");
 });
 

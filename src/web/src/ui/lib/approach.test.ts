@@ -48,8 +48,8 @@ test('a lane without values says why', () => {
   const chart = approachChart(d);
   assert.equal(chart.speed, '');
   assert.deepEqual([chart.segments, chart.gear], [[], null]);
-  assert.ok(notes(chart).includes("Can't tell: This flight has no reading of it."));
-  assert.ok(notes(chart).includes("Can't tell: The value never changed all flight, so wayPoint can't trust it."));
+  assert.ok(notes(chart).includes("Not known: This flight has no reading of it."));
+  assert.ok(notes(chart).includes("Not known: The value never changed all flight, so wayPoint can't trust it."));
 });
 
 test('one of flaps and gear missing is said, whatever the gates say', () => {
@@ -60,14 +60,14 @@ test('one of flaps and gear missing is said, whatever the gates say', () => {
   let chart = approachChart(d);
   assert.deepEqual(chart.segments, []);
   assert.notEqual(chart.gear, null);
-  assert.ok(notes(chart).includes("Can't tell the flaps: The value never changed all flight, so wayPoint can't trust it."));
+  assert.ok(notes(chart).includes("Flaps not known: The value never changed all flight, so wayPoint can't trust it."));
 
   const e = scored();
   e.approach!.points.forEach((p) => { p.gearDown = null; });
   e.approach!.gearReason = 'notRecorded';
   chart = approachChart(e);
   assert.ok(chart.segments.length > 0);
-  assert.ok(notes(chart).includes("Can't tell the gear: This flight has no reading of it."));
+  assert.ok(notes(chart).includes("Gear not known: This flight has no reading of it."));
 });
 
 test('without a glide slope the path lane says it cannot judge the path', () => {
@@ -76,7 +76,7 @@ test('without a glide slope the path lane says it cannot judge the path', () => 
   const chart = approachChart(d);
   assert.notEqual(chart.height, '');
   const quiet = chart.notes.filter((n) => n.quiet);
-  assert.deepEqual(quiet.map((n) => n.text), ["Against the path: can't tell. No glide path signal was received."]);
+  assert.deepEqual(quiet.map((n) => n.text), ["Against the path: not known. No glide path signal was received."]);
   assert.ok(!notes(chart).includes('on the glide path'));
 });
 
@@ -84,6 +84,6 @@ test('with nothing recorded every lane says why', () => {
   const d = scored();
   d.approach = { points: [], touchdownRateFpm: null, reason: 'noTouchdown' };
   const chart = approachChart(d);
-  assert.deepEqual(notes(chart), Array(4).fill("Can't tell: No touchdown was recorded."));
+  assert.deepEqual(notes(chart), Array(4).fill("Not known: No touchdown was recorded."));
   assert.deepEqual([chart.height, chart.speed, chart.sink, chart.gates.length], ['', '', '', 0]);
 });

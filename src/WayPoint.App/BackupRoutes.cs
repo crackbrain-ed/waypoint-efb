@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core;
+using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 
 namespace WayPoint.App;
@@ -20,9 +22,9 @@ internal static class BackupRoutes
         IResult Now() => Results.Json(backups.View(), Snapshot.Json);
         app.MapGet("/api/backup", Now);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/switch", async (HttpRequest request) =>
-            await WebServer.Body<SwitchBody>(request) is not { On: { } on } ? WebServer.Refused(400, "bad-request", "wayPoint didn't understand that. Nothing was changed.")
+            await WebServer.Body<SwitchBody>(request) is not { On: { } on } ? WebServer.Refused(400, "bad-request", Words.NotUnderstood)
                 : await backups.SwitchAsync(on) ? Now()
-                : WebServer.Refused(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed.")), OnThePc);
+                : WebServer.Refused(503, "settings-unavailable", Words.SetupNotSaved)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/again", async () => Answer(await backups.AgainAsync(), Now)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/leave", () =>
         {
@@ -32,7 +34,7 @@ internal static class BackupRoutes
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/use", async (HttpRequest request) =>
             Answer(await backups.UseAsync((await WebServer.Body<UseBody>(request))?.At), Now)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/folder", () => backups.OpenFolder() ? Now()
-            : WebServer.Refused(503, "folder-not-opened", "Windows could not open the folder.")).WithMetadata(new OpensWindow()), OnThePc);
+            : WebServer.Refused(503, "folder-not-opened", $"Windows didn't open the folder. It is in wayPoint's data folder as {StoreBackup.FolderName}.")).WithMetadata(new OpensWindow()), OnThePc);
     }
 
     private static IResult Answer(BackupAnswer answer, Func<IResult> now) => answer switch
@@ -43,6 +45,7 @@ internal static class BackupRoutes
         BackupAnswer.NotWhole => WebServer.Refused(409, "backup-not-whole", "That backup did not pass its check. Nothing was changed."),
         BackupAnswer.PutBack => WebServer.Refused(503, "backup-put-back", "The backup did not open. Your flights file is back as it was."),
         BackupAnswer.Stuck => WebServer.Refused(503, "backup-stuck", "The backup did not open, and your flights file could not be put back. Nothing was deleted: rename it back to waypoint.sqlite while wayPoint is closed."),
-        _ => WebServer.Refused(503, "backup-failed", "wayPoint could not write the copy. Nothing was changed."),
+        BackupAnswer.InPlace => WebServer.Refused(503, "backup-failed", "The backup is in place, and the damaged file is kept. Restart wayPoint to use the backup."),
+        _ => WebServer.Refused(503, "backup-failed", "The backup was not put in place. Nothing was changed. Try again."),
     };
 }

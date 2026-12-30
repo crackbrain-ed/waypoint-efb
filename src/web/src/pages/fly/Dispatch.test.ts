@@ -7,6 +7,7 @@ import { dispatchViews } from '../../testing/dispatchViews.ts';
 import { clipboard, close, document, media } from '../../testing/dom.ts';
 import { load, openLine, openMore, pressThere, tick } from '../../testing/aroundViews.ts';
 import type { StageAsk } from '../../stage/dispatch.ts';
+import { stageModel } from '../../stage/model.ts';
 import { stageViews } from '../../testing/stageViews.ts';
 import { STEP_ROWS, underStop } from './steps.ts';
 
@@ -136,6 +137,13 @@ test('E7.2a: the steps hang under their stop, shortened where there are more tha
   assert.ok(phone.steps.length <= STEP_ROWS.phone && phone.steps.some((x) => x.state === 'work'));
   assert.ok(phone.before && phone.after);
   assert.deepEqual([wide.steps.length, wide.before, wide.after], [7, undefined, undefined]);
+  const small = underStop(step(7, 6), 'small')!;
+  assert.deepEqual([small.steps.map((x) => x.name), small.before], [['Step 3', 'Step 4', 'Step 5', 'Step 6'], '3 done']);
+  const asking = stageModel(stageViews.starting.many()[0], { lost: false });
+  assert.ok(asking.built);
+  const many = underStop(asking.step, 'small', asking.sentence?.text)!;
+  assert.deepEqual([many.steps.length, many.after], [4, '2 more']);
+  for (const name of ['MSFS 2024', 'vPilot', 'Pegasus']) assert.ok(many.steps.some((x) => x.name === name), `${name} is asked about and keeps its row`);
   const { end } = await openLine(dispatchViews.failed()[0]);
   assert.ok(document.querySelectorAll('[data-press="dis.filingOpen"]').length >= 1);
   end();
@@ -214,9 +222,17 @@ test('a controller who wants to talk leaves the ask its words, beside its presse
   end();
 });
 
+test('two countdowns beside each other are two buttons with two spoken names', async () => {
+  const [s] = dispatchViews.counts();
+  s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 };
+  const { page, end } = await openLine(s);
+  assert.deepEqual(page.all('button').filter((b) => b.textContent === 'Stop').map((b) => b.getAttribute('aria-label')).sort(), ['Stop: connecting', 'Stop: the step in Pegasus']);
+  end();
+});
+
 test('what the core refuses of one question keeps the words of all of them', async () => {
   const { page, sent, end } = await openLine(dispatchViews.count()[0]), before = page.text('.wl-app-shell__ask .wl-sentence__words');
-  page.click(page.button('Leave it to me'));
+  page.click(page.button('Stop: the step in Pegasus'));
   await tick();
   await sent[0].answer({ error: { message: 'It is too late to stop it.', code: 'x' } }, 409);
   assert.match(document.querySelector('.wl-app-shell__said')!.textContent!, /It is too late to stop it\./);

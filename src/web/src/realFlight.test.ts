@@ -17,7 +17,7 @@ test('the button names its cost: credits for Flightradar24, free for the free so
 test('with nothing to fetch the button is off and says why; once compared it is gone', () => {
   const off = compareButton(real({ compare: { state: 'cantTell', credits: 0 } }))!;
   assert.equal(off.disabled, true);
-  assert.equal(off.reason, 'No aircraft was seen live on this route, so there is no trace to compare with.');
+  assert.equal(off.reason, 'No aircraft was seen live on this route, so there is nothing to compare.');
   assert.equal(compareButton(real({ compare: { state: 'done', credits: 40 } })), null);
 });
 

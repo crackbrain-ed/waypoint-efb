@@ -450,7 +450,7 @@ public sealed class AirlineListsRoutesTests
         Assert.Equal("ready", (await host.Ok("/api/events/read")).GetProperty("networkAt").GetString());
         source.Silent = true;
         clock.Advance(TimeSpan.FromSeconds(1));
-        Assert.Equal((HttpStatusCode.Conflict, "events-not-read", "VATSIM's events could not be read."), await Refused(host, "/api/events/read"));
+        Assert.Equal((HttpStatusCode.Conflict, "events-not-read", "VATSIM's events were not read."), await Refused(host, "/api/events/read"));
         source.Silent = false;
         clock.Advance(TimeSpan.FromSeconds(1));
         await host.Ok("/api/events/read");

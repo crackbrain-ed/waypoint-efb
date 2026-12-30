@@ -1,9 +1,8 @@
 [
   "Change this on the PC.",
   "Changed on the PC only.",
-  "Can't tell: not read again",
+  "Not known",
   "needs",
   "Not read yet",
-  "Could not be read",
   "Read again: {name}"
 ]

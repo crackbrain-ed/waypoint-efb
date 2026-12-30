@@ -61,8 +61,7 @@ async function through() {
     const filled = buttons().filter((e) => !/wl-button--(quiet|link)/.test(e.className));
     if (filled.length > 1) once.push(`${name}: filled ${filled.map(said).join(', ')}`);
     // What is pressed at the airline or the planner is said to be there.
-    for (const [, label] of text.matchAll(/\b[Pp]ress (Read \w+ again|[A-Z]\w+)\b(?! (?:once )?there)/g)) { named++; if (!there.includes(label)) once.push(`${name}: names ${label}, has ${there.join(', ')}`); }
-    if (/Open vAMSYS shows/.test(text) && !there.includes('Open vAMSYS')) once.push(`${name}: names Open vAMSYS`);
+    for (const [, label] of text.matchAll(/\b[Pp]ress (Read \w+ again|Open \w+|Jumpseat to (?:another airport|[A-Z]{4})|[A-Z]\w+)\b(?! (?:once )?there)/g)) { named++; if (!there.includes(label)) once.push(`${name}: names ${label}, has ${there.join(', ')}`); }
 
     const jump = snapshot.jumpseat?.at, fleet = snapshot.offer?.kept?.row ? lists!.fleet?.at : undefined;
     const no = lists!.at === 'limited' || lists!.at === 'notInUse' || asks.includes(lists!.at) || asks.includes(fleet) || snapshot.sessions?.vamsys === 'signedOut' || asks.includes(jump) || jump === 'working';
@@ -197,8 +196,8 @@ test('what can not be done or changes nothing is not offered: a swap of the same
   assert.equal(b.page.all('[data-v="pre.mid"]').length, 0, 'no distance to itself');
   b.end();
   const account = await shows(beforeViews.accountPlan());
-  assert.ok(!account.can.includes('Plan already made?') && account.can.includes('Add it in Settings'));
-  assert.ok((await shows(before('simbriefVatsim'))).can.includes('Plan already made?'));
+  assert.ok(!account.can.includes('Look for my plan') && account.can.includes('Add it in Settings'));
+  assert.ok((await shows(before('simbriefVatsim'))).can.includes('Look for my plan'));
   const off = await openBefore(beforeViews.offAirline());
   assert.ok(!/142 passengers/.test(document.body.textContent!) && labels().includes('Go to Plugins'));
   off.end();

@@ -10,7 +10,7 @@ import type { SmallStep } from '../../stage/step.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { MoreList } from '../../ui/base/MoreList.tsx';
 import type { LineProps } from '../../ui/line/Line.tsx';
-import { useLowPhone, usePhone } from '../../ui/lib/phone.ts';
+import { useLowPhone, usePhone, useSmallPc } from '../../ui/lib/phone.ts';
 import { hasPresses, StepNote, type StepNoteProps, type StepPress } from '../../ui/base/StepNote.tsx';
 import { Menu, type MenuItem } from '../../ui/overlay/Menu.tsx';
 import { Popover } from '../../ui/overlay/Popover.tsx';
@@ -50,7 +50,7 @@ export interface Asks {
 }
 
 export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
-  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), low = useLowPhone(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
+  const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), low = useLowPhone(), smallPc = useSmallPc(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const run = (b: AskPress) => {
     switch (b.press) {
@@ -65,7 +65,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const pressed = (b: AskPress, of = ONE) => { if (phone && b.again) { opener.current = at(of, b.press); setSure(b); } else run(b); };
   const busy = (b: AskPress) => (chain.at ? b.press === chain.at : running.some((r) => r.id === b.press));
   const off = (b: AskPress) => b.disabled || (!!chain.at && !busy(b)) || (!busy(b) && running.length > 0 && (actions.waits as (id: PressId, args: unknown) => boolean)(b.press as PressId, b.args));
-  const press = (kind: 'quiet', b: AskPress) => <Button kind={kind} icon={b.icon ?? undefined} press={b.press} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>;
+  const press = (kind: 'quiet', b: AskPress) => <Button kind={kind} icon={b.icon ?? undefined} press={b.press} name={b.name} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>;
   const here = (b: StageButton | null): b is StageButton => !!b && may(b.press as PressId, place);
 
   const asked = askedOf({ sentence, buttons, step }, here), many = !!step?.questions;
@@ -76,8 +76,8 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   /** A button in its own question. */
   const at = (of: string, id: string) => ([...document.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].find((e) => e.dataset.ask === of) ?? document).querySelector<HTMLElement>(`[data-press="${id}"]`);
   const own = (b: StageButton, of: string): StepPress => {
-    const { press: id, label, icon } = b;
-    if (id !== VALUES.press) return { press: id, label, icon, disabled: off(b), busy: busy(b), onPress: () => pressed(b, of) };
+    const { press: id, label, name, icon } = b;
+    if (id !== VALUES.press) return { press: id, label, ...(name && { name }), icon, disabled: off(b), busy: busy(b), onPress: () => pressed(b, of) };
     return { press: id, label, icon, opens: isOpen('values', of), onPress: () => { opener.current = at(of, id); setOpen(isOpen('values', of) ? null : { panel: 'values', of }); } };
   };
   // Nothing is sent before its question is answered.
@@ -100,10 +100,9 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     toast({ title: `${name} copied`, body: text });
   };
 
-  const rows = (steps: readonly SmallStep[]) => steps.map(({ app: _, said: __, ...s }) => s);
-  const under = underStop(step, phone, sentence?.text, sentence?.second), listed = (step?.steps.length ?? 0) > 1;
+  const under = underStop(step, phone || (smallPc && 'small'), sentence?.text, sentence?.second), listed = (step?.steps.length ?? 0) > 1;
   const steps: LineProps['steps'] = under ? {
-    ...under, words: wordsOf(step!.act), steps: rows(under.steps),
+    ...under, words: wordsOf(step!), steps: under.steps.map(({ app: _, ...s }) => s),
     ...(listed && { onAll: () => { opener.current = document.querySelector('[data-press="steps.all"]'); setOpen({ panel: 'steps', of: ONE }); } }),
   } : null;
 
@@ -133,7 +132,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     panels: (
       <>
         <Popover anchor={opener} open={open?.panel === 'values' && there} onClose={close} {...titled} close="Close" narrow list><Menu label={VALUES.label} items={values} onClose={close} />{then.map((c) => <p className="wl-page-around__then" key={c.name}>{c.name} <b>{c.shown}</b></p>)}</Popover>
-        <Popover anchor={opener} open={open?.panel === 'steps' && there} onClose={close} title={wordsOf(step?.act).all} heading close="Close">{step && <MoreList rows={step.steps.map((s) => ({ label: s.name, text: s.said ?? wordsOf(step.act).states[s.state], app: s.app }))} names />}</Popover>
+        <Popover anchor={opener} open={open?.panel === 'steps' && there} onClose={close} title={wordsOf(step).all} heading close="Close">{step && <MoreList rows={step.steps.map((s) => ({ label: s.name, text: s.said ?? wordsOf(step).states[s.state], app: s.app }))} names />}</Popover>
         <Popover anchor={opener} open={still} onClose={() => setSure(null)} title={`${sure?.label ?? ''}?`} heading close="Close">
           {sure && <div className="wl-page-around__sure">{many && <p>{its?.text}</p>}<p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button><Button press={sure.press} disabled={off(sure)} onPress={() => { setSure(null); run(sure); }}>{sure.label}</Button></div>}
         </Popover>

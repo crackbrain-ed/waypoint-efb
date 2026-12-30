@@ -35,7 +35,14 @@ public sealed record FiledPlan(string? Callsign, string? From, string? To, strin
 /// <summary>The pilot's own connection.</summary>
 /// <param name="Squawk">What the pilot sends.</param>
 /// <param name="AssignedSquawk">As the network gives it, also when it stands for none.</param>
-public sealed record OwnConnection(string Callsign, string? Squawk, string? AssignedSquawk, FiledPlan? Plan);
+public sealed record OwnConnection(string Callsign, string? Squawk, string? AssignedSquawk, FiledPlan? Plan)
+{
+    /// <summary>
+    /// When it began, by the network's own clock: the same for as long as it lasts, later for the next one. Null when the network does not tell.
+    /// A plan is then looked for only once the feed can no longer show the connection before.
+    /// </summary>
+    public DateTimeOffset? Since { get; init; }
+}
 
 /// <param name="Airport">The airport's code its name begins with; null without one. Whether it is an airport's, the core judges.</param>
 public sealed record NetworkStation(string Name, NetworkStationKind Kind, string? Airport, string Frequency)

@@ -10,7 +10,7 @@ const bySetup = 'Run Setup.exe from the download page. If it says wayPoint is al
 export function updateWords(u: UpdateView): { title: string; body: string } {
   return {
     title: u.newBuild ? `A newer build of wayPoint ${u.version} is out: build ${u.build}` : `wayPoint ${u.version} is out`,
-    body: [u.failed && 'It could not be put in from here.', `You have ${u.newBuild ? `build ${BUILD}` : VERSION}.`, !u.inApp && bySetup].filter(Boolean).join(' '),
+    body: [u.failed && 'The update was not installed.', `You have ${u.newBuild ? `build ${BUILD}` : VERSION}.`, !u.inApp && bySetup].filter(Boolean).join(' '),
   };
 }
 

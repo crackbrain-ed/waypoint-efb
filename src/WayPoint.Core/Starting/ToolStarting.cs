@@ -575,7 +575,7 @@ public sealed class ToolStarting
     /// <param name="refusal">From the settings of now: one switched off is not asked for.</param>
     public IReadOnlyList<StartAsk> Asks(Func<string, string?>? refusal = null) => _entries
         .Where(e => !Held && e.Raised && (e.ClosedHow is not null || (e.Looked && !Off(e, refusal))))
-        .Select(e => new StartAsk(e.Tool!, $"Start {e.Name}", $"{Reason(e)} Start it {(e.State == CantTell ? "if it isn't" : "yourself")}.", e.RaisedAt, e.ClosedAt, e.ClosedHow, e.Fact)).ToList();
+        .Select(e => new StartAsk(e.Tool!, $"Start {e.Name}", $"{Reason(e)} {(e.State == CantTell ? "Start it if it isn't." : Yourself(e))}", e.RaisedAt, e.ClosedAt, e.ClosedHow, e.Fact)).ToList();
 
     /// <summary>The one ask for all that is missing, once the run has ended: what it is and why. Null when nothing is.</summary>
     public (string Title, string Line, bool CanStart, DateTimeOffset RaisedAt)? RestAsk(Func<string, string?> refusal)
@@ -593,7 +593,7 @@ public sealed class ToolStarting
         // Each that wayPoint can't start says why it can't.
         var own = string.Join(" ", missing.Except(rest).Select(e => $"{e.Name}: {Reason(e)}"));
         if (rest.Count == 0)
-            return ($"Start {Names(missing)}", Said(missing.Count == 1 ? $"{Reason(missing[0])} Start it yourself." : $"{own} Start them yourself."), false, raised);
+            return ($"Start {Names(missing)}", Said(missing.Count == 1 ? $"{Reason(missing[0])} {Yourself(missing[0])}" : $"{own} Start them yourself."), false, raised);
         var why = _halt == SimClosed ? "MSFS closed."
             : _halt == SimNotReady ? "MSFS was not ready in time."
             : _halt == SimFailed && rest.Contains(Sim!) ? $"MSFS 2024: {Reason(Sim!)}"
@@ -645,13 +645,15 @@ public sealed class ToolStarting
         return new(marks, Held);
     }
 
+    private static string Yourself(Entry e) => e is { Why: "notSeen", State: not CantTell } ? "Start it if it has no window." : "Start it yourself.";
+
     private static string Reason(Entry e) => e.State == CantTell || (e.ClosedHow is not null && e.Why is null)
-        ? "wayPoint can't tell if it is running, so it started nothing."
+        ? "wayPoint doesn't know if it is running, so it started nothing."
         : e.Why switch
         {
-            "notSeen" => "wayPoint started it, but didn't see it running.",
+            "notSeen" => "wayPoint started it but can't see it.",
             "needsAdmin" => "It asks for administrator rights, which wayPoint never gives.",
-            "noFile" => "wayPoint can't tell where it is installed.",
+            "noFile" => "wayPoint doesn't know where it is installed.",
             "refused" => "Windows didn't start it.",
             "badOptions" => StartOptions.Refused,
             "notRecorded" => "wayPoint can't save the flight, so it started nothing.",

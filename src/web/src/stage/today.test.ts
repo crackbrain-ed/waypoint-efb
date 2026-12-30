@@ -73,6 +73,7 @@ function passOf({ paxCount, times: { takeOff, landing } }: NonNullable<NonNullab
   ];
 }
 
+const TIMED: Partial<Record<string, string>> = { 'gate off': 'std.off', 'gate to': 'txo.toff', 'gate tod': 'air.tod', 'gate ld': 'air.eta', 'gate on': 'txi.onb' };
 type Drawing = StageDrawing & { stage: Parameters<typeof footOf>[1] };
 /** The airport of the stage alone: the other one's equal figure is no place. */
 const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage, d.line, endsOf(s, null, null), { from: null, to: null }, { lost, top: d.values }).filter((a) => a.first);
@@ -80,10 +81,16 @@ const footThere = (s: Snapshot, lost: boolean, d: Drawing) => footOf(s, d.stage,
 function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at }: TodayRow, of?: string): string[] {
   if (of) return (d.stops[of]?.rows ?? []).filter((r) => wires.includes(r.wire)).map((r) => r.text);
   const has = (id: string) => wires.includes(id), rows = d.values.flatMap((v) => v.more.rows).filter((r) => has(r.wire)).map((r) => `${r.label} ${r.text}${r.tag === 'plan' ? ' plan' : ''}`);
+  // "of 120" beside the count is the plan's figure, and the list does not say it again.
+  const [counted, name] = { 'pass aboard': ['std.pax', 'Passengers'], 'value blockFuel': ['std.fuel', 'Block fuel'] }[key] ?? [], ofAll = d.values.find((v) => v.wire === counted)?.unit;
+  if (ofAll?.startsWith('of ')) return [`${name} ${ofAll.slice('of '.length)} plan`];
   if (at === 'link') return key.endsWith('foot') ? footThere(s, lost, d).flatMap((a) => a.list.ofp?.href ?? []) : d.values.flatMap((v) => v.more.ofp?.href ?? []);
   if (at === 'press') return d.values.flatMap((v) => v.more.presses ?? []).filter((p) => has(p.press)).map((p) => p.label);
   if (at === 'list') return rows;
   if (at === 'foot') return footThere(s, lost, d).flatMap((a) => [...a.cells.filter((c) => has(c.wire)).map((c) => `${c.label ?? ''} ${c.text}`), ...a.list.rows.filter((r) => has(r.wire ?? '')).map((r) => `${r.label} ${r.text}`)]);
+  // The time of a gate stands once: with its value, or on the line where no value has it.
+  const timed = d.values.find((v) => v.wire === TIMED[key] && /\d\d:\d\d/.test(`${v.figure} ${v.under?.text}`));
+  if (timed) return [`${timed.figure} ${timed.under?.text ?? ''}`];
   if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
   return [
     ...(has('say.text') && d.sentence ? [[d.sentence.text, d.sentence.second].join(' ')] : []),
@@ -205,7 +212,12 @@ test('the stage\'s list goes with the large value, and stays where no value is l
   assert.ok(whole.built);
   assert.deepEqual([whole.values[0].more.title, whole.values[0].more.rows[0]], ['Cruise', { wire: 'more.togo.in', label: 'To go', text: 'in 15 min' }]);
   assert.deepEqual(whole.values.slice(1).map((v) => v.more.title), ['Level', 'IAS', 'Ground speed', 'Wind', 'Fuel', 'Landing']);
-  for (const v of whole.values) assert.ok(['more.source', 'more.method'].every((w) => v.more.rows.some((r) => r.wire === w)), v.label);
+  // Read now, a value says only what its name does not: how it is worked out, or that it is the plan's.
+  const explains = (v: (typeof whole.values)[number]) => v.more.rows.flatMap((r) => (r.wire === 'more.source' || r.wire === 'more.method' ? [r.label] : []));
+  assert.deepEqual(whole.values.map((v) => [v.label, explains(v)]), [
+    ['To go', ['How the autopilot is read', 'How it is measured']], ['Level', ['How the altimeter is read']], ['IAS', []], ['Ground speed', []], ['Wind', []],
+    ['Fuel, plan', ['From the plan', 'How it is measured']], ['Landing', []],
+  ]);
 
   s.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
   const off = stageModel(s, { lost: false });

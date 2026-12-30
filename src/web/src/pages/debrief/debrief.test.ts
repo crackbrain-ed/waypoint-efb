@@ -5,7 +5,8 @@ import { act, close, document, media, pageTools, source, window, type Page } fro
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews, whole } from '../../testing/debriefViews.ts';
 import { openLine, tick, until } from '../../testing/line.ts';
-import { settle } from '../../testing/logbook.ts';
+import { openLogbook, settle } from '../../testing/logbook.ts';
+import { historyAt, twenty } from '../../testing/logbookViews.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { load, loadDebrief } from '../../testing/snapshots.ts';
 
@@ -111,7 +112,7 @@ test('risk 7: a note is muted from its menu, and the message says where it comes
   const before = reads;
   await sent[0].answer({});
   await settle();
-  assert.match(document.body.textContent!, /For good\. Turn them on again under You\./);
+  assert.match(document.body.textContent!, /For good\. Switch them on again under You\./);
   assert.equal(reads, before + 1, 'the notes are read again');
   end();
 });
@@ -130,9 +131,30 @@ test('the reading of the profile goes in steps and leaves with Escape', async ()
 test('a recording that can\'t be read says why, and the flight can still be closed', async () => {
   const { page, end } = await openDebrief(debriefViews.done(), { debrief: () => Promise.reject(new Error('No answer.')) });
   await settle();
-  assert.match(say(page), /The debrief can't be read\..*No answer\./);
+  assert.match(say(page), /The debrief was not read\..*No answer\./);
   assert.equal(press(page, 'deb.done').length, 1);
   end();
+});
+
+test('risk 3: "Read again" asks for the debrief again, on the page of the flight and from a list', async () => {
+  const listed = Object.values(debriefViews).map((of) => of()).find((v) => !v.own)!;
+  for (const view of [debriefViews.done(), listed]) {
+    let reads = 0;
+    const load = () => (reads++, fails ? Promise.reject(new Error('No answer.')) : Promise.resolve(structuredClone(view.debrief!)));
+    let fails = true;
+    const { page, end } = view.own ? await openDebrief(view, { debrief: load }) : await openLogbook({ told: view.told, insights: twenty({}), history: historyAt() }, 'Insights', { debrief: load });
+    if (!view.own) { page.click(page.find('[data-press="ins.last.open"]')); await until(() => press(page, 'deb.again').length); }
+    await settle();
+    const [before, [again]] = [reads, press(page, 'deb.again')];
+    assert.equal(again.textContent, 'Read again');
+    fails = false;
+    page.click(again);
+    await settle();
+    assert.equal(reads, before + 1);
+    assert.equal(press(page, 'deb.again').length, 0);
+    assert.doesNotMatch(document.body.textContent!, /The debrief was not read/);
+    end();
+  }
 });
 
 test('risk 2: nothing recorded is told as that, and never as 0', async () => {

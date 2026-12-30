@@ -18,6 +18,7 @@ const { headOf } = await source('/src/stage/head.ts') as typeof import('../../st
 const { placeLine } = await source('/src/stage/placeLine.ts') as typeof import('../../stage/placeLine.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 const { readingWords } = await source('/src/reading.ts') as typeof import('../../reading.ts');
+const { unreadSay } = await source('/src/phrases.ts') as typeof import('../../phrases.ts');
 
 const { airportLine } = await source('/src/airports.ts') as typeof import('../../airports.ts');
 const nameOf = (code: string) => airportLine(airports.find((a) => a.icao === code));
@@ -28,7 +29,7 @@ function frameOf(told: Snapshot) {
 }
 function drawnOf({ told: now, insights: view, history, asks }: LogbookView) {
   if (view === 'reading') return { waiting: readingWords('logbook') };
-  if ('refused' in view) return { unread: { says: log.words.unread, why: view.refused, again: log.words.again } };
+  if ('refused' in view) return { unread: { ...unreadSay(log.words.unread, view.refused), again: log.words.again } };
   const none = view.flights === 0, start = none ? log.words.none : undefined, { imported } = view, told = imported && hist.broughtIn(imported, view.now, history);
   return {
     working: log.waitingSay(view, log.isRecording(now)) ?? undefined,

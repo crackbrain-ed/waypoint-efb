@@ -94,13 +94,13 @@ test('the list has how long and how far it had flown, its track and the autopilo
   assert.deepEqual(rows(s), [], 'on the ground there is none of it');
 });
 
-test('while the sim is off the waiting page says to start it, and that wayPoint keeps listening', () => {
+test('while the sim is off the waiting page says to start it, and that wayPoint will see the aircraft', () => {
   const s = load('resume-waiting'), second = () => interruptedOf(s, now)!.sentence.second;
-  assert.equal(second(), 'Start MSFS, wayPoint keeps listening for it. Then do it on the world map. The time from 10:24Z stays marked as not recorded.');
+  assert.equal(second(), 'Start MSFS, then use the World Map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.');
   s.tools = [{ ...s.tools![0], id: 'msfs2024', state: 'running' }];
-  assert.match(second()!, /^MSFS isn't connected yet, wayPoint keeps listening for it\. /);
+  assert.match(second()!, /^Waiting for MSFS to connect\. Then use the World Map\. wayPoint will see it\. /);
   s.sim.state = 'running';
-  assert.equal(second(), 'In MSFS, on the world map. wayPoint will see it. The time from 10:24Z stays marked as not recorded.');
+  assert.equal(second(), 'Use the World Map in MSFS. wayPoint will see it. The time from 10:24Z stays marked as not recorded.');
 });
 
 test('while Resume waits the next step leads: load the aircraft, with the position to copy', async () => {

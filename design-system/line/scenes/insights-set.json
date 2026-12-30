@@ -2,8 +2,8 @@
  "words": {
   "back": "Flights",
   "all": "Show all flights",
-  "unread": "These flights can't be read now.",
-  "again": "Try again",
+  "unread": "These flights were not read.",
+  "again": "Read again",
   "show": "Show",
   "open": "Open this flight",
   "copy": "Copy as CSV"
@@ -4654,7 +4654,7 @@
    "left": [],
    "points": null,
    "flights": null,
-   "reading": "Reading your logbook…"
+   "reading": "Reading your logbook"
   },
   "unread": {
    "title": "Your flights",
@@ -4830,7 +4830,7 @@
    "left": [],
    "points": null,
    "flights": null,
-   "unread": "wayPoint can't read the flight file."
+   "unread": "Your flights file was not read."
   }
  }
 }

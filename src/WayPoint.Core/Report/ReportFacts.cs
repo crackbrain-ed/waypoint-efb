@@ -54,7 +54,7 @@ public static class ReportFacts
         Add("flight", "Flight", Flight(snapshot, programs.Scenarios));
         Add("step", "Step", ask is null ? null : Step(ask));
         // "Start the rest" names the pilot's own apps; the step and the starting say what matters of it.
-        Add("shown", "Shown", ask is null or { Id: "startRest" } ? null : Said(words.Clean($"{ask.Title} | {ask.Line}", numbers: false)));
+        Add("shown", "Shown", ask is null or { Id: "startRest" } ? null : Said(words.Clean(ask.Line is "" ? ask.Title : $"{ask.Title} | {ask.Line}", numbers: false)));
         var sim = snapshot.Sim;
         Add("sim", "Sim", $"{Word(sim.State)}, flight loaded {YesNo(sim.FlightLoaded)}, main menu {YesNo(sim.MainMenu)}, loading {YesNo(sim.Loading)}");
         Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => told.Contains(t.Id) && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));

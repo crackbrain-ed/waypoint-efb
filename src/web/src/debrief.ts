@@ -1,14 +1,14 @@
 // The debrief's words, from the stored flight alone. What can't be told says so.
 import type { Measure, Vital } from './flightScreen.ts';
 import type { Debrief } from './state.ts';
+import { TOUCH_METHOD as METHOD } from './phrases.ts';
 import { delayText, FUEL_UNPROVEN } from './plan.ts';
 import { scenarioName } from './viewModel.ts';
-import { altitudeText, angleText, durationText, formatNumber, formatTime, longDate } from './wire/format.ts';
+import { altitudeText, angleText, durationText, formatNumber, formatTime, longDate, weightText } from './wire/format.ts';
 
-const METHOD = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.";
 const FOOTER = "Your airline's tracker may show a different figure: it measures in its own way.";
 const UNCHANGED = "wayPoint didn't see the sim's touchdown values change.";
-const UNREADABLE = "wayPoint can't read the recorded track.";
+const UNREADABLE = "The recorded track was not read.";
 const SOURCE = 'MSFS, recorded by wayPoint at touchdown';
 
 export interface Stop { name: string; icon: string; at: string; plan?: string; delta?: string }
@@ -69,7 +69,7 @@ export function debriefText(d: Debrief): DebriefText {
   const tops = [top('Top of climb', d.topOfClimbAt, plan?.times.topOfClimb), top('Top of descent', d.topOfDescentAt, plan?.times.topOfDescent)];
   const levels = plan
     ? [{ name: 'Levels', at: level(d.flownLevelFt), small: level(plan.initialAltitudeFt) ? `plan ${level(plan.initialAltitudeFt)}` : undefined }] : [];
-  const kg = (name: string, n: number | null) => ({ name, value: n === null ? null : `${formatNumber(n)} kg` });
+  const kg = (name: string, n: number | null) => ({ name, value: n === null ? null : weightText(n, plan?.fuel.converted) });
 
   const touch = f.touchdown;
   const at = touch ? formatTime(touch.at) : undefined;
@@ -106,7 +106,7 @@ export function debriefText(d: Debrief): DebriefText {
 
   return {
     sub,
-    times: { stops, legs, measure: told("wayPoint's recording of the sim", 'From the recorded samples and stages; times are UTC.') },
+    times: { stops, legs, measure: told("wayPoint's recording of the sim", 'From the recorded samples and stages. Times are UTC.') },
     touchdown: {
       sub: f.landedAt ? `Landed ${formatTime(f.landedAt)}` : 'Landing time not recorded',
       measure: told(SOURCE, METHOD, at, FOOTER),
@@ -115,7 +115,7 @@ export function debriefText(d: Debrief): DebriefText {
     profile: {
       facts: [...tops, ...levels],
       measure: told("wayPoint's recording of the sim",
-        'Altitude against time. Top of climb is the first level-off at cruise; top of descent is the start of the final descent.', 'This flight',
+        'Altitude against time. Top of climb is the first level-off at cruise. Top of descent is the start of the final descent.', 'This flight',
         'The lowest 5,000 ft are drawn larger than the rest.'),
     },
     fuel: {

@@ -230,7 +230,7 @@ public sealed class PluginRegistry
             switch (SwitchedOn(manifest))
             {
                 case false: return $"{plugin.Name} is switched off.";
-                case null: return $"{plugin.Name} is not used while your settings can't be read.";
+                case null: return $"{plugin.Name} is not used while your settings are not read.";
             }
         return NeedOf(plugin) is { } need ? $"{plugin.Name} {need}, which is off." : null;
     }
@@ -296,7 +296,7 @@ public sealed class PluginRegistry
         var (_, end) = CallLane.Run([() =>
         {
             try { step(); }
-            catch (Exception e) { failed = $"it failed at the start ({e.GetType().Name})"; }
+            catch (Exception e) { failed = $"it did not start ({e.GetType().Name})"; }
         }], 0, limit);
         return end == CallEnd.Ended ? failed : "it did not start in time";
     }

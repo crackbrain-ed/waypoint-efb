@@ -33,9 +33,9 @@ test('V1e: each example of a notification has the words and the buttons the core
   assert.deepEqual(shown.map((s) => s.buttons), [['Open wayPoint'], ['Stop', 'Open wayPoint'], ['Open debrief'], ['Open wayPoint']]);
   for (const [i, tag] of (['needs', 'countdown', 'done', 'update'] as const).entries()) {
     const { title, body, buttons } = shown[i], own = block(tag);
-    assert.ok(says(own, title), `${tag}: "${title}"`);
     // What the pilot has to do is the ask's own title and line.
-    if (tag === 'needs') { const [first, ...rest] = body.split('. '); assert.ok(says(asks, first) && says(asks, rest.join('. ')), body); } else assert.ok(says(own, body), `${tag}: "${body}"`);
+    const from = tag === 'needs' ? asks : own;
+    for (const words of [title, body]) assert.ok(says(from, words), `${tag}: "${words}"`);
     for (const button of buttons) assert.ok(own.includes(`new("${button}"`), `${tag}: ${button}`);
   }
   // The rule finds the old words: they were of no notification.

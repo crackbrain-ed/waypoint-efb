@@ -34,10 +34,10 @@ public sealed class ExamplePlannerTests
         Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
             PluginOutside.Through(new HttpClient(outside), new(plugins.Select(p => p().Manifest)), "1.2"), PluginPages.Nothing), scenarios: Registries.With(planner: "exampleplanner"));
 
-    private static string Good(string id = "a", int made = 60, int off = 3600) => ExamplePlanner.Line(id, At(made), off: At(off));
+    internal static string Good(string id = "a", int made = 60, int off = 3600) => ExamplePlanner.Line(id, At(made), off: At(off));
 
     /// <summary>A flight of the pick above after one press, with these plans at the planner.</summary>
-    private static (PlanFlow Flow, PlanAnswer Read) Pressed(string plans, FlightPick? pick = null, StartInfo? start = null, IReadOnlySet<string>? flown = null)
+    internal static (PlanFlow Flow, PlanAnswer Read) Pressed(string plans, FlightPick? pick = null, StartInfo? start = null, IReadOnlySet<string>? flown = null)
     {
         var registry = Registry(new Outside(() => plans), () => new ExamplePlanner());
         var flow = new PlanFlow("0123456789abcdef0123", start ?? Start, [], pick ?? Pick, flown: flown, plugins: registry);
@@ -92,7 +92,7 @@ public sealed class ExamplePlannerTests
         {
             var (flow, _) = Pressed(plans);
             Assert.Null(flow.Picked);
-            Assert.Equal(("current", "The new plan isn't there yet", "No plan in Example Planner fits this flight's route, aircraft and time. Press I've generated it again once it is made."),
+            Assert.Equal(("current", "The new plan isn't there yet", "No plan in Example Planner fits this flight's route, aircraft and time. Generate it there, then press I've generated it."),
                 (Make(flow).State, Make(flow).Title, Make(flow).Line));
             Assert.Null(Make(flow).Offers);
         }
@@ -103,8 +103,8 @@ public sealed class ExamplePlannerTests
     {
         var (flow, _) = Pressed($"{Good("a")}\n{Good("b", made: 70)}");
         Assert.Null(flow.Picked);
-        Assert.Equal(("current", "wayPoint can't tell which plan is yours"), (Make(flow).State, Make(flow).Title));
-        Assert.StartsWith("Two plans in Example Planner fit this flight equally well.", Make(flow).Line);
+        Assert.Equal(("current", "Two plans fit this flight"), (Make(flow).State, Make(flow).Title));
+        Assert.Equal("Keep only the one you fly in Example Planner, then press I've generated it.", Make(flow).Line);
         // The nearer off blocks is no tie.
         Assert.Equal("b", Pressed($"{Good("a", off: 3000)}\n{Good("b")}").Flow.Picked!.RequestId);
     }
@@ -119,7 +119,7 @@ public sealed class ExamplePlannerTests
         plans = $"{Good()}\n{Good("b", made: 110)}";
         flow.Read(await PluginPlans.Of(registry).ReadLatestAsync(Id, default), At(120));
         Assert.Equal("a", flow.Picked!.RequestId);
-        Assert.Equal(("cantTell", "Can't tell: two plans in Example Planner fit this flight"), (flow.ReadView.Status!.State, flow.ReadView.Status.Line));
+        Assert.Equal(("cantTell", "Two plans in Example Planner fit this flight"), (flow.ReadView.Status!.State, flow.ReadView.Status.Line));
         Assert.False(flow.FilingChecksPass);
     }
 

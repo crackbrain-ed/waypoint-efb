@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { hereRow, jumpseatSays } from './jumpseat.ts';
-import type { AirlineLists } from './state.ts';
+import type { AirlineLists, JumpseatAt } from './state.ts';
 const ready: AirlineLists = JSON.parse(readFileSync(new URL('../../../tests/fixtures/airline/ready.json', import.meta.url), 'utf8'));
 
 test("the row's decisions", () => {
@@ -13,7 +13,7 @@ test("the row's decisions", () => {
   for (const landed of [null, 'XEXB']) {
     assert.deepEqual(hereRow({ ...base, landed }), { ...shut, opener: 'Jumpseat to another airport', landed });
     assert.deepEqual(hereRow({ ...base, landed, opened: true }), { ...shut, field: true, opener: 'Jumpseat to another airport', cantTell: 'MSFS is not running yet.', landed });
-    assert.equal(hereRow({ ...base, landed, opened: true, simOff: false }).cantTell, "wayPoint can't tell where your aircraft stands.");
+    assert.equal(hereRow({ ...base, landed, opened: true, simOff: false }).cantTell, "wayPoint doesn't know where your aircraft stands.");
   }
   // The last landing where vAMSYS has the pilot already: no hint.
   assert.equal(hereRow({ ...base, landed: 'XEXA' }).landed, null);
@@ -42,4 +42,13 @@ test('an airport that was not found: what wayPoint saw is said, and no guess abo
   const said = jumpseatSays({ at: 'notOffered', icao: 'XEXB' }, 'XEXA', 'Example Air', '2026-01-10T10:00:00Z');
   assert.equal(said.words, "wayPoint did not find *XEXB* in vAMSYS's list of airports for a jumpseat.");
   assert.deepEqual(said.presses.map((p) => p.words), ['Another airport', 'Open vAMSYS']);
+});
+
+test('where wayPoint pressed nothing it says so, and names the press that is there', () => {
+  const said = (at: JumpseatAt, again?: string) => jumpseatSays({ at, icao: 'XEXB' }, 'XEXA', 'Example Air', '2026-01-10T10:00:00Z', again).words;
+  assert.equal(said('notLoaded'), "vAMSYS didn't answer, so wayPoint pressed nothing.");
+  assert.equal(said('notSaved'), "wayPoint can't save this jumpseat, so it pressed nothing.");
+  assert.equal(said('otherAirline'), "vAMSYS is at another airline, or wayPoint doesn't know which. wayPoint pressed nothing and reads your flights again.");
+  assert.equal(said('openedAnew'), 'vAMSYS was opened anew, so wayPoint pressed nothing.');
+  assert.equal(said('openedAnew', 'Jumpseat'), 'vAMSYS was opened anew, so wayPoint pressed nothing. Press Jumpseat again.');
 });

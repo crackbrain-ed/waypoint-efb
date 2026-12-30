@@ -145,7 +145,7 @@ public static class LockRoutes
             PinResult.WrongPin => (403, "wrong-pin", "Wrong PIN."),
             PinResult.Waiting => (429, "pin-wait", $"Wait {answer.WaitSeconds} s, then try again."),
             PinResult.NoPin => (409, "no-pin", "No PIN is set."),
-            PinResult.BadMinutes => (400, "bad-minutes", "Pick one of the times in the list."),
+            PinResult.BadMinutes => (400, "bad-minutes", "Choose one of the times in the list."),
             _ when saving => (503, "pin-unavailable", "wayPoint can't save the PIN. Nothing was changed."),
             _ => (503, "pin-unavailable", "wayPoint can't read the PIN. Use Remove PIN in the tray menu."),
         };

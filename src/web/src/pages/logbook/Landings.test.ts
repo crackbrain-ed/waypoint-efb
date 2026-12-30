@@ -97,7 +97,7 @@ test('few landings stand alone: no range and no counts under five, the first ten
   const long = bookOf(179), { landings } = runwayPage(long), placed = Array.from({ length: 150 }, (_, i) => ({ ...landings[i % landings.length], id: `p${i}` }));
   assert.equal(runwayDrawn({ ...runwayPage(long), landings: placed }, answered(long), askedOf('runway', 'XTWN', 179, 'all', 'wind', [])).sub, '150 of all 179 landings on this type, each in its own landing direction.');
   const { insights } = landingCases['touchdown odd'](), none = { ...insights.answers.answers.find((a) => a.id === 'landing')!, state: 'cantTell', reason: 'notRecorded', values: null } as Parameters<typeof answerSay>[0];
-  assert.equal(answerSay(none, insights), "Can't tell. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
+  assert.equal(answerSay(none, insights), "Not known. Your last flight has no reading of it. 2 landings on this type have a landing rate.");
   const { page, end } = await openLanding(landingCases['runway one'](), flightCalls(flightViews.last()));
   assert.match(page.text('[data-v="ins.landing.drawing"]'), /10 Jan, XEXB to XEXA, runway 24: about 2,100 ft past the threshold, 10 ft right, 1\.24 G/);
   assert.equal(page.all('[role="tabpanel"] :is([data-tone="caution"], [data-tone="failed"])').length, 0);
@@ -126,7 +126,7 @@ test("where the scenery doesn't fit, the landings leave the centreline out and t
   for (const name of ['runway odd', 'wind odd', 'night odd'] as const) {
     const one = landingCases[name](), { notes } = drawnFor(one), at = new Set(one.insights.logbook.filter((r) => r.runway === '15').map((r) => r.id));
     const shown = (one.given.page as { landings: { id: string }[] }).landings.filter((l) => at.has(l.id)).length;
-    assert.deepEqual(notes, [`The scenery of runway 15 at XEXB doesn't fit wayPoint's data, so nothing is said of the centreline there, at ${shown} landings.`], name);
+    assert.deepEqual(notes, [`The scenery of runway 15 at XEXB doesn't fit wayPoint's data. The centreline is not judged there, at ${shown} landings.`], name);
     for (const { id, said: words } of pointsOf(one).filter((p) => at.has(p.id))) assert.doesNotMatch(words, / ft (left|right|off)|on the centreline/, words);
   }
 });

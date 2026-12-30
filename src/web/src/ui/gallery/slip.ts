@@ -56,15 +56,15 @@ export const HOLE: SlipStream = {
 
 /** Nothing was recorded, and there was no plan. */
 export function unknown(): ReturnType<typeof slip> {
-  const all = slip(EVENING_1), lost = (words: SlipWords): SlipWords => ({ name: words.name, figure: "can't tell", say: 'Nothing was recorded.' }), { before, out, air, in: back } = all.parts;
-  return { ...all, moments: all.moments.map((m) => ({ ...m, plan: null, flown: null, time: "can't tell", planTime: "can't tell" })) as unknown as EveningSlipProps['moments'], flown: [], plan: [], parts: { before: lost(before), out: lost(out), air: lost(air), in: lost(back), stand: null }, farthest: null };
+  const all = slip(EVENING_1), lost = (words: SlipWords): SlipWords => ({ name: words.name, figure: 'not known', say: 'Nothing was recorded.' }), { before, out, air, in: back } = all.parts;
+  return { ...all, moments: all.moments.map((m) => ({ ...m, plan: null, flown: null, time: 'not known', planTime: 'not known' })) as unknown as EveningSlipProps['moments'], flown: [], plan: [], parts: { before: lost(before), out: lost(out), air: lost(air), in: lost(back), stand: null }, farthest: null };
 }
 
 /** The same evening without a time of off blocks, and with a gap in the track: two parts and the sum can't be told. */
 export function broken(): ReturnType<typeof slip> {
-  const all = slip(EVENING_1), lost = (words: SlipWords): SlipWords => ({ name: words.name, figure: "can't tell", say: 'Off blocks was not recorded.' });
+  const all = slip(EVENING_1), lost = (words: SlipWords): SlipWords => ({ name: words.name, figure: 'not known', say: 'Off blocks was not recorded.' });
   return {
-    ...all, moments: all.moments.map((m, i) => (i === 1 ? { ...m, flown: null, time: "can't tell" } : m)) as unknown as EveningSlipProps['moments'], flown: all.flown.map((p, i) => (i > 6 && i < 14 ? { ...p, height: null } : p)),
+    ...all, moments: all.moments.map((m, i) => (i === 1 ? { ...m, flown: null, time: 'not known' } : m)) as unknown as EveningSlipProps['moments'], flown: all.flown.map((p, i) => (i > 6 && i < 14 ? { ...p, height: null } : p)),
     parts: { ...all.parts, before: lost(all.parts.before), out: lost(all.parts.out), stand: null }, farthest: 'air',
   };
 }

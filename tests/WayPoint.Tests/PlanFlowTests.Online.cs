@@ -40,7 +40,7 @@ public sealed partial class PlanFlowTests
     {
         var flow = Online();
         Assert.Equal(["makePlan", "submitFiling", "loadAtOrigin"], Ids(flow));
-        Assert.Equal(("current", "seen", "Submit the flight plan"), (Ask(flow, "submitFiling").State, Ask(flow, "submitFiling").Kind, Ask(flow, "submitFiling").Title));
+        Assert.Equal(("current", "seen", "File your flight plan"), (Ask(flow, "submitFiling").State, Ask(flow, "submitFiling").Kind, Ask(flow, "submitFiling").Title));
 
         flow.Network(Filed with { FiledAt = At(-600) }, false, null, At(41));
         Assert.Equal("open", flow.StateOf(AskId.SubmitFiling));
@@ -180,6 +180,19 @@ public sealed partial class PlanFlowTests
         flow.Network(null, true, "XAMPLE1", At(500));
         Assert.True(flow.Briefing(false, At(559)));
         Assert.False(flow.Briefing(false, At(560)));
+    }
+
+    [Fact]
+    public void A_connect_that_came_and_closed_before_loading_was_done_leaves_the_briefing_a_minute_from_there()
+    {
+        var flow = Held();
+        flow.RaiseClient(true, At(42));
+        flow.Network(null, true, "XAMPLE1", At(44));
+        Assert.Equal("seen", flow.StateOf(AskId.Connect));
+        Assert.False(flow.Briefing(false, At(45)));
+        flow.Sample(Loaded(), true, At(100));
+        Assert.True(flow.Briefing(false, At(159)));
+        Assert.False(flow.Briefing(false, At(160)));
     }
 
     [Fact]

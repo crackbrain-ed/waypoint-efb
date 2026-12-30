@@ -1,4 +1,5 @@
 // All formatting and wording, as pure functions.
+import { TRY_AGAIN } from './phrases.ts';
 import type { LeftOpen, Snapshot, StageId } from './state.ts';
 import { SCENARIO, TRACKER_CANT_TELL, UNTIL_TOLD } from './oldNames.ts';
 import { flownWith, knownTool, toolOf, withRole } from './tools.ts';
@@ -94,7 +95,7 @@ export function navFoot(s: Snapshot): { name: string; state: string; icon: strin
   if (s.sim.mainMenu && s.sim.state === 'running') return { name, state: 'Main menu', icon: 'idle', status: 'idle' };
   if (s.sim.state === 'paused') return { name, state: 'Paused', icon: 'paused', status: 'running' };
   if (waitingForFlight(s)) return { name, state: 'Waiting for a flight', icon: 'idle', status: 'idle' };
-  if (s.sim.state === 'noData') return { name, state: 'No data', icon: 'stale', status: 'stale' };
+  if (s.sim.state === 'noData') return { name, state: 'No reading', icon: 'stale', status: 'stale' };
   return { name, state: 'Running', icon: null, status: 'ok' };
 }
 
@@ -126,7 +127,7 @@ export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true
     out.push(s.recorder.problem === 'backups-unavailable'
       ? needsYou("wayPoint can't read your backups", 'Your flights file is missing, and nothing is being saved. Another program may be holding the backups. Close it, or restart wayPoint.')
       : unusable
-      ? needsYou("wayPoint can't use the flight file", 'Nothing is being saved.')
+      ? needsYou("wayPoint can't use your flights file", 'Nothing is being saved.')
       : needsYou("wayPoint can't save the flight", 'It keeps trying.'));
   }
   if (!onFlight || !s) return out.slice(0, 2);
@@ -151,15 +152,15 @@ export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true
 export const leftOpenReasons: Record<LeftOpen, string> = {
   notReported: "its flight isn't reported yet",
   reportUnproven: "its log doesn't show that the report went through",
-  [TRACKER_CANT_TELL]: "its log can't tell if the flight was reported",
+  [TRACKER_CANT_TELL]: "its log doesn't show whether the flight was reported",
   stillOpen: "didn't close",
   noWindow: 'has no window to close, only its tray icon',
   asking: 'is asking you something',
   otherPlace: 'runs from another folder',
-  noPath: "wayPoint can't tell where it is installed",
+  noPath: "wayPoint doesn't know where it is installed",
   cantRead: "wayPoint can't read it; it may run as administrator",
   refused: "Windows didn't let wayPoint ask it; it may run as administrator",
-  cantTell: "can't tell if it is running",
+  cantTell: 'not known if it is running',
   declined: "runs as administrator, and Windows' question wasn't answered with yes",
 };
 export const leftOpenReason = (why: LeftOpen | null) => leftOpenReasons[why ?? 'cantTell'] ?? leftOpenReasons.cantTell;
@@ -178,14 +179,14 @@ export function closingBanner(s: Snapshot | null, socketLost: boolean, keep: (ro
     case 'countdown':
       return { ...needsYou('MSFS closed. Closing your apps', ''), id: 'closing', count: ` in ${c.secondsLeft} s`, action };
     case 'held':
-      return { ...needsYou("MSFS closed. wayPoint can't tell if it is back, so it waits before closing your apps.", ''), id: 'closing', action };
+      return { ...needsYou("MSFS closed. wayPoint doesn't know if it is back, so it waits before closing your apps.", ''), id: 'closing', action };
     case 'closing':
       return info('MSFS closed. Closing your apps.');
     case 'left':
       return info(`Still open: ${c.tools.map(name).join(', ')}`,
         c.tools.map((t) => `${name(t)}: ${leftOpenReason(t.why)}.`).join(' '));
     case 'flightCantTell':
-      return info("MSFS closed. Your apps stay open: wayPoint can't tell if a flight is under way.");
+      return info("MSFS closed. Your apps stay open: wayPoint doesn't know if a flight is under way.");
     default:
       return null;
   }
@@ -250,9 +251,9 @@ export function appBanner(
   // The core takes a second try of this one alone.
   if (n.kind === 'failed' && n.why === 'needsAdmin') return {
     ...base, ...(!said && { offer: 'Start it yourself, or let wayPoint try again.' }),
-    action: { label: 'Try again', run: () => answer(n.key, true) }, second: { label: 'Not now', run: () => answer(n.key, false) },
+    action: { label: TRY_AGAIN, run: () => answer(n.key, true) }, second: { label: 'Not now', run: () => answer(n.key, false) },
   };
-  if (n.kind === 'failed') return { ...base, action: { label: 'OK', run: () => answer(n.key, false) } };
+  if (n.kind === 'failed') return { ...base, action: { label: 'Close', run: () => answer(n.key, false) } };
   return {
     ...base,
     title: `${n.name} has changed since you added it`, body: said ?? 'An update does that too.', ...(!said && { offer: 'Start it?' }),

@@ -167,7 +167,7 @@ internal sealed class ClientStand(World world)
     public const string Callsign = "WPT101", Before = "WPT100";
     private const int ToConnect = 2;
 
-    private (string Callsign, DateTimeOffset From, DateTimeOffset? To)? _online;
+    private (string Callsign, DateTimeOffset From, DateTimeOffset? To)? _online, _before;
     private ClientState _state = new ClientState.Disconnected();
 
     public ClientState State => !world.Programs.Runs("vpilot") || world.Is("client", "none") ? new ClientState.None() : world.Is("client", "old") ? new ClientState.Old() : _state;
@@ -181,12 +181,23 @@ internal sealed class ClientStand(World world)
     /// <summary>Who is connected now, whether or not the network tells of it yet; null for nobody, or for an observer.</summary>
     public string? Connected => _online is { } o && !(o.To <= world.Now) ? o.Callsign : null;
 
-    /// <summary>Whom the network has online at that moment; null for nobody, or for an observer.</summary>
-    public string? Online(DateTimeOffset at) => _online is { } o && o.From + ToShow <= at && (o.To is not { } end || at < end) ? o.Callsign : null;
+    /// <summary>For a pilot who stepped away the feed lists the connection that ended for so long.</summary>
+    public static readonly TimeSpan ToGo = TimeSpan.FromSeconds(30);
+
+    /// <summary>Whom the network has online at that moment, and since when; null for nobody, or for an observer.</summary>
+    public (string Callsign, DateTimeOffset Logon)? Online(DateTimeOffset at)
+    {
+        var stays = world.Is("away", "no") ? TimeSpan.Zero : ToGo;
+        foreach (var one in new[] { _online, _before })
+            if (one is { } o && o.From + ToShow <= at && !(o.To + stays <= at)) return (o.Callsign, o.From);
+        return null;
+    }
 
     public void Set(string id)
     {
-        var since = world.Now.AddMinutes(-5);
+        // One that ended is followed by a new one, which begins now.
+        var since = _online?.To is null ? _online?.From ?? world.Now.AddMinutes(-5) : world.Now;
+        _before = _online is { } o ? o with { To = o.To ?? world.Now } : null;
         _online = id switch { "connected" => (Callsign, since, null), "connectedOther" => (Before, since, null), "dropped" => (Callsign, since, world.Now), _ => null };
         _state = id switch
         {
@@ -204,6 +215,7 @@ internal sealed class ClientStand(World world)
     {
         lock (world.Gate)
         {
+            if (command.Connect) _before = _online;
             _online = command.Connect ? command.Type is null ? null : (command.Callsign!, world.Now, null) : _online is { } o ? (o.Callsign, o.From, world.Now) : null;
             _state = command.Connect ? new ClientState.Connected(command.Callsign!, command.Type) : new ClientState.Disconnected();
             world.Became("client", _state is ClientState.Connected c ? c.Callsign == Callsign ? "connected" : "connectedOther" : "disconnected");

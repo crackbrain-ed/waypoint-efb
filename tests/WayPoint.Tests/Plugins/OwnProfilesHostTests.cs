@@ -238,7 +238,7 @@ public sealed class OwnProfilesHostTests
             var rows = await Say(HttpMethod.Get, "/api/plugins");
             Assert.Equal(
                 [("<b>XTWN</b>", "off", null), ("b.json", "notUsed", "Another file of yours has its id."), ("c.json", "notUsed", "It is not written as a profile is."),
-                    ("A file with an odd name", "notUsed", "Its file name is too long or has signs wayPoint doesn't take."), ("e.json", "notUsed", "It can't be read now.")],
+                    ("A file with an odd name", "notUsed", "Its file name is too long or has signs wayPoint doesn't take."), ("e.json", "notUsed", "It was not read.")],
                 rows.Select(r => (r["name"]!.GetValue<string>(), r["state"]!.GetValue<string>(), r["reason"]?.GetValue<string>())));
             Assert.All(rows.Skip(1), r => Assert.Equal((null, null), (r["use"], r["settings"])));
             await Say(HttpMethod.Post, Route(Id), Body(rows[0], true));

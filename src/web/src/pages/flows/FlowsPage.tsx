@@ -1,6 +1,7 @@
 // The Flows page: the line of a flight standing up. Each step says who does it, wayPoint or the pilot, and opens its rows in place. Every
 // change goes out by the routes of today, and a switch shows it once the core has saved it.
 import { useContext, useEffect, useRef, useState } from 'react';
+import { READ_AGAIN } from '../../phrases.ts';
 import { ArrivalContext, PlacesContext } from '../../places.ts';
 import { FlowContext } from '../../flowView.ts';
 import { appAt, flowFor, flowHead, flowOf, lineAt, openFlight, versionsOut, type FlowTold } from '../../stage/flows.ts';
@@ -54,13 +55,13 @@ export default function FlowsPage(props: PageProps) {
       case 'flows.suggested': apps.focus([apps.adds]); return void save(key, ({ view: { version } }) => send(id, { version }));
     }
   };
-  const again = (what: 'setup' | 'plugins', id: 'set.read' | 'plg.read') => <Button kind="quiet" press={id} onPress={() => held.read(what)}>Read again</Button>;
+  const again = (what: 'setup' | 'plugins', id: 'set.read' | 'plg.read') => <Button kind="quiet" press={id} onPress={() => held.read(what)}>{READ_AGAIN}</Button>;
   return (
     <div className="wl-root">
       <AppShell title="Flows" about={placeLine(told, 'flows')} place={place} nav={nav} header={<Head told={told} lost={lost} />}>
         <div className="wl-page-flows">
-          {problem.setup && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your flows could not be read.</Sentence>{again('setup', 'set.read')}</div>}
-          {problem.plugins && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The plugins could not be read.</Sentence>{again('plugins', 'plg.read')}</div>}
+          {problem.setup && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.setup}>Your flows were not read.</Sentence>{again('setup', 'set.read')}</div>}
+          {problem.plugins && <div className="wl-page-flows__problem"><Sentence tone="failed" icon="failed" second={problem.plugins}>The plugins were not read.</Sentence>{again('plugins', 'plg.read')}</div>}
           {flight && <div className="wl-page-flows__problem"><Sentence icon="flight" second="It is shown on Fly.">{flight}</Sentence><Button kind="quiet" press="nav.place" onPress={() => go(null)}>Open Fly</Button></div>}
           <div className="wl-page-flows__head">
             {flow && <ValueGrid lead={<LeadValue wire="flows.count" label="wayPoint does" figure={flow.does} unit={flow.of} />} />}

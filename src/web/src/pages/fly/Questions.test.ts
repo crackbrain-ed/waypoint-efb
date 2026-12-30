@@ -29,17 +29,17 @@ function at(id: PlanAsk['id'], count: keyof typeof countdowns, differs: keyof ty
 const all = (host: ParentNode, selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
 const label = (b: HTMLElement) => b.textContent!.trim();
 /** The page before said some of them in other words. */
-const same: Record<string, string> = { 'Read the plan again': 'Read plan again' };
+const same: Record<string, string> = { 'Read the plan again': 'Read plan again', 'Check again': 'Look for my plan' };
 const sorted = (words: string[]) => words.map((w) => same[w] ?? w).sort();
 const plain = (text: string) => text.replace(/\s+/g, ' ');
 
 /** What the page before the new one offered, by the question it answers: read from it while it was there, ask by ask. */
 const offered = {
-  tracker: ['Leave it to me'], differs: { tonights: ["Use the plan's airport", 'Read plan again'], filing: ['Check again'], atOrigin: [] },
+  tracker: ['Stop'], differs: { tonights: ["Use the plan's airport", 'Read plan again'], filing: ['Check again'], atOrigin: [] },
   asked: { makePlan: ["I've generated it", 'Open SimBrief', 'Skip the plan'], submitFiling: ['File it myself', 'Skip filing'], startRest: ['It runs already', 'Not this time'], refreshPegasus: ['Not this time', 'Open Pegasus'], startPegasus: ['Not this time', 'Open Pegasus'], completePegasus: ['Not this time', 'Open Pegasus'] } as Partial<Record<PlanAsk['id'], string[]>>,
 };
 /** The values to copy were there for the client alone, and not while it counts down. */
-const before = (id: PlanAsk['id'], client: boolean) => ({ presses: client ? ['Stop the countdown'] : [...offered.asked[id] ?? ['Not this time']].sort(), copies: id === 'connect' && !client });
+const before = (id: PlanAsk['id'], client: boolean) => ({ presses: client ? ['Stop'] : [...offered.asked[id] ?? ['Not this time']].sort(), copies: id === 'connect' && !client });
 
 /** What the line offers, by the question whose words stand beside it. */
 function online() {
@@ -64,7 +64,7 @@ const connects: readonly string[] = ['alreadyConnected', 'taken', 'conn'];
 
 test('a step in every tone with a controller who wants to talk, and with a lost connection: both have their words, and each its own presses', async () => {
   for (const name of steps) for (const [with_, change, says] of [
-    ['a call', calling, /wants to talk to you/], ['a lost connection', (s: Snapshot) => { s.flight!.offSince = s.now; return s; }, /connection lost\. ?Check vPilot and connect again/],
+    ['a call', calling, /wants to talk to you/], ['a lost connection', (s: Snapshot) => { s.flight!.offSince = s.now; return s; }, /connection lost\. ?Look in vPilot and connect again/],
   ] as const) {
     const of = `${name} with ${with_}`, alone = await openLine(dispatchViews[name]()[0]), before = online().one;
     alone.end();
@@ -117,7 +117,7 @@ test('every ask with every countdown and every difference: each has its words, i
       const old = before(askKey as PlanAsk['id'], client);
       assert.deepEqual(asToday, old.presses, `${of}: the ask`);
       assert.equal(asked.copies, old.copies, `${of}: the values to copy`);
-      if (tracker) { assert.match(now.tracker.words, /Refreshing your bookings/); assert.deepEqual(now.tracker.presses, offered.tracker, `${of}: the countdown`); }
+      if (tracker) { assert.match(now.tracker.words, /Refresh Pegasus in \d+ s\./); assert.deepEqual(now.tracker.presses, offered.tracker, `${of}: the countdown`); }
       if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 NM/); assert.deepEqual(now.differs.presses, sorted([...offered.differs[differs], ...(differs === 'tonights' ? [id === 'jumpseat' ? 'Open vAMSYS' : 'Open SimBrief'] : [])]), `${of}: the difference`); }
       if (own.length > 1) {
         together++;

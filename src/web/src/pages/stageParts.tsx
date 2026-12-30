@@ -4,6 +4,7 @@ import type { StageButton } from '../stage/buttons.ts';
 import type { StageDrawing } from '../stage/model.ts';
 import { oldText } from '../stage/old.ts';
 import type { StageList } from '../stage/more.ts';
+import { inParts } from '../stage/planPart.ts';
 import type { StageSentence } from '../stage/sentence.ts';
 import type { StageValue } from '../stage/values.ts';
 import type { StageWay, StageWays } from '../stage/ways.ts';
@@ -41,10 +42,10 @@ const besideRow = (label: string, run: () => void): MoreRow => ({ label, text: '
  * It follows the readings, and closes when what it belongs to is gone or the stage is another one. `clear`: what stands under the list of the
  * large value, where the messages are. The list of a stop that others lie close to ends with a press for each of them.
  */
-export function useMore({ list: { title: stage }, values, stops }: Pick<StageDrawing, 'list' | 'values' | 'stops'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; shown: StageList | null; drawn: ReactNode } {
+export function useMore({ list: { title: stage }, values, stops, planSource }: Pick<StageDrawing, 'list' | 'values' | 'stops' | 'planSource'>, clear?: ReactNode, under?: (list: StageList) => ReactNode): { of: (v: StageValue) => ValueProps['more']; stop: (id: string) => LineStop['press']; shown: StageList | null; drawn: ReactNode } {
   type Asked = { stage: string; kind: 'value' | 'stop'; id: string; crowd?: readonly string[] };
   const [asked, setAsked] = useState<Asked | null>(null), opener = useRef<HTMLElement>(null);
-  const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
+  const shown: StageList | undefined = asked?.stage !== stage ? undefined : asked.kind === 'stop' ? stops[asked.id] : values.find((v) => v.wire === asked.id && v.more.rows.length > 0)?.more, gone = asked !== null && !shown, close = () => setAsked(null);
   const open = (kind: Asked['kind'], id: string) => (from: HTMLElement, crowd?: readonly string[]) => { opener.current = from; setAsked({ stage, kind, id, crowd }); }, isOpen = (kind: Asked['kind'], id: string) => !!shown && asked!.kind === kind && asked!.id === id;
   // Coming back later does not open it again.
   useEffect(() => { if (gone) close(); }, [gone]);
@@ -55,7 +56,7 @@ export function useMore({ list: { title: stage }, values, stops }: Pick<StageDra
     stop: (id) => (stops[id] ? { id: 'more.stop', open: isOpen('stop', id), run: open('stop', id) } : undefined),
     shown: shown ?? null,
     // The large value's has the messages' press too, before what else can be done there.
-    drawn: <Popover key={asked?.id} anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={[...shown.rows, ...beside]} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? <>{clear}{under?.(shown)}</> : under?.(shown)} />}</Popover>,
+    drawn: <Popover key={asked?.id} anchor={opener} open={shown !== undefined} onClose={close} title={shown?.title ?? ''} heading close="Close">{shown && <MoreList rows={inParts(shown.rows, planSource, beside)} actions={asked!.kind === 'value' && values.find((v) => v.lead)?.wire === asked!.id && clear ? <>{clear}{under?.(shown)}</> : under?.(shown)} />}</Popover>,
   };
 }
 
@@ -64,7 +65,7 @@ export function Press({ button, kind, actions }: { button: StageButton; kind: 'f
   const running = useSyncExternalStore(actions.subscribe, actions.running), id = button.press as SentId;
   // The model names a press of the maps with what it is sent with.
   const press = actions.press as (id: SentId, args: unknown) => Promise<unknown>;
-  return <Button kind={kind} icon={button.icon ?? undefined} press={id} disabled={button.disabled} busy={running.some((r) => r.id === id)} onPress={() => void press(id, button.args)}>{button.label}</Button>;
+  return <Button kind={kind} icon={button.icon ?? undefined} press={id} name={button.name} disabled={button.disabled} busy={running.some((r) => r.id === id)} onPress={() => void press(id, button.args)}>{button.label}</Button>;
 }
 
 /** The ways that may be used here: a link that the device's own browser follows, and in the tablet, which follows none, the press for it. */

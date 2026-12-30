@@ -3,6 +3,7 @@
 import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
+import { READ_AGAIN, SITE_UNREAD } from '../phrases.ts';
 import type { JumpseatAt, ListsAt, Snapshot } from '../state.ts';
 import { knownTool, roleOf, withRole } from '../tools.ts';
 import { knowsWay } from '../viewModel.ts';
@@ -41,7 +42,7 @@ export interface BeforeCase {
 export interface JumpseatPick { opened: boolean; to: string }
 export interface JumpseatStep { stop: 'book'; steps: SmallStep[]; work: boolean; look: 'working' | 'turn' | 'failed' | 'stopped' | 'done' }
 
-const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replaceAll('*', '').replace(/…$/, '.'));
+const words = (old: string): string => say(old.replaceAll(UNTIL_TOLD.airline, '{airline}').replaceAll('*', ''));
 const caution = (text: string, second?: string): StageSentence => ({ tone: 'caution', icon: 'needs-you', text, ...(second && { second }) });
 const airlineOf = (f: FormFly): string => f.identity?.name ?? 'Your airline';
 /** What the airline's site asks before its flights can be read. */
@@ -85,12 +86,12 @@ export function jumpseatStep(s: Snapshot, f: FormFly, map: ActivityMap): Jumpsea
   return { stop: 'book', look: works ? 'working' : state as JumpseatStep['look'], work: works, steps: view.at === 'noAnswer' ? steps.map((x, i) => ({ ...x, state: i === 1 ? 'work' : 'toCome' })) : works || state === 'done' ? steps : [] };
 }
 
-function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap): BeforeCase | null {
+function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap, again?: string): BeforeCase | null {
   const view = live.jumpseat(s);
   // Also where the lists can't be read: the jumpseat runs all the same, and the page says so.
   if (!view || !f.airline) return null;
   // The airline's name is put in last, so that nothing in it is taken for a place of a name.
-  const NAME = '\u0001', said: JumpseatSays | undefined = jumpseatSays(view, hereOf(s, f), NAME, live.now(s)), step = jumpseatStep(s, f, act);
+  const NAME = '\u0001', said: JumpseatSays | undefined = jumpseatSays(view, hereOf(s, f), NAME, live.now(s), again), step = jumpseatStep(s, f, act);
   if (!said || !step) return null;
   const text = `${words(said.words)}${said.as ?? ''}`.replaceAll(NAME, () => airlineOf(f)).trim();
   const starts = (does: JumpseatPress) => does === 'jumpseat' || does === 'another', unsure = !f.listed || !!f.lacks || !!f.airlineOut || !!f.openBooking || (f.at === 'ready' && !f.lists.view?.from), over = jumpseatOver(view);
@@ -147,14 +148,13 @@ function ofAccount(f: FormFly): BeforeCase | null {
 /** wayPoint can't choose for the pilot, or is not to: they book in the airline's window, and wayPoint goes on from their booking. */
 function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | null {
   if (!f.airline || f.listed) return null;
-  const why = !f.cantList ? null : f.at === 'limited' ? f.waits.flights ?? 'Not read yet.' : f.off ?? say(({ noAnswer: '{airline} did not answer.', noWindow: "wayPoint can't open its window on this PC." } as Partial<Record<ListsAt, string>>)[f.at] ?? "wayPoint can't read this page of {airline}.");
+  const why = !f.cantList ? null : f.at === 'limited' ? f.waits.flights ?? 'Not read yet.' : f.off ?? say(SITE_UNREAD[f.at] ?? SITE_UNREAD.unreadable!);
   // It is so only where the airline's page opens in wayPoint's own window and its plugin reads it.
   const seen = !['noWindow', 'notInUse', 'limited'].includes(f.at), plans = !live.needs(s)?.[f.scenario]?.includes(withRole('planner')), opens = !offers(others, 'fly.airline.open');
-  const how = [say('Press Dispatch, then pick your flight in {airline} and book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.'),
-    seen && opens && !f.airport && say('Open {airline} shows wayPoint which airport you are at.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights && !offers(others, 'fly.lists.read');
+  const how = [say(why ? 'Press Dispatch, then choose and book your flight in {airline}.' : 'Press Dispatch, then book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights && !offers(others, 'fly.lists.read');
   return {
-    id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You pick the flight in {airline}.'), second: how },
-    links: [...(again ? [{ press: 'fly.lists.read', text: 'Read again' }] : []), ...(opens ? [{ press: 'fly.airline.open', text: say('Open {airline}') }] : [])],
+    id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You choose the flight in {airline}.'), second: how },
+    links: [...(again ? [{ press: 'fly.lists.read', text: READ_AGAIN }] : []), ...(opens ? [{ press: 'fly.airline.open', text: say('Open {airline}') }] : [])],
   };
 }
 
@@ -189,21 +189,23 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
     const asks = asksOf(f), signedOut = signedOutOf(f);
     // A jumpseat that waits for the same answer has said so already, with its press.
     const said = jumpseat?.holds ? live.jumpseat(s)?.at : null;
-    if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say('You are signed out of {airline}.')), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
+    if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say("You're signed out of {airline}.")), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
     else if (f.listed && asks) add(!(said && said in ASKS) && { id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
   }
   const plan = f.otherFlight && f.madePlan;
   if (plan && !account) {
     const was = f.otherFlight!.before;
     add({
-      id: 'otherPlan', wire: 'pre.case.otherplan', holds: true, bare: true, sentence: caution(say(`{planner}'s latest plan is ${plan.from} to ${plan.to}.`)), ...(was && { route: was }), press: { press: 'fly.plan.use', text: 'Make a new plan', icon: 'route-plane', args: { use: false } },
+      id: 'otherPlan', wire: 'pre.case.otherplan', holds: true, bare: true, sentence: caution(say(`{planner}'s latest plan is ${plan.from} to ${plan.to}.`)), ...(was && { route: was }), press: { press: 'fly.plan.use', text: 'Generate a new plan', icon: 'route-plane', args: { use: false } },
       links: [{ press: 'fly.plan.use', text: 'Fly that plan', args: { use: true } }],
     });
   }
   ofLast(s).forEach(add);
   // What became of a jumpseat is said also to who is signed out by now.
-  if (!jumpseat?.holds) add(jumpseat);
-  if (!account && !f.airlineOut && !found?.holds) add(ofElsewhere(s, f, pick));
+  const elsewhere = !account && !f.airlineOut && !found?.holds ? ofElsewhere(s, f, pick) : null, row = jumpseatRow(s, f, pick.opened);
+  const again = elsewhere ? elsewhere.press?.text : !out.some((c) => c.holds) && row.opener && !row.offer && !row.field ? row.opener : undefined;
+  if (!jumpseat?.holds) add(jumpseat && ofJumpseat(s, f, act, again));
+  add(elsewhere);
   // It says to press Dispatch, which is not there while a case holds.
   if (!out.some((c) => c.holds)) add(ofByHand(s, f, out));
   return [...out.filter((c) => c.holds), ...out.filter((c) => !c.holds)];

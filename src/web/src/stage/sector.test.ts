@@ -29,7 +29,7 @@ test('every warning ahead is in the list, not only the nearest', () => {
 test('risk 1: what was not read, not in full or is over is said in the list and on the line, and "none" only when all was read', () => {
   const cases: [SectorWeather['read'], string, string[]][] = [
     ['none', 'SIGMETs not read.', ['SIGMETs not read']], ['part', 'SIGMETs not read in full.', ['SIGMETs not read in full']],
-    ['over', "Can't tell the SIGMETs: those read are over.", ["can't tell the SIGMETs"]], ['whole', 'No thunderstorm or turbulence SIGMETs on this stretch.', []],
+    ['over', 'SIGMETs not known: those read are over.', ['SIGMETs not known']], ['whole', 'No thunderstorm or turbulence SIGMETs on this stretch.', []],
   ];
   for (const name of ['vatsim-cruise', 'plan-cruise', 'vatsim-climb', 'plan-climb']) for (const [read, says, line] of cases) {
     const s = cruise({ read, warnings: [] }, name);
@@ -44,7 +44,7 @@ test('risk 1: what was not read, not in full or is over is said in the list and 
 
 test('risk 1: a warning is not shown as current without the core, and one by an old place has the time of that place', () => {
   const lost = { lost: true }, s = cruise();
-  assert.deepEqual([text(s, 'more.sector', lost), text(s, 'more.sector.warning', lost), text(s, 'more.sector.read', lost), word(s, lost)], [["Until top of descent. Can't tell the SIGMETs now."], [], [], []]);
+  assert.deepEqual([text(s, 'more.sector', lost), text(s, 'more.sector.warning', lost), text(s, 'more.sector.read', lost), word(s, lost)], [['Until top of descent. SIGMETs not known now.'], [], [], []]);
   s.sim.state = 'noData';
   s.sim.flightLoaded = true;
   assert.match(text(s, 'more.sector')[0], /From where you were at \d\d:\d\dZ\.$/);

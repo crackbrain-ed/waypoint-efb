@@ -29,6 +29,8 @@ export interface StageDrawing {
   values: StageValue[];
   /** All that has no value of its own on the screen. The large value carries it; where no value is there it is the only way to it. */
   list: StageList;
+  /** Whose plan the plan's rows of every list are from, and when it was read. */
+  planSource: string | null;
   /** What is one press away on each stop of the line, by its id. */
   stops: Record<string, StageList>;
   buttons: StageButtons;

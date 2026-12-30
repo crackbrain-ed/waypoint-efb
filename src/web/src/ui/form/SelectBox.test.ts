@@ -166,7 +166,7 @@ function asking(t: TestContext) {
     const settle = (does: () => void) => act(async () => { does(); await Promise.resolve(); });
     asked.push({ text, answer: (r) => settle(() => yes(r)), fail: () => settle(() => no(new Error('x'))) });
   });
-  return { asked, wait: () => act(() => t.mock.timers.tick(150)), props: { search: { ...search, onSearch, failed: 'The list could not be read.' } } };
+  return { asked, wait: () => act(() => t.mock.timers.tick(150)), props: { search: { ...search, onSearch, failed: 'The list was not read.' } } };
 }
 
 test('risk 3: answers out of order: the newest wins, and Enter never takes a row of an older text', async (t) => {
@@ -188,7 +188,7 @@ test('risk 3: answers out of order: the newest wins, and Enter never takes a row
   assert.deepEqual([listed(), picked.length], [true, 0]);
   wait();
   await asked[2].fail();
-  assert.match(at('.wl-select-box__panel').textContent!, /could not be read/);
+  assert.match(at('.wl-select-box__panel').textContent!, /was not read/);
   type('XEXC');
   wait();
   key('Escape');
@@ -254,7 +254,7 @@ test('risk 6: of 500 rows 200 are drawn, with the words how to find the others, 
 
 test('a list that is read, that could not be read and that is empty says so, in place of rows', () => {
   let again = 0;
-  const failed = { text: 'The list could not be read.', again: 'Read again', press: 'again', onAgain: () => { again++; } }, one = box({ loading: true });
+  const failed = { text: 'The list was not read.', again: 'Read again', press: 'again', onAgain: () => { again++; } }, one = box({ loading: true });
   one.open();
   assert.deepEqual([rows().length, at('.wl-select-box__state').textContent], [0, 'Reading the list.']);
   assert.ok(listed());

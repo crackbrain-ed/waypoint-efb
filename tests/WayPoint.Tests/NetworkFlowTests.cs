@@ -50,7 +50,12 @@ public sealed class NetworkFlowTests
         Feed(60, Pilot(), stamp: 10);
         Assert.Equal("unknown", View(71).State);
         _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(72));
-        Assert.Equal("VATSIM didn't answer in time.", View(72).Why);
+        Assert.Equal("VATSIM didn't answer.", View(72).Why);
+        // Only a network that was not reached has no connection.
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.BadAnswer)), Id, Plan, At(73));
+        Assert.Equal("VATSIM's answer was not read.", View(73).Why);
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Unreachable)), Id, Plan, At(74));
+        Assert.Equal("No connection to VATSIM.", View(74).Why);
     }
 
     [Fact]
@@ -68,6 +73,15 @@ public sealed class NetworkFlowTests
     {
         Feed(10, Pilot(squawk: assigned));
         Assert.Equal(shown, View(10).Squawk!.Assigned);
+    }
+
+    [Fact]
+    public void The_logon_is_the_last_feeds_or_none()
+    {
+        Feed(10, Pilot() with { Since = At(5) });
+        Assert.Equal(At(5), _flow.OwnSince);
+        Feed(25, Pilot());
+        Assert.Null(_flow.OwnSince);
     }
 
     [Fact]
@@ -292,7 +306,7 @@ public sealed class NetworkFlowTests
     /// <summary>An alternate that is empty was filed as none; one that is null was not told. Both come back as they were.</summary>
     [Theory]
     [InlineData("", "differs", "alternate filed no alternate, plan XEXC")]
-    [InlineData(null, "cantTell", "Can't tell: the alternate can't be compared")]
+    [InlineData(null, "cantTell", "Not known: the alternate can't be compared")]
     public void A_filing_without_an_alternate_and_one_that_does_not_tell_it_are_two_things(string? alternate, string state, string note)
     {
         Filings(50, Attached with { Alternate = alternate });
@@ -336,7 +350,7 @@ public sealed class NetworkFlowTests
     {
         string Why(double at) => AirportWeather.At("XEXA", _flow.AtisText("XEXA", true, At(at)), null, null, null, null, At(at)).Why!;
         void Atis(double at, NetworkRead<AtisList> read) => _flow.Apply(new(Atis: read), Id, Plan, At(at));
-        const string unread = "The ATIS list can't be read now. wayPoint has nothing to read the sim's weather with.";
+        const string unread = "The ATIS list was not read. wayPoint has nothing to read the sim's weather with.";
 
         Assert.Equal(unread, Why(0));
         Atis(10, new NetworkRead<AtisList>.NoAnswer(NoAnswerReason.NotGiven));

@@ -1,0 +1,25 @@
+{
+  "fixture": "back-to-the-stand.jsonl",
+  "record": "cut from hop.jsonl",
+  "holds": [
+    "a taxi out and back to the stand it left, both engines off for two minutes, then the flight to the destination"
+  ],
+  "invented": [
+    "all of it: the airports, every position, the aircraft, the times"
+  ],
+  "truth": {
+    "stages": [
+      "prepare",
+      "taxiOut",
+      "climb",
+      "cruise",
+      "descent",
+      "approach",
+      "taxiIn",
+      "onStand"
+    ],
+    "parked": {
+      "airport": "XEXB"
+    }
+  }
+}

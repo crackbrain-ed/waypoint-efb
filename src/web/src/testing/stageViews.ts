@@ -82,15 +82,46 @@ function between(s: Snapshot): Snapshot {
 }
 /** The network's data can't be read. */
 function unseen(s: Snapshot): Snapshot {
-  Object.assign(s.flight!.network!, { state: 'unknown', why: "VATSIM's data can't be read.", canTrack: undefined });
-  s.flight!.atc = { state: 'cantTell', why: "VATSIM's data can't be read.", hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
+  Object.assign(s.flight!.network!, { state: 'unknown', why: 'No connection to VATSIM.', canTrack: undefined });
+  s.flight!.atc = { state: 'cantTell', why: 'No connection to VATSIM.', hereKnown: false, here: [], next: [], nearUnplaced: [], spans: [] };
   return s;
+}
+/** One is online near the aircraft, and where its sector lies is not on the map. */
+function unplaced(s: Snapshot): Snapshot {
+  Object.assign(s.flight!.atc!, { state: 'none', here: [], next: [], nearUnplaced: ['XEXD_CTR'], spans: [{ ...s.flight!.atc!.spans[1], fromNm: 0, here: true, kind: 'unknown' }] });
+  return s;
+}
+function astray(s: Snapshot): Snapshot {
+  Object.assign(s.flight!.atc!, { state: 'cantTell', why: 'You are more than 50 NM from the planned route.', here: [], next: [], spans: [] });
+  return offRoute(s);
 }
 /** The departure has a Ground and a Tower. */
 function grounded(s: Snapshot): Snapshot {
   s.flight!.network!.departure.online = [{ name: 'XEXA Tower', frequency: '120.500' }, { name: 'XEXA Ground', frequency: '121.900' }];
   return s;
 }
+/** Just off blocks, with the handling at work. */
+function pushed(s: Snapshot): Snapshot {
+  s.now = s.flight!.figures.offBlocksAt!;
+  s.flight!.ground = { part: 'pushback', since: s.now, from: 'handling' };
+  return s;
+}
+/** The same flight with its plan made in pounds, in whole figures there; the core's own sentence is in them too. */
+export function inPounds(s: Snapshot): Snapshot {
+  const kg = (lb: number) => lb * 0.45359237, { plan, loading, place, brief } = s.flight!;
+  if (plan) Object.assign(plan, { converted: true, blockFuelKg: kg(14320), takeoffFuelKg: kg(13890), landingFuelKg: kg(7490) });
+  if (loading) Object.assign(loading, { fuelPlanKg: kg(14320), ...(loading.fuelNowKg != null && { fuelNowKg: kg(11796.4) }) });
+  if (place && 'planFuelHereKg' in place) Object.assign(place, { planFuelHereKg: kg(11900) });
+  if (brief) s.flight!.brief = JSON.parse(JSON.stringify(brief).replace(/[\d,]+ kg/g, '7,490 lb'));
+  return s;
+}
+/** Fuelled and still boarding, eight minutes after the plan's off blocks. */
+function late(s: Snapshot): Snapshot {
+  s.now = new Date(Date.parse(s.flight!.plan!.times.offBlocks!) + 8 * 60000).toISOString();
+  Object.assign(s.flight!.loading!, { refuel: { state: 'done', words: 'Done' }, fuelNowKg: s.flight!.loading!.fuelPlanKg });
+  return s;
+}
+const unloaded = (s: Snapshot): Snapshot => { Object.assign(s.flight!.loading!, { boarded: null, fuelNowKg: null, cargoPercent: null }); return s; };
 /** At the stand: the departure's Tower first, and Control soon after the take-off, so that the next sector is in the picture. */
 function leaving(s: Snapshot): Snapshot {
   const toGo = (s.flight!.place as { toGoNm: number }).toGoNm, at = Math.round(toGo * 0.2 * 10) / 10, tower = station('XEXA_TWR', 'XEXA Tower', '120.500');
@@ -102,22 +133,28 @@ type Views = Record<string, () => [Snapshot, boolean, Modes?]>;
 export const stageViews = {
   cruise: {
     flying: () => [online(), false], paused: () => [pause(online()), false], lost: () => [online(), true],
-    offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false],
+    offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false], pounds: () => [inPounds(online()), false],
   },
   stages: {
-    stand: () => [load('plan-loading'), false], taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],
+    stand: () => [load('plan-loading'), false], late: () => [late(load('plan-loading')), false],
+    // All loaded: with its values, and with nothing read of them.
+    loaded: () => [load('plan-ready'), false], unread: () => [unloaded(load('plan-ready')), false],
+    taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],
+    pushback: () => [pushed(setting(grounded(stations(load('vatsim-taxi-out'))), {})), false],
     descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [landed(only(load('vatsim-taxi-in'))), false],
     warned: () => [rough(stations(load('vatsim-descent'))), false],
     altimeter: () => [setting(stations(load('vatsim-climb')), { wrong: 'setStandard' }), false],
     // The longest words beside a small level.
     inches: () => [setting(stations(load('vatsim-cruise')), { hpa: 1010.8, wrong: 'setStandard', qnhHpa: 1011, qnhInHg: 29.85 }), false],
     around: () => [around(setting(only(load('vatsim-approach')), {})), false],
+    pounds: () => [inPounds(load('plan-loading')), false],
   },
   dispatch: dispatchViews, starting: startingViews, carried: carriedViews(online),
   // Who is online, and what comes from there.
   atc: {
     call: () => [calling(online()), false], dropped: () => [droppedOut(online()), false], offline: () => [load('plan-cruise'), false], between: () => [between(online()), false],
     unseen: () => [unseen(online()), false], stand: () => [leaving(load('vatsim-ready')), false],
+    unplaced: () => [unplaced(online()), false], offroute: () => [astray(online()), false],
   },
   missing: missingViews(online),
   away: awayViews,

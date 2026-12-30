@@ -5,5 +5,5 @@
   "never late",
   "{minutes} against the plan {view}.",
   "On the plan {view}.",
-  "The start of descent is where the level was left for good, against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint does not know which it was."
+  "The start of descent is where you left the level for good. It is set against the plan's point, in minutes. ATC can hold you up or send you down early. wayPoint doesn't know which it was."
 ]

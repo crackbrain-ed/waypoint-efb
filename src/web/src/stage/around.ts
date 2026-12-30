@@ -2,6 +2,7 @@
 // the pilot, the run before, a newer wayPoint, and newer versions of the pilot's apps. Pure, like the stages: what is asked, when and in which order is today's.
 import { backupWords } from '../backupWords.ts';
 import type { PageId } from '../page.ts';
+import { TRY_AGAIN } from '../phrases.ts';
 import type { ClosingView, Snapshot } from '../state.ts';
 import { DOWNLOAD, updateLine, updateWords } from '../update.ts';
 import { appBanner, banners, closingBanner, countdownBanner, leftOpenReason, type BannerText } from '../viewModel.ts';
@@ -87,8 +88,8 @@ function backup(s: Snapshot, { lost, page, place }: AroundPage): AroundLine | nu
   const { title, body } = backupWords(n), here = place === 'pc', asks = n.state === 'failed' || n.state === 'damaged', leave = (label: string): LinePress => ({ label, press: 'set.backup.leave' });
   return {
     id: 'backup', wire: 'backup.notice', ...caution, title, body: asks && !here ? `${body} ${ON_THE_PC}` : body, ...(n.state === 'replacing' && { work: true }),
-    actions: !here ? [] : n.state === 'failed' ? [{ label: 'Try again', press: 'set.backup.again' }, leave('Not now')]
-      : n.state === 'damaged' ? [...(n.at ? [{ label: 'Use it', press: 'set.backup.use', args: { at: n.at }, done: { title: 'Your flights are back', body: `${n.flights} from the backup. The damaged file is kept.` } }] : []), leave('Leave it')] : n.state === 'beside' ? [leave('OK')] : [],
+    actions: !here ? [] : n.state === 'failed' ? [{ label: TRY_AGAIN, press: 'set.backup.again' }, leave('Not now')]
+      : n.state === 'damaged' ? [...(n.at ? [{ label: 'Use it', press: 'set.backup.use', args: { at: n.at }, done: { title: 'Your flights are back', body: `${n.flights} from the backup. The damaged file is kept.` } }] : []), leave('Close')] : n.state === 'beside' ? [leave('Close')] : [],
   };
 }
 

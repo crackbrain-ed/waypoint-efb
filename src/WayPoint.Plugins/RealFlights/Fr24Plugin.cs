@@ -13,7 +13,7 @@ public sealed class Fr24Plugin : IPlugin, IFindsFlights
     private const string Host = "fr24api.flightradar24.com";
     private const string KeyOnThePc = "The Flightradar24 key is changed on the PC.";
 
-    internal static PluginManifest Declared { get; } = new("fr24", "Flightradar24", PluginKind.Network, "1.0.17", PluginManifest.CurrentContract, "plane", "azure",
+    internal static PluginManifest Declared { get; } = new("fr24", "Flightradar24", PluginKind.Network, "1.0.18", PluginManifest.CurrentContract, "plane", "azure",
         "The real flight on your route, for the debrief.")
     {
         WhenOff = "Not asked for the real flight. adsb.lol is not touched by it.",
@@ -30,7 +30,7 @@ public sealed class Fr24Plugin : IPlugin, IFindsFlights
         [
             "Sign in at the Flightradar24 API site and open key management. An Explorer plan or higher gives a key.",
             "Copy the key as soon as it is shown: it may be shown only once.",
-        ], "No key? It is optional: wayPoint uses adsb.lol, which needs none. The key's page shows only after sign-in, so its exact wording is unchecked.")
+        ], "No key? It is optional: wayPoint uses adsb.lol, which needs none.")
             { Link = $"https://{Host}", Words = Host },
         // "Should not be stored for more than 30 days from the date it was first received" (integrations.md, "Storage"). Of its
         // answer a look-up keeps the number, the type and the day.
@@ -47,7 +47,7 @@ public sealed class Fr24Plugin : IPlugin, IFindsFlights
         [
             new("key", SettingKind.Secret, "Flightradar24 API token")
             {
-                Help = "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The token stays on this PC.",
+                Help = "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The key stays on this PC.",
                 Saved = "fr24Key", SavedBy = "key", RemovedBy = "removeKey", Shapes = [new(ShapeKind.Token, 16, 1024)], ShowsEnding = true,
             },
             new("ceiling", SettingKind.Number, "Monthly credit ceiling") { Saved = "fr24Ceiling", SavedBy = "ceiling", Min = 0, Max = 100_000 },

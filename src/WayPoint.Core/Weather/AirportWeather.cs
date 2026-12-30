@@ -122,12 +122,12 @@ public static class AirportWeather
 
         List<string> why = [];
         if (atis is not null)
-            why.Add(atis.NoneFrom is { } network ? $"{network} gives no ATIS." : !atis.Read ? "The ATIS list can't be read now." : atis.Text is null ? "No ATIS online." : "Its ATIS gives no weather.");
+            why.Add(atis.NoneFrom is { } network ? $"{network} gives no ATIS." : !atis.Read ? "The ATIS list was not read." : atis.Text is null ? "No ATIS online." : "Its ATIS gives no weather.");
         if (program?.Name is not { } name) why.Add("wayPoint has nothing to read the sim's weather with.");
         else if (skyRuns == false) why.Add($"{name} isn't running.");
         else if (skyRuns == true) why.Add(sky is null || sky.Asked is { } asked && !asked.Contains(icao, StringComparer.OrdinalIgnoreCase) ? $"{name}'s file is not read yet."
-            : fresh is null ? $"{name}'s file can't be read or is old." : $"{name} has no report for it.");
-        else why.Add($"wayPoint can't tell if {name} runs.");
+            : fresh is null ? $"{name}'s file was not read or is old." : $"{name} has no report for it.");
+        else why.Add($"wayPoint doesn't know if {name} is running.");
         return new(icao, null, atis?.Letter, atis?.Was, null, null, null, atis?.Text is { } own ? WeatherReader.Clean(own) : null, string.Join(' ', why), null);
     }
 

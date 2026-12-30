@@ -73,7 +73,7 @@ test('risk 4: minutes that can not be read say so once, the rest works, and they
   let failing = true;
   const one = view(), { page, end: close } = await openHome(one, { moments: async () => { if (failing) throw new Error('Example reason.'); return momentsOf(one.insights.home.latest!); } });
   end = close;
-  const said = () => page.text('main').split("The minutes of this flight can't be read now.").length - 1;
+  const said = () => page.text('main').split("The minutes of this flight were not read.").length - 1;
   assert.ok(said() > 0);
   assert.equal(page.all('[data-v="ins.last.now"] .wl-sentence').length, 1);
   await pressTop(page, 'ins.last', { value: 'pushback', part: 'air' });
@@ -129,7 +129,7 @@ test('a gap in the minutes is told, and no aircraft flies over it', async () => 
   page.click(page.find('[data-press="ins.last.value"][value="airTime"]'));
   assert.equal(minute(page), '129');
   assert.equal(page.all('.wl-evening-slip__aircraft').length, 0);
-  assert.match(page.text('[data-v="ins.last.now"]'), /Heightcan't tell.*Windcan't tell.*Nothing was recorded at this minute\./);
+  assert.match(page.text('[data-v="ins.last.now"]'), /Heightnot known.*Windnot known.*Nothing was recorded at this minute\./);
   // Risk 4: the band is open there, as the line is.
   const line = page.find('.wl-evening-slip__flown[data-rail]').getAttribute('d')!.match(/[\d.]+/g)!.map(Number), x = (m: number) => line[0] + (m / 185) * (line[2] - line[0]);
   const piecesOf = (path: string) => page.find(path).getAttribute('d')!.split('M').slice(1).map((p) => { const xs = p.match(/-?[\d.]+/g)!.map(Number).filter((_, i) => i % 2 === 0); return [Math.min(...xs), Math.max(...xs)]; }), pieces = piecesOf('.wl-wind-stream__band'), way = piecesOf('.wl-evening-slip__flown:not([data-rail])').filter(([from, to]) => to - from > 1);
@@ -212,7 +212,7 @@ test('risk 4: what is inside a part and can not be read says so, and is read aga
   const one = view(), { page, end: close } = await openHome(one, { flightPage: async () => { if (failing) throw new Error('Example reason.'); return pageOf(one.insights)!; } });
   end = close;
   await pressTop(page, 'ins.last', { part: 'out' });
-  assert.match(page.text('[data-v="ins.last.inside"]'), /The flights beside it can't be read now\..*Example reason\./);
+  assert.match(page.text('[data-v="ins.last.inside"]'), /The flights beside it were not read\..*Example reason\./);
   failing = false;
   page.click(page.find('[data-press="ins.last.inside.again"]'));
   await settle();

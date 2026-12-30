@@ -2,6 +2,7 @@
 // there are, what was missed and what goes with it is the core's (Insights/FocusGoals.cs, Together.cs): here it becomes words and points.
 import type { Question } from '../../book.ts';
 import { dayText, plural } from '../../insights.ts';
+import { UNCHANGED } from '../../phrases.ts';
 import type { Band, Coaching, GoalChoice, GoalId, GoalView, Insights, LogRow, MeasureId, Pair, PlaceNote, SincePicked } from '../../state.ts';
 import { formatNumber } from '../../wire/format.ts';
 import { isAnswered, questionOf } from './answers.ts';
@@ -14,10 +15,9 @@ import { countedFor, wayTo, type Way } from './ways.ts';
 export const words = {
   title: 'For the next flight', change: 'Change', make: 'Make it my goal', open: 'Open this flight', back: 'Insights',
   page: 'Your goal', close: 'Close', goals: 'Goal', second: 'Second goal', noSecond: 'No second goal', choose: 'Choose',
-  secondExplain: 'A second thing to look for, beside the first.',
   band: 'Band', bandExplain: 'A landing rate in it counts. Softer is not better.', save: 'Save', cancel: 'Cancel',
-  reading: 'Reading the goals.', none: 'Nothing matches.', lost: "wayPoint isn't answering. Nothing was changed.",
-  other: 'wayPoint is still at another change. Nothing was changed.',
+  reading: 'Reading the goals.', none: 'Nothing matches.', lost: UNCHANGED,
+  other: 'Another change is still being saved. Nothing was changed.',
 };
 /** In the place of a figure that rests on flights which have no values yet. */
 export const COUNTED_ONCE = 'Counted once your flights are worked out';
@@ -182,9 +182,9 @@ function soFar({ types, flights, unreadable }: Insights): string {
 /** One or two goals, or why there is none. */
 export function focusSay(view: Insights): FocusSay {
   const { coaching } = view, none = (...said: string[]): FocusSay => ({ goals: [], said, change: coaching.open });
-  if (!coaching.open) return none(`wayPoint names one thing after 10 flights on one type, or 20 in all. ${soFar(view)}`);
-  if (!coaching.goals.length && coaching.waiting) return none(`wayPoint names one thing once your older flights are worked out: ${toGo(coaching.waiting)}. You can already choose one with Change.`);
-  if (!coaching.goals.length) return none("wayPoint can't name one yet: in your last flights it found nothing missed 3 times. You can still choose one with Change.");
+  if (!coaching.open) return none(`wayPoint suggests a goal after 10 flights on one type, or 20 in all. ${soFar(view)}`);
+  if (!coaching.goals.length && coaching.waiting) return none(`wayPoint suggests a goal once your older flights are worked out: ${toGo(coaching.waiting)}. Or choose your own with Change.`);
+  if (!coaching.goals.length) return none('No goal was missed 3 times on your last flights. Choose your own goal with Change.');
   // The core's sentence stands once, where it is said first.
   let told = false;
   const once = (line: string) => line.split(` ${ALL_TYPES}`).reduce((all, rest) => { const again = told; told = true; return `${all}${again ? '' : ` ${ALL_TYPES}`}${rest}`; });
@@ -227,7 +227,7 @@ export function goalPage(view: Insights): GoalPage {
   const { choices, missed } = view.coaching, counts = missed.flatMap(({ misses }) => (misses ? [misses.judged + misses.unjudged] : [])), type = missed[0]?.type;
   const over = `on your last ${counts.length ? plural(counts[0], 'flight') : 'flights'}${type ? ` on the ${type}` : view.types.length > 1 ? ', over all your types' : ''}`;
   return {
-    lead: `What wayPoint looks for in each of your flights. Missed is counted ${over}.`,
+    lead: `What wayPoint looks for in each flight. Missed is counted ${over}.`,
     rows: [
       ...ORDER.filter((id) => choices.includes(id)).map((id) => {
         const of = missed.find((m) => m.id === id), misses = of?.misses;
@@ -237,7 +237,7 @@ export function goalPage(view: Insights): GoalPage {
           ...(misses?.judged && misses.unjudged ? { quiet: `${misses.unjudged} can't be judged` } : {}),
         };
       }),
-      { id: NONE, name: 'No goal', aim: 'wayPoint goes on naming one thing', missed: '' },
+      { id: NONE, name: 'No goal', aim: 'wayPoint suggests one', missed: '' },
     ],
   };
 }
@@ -247,5 +247,5 @@ export const goalName = (goal: GoalChoice) => (goal.id === 'rate' ? `${goals.rat
 /** After a refusal because the goals were changed elsewhere: what they are now. What was chosen stays beside it. */
 export function nowSay({ goals: set }: Coaching): string {
   const names = set.map(goalName).join(' and ');
-  return !names ? 'Now there is no goal.' : set[0].chosen ? `Now set: ${names}.` : `Now there is no goal of yours. wayPoint names: ${names}.`;
+  return !names ? 'You have no goal now.' : set[0].chosen ? `Now set: ${names}.` : `You have no goal now. wayPoint suggests: ${names}.`;
 }

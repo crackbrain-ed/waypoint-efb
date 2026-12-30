@@ -10,8 +10,8 @@ export const logbookHome = {
   'ins.last.dots.pick': { on: 'A flight of the last 20', does: 'say its value', who: 'all' },
   'ins.last.dots.open': { on: '"Open this flight" under the last 20', does: 'go one step down to it', who: 'all' },
   'ins.last.move': { on: 'The aircraft on the line', does: 'move it to another minute, by a press, a drag or the keys', who: 'all' },
-  'ins.last.move.again': { on: '"Try again" under the line', does: 'read the minutes again', who: 'all', send: ({ id }) => getFlightMoments(id) },
-  'ins.last.inside.again': { on: '"Try again" in a part of the evening', does: 'read what stands beside it again', who: 'all', send: ({ id }) => getFlightPage(id) },
+  'ins.last.move.again': { on: '"Read again" under the line', does: 'read the minutes again', who: 'all', send: ({ id }) => getFlightMoments(id) },
+  'ins.last.inside.again': { on: '"Read again" in a part of the evening', does: 'read what stands beside it again', who: 'all', send: ({ id }) => getFlightPage(id) },
   'ins.last.flight': { on: '"Open this flight"', does: "open the last flight's page", who: 'all' },
   'ins.last.open': { on: '"Open debrief"', does: "open the last flight's debrief, which reads itself", who: 'all' },
 } as const satisfies Record<string, PressRow>;

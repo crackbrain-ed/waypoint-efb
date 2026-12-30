@@ -26,7 +26,7 @@ function written(picture: ImageBitmap, width: number, height: number): Promise<B
 
 /** Throws with the words to show. */
 export async function prepare(file: File): Promise<{ picture: Blob; thumb: Blob }> {
-  if (!TYPES.includes(file.type)) throw new Error('Pick a JPG, PNG or WebP picture.');
+  if (!TYPES.includes(file.type)) throw new Error('Choose a JPG, PNG or WebP picture.');
   if (file.size > MAX_BYTES) throw new Error('The picture is too large: 20 MB at most.');
   const source = await createImageBitmap(file).catch(() => { throw new Error(NOT_A_PICTURE); });
   try {

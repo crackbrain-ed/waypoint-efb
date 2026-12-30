@@ -1,6 +1,6 @@
 # History
 
-Line is the design system since 1.0.14. Before it the page grew in rounds, each with its own chapter of rules. This is what those rounds decided and what became of it. Nothing here is a rule: the rules are in `README.md`, `content-guide.md` and the three rule files.
+Line is the design system since 1.0.14. Before it the page grew in rounds, each with its own chapter of rules. This is what those rounds decided and what became of it. Nothing here is a rule: the rules are in `README.md`, `wording.md` and the three rule files.
 
 ## The merge, and the first three rounds
 
@@ -34,7 +34,7 @@ Line is the design system since 1.0.14. Before it the page grew in rounds, each 
 - **1.0.4** had two chapters: the planner and the airline inside wayPoint, and Dispatch as a ticket with its steps. *Stayed:* one step open at a time, one filled button, the other ways beside it, what differs with both values. The ticket itself became the stops of the line.
 - **1.0.5** made one ask of all apps that are missing. *Stayed.*
 - **1.0.6** added stepping away, a controller's call, Charts and flying on from here. *Stayed.* A lost connection is a caution with its way back.
-- **1.0.12** had two chapters: numbers that roll while loading, and the colour of off blocks in four steps. *Stayed:* the rolling numbers. The four colours are gone: before off blocks the minutes are plain, and late has the word and the tone of a caution (HV21).
+- **1.0.12** had two chapters: numbers that roll while loading, and the colour of off blocks in four steps. *Stayed:* the rolling numbers. The four colours are gone: before off blocks the minutes are plain, and after them the value says "Not off blocks yet" (HV21).
 - **1.0.13** made Plugins a page, and gave each setting one home. *Stayed.*
 
 ## Line, 1.0.14

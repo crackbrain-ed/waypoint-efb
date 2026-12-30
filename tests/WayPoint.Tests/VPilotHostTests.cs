@@ -310,6 +310,8 @@ public sealed class VPilotHostTests
     public async Task The_briefing_still_shows_when_the_connect_ask_came_before_loading_was_done()
     {
         await using var run = await Run.Start();
+        // With no loading program ticked, loading is done with the aircraft at its departure airport, however fast this PC is.
+        await run.Host.Setup("tools", new { ticked = new[] { "msfs2024", "vpilot" } });
         await run.Filed();
         await run.Turns(1);
         var briefing = async () => (await run.Host.State()).GetProperty("flight").GetProperty("network").GetProperty("briefing").GetBoolean();
@@ -400,6 +402,7 @@ public sealed class VPilotHostTests
     public async Task Without_the_plugin_a_callsign_in_use_is_said_and_nothing_is_offered()
     {
         await using var run = await Run.Start(on: false);
+        await run.Host.Setup("tools", new { ticked = new[] { "msfs2024", "vpilot" } });
         run.Vatsim.Other = "XAMPLE1";
         await run.Filed();
         await run.Feed();
@@ -733,7 +736,7 @@ public sealed class VPilotHostTests
             Assert.Equal(["EDDF_APP is calling you", "EDDF_TWR on 120.805", "SELCAL from EDGG_CTR"], toasts.Shown.Where(t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage).Select(t => t.Title).Order());
             behind.Look(run.Host.Hub.Latest);
             var one = Assert.Single(locked.Shown, t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage);
-            Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read it."), (one.Title, one.Body));
+            Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read them."), (one.Title, one.Body));
 
             // Locked, their number is all that is told.
             var pin = Pins.NewPin();

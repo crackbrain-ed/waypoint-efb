@@ -3,7 +3,7 @@ import { State } from '../State.tsx';
 import { nothing } from '../bookParts.tsx';
 
 const way = (before: string, text: string) => ({ before, text, name: `${text}, show these flights` });
-const SENTENCE = 'Missed on 5 of 9 flights since you picked it. Before: on 7 of 11 flights.', WAYS = [way('Missed on ', '5'), way('Missed on 5 of ', '9'), way('Before: on ', '7'), way('Before: on 7 of ', '11')];
+const SENTENCE = 'Missed on 5 of 9 flights since you chose it. Before: on 7 of 11 flights.', WAYS = [way('Missed on ', '5'), way('Missed on 5 of ', '9'), way('Before: on ', '7'), way('Before: on 7 of ', '11')];
 export default function Scene() {
   return (
     <div className="g-states">

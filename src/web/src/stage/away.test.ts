@@ -114,17 +114,24 @@ test('risk 3: under three minutes the sentence is amber and calls the pilot back
 
 test('risk 3: where neither the descent nor the next ATC is known, that is said, with why', () => {
   const both = built(awayViews.untold()[0]).sentence!;
-  assert.deepEqual([both.tone, both.text], ['caution', "wayPoint can't tell when to call you back."]);
-  assert.equal(both.second, "How far top of descent and next ATC are is not known. The aircraft is more than 50 NM from the planned route. The network's data can't be read.");
+  assert.deepEqual([both.tone, both.text], ['caution', "wayPoint doesn't know when to call you back."]);
+  assert.equal(both.second, "Top of descent and next ATC: not known. The aircraft is more than 50 NM from the planned route. No connection to the network.");
   // One of them still calls the pilot; the other is in the list.
   const list = (m: Built) => m.list.rows.map((r) => `${r.label}: ${r.text}`).join(' | '), descent = built(awayOthers.untoldDescent()[0]), atc = built(awayOthers.untoldAtc()[0]);
   assert.deepEqual([descent.sentence!.text, atc.sentence!.text], ['You are away. wayPoint watches the flight and calls you.', 'You are away. wayPoint watches the flight and calls you.']);
   assert.match(list(descent), /Top of descent: distance not known\. The aircraft is more than 50 NM/);
-  assert.match(list(atc), /Next ATC: not known\. The network's data/);
+  assert.match(list(atc), /Next ATC: not known\. No connection to the network/);
   // It is not covered by a warning on the route.
   const s = awayViews.untold()[0];
   s.flight!.warning = load('vatsim-cruise').flight!.warning;
   assert.equal(built(s).sentence!.text, both.text);
+});
+
+test('risk 1: a disconnect that was not saved says so, and what to do in its place', () => {
+  const said = (more: Partial<AwayView>) => { const { text, second } = step('askLeave', { notSaved: true, ...more }).sentence!; return [text, second]; };
+  const kept = "wayPoint can't save the flight, so it did not disconnect.";
+  assert.deepEqual(said({}), [kept, 'If a controller covers you, tell them first. Then disconnect in vPilot.']);
+  assert.deepEqual(said({ here: HERE }), [kept, 'Ask Example Control first. Disconnect in vPilot once they agree.']);
 });
 
 test('risk 1: who stays off while the client is connected as another flight is told so', () => {
@@ -178,7 +185,7 @@ test('risk 4: the first press opens the ask and never disconnects', () => {
   const asked = [...views, ...steps.map((n): [string, Snapshot] => [n, at(n)])].filter(([, s]) => Object.values(built(s).buttons).some((b) => b?.press === 'away.now'));
   assert.ok(asked.length > 0 && asked.every(([, s]) => s.flight!.away!.step === 'askLeave'), 'only the ask disconnects');
   const ask = step('askLeave', { here: HERE });
-  assert.deepEqual([ask.sentence!.tag, ask.sentence!.text], ['Your turn', 'Tell Example Control before you leave.']);
+  assert.deepEqual([ask.sentence!.tag, ask.sentence!.text], ['Your turn', 'Ask Example Control before you leave.']);
   assert.deepEqual([ask.values[0].label, ask.values[0].figure], ['Contact on', HERE.frequency]);
 });
 

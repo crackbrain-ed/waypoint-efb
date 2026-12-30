@@ -68,14 +68,14 @@ Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is 13 p
 | call | B612 | 700 | 44/54 | 30/36 | The frequency to call next. | 126.700 |
 | title | B612 | 700 | 34/44 | 26/34 | A page's title, a score, the greeting. | Hi, where do you want to go today? |
 | value | B612 | 700 | 26/32 | 21/27 | A small figure at the top of a stage. | FL250 |
-| lead | B612 | 400 | 18/26 | 16/23 | The sentence that says what is happening, and the unit of the large figure. | SimBrief makes the plan. |
+| lead | B612 | 400 | 18/26 | 16/23 | The sentence that says what is happening, and the unit of the large figure. | SimBrief generates the plan. |
 | lead-strong | B612 | 700 | 18/26 | 16/23 | What was chosen in a box, and the title of a panel or a group of rows. | XX-AAA |
 | control | B612 | 400 | 16/22 | 16/22 | Tabs, quiet choices, rows of a list and what you type. | Navigraph Charts |
 | control-strong | B612 | 700 | 16/22 | 16/22 | Buttons, the chosen option, the name in a row. | Step away |
 | body | B612 | 400 | 15/22 | 15/22 | All text that has no style of its own. | The booking in vAMSYS stays. |
 | body-strong | B612 | 700 | 15/22 | 15/22 | The callsign, the route and the clock in the header, a name in a list, a figure beside a bar. | XEXA to XEXB |
 | label | B612 | 400 | 14/20 | 14/20 | The word above a value, its unit, and a note under a row. | Ground speed |
-| label-strong | B612 | 700 | 14/20 | 14/20 | The small step at work, and an airport on the globe. | Make the plan |
+| label-strong | B612 | 700 | 14/20 | 14/20 | The small step at work, and an airport on the globe. | Generate the plan |
 | small | B612 | 400 | 13/18 | 13/18 | Words on the line and in charts, the label in a box, the four places. | Top of descent |
 | small-strong | B612 | 700 | 13/18 | 13/18 | The place you are in, Your turn, the newest point of a chart. | Your turn |
 | code | B612 | 400 | 14/22 | 14/22 | The METAR as it was sent. | XEXB 100950Z 29012G22KT 9999 |
@@ -332,7 +332,7 @@ States: wide, without links, phone. Where: all pages.
 
 Whether you are online, with a mark and a word. Use it beside the callsign. Not for whether an app runs; that is an AppIcon.
 
-States: not yet, connecting, online, lost, away, offline, can't tell. Where: Fly.
+States: not yet, connecting, online, lost, away, offline, not known. Where: Fly.
 
 ### LockCard
 
@@ -428,7 +428,7 @@ States: normal, under 3 minutes. Where: Fly.
 
 One airport's weather, time, runway and ATIS. Use one per airport, at the foot of the page. Not for a value already shown at the top.
 
-States: brief, METAR, Zulu only, no report, old, wind shear, the sim differs, opens a list, one or two columns. Where: Fly.
+States: brief, METAR, Zulu only, no report, old, wind shear, the sim differs, opens a list. Where: Fly.
 
 ### Conditions
 
@@ -566,7 +566,7 @@ States: wayPoint's step, a wait for a tool, the services at the stand, your own 
 
 The steps before off blocks, each with its middle. Use it to put one evening beside the evenings before it. Not for the order of the steps; that is the EveningLine.
 
-States: with a middle, without one, can't tell, a line under the name. Where: Logbook.
+States: with a middle, without one, not known, a line under the name. Where: Logbook.
 
 ### AtcLanes
 
@@ -578,13 +578,13 @@ States: online, none seen, not known, no flight. Where: Logbook.
 
 One evening from Dispatch to on stand, yours under the plan. Use it for one flight, to show where it left its plan. Its parts are pressed. Not for the steps before off blocks; that is the EveningLine.
 
-States: a part filled, what stood out as a stretch or a point on the way, the wind on the way, rough air told and met, ATC online, the aircraft at a minute with what was so there, a part opened, nothing pressed, can't tell. Where: Logbook.
+States: a part filled, what stood out as a stretch or a point on the way, the wind on the way, rough air told and met, ATC online, the aircraft at a minute with what was so there, a part opened, nothing pressed, not known. Where: Logbook.
 
 ### UsualStrip
 
 The values of one flight on the range of those before it. Use it beside the figure of a flight, to show what was usual and what was not. Not for a flight against its plan; that is the PlanSpread.
 
-States: inside, outside, pressed with what opens under it, beyond the strip, too few for a usual, can't tell and why. Where: Logbook.
+States: inside, outside, pressed with what opens under it, beyond the strip, too few for a usual, not known and why. Where: Logbook.
 
 ### TwoCounts
 
@@ -602,7 +602,7 @@ States: a part of all, each flight with the middle, too few to say, not worked o
 
 Minutes against the plan, a point for each flight. Use it to show how far flights are from their plan, a row for each measure. Not for one evening; that is the EveningSlip.
 
-States: last flight, each flight, the middle, can't tell. Where: Logbook.
+States: last flight, each flight, the middle, not known. Where: Logbook.
 
 ### WayLines
 
@@ -614,7 +614,7 @@ States: told, met, gaps, nothing to draw. Where: Logbook.
 
 Questions with their answers, one per row. Use it where the flights answer a question. A row with an answer opens its page, one without says what it waits for or why. Not for flights; that is the FlightList.
 
-States: answered, changed, waiting, can't tell. Where: Logbook.
+States: answered, changed, waiting, not known. Where: Logbook.
 
 ### RunwayView
 

@@ -171,9 +171,9 @@ public sealed class ExampleWithoutTests
         return flown;
     }
 
-    private const string Book = "makePlan: Book your flight with Example Air / Book it on your airline's site and make its plan in Example Planner. Come back and press I've booked it: wayPoint then reads the plan.",
-        FileIt = "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
-        Connect = "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
+    private const string Book = "makePlan: Book your flight with Example Air / Book it on your airline's site and generate its plan in Example Planner. Press I've booked it here after that: wayPoint then reads the plan.",
+        FileIt = "submitFiling: File your flight plan / File it on Example Net yourself.",
+        Connect = "connect: Connect to Example Net in your client / Paste the callsign and the type, then press Connect.",
         Disconnect = "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.";
 
     private static string? Check(JsonNode state, string id) => state["flight"]!["checks"]!.AsArray().FirstOrDefault(c => (string?)c!["id"] == id) is { } check ? $"{check["state"]} {check["note"]}" : null;
@@ -192,7 +192,7 @@ public sealed class ExampleWithoutTests
         NotRead(flown.Lists, "flights");
         Assert.Null(flown.Lists["from"]);
         Assert.Empty(flown.Events["airline"]!["events"]!.AsArray());
-        Assert.Equal([Book, "makePlan: wayPoint couldn't read the plan / No answer from Example Planner. Press I've booked it again in a moment."], flown.Asks);
+        Assert.Equal([Book, "makePlan: The plan was not read / No answer from Example Planner. wayPoint reads it again when you press I've booked it."], flown.Asks);
         foreach (var state in flown.At.Values)
         {
             Assert.Null(state["flight"]!["plan"]);
@@ -217,7 +217,7 @@ public sealed class ExampleWithoutTests
         // The latest plan alone is enough. What is filed can't be told, before the connect and after it: the filing stays the pilot's.
         Assert.Equal([Book, FileIt, Disconnect], flown.Asks);
         Assert.Equal("matches made 10:00Z", Check(flown.At[90], "tonights"));
-        foreach (var state in new[] { flown.At[90], flown.At[900] }) Assert.Equal("cantTell Can't tell: Example Net doesn't show what is filed", Check(state, "filing"));
+        foreach (var state in new[] { flown.At[90], flown.At[900] }) Assert.Equal("cantTell Not known: Example Net doesn't show what is filed", Check(state, "filing"));
         Assert.Equal("online", (string?)flown.At[900]["flight"]!["network"]!["state"]);
         Assert.Equal("completed", (string?)flown.At[3590]["flight"]!["status"]);
         Assert.NotNull(flown.Debrief["plan"]);

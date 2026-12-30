@@ -138,7 +138,7 @@ test('B1: on every page a lost core that could not save the flight says so once'
     if (place !== 'Fly') page.click(page.all('.wl-nav-rail__place').find((b) => b.textContent!.includes(place))!);
     page.update(gone(name), true);
     await shown(page);
-    for (const said of ["wayPoint isn't answering", "wayPoint can't use the flight file. Nothing is being saved."]) assert.equal(count(said), 1, `${name} ${place}: ${document.body.textContent}`);
+    for (const said of ["wayPoint isn't answering", "wayPoint can't use your flights file. Nothing is being saved."]) assert.equal(count(said), 1, `${name} ${place}: ${document.body.textContent}`);
     end();
   }
 });
@@ -154,7 +154,7 @@ test('B1: a debrief from the Logbook says once that the core is lost and the fli
       const own = state === 'drawn' ? '[data-v="deb.say"]' : '[data-press="deb.back"]';
       await until(() => page.all(own).length);
       await settle();
-      assert.equal(count({ drawn: 'Off blocks', loading: 'Reading the flight.', unread: "The debrief can't be read.", 'in use': "The debrief can't be read." }[state]!) > 0, true, at);
+      assert.equal(count({ drawn: 'Off blocks', loading: 'Reading the flight.', unread: "The debrief was not read.", 'in use': "The debrief was not read." }[state]!) > 0, true, at);
       // What is about wayPoint itself stands over it as long as the core is there.
       assert.equal(page.all('.wl-banner').length, failed ? 1 : 0, at);
       // Why it can't be read is said while the core answers.
@@ -163,7 +163,7 @@ test('B1: a debrief from the Logbook says once that the core is lost and the fli
       page.update(told, true);
       await settle();
       assert.equal(count("wayPoint isn't answering"), 1, `${at}: ${document.body.textContent}`);
-      assert.equal(count("wayPoint can't use the flight file. Nothing is being saved."), failed ? 1 : 0, `${at}: ${document.body.textContent}`);
+      assert.equal(count("wayPoint can't use your flights file. Nothing is being saved."), failed ? 1 : 0, `${at}: ${document.body.textContent}`);
       assert.equal(page.all('.wl-banner').length, state === 'drawn' ? 0 : 1, at);
       page.update(told, false);
       await settle();

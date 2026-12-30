@@ -36,9 +36,9 @@ test('what can\'t be told has no point and says so, and no other flight is the l
   const { place } = show([spread('Air time', [3, -2, null]), spread('Taxi in', [null, null, null])]);
   assert.equal(all(place, '.wl-chart__dot').length, 2);
   assert.equal(all(place, '[data-newest]').length, 0);
-  assert.ok(words(place).includes("can't tell"));
+  assert.ok(words(place).includes('not known'));
   assert.deepEqual([...place.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent)), [
-    ['Air time', "can't tell", "can't tell", "3 min more, 2 min less, can't tell"], ['Taxi in', "can't tell", "can't tell", "can't tell, can't tell, can't tell"],
+    ['Air time', 'not known', 'not known', "3 min more, 2 min less, not known"], ['Taxi in', 'not known', 'not known', 'not known, not known, not known'],
   ]);
 });
 

@@ -316,7 +316,7 @@ public sealed class FilingStopTests : PlanSessionSetUp
             var ask = Flight(_t).Asks.Single(a => a.Id == "submitFiling");
             Assert.Equal((what, before, comes == "seen" ? ("seen", null) : ("current", "stopped")), (what, before, (ask.State, ask.Window)));
             if (comes == "OtherFiling") Assert.StartsWith("VATSIM already shows a plan of yours for these airports", ask.Line);
-            if (comes == "CantTell") Assert.StartsWith("Can't tell if the plan was filed.", ask.Line);
+            if (comes == "CantTell") Assert.StartsWith("wayPoint doesn't know if the plan was filed.", ask.Line);
             if (comes != "seen") Assert.Equal(("waiting", "none"), (Check("filing")!.Value.State, Flight(_t).Network!.Filing.State));
             if (what is "level" or "route") Assert.Equal("differs", Check("filing")!.Value.State);
             Assert.Empty(_jobs);

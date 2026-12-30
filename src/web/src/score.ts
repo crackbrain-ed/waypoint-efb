@@ -1,6 +1,7 @@
 // The words of the scores, the verdicts, the notes and the first flight. The core decides what is so; the words are
 // written here, and every code it can send has some.
 import type { Measure } from './flightScreen.ts';
+import { methodNumber } from './insights.ts';
 import { level as levelText } from './openLeg.ts';
 import type { CheckId, Debrief, Gate, Limits, MissingId, Note, NoteTopic, Part, PartId, Reason, Score } from './state.ts';
 import { networkOf } from './viewModel.ts';
@@ -30,9 +31,9 @@ export const REASON_WORDS: Record<Reason, string> = {
   noTimes: "The times weren't recorded.",
   goAroundTime: "wayPoint doesn't know when the go-around was.",
   fuelUnproven: "wayPoint can't read fuel yet.",
-  unreadable: "wayPoint can't read the recorded track.",
+  unreadable: "The recorded track was not read.",
   planUnread: "wayPoint can't read this flight's plan now.",
-  noRunwayMatch: "wayPoint can't tell the runway of this landing.",
+  noRunwayMatch: "wayPoint doesn't know the runway of this landing.",
   noPlaceHere: 'The place is not told on grass, on water or for a helicopter.',
   placeUnsure: "The recording doesn't show it closely enough.",
   runwayUnsure: "wayPoint's data of this runway doesn't fit together.",
@@ -62,16 +63,15 @@ export const MISSING_WORDS: Record<MissingId, string> = {
 };
 
 /** The touchdown part's rule, and that older flights went over to it. */
-const TOUCHDOWN_RULE = (full: number) => `The part Touchdown goes by the G: full marks up to ${full} G, soft and good alike, then evenly down to none at the type's limit. `
-  + 'A landing without a G reading is judged by its landing rate against the healthy band. '
-  + 'G no longer counts in Pitch and bank, which are half of that part each. '
-  + 'Every flight in the logbook is judged this way, so the score of an older one can have changed once.';
+const TOUCHDOWN_RULE = (full: number) => `Touchdown goes by the G: full marks up to ${full} G, soft and good alike. From there it goes evenly down to none at the type's limit. `
+  + 'Without a G reading, the landing rate is judged against the healthy band. Pitch and bank are half of their part each. '
+  + 'Every flight is judged this way, so an older score can have changed once.';
 
 /** The two parts for the place on the runway. */
-const PLACE_RULE = (p: Limits['place']) => `The touchdown gets full marks from ${formatNumber(p.aimingFullFrom)} to ${formatNumber(p.aimingFullTo)} ft past the threshold, then evenly down to none at ${formatNumber(p.aimingNoneFrom)} and ${formatNumber(p.aimingNoneTo)} ft. `
-  + `The centreline gets full marks up to ${p.centrelineFull} ft off it, then evenly down to none at ${p.centrelineNone} ft. `
-  + `A place worked out from the recording is about, so each limit then has ${p.aboutAlong} ft of room past the threshold and ${p.aboutAcross} ft beside the centreline. `
-  + 'Both count only for flights from 1.0.16 on.';
+const PLACE_RULE = (p: Limits['place']) => `Aiming zone: full marks from ${formatNumber(p.aimingFullFrom)} to ${formatNumber(p.aimingFullTo)} ft past the threshold. They go evenly down to none at ${formatNumber(p.aimingNoneFrom)} and ${formatNumber(p.aimingNoneTo)} ft. `
+  + `Centreline: full marks up to ${p.centrelineFull} ft off, evenly down to none at ${p.centrelineNone} ft. `
+  + `Some places are worked out from the recording. Aiming zone limits are then ${p.aboutAlong} ft wider, centreline limits ${p.aboutAcross} ft. `
+  + 'Aiming zone and centreline count only for flights from 1.0.16 on.';
 
 const NEVER_COMPARED = "Never compared with the airline's points or with other pilots.";
 
@@ -314,7 +314,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
       : `None of the ${score.of} parts could be measured.`;
   const sub = !landing ? 'Scored on its own. The landing is not counted again here.'
     : goArounds(d) > 0 ? 'Only the final approach is scored. A go-around never lowers a score.'
-      : scored ? 'The parts first, then the number. The softest landing is not the best one.'
+      : scored ? 'The softest landing is not the best one.'
         : score.state === 'partsOnly' ? 'The parts that were measured.' : '';
   const at = d.figures.landedAt;
   return {
@@ -338,8 +338,8 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
       source: landing ? "wayPoint's recording of the sim" : "wayPoint's recording of the sim and the plan",
       age: landing && at ? `This flight, ${formatTime(at)}` : 'This flight',
       method: sentences(
-        `Method: ${d.method}.`,
-        "Parts, each shown with its points; a part that can't be measured is left out and the rest rescaled to 100.",
+        `Method ${methodNumber(d.method)}.`,
+        "Each part is shown with its points. A part that can't be measured is left out. The rest is rescaled to 100.",
         landing ? `${d.limits ? `${TOUCHDOWN_RULE(d.limits.gMax)} ${PLACE_RULE(d.limits.place)}` : ''} The healthy band is not widened, because wayPoint doesn't know the gusts.`.trim()
           : 'The landing is scored on its own and not counted again here.',
       ),
@@ -352,7 +352,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
 export interface VerdictRow { name: string; text: string; off: boolean }
 export interface VerdictText { heading: string; stable: boolean; rows: VerdictRow[] }
 
-const cantTell = (reason: Reason | null) => `Can't tell: ${inside(reason)}`;
+const cantTell = (reason: Reason | null) => `Not known: ${inside(reason)}`;
 
 function speedRow(d: Debrief, gate: Gate): string {
   const speed = gateValue(d, gate, 'speed');
@@ -391,7 +391,7 @@ export function pathWords(d: Debrief, gate: Gate): string | null {
   return Math.abs(localiser) <= share ? vertical : `${vertical}, off the localiser`;
 }
 
-export const noPath = (reason: Reason | null) => `Against the path: can't tell. ${REASON_WORDS[reason ?? 'notRecorded']}`;
+export const noPath = (reason: Reason | null) => `Against the path: not known. ${REASON_WORDS[reason ?? 'notRecorded']}`;
 
 export function verdicts(d: Debrief): VerdictText[] {
   return d.gates.map((gate) => {

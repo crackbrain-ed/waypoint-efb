@@ -29,9 +29,9 @@ public sealed class RoleMissingTests
     [Theory]
     [CombinatorialRoles("airline", "makePlan Book your flight with {0}", "your airline", "vAMSYS window", "Asking the airline")]
     [CombinatorialRoles("planner", "makePlan Book XEXA to XEXB in vAMSYS", "", "www.simbrief.com", "SimBrief read")]
-    [CombinatorialRoles("network", "submitFiling Submit the flight plan", "", "vatsim.net", "VATSIM filing")]
+    [CombinatorialRoles("network", "submitFiling File your flight plan", "", "vatsim.net", "VATSIM filing")]
     [CombinatorialRoles("client", "connect Connect to VATSIM in {0}", "your client", "Asking the client", "Starting vpilot")]
-    [CombinatorialRoles("tracker", "refreshPegasus Refresh {0}, your booking is ready", "your tracker", "Starting pegasus", "Pegasus window")]
+    [CombinatorialRoles("tracker", "refreshPegasus Refresh {0}", "your tracker", "Starting pegasus", "Pegasus window")]
     public async Task What_a_role_without_its_plugin_would_do_is_the_pilots_and_no_other_steps_in(string role, string how, string asked, string called, string never, string nor)
     {
         var shipped = Registries.Ways;

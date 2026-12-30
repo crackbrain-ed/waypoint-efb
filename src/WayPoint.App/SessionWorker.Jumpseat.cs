@@ -231,7 +231,7 @@ public sealed partial class SessionWorker
         var plans = _plans!;
         // Another airline's list says nothing of it, nor one that does not say whose it is.
         if (_pressedAs is { } pilot && plans.Lists!.Pilot != pilot)
-            return new(JumpseatAt.Unknown, press.Icao) { Says = $"{AirlineName} is open at another airline, or wayPoint can't tell which." };
+            return new(JumpseatAt.Unknown, press.Icao) { Says = $"{AirlineName} is open at another airline, or wayPoint doesn't know which." };
         var restarted = _pressedAs is null;
         if (from is null && !_proven) return new(JumpseatAt.NoAirport, press.Icao);
         DropPress();

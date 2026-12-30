@@ -29,25 +29,25 @@ const posts = (b: Open) => b.sent.filter((x) => !['/api/sessions/check', '/api/a
 const HAVE = 'You have a booking, XEXA to XEXB.', ANOTHER = 'Another flight', FLY = ['/api/found/fly', { scenario: 'vamsysVatsim', from: 'XEXA', to: 'XEXB' }], LOOK = ['/api/found/look', null], OTHER = ['/api/found/other', null], OPEN = ['/api/airline/open', null], ON = ['/api/found/go-on', null], SIGN = ['/api/found/sign-in', null], LEAVE = ['/api/found/leave', null];
 const cases: Record<Name, [string, [string, unknown][]]> = {
   looking: ['wayPoint looks at what you have. 90 seconds at most. Nothing is booked meanwhile.', []],
-  signsIn: ['You are signed out of vAMSYS. Answer it there. wayPoint goes on by itself.', [['Sign in', SIGN], ['Go on', ON], ['Fly without the airline', LEAVE]]],
+  signsIn: ["You're signed out of vAMSYS. Answer it there. wayPoint goes on by itself.", [['Sign in', SIGN], ['Go on', ON], ['Fly without the airline', LEAVE]]],
   proven: [`${HAVE} Its plan is ready, made 09:12Z.`, [['Fly this booking', FLY], [ANOTHER, OTHER]]],
-  asked: [`${HAVE} SimBrief's latest plan is XEXA to XEXB, made 09:12Z. Is it this booking's?`, [['Yes, fly it', ['/api/found/fly', { scenario: 'vamsysVatsim', from: 'XEXA', to: 'XEXB', plan: 'plan-1' }]], ['No, it is not', ['/api/found/not-its-plan', { plan: 'plan-1' }]], [ANOTHER, OTHER]]],
+  asked: [`${HAVE} SimBrief's latest plan is XEXA to XEXB, made 09:12Z. Is it this booking's?`, [['Use this plan', ['/api/found/fly', { scenario: 'vamsysVatsim', from: 'XEXA', to: 'XEXB', plan: 'plan-1' }]], ['Not this plan', ['/api/found/not-its-plan', { plan: 'plan-1' }]], [ANOTHER, OTHER]]],
   noPlan: [`${HAVE} Its plan is not in SimBrief.`, [['Fly this booking', FLY], [ANOTHER, OTHER]]],
   otherOne: [`${HAVE} Its plan is not in SimBrief. SimBrief's latest plan is XEXA to XEXC.`, [['Fly this booking', FLY], [ANOTHER, OTHER]]],
   planUnread: [HAVE, [['Fly this booking', FLY], [ANOTHER, OTHER]]],
   stays: ['XEXA to XEXB stays booked. Pegasus takes your oldest booking first, so it will show that flight. To fly something else, change the booking in vAMSYS yourself.', [['Open bookings', OPEN], ['Fly this booking', FLY], ['Look again', LOOK]]],
-  routeUnread: ["You have a booking in vAMSYS. wayPoint can't read which.", [['Open bookings', OPEN], ['Go on', ON], ['Look again', LOOK], [ANOTHER, OTHER]]],
+  routeUnread: ["You have a booking in vAMSYS. wayPoint doesn't know which.", [['Open bookings', OPEN], ['Go on', ON], ['Look again', LOOK], [ANOTHER, OTHER]]],
   flownBefore: ['This booking was flown on 9 Jun and its report was sent. vAMSYS still shows it.', [['Open bookings', OPEN], [ANOTHER, OTHER]]],
   tracked: ['Pegasus is tracking XEXA to XEXB.', [['Fly this one', FLY], [ANOTHER, OTHER]]],
   trackedOther: ['Pegasus is tracking a flight.', [['Look again', LOOK], [ANOTHER, OTHER]]],
-  endThere: ['End it in Pegasus first. wayPoint presses nothing there.', [['Look again', LOOK]]],
-  out: ["You are signed out of vAMSYS, so wayPoint can't see your bookings.", [['Sign in', SIGN], ['Fly without the airline', LEAVE], ['Look again', LOOK]]],
-  unread: ["wayPoint can't see whether you have a booking.", [['Look again', LOOK], ['Go on', ON]]],
-  unreadLimit: ["wayPoint can't see whether you have a booking. wayPoint can look again at 10:04Z.", [['Look again', LOOK], ['Go on', ON]]],
-  unreadAsks: ["wayPoint can't see whether you have a booking.", [['Look again', LOOK], ['Sign in', SIGN], ['Go on', ON]]],
-  unreadOff: ["wayPoint can't see whether you have a booking.", [['Go on', ON], ['Open bookings', OPEN]]],
-  unreadAlone: ["wayPoint can't see whether you have a booking.", [['Look again', LOOK]]],
-  endOpen: ['One thing first: the report for XEXB.', [['Answer it', null], ['End it as it is, no report', ['/api/flights/example-9/asks/completePegasus/skip', null]]]],
+  endThere: ['End the flight in Pegasus first. wayPoint presses nothing there.', [['Look again', LOOK]]],
+  out: ["You're signed out of vAMSYS, so your bookings were not read.", [['Sign in', SIGN], ['Fly without the airline', LEAVE], ['Look again', LOOK]]],
+  unread: ["wayPoint doesn't know if you have a booking.", [['Look again', LOOK], ['Go on', ON]]],
+  unreadLimit: ["wayPoint doesn't know if you have a booking. wayPoint can look again at 10:04Z.", [['Look again', LOOK], ['Go on', ON]]],
+  unreadAsks: ["wayPoint doesn't know if you have a booking.", [['Look again', LOOK], ['Sign in', SIGN], ['Go on', ON]]],
+  unreadOff: ["wayPoint doesn't know if you have a booking.", [['Go on', ON], ['Open bookings', OPEN]]],
+  unreadAlone: ["wayPoint doesn't know if you have a booking.", [['Look again', LOOK]]],
+  endOpen: ['The report for XEXB waits for your answer.', [['Answer it', null], ['End without a report', ['/api/flights/example-9/asks/completePegasus/skip', null]]]],
 };
 
 test('risks 1 and 3: every case has its words and its ways on, each press sends its one request once, and one button is filled, on the PC and on a phone', async () => {
@@ -109,7 +109,7 @@ test("risk 4: the booking's number is not on the page, whatever the core were to
   const rows = async (name: Name) => { const b = await openBefore(foundViews[name]()), all = b.page.all('.wl-step-note__row').map(said); b.end(); return all; };
   assert.deepEqual(await rows('proven'), ['Booking XEXA to XEXB vAMSYS, read 10:01Z', 'Plan XEXA to XEXB SimBrief, made 09:12Z']);
   assert.deepEqual(await rows('noPlan'), ['Booking XEXA to XEXB vAMSYS, read 10:01Z', 'Plan None for this booking SimBrief, read 10:01Z']);
-  assert.deepEqual(await rows('unread'), ['Booking vAMSYS did not answer']);
+  assert.deepEqual(await rows('unread'), ["Booking vAMSYS didn't answer"]);
   assert.deepEqual(await rows('looking'), ['vAMSYS Reading your bookings', 'Pegasus Read 10:01Z', 'SimBrief Not read yet']);
 });
 
@@ -189,7 +189,7 @@ test('another way to fly takes the waiting Dispatch with it, and a look begun el
   assert.deepEqual(posts(b), [LEAVE]);
   b.end();
   const other = await openBefore(foundView([{ case: 'planProven', main: 'flyBooking', links: ['anotherFlight'], from: 'XEXA', to: 'XEXB', plan: { id: 'plan-1', from: 'XEXA', to: 'XEXB', madeAt: '2026-06-09T09:12:00Z' }, readAt: '2026-06-10T10:01:00Z' }], {}, {}, 'simbriefVatsim') as BeforeView);
-  assert.equal(words(other), `${HAVE} Its plan is ready, made 9 Jun 09:12Z.`, 'a plan of another day has its day');
+  assert.equal(words(other), `${HAVE} Its plan is ready, made 9 Jun, 09:12Z.`, 'a plan of another day has its day');
   other.page.click(filled(other)[0]);
   await tick();
   assert.deepEqual(posts(other), [FLY]);

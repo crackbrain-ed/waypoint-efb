@@ -173,7 +173,7 @@ public sealed class HistoryHostTests : IDisposable
         past.Filings.AddRange(Enumerable.Range(1, 3).Select(n => new HistoryFiling(n.ToString(), "XAMPLE1", "XEXA", "XEXB", T0.AddDays(-n))));
         past.Fails["filings"] = NoAnswerReason.Timeout;
         await using var host = await Start(past);
-        Assert.Equal("VATSIM's flight plans couldn't be read, so no session has a route yet.",
+        Assert.Equal("VATSIM's flight plans were not read, so no session has a route yet.",
             (await Read(host)).GetProperty("preview").GetProperty("incomplete").GetString());
         await BringIn0(host);
 
@@ -194,7 +194,8 @@ public sealed class HistoryHostTests : IDisposable
 
     [Theory]
     [InlineData(NoAnswerReason.Refused, "VATSIM refused the reading. Try again later.")]
-    [InlineData(NoAnswerReason.BadAnswer, "wayPoint can't read what VATSIM sent. Check your VATSIM ID in Settings, Accounts.")]
+    [InlineData(NoAnswerReason.Unreachable, "No connection to VATSIM. Look at your internet connection, then try again.")]
+    [InlineData(NoAnswerReason.BadAnswer, "VATSIM's answer was not read. Look at your VATSIM ID in Settings, Accounts.")]
     public async Task A_read_with_no_session_fails_with_a_sentence(NoAnswerReason why, string sentence)
     {
         var past = new HandHistory().With(3);
@@ -223,7 +224,7 @@ public sealed class HistoryHostTests : IDisposable
 
         var view = await Read(host);
 
-        Assert.Equal("This is not all of it: VATSIM refused after 100 of 240 sessions. Bringing in again later adds the rest.",
+        Assert.Equal("This is not all of it: VATSIM refused, with 100 of 240 sessions read. Bringing in again later adds the rest.",
             view.GetProperty("preview").GetProperty("incomplete").GetString());
     }
 
@@ -377,7 +378,7 @@ public sealed class HistoryHostTests : IDisposable
         Assert.Equal("9000002", (await Get(host, "/api/setup")).Body.GetProperty("vatsimId").GetString());
 
         file.Reads = true;
-        Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable", "wayPoint can't read the flight file."),
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable", "Your flights file was not read."),
             Refusal(await Get(host, "/api/history")));
         // A file that can't be read asks no question: the rows stay.
         Assert.Equal(HttpStatusCode.OK, (await Post(host, "/api/setup/vatsim", new { value = "9000003", version = await Version(host) })).Status);

@@ -3,17 +3,18 @@
 // says so. Nothing is drawn here.
 import { warningSay } from './brief.ts';
 import { screenStage, type AlsoRow, type Measure, type ScreenStage, type Text, type Vital } from './flightScreen.ts';
+import { bareStatus, TOUCH_METHOD } from './phrases.ts';
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
 import { hasPlan, networkOf, reasonText, waitingForFlight } from './viewModel.ts';
-import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, staleWords, verticalSpeedText } from './wire/format.ts';
+import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, inPlanUnit, staleWords, verticalSpeedText, weight, weightText } from './wire/format.ts';
 import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from './weatherWords.ts';
 
 export interface Service {
   id: 'fuel' | 'cargo' | 'boarding'; icon: string; name: string;
   state: 'notYet' | 'called' | 'running' | 'done' | 'none' | 'cantTell'; word: string;
-  /** How much is loaded, while it runs; `plan` is how much the plan has, never a reading. Null: not told, so the word stands. */
-  count: { now: string; unit: string | null; plan: string | null } | null;
+  /** How much is loaded, while it runs and once it is done; `plan` is how much the plan has, never a reading. `planned`: `now` itself is the plan's, as none was read. Null: not told. */
+  count: { now: string; unit: string | null; plan: string | null; planned?: true } | null;
   /** 0 to 1, only where the count has something to be a part of. */
   share: number | null;
   /** The one sentence a screen reader gets. */
@@ -93,26 +94,28 @@ export function services(s: Snapshot): Service[] {
     const state = loadStates[item.state];
     if (!state) return [];
     const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words.startsWith('Bypassed') ? 'Skipped' : 'Not available', cantTell: 'Not known' }[state];
-    const count = state === 'running' && now !== null ? { now: formatNumber(shown!), unit, plan: plan === null ? null : formatNumber(plan) } : null;
+    const done = state === 'done', aim = plan === null ? null : formatNumber(plan);
+    const count: Service['count'] = (done || state === 'running') && now !== null ? { now: formatNumber(shown!), unit, plan: plan ? aim : null } : done && aim !== null ? { now: aim, unit, plan: null, planned: true } : null;
     const [whole, tail] = [id === 'cargo' ? 100 : plan, unit ? ` ${unit}` : ''];
     return [{
       id, icon, name, state, word, count,
-      share: state === 'done' ? 1 : count && whole ? Math.min(1, now! / whole) : null,
-      spoken: `${name}: ${!count ? word : count.plan === null ? `${count.now}${tail}` : `${count.now} of the ${count.plan}${tail} on the plan`}.`,
+      share: done ? (count ? 1 : null) : count && whole ? Math.min(1, now! / whole) : null,
+      spoken: `${name}${count?.planned ? ', plan' : ''}: ${!count ? (done ? 'no reading' : word) : count.plan === null || (done && id === 'fuel') ? `${count.now}${tail}` : `${count.now} of the ${count.plan}${tail} on the plan`}.`,
     }];
   };
   const { boarding, refuel } = loading;
-  const fuel = figure(loading.fuelNowKg, 1);
-  const target = figure(loading.fuelPlanKg, 1);
+  const pounds = s.flight?.plan?.converted, shown = (kg: number | null) => (kg === null ? null : inPlanUnit(kg, pounds));
+  const fuelKg = figure(loading.fuelNowKg, 1), targetKg = figure(loading.fuelPlanKg, 1), fuel = shown(fuelKg), target = shown(targetKg);
   const cargo = figure(loading.cargoPercent, 1, 100);
   return [
-    // Fuel in whole 10 kg, rounded down so it never says more than is loaded: the last digit would flip with every reading
+    // Fuel in whole tens, rounded down so it never says more than is loaded: the last digit would flip with every reading
     // and tell nothing. Once the plan's fuel is there, no less than that is said. The bar goes by the reading itself.
-    ...of('fuel', 'fuel', 'Fuel', refuel, 'Refuelling', fuel, target, 'kg',
-      fuel === null ? null : Math.max(Math.floor(fuel / 10) * 10, target !== null && fuel >= target ? target : 0)),
-    // GSX loads the cargo with the boarding and has no state for it: done without a percent ever read is not known.
-    ...of('cargo', 'briefcase', 'Cargo', boarding.state === 'done' && cargo === null ? { ...boarding, state: 'cantTell' } : boarding, 'Loading', cargo, null, '%'),
-    ...of('boarding', 'passengers', 'Passengers', boarding, 'Boarding', figure(loading.boarded, 0), figure(loading.paxPlanned, 1), null),
+    ...of('fuel', 'fuel', 'Fuel', refuel, 'Refuelling', fuel, target, weight(0, pounds).unit,
+      // The hair keeps a whole ten that went through kilograms.
+      fuel === null ? null : Math.max(Math.floor(fuel / 10 + 1e-6) * 10, targetKg !== null && fuelKg! >= targetKg ? target! : 0)),
+    // GSX loads the cargo with the boarding and has no state for it.
+    ...of('cargo', 'briefcase', 'Cargo', boarding, 'Loading', cargo, null, '%'),
+    ...of('boarding', 'passengers', 'Passengers', boarding, 'Boarding', figure(loading.boarded, 0), figure(loading.paxPlanned, 0), null),
   ];
 }
 
@@ -121,7 +124,6 @@ export const level = (ft: number | null | undefined): string | null => {
   return t && [t.text, t.unit].filter(Boolean).join(' ');
 };
 const asText = (t: { text: string; unit: string } | null): Text[] | null => t && [{ text: t.text, unit: t.unit || undefined }];
-const kg = (n: number) => `${formatNumber(n)} kg`;
 const topIdents = ['TOC', 'TOD'];
 
 /** The Mach number stands under the airspeed from this flight level up. A placeholder. */
@@ -140,7 +142,6 @@ export function flapsText(index: unknown, name: unknown, positions: unknown): st
   return `Position ${index}${Number.isInteger(positions) && (positions as number) >= (index as number) ? ` of ${positions}` : ''}`;
 }
 
-const TOUCH = "Rate, pitch and bank are the sim's own values at main wheel contact. G is the highest the sim reported from just before the contact to 2 seconds after it.";
 const TOUCH_FOOT = "Your airline's tracker may show a different figure: it measures in its own way.";
 
 function runwayWords({ runway, from, note }: RunwayInUse, landing: boolean, wind: string | null, aloft: boolean): string {
@@ -190,11 +191,11 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   };
   const planMeasure = (method: string): Measure => ({
     source: 'SimBrief plan', age: plan ? `Plan read ${formatTime(plan.pickedAt)}` : undefined, stale: false,
-    method: plan?.converted ? `${method} Weights converted from pounds.` : method,
+    method,
   });
   const planned = (key: string, label: string, icon: string, shown: Text[] | null, method: string, line?: string) =>
     tile(key, label, icon, shown, planMeasure(method), shown ? { plan: line } : { flag: 'Not on the plan' });
-  const kilos = (n: number | null | undefined): Text[] | null => (n == null ? null : [{ text: formatNumber(n), unit: 'kg' }]);
+  const weighed = (kg: number | null | undefined): Text[] | null => (kg == null ? null : [weight(kg, plan?.converted)]);
 
   // What the sim reads.
   const pressure = num('pressureAltitude');
@@ -231,7 +232,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       return tile('autopilot', 'Autopilot', 'autopilot', null, {
         source: 'MSFS', age: !at ? undefined : stale ? `Stale: last read ${formatTime(at)}` : formatAge(at, s.now), stale,
         method: "The sim's autopilot switch reads 0. That can mean off, or that this aircraft doesn't report it.",
-      }, { plan: "Not seen on yet, so wayPoint can't tell." });
+      }, { plan: 'Not seen on yet in this flight.' });
     }
     return live('autopilot', 'Autopilot', 'autopilot', typeof on === 'boolean' ? [{ text: on ? 'On' : 'Off' }] : null, 'autopilot',
       "The sim's autopilot switch. Off is said only once it was on in this flight.", { words: true }, "This aircraft doesn't report its autopilot.");
@@ -282,7 +283,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     if (text != null) also.push({ key, icon, label, value: text, ...more });
   };
   const tagged = (key: string, icon: string, label: string, text: string | null | undefined) => row(key, icon, label, text, { state: 'plan' });
-  const planKg = (key: string, label: string, n: number | null | undefined) => tagged(key, 'fuel', label, n == null ? null : kg(n));
+  const planKg = (key: string, label: string, n: number | null | undefined) => tagged(key, 'fuel', label, n == null ? null : weightText(n, plan?.converted));
   const running = (at: string) => durationText(until - Date.parse(at));
   const lasting = (a: string, b: string) => durationText(Date.parse(b) - Date.parse(a));
   const first = plan?.fixes.find((f) => !topIdents.includes(f.ident) && (f.minutesFromTakeOff ?? 0) > 0)?.ident;
@@ -316,8 +317,8 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   // The landing report.
   const touched = (key: string, label: string, icon: string, shown: Text[] | null, missing: string): Vital => {
     const touch = figures?.touchdown;
-    return shown ? tile(key, label, icon, shown, { source: 'MSFS, recorded by wayPoint at touchdown', age: formatAge(touch!.at, s.now), stale: false, method: TOUCH, footer: TOUCH_FOOT })
-      : tile(key, label, icon, null, { ...none(TOUCH), footer: TOUCH_FOOT }, { flag: 'Not recorded', plan: figures && !figures.readable ? "wayPoint can't read the recorded track." : missing });
+    return shown ? tile(key, label, icon, shown, { source: 'MSFS, recorded by wayPoint at touchdown', age: formatAge(touch!.at, s.now), stale: false, method: TOUCH_METHOD, footer: TOUCH_FOOT })
+      : tile(key, label, icon, null, { ...none(TOUCH_METHOD), footer: TOUCH_FOOT }, { flag: 'Not recorded', plan: figures && !figures.readable ? "The recorded track was not read." : missing });
   };
   const between = (key: string, label: string, icon: string, a: string | null | undefined, b: string | null | undefined, planA: string | null | undefined, planB: string | null | undefined): Vital => {
     const measure: Measure = { source: 'wayPoint, from the recorded track', stale: false, method: 'The time between the two gates.' };
@@ -382,7 +383,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const wrong = checks.find((c) => c.state === 'differs');
       if (checks.length) row('checks', 'clipboard', 'Checks', `${checks.filter((c) => c.state === 'matches').length} of ${checks.length} match`, { note: wrong?.note ?? undefined });
       const status = flight?.planRead?.status;
-      if (status && status.state !== 'current') row('planStatus', 'route', 'Plan', status.line);
+      if (status && status.state !== 'current') row('planStatus', 'route', 'Plan', bareStatus(status.line));
       const warm = degrees(departure);
       return {
         ...base, title: busy ? 'Loading at the stand' : title, say: base.say ?? say,
@@ -392,13 +393,13 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
           qnh(departure),
           ...(plan ? [
             planned('cruiseLevel', 'Cruise level', 'altitude', asText(cruiseFt === null ? null : altitudeText(cruiseFt, cruiseFt)), "The plan's first cruise level."),
-            planned('blockFuel', 'Block fuel', 'fuel', kilos(plan.blockFuelKg), "The plan's block fuel."),
+            planned('blockFuel', 'Block fuel', 'fuel', weighed(plan.blockFuelKg), "The plan's block fuel."),
           ] : []),
         ],
         group: plan ? `From your flight plan, read ${formatTime(plan.pickedAt)}` : null,
         instrument: {
           view: { kind: 'stand', aircraft, services: lines, parked: false }, ias: null, mach: null, faint: stale,
-          label: aircraft ? ['The aircraft at its stand.', ...lines.map((l) => l.spoken), ...(stale && lines.some((l) => l.count) ? ['The numbers are the last ones read.'] : [])].join(' ') : 'An empty stand: no aircraft in the sim yet.',
+          label: aircraft ? ['The aircraft at its stand.', ...lines.map((l) => l.spoken), ...(stale && lines.some((l) => l.count && !l.count.planned) ? ['The numbers are the last ones read.'] : [])].join(' ') : 'An empty stand: no aircraft in the sim yet.',
         },
       };
     }
@@ -440,9 +441,9 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const route = planless ? 'No plan, so no route to draw.' : !place ? unplaced
         : `The route ahead, track up: ${[...marks.map((m, i) => `${m.ident} in ${formatNumber(m.nm)}${i ? '' : ' nautical miles'}`), ...(end ? ['then top of descent'] : [])].join(', ')}.`;
       const toGo = tile('toGo', 'To go', 'route', place && [{ text: formatNumber(place.toGoNm), unit: 'NM' }], {
-        source: "Planned route and the sim's position", stale, method: "Computed by wayPoint on the planned route: the distance between the plan's waypoints from where you are.",
+        source: "Planned route and the sim's position", stale, method: "Along the planned route, from where you are.",
       }, place ? { plan: toGoIn, ...(stale && { state: 'stale', flag: staleFlag }) } : { plan: unplaced });
-      const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${kg(plan.landingFuelKg)}`;
+      const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${weightText(plan.landingFuelKg, plan.converted)}`;
       // Beside the title until it is passed; what stopped the flight comes first.
       // Without the core nobody sees that a warning has ended.
       const warning = planless || lost ? null : flight?.warning ?? null;
@@ -451,7 +452,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
         ...base, here: here(), ...(warning && !base.say && { say: warningSay(warning, gs), warn: warning.kind }),
         values: [
           ...(planless ? [] : [toGo]), altitude({ label: high ? 'Level' : 'Altitude', plan: planFt === null ? undefined : `plan ${level(planFt)}` }),
-          ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', kilos(place?.planFuelHereKg), `The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`, landingFuel)]),
+          ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', weighed(place?.planFuelHereKg), `The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`, landingFuel)]),
           aloft(), autopilot(),
         ],
         also: planless ? also.filter((r) => r.key !== 'groundSpeed') : also,
@@ -533,6 +534,6 @@ export function atcBox(s: Snapshot): AtcBox | null {
   }
   for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at destination', o.frequency);
   const empty = rows.length ? null : airport?.online === null ? unread : atc?.state === 'cantTell' ? `Next ATC: not known. ${atc.why ?? ''}`.trim()
-    : airport?.icao ? `Nobody is online at ${airport.icao}.` : 'No ATC seen online ahead.';
+    : airport?.icao ? `No ATC online at ${airport.icao}` : 'No ATC online ahead';
   return { rows: rows.slice(0, 6), empty, foot: read && `${net} read ${read}` };
 }

@@ -110,6 +110,7 @@
  ],
  "presses": [
   "away.leave",
+  "deb.again",
   "deb.back",
   "deb.compare",
   "deb.done",
@@ -203,8 +204,8 @@
   "Running now": []
  },
  "scenes": {
-  "pc": 196,
-  "device": 200,
+  "pc": 179,
+  "device": 196,
   "book": 3
  }
 }

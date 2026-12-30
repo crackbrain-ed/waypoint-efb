@@ -300,7 +300,7 @@ public sealed class BackupHostTests : IDisposable
         await using var host = await Start();
         var said = Notice(await host.Until(s => Notice(s) is not null))!.Value;
         Assert.Equal(("damaged", 2, At(0)), (said.GetProperty("state").GetString(), said.GetProperty("flights").GetInt32(), said.GetProperty("at").GetDateTimeOffset()));
-        // Leave it: nothing is changed, and Settings still has it.
+        // Close: nothing is changed, and Settings still has it.
         await host.Ok("/api/backup/leave");
         Assert.Null(Notice(await host.State()));
         Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
@@ -318,6 +318,31 @@ public sealed class BackupHostTests : IDisposable
         using var store = FlightStore.Open(_folder.Db);
         Assert.NotNull(store.Load("a"));
         Assert.NotNull(store.Load("b"));
+    }
+
+    [Fact]
+    public async Task A_backup_that_is_in_place_is_never_told_as_nothing_changed()
+    {
+        var damaged = Damage();
+        await using var host = await Start();
+        await host.Until(s => Notice(s) is not null);
+        await host.StopWorker();
+        var (status, refused) = await host.Post("/api/backup/use", new { at = At(0) });
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "The backup is in place, and the damaged file is kept. Restart wayPoint to use the backup."),
+            (status, refused.GetProperty("error").GetProperty("message").GetString()));
+        Assert.Equal(damaged, File.ReadAllBytes(Assert.Single(Directory.GetFiles(_folder.Path, "waypoint.sqlite.damaged-*"))));
+        using var store = FlightStore.Open(_folder.Db);
+        Assert.NotNull(store.Load("a"));
+    }
+
+    [Fact]
+    public async Task A_folder_that_does_not_open_is_named()
+    {
+        File.WriteAllText(Backups, "a file stands in its place");
+        await using var host = await Start();
+        var (status, refused) = await host.Post("/api/backup/folder");
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "Windows didn't open the folder. It is in wayPoint's data folder as backups."),
+            (status, refused.GetProperty("error").GetProperty("message").GetString()));
     }
 
     [Fact]

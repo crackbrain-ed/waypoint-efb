@@ -27,6 +27,11 @@ public sealed record TrackerFacts(
 
     /// <summary>By the flight's own recording. Nothing of the report is pressed unless this is true; null can't be told.</summary>
     public bool? EndedAsPlanned { get; init; }
+    /// <summary>Why that can't be told, where it is known.</summary>
+    public bool LandingUnseen { get; init; }
+    public bool TrackedBefore { get; init; }
+    /// <summary>The ask is closed and the log has its line of a report, whoever sent it.</summary>
+    public bool ReportSent { get; init; }
 
     /// <summary>The start is of before wayPoint was closed: whether the tracker still records this flight is looked at anew.</summary>
     public bool LooksAgain { get; init; }
@@ -71,6 +76,7 @@ public sealed record TrackerWords(bool On, bool HoldsReport)
 public sealed record TrackerStands(TrackerHandling.State At, TimeSpan? Longest);
 
 /// <param name="Title">Null leaves the ask's own.</param>
+/// <param name="Line">Empty where the title says all.</param>
 public sealed record TrackerOwnWords(string? Title, string Line)
 {
     /// <summary>It ends without the pilot: there is nothing to press.</summary>
@@ -144,7 +150,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     internal const string Needs = "wayPoint needs you: ";
     private readonly string UnknownPage = $"wayPoint doesn't know this page of {name}. ";
     private readonly string AsksLine = $"{name} asks you something. Answer it there: wayPoint presses nothing until then.";
-    private readonly string HiddenLine = $"{name} runs but its window is hidden.";
+    private readonly string HiddenLine = $"{name} is running, but its window is hidden.";
 
     private static readonly TrackerStep[] Prepares = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start, TrackerStep.Forward];
 
@@ -187,6 +193,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     /// <summary>The window showed this flight under way. Once it is cancelled there, only the pilot starts it again.</summary>
     private bool _runs;
+    public bool Runs => _runs;
 
     /// <summary>A readable open look showed the open flight with this flight's line.</summary>
     public bool BookingShows { get; private set; }
@@ -289,7 +296,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         var refresh = step == TrackerStep.Refresh;
         var title = refresh ? $"wayPoint refreshes {name}" : $"wayPoint starts the flight in {name}";
         var needs = PressedNote(Prepares) is null ? NeedsYou(first ? step : TrackerStep.Refresh, f) : null;
-        if (first && PressedNote(Prepares) is { } at) return new(title, at + " Nothing to press.") { Works = true };
+        if (first && PressedNote(Prepares) is { } at) return new(title, at) { Works = true };
         // Said at once: nothing can be pressed in a window that is hidden, and only the pilot opens it.
         if (first && f.Look is { Reach: WindowReach.TrayOnly }) return new(null, HiddenLine) { Hidden = true };
         if (first && needs is not null) return new(null, needs);
@@ -298,10 +305,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (wait is null && !refresh && WaitsForSim(f))
             return new(title, $"Waiting for {name} to find the sim. Then wayPoint starts the flight in {name}.") { Works = !Overdue };
         byItself &= needs is null;
-        return new(title, (wait is not null ? $"{wait} Then wayPoint {(refresh ? "presses refresh" : "starts the flight")} in {name}."
-            : refresh ? $"wayPoint presses refresh in {name} for you."
-            : BookingShows ? $"wayPoint starts the flight in {name} for you."
-            : $"wayPoint starts the flight in {name} once your booking shows there.") + (byItself ? " Nothing to press." : "")) { Works = byItself };
+        return new(title, (wait is not null ? $"{wait} Then wayPoint {(refresh ? "refreshes" : "starts the flight in")} {name}."
+            : refresh || BookingShows ? ""
+            : $"wayPoint starts the flight in {name} once your booking shows there.")) { Works = byItself };
     }
 
     private bool Over(TrackerStep step) => Of(step).State is State.Done or State.Stopped;
@@ -349,8 +355,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     private readonly string NoTracking = $"wayPoint pressed Start Flight but sees no tracking. Look in {name} first.";
-    private readonly string LookThere = $"Look in {name} first.";
-    private readonly string MayBeStarted = $"wayPoint may have pressed Start Flight. Look in {name} first.";
+    private readonly string LookThere = $"Look in {name} first. It may already be tracking.";
+    private readonly string MayBeStarted = $"The flight may already be started. Look in {name} first.";
 
     /// <summary>The one thing the pilot has to do before the flight moves; null while wayPoint goes on by itself.</summary>
     private string? NeedsYou(TrackerStep step, TrackerFacts f)
@@ -366,9 +372,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         return Needs + (f.Look switch
         {
             { Reach: WindowReach.TrayOnly } => $"open {name}'s window.",
-            // wayPoint's refresh did not open it, or it is not known as this flight's: an empty list has nothing to click.
+            // wayPoint's refresh did not open it, or it is not known as this flight's: an empty list has nothing to open.
             { Reach: WindowReach.Open, Page: TrackerPage.Flights, NoneListed: false, Question: false } when page is null || refresh.Made || refresh.State == State.Done
-                => $"click this flight's booking in {name}.",
+                => $"open this flight's booking in {name}.",
             { SignedOut: true } l when page is null && l.Button(TrackerStep.Continue) == ControlState.Missing
                 => $"sign in to {name} (this signs out your other PCs).",
             _ => page switch
@@ -386,14 +392,14 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (_facts is not { OnStand: true } f) return null;
         var (complete, submit) = (Of(TrackerStep.Complete), Of(TrackerStep.Submit));
         if (submit is { State: State.Stopped, Made: true })
-            return new(null, MayBeSent);
+            return Sent;
         if (f.Look is { AsksPilot: true }) return new(null, AsksLine);
         if (PressedNote([TrackerStep.Complete, TrackerStep.Submit]) is { } at) return new(null, at) { Works = true };
         if (AwaitsSend && complete.Open)
             return f.Look is { Line: FlightMatch.Differs } ? new(null, OtherFlight) { LookFirst = true }
-                : new(null, ShowsThisFlight ? HeldFor(f) ?? PressComplete : MayBeSent);
+                : ShowsThisFlight ? new(null, HeldFor(f) ?? PressComplete) : Sent;
         if ((!complete.Made || complete.State == State.Done) && f.Look is not { Line: FlightMatch.Differs } && HeldFor(f) is { } held)
-            return new(null, ReportMayBeSent ? MayBeSent : held);
+            return ReportMayBeSent ? Sent : new(null, held);
         // The pilot opened the summary.
         if (complete is { State: State.Waiting or State.Held or State.Stopped, Made: false } && f.Look is { ReportOpen: true })
             return new(null, PressSubmit);
@@ -409,23 +415,32 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
                 return new(null, submit.Why == Comment ? $"{Needs}finish your comment, then press Submit in {name}." : PressSubmit);
         }
         return complete.State == State.Stopped || submit.State == State.Stopped
-            ? new(null, $"wayPoint may have pressed Complete Flight. Look in {name} before you press anything.") : null;
+            ? complete.State == State.Done ? new("Report not confirmed", complete.Made ? CompletePressed : Completed) : new("Flight end not confirmed", complete.Known ? CompletePressed : MayBeCompleted) : null;
     }
 
-    private readonly string MayBeSent = $"Your report may already be sent. Look in {name} before you press anything.";
+    /// <summary>The ask's own title tells the pilot to complete the flight, which is wrong over a report that may be out.</summary>
+    private readonly TrackerOwnWords Sent = new("Report not confirmed", $"Your report may already be sent. Look in {name} before you press anything.");
+    private readonly string CompletePressed = $"wayPoint pressed Complete Flight in {name}. Look there before you press anything.";
+    private readonly string Completed = $"The flight is completed in {name}. Look there before you press anything.";
+    private readonly string MayBeCompleted = $"The flight may already be completed in {name}. Look there before you press anything.";
     private readonly string PressComplete = $"{Needs}press Complete Flight, then Submit in {name}.";
     private readonly string PressSubmit = $"{Needs}press Submit in {name}.";
     private readonly string LandedElsewhere = $"This flight did not end at its planned airport, so wayPoint sends no report. Finish it in {name} yourself.";
-    private readonly string EndNotTold = $"wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in {name} yourself.";
+    private readonly string EndNotTold = $"Not known if you landed at your planned airport, so wayPoint sends no report. Finish it in {name} yourself.";
 
-    private string? HeldFor(TrackerFacts f) => f.EndedAsPlanned switch { true => null, false => LandedElsewhere, null => EndNotTold };
+    private readonly string Unseen = $"wayPoint didn't see the landing, so it sends no report. Send it in {name} yourself.";
+    private readonly string Before = $"{name} tracked before Dispatch, so wayPoint sends no report. Send it in {name} yourself.";
+
+    private string? HeldFor(TrackerFacts f) => f.EndedAsPlanned switch { true => null, false => LandedElsewhere, null => f.LandingUnseen ? Unseen : f.TrackedBefore ? Before : EndNotTold };
 
     /// <param name="maybe">It stands beside "may already be sent": then it neither says that none was sent nor asks for one.</param>
     public string? ReportHeld(TrackerFacts now, bool maybe) => !now.OnStand ? null : !maybe ? HeldFor(now) : now.EndedAsPlanned switch
     {
         true => null,
         false => "wayPoint presses nothing, as this flight did not end at its planned airport.",
-        null => "wayPoint presses nothing, as it can't tell whether this flight ended at its planned airport.",
+        null when now.LandingUnseen => "wayPoint presses nothing, as it didn't see the landing.",
+        null when now.TrackedBefore => $"wayPoint presses nothing, as {name} tracked before Dispatch.",
+        null => "wayPoint presses nothing, as it doesn't know if you landed at your planned airport.",
     };
 
     /// <summary>The last look showed this flight's line in the tracker: its report is still there to be sent.</summary>
@@ -478,18 +493,18 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (step != TrackerStep.Start) return (null, true);
         if (f.SimRunning == false) return ("Waiting for the sim to be unpaused.", false);
         if (f.SimRunning is null) return ("Waiting for data from MSFS.", true);
-        return ReadyToStart(f) ? (null, true) : ("Waiting for the aircraft to stand at its departure airport.", false);
+        return ReadyToStart(f) ? (null, true) : ("Waiting for the aircraft at its departure airport.", false);
     }
 
     /// <summary>What the one press that is made waits for; null without one.</summary>
     private string? PressedNote(TrackerStep[] steps) => steps.Where(s => Of(s).State == State.Pressed).Select(s => s switch
     {
-        TrackerStep.Continue => $"wayPoint pressed Continue and waits for {name}'s main page.",
-        TrackerStep.Next => "wayPoint pressed Next and waits for the booking page.",
-        TrackerStep.Refresh => "wayPoint pressed refresh and waits for your booking to show.",
-        TrackerStep.Start => "wayPoint pressed start and waits for tracking.",
-        TrackerStep.Forward => "wayPoint pressed the one button of an extra page and waits for the next page.",
-        _ => $"wayPoint waits for {name} to finish the flight.",
+        TrackerStep.Continue => $"wayPoint pressed Continue. Waiting for {name}'s main page.",
+        TrackerStep.Next => "wayPoint pressed Next. Waiting for the booking page.",
+        TrackerStep.Refresh => "wayPoint pressed refresh. Waiting for your booking to show.",
+        TrackerStep.Start => $"wayPoint pressed Start Flight. Waiting for {name} to start tracking.",
+        TrackerStep.Forward => "wayPoint pressed the one button of an extra page. Waiting for the next page.",
+        _ => $"Waiting for {name} to finish the flight.",
     }).FirstOrDefault();
 
     /// <summary>Whether a look is due. False ends the turn with no process, log or window call.</summary>
@@ -516,6 +531,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private bool LeftToDo(TrackerFacts facts)
     {
         if (facts.LooksAgain) return facts.Booked;
+        if (AwaitsProof(facts)) return true;
         if (facts.OnStand)
             // A Complete that is the pilot's is looked at too: the words follow the summary he opens.
             return facts.CompleteAsk && (Of(TrackerStep.Complete).Open
@@ -525,6 +541,27 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         // Read while either ask is open, whatever became of the step: the pilot's own refresh shows the booking.
         return (facts.RefreshAsk && Of(TrackerStep.Refresh).State != State.Done)
             || (facts.StartAsk && Of(TrackerStep.Start).State != State.Done);
+    }
+
+    /// <summary>The pilot sent the report: for a while the window is looked at for what proves that it went through.</summary>
+    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true, ReportSent: true } && !Of(TrackerStep.Submit).Made && ProvenLog is null && _shownIn is not null
+        && !(_at - _sentSince >= TrackerRules.SendWait);
+
+    /// <summary>The window that showed this flight on stand, before its report was sent.</summary>
+    private string? _shownIn;
+    private TimeSpan? _sentSince;
+
+    /// <summary>The same proof as of wayPoint's own Submit: the log's line, then no flight left in that window.</summary>
+    private void PilotsReport(TrackerFacts facts, TimeSpan at)
+    {
+        if (!facts.OnStand || Of(TrackerStep.Submit).Made) return;
+        if (!facts.ReportSent)
+        {
+            if (facts.Look is { Reach: WindowReach.Open, Line: FlightMatch.Same, NoFlight: false } its) _shownIn = its.Window;
+            return;
+        }
+        _sentSince ??= at;
+        if (AwaitsProof(facts) && facts.Look is { SignedOut: false } look && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) ProvenLog = facts.Log;
     }
 
     /// <summary>Takes one look and gives at most one press.</summary>
@@ -540,6 +577,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             return null;
         }
         Results(facts, at);
+        PilotsReport(facts, at);
         if (facts.OnStand)
         {
             if (AwaitsSend) return null;
@@ -701,7 +739,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         WindowReach.OtherPlace => $"{name} runs from another folder",
         WindowReach.NoPath => $"wayPoint doesn't know where {name} is installed",
         WindowReach.SeveralPrograms => $"more than one {name} is open",
-        _ => "the window can't be read",
+        _ => "the window was not read",
     };
 
     private static string Unknown(TrackerStep step) => $"button not known: {step.ToString().ToLowerInvariant()}";

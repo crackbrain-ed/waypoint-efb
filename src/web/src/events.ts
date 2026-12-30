@@ -184,7 +184,7 @@ export function passLines(from: string, to: string, departure: string, view: Eve
 
 /** "ATC online: EHAM TWR, APP · EGLL none". */
 export function atcWords(airports: string[], atc: Record<string, string[]> | null): string {
-  if (!atc) return "ATC online: VATSIM's list could not be read.";
+  if (!atc) return `No connection to ${networkName()}.`;
   const parts = [...new Set(airports)].map((a) => (atc[a]?.length ? `${a} ${atc[a].join(', ')}` : `${a} none`));
   return `ATC online: ${parts.join(' · ')}`;
 }
@@ -210,30 +210,34 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
   reading: (name) => ({ words: readingWords('airlineEvents', name), reads: true, presses: [] }),
   ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
   signedOut: () => ({ words: "You're signed out of vAMSYS.", presses: ['signIn'] }),
-  unreadable: () => ({ words: "wayPoint couldn't read the events page of vAMSYS.", presses: ['again', 'open'] }),
+  unreadable: () => ({ words: "vAMSYS's events were not read.", presses: ['again', 'open'] }),
   noAnswer: () => ({ words: "vAMSYS didn't answer.", presses: ['again'] }),
-  noWindow: () => ({ words: "wayPoint can't open its window on this PC, so it can't read your airline's events.", presses: ['open'] }),
+  noWindow: () => ({ words: "wayPoint can't open its own window on this PC. Your airline's events are not read.", presses: ['open'] }),
   // Once the time has come: until then the core's sentence stands here.
   limited: () => ({ words: 'Not read yet.', presses: ['read'] }),
   // The flights wait for it, and the events with them.
   chooseAirline: () => ({ words: 'vAMSYS asks which airline.', presses: ['window'] }),
   robotCheck: () => ({ words: 'vAMSYS asks whether you are a person.', presses: ['window'] }),
   // The core's sentence of the plugin stands here.
-  notInUse: () => ({ words: "Your airline's plugin does not work.", presses: ['open'] }),
+  notInUse: () => ({ words: "Your airline's plugin is not working.", presses: ['open'] }),
 };
 
 export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
+
+/** Why there is no newer list, over what was read before. When that was stands in the head. */
+const OLDER: Partial<Record<EventsAt, string>> = {
+  signedOut: "No newer list: you're signed out of {airline}.", unreadable: "No newer list: wayPoint doesn't know this page of {airline}.", noAnswer: "No newer list: {airline} didn't answer.",
+  noWindow: "No newer list: wayPoint can't open its own window on this PC.", chooseAirline: 'No newer list: {airline} asks which airline.', robotCheck: 'No newer list: {airline} asks whether you are a person.',
+  notInUse: "No newer list: your airline's plugin is not working.",
+};
 
 /** The words of a page for where the airline's events stand. */
 export interface EventsWords {
   states: Record<EventsAt, (name: string | null) => EventsState>;
   connect: string; flows: string; after: string;
-  /** A reading that failed, over what was read before. When that was stands in the head. */
-  before: (says: string) => string;
 }
 const today: EventsWords = {
   states: eventsStates, after: AFTER_FLIGHT, connect: "Connect vAMSYS to see your airline's events.", flows: "wayPoint reads your airline's events once Book for me in vAMSYS is on.",
-  before: (says) => `Couldn't read again: ${says}`,
 };
 
 /**
@@ -264,7 +268,7 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
-      words: words.before(state.words.replace(/^You're/, "you're")),
+      words: (at === 'notInUse' && view.airline.off) || (OLDER[at] === undefined ? state.words : OLDER[at].replace('{airline}', toolOf(withRole('airline')).name)),
       // Signed out nothing can be read: the sign-in is the way on, and wayPoint reads after it.
       presses: waits || at === 'notInUse' || at === 'signedOut' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };

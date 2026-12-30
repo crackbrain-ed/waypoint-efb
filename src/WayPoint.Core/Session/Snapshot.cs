@@ -283,6 +283,9 @@ public sealed record FlightView(
     /// <summary>The altimeter setting of an open flight; null while it is not read, or not seen to follow the aircraft.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Sim.AltimeterView? Altimeter { get; init; }
+    /// <summary>The part of the ground the aircraft is in; null while wayPoint doesn't know, at the stand and in the air.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GroundView? Ground { get; init; }
     /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on a network.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Network.AtcAheadView? Atc { get; init; }
@@ -397,7 +400,8 @@ public sealed record SectorWeatherView(string Gate, IReadOnlyList<PlanWind> Wind
 public sealed record SectorWarningView(string Kind, string? Near, double AheadNm, DateTimeOffset? From, DateTimeOffset Until, double? TopFt, bool LevelTold);
 
 public sealed record PlanDurations(int? TaxiOutMin, int? AirMin, int? TaxiInMin, int? BlockMin);
-public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? LandingKg);
+/// <param name="Converted">The plan was made in pounds.</param>
+public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? LandingKg, bool Converted);
 
 public sealed record DebriefPlan(
     PlannedTimes Times, PlanDurations Durations, double? InitialAltitudeFt, string? Callsign, DebriefFuel Fuel,

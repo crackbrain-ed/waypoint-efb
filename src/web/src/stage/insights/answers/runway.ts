@@ -16,6 +16,6 @@ export const runway: QuestionWords<'runway'> = {
     const said = `${capital(`${about && !places[0].startsWith('under') ? 'about ' : ''}${places.join(', ')}`)}${day ? ` ${day}` : ''}.`;
     return centreline.value === null && sceneryBeside ? `${said} ${BESIDE}` : said;
   },
-  measure: "The runway comes from a public list of runways. Scenery can lie a little beside it; where it does, off the centreline is not told. "
-    + 'Before 1.0.16, and where the sim gave no place of its own, it is "about": the sim gave one position per second, and at 140 kt that is 240 ft.',
+  measure: "The runway comes from a public list of runways. Scenery can lie a little beside it. Where it does, the distance off the centreline is not told. "
+    + 'Without the sim\'s touchdown point, as before 1.0.16, the place is "about". The sim then gave one position a second: 240 ft at 140 kt.',
 };

@@ -1,7 +1,7 @@
 // The debrief for the check of the maps: the flight that has just ended in all its states, a stored one, and the menu of a note.
 import type { Scene } from '../coverage.ts';
 import { openDebrief } from '../debrief.ts';
-import { debriefViews, whole, type DebriefView } from '../debriefViews.ts';
+import { debriefViews, unreadViews, whole, type DebriefView } from '../debriefViews.ts';
 import { document } from '../dom.ts';
 
 /** The one where the real track can still be fetched. */
@@ -11,7 +11,7 @@ const canSend = (): DebriefView => { const view = debriefViews['your turn'](); v
 
 export default async function debrief(): Promise<Scene[]> {
   const scenes: Scene[] = [];
-  for (const place of ['pc', 'device'] as const) for (const [name, view] of Object.entries({ ...debriefViews, compare, canSend })) {
+  for (const place of ['pc', 'device'] as const) for (const [name, view] of Object.entries({ ...debriefViews, compare, canSend, unread: unreadViews.unread })) {
     const { page, end } = await openDebrief(view(), { lock: { here: place } }), add = (what: string) => scenes.push({ name: `debrief, ${name}, ${what} on ${place}`, place, markup: document.body.outerHTML });
     add('whole');
     // What is one press away: the list of each value, the menu of a note, and the question before a flight without its report.

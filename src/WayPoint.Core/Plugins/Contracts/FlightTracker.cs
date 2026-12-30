@@ -12,6 +12,7 @@ public enum TrackerSign { TrackingStarted, OnGround, Flying, Completed, ReportSe
 public enum TrackerStep { Refresh, Start, Complete, Submit, Continue, Next, Forward }
 
 /// <summary>wayPoint's own values for the flight, to compare with what the window shows.</summary>
+/// <param name="Callsign">Null only in the look before a flight, where the airports decide and nothing is pressed.</param>
 public sealed record TrackedFlight(string? Callsign, string? From, string? To)
 {
     public bool Complete => !string.IsNullOrWhiteSpace(Callsign) && !string.IsNullOrWhiteSpace(From) && !string.IsNullOrWhiteSpace(To);

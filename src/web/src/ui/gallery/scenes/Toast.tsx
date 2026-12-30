@@ -12,7 +12,7 @@ export const views = ['none', 'plain', 'action', 'long', 'dialog', 'landing', 'd
 
 /** The two alerts that say their text too, over the page they come on. */
 const ALERTS: Record<string, { title: string; body: string }> = {
-  landing: { title: 'Your landing', body: "Landing rate 1,182 ft/min. wayPoint can't tell the G." },
+  landing: { title: 'Your landing', body: "Landing rate 1,182 ft/min. G: no reading." },
   descent: { title: 'Top of descent in 5 min', body: 'By your plan and your speed now, about 14:32Z.' },
 };
 

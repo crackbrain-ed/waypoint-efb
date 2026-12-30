@@ -5,6 +5,7 @@ import { airlineState, eventsStates, type EventsAt, type EventsFlight, type Even
 import type { Snapshot } from '../state.ts';
 import { CHOSEN, eventsView, flying, net, own } from '../testing/eventsViews.ts';
 import { before } from '../testing/beforeViews.ts';
+import { dispatchViews } from '../testing/dispatchViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 
@@ -13,15 +14,16 @@ const pressWords = {
   connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window',
 };
 import { learn } from '../tools.ts';
-import { eventsPage, flightNow, footEvents, goesTo, linkOf, linkWords, whenOf, type EventsTold } from './events.ts';
+import { eventNotes, eventsPage, flightNow, footEvents, goesTo, linkOf, linkWords, whenOf, type EventsTold } from './events.ts';
 
+Object.assign(globalThis, { __TABLET__: false });
 afterEach(() => learn(wholeCatalogue()));
 const NOW = '2026-06-10T09:50:00Z', served = new Set(['XEXA', 'XEXB', 'XEXC', 'XEXD']), READ = '2026-06-10T09:46:00Z';
 const told = (view: EventsView, more: Partial<EventsTold> = {}): EventsTold => ({
   s: before('vamsysVatsim').snapshot, view, flight: CHOSEN, served, airline: 'Example Air', connected: true, reads: true, flightOpen: false, signedIn: true, refused: { airline: null, network: null }, waits: { airline: null, network: null },
   networkReading: false, all: false, picked: null, infoOf: () => null, silent: false, ...more,
 });
-const states = Object.keys(eventsStates) as EventsAt[], bare = (text: string) => text.replace(/…/, '');
+const states = Object.keys(eventsStates) as EventsAt[];
 
 test("E13.5: every state of the airline's reading has today's sentence and presses, whatever stands around it", () => {
   let walked = 0;
@@ -32,7 +34,7 @@ test("E13.5: every state of the airline's reading has today's sentence and press
       const view = eventsView({ airline: { at, readAt, off, ...(!some && { events: [] }) } }), today = airlineState({ view, name, connected, reads, flightOpen, signedIn, refused, waits });
       const { state, read, again, beside } = eventsPage(told(view, { airline: name, connected, reads, flightOpen, signedIn, refused: { airline: refused, network: null }, waits: { airline: waits, network: null } })).airline;
       const say = JSON.stringify({ at, readAt, some, flightOpen, signedIn, connected, reads, refused, waits, name, off });
-      assert.deepEqual(state && { words: state.text, reads: state.reads, presses: state.links.map((l) => l.text) }, today && { words: bare(today.words), reads: !!today.reads, presses: today.presses.filter((p) => !(waits && connected && reads && (p === 'again' || p === 'read'))).map((p) => pressWords[p]) }, say);
+      assert.deepEqual(state && { words: state.text, reads: state.reads, presses: state.links.map((l) => l.text) }, today && { words: today.words, reads: !!today.reads, presses: today.presses.filter((p) => !(waits && connected && reads && (p === 'again' || p === 'read'))).map((p) => pressWords[p]) }, say);
       // One sentence and one press each: what stands in the state is not beside the time as well.
       assert.ok(!(again && state?.links.some((l) => l.text === again.text)), say);
       assert.ok(!(state && beside && state.text === beside.text), say);
@@ -56,7 +58,7 @@ test("E13.5: every state of the network's reading has today's sentence and press
     const view = eventsView({ networkAt: at, networkReadAt: readAt }), { state, again, beside, none } = eventsPage(told(view, { networkReading: reading, refused: { airline: null, network: refused }, waits: { airline: null, network: waits } })).network, say = JSON.stringify({ at, readAt, reading, refused, waits });
     if (at === 'notInUse') { assert.deepEqual([state!.text, state!.links.map((l) => l.text), again], ['Plugin off.', ['Go to Plugins'], null], say); continue; }
     // As the page before said it.
-    const today = readAt && (reading || waits) ? null : reading ? "Reading VATSIM's events" : waits ?? refused ?? (at === 'noAnswer' ? "VATSIM's events could not be read." : at === 'none' ? 'Not read yet.' : null);
+    const today = readAt && (reading || waits) ? null : reading ? "Reading VATSIM's events" : waits ?? refused ?? (at === 'noAnswer' ? (readAt ? "No newer list: VATSIM didn't answer." : "VATSIM's events were not read.") : at === 'none' ? 'Not read yet.' : null);
     assert.equal(state?.text ?? null, today, say);
     assert.deepEqual(state?.links.map((l) => l.text) ?? [], today === null || reading || waits ? [] : [at === 'none' && !refused ? 'Read now' : 'Read again'], say);
     assert.equal(beside?.text ?? null, !readAt ? null : reading ? "Reading VATSIM's events" : waits, say);
@@ -112,6 +114,29 @@ test('risk 2: the open flight gives its real landing time, with the clock of the
   Object.assign(off, { simTime: '2026-01-10T19:24:10+00:00' });
   assert.deepEqual(flightNow(off, 'cruise'), was, `${moved}`);
   for (const stage of ['taxiIn', 'onStand'] as const) assert.equal(flightNow(s, stage)!.landed, true);
+});
+
+test('risk 2: late, an event counts when the flight really leaves and lands, not by the plan', () => {
+  const flight = (stage: 'vatsim-ready' | 'vatsim-taxi-out', change: (s: Snapshot) => void) => { const s = load(stage); s.now = '2026-01-10T10:33:00Z'; change(s); return [s, flightNow(s, stage === 'vatsim-ready' ? 'prepare' : 'taxiOut')!] as const; };
+  const there = ([s, f]: ReturnType<typeof flight>, start: string, end: string) => { const day = (t: string) => `2026-01-10T${t}:00Z`, { from, to } = footEvents(eventsView({ now: s.now, network: [net(1, 'Morning', { airports: [f.from!, f.to!], start: day(start), end: day(end) })], airline: { events: [] } }), { ...f, online: true }, null); return [!!from, !!to]; };
+  const gate = flight('vatsim-ready', (s) => { s.flight!.weather!.arrival!.atLanding!.for = '2026-01-10T11:13:00Z'; }), taxi = flight('vatsim-taxi-out', (s) => { s.flight!.figures.offBlocksAt = s.now; delete s.flight!.weather!.arrival!.atLanding; });
+  for (const f of [gate, taxi]) {
+    // On at the planned landing, and over at the real one.
+    assert.deepEqual(there(f, '10:00', '11:00'), [true, false]);
+    // Begun after the planned times, and on at the real ones.
+    assert.deepEqual([there(f, '10:20', '12:00'), there(f, '11:00', '12:00')], [[true, true], [false, true]]);
+  }
+  const hour = flight('vatsim-ready', (s) => { s.now = '2026-01-10T11:03:00Z'; delete s.flight!.weather!.arrival!.atLanding; });
+  assert.deepEqual([there(hour, '10:00', '11:30'), there(hour, '11:35', '12:00')], [[true, false], [false, true]]);
+  assert.equal(flight('vatsim-ready', (s) => { s.now = '2026-01-10T09:50:00Z'; })[1].departs, load('vatsim-ready').flight!.plan!.times.offBlocks);
+});
+
+test('risk 2: once the planned departure has gone by the notes of Dispatch go by now: one that was on then and is over is not told, one that began since is', () => {
+  const s = dispatchViews.file()[0], planned = new Date(Date.parse(s.now) - 30 * 60000).toISOString();
+  Object.assign(s.flight!.values!.departureTime!, { value: planned });
+  const ago = (minutes: number) => new Date(Date.parse(s.now) - minutes * 60000).toISOString(), of = (start: number, end: number, name: string) => own(name, name, { airports: [flightNow(s, 'prepare')!.to!], start: ago(start), end: ago(end) });
+  const told = eventNotes(s, eventsView({ now: s.now, network: [], airline: { events: [of(60, 10, 'Over'), of(20, -60, 'Begun')] } }), 'prepare', true).map((n) => n.text).join();
+  assert.ok(!told.includes('Over') && told.includes('Begun'), told);
 });
 
 test('EV5: a focus airport counts at itself, any other event at the airports it goes to as well, and the network only online', () => {

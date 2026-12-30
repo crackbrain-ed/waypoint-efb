@@ -24,17 +24,22 @@ public abstract partial class PlanSessionSetUp
     protected readonly List<VPilotCommand> _asked = [];
     protected readonly List<FilingJob> _jobs = [];
     protected VPilotState _plugin = Connected;
+    protected double _feet = 25000;
+    /// <summary>The logon every entry of the pilot has from here on; null while the network tells none.</summary>
+    protected DateTimeOffset? _since;
 
     protected string? Step => Flight(_t).Away?.Step;
     protected CommandResult Press(AwayPress press) => _session.PressAway(_session.FlightId!, press, At(_t));
     protected string[] Told => [.. (Flight(_t).Alerts ?? []).Where(a => a.Kind == ToastKind.Away).Select(a => a.Title)];
+
+    protected NetworkPilot? Dated(NetworkPilot? pilot) => pilot is null ? null : pilot with { Since = pilot.Since ?? _since };
 
     /// <summary>One second as the worker runs it: the sim, a turn of vPilot, and the filing's look.</summary>
     protected void Second(int seconds = 1)
     {
         for (var i = 0; i < seconds; i++)
         {
-            Go(1, t => Air(25000, t));
+            Go(1, t => Air(_feet, t));
             Turn();
         }
     }
@@ -105,15 +110,18 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     [Fact]
     public void Away_and_back_with_the_same_plan_files_nothing()
     {
+        _since = At(0);
         Cruise();
         Assert.True(Flight(_t).CanStepAway);
         Leave();
         var away = Flight(_t).Away!;
         Assert.True(away.Offline);
         Assert.False(Flight(_t).CanStepAway);
-        Feeds(null, 10);
+        Feeds(null, 1);
         Assert.Null(Flight(_t).OffSince);
         Return();
+        Assert.True(At(_t) - away.Since < TimeSpan.FromSeconds(30));
+        _since = At(_t);
         Feeds(Pilot(), 1);
         Assert.Equal(("back", "4021"), (Step, Flight(_t).Away!.Squawk));
         Assert.True(Flight(_t).Away!.Attached);
@@ -125,6 +133,82 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Feed(Pilot());
         Second();
         Assert.True(Flight(_t).CanStepAway);
+    }
+
+    /// <summary>The network's data still lists the connection before, or the logon proves nothing.</summary>
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(5, 0)]
+    [InlineData(null, 5)]
+    [InlineData(0, null)]
+    public void An_entry_with_the_logon_of_before_is_not_believed_before_the_wait_is_over(int? before, int? after)
+    {
+        _since = before is { } b ? At(b) : null;
+        Cruise();
+        Leave();
+        var gone = Flight(_t).Away!.Since;
+        Return();
+        _since = after is { } a ? At(a) : null;
+        while (At(_t + 15) - gone < AwayRule.FeedLag)
+        {
+            Feeds(Pilot(), 1);
+            Assert.Equal("lookingForPlan", Step);
+        }
+        Feeds(Pilot(), 1);
+        Assert.Equal("back", Step);
+    }
+
+    /// <summary>Only the network's own two times are compared, never one with this PC's clock.</summary>
+    [Theory]
+    [InlineData(-600)]
+    [InlineData(600)]
+    public void The_PC_s_clock_ahead_or_behind_changes_nothing(int seconds)
+    {
+        _since = At(seconds);
+        Cruise();
+        Leave();
+        Return();
+        Feeds(Pilot(), 1);
+        Assert.Equal("lookingForPlan", Step);
+        _since = At(_t + seconds);
+        Feeds(Pilot(), 1);
+        Assert.Equal("back", Step);
+    }
+
+    /// <summary>Without the client's word a later logon shows the connection sooner, and files nothing sooner.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Connected_by_hand_without_the_plugin_a_missing_plan_is_filed_no_sooner(bool told)
+    {
+        if (told) _since = At(0);
+        Cruise();
+        Leave();
+        _plugin = new VPilotState.None();
+        Feeds(null, 1);
+        if (told) _since = At(_t);
+        Feeds(NoPlan, 1);
+        Assert.Equal(told ? "lookingForPlan" : "away", Step);
+        var lists = 1;
+        for (; _jobs.Count == 0 && lists < 20; lists++) Feeds(NoPlan, 1);
+        Assert.Equal(9, lists);
+    }
+
+    [Fact]
+    public void After_a_second_end_nobody_asked_for_its_entry_is_not_the_third_connection_s()
+    {
+        _since = At(0);
+        Cruise();
+        Drop();
+        Reconnect();
+        _since = At(_t);
+        Feeds(NoPlan, 1);
+        Drop();
+        Assert.Equal(("away", true), (Step, Away!.Unasked));
+        _plugin = Connected;
+        Second();
+        Feeds(Pilot(), 1);
+        Assert.Equal("lookingForPlan", Step);
     }
 
     [Fact]
@@ -334,12 +418,14 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     [InlineData(false)]
     public void VPilot_connected_as_another_flight_is_ended_only_by_the_pilots_press(bool ends)
     {
+        _since = At(0);
         Cruise();
         Leave();
         _plugin = new VPilotState.Connected("XAMPLE9", "XTWN");
         Press(AwayPress.Back);
         Second();
-        Feed(null);
+        // Begun later, and still another flight's.
+        Feed(Pilot() with { Callsign = "XAMPLE9", Since = At(_t) });
         Second(2);
         Assert.Equal(("connectedAs", "XAMPLE9"), (Step, Flight(_t).Away!.Observer));
         Assert.Empty(_asked);
@@ -440,11 +526,13 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     [Fact]
     public void A_connection_that_ends_before_the_plan_was_found_is_told_and_the_pilot_may_stay_away()
     {
+        _since = At(0);
         Cruise();
         Leave();
-        Second(150);
         Return();
-        Second(5);
+        // The list still has the first connection when the second one ends.
+        Feeds(Pilot(), 1);
+        var second = At(_t);
         _plugin = Off;
         Second();
         Assert.Equal(("connectByHand", null, true), (Step, Flight(_t).Away!.Line, Flight(_t).Away!.Offline));
@@ -460,6 +548,33 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Assert.Equal("away", Step);
         Assert.Null(Flight(_t).OffSince);
         Assert.Single(_asked);
+        // Now it has the second one, and the pilot is on with a third.
+        _plugin = Connected;
+        Second();
+        _since = second;
+        Feeds(Pilot(), 1);
+        Assert.Equal("lookingForPlan", Step);
+    }
+
+    /// <summary>The second connection was seen: a third one is told from it.</summary>
+    [Fact]
+    public void A_connection_seen_in_the_return_is_the_one_the_next_is_told_from()
+    {
+        _since = At(0);
+        Cruise();
+        Leave();
+        Return();
+        _since = At(_t);
+        Feeds(NoPlan, 1);
+        _plugin = Off;
+        Second();
+        _plugin = Connected;
+        Second();
+        Feeds(Pilot(), 1);
+        Assert.Equal("lookingForPlan", Step);
+        _since = At(_t);
+        Feeds(Pilot(), 1);
+        Assert.Equal("back", Step);
     }
 
     [Fact]
@@ -499,9 +614,9 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Press(AwayPress.Back);
         Feed(null);
         Second();
-        Assert.Equal(("connectByHand", "wayPoint can't tell the aircraft type: connect in vPilot."), (Step, Flight(_t).Away!.Line));
+        Assert.Equal(("connectByHand", "wayPoint doesn't know the aircraft type."), (Step, Flight(_t).Away!.Line));
         Second(40);
-        Assert.Equal("wayPoint can't tell the aircraft type: connect in vPilot.", Flight(_t).Away!.Line);
+        Assert.Equal("wayPoint doesn't know the aircraft type.", Flight(_t).Away!.Line);
         Assert.Empty(_asked);
     }
 
@@ -570,12 +685,14 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     [Fact]
     public void Connected_by_hand_while_away_goes_on_to_the_plan()
     {
+        _since = At(0);
         Cruise();
         Leave();
-        Second(150);
         _plugin = Connected;
         Second();
+        Feeds(Pilot() with { Callsign = "XAMPLE9", Since = At(_t) }, 1);
         Assert.Equal("lookingForPlan", Step);
+        _since = At(_t);
         Feeds(Pilot(), 1);
         Assert.Equal("back", Step);
         Assert.Empty(_asked);
@@ -584,11 +701,19 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     [Fact]
     public void A_missing_plan_is_filed_once_and_then_waited_for()
     {
+        _since = At(0);
         Cruise();
         Leave();
-        Second(150);
+        var gone = Flight(_t).Away!.Since;
         Return();
         var id = _session.FlightId!;
+        // The new connection shows with the first list, and its plan may still attach.
+        _since = At(_t);
+        while (At(_t + 15) - gone < AwayRule.FeedLag)
+        {
+            Feeds(NoPlan, 1);
+            Assert.Equal(("lookingForPlan", 0), (Step, _jobs.Count));
+        }
         Feeds(NoPlan, 1);
         Assert.Empty(_jobs);
         Feeds(NoPlan, 1);
@@ -603,6 +728,23 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Assert.Single(_jobs);
         Feeds(Pilot(), 1);
         Assert.Equal("back", Step);
+    }
+
+    [Theory]
+    [InlineData(true, "wayPoint did not file: VATSIM doesn't show you now.")]
+    [InlineData(false, "wayPoint did not file: VATSIM's data was not read.")]
+    public void A_press_the_network_does_not_bear_out_says_whether_it_answered(bool answers, string said)
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        Feeds(NoPlan);
+        var job = Assert.Single(_jobs);
+        if (answers) Feed(null);
+        Assert.False(_session.MayFile(_session.FlightId!, job.PlanId, At(answers ? _t : _t + 600)));
+        Assert.Equal("filing", Step);
+        Assert.StartsWith(said, Flight(_t).Away!.Line);
     }
 
     [Fact]
@@ -626,12 +768,14 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     [InlineData(AwayPress.File)]
     public void A_changed_plan_is_kept_or_filed_over_by_the_pilot_only(AwayPress press)
     {
+        _since = At(0);
         Cruise();
         Leave();
-        Second(150);
+        var gone = Flight(_t).Away!.Since;
         Return();
+        _since = At(_t);
         var changed = Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" });
-        Feeds(changed, 3);
+        Feeds(changed, 1);
         Assert.Equal(("planChanged", "XAAAB XZZZZ", "XAAAB XAAAC XAAAD XAAAE"), (Step, Flight(_t).Away!.Mine, Flight(_t).Away!.Theirs));
         Assert.Empty(_jobs);
         Assert.Equal(CommandResult.Ok, Press(press));
@@ -642,6 +786,13 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
             Assert.Empty(_jobs);
             return;
         }
+        // Pressed early, it is made when it could be made before.
+        while (At(_t + 15) - gone < AwayRule.FeedLag)
+        {
+            Assert.Equal(("filing", 0), (Step, _jobs.Count));
+            Feeds(changed, 1);
+        }
+        Feeds(changed, 1);
         var job = Assert.Single(_jobs);
         Assert.Equal("filing", Step);
         Assert.True(_session.MayFile(_session.FlightId!, job.PlanId, At(_t)));
@@ -649,6 +800,28 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Assert.Equal("filing", Step);
         Feeds(Pilot(), 1);
         Assert.Equal("back", Step);
+    }
+
+    /// <summary>File is pressed before the wait is over, and no list comes any more.</summary>
+    [Fact]
+    public void A_filing_asked_for_early_stops_when_the_list_does_and_files_nothing()
+    {
+        _since = At(0);
+        Cruise();
+        Leave();
+        Return();
+        _since = At(_t);
+        Feeds(Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" }), 1);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.File));
+        Second(5);
+        Assert.Equal(("filing", 0), (Step, _jobs.Count));
+        Second(300);
+        var job = Assert.Single(_jobs);
+        Assert.False(_session.MayFile(_session.FlightId!, job.PlanId, At(_t)));
+        Assert.NotNull(Flight(_t).Away!.Button);
+        Assert.Null(_store.LoadUnfinished()!.State.Away!.FiledAt);
+        Second(60);
+        Assert.Single(_jobs);
     }
 
     [Fact]
@@ -762,18 +935,35 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     public void A_restart_while_away_shows_it_and_repeats_nothing()
     {
         OnTheProgramsFile();
+        _since = At(0);
         Cruise();
         Leave();
         Feeds(null, 1);
-        _session.Shutdown(At(_t));
-        Reopen();
-        Connect(_t);
-        Second(3);
-        _session.Resume(_session.FlightId!, At(_t));
+        RestartNow();
         Second(5);
         Assert.Equal("away", Step);
         Assert.Empty(_asked);
         Assert.Empty(Told);
+        // The logon of before is in the file.
+        Return();
+        _since = At(_t);
+        Feeds(Pilot(), 1);
+        Assert.Equal("back", Step);
+    }
+
+    /// <summary>wayPoint did not see whether the connection of the return ended while it was closed.</summary>
+    [Fact]
+    public void After_a_restart_in_the_return_a_later_logon_proves_nothing()
+    {
+        OnTheProgramsFile();
+        _since = At(0);
+        Cruise();
+        Leave();
+        Return();
+        _since = At(_t);
+        RestartNow();
+        Feeds(Pilot(), 1);
+        Assert.Equal("lookingForPlan", Step);
     }
 
     [Fact]
@@ -844,17 +1034,38 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     }
 
     [Fact]
-    public void An_aircraft_that_starts_down_early_calls_the_pilot_as_before_and_the_time_is_now()
+    public void An_aircraft_that_starts_down_calls_the_pilot_at_once_each_time_also_where_it_may_only_change_its_level()
     {
+        const string down = "Your aircraft has started down";
+        _change = Far;
         Cruise();
+        void Down()
+        {
+            var (from, feet) = (_t, _feet);
+            Seconds(50, t => Air(_feet = feet - (t - from + 1) * 30, t));
+            Assert.Equal(FlightStage.Cruise, At_(_t).Stage.Id);
+        }
+        Assert.True(Flight(_t).CanStepAway);
+        Down();
+        Assert.False(Flight(_t).CanStepAway);
+        Second(125);
+        Assert.True(Flight(_t).CanStepAway);
+        // Data too old asks first.
+        Feed(Pilot());
+        Second();
         Leave();
         Feed(null);
         Second();
         Assert.True(BackBy!.About > At(_t).AddMinutes(5));
-        var from = _t;
-        Seconds(120, t => Air(25000 - (t - from) * 30, t));
-        Assert.Contains("Your aircraft has started down", Told);
+        Assert.DoesNotContain(down, Told);
+        Down();
+        Assert.Contains(down, Told);
         Assert.Equal(("topOfDescent", 0d, At(_t)), (BackBy!.By, BackBy.Nm, BackBy.About));
+        Second(250);
+        Assert.DoesNotContain(down, Told);
+        Assert.True(BackBy!.About > At(_t).AddMinutes(5));
+        Down();
+        Assert.Contains(down, Told);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 // The one sentence of a stage. Of several that have something to say the most urgent is said: a failed thing, the pilot's turn, a caution,
 // what is at work, then a plain line.
 import { warningSay } from '../brief.ts';
+import { TRY_AGAIN, UNANSWERED } from '../phrases.ts';
 import type { Snapshot } from '../state.ts';
 import { screenStage } from '../flightScreen.ts';
 import { waitingForFlight } from '../viewModel.ts';
@@ -32,11 +33,10 @@ const stands = (s: Snapshot): boolean => live.sim(s) === 'paused' || silent(s);
 /** Every reading is as old as the last one of the sim: its time, or null where nobody can say when. Undefined while the readings go on. */
 export const allOldSince = (s: Snapshot, page: Page): string | null | undefined => (page.lost || stands(s) ? live.simReadAt(s) : undefined);
 
-export const UNANSWERED = "wayPoint isn't answering.";
 /** There is a fault in what draws it. */
 export const CANT_SHOW = { page: "This page can't be shown.", part: "This part can't be shown." } as const;
 /** The code of a page did not come, or is not there yet. */
-export const noPage = (why: 'failed' | 'late') => ({ tone: why === 'failed' ? 'failed' as const : 'caution' as const, text: why === 'failed' ? "This page can't be loaded." : 'This page is not loaded yet.', press: { press: 'page.again', label: 'Try again' } });
+export const noPage = (why: 'failed' | 'late') => ({ tone: why === 'failed' ? 'failed' as const : 'caution' as const, text: why === 'failed' ? "This page can't be loaded." : 'This page is not loaded yet.', press: { press: 'page.again', label: TRY_AGAIN } });
 /** Nothing on the page is new any more, so nothing else is said but that the flight was not being saved. The time stands, and an age would stand with it: so the time of the values is said. */
 export function notAnswering(s: Snapshot, page: Page): StageSentence {
   const at = allOldSince(s, page), second = notSaved(s);
@@ -50,7 +50,7 @@ const listens = (s: Snapshot): string => (screenStage(s) !== 'prepare' && live.r
 export function withPause(s: Snapshot, page: Page, said: StageSentence | null, keep = false): StageSentence | null {
   if (page.lost || !stands(s)) return said;
   const at = allOldSince(s, page), quiet = silent(s), age = at && oldText(at, live.now(s), false), long = quiet ? sinceText(live.simReadAt(s)!, live.now(s)) : null, second = quiet ? listens(s) : undefined;
-  const text = quiet ? `No data from MSFS for ${long}.` : age ? `Sim paused. The values are ${age}.` : 'Sim paused.';
+  const text = quiet ? `No reading from MSFS for ${long}.` : age ? `Sim paused. The values are ${age}.` : 'Sim paused.';
   if (!said || (said.tone === 'plain' && !keep)) return { tone: 'plain', icon: quiet ? 'stale' : 'paused', text, ...(second && { second }) };
   return { ...said, second: [said.second, text, second].filter(Boolean).join(' ') };
 }

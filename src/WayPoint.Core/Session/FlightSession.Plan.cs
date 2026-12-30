@@ -42,7 +42,7 @@ public sealed partial class FlightSession
             // Set on the way out, so a flow built anew shows the same step, and none once it is not wanted.
             (p.PlannerOff, p.NetworkOff) = (KeptOut(On.Planner), KeptOut(On.Network));
             (p.Making, p.OpensWindow) = (MakingOf(p.FlightId), WindowWanted(p.FlightId));
-            (p.GivenBack, p.PressedInThisRun) = (_pressGivenBack == p.FlightId, _pressedInThisRun == p.FlightId);
+            p.GivenBack = _pressGivenBack == p.FlightId;
             var booking = _flight!.State.Booking;
             (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), BooksForMe && Site.Books is not null && ValuesToBook() is not null);
             (p.BookPressed, p.BookedAlready) = (OnlyLooks, booking is { Known: true });
@@ -425,6 +425,6 @@ public sealed partial class FlightSession
             new(Minutes(times.OffBlocks, times.TakeOff), Minutes(times.TakeOff, times.Landing),
                 Minutes(times.Landing, times.OnBlocks), Minutes(times.OffBlocks, times.OnBlocks)),
             p.InitialAltitudeFt, p.Callsign,
-            new(p.Fuel.RampKg, p.Fuel.RampKg - p.Fuel.LandingKg, p.Fuel.LandingKg), PlanFlow.Fixes(p));
+            new(p.Fuel.RampKg, p.Fuel.RampKg - p.Fuel.LandingKg, p.Fuel.LandingKg, p.InPounds), PlanFlow.Fixes(p));
     }
 }

@@ -37,7 +37,7 @@ public sealed class Answer<T> where T : notnull
     public Answer<TOther> As<TOther>() where TOther : notnull =>
         Known ? throw new InvalidOperationException("It is known.") : new(CantTell!, Given) { Miss = Miss };
 
-    public override string ToString() => Known ? "known" : $"can't tell: {CantTell}";
+    public override string ToString() => Known ? "known" : $"not known: {CantTell}";
 }
 
 /// <summary>Why nothing came from outside.</summary>
@@ -54,7 +54,7 @@ public static class Answer
         string.IsNullOrWhiteSpace(reason) ? throw new ArgumentException("A reason is needed.", nameof(reason)) : new(reason, given: true);
 
     /// <summary>Something came, and it is not what the service answers with.</summary>
-    public static Answer<T> Unreadable<T>() where T : notnull => Missed<T>("The answer can't be read.", new(NoAnswerReason.BadAnswer));
+    public static Answer<T> Unreadable<T>() where T : notnull => Missed<T>("The answer was not read.", new(NoAnswerReason.BadAnswer));
 
     internal static Answer<T> Missed<T>(string reason, OutsideMiss miss) where T : notnull => new(reason, given: true) { Miss = miss };
 

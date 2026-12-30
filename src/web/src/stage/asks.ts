@@ -3,6 +3,7 @@
 import { asksAgain } from '../askPlace.ts';
 import { askWorks, withoutPress } from '../dispatchRun.ts';
 import { ASK } from '../oldNames.ts';
+import { LOOK_FOR, TRY_AGAIN } from '../phrases.ts';
 import { clock } from '../startFields.ts';
 import type { PlanAsk, Snapshot, StepState } from '../state.ts';
 import { toolOfAsk, withRole, type Role } from '../tools.ts';
@@ -57,7 +58,7 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   const off = live.departureTime(s)?.value;
   return [
     ...copy('From', live.from(s)?.value), ...copy('To', live.to(s)?.value), ...copy('Reg', live.registration(s)?.value), ...copy('Type', live.aircraftType(s)?.value),
-    ...(off ? copy('Departure', `${shortDate(off)} ${formatTime(off)}`, clock(off)) : []), ...copy('Network', isOnline(scenario(s)) ? nameFor('network') : 'Offline'),
+    ...(off ? copy('Off blocks', `${shortDate(off)} ${formatTime(off)}`, clock(off)) : []), ...copy('Network', isOnline(scenario(s)) ? nameFor('network') : 'Offline'),
     ...(ask.window === 'stopped' && !ask.mayBeBooked && !notThere({ s, ask }) && !BOOKS.includes(ask.activity?.at ?? '') ? [{ name: 'Then press', shown: 'Create Booking', copied: null }] : []),
   ];
 }
@@ -72,6 +73,11 @@ const saidBooked = (ask: PlanAsk): boolean =>
 
 /** The core's own word for the one button that makes wayPoint book. */
 const BOOK = 'Book it for me';
+/**
+ * Trying again only looks: after a press with its time, or after "I've booked it", told by the title. Beside an open booking alone, or once
+ * the note of presses is read again, wayPoint may book.
+ */
+const onlyLooks = (ask: PlanAsk): boolean => (ask.openPress ? !!ask.openPress.at : !!ask.mayBeBooked && /^Check your booking\b/.test(ask.title));
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
@@ -81,7 +87,7 @@ const makePlan = (c: AskCase): AskPresses => {
     read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
-  const retry = airline && ask.canRetry ? press(c, 'dis.retry', 'Try again', 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
+  const retry = airline && ask.canRetry ? press(c, 'dis.retry', onlyLooks(ask) ? LOOK_FOR : TRY_AGAIN, 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
   const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
     filled, copies: airline ? bookingCopies(s, ask) : [],
@@ -114,10 +120,10 @@ const submitFiling = (c: AskCase): AskPresses => {
 const connect = (c: AskCase): AskPresses => {
   const { s, ask } = c, { callsign, type } = live.connect(s) ?? {};
   // While wayPoint connects only its countdown can be stopped, and another press on its way never holds that back.
-  if (ask.countdown) return { ways: [press(c, 'dis.stop', 'Stop the countdown', 'stopped', { round: ask.countdown.round })] };
+  if (ask.countdown) return { ways: [{ ...press(c, 'dis.stop', 'Stop', 'stopped', { round: ask.countdown.round }), name: ask.id === 'disconnect' ? 'Stop: disconnecting' : 'Stop: connecting' }] };
   if (ask.anyway) return { filled: press(c, 'dis.connectAnyway', 'Connect anyway', 'headset'), ways: [skip(c)] };
   if (c.works) return { ways: [skip(c)] };
-  const again = ask.canRetry ? press(c, 'dis.connectAgain', 'Try again', 'refresh') : null, seen = unseen(ask) ? done(c) : null;
+  const again = ask.canRetry ? press(c, 'dis.connectAgain', TRY_AGAIN, 'refresh') : null, seen = unseen(ask) ? done(c) : null;
   return { filled: again ?? seen, ways: [again && seen, skip(c)], copies: [...copy('Callsign', callsign), ...copy('Type', type)] };
 };
 function connectSays({ s, ask }: AskCase) {
@@ -147,7 +153,7 @@ const takes = ({ s, ask }: AskCase) => (p: AskPress): boolean => {
 };
 /** The ways on from an ask: those of its step by the core's table, in its order, then what only the ask itself knows. Where both have a press it has the ask's words. */
 export function waysOut(c: AskCase, st: StepState | null, main: AskPress | null, own: AskPress[]): AskPress[] {
-  const { filled, outs } = st ? noteOuts(st, { flight: c.flight, lost: c.lost, scenario: scenario(c.s), press: c.ask.openPress?.at ?? null, takes: takes(c) }) : { filled: null, outs: inOrder<AskPress>([]) };
+  const { filled, outs } = st ? noteOuts(st, { flight: c.flight, lost: c.lost, scenario: scenario(c.s), press: c.ask.openPress?.at ?? null, looks: onlyLooks(c.ask), takes: takes(c) }) : { filled: null, outs: inOrder<AskPress>([]) };
   const table = [filled, ...outs.on, ...outs.without, ...outs.stop].filter((p) => p !== null).map((p) => own.find((o) => same(o, p)) ?? { ...p, ...((p.press === 'dis.skip' || p.press === 'dis.done') && asksAgain({ type: p.press === 'dis.skip' ? 'skip' : 'done', ask: c.ask.id }) && { again: true as const }) });
   const all = [...table, ...own], { on, without, stop } = inOrder(all.filter((p, i) => !(main && same(main, p)) && all.findIndex((x) => same(x, p)) === i));
   return [...on, ...without, ...stop];
@@ -180,7 +186,7 @@ export const askRows: Record<PlanAsk['id'], AskRow> = {
   submitFiling: {
     stop: 'file', act: 'act.file', icon: 'globe', presses: submitFiling,
     says: ({ s, ask }) => (ask.window || live.filing(s)?.canOpen || (unseen(ask) && ask.mayBeFiled) ? null
-      : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('Submit the flight plan at {network}.') }),
+      : { text: isAirline(scenario(s)) && live.filing(s)?.onBooking !== false ? say("Press Send to {network} on your booking at your airline's site.") : say('File your flight plan on {network}.') }),
   },
   // The pilot's alone: wayPoint loads nothing into the aircraft.
   loadAtOrigin: { stop: 'start', act: null, icon: 'plane', presses: (c) => own(c) },
@@ -230,40 +236,55 @@ const PILOTS = { plan: ['inBrowser', 'noRuntime'], book: ['yours', 'closed', 'no
 export const notThere = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): boolean =>
   ask.id === 'makePlan' && !!ask.stalled && (!ask.activity || (!ask.openPress && (isAirline(scenario(s)) ? !!ask.mayBeBooked && PILOTS.book.includes(ask.activity.at) : PILOTS.plan.includes(ask.activity.at))));
 
+/** The tracker's asks in the core's own words need their title: only what it says of wayPoint's handling stands alone. */
+const TITLED = /^(Your booking is ready|Press Next, then Start Flight there|Press Complete Flight, then Submit there)\.( wayPoint never sends it for you\.)?$/;
+/** The refresh is what is left to do there. No state of the core tells it from the lines that ask for something else. */
+const REFRESH_LEFT = /^(Your booking is ready\.$|wayPoint needs you: (open wayPoint, or press refresh|press refresh|refresh) )/;
 /** What is asked, in one sentence: where wayPoint is or was at it, the core's own line says how it stands; else its title, and what to do. */
 export function askSays(c: AskCase, row: AskRow, label: string | undefined): { text: string; second?: string } {
   const { ask, s } = c, own = row.says?.(c);
   if (ask.differs) return { text: ask.differs.said, second: ask.differs.then };
   if (own) return own;
   const line = unpressed(ask.line, label).replace(/^wayPoint needs you: (.)/, (_, c: string) => c.toUpperCase());
-  if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
+  if (notThere(c)) return { text: /[.?]$/.test(ask.title) ? ask.title : `${ask.title}.`, second: line };
   if (ask.amber) return { text: 'Parking brake released.', second: line };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
-  if (ask.window || ask.activity || ask.said) return { text: line };
+  if (line && !TITLED.test(ask.line) && (ask.window || ask.activity || ask.said)) return { text: line };
   return { text: `${ask.title.replace(/\.$/, '')}.`, second: line || undefined };
 }
 
-/** What the tracker does with an older booking, for as long as the flight is booked or its plan is waited for. Of no use while nobody knows whether it is booked, or where a look found no booking. */
+/** What the tracker does with an older booking: said only where one is open, as the pilot can act on it there. */
 export const remind = ({ s, ask }: Pick<AskCase, 's' | 'ask'>): string | null =>
-  (ask.id === 'makePlan' && !ask.openPress && ask.activity?.at !== 'cantTell' && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
+  (ask.id === 'makePlan' && !ask.openPress && ['bookingOpen', 'alreadyBooked'].includes(ask.activity?.at ?? '') && isAirline(scenario(s)) && live.flow(s)?.includes(withRole('tracker')) ? say('{tracker} flies your oldest open booking first.') : null);
 
 /** Of the booking: wayPoint has no page of the airline open, so it sees none. */
 const NO_PAGE: readonly string[] = ['closed', 'noRuntime', 'limited'];
-const SEES = 'wayPoint will see it.', UNSEEN = "wayPoint can't see it: press Done.";
+const SEES = 'wayPoint will see it.', CANT_CHECK = "wayPoint can't check this.", UNSEEN = "wayPoint can't check this. Press Done when it is done.";
+function refreshEnds({ line }: PlanAsk): string {
+  if (!REFRESH_LEFT.test(line)) return CANT_CHECK;
+  return TITLED.test(line) ? "wayPoint can't check this. Press Done when it shows." : line.includes('booking') ? 'Press Done when it shows.' : 'Press Done when your booking shows.';
+}
 /**
  * How what is asked ends: wayPoint sees it, or the pilot says it. Only where the core really looks (`kind`), and not beside a line that says so.
  * Null while wayPoint works, and without the core, which sees nothing then.
  */
 export function closes({ s, ask, lost, works }: AskCase): string | null {
-  if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest' || /\bpress Done\b|wayPoint (sees|will see|goes on by itself|files after that|reads the plan after that)/i.test(ask.line)) return null;
+  if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest') return null;
+  if (unseen(ask) && ask.amber) return CANT_CHECK;
+  if (/wayPoint (sees|will see|goes on by itself|files after that|reads the plan after that)/i.test(ask.line)) return null;
+  // Done there is for a flight that is tracking already: one that is started now wayPoint sees.
+  if (/\bpress Done\b/i.test(ask.line) && (ask.id !== ASK.start || unseen(ask))) return null;
   if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';
   if (ask.id === 'makePlan') {
-    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.line) ? null : 'Nothing is read until you press.';
+    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint (then reads the plan|reads it again when you press)/.test(ask.line) ? null : 'Nothing is read until you press.';
     const at = ask.activity?.at;
-    return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint sees the booking.' : null;
+    return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint will see a booking you make.' : null;
   }
-  if (unseen(ask)) return ask.amber ? "wayPoint can't see this." : ask.canDone ? UNSEEN : null;
+  if (unseen(ask)) return !ask.canDone ? null : ask.id === ASK.refresh ? refreshEnds(ask) : UNSEEN;
   // The network's data can't be read now, and nobody knows when it can.
   if ((ask.id === 'submitFiling' || ask.id === 'connect' || ask.id === 'disconnect') && live.networkWhy(s)) return null;
-  return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after Submit.' : SEES;
+  // Once the aircraft moves the filings are not read any more. A plan that may be filed already: nothing promises that it will show.
+  if (ask.id === 'submitFiling' && live.active(s)) return ask.mayBeFiled ? say("{network} doesn't show it yet.") : null;
+  if (ask.id === 'submitFiling' && ask.mayBeFiled) return say("{network} doesn't show it yet. wayPoint keeps looking.");
+  return ask.id === 'submitFiling' && !ask.window ? 'wayPoint will see it, about 2 min after you file it.' : SEES;
 }

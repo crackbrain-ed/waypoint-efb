@@ -26,14 +26,14 @@ test('a month says over how many flights a figure goes, and that one is still to
   const waits = first((v) => { Object.assign(v.chapters.months[0], { airMinutes: { value: null, counted: 0, of: 4 }, waiting: 4 }); v.chapters.months[0].across.waits = true; });
   assert.equal(waits.lead, '4 flights, air time not worked out yet.');
   assert.match(waits.say, /Most wind across: not worked out yet\.$/);
-  assert.deepEqual(storyOf(change((v) => { v.chapters.unreadable = 2; }), noName).notes, ["2 flights can't be read and are in no month."]);
+  assert.deepEqual(storyOf(change((v) => { v.chapters.unreadable = 2; }), noName).notes, ["2 flights not read: in no month."]);
 });
 
 test('the marks: none under five flights, no word of a run that ended, and how many flights the next round number leaves out', () => {
   assert.equal(marksOf(youViews.few()), null);
   const told = (to: (view: Insights) => void) => Object.fromEntries(marksOf(change(to))!.map((f) => [f.id, [f.value, f.note]]));
   const all = told((v) => { v.marks!.unreadable = 3; v.marks!.across = { flight: null, counted: 0, of: 40, asMuch: 0, waits: false }; v.marks!.ahead = { flight: null, counted: 12, of: 40, asMuch: 0, waits: false }; });
-  assert.deepEqual(all.next, ['50 flights, 10 to go', "3 flights that can't be read are not counted"]);
+  assert.deepEqual(all.next, ['50 flights, 10 to go', "3 flights not read, not counted"]);
   assert.deepEqual([all.across, all.ahead], [['Not recorded', undefined], ['None', 'over 12 of 40 flights']]);
   assert.equal(told((v) => { v.marks!.run = null; }).run, undefined);
   assert.deepEqual(told((v) => { v.marks!.run = null; v.withoutValues = 2; }).run, ['Not worked out yet', undefined]);
@@ -63,6 +63,6 @@ test('a year without a first landing says so only when every landing of it can b
   const told = (to: (view: Insights) => void) => { const { say, notes } = yearOf(change((v) => { v.chapters.years[1].year.firstLandings = []; for (const r of v.logbook) r.to ??= 'XEXB'; to(v); }), '2025')!; return [say, notes]; };
   const lost = (year: string) => (v: Insights) => { v.logbook.find((r) => r.date.startsWith(year))!.to = null; };
   assert.deepEqual(told(lost('2026')), ['No first landing in 2025.', []]);
-  assert.deepEqual(told(lost('2025')), ["wayPoint can't tell where every flight of 2025 landed.", []]);
-  assert.deepEqual(told((v) => { v.chapters.unreadable = 1; }), [null, ["1 flight can't be read and is in no year."]]);
+  assert.deepEqual(told(lost('2025')), ["wayPoint doesn't know where every flight of 2025 landed.", []]);
+  assert.deepEqual(told((v) => { v.chapters.unreadable = 1; }), [null, ["1 flight not read: in no year."]]);
 });

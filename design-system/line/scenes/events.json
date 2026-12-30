@@ -755,7 +755,7 @@
      "again": null,
      "beside": null,
      "state": {
-      "text": "Couldn't read again: you're signed out of vAMSYS.",
+      "text": "No newer list: you're signed out of vAMSYS.",
       "reads": false,
       "links": [
        {
@@ -775,7 +775,7 @@
      "again": null,
      "beside": null,
      "state": {
-      "text": "VATSIM's events could not be read.",
+      "text": "VATSIM's events were not read.",
       "reads": false,
       "links": [
        {
@@ -1662,7 +1662,7 @@
    },
    "page": null,
    "said": {
-    "text": "Couldn't read events.",
+    "text": "The events were not read.",
     "reads": false,
     "links": [
      {

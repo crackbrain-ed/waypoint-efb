@@ -24,6 +24,7 @@ public sealed partial class FlightSession
     /// <summary>What the last feed with the pilot under the flight's callsign showed, and the type the client connected with.</summary>
     private (AwayPlan? Plan, string? Squawk, bool Differed)? _lastOnline;
     private string? _lastType;
+    private OwnLogon _logon = new();
     /// <summary>The flight taken up from the file or resumed, until its connection was looked at once.</summary>
     private string? _takenUp;
 
@@ -36,7 +37,7 @@ public sealed partial class FlightSession
         Alerts.Clear();
         ForgetAltimeter();
         _messages.Clear();
-        (_off, _offAlert, _lastOnline, _lastType) = (new(), null, null, null);
+        (_off, _offAlert, _lastOnline, _lastType, _logon) = (new(), null, null, null, new());
         (_atc, _atcWatch, _atcLookedAt, _descentWatch) = (null, null, null, null);
         (_arrivalWatch, _atisStations, _standWatch) = (null, [], null);
         _away = new();
@@ -78,7 +79,8 @@ public sealed partial class FlightSession
     /// <summary>Shown once the aircraft has moved.</summary>
     private AtcAheadView? AtcView(DateTimeOffset now) =>
         FlownOnNetwork is not { Active: true } ? null : Network is not { } network ? AtcAheadView.Unread(OnNetwork.Names.Network)
-            : network.Places == PlacesTold.NotGiven ? null : network.Fresh(now) && _atc is { } atc ? atc : AtcAheadView.Unread(OnNetwork.Names.Network);
+            : network.Places == PlacesTold.NotGiven ? null : !network.Fresh(now) ? AtcAheadView.Unread(OnNetwork.Names.Network)
+            : _atc ?? AtcAheadView.WithoutPlaces(OnNetwork.Names.Network);
 
     private StoredFlight? FlownOnNetwork =>
         _flight is { Status: FlightStatus.Open, Start: not null } flight && Member is not null ? flight : null;
@@ -130,11 +132,13 @@ public sealed partial class FlightSession
     private void FollowAtc(ClientState link, DateTimeOffset now)
     {
         PruneMessages(now);
-        if (FlownOnNetwork is not { } flight) _off = new();
+        if (FlownOnNetwork is not { } flight) (_off, _logon) = (new(), new());
         else
         {
             TakeUp(flight);
-            if (ClientHandling.Ours(link, Plan?.Picked?.Callsign)) _lastType = ((ClientState.Connected)link).Type;
+            var ours = ClientHandling.Ours(link, Plan?.Picked?.Callsign);
+            _logon.Look(ours, now);
+            if (ours) _lastType = ((ClientState.Connected)link).Type;
             _off.Look(link, Plan?.Picked?.Callsign, MayTellOff(now), now);
             Unasked(flight);
         }
@@ -149,6 +153,8 @@ public sealed partial class FlightSession
     {
         if (_takenUp != flight.Id || _rowsUnread) return;
         _takenUp = null;
+        // Whether that connection still stands was not seen: the next one can't be told from it by the logon.
+        if (AwayOf(flight) is { BackAt: not null } back) NoteAway(flight, back with { SeenSince = null });
         if (AwayOf(flight) is null && !HasLanded(flight) && !NetworkFlow.Ended(flight.External)
             && NetworkFlow.ConnectedAs(flight.External) is { } callsign && callsign.Equals(Plan?.Picked?.Callsign, StringComparison.OrdinalIgnoreCase)) _off.Assume();
     }
@@ -157,7 +163,11 @@ public sealed partial class FlightSession
     {
         if (FlownOnNetwork is not { } flight) return;
         var ours = online && Plan?.Picked is { Callsign: { } callsign } && callsign.Equals(Network!.NetworkCallsign, StringComparison.OrdinalIgnoreCase);
-        if (ours) _lastOnline = (AwayPlan.Of(Network!.OwnPlan), Network.AssignedSquawk, Differs(Network.OwnPlan));
+        if (ours)
+        {
+            _lastOnline = (AwayPlan.Of(Network!.OwnPlan), Network.AssignedSquawk, Differs(Network.OwnPlan));
+            _logon.Read(Network.OwnSince, readAt);
+        }
         if (OffNetwork.Knows(_link)) return;
         // On the stand another callsign is the flight before: its end is no end of this one.
         if (online && !ours && BeforeOffBlocks(flight)) return;
@@ -175,8 +185,8 @@ public sealed partial class FlightSession
         if (_offAlert is { } was) Alerts.Drop(was);
         _offAlert = id;
         if (_off.Since is not { } since) return;
-        var body = _off.Assumed ? "Can't tell since when: wayPoint was not watching." : $"The connection ended at {since.UtcDateTime:HH:mm}Z. wayPoint doesn't see why.";
+        var body = _off.Assumed ? "It ended while wayPoint was not watching." : $"The connection ended at {since.UtcDateTime:HH:mm}Z. Not known why.";
         Alerts.Raise(new(id!, ToastKind.OffNetwork, $"You are off {OnNetwork.Names.Network}",
-            $"{body} {(AwayOf(_flight) is { Unasked: true } ? "Reconnect or stay off on the flight page." : $"Check {OnNetwork.Names.Client} and connect again.")}", since));
+            $"{body} {(AwayOf(_flight) is { Unasked: true } ? "Reconnect or stay off on the flight page." : $"Look in {OnNetwork.Names.Client} and connect again.")}", since));
     }
 }

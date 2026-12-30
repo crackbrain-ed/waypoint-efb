@@ -1,6 +1,6 @@
 // Events: what counts for the flight at its two airports, the words of the link to the page, and the page itself: the airline's list, the
 // network's list and the globe. The rules are today's (events.ts); here are the words and what is drawn. Every time is real UTC, and an event
-// is held against real times only: now, the planned departure and the planned landing. The sim's own clock is never asked.
+// is held against real times only: now, when it leaves and when it lands. The sim's own clock is never asked.
 import {
   airlinePage, airlineState, asksNetwork, current, networkFor, networkPage, passLines, periodWords, readTime, startsWords,
   type AirlineEvent, type EventsAt, type EventsFlight, type EventsPress, type EventsState, type EventsView, type EventsWords, type NetworkEvent, type PassLine,
@@ -8,6 +8,7 @@ import {
 import type { PcPage } from '../onThePc.ts';
 import type { ScreenStage } from '../flightScreen.ts';
 import { SITE } from '../oldNames.ts';
+import { READ_AGAIN } from '../phrases.ts';
 import type { AirlineLists, Snapshot } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
 import { withRole } from '../tools.ts';
@@ -18,7 +19,7 @@ import { events as read, live } from '../wire/select.ts';
 import type { FormLine, FormLink } from './form.ts';
 import { headOf } from './head.ts';
 import type { InfoOf } from './insights/airports.ts';
-import { unheard } from './sentence.ts';
+import { landsAt, leavesAt } from './linePlace.ts';
 import { isSpot } from './sun.ts';
 
 const ms = (at: string | null | undefined): number | null => { const t = at ? Date.parse(at) : NaN; return Number.isNaN(t) ? null : t; };
@@ -27,11 +28,11 @@ const plural = (n: number, one: string) => (n === 1 ? `1 ${one}` : `${n} ${one}s
 
 // ---- The flight an event is held against
 
-/** The flight that is open. Its landing is the one expected now; on the ground before, the plan's. Without a reading of the sim nothing is expected. */
+/** The flight that is open. It leaves and lands when the line and the foot have it; `departs` null is now. */
 export function flightNow(s: Snapshot, stage: ScreenStage): EventsFlight | null {
   if (!live.flightId(s)) return null;
   const { from, to } = headOf(s), ground = stage === 'prepare' || stage === 'taxiOut', on = live.flownOn(s)?.value;
-  return { from, to, departs: live.planOffBlocks(s) ?? null, lands: (unheard(s) ? null : live.landingAbout(s)) ?? (ground ? live.planLanding(s) : null) ?? null, online: !!on && on !== 'offline', left: !ground, landed: stage === 'taxiIn' || stage === 'onStand' };
+  return { from, to, departs: leavesAt(s), lands: landsAt(s)?.at ?? null, online: !!on && on !== 'offline', left: !ground, landed: stage === 'taxiIn' || stage === 'onStand' };
 }
 
 /** `connected`: the airline's site is saved. `listed`: the core can read its lists. What of the snapshot decides whether the airline's events may be read, and which airports are the pilot's. */
@@ -125,7 +126,7 @@ export interface EventNote { text: string; when?: string; against?: true; links:
 export function eventNotes(s: Snapshot, view: EventsView | null, stage: ScreenStage, phone: boolean): EventNote[] {
   const way = live.start(s)?.scenario, f = flightNow(s, stage);
   if (!view || !way || !f || stage !== 'prepare' || !ticketShown(s)) return [];
-  const planned = live.departureTime(s)?.value, departs = typeof planned === 'string' && /^\d{4}-\d\d-\d\dT/.test(planned) ? planned : view.now;
+  const planned = live.departureTime(s)?.value, departs = typeof planned === 'string' && /^\d{4}-\d\d-\d\dT/.test(planned) && ms(planned)! > ms(view.now)! ? planned : view.now;
   const inFoot = new Map(phone ? [] : (['to', 'from'] as const).flatMap((end) => countsFor(view, end, f).slice(0, 1).map((e) => [e.id, f[end]!] as const)));
   const notes = (id: string, e: AirlineEvent | NetworkEvent, only: Pick<EventsView, 'network'> & { events: AirlineEvent[] }) => {
     const one = { ...view, network: only.network, airline: { ...view.airline, events: only.events } }, at = inFoot.get(id), period = ` · ${periodWords(e)}`;
@@ -161,7 +162,7 @@ export function linkWords(view: EventsView | null, served: ReadonlySet<string>, 
 
 export const words = {
   title: 'Events', back: 'Fly', way: 'On your way:', all: 'All events', mine: 'Only my airports', globe: 'On the globe', own: 'Your airline',
-  again: 'Read again', lands: 'on when you land', leaves: 'on when you leave',
+  again: READ_AGAIN, lands: 'on when you land', leaves: 'on when you leave',
 };
 /** What the globe always says. */
 export const globe = {
@@ -175,7 +176,7 @@ export interface EventsLink { does: EventsDo; text: string; press: string; plugi
 export interface EventsSay { text: string; reads: boolean; links: EventsLink[] }
 
 const links: Record<EventsPress, { text: string; press: string }> = {
-  connect: { text: 'Connect {airline}', press: 'plg.toAccount' }, flows: { text: 'Open Flows', press: 'plg.toFlows' }, read: { text: 'Read now', press: 'fly.events.read.airline' }, again: { text: 'Read again', press: 'fly.events.read.airline' },
+  connect: { text: 'Connect {airline}', press: 'plg.toAccount' }, flows: { text: 'Open Flows', press: 'plg.toFlows' }, read: { text: 'Read now', press: 'fly.events.read.airline' }, again: { text: READ_AGAIN, press: 'fly.events.read.airline' },
   signIn: { text: 'Sign in', press: 'fly.signIn' }, open: { text: 'Open {airline}', press: 'fly.airline.open' }, window: { text: 'Open the window', press: 'fly.lists.show' },
 };
 const linkFor = (does: EventsPress): EventsLink => ({ does, ...links[does], text: say(links[does].text), ...(does === 'connect' && { plugin: withRole('airline') }) });
@@ -187,16 +188,15 @@ const airlineWords = (): EventsWords => ({
     reading: (name) => ({ words: say(`Reading ${name ?? 'your airline'}'s events in {airline}`), reads: true, presses: [] }),
     ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
     signedOut: says("You're signed out of {airline}.", { presses: ['signIn'] }),
-    unreadable: says("wayPoint couldn't read the events page of {airline}.", { presses: ['again', 'open'] }),
+    unreadable: says("{airline}'s events were not read.", { presses: ['again', 'open'] }),
     noAnswer: says("{airline} didn't answer.", { presses: ['again'] }),
-    noWindow: says("wayPoint can't open its window on this PC, so it can't read your airline's events.", { presses: ['open'] }),
+    noWindow: says("wayPoint can't open its own window on this PC. Your airline's events are not read.", { presses: ['open'] }),
     limited: says('Not read yet.', { presses: ['read'] }),
     chooseAirline: says('{airline} asks which airline.', { presses: ['window'] }),
     robotCheck: says('{airline} asks whether you are a person.', { presses: ['window'] }),
-    notInUse: says("Your airline's plugin does not work.", { presses: ['open'] }),
+    notInUse: says("Your airline's plugin is not working.", { presses: ['open'] }),
   } satisfies Record<EventsAt, (name: string | null) => EventsState>,
   connect: say("Connect {airline} to see your airline's events."), flows: say("wayPoint reads your airline's events once Book for me in {airline} is on."), after: say('{airline} is read again after this flight.'),
-  before: (text) => `Couldn't read again: ${text}`,
 });
 
 /** Its plugin is switched off: nothing is read for it, and it is switched on in Settings. */
@@ -280,7 +280,7 @@ function networkPart(told: EventsTold): EventsPart {
   if (networkOff(told)) return { ...base, rows: [], read: null, again: null, beside: null, state: off('network') };
   const listed = theirs(told), shown = new Set(listed.map((e) => e.id)), rows = listed.map((e) => rowOf(e, told)), hidden = networkFor(view, new Set(), true).filter((e) => !shown.has(ofNetwork(e).id)).length;
   const reading = say("Reading {network}'s events"), press = (text: string): EventsLink => ({ does: 'network', text, press: 'fly.events.read.network' });
-  const text = at && (networkReading || waits.network) ? null : networkReading ? reading : waits.network ?? told.refused.network ?? (stand === 'noAnswer' ? say("{network}'s events could not be read.") : stand === 'none' ? 'Not read yet.' : null);
+  const text = at && (networkReading || waits.network) ? null : networkReading ? reading : waits.network ?? told.refused.network ?? (stand === 'noAnswer' ? say(at ? "No newer list: {network} didn't answer." : "{network}'s events were not read.") : stand === 'none' ? 'Not read yet.' : null);
   const state: EventsSay | null = text === null ? null : { text, reads: networkReading, links: networkReading || waits.network ? [] : [press(stand === 'none' && !told.refused.network ? 'Read now' : words.again)] };
   return {
     ...base, rows, read: readAt(at, view.now), again: at && !networkReading && !waits.network && !state ? press(words.again) : null,
@@ -334,6 +334,6 @@ export function eventsPage(told: EventsTold): EventsPage {
 }
 
 /** What wayPoint itself says of the events before any are there. */
-export const loading = (failed: boolean): EventsSay => (failed ? { text: "Couldn't read events.", reads: false, links: [{ does: 'load', text: words.again, press: 'evt.again' }] } : { text: 'Reading events', reads: true, links: [] });
+export const loading = (failed: boolean): EventsSay => (failed ? { text: "The events were not read.", reads: false, links: [{ does: 'load', text: words.again, press: 'evt.again' }] } : { text: 'Reading events', reads: true, links: [] });
 /** The airline's plugin is off or does not work: nothing is asked of it. */
 export const airlineOff = (s: Snapshot, view: EventsView): boolean => isOff(s, 'airline') || read.airlineAt(view) === 'notInUse';

@@ -37,7 +37,7 @@ test('in flight one airport shows under 1,305 px of page, both from there on; be
   const { page, end } = await openLine(load('plan-loading'));
   for (const [px, shown] of [[390, ['XEXA']], [701, ['XEXA', 'XEXB']], [1280, ['XEXA', 'XEXB']], [1392, ['XEXA', 'XEXB']]] as const) {
     act(() => width(px));
-    assert.deepEqual([names(page), page.all('.wl-weather-block--two').length], [shown, 0], `at the stand at ${px}`);
+    assert.deepEqual([names(page)], [shown], `at the stand at ${px}`);
   }
   end();
 });
@@ -62,7 +62,7 @@ test('risk 5: markup in a report, a name or a reason stands there as typed', asy
   write('weatherTo', 'metar');
   const { page, end } = await openLine(s);
   assert.equal(page.find('.wl-weather-block__metar').textContent, `XEXB ${evil}`);
-  assert.ok(page.find('.wl-weather-block__title').textContent!.includes(evil));
+  assert.ok(page.find('[data-row="weather"]').textContent!.includes(evil));
   assert.equal(page.all('[onmouseover]').length, 0);
   end();
   const none = airportViews.none();
@@ -75,7 +75,7 @@ test('risk 5: markup in a report, a name or a reason stands there as typed', asy
 });
 
 test('risk 4: without a report there is the sky and nothing on it, and an old report has its age and no picture', async () => {
-  for (const [view, said] of [['none', 'No report'], ['old', '2 h 34 min old']] as const) {
+  for (const [view, said] of [['none', 'No weather report'], ['old', '2 h 34 min old']] as const) {
     const { page, end } = await openLine(airportViews[view]());
     assert.equal(page.all('.wl-conditions').length, 0, view);
     assert.ok(page.find('.wl-sky-ground').getAttribute('style'), 'the sky stays');

@@ -26,14 +26,14 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
 
     private static bool Is(string? a, string? b) => string.Equals(a?.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The user-info line against wayPoint's flight: the text never leaves this method.</summary>
+    /// <summary>The user-info line against wayPoint's flight: the text never leaves this method. Before a flight there is no callsign, and the airports decide.</summary>
     public static FlightMatch LineMatch(IEnumerable<string> texts, TrackedFlight? flight)
     {
-        if (flight is not { Complete: true }) return FlightMatch.Unknown;
+        if (string.IsNullOrWhiteSpace(flight?.From) || string.IsNullOrWhiteSpace(flight.To)) return FlightMatch.Unknown;
         var lines = texts.Select(t => UserLine.Match(t)).Where(m => m.Success).ToList();
         if (lines.Count != 1) return FlightMatch.Unknown;
         var g = lines[0].Groups;
-        return Is(g[1].Value, flight.Callsign) && Is(g[2].Value, flight.From) && Is(g[3].Value, flight.To)
+        return (string.IsNullOrWhiteSpace(flight.Callsign) || Is(g[1].Value, flight.Callsign)) && Is(g[2].Value, flight.From) && Is(g[3].Value, flight.To)
             ? FlightMatch.Same : FlightMatch.Differs;
     }
 

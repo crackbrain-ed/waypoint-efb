@@ -1,6 +1,7 @@
 // The flights behind a number: the conditions of a set in words and as choices, its middles beside the others, and what is drawn of it. The core
 // says which flights a set holds (Insights/FlightSet.cs); here a set is only read, written anew with another condition, and told.
 import { dayText, numberText, plural } from '../../insights.ts';
+import { READ_AGAIN } from '../../phrases.ts';
 import type { AnswerFigure, FlightSetView, Insights, LogRow, MeasureId } from '../../state.ts';
 import { capital, fixed, lower, told, typeName, type Conditions, type SetKey } from './conditions.ts';
 import { flownRoute } from '../logbook.ts';
@@ -13,13 +14,13 @@ export type { Conditions, SetKey } from './conditions.ts';
 
 export const words = {
   choose: 'Choose flights', any: 'Any', none: 'No flight like this', all: 'Show all flights', title: 'These flights', one: 'The flight', show: 'Show', open: 'Open this flight',
-  cant: "wayPoint can't show these flights", cantWhy: 'The address names flights that wayPoint does not know.', yours: 'Your flights', unread: "These flights can't be read now.", again: 'Try again', find: 'Airport',
+  cant: "wayPoint can't show these flights", cantWhy: 'The address names flights that wayPoint does not know.', yours: 'Your flights', unread: "These flights were not read.", again: READ_AGAIN, find: 'Airport',
 };
 /** What a list of choices says of itself. */
 export const list = { close: 'Close', reading: '', none: 'Nothing matches.', most: 'More with another letter.', count: (n: number) => plural(n, 'choice') };
 
 /** The book may have changed between the page that was left and this one: both numbers are said. */
-export const pressedSay = (pressed: number, now: number) => (pressed === now ? null : `You pressed ${numberText(pressed)}. Your flights have been read again since then, and now it is ${numberText(now)}.`);
+export const pressedSay = (pressed: number, now: number) => (pressed === now ? null : `You pressed ${numberText(pressed)}. Your flights were read again: now it is ${numberText(now)}.`);
 
 // ---- The six choices
 

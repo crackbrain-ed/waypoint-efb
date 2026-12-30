@@ -93,7 +93,7 @@ test('a flight that can not be read says so and is read again by its press', asy
   const one = flightViews.last(), { flightPage } = flightCalls(one);
   let refuse = true;
   const page = await open(one, { flightPage: () => (refuse ? Promise.reject(new Error('No answer.')) : flightPage()) });
-  assert.match(text(page, 'fl.state'), /This flight can't be read now\. ?No answer\. ?Try again$/);
+  assert.match(text(page, 'fl.state'), /This flight was not read\. ?No answer\. ?Read again$/);
   refuse = false;
   await press(page, 'fl.again');
   assert.equal(page.all('#flight-told').length, 1);
@@ -136,7 +136,7 @@ test('the first of the choice stands beside a flight, read once that is drawn, s
   const flightPage = (id: string) => { asked.push(id); drawn.push(!!document.querySelector('#beside')); return id === 'f6' && refuse ? Promise.reject(new Error('No answer.')) : calls.flightPage(id); };
   const page = await open({ ...flightViews.last(), insights }, { ...calls, flightPage }), box = () => page.text('.wl-select-box[data-press="fl.beside.pick"] .wl-select-box__value');
   assert.deepEqual([asked, drawn, box(), page.all('[data-press="fl.after"]').length], [['f0', 'f6'], [false, true], '13 Dec 2025, XEXB to XEXA', 0]);
-  assert.match(text(page, 'fl.beside'), /The other flight can't be read now. ?No answer. ?Try again ?Open the other flight$/);
+  assert.match(text(page, 'fl.beside'), /The other flight was not read. ?No answer. ?Read again ?Open the other flight$/);
   refuse = false;
   await press(page, 'fl.beside.again');
   assert.deepEqual([asked, page.all('[data-v="fl.beside"] tbody th[scope="row"]').length > 7], [['f0', 'f6', 'f6'], true]);

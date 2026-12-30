@@ -11,7 +11,7 @@ const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }
 const hanging = (steps: (typeof STAGES)[string]['steps']): Hanging | null => (steps ? { under: steps.under, height: steps.steps.length * 28 + (steps.before ? 28 : 0) + (steps.steps.some((s) => s.press) ? 72 : 0), width: 28 + Math.max(...steps.steps.map((s) => s.name.length)) * 8.6 } : null);
 const laid = (p: LinePicture, size: Size, h: Hanging | null = null) => { const now = drawnOf(p), v = viewOf(p, now, size, h); return { now, v, all: layoutOf(p, now, v, h) }; };
 const wide = (text: string) => text.length * 7.1;
-const wordsOf = ({ stop, last, look, wordsX, wordY, timeY }: PlacedStop): Box | null => { const k = Math.max(wide(stop.label), wide(last)) / 2; return look === 'dot' ? null : { left: wordsX - k, right: wordsX + k, top: wordY - 12, bottom: timeY + 5 }; };
+const wordsOf = ({ stop, last, look, wordsX, wordY, timeY }: PlacedStop): Box | null => { const k = Math.max(wide(stop.label), wide(last)) / 2; return look === 'dot' ? null : { left: wordsX - k, right: wordsX + k, top: wordY - 12, bottom: (last ? timeY : wordY) + 5 }; };
 
 test('the picture of the stage model fits the line: only the words are added by the page', () => {
   const taken = (m: LineModel): LinePicture => ({ ...m, words: WORDS, nodes: m.nodes.map((n) => ({ ...n, time: n.time?.at ?? null })) });
@@ -27,6 +27,20 @@ test('the picture has its width with one stop on the line, with two and with non
     assert.ok(places.every(Number.isFinite), `${where}: ${places}`);
     assert.ok(v.x(1) - v.x(0) > 20, `${where}: a place is ${v.x(1) - v.x(0)} px`);
     if (own && nodes.length) assert.ok(all.stops.some((s) => s.stop.id === own && s.look !== 'dot'), `${where}: its own stop has its words`);
+  }
+});
+
+test('the picture stands still when a time gets other words, or goes', () => {
+  for (const [name, { model }] of Object.entries(STAGES)) for (const size of ROOMS) {
+    const places = [null, '10:39Z', 'plan 10:39Z', 'about 10:39Z'].map((time) => { const { v } = laid({ ...model, nodes: model.nodes.map((n) => (['off', 'to', 'toc', 'tod', 'ld', 'on'].includes(n.id) ? { ...n, note: null, time } : n)) }, size); return [v.x(0), v.x(1)]; });
+    for (const one of places) assert.deepEqual(one, places[0], `${name} at ${size.width}`);
+  }
+});
+
+test('the room kept for a time brings no further stop into the picture of a phone', () => {
+  for (const width of [360, 390]) for (const at of [5, 6.2, 6.9, 7.6]) {
+    const { all } = laid({ ...STAGES.cruise.model, aircraft: { ...STAGES.cruise.model.aircraft, at } }, { width, height: 364 });
+    assert.deepEqual(all.stops.map((s) => s.stop.id), ['toc', 'tod', 'ld'], `${at} at ${width}`);
   }
 });
 
@@ -281,7 +295,7 @@ test('the place to be back by gives way to the small steps, and stands wherever 
 });
 
 test('on a phone the stops of a flight that has not begun have their names where there is room; Start gives way only beside a stop at work', () => {
-  const at = { book: -10, plan: -8, file: -6, start: -4, connect: -2, off: 0 }, says = { book: ['Book', 'vAMSYS'], plan: ['Plan', 'SimBrief'], file: ['File', 'VATSIM'], start: ['Start', '2 apps'], connect: ['Connect', 'vPilot'], off: ['Off blocks', '10:00Z'] };
+  const at = { book: -10, plan: -8, file: -6, start: -4, connect: -2, off: 0 }, says = { book: ['Book', 'vAMSYS'], plan: ['Plan', 'SimBrief'], file: ['File', 'VATSIM'], start: ['Launch', '2 apps'], connect: ['Connect', 'vPilot'], off: ['Off blocks', '10:00Z'] };
   const p = (busy: boolean): LinePicture => ({
     words: WORDS, nodes: (Object.keys(at) as (keyof typeof at)[]).map((id) => ({ id, at: at[id], icon: 'power', label: says[id][0], note: says[id][1], state: busy && id === 'plan' ? 'working' : 'ahead' })), start: -11.4,
     heights: [], stretches: [{ from: -11.4, to: 0, kind: 'aheadUnknown' }], marks: [], aircraft: { at: -11.4, placed: true, pitch: 0, gear: true, dim: false }, camera: { from: -11.75, to: 1.4, rise: 0.5 },
@@ -316,7 +330,7 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
   const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/carried.json', import.meta.url), 'utf8')).unread.line as LinePicture;
   for (const width of [360, 390]) {
     const { all } = laid(p, { width, height: 124 }), said = [...all.stretches.values()];
-    assert.ok(said.some((w) => w.text === 'No ATC seen online'), `${width}`);
+    assert.ok(said.some((w) => w.text === 'No ATC online'), `${width}`);
     for (const w of said) for (const s of all.stops) {
       const words = wordsOf(s), box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
       assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}`);
@@ -327,11 +341,13 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
 test('on a low phone the words of a short stretch between the aircraft and the landing stand over the line, clear of the names of the stops', () => {
   const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/stages.json', import.meta.url), 'utf8')).warned.line as LinePicture;
   for (const width of [360, 375, 390]) for (const height of [118, 121, 124]) {
-    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC seen online')!, box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
+    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC online')!, box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
     for (const s of all.stops) { const words = wordsOf(s); assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
   }
-  // With more height the line stands as it did, and keeps every name.
-  assert.ok(laid(p, { width: 375, height: 150, edge: 18 }).all.stops.some((s) => s.stop.label === 'Top of descent' && wordsOf(s)), 'Top of descent has no name at 375x150');
+  // With more height all of them have their names but the taxi.
+  const { stops } = laid(p, { width: 375, height: 150, edge: 18 }).all;
+  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Top of descent', 'Landing', 'On blocks', 'At the gate']);
+  assert.ok(stops.filter((s) => !wordsOf(s) && s.stop.label !== 'Taxi in').every((s) => s.stop.state === 'done'));
 });
 
 test('in a low window the room asked for by the small steps lies under the line, which stands as without them', () => {

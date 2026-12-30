@@ -7,6 +7,7 @@ import { fast, first, homeViews, landed, latest, newType, noPlan, nothing, odd, 
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { loadInsights } from '../../testing/snapshots.ts';
 import { learn } from '../../tools.ts';
+import { pageOf } from './answers.ts';
 import { howHome, importedSay, lastFlight, lastWords } from './last.ts';
 import { countSay, measures, stripOf } from './measures.ts';
 
@@ -69,12 +70,12 @@ test('under ten flights on the type no usual is told, and how many there are so 
   assert.equal(noteOf(), 'For the other 5 values your usual shows after 10 flights on this type. 3 so far.');
   assert.deepEqual(lastFlight(other)!.strip!.rows.filter((r) => r.usual).map((r) => [r.id, r.outside]), [['airTime', false], ['pushback', true]]);
   other.logbook[0].aircraft = null;
-  assert.equal(noteOf(), 'The type of this flight is not known, so the other 5 values are compared with no other flight.');
+  assert.equal(noteOf(), "This flight's type is not known, so the other 5 values are not compared.");
   other.last!.usual.measures[5].usual = null;
-  assert.equal(noteOf(), 'The type of this flight is not known, so 5 of the other values are compared with no other flight.');
+  assert.equal(noteOf(), "This flight's type is not known, so 5 of the other values are not compared.");
   const strange = first();
   strange.logbook[0].aircraft = null;
-  assert.equal(lastFlight(strange)!.strip!.note, 'The type of this flight is not known, so it is compared with no other.');
+  assert.equal(lastFlight(strange)!.strip!.note, "This flight's type is not known, so it is not compared.");
   assert.equal(lastFlight(noPlan())!.strip!.rows[0].figure, 'not known');
 });
 
@@ -85,8 +86,8 @@ test('as usual: only a value that is told and has a usual is said to be inside i
     return said({ ...view, last: { ...view.last!, usual: { ...usual, measures, counted } } })[2];
   };
   assert.deepEqual([[7, 7], [5, 5], [1, 1], [0, 0], [7, 5], [3, 1], [3, 0]].map(of), [
-    'All 7 values inside your usual.', 'All 5 values wayPoint knows are inside your usual.', 'The one value wayPoint knows is inside your usual.', "wayPoint doesn't know any of its values.",
-    'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with a usual.']);
+    'All 7 values inside your usual.', 'All 5 values wayPoint knows are inside your usual.', 'The one value wayPoint knows is inside your usual.', 'None of its values is known.',
+    'All 5 values that can be compared are inside your usual.', 'The one value that can be compared is inside your usual.', 'None of its values can be compared with your usual.']);
 });
 
 test('the line under the figure and the rows never contradict: a value under its usual is counted apart', () => {
@@ -121,7 +122,7 @@ test('while older flights are worked out it says what is there and how many are 
   Object.assign(other, { waiting: 12 }); other.last!.usual.waits = true;
   assert.equal(lastFlight(other)!.strip!.note, 'Your usual is there for 2 of 7 values. The rest comes when your older flights are worked out: 12 flights to go. For 5 values it also takes 10 flights on this type.');
   other.logbook[0].aircraft = null;
-  assert.match(lastFlight(other)!.strip!.note!, /12 flights to go\. The type of this flight is not known, so 5 values are compared with no other flight\.$/);
+  assert.match(lastFlight(other)!.strip!.note!, /12 flights to go\. This flight's type is not known, so 5 values are not compared\.$/);
 });
 
 test('with more than one type flown the count says of which flights it is', () => {
@@ -162,7 +163,7 @@ test('what was not recorded is said, and nothing is drawn over it', () => {
   const blind = slip(latest((d: Debrief) => { d.profile.points.forEach((p) => { p.heightFt = null; p.altitudeFt = null; }); }));
   assert.deepEqual([blind.flown, blind.mark, blind.notes], [[], undefined, ['The altitude of this flight was not recorded.']]);
   const last = lastFlight(unread())!;
-  assert.deepEqual([last.lead.figure, last.slip, last.noSlip], ['1.24', null, "The recording of this flight can't be read."]);
+  assert.deepEqual([last.lead.figure, last.slip, last.noSlip], ['1.24', null, "The recording of this flight was not read."]);
   assert.equal(lastFlight(latest((d) => { d.figures.readable = false; }))!.noSlip, lastWords.unread);
   assert.equal(lastFlight(loadInsights('none')), null);
 });
@@ -176,6 +177,23 @@ test('the notes: a soft or good landing went well, a firm or hard one is not sai
 test('imported hours alone, and how the page is measured', () => {
   assert.match(importedSay({ ...loadInsights('imported').imported!, onlineMinutes: 60 }), /^1 hour online before your first flight with wayPoint\./);
   const { measure } = howHome(latest());
-  assert.match(measure.method, /^Your usual is where.*Your first 10 flights stand beside the last 10 from 60 flights.*For the landing over all types it is from 20 landings\..*It takes 60 flights.*G is the highest.*XTWN: hard from/);
+  assert.match(measure.method, /^Your usual is from the 10 to 20 values before this flight\..*Your first 10 flights stand beside your last 10\. "Changed" compares your last 20 values with the 40 before them\. At least 16 must each pass 30 .*Both comparisons take 60 flights with that value on one type\. .*Over all types, first and last 10 need 20 landings\..*in your last 20 flights\. It needs at least 3 misses\. It counts the type flown last\. Under 10 flights on that type, it counts all types\..*touchdown point and centreline only from 1\.0\.16 on\..*G is the highest from just before.*XTWN: hard from/);
   assert.match(measure.footer!, /Never compared with other pilots/);
+});
+
+test('risk M: the notes keep every figure', () => {
+  const how = (id: Parameters<typeof pageOf>[0]) => pageOf(id, loadInsights('full')).how.measure.method, types = 'on one type. Dispatch to off blocks takes 60 flights in all.';
+  const changed = '"Changed" compares your last 20 values with the 40 before them. At least 16 must each pass 30 of the 40, all on one side. The mark goes once you open the answer.';
+  const both = `Your first 10 flights stand beside your last 10. ${changed} Both comparisons take 60 flights with that value ${types}`;
+  const held: [string, string[]][] = [
+    [how('landing'), ["Soft is under 1.2 G, good to 1.5 G, firm to the type's limit.", 'Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one.', both]],
+    [how('runway'), ['Without the sim\'s touchdown point, as before 1.0.16, the place is "about". The sim then gave one position a second: 240 ft at 140 kt.', `${changed} "Changed" takes 60 flights with that value ${types}`]],
+    [how('stable'), ['speed changes by 5 kt or less and spreads by 10 kt or less. Sink is 1,000 ft/min or less and steady within 400.', 'the needles are within half.', `Your first 10 flights stand beside your last 10. This takes 60 flights with that value ${types}`]],
+    [how('descent'), [both]], [how('plan'), [both]], [how('evening'), ['kept from 1.0.16 on.', both]],
+    [how('night'), ['the sun is more than 6° under the horizon', 'Landings before 1.0.16 have no sim time and are left out.']],
+    [how('told'), ['Before 1.0.16 only what was told was kept.', 'Before 1.0.9 nothing was kept.']], [how('atc'), ['Counted from version 1.0.16 on.']],
+    [howHome(latest()).measure.method, ['from the 10 to 20 values before this flight. The one or two highest and lowest are left out.', both, 'Over all types, first and last 10 need 20 landings.', 'in your last 20 flights. It needs at least 3 misses.', 'Under 10 flights on that type',
+      "G is the highest from just before main wheel contact to 2 seconds after.", 'With more than 2° of bank it reads low.', 'Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one.', 'Under 1.2 G is soft, up to 1.5 G good, over it firm.']],
+  ];
+  for (const [said, figures] of held) for (const figure of figures) assert.ok(said.includes(figure), `${figure} is not in: ${said}`);
 });

@@ -152,12 +152,12 @@ public sealed class InsightsHostTests : IDisposable
 
     public static TheoryData<string, object?, int, int, string, string> Refusals() => new()
     {
-        { "goals", new { goals = new[] { new { id = "aiming" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
-        { "goals", new { goals = new[] { new { id = "stable" }, new { id = "stable" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
-        { "goals", new { goals = new[] { new { id = "stable" }, new { id = "descent" }, new { id = "pushback" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
-        { "goals", new { goals = new[] { new { id = "flaps" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
-        { "goals", new { goals = new[] { new { id = "rate" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
-        { "goals", new { goals = new[] { new { id = "rate", from = 0, to = 100 } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
+        { "goals", new { goals = new[] { new { id = "aiming" } }, version = "" }, 20, 400, "bad-goal", "Choose one or two goals from the list. Nothing was changed." },
+        { "goals", new { goals = new[] { new { id = "stable" }, new { id = "stable" } }, version = "" }, 20, 400, "bad-goal", "Choose one or two goals from the list. Nothing was changed." },
+        { "goals", new { goals = new[] { new { id = "stable" }, new { id = "descent" }, new { id = "pushback" } }, version = "" }, 20, 400, "bad-goal", "Choose one or two goals from the list. Nothing was changed." },
+        { "goals", new { goals = new[] { new { id = "flaps" } }, version = "" }, 20, 400, "bad-goal", "Choose one or two goals from the list. Nothing was changed." },
+        { "goals", new { goals = new[] { new { id = "rate" } }, version = "" }, 20, 400, "bad-goal", "Choose one or two goals from the list. Nothing was changed." },
+        { "goals", new { goals = new[] { new { id = "rate", from = 0, to = 100 } }, version = "" }, 20, 400, "bad-goal", "Choose one or two goals from the list. Nothing was changed." },
         { "goals", new { goals = new[] { new { id = "stable" } }, version = "" }, 9, 409, "goals-not-yet", "Goals start after 10 flights on one type, or 20 in all." },
         { "goals", new { goals = new[] { new { id = "stable" } }, version = "old" }, 20, 409, "coaching-changed", "Your goals have changed since this page showed them. Nothing was saved: check them and try again." },
         { "mutes", new { topic = "inBand", forGood = true }, 20, 400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed." },
@@ -467,7 +467,7 @@ public sealed class InsightsHostTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true, "wayPoint can't read the flight file.")]
+    [InlineData(true, "Your flights file was not read.")]
     [InlineData(false, "wayPoint can't save that. Nothing was changed.")]
     public async Task A_file_that_cant_be_read_or_written_says_so(bool read, string message)
     {

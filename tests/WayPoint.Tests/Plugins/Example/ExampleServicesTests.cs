@@ -86,17 +86,17 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
         var run = flights.Plain;
         Assert.Equal(
         [
-            "makePlan: Book your flight with Example Air / Book it on your airline's site and make its plan in Example Planner. Come back and press I've booked it: wayPoint then reads the plan.",
-            "makePlan: wayPoint couldn't read the plan / No answer from Example Planner. Press I've booked it again in a moment.",
-            "submitFiling: Submit the flight plan / File your plan on Example Net yourself.",
-            "connect: Connect to Example Net in your client / Paste the callsign and the type in your client, then press Connect.",
+            "makePlan: Book your flight with Example Air / Book it on your airline's site and generate its plan in Example Planner. Press I've booked it here after that: wayPoint then reads the plan.",
+            "makePlan: The plan was not read / No answer from Example Planner. wayPoint reads it again when you press I've booked it.",
+            "submitFiling: File your flight plan / File it on Example Net yourself.",
+            "connect: Connect to Example Net in your client / Paste the callsign and the type, then press Connect.",
             "disconnect: Disconnect from Example Net / You are parked and still connected: disconnect in your client.",
         ], run.Asks.Where(a => !a.StartsWith("makePlan: Reading your plan / ")));
         // The steps were taken by the pilot, and seen in what the services gave.
         var last = run.Said["state3590"]["flight"]!;
         Assert.Equal(new Dictionary<string, string?>
         {
-            ["makePlan"] = "Plan made 10:00Z, XEXA to XEXB.", ["submitFiling"] = "Filed on Example Net as WPT101, 10:01Z", ["loadAtOrigin"] = "Your aircraft is at XEXA.",
+            ["makePlan"] = "Plan read, made 10:00Z, XEXA to XEXB.", ["submitFiling"] = "Filed on Example Net as WPT101, 10:01Z", ["loadAtOrigin"] = "Your aircraft is at XEXA.",
             ["connect"] = "Connected as WPT101", ["disconnect"] = "Off Example Net",
         }, last["asks"]!.AsArray().ToDictionary(a => (string)a!["id"]!, a => (string?)a!["fact"]));
         // No tracker: no step of one, and no report to send.
@@ -133,7 +133,7 @@ public sealed class ExampleServicesTests(ExampleFlights flights) : IClassFixture
             Assert.Null(flight["plan"]!["alternate"]);
             Assert.Equal((false, 0), ((bool)flight["network"]!["filing"]!["same"]!, flight["network"]!["filing"]!["differences"]!.AsArray().Count));
             var filing = flight["checks"]!.AsArray().Single(c => (string?)c!["id"] == "filing")!;
-            Assert.Equal(("cantTell", "Can't tell: the alternate can't be compared"), ((string?)filing["state"], (string?)filing["note"]));
+            Assert.Equal(("cantTell", "Not known: the alternate can't be compared"), ((string?)filing["state"], (string?)filing["note"]));
         }
         // The network keeps no past and announces nothing.
         Assert.Equal(("failed", "Example Net doesn't give your history to read."), ((string?)run.Said["history"]["state"], (string?)run.Said["history"]["problem"]));

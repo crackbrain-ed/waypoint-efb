@@ -33,7 +33,7 @@ import type { PageProps } from '../registry.ts';
 import { drawSentence, sentenceProps } from '../stageParts.tsx';
 import { StartContext } from '../../startView.ts';
 import { eventLines } from './footEvents.tsx';
-import { underStop, wordsOf } from './steps.ts';
+import { stepWords, underStop } from './steps.ts';
 import { useBefore } from './useBefore.ts';
 
 const WORDS = { close: 'Close', reading: 'Reading the list.', none: 'Nothing fits.', most: 'Type to find more.', count: (rows: number) => (rows === 1 ? '1 row' : `${rows} rows`) };
@@ -46,7 +46,7 @@ function Box({ box, held }: { box: FormBox; held: Held }) {
   const { airports, free, search, again, failed, notes, wire, id, first, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
   return (
     <SelectBox {...drawn} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: held.first }} onPick={(to) => held.pick(box, to)} failed={fails}
-      search={search ? { hint: search, ...(airports && { onSearch: held.airports, failed: 'The airports could not be read.', press: 'fly.airports.find' }) } : undefined}
+      search={search ? { hint: search, ...(airports && { onSearch: held.airports, failed: 'The airports were not read.', press: 'fly.airports.find' }) } : undefined}
       free={free && { check: held.checks[free], onTake: (text) => held.take(box, text) }} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: () => held.again(box) }} />
   );
 }
@@ -113,7 +113,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             </div>
             {beside && atc}
           </>,
-          line: drawing !== undefined && <Line model={picture.model} label={picture.label} list={picture.list} drawing={drawing} still={still} activity={activity} steps={small && { ...small, steps: small.steps.map(({ name, state }) => ({ name, state })), words: wordsOf('act.jumpseat') }} />, tight: !!small,
+          line: drawing !== undefined && <Line model={picture.model} label={picture.label} list={picture.list} drawing={drawing} still={still} activity={activity} steps={small && { ...small, steps: small.steps.map(({ name, state }) => ({ name, state })), words: stepWords }} />, tight: !!small,
           [recent.says && !small && !phone ? 'free' : 'below']: (
             <section className="wl-page-before__recent" data-v="pre.recent" aria-labelledby="before-recent">
               <h2 className="wl-page-before__label" id="before-recent">Recent flights</h2>
@@ -121,7 +121,7 @@ function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; 
             </section>
           ),
           ...(shown.length > 0 && {
-            foot: <Foot airports={shown} phone={phone} ground modes={MODES} wire="wx.brief" event={eventLines(fly.events, flight, fly.identity?.name ?? null, toEvents, fly.busy)} of={() => ({ mode: 'brief', onMode: () => {} })} />, pictures: <Pictures airports={shown} phone={phone} still={still} />,
+            foot: <Foot airports={shown} phone={phone} ground form modes={MODES} wire="wx.brief" event={eventLines(fly.events, flight, fly.identity?.name ?? null, toEvents, fly.busy)} of={() => ({ mode: 'brief', onMode: () => {} })} />, pictures: <Pictures airports={shown} phone={phone} still={still} />,
           }),
           between: between && <div data-v="pre.mid"><Between {...between} /></div>,
         }} />

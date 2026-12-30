@@ -96,15 +96,15 @@ public static class FlowLines
             bool? sent = on.Airline is { } from && programs.PlansOfBookings.TryGetValue(from, out var comes) ? comes : null;
             var (makes, browser) = (its.On(SettingUse.MakePlan), its.On(SettingUse.InBrowser));
             Service(planner,
-                sent == true ? $"{Name(on.Airline)} makes the plan, wayPoint reads it" : sent is null && on.Booked ? "wayPoint reads your plan" : sent == false || control is null ? $"You make the plan in {Name(planner)}, wayPoint reads it"
-                    : browser ? $"You generate it in {Name(planner)}, in your browser" : makes ? "wayPoint makes the plan" : "You press Generate in wayPoint's window",
+                sent == true ? $"{Name(on.Airline)} generates the plan. wayPoint reads it" : sent is null && on.Booked ? "wayPoint reads your plan" : sent == false || control is null ? $"You generate the plan in {Name(planner)}. wayPoint reads it"
+                    : browser ? $"You generate it in {Name(planner)}, in your browser" : makes ? "wayPoint generates the plan" : "You press Generate in wayPoint's window",
                 on.Booked ? sent != false : makes && !browser, control);
         }
         if (on.Network is { } network)
         {
             var files = programs.Fills<IFilesPlans>(network);
             Service(network, planless is not null ? $"You file your plan{planless}"
-                    : !files ? "You file your plan; wayPoint checks it" : Its(network).On(SettingUse.File) ? "wayPoint files the plan once every value matches" : "wayPoint checks your flight plan; you press Submit",
+                    : files && Its(network).On(SettingUse.File) ? "wayPoint files the plan once every value matches" : "You file your plan; wayPoint checks it",
                 planless is null, new("account", true));
         }
         var own = apps.Apps.ToDictionary(a => a.Id);
@@ -159,7 +159,7 @@ public static class FlowLines
             var free = programs.Plugins.Where(p => p.Plugin is IRealFlights && p.Id != realFlights).ToList();
             var noFree = free.Count > 0 && free.All(p => p.Off is not null);
             if (programs.KeptOut(realFlights)) Service(realFlights, "", false, null);
-            else lines.Add(new(realFlights, Name(realFlights), !noFree ? "Finds the real flight on your route for the debrief; without a key a free source is used"
+            else lines.Add(new(realFlights, Name(realFlights), !noFree ? "Finds the real flight on your route for the debrief. Without a key it uses a free source"
                     : keyed ? "Finds the real flight on your route for the debrief" : "Finds no real flight without its key while the free source is off",
                 keyed || !noFree, keyed ? "account" : "notSetUp", new("account", keyed)));
         }
@@ -170,9 +170,9 @@ public static class FlowLines
     private static FlowLine Client(ProgramList programs, string id, bool there, bool on, bool connect) =>
         new(id, programs.Name(id), (on, connect) switch
         {
-            (true, true) => "wayPoint starts it and connects it after a countdown",
+            (true, true) => "wayPoint starts it and connects it",
             (true, false) => "wayPoint starts it; you press Connect",
-            (false, true) => "You start it; wayPoint connects it after a countdown",
+            (false, true) => "You start it; wayPoint connects it",
             _ => "You start it",
         }, on && there, there ? "found" : "missing", there ? new("switch", on) : null);
 }

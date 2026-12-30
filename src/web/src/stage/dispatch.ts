@@ -30,6 +30,8 @@ export interface StageAsk {
   under: StopId | 'aircraft';
   steps: SmallStep[];
   work: boolean;
+  /** The pilot has to answer it. */
+  asks?: boolean;
   /** What moves on the line, by places along it. */
   moves: { kind: 'run' | 'ask'; from: number; to: number; doneAt: number | null } | null;
   /** The presses without a button of their own, and the values for a form. */
@@ -58,12 +60,9 @@ function movesOf(step: StageStep, page: Page, last: number | null, here: number)
   return { kind: 'run', from: here, to, doneAt: last };
 }
 
-/** The one app that failed has its mark at the stop, and the sentence over the line has the reason and the press: under the stop they would stand a second time. */
-const hung = (step: StageStep): SmallStep[] => (step.sentence && step.steps.length === 1 && step.look !== 'work' ? [] : step.steps);
-
 const asked = (step: StageStep, page: Page, last: number | null, here: number): StageAsk => ({
   // Later in the flight the apps are a list in More, not steps under the aircraft.
-  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? hung(step) : step.look === 'work' && step.act !== 'act.start' ? step.steps : [], work: step.look === 'work' && !page.lost,
+  act: step.act, under: here < 0 && step.stop ? step.stop : 'aircraft', steps: here < 0 && step.stop ? step.steps : step.look === 'work' && step.stop !== 'start' ? step.steps : [], work: step.look === 'work' && !page.lost, asks: step.look !== 'work' && step.look !== 'next',
   moves: movesOf(step, page, last, here), ways: step.ways, copies: step.copies, wrong: !!step.wrong || step.look === 'failed',
 });
 
@@ -106,7 +105,7 @@ function nextOf(s: Snapshot, before: Before, stop: StopId, unread: boolean): { i
   const at = before.nodes.findIndex((n) => n.id === stop), next = before.nodes.slice(at + 1).find((n) => n.state !== 'done' && n.state !== 'skipped'), online = isOnline(live.start(s)?.scenario), net = calledFor('network'), as = live.callsign(s)?.value ?? live.planCallsign(s);
   if (next && next.state !== 'ahead') return null;
   const id = next ? next.id : 'off', says: Record<string, string> = {
-    plan: 'The plan. It brings the cruise level, the fuel and the runway.', file: `Filing on ${net}, with ${live.plan(s) ? 'this' : "the plan's"} level and route.`,
+    plan: 'The plan.', file: `Filing on ${net}, with ${live.plan(s) ? 'this' : "the plan's"} level and route.`,
     start: 'Your apps start.', connect: `Connecting to ${net}${as ? ` as ${as}` : ''}.`, off: 'The flight opens, at the stand.',
   };
   return (id === 'file' || id === 'connect') && !online ? null : { id, row: row('dis.facts', 'Next', unread ? 'Nothing until the plan is read.' : says[id]) };
@@ -126,7 +125,7 @@ export function dispatch(s: Snapshot, page: Page): StageDrawing | null {
   });
   const next = nextOf(s, before, stop, !live.plan(s) && live.planReadAt(s) === 'failed'), its = next && drawing.stops[next.id], stops = its ? { ...drawing.stops, [next.id]: { ...its, rows: [...its.rows, next.row] } } : drawing.stops;
   // Never beside the small steps, which name the apps themselves.
-  const signs = step && step.stop === 'start' && hung(step).length ? [] : appSigns(s, page.lost);
+  const signs = step && step.stop === 'start' && step.steps.length ? [] : appSigns(s, page.lost);
   return led(s, page, { ...drawing, stops, stop: page.lost ? null : endingOf(s), ...(signs.length && { apps: signs }), atc: stop === 'connect' ? drawing.atc : null }, step, last);
 }
 

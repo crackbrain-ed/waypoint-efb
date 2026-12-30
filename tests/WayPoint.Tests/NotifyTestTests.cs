@@ -92,8 +92,8 @@ public sealed class NotifyTestTests
         rig.Seconds(11);
         Assert.Equal((windows, sim), await rig.Press());
         Assert.Equal((windows ? 1 : 0, sim ? 1 : 0), (rig.Windows.Shown.Count, rig.Given.Count));
-        foreach (var toast in rig.Windows.Shown) Assert.Equal(("test", "Test from wayPoint", "This is how a notification looks here.", 0, false), (toast.Tag, toast.Title, toast.Body, toast.Buttons.Count, toast.Silent));
-        foreach (var card in rig.Given) Assert.Equal(("test", "Test from wayPoint", "This is how a notification looks here."), (card.Look, card.Title, card.Text));
+        foreach (var toast in rig.Windows.Shown) Assert.Equal(("test", "Test notification", "This is how a notification looks here.", 0, false), (toast.Tag, toast.Title, toast.Body, toast.Buttons.Count, toast.Silent));
+        foreach (var card in rig.Given) Assert.Equal(("test", "Test notification", "This is how a notification looks here."), (card.Look, card.Title, card.Text));
         // Windows is not told a second time, and the card goes after 10 seconds.
         rig.Service.Watch();
         Assert.Equal(sim ? 1 : 0, rig.Cards.Asked().Count);
@@ -311,7 +311,7 @@ public sealed class NotifyTestTests
         now = () => Task.FromResult<NotifyTested?>(new(false, false, true));
         var (off, why) = await host.Post(TestPath);
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "windows-off"), (off, why.Code()));
-        Assert.Contains("Windows doesn't show wayPoint's notifications. Turn them on in Windows Settings, System, Notifications.", why.GetProperty("error").GetProperty("message").GetString());
+        Assert.Contains("Windows doesn't show wayPoint's notifications. Switch them on in Windows Settings, System, Notifications.", why.GetProperty("error").GetProperty("message").GetString());
     }
 
     /// <summary>Switched off in Windows' own settings, nothing was sent to Windows. Not readable is no reason to say so.</summary>
@@ -407,7 +407,7 @@ public sealed class NotifyTestTests
         var (status, answer) = await press;
         Assert.Equal((HttpStatusCode.OK, """{"windows":true,"sim":true,"windowsOff":false}"""), (status, answer.GetRawText()));
         var (toast, card) = (Assert.Single(rig.Windows.Shown), Assert.Single(rig.Given));
-        Assert.Equal(("Test from wayPoint", "This is how a notification looks here.", "Test from wayPoint", "This is how a notification looks here."), (toast.Title, toast.Body, card.Title, card.Text));
+        Assert.Equal(("Test notification", "This is how a notification looks here.", "Test notification", "This is how a notification looks here."), (toast.Title, toast.Body, card.Title, card.Text));
     }
 
     /// <summary>N4-R4.</summary>

@@ -81,6 +81,8 @@ public sealed class VPilotHandlingTests
         Count(Ready(), 5);
         Assert.Null(Look(Without(what)));
         Assert.Null(_handling.Counting);
+        // Only a sim that is gone comes back without the pilot, whatever the line says.
+        Assert.Equal(what == "sim", _handling.Words.ConnectWorks);
         // It starts again in full.
         Look(Ready());
         Assert.Equal((2, 10), (_handling.Counting!.Round, _handling.Counting.SecondsLeft));
@@ -99,20 +101,24 @@ public sealed class VPilotHandlingTests
     }
 
     [Theory]
-    [InlineData(VPilotAnswer.AlreadyConnected, "already connected")]
-    [InlineData(VPilotAnswer.Failed, "could not connect")]
-    [InlineData(VPilotAnswer.NoAnswer, "did not answer")]
+    [InlineData(VPilotAnswer.AlreadyConnected, "vPilot says it is already connected: look in vPilot.")]
+    [InlineData(VPilotAnswer.Failed, "vPilot did not connect. Connect there, or press Try again.")]
+    [InlineData(VPilotAnswer.NoAnswer, "vPilot didn't answer. If it isn't connected, connect there.")]
     public void A_refusal_or_silence_is_said_and_nothing_is_tried_again(VPilotAnswer answer, string said)
     {
         Count(Ready());
         _handling.Answered(true, answer);
         Assert.Null(Count(Ready(), 60));
-        Assert.Contains(said, _handling.Words.Connect);
+        Assert.Equal(said, _handling.Words.Connect);
     }
 
+    [Fact]
+    public void After_an_away_a_refused_connect_is_said_as_the_ask_says_it() =>
+        Assert.Equal("vPilot did not connect. Connect there.", Support.Client.AnswerLine(VPilotAnswer.Failed));
+
     [Theory]
-    [InlineData(true, "wayPoint can't save that it asked, so it did not ask: connect in vPilot.")]
-    [InlineData(false, "wayPoint can't save that it asked, so it did not ask: disconnect in vPilot.")]
+    [InlineData(true, "wayPoint can't save the flight, so it did not connect. Connect in vPilot.")]
+    [InlineData(false, "wayPoint can't save the flight, so it did not disconnect. Disconnect in vPilot.")]
     public void A_command_that_could_not_be_saved_is_not_said_to_have_failed_in_vPilot(bool connect, string said)
     {
         var facts = connect ? Ready() : Parked();
@@ -152,14 +158,14 @@ public sealed class VPilotHandlingTests
         _handling.Answered(true, VPilotAnswer.Failed);
         Assert.Null(Count(taken, 60));
         Assert.False(_handling.ConnectAnyway());
-        Assert.Contains("could not connect", _handling.Words.Connect);
+        Assert.Equal("vPilot did not connect. Connect there, or press Try again.", _handling.Words.Connect);
     }
 
     [Fact]
     public void A_callsign_that_cannot_be_told_is_said_and_holds_nothing()
     {
         Look(Ready() with { Use = CallsignUse.CantTell });
-        Assert.Equal("Can't tell if XAMPLE1 is free: VATSIM's data can't be read. Press Stop to connect yourself.", _handling.Words.Connect);
+        Assert.Equal("Not known if XAMPLE1 is free. Press Stop to connect yourself.", _handling.Words.Connect);
         Assert.NotNull(Count(Ready() with { Use = CallsignUse.CantTell }));
     }
 
@@ -171,12 +177,12 @@ public sealed class VPilotHandlingTests
         Look(Ready(), 29);
         Assert.Equal("wayPoint asked vPilot to connect.", _handling.Words.Connect);
         Look(Ready(), 2);
-        Assert.Contains("did not say it connected", _handling.Words.Connect);
+        Assert.Contains("Not known if vPilot connected", _handling.Words.Connect);
         // A late event still counts, and then the feed has three minutes.
         Look(Ready() with { Link = On });
         Assert.Contains("waiting for VATSIM", _handling.Words.Connect);
         Look(Ready() with { Link = On }, 180);
-        Assert.Contains("Can't tell", _handling.Words.Connect);
+        Assert.Equal("Not known if you are on VATSIM: look in vPilot.", _handling.Words.Connect);
     }
 
     [Theory]
@@ -209,7 +215,7 @@ public sealed class VPilotHandlingTests
         Look(Ready() with { BeforeOffBlocks = false });
         Assert.Equal(line, _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false, LostSight = true });
-        Assert.StartsWith("MSFS loaded the flight again or wayPoint lost sight of the aircraft", _handling.Words.Connect);
+        Assert.Equal("wayPoint does not connect for you: connect in vPilot. MSFS loaded the flight again, or wayPoint lost sight of the aircraft.", _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false, Link = On });
         Assert.Null(_handling.Words.Connect);
         var used = new VPilotHandling("f", true, false, Support.Client);
@@ -229,6 +235,25 @@ public sealed class VPilotHandlingTests
         Assert.False(_handling.HoldsDisconnect);
         Assert.Null(Count(Parked(), 60));
     }
+
+    [Theory]
+    [InlineData(VPilotAnswer.Failed, "vPilot did not disconnect. Disconnect there.")]
+    [InlineData(VPilotAnswer.AlreadyConnected, "vPilot did not disconnect. Disconnect there.")]
+    [InlineData(VPilotAnswer.NoAnswer, "vPilot didn't answer. Look there.")]
+    [InlineData(null, "Not known if vPilot disconnected. Look there.")]
+    public void A_disconnect_that_did_not_happen_or_is_not_known_says_which(VPilotAnswer? answer, string said)
+    {
+        Assert.NotNull(Count(Parked()));
+        if (answer is { } its) _handling.Answered(false, its);
+        else Look(Parked(), 31);
+        Assert.Equal(said, _handling.Words.Disconnect);
+        Assert.Null(Count(Parked(), 60));
+    }
+
+    /// <summary>The same silence on the way back to a lost network, where no ask stands beside it.</summary>
+    [Fact]
+    public void Silence_on_the_way_back_says_where_to_look() =>
+        Assert.Equal("vPilot didn't answer. Look there.", new WayPoint.Core.NetworkClient.ClientNames("vPilot", "VATSIM").AnswerLine(VPilotAnswer.NoAnswer));
 
     [Theory]
     [InlineData("flying")]

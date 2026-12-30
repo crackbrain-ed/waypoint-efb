@@ -1,10 +1,10 @@
 import { EveningSteps, type EveningStep } from '../../data/EveningSteps.tsx';
 import { State } from '../State.tsx';
 
-const WORDS = { label: 'The steps of an evening', sign: 'the middle' }, NAMES = ["wayPoint's own steps", 'Waiting for a tool', 'Services at the stand', 'Your own time', 'Not told apart'];
+const WORDS = { label: 'The steps of an evening', sign: 'the middle' }, NAMES = ["wayPoint's own steps", 'Waiting for an app', 'Services at the stand', 'Your own time', 'Not told apart'];
 const steps = (minutes: (number | null)[], middles: (number | null)[], under?: string): EveningStep[] => {
   const most = Math.max(1, ...minutes.map((m) => m ?? 0), ...middles.map((m) => m ?? 0));
-  return NAMES.map((name, i) => { const [m, middle] = [minutes[i], middles[i]]; return { id: `${i}`, name, ...(i === 2 && under && { under }), figure: m === null ? "can't tell" : `${m} min`, ...(m !== null && { bar: m / most }), ...(m !== null && middle !== null && { beside: `, the middle ${middle}`, mark: middle / most }) }; });
+  return NAMES.map((name, i) => { const [m, middle] = [minutes[i], middles[i]]; return { id: `${i}`, name, ...(i === 2 && under && { under }), figure: m === null ? 'not known' : `${m} min`, ...(m !== null && { bar: m / most }), ...(m !== null && middle !== null && { beside: `, the middle ${middle}`, mark: middle / most }) }; });
 };
 const none = [null, null, null, null, null];
 const VIEWS: Record<string, [name: string, rows: EveningStep[]][]> = {

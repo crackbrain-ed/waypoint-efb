@@ -343,7 +343,7 @@ test('"Fly on from here" of the debrief arrives here: from where the aircraft st
 
 test('what became of a switch of the airline is said, also beside "Ready."', async () => {
   const view = { ...whole('vamsysVatsim'), lists: airlineLists({ airline: { name: 'Example Air', from: 'select', choices: 2, switch: { at: 'notPressed', name: 'Sample Wings' }, list: [{ id: 'a1', name: 'Example Air', current: true }, { id: 'a2', name: 'Sample Wings', current: false }] } as never }) }, b = await openBefore(view);
-  assert.match(b.said(), /^wayPoint could not make the press in vAMSYS\. Nothing was pressed\..*Ready\./);
+  assert.match(b.said(), /^wayPoint could not make the press in vAMSYS\. Nothing was pressed\. You can still press Dispatch\./);
   assert.equal(b.page.find('.wl-app-shell__stage .wl-sentence').getAttribute('data-tone'), 'failed');
   assert.ok(dispatch(b) && !dispatch(b).disabled);
   b.end();
@@ -357,10 +357,15 @@ test('the outcome of a switch never goes unsaid, and "Open the window" is there 
   assert.match(plain.said(), /^Ready\. vAMSYS now has you at Sample Wings\./);
   assert.equal(plain.page.all('[data-press="fly.airline.choose"]').length, 0);
   plain.end();
-  for (const at of ['unreadable', 'signedOut', 'chooseInWindow', 'notPressed']) for (const other of [false, true]) {
+  const says = {
+    unreadable: 'Your airlines were not read, so wayPoint pressed nothing.', signedOut: "You're signed out of vAMSYS, so wayPoint pressed nothing. Sign in in the window.",
+    chooseInWindow: 'vAMSYS asks which airline. Choose it in the window.', notPressed: 'wayPoint could not make the press in vAMSYS. Nothing was pressed.',
+  };
+  for (const [at, words] of Object.entries(says)) for (const other of [false, true]) {
     // Beside a sentence of its own, too: a plugin that is off, and an airport without a flight.
     const view = { ...whole('vamsysVatsim'), lists: sw(at) }, b = await openBefore(other ? switchedOff(view, ['vatsim']) : view);
-    assert.match(b.page.find('.wl-app-shell__stage').textContent!, /Nothing was pressed|Choose it in the window/, at);
+    if (!other) assert.ok(b.said().startsWith(`${words} You can still press Dispatch.`) && !b.said().includes('Ready.'), `${at}: ${b.said()}`);
+    assert.ok(b.page.find('.wl-app-shell__stage').textContent!.includes(words), at);
     if (other) assert.match(b.said(), /This flight needs VATSIM, which is off\./);
     const open = b.page.all('[data-press="fly.airline.choose"]');
     assert.deepEqual(open.map((e) => e.textContent), ['Open the window'], at);
@@ -376,7 +381,7 @@ test('signed out of the planner or the network: it says so with "Sign in", which
     const view = { ...whole(way), device };
     view.snapshot.sessions![site] = 'signedOut';
     const b = await openBefore(view);
-    assert.match(b.page.find('.wl-page-before__under').textContent!, new RegExp(`You are signed out of ${name}\\.`));
+    assert.match(b.page.find('.wl-page-before__under').textContent!, new RegExp(`You're signed out of ${name}\\.`));
     b.page.click(b.of('fly.signIn'));
     await tick();
     assert.deepEqual([urls(b, `/api/sessions/${site}/sign-in`), b.starts().length], [1, 0]);
@@ -395,7 +400,7 @@ test('while the flights are read "Show the window" shows it', async () => {
 
 test('a reading that brought nothing is said beside the older flights, with "Read again" where it helps', async () => {
   const view = (at: string, more = {}) => ({ ...beforeViews.first(), lists: airlineLists({ at: at as never, ...more }) });
-  for (const [at, says, again, more] of [['noAnswer', 'vAMSYS did not answer.', 1, {}], ['noWindow', "wayPoint can't open its window on this PC.", 0, {}], ['unreadable', "wayPoint can't read this page of vAMSYS.", 1, {}], ['limited', 'Ask again at 10:05Z.', 0, { limit: 'Ask again at 10:05Z.', limitSeconds: 600 }], ['notInUse', 'Its plugin does not work.', 0, { off: 'Its plugin does not work.' }], ['ready', null, 0, {}]] as const) {
+  for (const [at, says, again, more] of [['noAnswer', "vAMSYS didn't answer.", 1, {}], ['noWindow', "wayPoint can't open its own window on this PC.", 0, {}], ['unreadable', "wayPoint doesn't know this page of vAMSYS.", 1, {}], ['limited', 'Ask again at 10:05Z.', 0, { limit: 'Ask again at 10:05Z.', limitSeconds: 600 }], ['notInUse', 'Its plugin does not work.', 0, { off: 'Its plugin does not work.' }], ['ready', null, 0, {}]] as const) {
     const b = await openBefore(view(at, more)), under = b.page.find('.wl-page-before__under').textContent!;
     assert.equal(under.includes(`${says} These are the flights from before.`), says !== null, `${at}: ${under}`);
     assert.equal(b.page.all('.wl-page-before__under [data-press="fly.lists.read"]').length, again, at);

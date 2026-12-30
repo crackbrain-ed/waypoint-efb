@@ -25,10 +25,10 @@
             "state": "seen",
             "kind": "seen",
             "title": "Book your flight in vAMSYS",
-            "line": "Pick your flight in your browser, set network VATSIM and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan.",
+            "line": "In your browser, choose your flight. Set network VATSIM and SimBrief on, then press Create Booking. Press I've booked it here after that: wayPoint then reads the plan.",
             "raisedAt": "2026-01-10T10:00:03+00:00",
             "closedAt": "2026-01-10T10:00:03+00:00",
-            "fact": "Plan made 10:00Z, XEXA to XEXB.",
+            "fact": "Plan read, made 10:00Z, XEXA to XEXB.",
             "canDone": false,
             "amber": false
           },
@@ -36,8 +36,8 @@
             "id": "submitFiling",
             "state": "current",
             "kind": "seen",
-            "title": "Submit the flight plan",
-            "line": "wayPoint is filing your plan on VATSIM. Nothing to press.",
+            "title": "File your flight plan",
+            "line": "wayPoint files your plan on VATSIM.",
             "raisedAt": "2026-01-10T10:00:03+00:00",
             "closedAt": null,
             "fact": null,
@@ -51,7 +51,7 @@
             "state": "waiting",
             "kind": "done",
             "title": "wayPoint refreshes Pegasus",
-            "line": "wayPoint presses refresh in Pegasus for you. Nothing to press.",
+            "line": "",
             "raisedAt": "2026-01-10T10:00:03+00:00",
             "closedAt": null,
             "fact": null,
@@ -65,7 +65,7 @@
             "state": "waiting",
             "kind": "seen",
             "title": "Load the XTWN at XEXA",
-            "line": "In the World Map pick XEXA, a gate and the XTWN, then Fly.",
+            "line": "In the World Map choose a stand there, then press Fly.",
             "raisedAt": "2026-01-10T10:00:03+00:00",
             "closedAt": null,
             "fact": null,
@@ -86,7 +86,7 @@
             "state": "waiting",
             "kind": "seen",
             "title": "wayPoint starts the flight in Pegasus",
-            "line": "wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.",
+            "line": "wayPoint starts the flight in Pegasus once your booking shows there.",
             "raisedAt": "2026-01-10T10:00:05+00:00",
             "closedAt": null,
             "fact": null,
@@ -103,7 +103,7 @@
       "changed": {
         "asks": {
           "submitFiling": {
-            "line": "wayPoint pressed File Plan and waits for VATSIM to show your flight plan. Nothing to press. If it does not show, wayPoint says so here.",
+            "line": "Sent. If your plan doesn't show, wayPoint says so here.",
             "activity": {"at":"pressed","since":"2026-01-10T10:00:06+00:00","slowAfter":180}
           }
         }
@@ -113,10 +113,7 @@
       "second": 13,
       "changed": {
         "asks": {
-          "refreshPegasus": {
-            "line": "wayPoint pressed Continue and waits for Pegasus's main page. Nothing to press.",
-            "activity": {"at":"pressed","since":"2026-01-10T10:00:13+00:00","slowAfter":30}
-          }
+          "refreshPegasus": {"line":"wayPoint pressed Continue. Waiting for Pegasus's main page.","activity":{"at":"pressed","since":"2026-01-10T10:00:13+00:00","slowAfter":30}}
         },
         "pegasus": null
       }
@@ -124,9 +121,7 @@
     {
       "second": 14,
       "changed": {
-        "asks": {
-          "refreshPegasus": {"line":"wayPoint presses refresh in Pegasus for you. Nothing to press.","activity":{"at":"counting","since":"2026-01-10T10:00:14+00:00","slowAfter":"gone"}}
-        },
+        "asks": {"refreshPegasus":{"line":"","activity":{"at":"counting","since":"2026-01-10T10:00:14+00:00","slowAfter":"gone"}}},
         "pegasus": {"flightId":"{flight}","step":"refresh","round":2}
       }
     },
@@ -136,7 +131,7 @@
         "asks": {
           "submitFiling": {
             "state": "seen",
-            "line": "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.",
+            "line": "Press Send to VATSIM on your booking at your airline's site.",
             "closedAt": "2026-01-10T10:00:18+00:00",
             "fact": "Filed on VATSIM as WPT101, 10:00Z",
             "window": "gone",
@@ -165,10 +160,7 @@
       "second": 24,
       "changed": {
         "asks": {
-          "refreshPegasus": {
-            "line": "wayPoint pressed refresh and waits for your booking to show. Nothing to press.",
-            "activity": {"at":"pressed","since":"2026-01-10T10:00:24+00:00","slowAfter":20}
-          }
+          "refreshPegasus": {"line":"wayPoint pressed refresh. Waiting for your booking to show.","activity":{"at":"pressed","since":"2026-01-10T10:00:24+00:00","slowAfter":20}}
         },
         "pegasus": null
       }
@@ -179,14 +171,14 @@
         "asks": {
           "refreshPegasus": {
             "state": "seen",
-            "title": "Refresh Pegasus, your booking is ready",
-            "line": "In Pegasus press refresh, so your booking shows.",
+            "title": "Refresh Pegasus",
+            "line": "Your booking is ready.",
             "closedAt": "2026-01-10T10:00:25+00:00",
             "fact": "Your booking shows in Pegasus",
             "window": "gone",
             "activity": "gone"
           },
-          "startPegasus": {"line":"wayPoint starts the flight in Pegasus for you. Nothing to press.","activity":{"at":"counting","since":"2026-01-10T10:00:25+00:00"}}
+          "startPegasus": {"line":"","activity":{"at":"counting","since":"2026-01-10T10:00:25+00:00"}}
         },
         "pegasus": {"flightId":"{flight}","step":"next","round":3}
       }
@@ -218,7 +210,7 @@
         "asks": {
           "connect": {
             "state": "seen",
-            "line": "Paste the callsign and the type in vPilot, then press Connect.",
+            "line": "Paste the callsign and the type, then press Connect.",
             "closedAt": "2026-01-10T10:00:33+00:00",
             "fact": "Connected as WPT101",
             "window": "gone",
@@ -231,21 +223,14 @@
     {
       "second": 35,
       "changed": {
-        "asks": {
-          "startPegasus": {
-            "line": "wayPoint pressed Next and waits for the booking page. Nothing to press.",
-            "activity": {"at":"pressed","since":"2026-01-10T10:00:35+00:00","slowAfter":30}
-          }
-        },
+        "asks": {"startPegasus":{"line":"wayPoint pressed Next. Waiting for the booking page.","activity":{"at":"pressed","since":"2026-01-10T10:00:35+00:00","slowAfter":30}}},
         "pegasus": null
       }
     },
     {
       "second": 36,
       "changed": {
-        "asks": {
-          "startPegasus": {"line":"wayPoint starts the flight in Pegasus for you. Nothing to press.","activity":{"at":"counting","since":"2026-01-10T10:00:36+00:00","slowAfter":"gone"}}
-        },
+        "asks": {"startPegasus":{"line":"","activity":{"at":"counting","since":"2026-01-10T10:00:36+00:00","slowAfter":"gone"}}},
         "pegasus": {"flightId":"{flight}","step":"start","round":4}
       }
     },
@@ -253,7 +238,7 @@
       "second": 46,
       "changed": {
         "asks": {
-          "startPegasus": {"line":"wayPoint pressed start and waits for tracking. Nothing to press.","activity":{"at":"pressed","since":"2026-01-10T10:00:46+00:00","slowAfter":60}}
+          "startPegasus": {"line":"wayPoint pressed Start Flight. Waiting for Pegasus to start tracking.","activity":{"at":"pressed","since":"2026-01-10T10:00:46+00:00","slowAfter":60}}
         },
         "pegasus": null
       }
@@ -265,7 +250,7 @@
           "startPegasus": {
             "state": "seen",
             "title": "Start the flight in Pegasus",
-            "line": "In Pegasus press Next, then Start Flight.",
+            "line": "Press Next, then Start Flight there.",
             "closedAt": "2026-01-10T10:00:47+00:00",
             "fact": "Tracking started in Pegasus",
             "window": "gone",
@@ -283,7 +268,7 @@
             "state": "waiting",
             "kind": "seen",
             "title": "Complete the flight in Pegasus",
-            "line": "In Pegasus press Complete Flight, then Submit.",
+            "line": "Press Complete Flight, then Submit there.",
             "raisedAt": "2026-01-10T10:47:15+00:00",
             "closedAt": null,
             "fact": null,
@@ -317,7 +302,7 @@
         "asks": {
           "completePegasus": {
             "state": "current",
-            "line": "wayPoint waits for Pegasus to finish the flight.",
+            "line": "Waiting for Pegasus to finish the flight.",
             "window": "working",
             "activity": {"at":"pressed","since":"2026-01-10T10:47:25+00:00","slowAfter":10}
           },
@@ -336,7 +321,7 @@
       "second": 2846,
       "changed": {
         "asks": {
-          "completePegasus": {"line":"In Pegasus press Complete Flight, then Submit.","activity":{"at":"counting","since":"2026-01-10T10:47:26+00:00","slowAfter":"gone"},"window":"gone"},
+          "completePegasus": {"line":"Press Complete Flight, then Submit there.","activity":{"at":"counting","since":"2026-01-10T10:47:26+00:00","slowAfter":"gone"},"window":"gone"},
           "disconnect": {
             "state": "seen",
             "line": "You are parked and still connected: disconnect in vPilot.",
@@ -353,7 +338,7 @@
       "second": 2856,
       "changed": {
         "asks": {
-          "completePegasus": {"line":"wayPoint waits for Pegasus to finish the flight.","window":"working","activity":{"at":"pressed","since":"2026-01-10T10:47:36+00:00","slowAfter":30}}
+          "completePegasus": {"line":"Waiting for Pegasus to finish the flight.","window":"working","activity":{"at":"pressed","since":"2026-01-10T10:47:36+00:00","slowAfter":30}}
         },
         "pegasus": null
       }
@@ -364,7 +349,7 @@
         "asks": {
           "completePegasus": {
             "state": "seen",
-            "line": "In Pegasus press Complete Flight, then Submit.",
+            "line": "Press Complete Flight, then Submit there.",
             "closedAt": "2026-01-10T10:47:39+00:00",
             "fact": "Pegasus sent your report",
             "window": "gone",
@@ -443,7 +428,7 @@
       "durations": {"taxiOutMin":5,"airMin":35,"taxiInMin":4,"blockMin":44},
       "initialAltitudeFt": 25000,
       "callsign": "WPT101",
-      "fuel": {"blockKg":6500,"burnKg":3100,"landingKg":3400},
+      "fuel": {"blockKg":6500,"burnKg":3100,"landingKg":3400,"converted":false},
       "fixes": [
         {"ident":"XAAAA","lat":-35,"lon":-24.97,"altitudeFt":500,"minutesFromTakeOff":0},
         {"ident":"XAAAB","lat":-35,"lon":-24.4,"altitudeFt":9000,"minutesFromTakeOff":5},

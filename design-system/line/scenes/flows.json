@@ -82,8 +82,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -105,12 +105,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -138,7 +138,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -174,9 +174,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -204,9 +202,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -272,7 +268,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -289,7 +285,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -322,7 +318,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -351,9 +346,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -381,9 +374,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -393,9 +384,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -406,9 +395,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -418,7 +405,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -442,7 +429,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -482,7 +469,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -578,10 +565,10 @@
      "by": "Example Air",
      "on": false,
      "notes": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected."
      ],
      "says": [
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -603,12 +590,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -636,7 +623,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -672,9 +659,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -702,9 +687,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -770,7 +753,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -787,7 +770,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -820,7 +803,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -849,9 +831,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -879,9 +859,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -891,9 +869,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -904,9 +880,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -916,7 +890,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -940,7 +914,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -980,7 +954,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -1077,8 +1051,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -1100,12 +1074,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -1133,7 +1107,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -1169,9 +1143,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -1199,9 +1171,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -1267,7 +1237,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -1284,7 +1254,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -1317,7 +1287,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -1346,9 +1315,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -1376,9 +1343,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -1388,9 +1353,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -1401,9 +1364,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -1413,7 +1374,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -1437,7 +1398,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -1477,7 +1438,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -1575,8 +1536,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -1598,12 +1559,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -1631,7 +1592,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -1667,9 +1628,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -1697,9 +1656,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -1765,7 +1722,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -1782,7 +1739,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -1815,7 +1772,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -1844,9 +1800,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -1874,9 +1828,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -1886,9 +1838,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -1899,9 +1849,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -1911,7 +1859,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -1941,7 +1889,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -1981,7 +1929,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -2080,8 +2028,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -2103,12 +2051,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -2136,7 +2084,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -2172,9 +2120,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -2202,9 +2148,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -2270,7 +2214,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -2287,7 +2231,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -2320,7 +2264,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -2349,9 +2292,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -2379,9 +2320,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -2391,9 +2330,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -2404,9 +2341,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -2416,7 +2351,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -2440,7 +2375,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -2480,7 +2415,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -2588,8 +2523,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -2611,12 +2546,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -2644,7 +2579,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -2680,9 +2615,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -2710,9 +2643,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -2778,7 +2709,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -2795,7 +2726,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -2828,7 +2759,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -2857,9 +2787,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -2887,9 +2815,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -2899,9 +2825,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -2912,9 +2836,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -2924,7 +2846,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -2948,7 +2870,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -2988,7 +2910,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -3086,8 +3008,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -3109,12 +3031,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -3171,9 +3093,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -3201,9 +3121,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -3269,7 +3187,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -3286,7 +3204,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -3319,7 +3237,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -3410,9 +3327,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -3423,9 +3338,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -3435,7 +3348,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -3499,7 +3412,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -3586,12 +3499,12 @@
   "flow": {
    "does": "2",
    "of": "of 4 steps",
-   "yours": "Yours: make the plan, connect to the network.",
+   "yours": "Yours: generate the plan, connect to the network.",
    "steps": [
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": false,
      "notes": [],
@@ -3621,7 +3534,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -3669,9 +3582,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -3780,7 +3691,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -3797,7 +3708,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -3830,7 +3741,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -3899,9 +3809,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -3912,9 +3820,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -3924,7 +3830,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -3948,9 +3854,9 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
-      "wayPoint can't find Example Client on this PC."
+      "wayPoint can't find Example Client on this PC. Install it first."
      ],
      "rows": [],
      "does": false,
@@ -3965,7 +3871,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -4060,9 +3966,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -4090,9 +3994,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -4158,7 +4060,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -4175,7 +4077,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -4208,7 +4110,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -4234,9 +4135,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -4247,9 +4146,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -4259,7 +4156,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -4281,7 +4178,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -4378,8 +4275,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -4401,12 +4298,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -4434,7 +4331,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -4467,9 +4364,7 @@
        "on": true,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -4495,7 +4390,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Change this on the PC."
        ],
        "rows": [],
@@ -4519,7 +4413,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -4545,9 +4438,7 @@
        "on": true,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -4572,9 +4463,7 @@
        "on": true,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -4585,7 +4474,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Change this on the PC."
        ],
        "rows": [],
@@ -4599,7 +4487,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Change this on the PC."
        ],
        "rows": [],
@@ -4613,7 +4500,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -4632,7 +4519,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -4672,7 +4559,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -4769,8 +4656,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -4792,12 +4679,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -4825,7 +4712,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -4861,9 +4748,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -4891,9 +4776,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -4959,7 +4842,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -4976,7 +4859,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -5012,7 +4895,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -5059,9 +4941,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-version",
@@ -5117,9 +4997,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -5129,9 +5007,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -5145,9 +5021,7 @@
        },
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-charts-version",
@@ -5186,7 +5060,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -5210,7 +5084,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -5250,7 +5124,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -5348,8 +5222,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -5371,12 +5245,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -5404,7 +5278,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -5440,9 +5314,7 @@
        },
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-charts-version",
@@ -5529,9 +5401,7 @@
         "earlier": null,
         "later": "Example Weather later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -5559,9 +5429,7 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -5627,7 +5495,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -5644,7 +5512,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -5677,7 +5545,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -5706,9 +5573,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -5736,9 +5601,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -5748,9 +5611,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -5761,7 +5622,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -5785,7 +5646,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -5825,7 +5686,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -5923,8 +5784,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -5946,12 +5807,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -5979,7 +5840,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -6015,9 +5876,7 @@
        },
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-version",
@@ -6112,7 +5971,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -6129,7 +5988,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -6154,9 +6013,7 @@
         "earlier": null,
         "later": "Example Weather after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -6193,7 +6050,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -6222,9 +6078,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -6252,9 +6106,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -6264,9 +6116,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -6277,9 +6127,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -6289,7 +6137,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -6313,7 +6161,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -6353,7 +6201,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -6451,8 +6299,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -6474,12 +6322,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -6507,7 +6355,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -6540,15 +6388,13 @@
        "on": true,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-x-1-version",
          "label": "Version",
          "state": "2.3.0",
-         "note": "wayPoint can't compare this project's versions with the program's."
+         "note": "wayPoint can't compare this project's versions with the app's."
         },
         {
          "key": "app-x-1-moment",
@@ -6614,7 +6460,7 @@
          "key": "app-x-1-project",
          "label": "Its project on GitHub",
          "wide": true,
-         "note": "For newer versions. wayPoint then asks GitHub about this project once a day, and GitHub sees that this PC follows it. Empty: nothing is asked.",
+         "note": "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
          "control": {
           "kind": "field",
           "press": "flows.app.project",
@@ -6631,7 +6477,7 @@
         {
          "key": "app-x-1-forget",
          "label": "Added by you",
-         "note": "Switched off, it leaves every flow, and wayPoint keeps its options and the file you approved.",
+         "note": "Off: it leaves every flow. wayPoint keeps its options and the file you approved.",
          "control": {
           "kind": "button",
           "press": "flows.app.forget",
@@ -6656,9 +6502,7 @@
         "earlier": null,
         "later": "Example Weather after MSFS"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -6695,7 +6539,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -6724,9 +6567,7 @@
         "earlier": "Example Client before MSFS",
         "later": "Example Client later"
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -6754,9 +6595,7 @@
         "earlier": "Example Tracker earlier",
         "later": null
        },
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -6766,9 +6605,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on",
        "part": "Not started by wayPoint"
@@ -6779,9 +6616,7 @@
        "on": false,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.app.on"
       }
@@ -6791,7 +6626,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -6815,7 +6650,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -6855,7 +6690,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -6953,8 +6788,8 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint reads your airport and flights and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.",
-      "Off, you pick the flight and book it yourself, in a window of wayPoint."
+      "wayPoint reads your airport and flights, and books when you press Dispatch. Example Air's rules don't allow unauthorised automated access. wayPoint has no approval from them yet, so your account could be affected.",
+      "Off: you choose the flight and book it yourself, in a window of wayPoint."
      ],
      "rows": [
       {
@@ -6976,12 +6811,12 @@
     {
      "id": "plan",
      "icon": "route-plane",
-     "name": "Make the plan",
+     "name": "Generate the plan",
      "by": "Example Plans",
      "on": true,
      "notes": [],
      "says": [
-      "Example Air makes the plan, wayPoint reads it."
+      "Example Air generates the plan. wayPoint reads it."
      ],
      "rows": [
       {
@@ -7009,7 +6844,7 @@
      "notes": [],
      "says": [
       "wayPoint files the plan once every value matches.",
-      "On: when you press Dispatch, wayPoint files your plan on ExNet. Off: wayPoint does not file, and you file on ExNet yourself."
+      "Off: you file on ExNet yourself."
      ],
      "rows": [
       {
@@ -7042,9 +6877,7 @@
        "on": true,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-wx-close",
@@ -7070,7 +6903,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Change this on the PC."
        ],
        "rows": [],
@@ -7097,7 +6929,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Starts with the sim; wayPoint follows boarding."
        ],
        "rows": [
@@ -7126,9 +6957,7 @@
        },
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [
         {
          "key": "app-chat-close",
@@ -7153,9 +6982,7 @@
        "on": true,
        "notes": [],
        "way": null,
-       "says": [
-        "It is not running."
-       ],
+       "says": [],
        "rows": [],
        "press": "flows.startTool.start"
       },
@@ -7166,7 +6993,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Change this on the PC."
        ],
        "rows": [],
@@ -7183,7 +7009,6 @@
        "notes": [],
        "way": null,
        "says": [
-        "It is not running.",
         "Change this on the PC."
        ],
        "rows": [],
@@ -7197,7 +7022,7 @@
       {
        "key": "flow-closing",
        "label": "Close my apps when MSFS closes",
-       "note": "Switched off, apps from your own list still close by their own switch.",
+       "note": "Off: apps from your own list still close by their own switch.",
        "control": {
         "kind": "switch",
         "press": "flows.closing",
@@ -7216,7 +7041,7 @@
      "on": true,
      "notes": [],
      "says": [
-      "wayPoint connects Example Client when your flight plan is on ExNet and you are on stand, and disconnects it once you are parked. Each after a countdown you can stop.",
+      "wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.",
       "Off: you press Connect in Example Client.",
       "wayPoint's plugin is in Example Client."
      ],
@@ -7256,7 +7081,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",

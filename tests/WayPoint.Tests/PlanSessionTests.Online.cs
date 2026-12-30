@@ -21,13 +21,19 @@ public abstract partial class PlanSessionSetUp
         Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Member = MemberId.Parse(Cid),
     };
 
+    /// <summary>What another plan than the usual one differs in.</summary>
+    protected Func<PlanSummary, PlanSummary> _change = p => p;
+    /// <summary>The destination is moved so far on that a way down before the top of descent can be a change of level.</summary>
+    protected static PlanSummary Far(PlanSummary plan) => plan with { Destination = plan.Destination with { Lon = -12 } };
+
     protected string Online()
     {
         WithVatsim();
         Connect(0);
         Assert.Equal(CommandResult.Ok, _session.Start(OnVatsim, At(0)));
         var ticket = _session.PressedTicket();
-        _session.PlanArrived(ticket, Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId)), At(1));
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
+        _session.PlanArrived(ticket, read with { Plan = _change(read.Plan) }, At(1));
         _t = 2;
         Go(5, _ => Ground());
         return ticket.FlightId;
@@ -58,7 +64,7 @@ public abstract partial class PlanSessionSetUp
     {
         var time = At(at ?? _t);
         var ticket = _session.NetworkRequest()!;
-        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(time, pilot is null ? [] : [pilot], [], []), time)), time);
+        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(time, Dated(pilot) is { } on ? [on] : [], [], []), time)), time);
     }
 
     protected void Filings(params Filing[] filings) => _session.ApplyNetwork(_session.NetworkRequest()!,

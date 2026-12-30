@@ -7,7 +7,7 @@ import { altitudeText, formatNumber, formatTime, verticalSpeedText } from '../wi
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
 import { altimeterTag } from './altimeter.ts';
-import { ownList, underRows, type StageList } from './more.ts';
+import { ownList, planFigure, underRows, type StageList } from './more.ts';
 import { inUse, planTag, runwayRows, type End } from './runway.ts';
 import { allOldSince } from './sentence.ts';
 
@@ -93,7 +93,7 @@ export function level(s: Snapshot, page: Page, down = false): StageValue | null 
   return {
     wire: 'air.level', label: 'Level', figure: text.text, ...(text.unit && { unit: text.unit }), ...read.good,
     tag: altimeterTag(s, page),
-    ...(under && { under }), more: ownList.level(s, page, read, high, down),
+    ...(under && { under }), more: ownList.level(s, page, read, down),
   };
 }
 
@@ -105,7 +105,7 @@ export function airspeed(s: Snapshot, page: Page): StageValue | null {
   const text = pressure && Math.round(pressure.n / 100) * 100 >= MACH_FROM ? machText(mach?.n) : null;
   return {
     wire: 'air.ias', label: 'IAS', figure: formatNumber(ias.n), unit: text ? `kt, ${text}` : 'kt', ...(text ? oldest(ias.good, mach!.good) : ias.good),
-    more: ownList.airspeed(s, page, ias, !!text),
+    more: ownList.airspeed(s, page, ias, ...(text ? [mach!] : [])),
   };
 }
 
@@ -157,7 +157,7 @@ export function fuel(s: Snapshot, page: Page): StageValue | null {
   if (!live.plan(s) && !hasPlan(live.start(s)?.scenario)) return null;
   const more = ownList.fuel(s, kg == null);
   return kg == null ? { wire: 'air.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more }
-    : { wire: 'air.fuel', label: 'Fuel, plan', figure: formatNumber(kg), unit: 'kg', ...placedNow(s, page), more };
+    : { wire: 'air.fuel', label: 'Fuel, plan', ...planFigure(s, kg), ...placedNow(s, page), more };
 }
 
 /** An estimate from where the aircraft is, and it says so. */
@@ -168,10 +168,11 @@ export function landing(s: Snapshot, page: Page): StageValue | null {
 
 /** A value read so shortly before the others is as old as they are, in milliseconds. */
 const TOGETHER = 60000;
+/** Whether the one time that the sentence gives for all values is that of this one too. */
+export const timeSaid = (at: string | null, since: string | null | undefined): boolean => at !== null && !!since && Math.abs(Date.parse(since) - Date.parse(at)) < TOGETHER;
 /** One that is old with all the others leaves its age to the sentence. One that was old before them keeps its own. */
 function ageOnce(v: StageValue, since: string | null | undefined): StageValue {
-  if (v.state !== 'stale' || v.at === null || !since) return v;
-  return Math.abs(Date.parse(since) - Date.parse(v.at)) < TOGETHER ? { ...v, said: true } : v;
+  return v.state === 'stale' && timeSaid(v.at, since) ? { ...v, said: true } : v;
 }
 
 /** The same for a value beside the others. */

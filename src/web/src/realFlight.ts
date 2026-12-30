@@ -13,7 +13,7 @@ export function compareButton(real: RealDebrief): CompareButton | null {
   if (state === 'available') return { label, disabled: false, reason: null };
   return {
     label, disabled: true,
-    reason: state === 'cantTell' ? "No aircraft was seen live on this route, so there is no trace to compare with." : 'There is no track to fetch for this flight.',
+    reason: state === 'cantTell' ? "No aircraft was seen live on this route, so there is nothing to compare." : 'There is no track to fetch for this flight.',
   };
 }
 

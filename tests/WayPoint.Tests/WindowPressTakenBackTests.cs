@@ -207,7 +207,7 @@ public sealed class WindowPressTakenBackTests
         await run.Feed();
         var ask = FilingWindowHostTests.Run.Filing(await run.Host.State());
         Assert.Equal("stopped", ask.GetProperty("window").GetString());
-        Assert.Contains("tell", ask.GetProperty("line").GetString());
+        Assert.StartsWith("wayPoint doesn't know if the plan was filed.", ask.GetProperty("line").GetString());
         // And it is not made a second time.
         Assert.Single(Forms(run));
     }
@@ -224,7 +224,7 @@ public sealed class WindowPressTakenBackTests
         Assert.True(run.Pages.Window.Closed);
         await run.Host.Setup("vatsim/window", new { on = true });
         await run.Feed();
-        Assert.Contains("tell", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
+        Assert.StartsWith("wayPoint doesn't know if the plan was filed.", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
         Assert.NotNull(run.Record!.PressedAt);
         Assert.Equal((1, 1), (run.Clicks, Forms(run).Count()));
     }
@@ -291,7 +291,7 @@ public sealed class WindowPressTakenBackTests
         Assert.Single(Forms(run));
         if (goes == "end") return;
         Assert.NotNull(run.Record!.PressedAt);
-        if (goes is "standing" or "stale" or "plan" or "callsign") Assert.StartsWith("Can't tell", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
+        if (goes is "standing" or "stale" or "plan" or "callsign") Assert.StartsWith("wayPoint doesn't know if the plan was filed.", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
     }
 
     /// <summary>
@@ -356,7 +356,7 @@ public sealed class WindowPressTakenBackTests
         for (var i = 0; i < 3; i++) await run.Feed();
         await run.Quiet();
         Assert.NotNull(run.Record!.PressedAt);
-        Assert.StartsWith("Can't tell", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
+        Assert.StartsWith("wayPoint doesn't know if the plan was filed.", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
         Assert.Equal((0, 0), (run.Clicks, Forms(run).Count()));
     }
 
@@ -470,7 +470,7 @@ public sealed class WindowPressTakenBackTests
         await yes.GoOn();
         for (var i = 0; i < 20; i++) await run.Look();
         Assert.Equal((0, 1), (run.Clicks, Forms(run).Count()));
-        Assert.StartsWith("Can't tell", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
+        Assert.StartsWith("wayPoint doesn't know if the plan was filed.", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
     }
 
     /// <summary>Risk 1 for SimBrief's Generate, given back to the pilot: wayPoint does not press, and the window stays for them.</summary>
@@ -486,7 +486,7 @@ public sealed class WindowPressTakenBackTests
             Assert.Equal((0, false), (window.Clicks, window.Closed));
         });
         var ask = (await host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
-        Assert.Contains("then Generate Flight there", ask.GetProperty("line").GetString());
+        Assert.Contains("Press Generate Flight there", ask.GetProperty("line").GetString());
         await host.Pass(10);
         Assert.Equal((0, false), (window.Clicks, window.Closed));
     }

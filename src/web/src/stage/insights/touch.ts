@@ -45,11 +45,11 @@ export function landingSay(touch: Touch, run: { now: number; longest: number } |
 }
 
 /** How a G is read and what it can't say. It stands wherever a G is shown. */
-export const G_METHOD = 'G is the highest the sim reported from just before the main wheels touch to 2 seconds after, read at every sim frame. '
-  + 'A real recorder takes 8 to 16 samples a second and can be off by up to 0.4 G. With more than 2 degrees of bank the figure reads low. It has not been held against a real recorder. '
-  + 'Under 1.2 G a landing is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway.';
+export const G_METHOD = "G is the highest from just before main wheel contact to 2 seconds after. It is the sim's, read at every sim frame. With more than 2° of bank it reads low. "
+  + 'Real recorders take 8 to 16 samples a second. They can be off by up to 0.4 G. So their G can differ from this one. '
+  + 'Under 1.2 G is soft, up to 1.5 G good, over it firm. Soft is not better than good: a long flare costs runway.';
 
 const quality: Record<LandingLimit['quality'], string> = { official: 'an official source', good: 'a good source', medium: 'a source of medium quality', weak: 'a weak source', general: 'a general limit' };
 /** From where a landing of a type is hard, and who says so. */
 export const limitSay = (type: string, { g, source, quality: how, general }: LandingLimit): string =>
-  (general ? `${type}: hard from ${g} G, a general limit, as wayPoint has no figure for this type (${source}).` : `${type}: hard from ${g} G (${source}, ${quality[how]}).`);
+  (general ? `${type}: hard from ${g} G, a general limit (${source}). wayPoint has no figure for this type.` : `${type}: hard from ${g} G (${source}, ${quality[how]}).`);

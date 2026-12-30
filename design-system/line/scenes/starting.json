@@ -7,22 +7,66 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": true,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "work",
+      "said": "starting"
+     },
+     {
+      "name": "Pegasus",
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     }
+    ],
+    "work": true,
+    "after": "2 more",
     "all": true
    },
    "phone": {
@@ -30,19 +74,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": true,
@@ -84,7 +144,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -195,7 +255,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -283,9 +343,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -306,11 +366,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -345,11 +400,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -400,11 +450,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -473,64 +518,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -569,7 +605,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -704,7 +740,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -713,8 +749,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "2 of 4",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -731,7 +767,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -746,22 +782,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -771,7 +807,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -781,7 +817,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -791,7 +827,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -801,17 +837,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -821,7 +857,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -838,43 +874,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -890,7 +926,7 @@
     },
     {
      "from": -6,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -920,7 +956,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -929,7 +965,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -991,7 +1027,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -1013,7 +1049,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -1063,7 +1099,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -1085,7 +1121,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -1119,38 +1155,80 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Pegasus",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Pegasus",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": {
     "under": "start",
     "steps": [
      {
-      "name": "vPilot",
-      "state": "done"
-     },
-     {
       "name": "Pegasus",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      }
     ],
     "work": false,
-    "before": "2 more running",
+    "after": "5 more",
     "all": true
    }
   },
@@ -1183,7 +1261,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -1196,7 +1274,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "Pegasus didn't start.",
-   "second": "wayPoint started it, but didn't see it running. Without Pegasus, no report will be sent.",
+   "second": "wayPoint started it but can't see it. Without Pegasus, no report will be sent.",
    "state": "Went wrong.",
    "work": true
   },
@@ -1320,7 +1398,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -1413,9 +1491,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -1436,11 +1514,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -1475,11 +1548,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -1530,11 +1598,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -1603,64 +1666,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -1699,7 +1753,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -1839,7 +1893,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -1848,7 +1902,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -1866,7 +1920,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -1881,22 +1935,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -1906,7 +1960,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -1916,7 +1970,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -1926,7 +1980,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -1936,17 +1990,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -1956,7 +2010,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -1973,43 +2027,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -2025,7 +2079,7 @@
     },
     {
      "from": -6,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -2055,7 +2109,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2064,7 +2118,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -2126,7 +2180,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -2148,7 +2202,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -2198,7 +2252,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -2220,7 +2274,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -2254,22 +2308,66 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": true,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Pegasus",
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     }
+    ],
+    "work": true,
+    "after": "2 more",
     "all": true
    },
    "phone": {
@@ -2277,19 +2375,35 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": true,
@@ -2331,7 +2445,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -2442,7 +2556,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -2530,9 +2644,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -2553,11 +2667,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -2592,11 +2701,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -2647,11 +2751,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -2720,64 +2819,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -2816,7 +2906,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -2951,7 +3041,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -2960,8 +3050,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "2 of 4",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -2978,7 +3068,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -2993,22 +3083,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -3018,7 +3108,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -3028,7 +3118,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -3038,7 +3128,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -3048,17 +3138,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -3068,7 +3158,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -3085,43 +3175,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -3137,7 +3227,7 @@
     },
     {
      "from": -6,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -3167,7 +3257,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3176,7 +3266,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -3238,7 +3328,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -3260,7 +3350,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -3310,7 +3400,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -3332,7 +3422,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -3366,23 +3456,28 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Volanta",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "work"
+      "state": "work",
+      "said": "still loading"
      },
      {
       "name": "REX Atmos Core",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for MSFS"
      },
      {
       "name": "BeyondATC",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for MSFS"
      }
     ],
     "work": true,
@@ -3393,23 +3488,31 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Volanta",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "work"
+      "state": "work",
+      "said": "still loading"
      },
      {
       "name": "REX Atmos Core",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for MSFS"
+     },
+     {
+      "name": "BeyondATC",
+      "state": "toCome",
+      "said": "waiting for MSFS"
      }
     ],
     "work": true,
-    "after": "1 to come",
     "all": true
    }
   },
@@ -3509,7 +3612,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      }
     ]
@@ -3538,7 +3641,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -3567,7 +3670,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -3600,7 +3703,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -3633,8 +3736,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "3 of 5",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -3685,7 +3788,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3711,7 +3814,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -3748,7 +3851,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -3792,28 +3895,60 @@
     "steps": [
      {
       "name": "Example App 2",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 3",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 4",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Example Application with a very long name indeed",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example App 4"
      },
      {
       "name": "vPilot",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example Application with a very long name indeed"
      }
     ],
     "work": true,
-    "before": "3 more running",
-    "after": "4 to come",
+    "after": "9 more",
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Example App 2",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Example App 3",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Example App 4",
+      "state": "work",
+      "said": "starting"
+     },
+     {
+      "name": "Example Application with a very long name indeed",
+      "state": "toCome",
+      "said": "waiting for Example App 4"
+     }
+    ],
+    "work": true,
+    "after": "10 more",
     "all": true
    },
    "phone": {
@@ -3821,24 +3956,32 @@
     "steps": [
      {
       "name": "Example App 2",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 3",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 4",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Example Application with a very long name indeed",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example App 4"
+     },
+     {
+      "name": "vPilot",
+      "state": "toCome",
+      "said": "waiting for Example Application with a very long name indeed"
      }
     ],
     "work": true,
-    "before": "3 more running",
-    "after": "5 to come",
+    "after": "9 more",
     "all": true
    }
   },
@@ -3877,7 +4020,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -3988,7 +4131,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -4148,9 +4291,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -4171,11 +4314,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -4210,11 +4348,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -4265,11 +4398,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -4338,64 +4466,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -4434,7 +4553,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -4641,7 +4760,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -4650,8 +4769,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "5 of 12",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -4668,7 +4787,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -4683,22 +4802,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -4708,7 +4827,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -4718,7 +4837,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -4728,7 +4847,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -4738,17 +4857,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -4758,7 +4877,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -4775,43 +4894,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -4827,7 +4946,7 @@
     },
     {
      "from": -6,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -4857,7 +4976,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4866,7 +4985,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -4928,7 +5047,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -4950,7 +5069,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -5000,7 +5119,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -5022,7 +5141,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -5056,43 +5175,73 @@
     "steps": [
      {
       "name": "Example Application with a very long name indeed",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Pegasus",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Example App 6",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 7",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      }
     ],
     "work": false,
-    "before": "7 more running",
+    "after": "9 more",
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Example Application with a very long name indeed",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Pegasus",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Example App 6",
+      "state": "done",
+      "said": "running"
+     }
+    ],
+    "work": false,
+    "after": "10 more",
     "all": true
    },
    "phone": {
     "under": "start",
     "steps": [
      {
-      "name": "vPilot",
-      "state": "done"
-     },
-     {
       "name": "Pegasus",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      }
     ],
     "work": false,
-    "before": "10 more running",
+    "after": "13 more",
     "all": true
    }
   },
@@ -5125,7 +5274,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -5138,7 +5287,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "Pegasus didn't start.",
-   "second": "wayPoint started it, but didn't see it running. Without Pegasus, no report will be sent.",
+   "second": "wayPoint started it but can't see it. Without Pegasus, no report will be sent.",
    "state": "Went wrong.",
    "work": true
   },
@@ -5262,7 +5411,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -5427,9 +5576,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -5450,11 +5599,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -5489,11 +5633,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -5544,11 +5683,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -5617,64 +5751,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -5713,7 +5838,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -5925,7 +6050,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -5934,7 +6059,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -5952,7 +6077,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -5967,22 +6092,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -5992,7 +6117,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -6002,7 +6127,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -6012,7 +6137,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -6022,17 +6147,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -6042,7 +6167,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -6059,43 +6184,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -6111,7 +6236,7 @@
     },
     {
      "from": -6,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -6141,7 +6266,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -6150,7 +6275,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -6212,7 +6337,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -6234,7 +6359,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -6284,7 +6409,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -6306,7 +6431,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -6340,28 +6465,60 @@
     "steps": [
      {
       "name": "MSFS 2024",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Example App 2",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 3",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 4",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Example Application with a very long name indeed",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example App 4"
      }
     ],
     "work": true,
-    "before": "2 more running",
-    "after": "5 to come",
+    "after": "9 more",
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "MSFS 2024",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Example App 3",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "Example App 4",
+      "state": "work",
+      "said": "starting"
+     },
+     {
+      "name": "Example Application with a very long name indeed",
+      "state": "toCome",
+      "said": "waiting for Example App 4"
+     }
+    ],
+    "work": true,
+    "after": "10 more",
     "all": true
    },
    "phone": {
@@ -6369,24 +6526,32 @@
     "steps": [
      {
       "name": "MSFS 2024",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Example App 2",
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 3",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Example App 4",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "Example Application with a very long name indeed",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Example App 4"
      }
     ],
     "work": true,
-    "before": "3 more running",
-    "after": "5 to come",
+    "after": "9 more",
     "all": true
    }
   },
@@ -6425,7 +6590,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -6537,7 +6702,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -6562,7 +6727,7 @@
      {
       "wire": "dis.apps.failed",
       "label": "MSFS 2024",
-      "text": "Didn't start: Windows didn't start it",
+      "text": "Windows didn't start it",
       "app": {
        "icon": "msfs2024",
        "state": "failed"
@@ -6697,9 +6862,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -6720,11 +6885,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -6759,11 +6919,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -6814,11 +6969,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -6887,64 +7037,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -6983,7 +7124,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -7007,7 +7148,7 @@
      {
       "wire": "dis.apps.failed",
       "label": "MSFS 2024",
-      "text": "Didn't start: Windows didn't start it",
+      "text": "Windows didn't start it",
       "app": {
        "icon": "msfs2024",
        "state": "failed"
@@ -7190,7 +7331,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -7199,8 +7340,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "4 of 12",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -7217,7 +7358,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -7232,22 +7373,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -7257,7 +7398,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -7267,7 +7408,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -7277,7 +7418,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -7287,17 +7428,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -7307,7 +7448,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -7324,43 +7465,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -7376,7 +7517,7 @@
     },
     {
      "from": -6,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -7406,7 +7547,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -7415,7 +7556,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -7477,7 +7618,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -7499,7 +7640,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -7549,7 +7690,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -7571,7 +7712,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -7605,23 +7746,28 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Volanta",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "work"
+      "state": "work",
+      "said": "not ready"
      },
      {
       "name": "REX Atmos Core",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "not started"
      },
      {
       "name": "BeyondATC",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "not started"
      }
     ],
     "work": false,
@@ -7631,16 +7777,18 @@
     "under": "start",
     "steps": [
      {
-      "name": "Volanta",
-      "state": "done"
+      "name": "MSFS 2024",
+      "state": "work",
+      "said": "not ready"
      },
      {
-      "name": "MSFS 2024",
-      "state": "work"
+      "name": "REX Atmos Core",
+      "state": "stopped",
+      "said": "not started"
      }
     ],
     "work": false,
-    "before": "1 more running",
+    "after": "3 more",
     "all": true
    }
   },
@@ -7761,7 +7909,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -7790,7 +7938,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Not ready",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -7819,7 +7967,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -7852,7 +8000,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Not ready",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -7885,7 +8033,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -7937,7 +8085,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -7963,7 +8111,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -8000,7 +8148,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -8044,29 +8192,51 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "Volanta",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "closed"
      },
      {
       "name": "REX Atmos Core",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "not started"
      },
      {
       "name": "BeyondATC",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "not started"
      }
     ],
     "work": false,
     "all": true
    },
-   "phone": null
+   "phone": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "MSFS 2024",
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "REX Atmos Core",
+      "state": "stopped",
+      "said": "not started"
+     }
+    ],
+    "work": false,
+    "after": "3 more",
+    "all": true
+   }
   },
   "moves": null,
   "title": "Starting",
@@ -8191,7 +8361,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -8254,7 +8424,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -8325,7 +8495,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -8377,7 +8547,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -8403,7 +8573,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -8440,7 +8610,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -8484,38 +8654,79 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      },
      {
       "name": "Pegasus",
-      "state": "done"
+      "state": "done",
+      "said": "already running"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "failed",
+      "said": "did not start"
+     },
+     {
+      "name": "Pegasus",
+      "state": "done",
+      "said": "already running"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": {
     "under": "start",
     "steps": [
      {
-      "name": "MSFS 2024",
-      "state": "done"
-     },
-     {
       "name": "vPilot",
-      "state": "failed"
+      "state": "failed",
+      "said": "did not start"
      }
     ],
     "work": false,
-    "before": "2 more running",
+    "after": "5 more",
     "all": true
    }
   },
@@ -8548,7 +8759,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -8683,7 +8894,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      },
      {
@@ -8776,9 +8987,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -8799,11 +9010,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -8838,11 +9044,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -8893,11 +9094,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -8966,64 +9162,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -9062,7 +9249,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -9211,7 +9398,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -9229,7 +9416,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -9244,22 +9431,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -9269,7 +9456,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -9279,7 +9466,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -9289,7 +9476,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -9299,17 +9486,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -9319,7 +9506,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -9336,43 +9523,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -9388,7 +9575,7 @@
     },
     {
      "from": -8,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -9418,7 +9605,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -9489,7 +9676,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -9511,7 +9698,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -9561,7 +9748,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -9583,7 +9770,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -9617,22 +9804,67 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "closed"
      },
      {
       "name": "vPilot",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "closed"
      },
      {
       "name": "Pegasus",
-      "state": "stopped"
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "MSFS 2024",
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "vPilot",
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "Pegasus",
+      "state": "stopped",
+      "said": "closed"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": null
@@ -9666,7 +9898,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -9819,7 +10051,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "your turn"
      },
      {
@@ -9912,9 +10144,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -9935,11 +10167,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -9974,11 +10201,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -10029,11 +10251,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -10102,70 +10319,60 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      },
      {
       "wire": "more.planStatus",
       "label": "Plan",
-      "text": "Plan not read again yet",
-      "tag": "plan"
+      "text": "Not read again yet"
      }
     ],
     "presses": [
@@ -10204,7 +10411,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -10353,7 +10560,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -10371,7 +10578,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -10386,22 +10593,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -10411,7 +10618,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -10421,7 +10628,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -10431,7 +10638,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -10441,17 +10648,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -10461,7 +10668,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -10478,43 +10685,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -10530,7 +10737,7 @@
     },
     {
      "from": -4,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -10560,7 +10767,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10569,7 +10776,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between Start and Connect"
+   "The aircraft is between Launch and Connect"
   ],
   "around": {
    "time": "35 min",
@@ -10631,7 +10838,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -10653,7 +10860,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -10693,7 +10900,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -10715,7 +10922,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -10749,38 +10956,79 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running"
      },
      {
       "name": "vPilot",
-      "state": "unknown"
+      "state": "unknown",
+      "said": "not known"
      },
      {
       "name": "Pegasus",
-      "state": "done"
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running"
+     },
+     {
+      "name": "vPilot",
+      "state": "unknown",
+      "said": "not known"
+     },
+     {
+      "name": "Pegasus",
+      "state": "done",
+      "said": "running"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": {
     "under": "start",
     "steps": [
      {
-      "name": "MSFS 2024",
-      "state": "done"
-     },
-     {
       "name": "vPilot",
-      "state": "unknown"
+      "state": "unknown",
+      "said": "not known"
      }
     ],
     "work": false,
-    "before": "2 more running",
+    "after": "5 more",
     "all": true
    }
   },
@@ -10813,7 +11061,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -10825,7 +11073,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Can't tell if vPilot runs.",
+   "words": "wayPoint doesn't know if vPilot is running.",
    "second": "wayPoint started nothing. Without vPilot, wayPoint can't connect you to VATSIM.",
    "tag": "Your turn",
    "work": true
@@ -10944,7 +11192,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "your turn"
      },
      {
@@ -11037,9 +11285,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -11060,11 +11308,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -11099,11 +11342,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -11154,11 +11392,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -11227,64 +11460,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -11323,7 +11547,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -11463,7 +11687,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -11472,7 +11696,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -11490,7 +11714,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -11505,22 +11729,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -11530,7 +11754,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -11540,7 +11764,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -11550,7 +11774,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -11560,17 +11784,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -11580,7 +11804,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -11597,43 +11821,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -11649,7 +11873,7 @@
     },
     {
      "from": -4,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -11679,7 +11903,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -11688,7 +11912,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between Start and Connect"
+   "The aircraft is between Launch and Connect"
   ],
   "around": {
    "time": "35 min",
@@ -11750,7 +11974,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -11772,7 +11996,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -11822,7 +12046,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -11844,7 +12068,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -11878,11 +12102,25 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting"
      },
      {
       "name": "MSFS 2024",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim"
      }
     ],
     "work": false,
@@ -11893,14 +12131,17 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting"
      },
      {
       "name": "MSFS 2024",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting"
      }
     ],
     "work": false,
+    "after": "2 more",
     "all": true
    }
   },
@@ -11932,7 +12173,7 @@
    "callsign": "XMP123",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -12026,7 +12267,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "Waiting for the plan"
      }
     ]
@@ -12093,11 +12334,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -12113,11 +12349,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -12149,7 +12380,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -12230,7 +12461,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "turn",
@@ -12282,7 +12513,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -12308,7 +12539,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -12345,7 +12576,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -12389,11 +12620,13 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "MSFS 2024",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Active Sky"
      }
     ],
     "work": true,
@@ -12404,11 +12637,13 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "work"
+      "state": "work",
+      "said": "starting"
      },
      {
       "name": "MSFS 2024",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for Active Sky"
      }
     ],
     "work": true,
@@ -12512,7 +12747,7 @@
     "rows": [
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      }
     ]
@@ -12543,7 +12778,7 @@
   },
   "stops": {
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -12582,8 +12817,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "0 of 2",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -12634,7 +12869,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -12660,7 +12895,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -12697,7 +12932,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -12798,7 +13033,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -12810,8 +13045,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Submit the flight plan.",
-   "second": "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.",
+   "words": "File your flight plan.",
+   "second": "Press Send to VATSIM on your booking at your airline's site.",
    "tag": "Your turn",
    "work": true
   },
@@ -12826,7 +13061,7 @@
     "on": [
      {
       "press": "dis.filingRead",
-      "label": "Look again",
+      "label": "Look for my plan",
       "icon": "refresh",
       "disabled": false
      }
@@ -12932,7 +13167,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -12947,9 +13182,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -12970,11 +13205,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -12990,11 +13220,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -13029,11 +13254,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -13084,11 +13304,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -13157,64 +13372,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -13253,7 +13459,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -13392,8 +13598,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "2 of 4",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -13410,7 +13616,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -13425,22 +13631,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -13450,7 +13656,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -13460,7 +13666,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -13470,7 +13676,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -13480,17 +13686,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -13500,7 +13706,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -13517,43 +13723,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -13569,7 +13775,7 @@
     },
     {
      "from": -6,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -13599,7 +13805,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -13608,7 +13814,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -13670,7 +13876,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -13692,7 +13898,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -13742,7 +13948,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -13764,7 +13970,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -13871,7 +14077,7 @@
    "wire": "atc.here",
    "label": "",
    "state": "sign",
-   "sign": "Can't see ATC",
+   "sign": "No connection to VATSIM",
    "more": {
     "press": "more.value",
     "open": false
@@ -13895,75 +14101,65 @@
     "title": "On stand",
     "rows": [
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      },
      {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "head": true,
+      "label": "About this time"
      },
      {
       "wire": "more.method",
       "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero."
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
      }
     ],
     "presses": [
@@ -13990,7 +14186,8 @@
      {
       "wire": "more.source",
       "label": "Runway read from",
-      "text": "the plan from SimBrief, read 10:00Z",
+      "text": "SimBrief, read 10:00Z",
+      "source": true,
       "tag": "plan"
      },
      {
@@ -14006,17 +14203,7 @@
      {
       "wire": "atc.none",
       "label": "Who is online",
-      "text": "not read"
-     },
-     {
-      "wire": "more.why",
-      "label": "Not read now",
-      "text": "No fresh answer from VATSIM."
-     },
-     {
-      "wire": "atc.none",
-      "label": "Now",
-      "text": "wayPoint keeps trying."
+      "text": "no connection to VATSIM. wayPoint keeps trying."
      }
     ]
    }
@@ -14051,11 +14238,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -14106,11 +14288,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -14179,64 +14356,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -14275,7 +14443,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -14405,7 +14573,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -14414,8 +14582,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "4 apps",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "done",
      "above": false
@@ -14432,7 +14600,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -14452,17 +14620,17 @@
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -14472,7 +14640,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -14482,7 +14650,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -14492,7 +14660,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -14502,17 +14670,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -14522,7 +14690,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -14539,43 +14707,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -14585,19 +14753,19 @@
    "stretches": [
     {
      "from": -11.4,
-     "to": -0.7,
+     "to": -1,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -0.7,
-     "to": 13.9,
+     "from": -1,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -0.7,
+    "at": -1,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -14605,8 +14773,8 @@
     "dim": false
    },
    "camera": {
-    "from": -1.6,
-    "to": 5.4,
+    "from": -1.4,
+    "to": 3,
     "rise": 0.75
    },
    "words": {
@@ -14621,7 +14789,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -14690,7 +14858,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -14703,7 +14871,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -14753,7 +14921,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -14775,7 +14943,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },
@@ -14908,7 +15076,7 @@
    "callsign": "XMP123",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -14920,7 +15088,7 @@
   "sentence": {
    "tone": "working",
    "icon": "hourglass",
-   "words": "SimBrief makes the plan.",
+   "words": "SimBrief generates the plan.",
    "state": "Waits.",
    "time": "0:04",
    "work": true
@@ -15006,7 +15174,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "Waiting for the booking"
      }
     ]
@@ -15018,11 +15186,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -15038,11 +15201,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -15058,11 +15216,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -15094,7 +15247,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -15109,7 +15262,7 @@
      {
       "wire": "dis.apps.row",
       "label": "Your apps have not started yet",
-      "text": "They start in this order once the flight is planned. Stop now and nothing was started."
+      "text": "They start in this order once the flight is planned. Stop now, and none of them starts."
      },
      {
       "wire": "dis.apps.row",
@@ -15203,8 +15356,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "4 apps",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "ahead",
      "above": false
@@ -15255,7 +15408,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -15281,7 +15434,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -15318,7 +15471,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -15417,7 +15570,7 @@
     "name": "MSFS 2024",
     "icon": "msfs2024",
     "state": "notRunning",
-    "said": "Loading, not ready yet"
+    "said": "Still loading"
    },
    {
     "id": "vpilot",
@@ -15461,7 +15614,7 @@
    "callsign": "XMP123",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": false
   },
@@ -15473,7 +15626,7 @@
   "sentence": {
    "tone": "working",
    "icon": "hourglass",
-   "words": "SimBrief makes the plan.",
+   "words": "SimBrief generates the plan.",
    "state": "Waits.",
    "time": "0:04",
    "work": true
@@ -15484,7 +15637,7 @@
     "sentence": {
      "tone": "working",
      "icon": "hourglass",
-     "words": "SimBrief makes the plan.",
+     "words": "SimBrief generates the plan.",
      "state": "Waits.",
      "time": "0:04",
      "work": true
@@ -15588,7 +15741,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "failed"
      }
     ]
@@ -15600,11 +15753,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -15620,11 +15768,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    },
@@ -15640,11 +15783,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -15676,7 +15814,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -15700,7 +15838,7 @@
      {
       "wire": "dis.apps.sim",
       "label": "MSFS 2024",
-      "text": "Loading, not ready yet",
+      "text": "Still loading",
       "app": {
        "icon": "msfs2024",
        "state": "dim"
@@ -15780,7 +15918,7 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
+     "label": "Launch",
      "note": null,
      "time": null,
      "state": "failed",
@@ -15832,7 +15970,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -15858,7 +15996,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -15895,7 +16033,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [],
      "sent": null,
@@ -15939,39 +16077,105 @@
     "steps": [
      {
       "name": "Active Sky",
-      "state": "done"
+      "state": "done",
+      "said": "running, last read 10:00Z"
      },
      {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running, last read 10:00Z"
      },
      {
       "name": "vPilot",
-      "state": "work"
+      "state": "work",
+      "said": "starting, last read 10:00Z"
      },
      {
       "name": "Pegasus",
-      "state": "toCome"
+      "state": "toCome",
+      "said": "waiting for vPilot, last read 10:00Z"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim, last read 10:00Z"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim, last read 10:00Z"
      }
     ],
     "work": false,
+    "all": true
+   },
+   "small": {
+    "under": "start",
+    "steps": [
+     {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running, last read 10:00Z"
+     },
+     {
+      "name": "MSFS 2024",
+      "state": "done",
+      "said": "running, last read 10:00Z"
+     },
+     {
+      "name": "vPilot",
+      "state": "work",
+      "said": "starting, last read 10:00Z"
+     },
+     {
+      "name": "Pegasus",
+      "state": "toCome",
+      "said": "waiting for vPilot, last read 10:00Z"
+     }
+    ],
+    "work": false,
+    "after": "2 more",
     "all": true
    },
    "phone": {
     "under": "start",
     "steps": [
      {
+      "name": "Active Sky",
+      "state": "done",
+      "said": "running, last read 10:00Z"
+     },
+     {
       "name": "MSFS 2024",
-      "state": "done"
+      "state": "done",
+      "said": "running, last read 10:00Z"
      },
      {
       "name": "vPilot",
-      "state": "work"
+      "state": "work",
+      "said": "starting, last read 10:00Z"
+     },
+     {
+      "name": "Pegasus",
+      "state": "toCome",
+      "said": "waiting for vPilot, last read 10:00Z"
+     },
+     {
+      "name": "GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim, last read 10:00Z"
+     },
+     {
+      "name": "Any2GSX",
+      "state": "toCome",
+      "seen": true,
+      "said": "starts with the sim, last read 10:00Z"
      }
     ],
     "work": false,
-    "before": "1 more running",
-    "after": "1 to come",
     "all": true
    }
   },
@@ -16004,7 +16208,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight, XTWN",
+   "meta": "Example flight",
    "clock": "10:00Z",
    "old": true
   },
@@ -16133,7 +16337,7 @@
      },
      {
       "wire": "dis.state",
-      "label": "Start",
+      "label": "Launch",
       "text": "at work"
      },
      {
@@ -16221,9 +16425,9 @@
     "rows": [
      {
       "wire": "more.source",
-      "label": "Read from",
-      "text": "the plan from SimBrief, read 10:00Z",
-      "tag": "plan"
+      "label": "From the plan",
+      "text": "SimBrief, read 10:00Z",
+      "source": true
      },
      {
       "wire": "dis.dep",
@@ -16244,11 +16448,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "Your choice on Fly"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is used",
-      "text": "As Dispatch passes it on."
      }
     ]
    }
@@ -16283,11 +16482,6 @@
    "taxiOut": {
     "title": "Taxi out",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to runway 16"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -16338,11 +16532,6 @@
    "taxiIn": {
     "title": "Taxi in",
     "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Way",
-      "text": "to the stand"
-     },
      {
       "wire": "line.stop.more",
       "label": "Plan",
@@ -16411,64 +16600,55 @@
       "text": "done"
      },
      {
+      "head": true,
+      "label": "From the plan",
       "wire": "more.planRead",
-      "label": "From your flight plan",
-      "text": "read 10:00Z",
-      "tag": "plan"
+      "text": "SimBrief, read 10:00Z"
      },
      {
       "wire": "more.flightTime",
       "label": "Air time",
-      "text": "35 min",
-      "tag": "plan"
+      "text": "35 min"
      },
      {
       "wire": "more.pax",
       "label": "Passengers",
-      "text": "120",
-      "tag": "plan"
+      "text": "120"
      },
      {
       "wire": "more.cruise",
       "label": "Cruise level",
-      "text": "FL250",
-      "tag": "plan"
+      "text": "FL250"
      },
      {
       "wire": "more.fuel.block",
       "label": "Block fuel",
-      "text": "6,500 kg",
-      "tag": "plan"
+      "text": "6,500 kg"
      },
      {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
-      "text": "2,900 kg",
-      "tag": "plan"
+      "text": "2,900 kg"
      },
      {
       "wire": "more.fuel.landing",
       "label": "Landing fuel",
-      "text": "3,400 kg",
-      "tag": "plan"
+      "text": "3,400 kg"
      },
      {
       "wire": "more.alternate",
       "label": "Alternate",
-      "text": "XEXC",
-      "tag": "plan"
+      "text": "XEXC"
      },
      {
       "wire": "more.first",
       "label": "First waypoint",
-      "text": "XAAAB",
-      "tag": "plan"
+      "text": "XAAAB"
      },
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 5 match",
-      "tag": "plan"
+      "text": "2 of 5 match"
      }
     ],
     "presses": [
@@ -16507,7 +16687,7 @@
     ]
    },
    "start": {
-    "title": "Start",
+    "title": "Launch",
     "rows": [
      {
       "wire": "dis.state",
@@ -16642,7 +16822,7 @@
      "at": -6,
      "icon": "globe",
      "label": "File",
-     "note": "filed",
+     "note": "VATSIM",
      "time": null,
      "state": "done",
      "above": false
@@ -16651,8 +16831,8 @@
      "id": "start",
      "at": -4,
      "icon": "power",
-     "label": "Start",
-     "note": "2 of 4",
+     "label": "Launch",
+     "note": null,
      "time": null,
      "state": "working",
      "above": false
@@ -16669,7 +16849,7 @@
     },
     {
      "id": "gateOut",
-     "at": -0.7,
+     "at": -1,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -16684,22 +16864,22 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": "10:03Z",
+     "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiOut",
-     "at": 0.5,
+     "at": 1,
      "icon": "stage-taxi-out",
      "label": "Taxi out",
      "above": false,
-     "note": "to runway 16",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "to",
-     "at": 1,
+     "at": 2,
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
@@ -16709,7 +16889,7 @@
     },
     {
      "id": "toc",
-     "at": 4.4,
+     "at": 5.4,
      "icon": "stage-cruise",
      "label": "Top of climb",
      "above": true,
@@ -16719,7 +16899,7 @@
     },
     {
      "id": "tod",
-     "at": 8.2,
+     "at": 9.2,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -16729,7 +16909,7 @@
     },
     {
      "id": "ld",
-     "at": 11.5,
+     "at": 12.5,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -16739,17 +16919,17 @@
     },
     {
      "id": "taxiIn",
-     "at": 12.05,
+     "at": 13.5,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
-     "note": "to the stand",
+     "note": null,
      "time": null,
      "state": "ahead"
     },
     {
      "id": "on",
-     "at": 12.6,
+     "at": 14.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -16759,7 +16939,7 @@
     },
     {
      "id": "gateIn",
-     "at": 13.9,
+     "at": 15.5,
      "icon": "stand",
      "label": "At the gate",
      "above": false,
@@ -16776,43 +16956,43 @@
      0
     ],
     [
-     1,
+     2,
      0
     ],
     [
-     2.3877551020408165,
+     3.3877551020408165,
      0.3469387755102041
     ],
     [
-     4.4,
+     5.4,
      1
     ],
     [
-     6.511111111111111,
+     7.511111111111111,
      1
     ],
     [
-     7.739393939393938,
+     8.739393939393938,
      1
     ],
     [
-     8.2,
+     9.2,
      1
     ],
     [
-     9.793103448275861,
+     10.793103448275861,
      0.3469387755102041
     ],
     [
-     10.931034482758621,
+     11.931034482758621,
      0.12244897959183673
     ],
     [
-     11.5,
+     12.5,
      0
     ],
     [
-     12.6,
+     14.5,
      0
     ]
    ],
@@ -16828,7 +17008,7 @@
     },
     {
      "from": -6,
-     "to": 13.9,
+     "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -16858,7 +17038,7 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC seen online",
+     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -16867,7 +17047,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line",
   "list": [
-   "The aircraft is between File and Start"
+   "The aircraft is between File and Launch"
   ],
   "around": {
    "time": "35 min",
@@ -16929,7 +17109,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -16951,7 +17131,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        },
        {
         "wire": "wx.brief",
@@ -17001,7 +17181,7 @@
      "word": null,
      "icon": null,
      "age": null,
-     "none": "No report",
+     "none": "No weather report",
      "forecast": null,
      "cells": [
       {
@@ -17023,7 +17203,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "The ATIS list can't be read now. Active Sky's file is not read yet."
+        "text": "The ATIS list was not read. Active Sky's file is not read yet."
        }
       ]
      },

@@ -110,7 +110,7 @@ for (const [name, Part, block] of [['Value', Value, 'wl-value'], ['LeadValue', L
 test('only figures roll: a number, a time, a level, also an estimate; a code and a word do not', () => {
   const rolls = (figure: string) => draw(h(Value, { wire: 'x', figure })).place.querySelector('.wl-digits') !== null;
   for (const figure of ['104', '5,400', '10:39', 'about 10:39', 'FL250', '126.700', '-3']) assert.equal(rolls(figure), true, figure);
-  for (const figure of ['XX-AAA', 'XAMPLE1', '07L', 'VATSIM', 'Sent', 'No ATC seen online']) assert.equal(rolls(figure), false, figure);
+  for (const figure of ['XX-AAA', 'XAMPLE1', '07L', 'VATSIM', 'Sent', 'No ATC online']) assert.equal(rolls(figure), false, figure);
 });
 
 test('a tag that is not read is muted, never a caution', () => {

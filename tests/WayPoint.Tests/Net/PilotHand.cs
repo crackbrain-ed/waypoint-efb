@@ -42,6 +42,8 @@ internal static class PilotHand
         if (word == Words.SignIn && Of("site") is null && state.Found?.Rows.Any(r => r.Main == FoundPress.SignIn || r.Links.Contains(FoundPress.SignIn)) == true) return new(word, "/api/found/sign-in");
         if (word == Words.SignIn && Of("site") is null) return SignIn(state);
         if (word == Words.SignIn) return Of("site") is { } site && state.Sessions?.ContainsKey(site) == true ? new(word, $"/api/sessions/{site}/sign-in") : null;
+        if (word == Words.Restore) return state.Backup is { State: "damaged", At: { } copy } ? new(word, "/api/backup/use", new { at = copy }) : null;
+        if (word == Words.Reset) return state.Flight is null ? new(word, "") : null;
         if (state.Flight is not { } flight) return null;
         var at = $"/api/flights/{flight.Id}";
         var asks = Waits.Open(flight).ToList();

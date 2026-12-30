@@ -161,15 +161,18 @@ test('without a connection it says so, keeps what is typed and sends nothing; wh
   assert.match(gone.page.text('.wl-root'), /isn't answering|is back|not answering/i);
   assert.deepEqual([button(gone.page, 'Next')?.disabled ?? true, gone.core.posts.length], [true, 0]);
   gone.end();
-  let broken = true;
+  let broken = true, unlisted = true;
   const told = firstViews.apps(), half = await openFirst(told, { gets: { '/api/setup': () => (broken ? new Response('', { status: 500 }) : { ...told.view, version: 'v1' }) } });
-  assert.match(half.page.text('.wl-page-first'), /Your setup could not be read\./);
+  assert.match(half.page.text('.wl-page-first'), /Your setup was not read\./);
   broken = false;
   await half.press('Read again');
   assert.equal(half.title(), '7 apps found');
   half.end();
-  const plugins = await openFirst(firstViews.apps(), { gets: { '/api/plugins?with=page': () => new Response('', { status: 500 }) } });
-  assert.match(plugins.page.text('.wl-page-first'), /The apps could not be read\./);
+  const plugins = await openFirst(firstViews.apps(), { gets: { '/api/plugins?with=page': () => (unlisted ? new Response('', { status: 500 }) : told.catalogue) } });
+  assert.match(plugins.page.text('.wl-page-first'), /The apps were not read\./);
+  unlisted = false;
+  await plugins.press('Read again');
+  assert.equal(plugins.title(), '7 apps found');
   await plugins.next();
   assert.equal(plugins.title(), NAME, 'nothing holds the pilot up');
   plugins.end();
@@ -470,7 +473,7 @@ test('V1e: there is nothing to find for a new PIN: where it is asked stands ther
   const { page, end } = await openView(firstViews.pin);
   assert.ok(!page.text('.wl-page-first').includes('asked only by phones'));
   assert.equal(page.all('[data-press="acct.where"]').length, 0);
-  assert.match(page.text('.wl-page-first'), /It is asked on phones and tablets, and on this PC when wayPoint starts and after it locks\./);
+  assert.match(page.text('.wl-page-first'), /Phones and tablets ask for it\. This PC asks when wayPoint starts and after it locks\./);
   // Nobody has forgotten a PIN that is only being made up.
   assert.doesNotMatch(page.text('.wl-page-first'), /Forgot it/);
   end();
@@ -521,8 +524,8 @@ test('while the plugins are read, or cannot be, the page never says that no app 
   assert.equal(slow.title(), '7 apps found');
   slow.end();
   const failed = await openFirst(firstViews.apps(), { gets: { '/api/plugins?with=page': () => new Response('', { status: 500 }) } });
-  assert.equal(failed.title(), "Can't tell which apps are here");
-  assert.match(failed.words(), /The apps could not be read\./);
+  assert.equal(failed.title(), 'Your apps');
+  assert.match(failed.words(), /The apps were not read\./);
   assert.ok(!/No app found|Add one here/.test(failed.words()));
   failed.end();
 });

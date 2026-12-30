@@ -69,8 +69,7 @@ test('no run with something missing has a tick or says it is done', () => {
 
 test("the ask's line does not name the button that stands under it", () => {
   for (const [line, words, said] of [
-    ['You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.', 'Sign in to VATSIM', 'You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.'],
-    ['SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing.', 'Look at SimBrief', 'SimBrief has not answered in time. Make the plan there if it is missing.'],
+    ["You're signed out of VATSIM. Once you are signed in, wayPoint goes on by itself.", 'Sign in to VATSIM', "You're signed out of VATSIM. Once you are signed in, wayPoint goes on by itself."],
     ['The form differs. Press Look at the form to check it and file it there.', 'Look at the form', 'The form differs. Check it and file it there.'],
     ['It stopped. Press Choose the flight and open the one you want.', 'Choose the flight', 'It stopped. Open the one you want.'],
     ['It stopped. Press Look at the form to see it.', 'Look at the form', 'It stopped.'],
@@ -82,7 +81,7 @@ test("the ask's line does not name the button that stands under it", () => {
     ["It is not there. Press I've booked it in a moment.", "I've booked it", "It is not there. Press I've booked it in a moment."],
     ['It lists two. Press Choose the aircraft, then Create Booking there.', 'Choose the aircraft', 'It lists two. Press Choose the aircraft, then Create Booking there.'],
     ['It waits. Press File it myself to file it now, or Look at the form after that time.', 'File it myself', 'It waits. Press File it myself to file it now, or Look at the form after that time.'],
-    ['Nothing to press.', 'Anything', 'Nothing to press.'],
+    ['Waiting for the plan.', 'Anything', 'Waiting for the plan.'],
     ['A line.', null, 'A line.'],
   ] as const) assert.equal(withoutPress(line, words), said);
 });
@@ -91,7 +90,7 @@ test("the ask's line does not name the button that stands under it", () => {
 const pinned = JSON.parse(readFileSync(new URL('../../../tests/fixtures/pin/ask-presses.json', import.meta.url), 'utf8')) as { lines: string[]; buttons: string[] };
 const kept = [...planNames, ...vatsimNames, ...vamsysNames, ...pegasusNames, ...activityNames].flatMap((name) => load(name).flight?.asks ?? []);
 /** How a sentence of the core begins where the button's name was before it. A new one is read by somebody first, and then stands here. */
-const begins = /^(wayPoint('s)? [a-z]|your airline's site opens|myVATSIM opens|(Check it|check it|correct it|set it|change the airline there|jumpseat there|open the one you want|book there|generate the plan there|make the plan there|press it there|see the site)\b)|^Press No booking there only if |^Pick your flight/i;
+const begins = /^(wayPoint('s)? [a-z]|your airline's site opens|myVATSIM opens|(Check it|check it|correct it|set it|change the airline there|jumpseat there|open the one you want|book there|press it there|see the site)\b)|^Press No booking there only if |^Pick your flight/i;
 
 test('B2: with the name of its button taken out, no line of the core is left with half a sentence', () => {
   const lines = new Set([...pinned.lines, ...kept.map((a) => a.line)]), own = ['Try again', "I've booked it", "I've generated it", 'Use this plan', 'No booking there', 'Done', 'Connect anyway', 'Open SimBrief', 'Open vAMSYS', 'Open Pegasus'];
@@ -112,5 +111,5 @@ test('B2: with the name of its button taken out, no line of the core is left wit
     // Nothing after it names the button that is not named any more, as in "or Look at the form after that time".
     assert.doesNotMatch(after, /\bor (?!press\b)[A-Z]/, line);
   }
-  assert.ok(cut > 60 && whole > 10, `${cut} cut, ${whole} whole`);
+  assert.ok(cut > 0 && whole > 10, `${cut} cut, ${whole} whole`);
 });

@@ -134,6 +134,26 @@ public sealed class RealWeatherTests
     }
 
     [Fact]
+    public void A_late_flight_is_told_of_the_warnings_and_the_forecast_of_its_own_hours()
+    {
+        // The plan has it at XAAAC at 10:24 and on the ground at 10:43.
+        AreaWarning At(double from, double to, string kind) => new(kind, 20000, 30000, Now.AddHours(from), Now.AddHours(to), AcrossTheRoute);
+        var read = Read(r => r with { Warnings = [At(-2, 1, "storms"), At(1.5, 4, "turbulence")] });
+        BriefView Late(double minutes) => FlightBrief.Flight(Plan, Now, null, read, new(Plan.Times.EstOff!.Value.AddMinutes(minutes), Plan.Times.EstOn!.Value.AddMinutes(minutes), minutes > 0));
+        Assert.Equal(["! Thunderstorms near XAAAC, about 10:25Z, up to FL300.", "! XEXB: thunderstorms at times 10 to 12Z, rain and gusts. Landing 10:43Z."], Lines(Late(0))[1..3]);
+        Assert.Equal(Lines(Late(0)), Lines(FlightBrief.Flight(Plan, Now, null, read)));
+        var late = Late(90);
+        Assert.Equal("! Severe turbulence near XAAAC, about 11:55Z, up to FL300.", Lines(late)[1]);
+        Assert.EndsWith(" Landing about 12:13Z.", Lines(late)[2]);
+        Assert.DoesNotContain("10 to 12Z", Lines(late)[2]);
+        Assert.Equal("XAAAC, about 11:55Z", late.Rows.Single(r => r.Id == "turbulence").Value);
+        // How far the list reaches is measured on the same hours.
+        read = read with { Warnings = [new("storms", null, 30000, Now.AddHours(-3), Now.AddMinutes(60), [(60, 60), (61, 60), (61, 61)])] };
+        Assert.Equal(["No thunderstorm or turbulence SIGMETs on the route.", "No thunderstorm or turbulence SIGMETs on the route until 11:00Z.", "SIGMETs reach only until 11:00Z, before this flight."],
+            new[] { 0d, 40, 90 }.Select(m => Lines(Late(m))[1]));
+    }
+
+    [Fact]
     public void What_was_not_read_is_said_and_no_warnings_only_when_both_lists_were()
     {
         string[] Said(Func<RealWeatherRead, RealWeatherRead> change) => Lines(FlightBrief.Flight(Plan, Now, null, Read(change)))[1..3];
@@ -177,6 +197,25 @@ public sealed class RealWeatherTests
     [InlineData("XEXA 100950Z 24009KT 9999 ZZTOP 07/04 Q1012", "Departure: light wind, good visibility.")]
     public void Dry_is_said_only_of_a_report_that_was_read_whole(string report, string said) =>
         Assert.Equal(said, Lines(FlightBrief.Flight(Plan, Now, At("XEXA", report, "atis"), null))[0]);
+
+    [Theory]
+    [InlineData(true, "7,490 lb")]
+    [InlineData(false, "3,397 kg")]
+    public void Both_briefs_tell_the_landing_fuel_in_the_unit_of_the_plan(bool pounds, string said)
+    {
+        var plan = Plan with { InPounds = pounds, Fuel = Plan.Fuel with { LandingKg = 7490 * Weight.KgPerPound } };
+        var arriving = FlightBrief.Arriving(plan, Now, Now.AddMinutes(43), null, null, null);
+        Assert.Contains($"Landing fuel {said}. Alternate XEXC.", Lines(FlightBrief.Flight(plan, Now, null, null)));
+        Assert.Contains($"Planned landing fuel {said}. Alternate XEXC.", Lines(arriving));
+        Assert.Equal(said, arriving.Rows.Single(r => r.Id == "fuel").Value);
+    }
+
+    [Theory]
+    [InlineData(0.5, false, "1 kg")]
+    [InlineData(2.5, false, "3 kg")]
+    [InlineData(5597.3298458, true, "12,340 lb")]
+    [InlineData(5597.3298458, false, "5,597 kg")]
+    public void A_weight_rounds_as_on_the_page(double kg, bool pounds, string said) => Assert.Equal(said, Weight.Text(kg, pounds));
 
     [Fact]
     public void As_figures_the_warnings_the_storms_and_what_was_not_read_stay()

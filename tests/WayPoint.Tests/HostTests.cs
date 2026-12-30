@@ -793,7 +793,7 @@ public class FlightRouteTests
 
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable", "wayPoint can't save the flight. Nothing was changed."),
             Refusal(await Post(host, "/api/flights", Typed)));
-        Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable", "wayPoint can't read the flight file."),
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable", "Your flights file was not read."),
             Refusal(await Get(host, "/api/flights/x/debrief")));
         Assert.Equal(JsonValueKind.Null, (await host.State()).GetProperty("recent").ValueKind);
     }
@@ -810,7 +810,7 @@ public class FlightRouteTests
         Assert.Equal("XEXA", after.GetProperty("offer").GetProperty("kept").GetProperty("from").GetString());
         Assert.Equal(HttpStatusCode.NotFound, (await Post(host, $"/api/flights/{id}/cancel")).Item1);
 
-        // Engines running with no stage yet: wayPoint can't tell that it has not left.
+        // Engines running with no stage yet: wayPoint doesn't know that it has not left.
         var open = (await host.Ok("/api/flights", Typed)).GetProperty("flight").GetProperty("id").GetString();
         var sink = await source.Sink;
         sink.TryWrite(new SimConnected(source.Hand.GetUtcNow(), "MSFS 2024"));
@@ -818,7 +818,7 @@ public class FlightRouteTests
         sink.TryWrite(new SimSampled(source.Hand.GetUtcNow(), Ground(0, true)));
         var running = await Until(host, s => s.GetProperty("flight").GetProperty("active").GetBoolean());
         Assert.False(running.GetProperty("flight").TryGetProperty("canCancel", out _));
-        Assert.Equal((HttpStatusCode.Conflict, "not-cancellable", "This flight can't be cancelled: it has left its stand, or wayPoint can't tell that it hasn't."),
+        Assert.Equal((HttpStatusCode.Conflict, "not-cancellable", "This flight can't be cancelled: it has left its stand, or wayPoint doesn't know if it has. End it instead."),
             Refusal(await Post(host, $"/api/flights/{open}/cancel")));
     }
 

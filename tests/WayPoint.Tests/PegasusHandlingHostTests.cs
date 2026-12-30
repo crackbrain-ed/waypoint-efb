@@ -272,7 +272,8 @@ public sealed class PegasusHandlingHostTests
     internal const int CompleteRound = 5, SubmitRound = 6;
 
     internal const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
-    internal const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
+    internal const string MayBeCompleted = "The flight may already be completed in Pegasus. Look there before you press anything.";
+    internal const string CompletePressed = "wayPoint pressed Complete Flight in Pegasus. Look there before you press anything.";
     internal const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
     internal const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
 
@@ -333,7 +334,7 @@ public sealed class PegasusHandlingHostTests
 
         var complete = await run.Ask("completePegasus");
         Assert.Equal(("seen", "Pegasus sent your report"), (complete.GetProperty("state").GetString(), complete.GetProperty("fact").GetString()));
-        Assert.Contains("wayPoint waits for Pegasus to finish the flight.", run.Lines);
+        Assert.Contains("Waiting for Pegasus to finish the flight.", run.Lines);
         Assert.Contains(run.Host.Log, l => l == "Pressing complete in Pegasus.");
         Assert.Contains(run.Host.Log, l => l == "Pressing submit in Pegasus.");
         Assert.DoesNotContain(run.Host.Log, l => l.Contains("No bookings", StringComparison.Ordinal) || l.Contains("No Flight", StringComparison.Ordinal));
@@ -368,7 +369,7 @@ public sealed class PegasusHandlingAskHostTests
         var ask = await run.Ask("completePegasus");
         Assert.Equal(line, ask.GetProperty("line").GetString());
         Assert.Contains(script == "send-fails" ? "Pegasus: the report is not proven sent" : "Pegasus: page not known", run.Host.Log);
-        Assert.Equal("Complete the flight in Pegasus", ask.GetProperty("title").GetString());
+        Assert.Equal(script == "send-fails" ? "Report not confirmed" : "Complete the flight in Pegasus", ask.GetProperty("title").GetString());
         Assert.Equal(presses, run.Pressed.Count);
         Assert.NotEqual("seen", ask.GetProperty("state").GetString());
     }
@@ -377,7 +378,7 @@ public sealed class PegasusHandlingAskHostTests
     public async Task A_tray_only_pegasus_ends_in_the_ask_with_one_line_and_presses_nothing()
     {
         await using var run = await HandledRun.Start("tray");
-        const string line = "Pegasus runs but its window is hidden.";
+        const string line = "Pegasus is running, but its window is hidden.";
         await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
         var ask = await run.Ask("refreshPegasus");
@@ -447,7 +448,7 @@ public sealed class PegasusHandlingCountdownHostTests
         var flown = await run.Fly(() => run.StandCountdown);
         var (status, body) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/leave", new { round = 99 });
         Assert.Equal((HttpStatusCode.Conflict, "pegasus-over"), (status, body.Code()));
-        Assert.Equal("That countdown is over. Look in Pegasus.", body.GetProperty("error").GetProperty("message").GetString());
+        Assert.Equal("That wait is over. Look in Pegasus.", body.GetProperty("error").GetProperty("message").GetString());
         Assert.NotNull(await run.Countdown());
         await run.Host.Ok($"/api/flights/{flown.Id}/pegasus/leave", new { round = CompleteRound });
         Assert.Null(await run.Countdown());
@@ -563,7 +564,7 @@ public sealed class PegasusTakenBackLastHostTests
     public Task Taken_back_between_record_and_press_presses_nothing(string how) => Between(how);
 
     [Theory]
-    [InlineData(1, MayBeCompleted)]
+    [InlineData(1, CompletePressed)]
     [InlineData(2, MayBeSent)]
     public async Task Leave_it_to_me_while_the_made_press_is_unanswered_says_what_was_done(int press, string line)
     {
@@ -786,7 +787,7 @@ public sealed class PegasusPagesHostTests
         await run.Fly(() => run.Lines.Contains(line));
         Assert.Equal(line, (await run.Ask("refreshPegasus")).GetProperty("line").GetString());
         // One line for a reason that stays.
-        Assert.Single(run.Host.Log, l => l == "Pegasus: the window can't be read");
+        Assert.Single(run.Host.Log, l => l == "Pegasus: the window was not read");
     }
 
     [Fact]

@@ -10,7 +10,7 @@ public sealed partial class VatsimPlugin : IPlugin
     /// <summary>Where VATSIM signs the member in. An assumption: not seen on the real site.</summary>
     private const string SignInHost = "auth.vatsim.net";
 
-    public PluginManifest Manifest { get; } = new("vatsim", "VATSIM", PluginKind.Network, "1.0.17", PluginManifest.CurrentContract, "globe", "teal",
+    public PluginManifest Manifest { get; } = new("vatsim", "VATSIM", PluginKind.Network, "1.0.18", PluginManifest.CurrentContract, "globe", "teal",
         "Flight plan check, connect check, ATIS, who is online, your squawk.")
     {
         WhenOff = "The network is Offline only. No filing, no ATC, no ATIS, no Radar and no VATSIM events.",
@@ -52,7 +52,7 @@ public sealed partial class VatsimPlugin : IPlugin
             new("signIn", SettingKind.SignIn, "VATSIM sign-in") { Site = "vatsim" },
             new("fileForMe", SettingKind.Info, "File the plan for me")
             {
-                Help = "wayPoint fills in your flight plan at myVATSIM and presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
+                Help = "wayPoint fills in your flight plan at myVATSIM. It presses File Plan once, when every value matches your plan. You sign in on VATSIM's own page.",
                 Saved = "fileForMe", SavedBy = "fileForMe", Use = SettingUse.File, Link = "flows",
             },
             new("client", SettingKind.Info, "Client") { Words = "vPilot", Link = "plugins/vpilot" },

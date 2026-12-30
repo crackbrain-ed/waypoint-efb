@@ -267,6 +267,7 @@
           "active": true,
           "weather": {"departure":{"readAt":"2026-01-10T10:05:00+00:00"},"arrival":{"readAt":"2026-01-10T10:05:00+00:00"}},
           "altimeter": {"hpa":1012,"kind":"qnh","wrong":null,"qnhHpa":1012,"qnhInHg":null},
+          "ground": {"part":"taxiOut","since":"2026-01-10T10:04:46+00:00","from":"movement"},
           "canCancel": "gone"
         },
         "values": {
@@ -309,7 +310,8 @@
           ],
           "figures": {"takeOffAt":"2026-01-10T10:07:51+00:00","distanceNm":37.442091188371,"trackDeg":90.00487735068407},
           "weather": {"departure":{"readAt":"2026-01-10T10:15:00+00:00"},"arrival":{"readAt":"2026-01-10T10:15:00+00:00"}},
-          "altimeter": {"hpa":1013.2,"kind":"std","qnhHpa":null}
+          "altimeter": {"hpa":1013.2,"kind":"std","qnhHpa":null},
+          "ground": "gone"
         },
         "values": {
           "aircraft": {"at":"2026-01-10T10:15:00+00:00"},
@@ -481,7 +483,7 @@
               "id": "landing:1768041860000",
               "kind": "landing",
               "title": "Your landing",
-              "body": "Landing rate 150 ft/min. wayPoint can't tell the G.",
+              "body": "Landing rate 150 ft/min. G: no reading.",
               "at": "2026-01-10T10:44:57+00:00"
             }
           ],

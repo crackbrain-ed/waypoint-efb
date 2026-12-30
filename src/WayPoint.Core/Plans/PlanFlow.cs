@@ -177,6 +177,9 @@ public sealed partial class PlanFlow
     private double? _fuelAtRefuel, _fuelNow;
     /// <summary>A cargo percent was read while this boarding ran: the program gives one.</summary>
     private bool _cargoSeen;
+    /// <summary>The last count above 0 of this boarding, null while none was read. The program's own goes back to 0 at pushback.</summary>
+    private int? _boarded;
+    private bool _boardingRuns;
     /// <summary>Loading ended (boarding done and the aircraft moved on); the fuel as it was at that moment.</summary>
     private bool _loadingEnded, _brakeSeenSet;
     private double? _fuelFrozen;
@@ -340,7 +343,7 @@ public sealed partial class PlanFlow
         (_handled, _unanswered) = (null, 0);
         _services.Forget();
         (_boardingDone, _refuelDone, _refuelCalled) = (false, false, false);
-        (_fuelAtRefuel, _fuelNow, _cargoSeen) = (null, null, false);
+        (_fuelAtRefuel, _fuelNow, _cargoSeen, _boarded, _boardingRuns) = (null, null, false, null, false);
         (_loadingEnded, _fuelFrozen, _brakeSeenSet) = (false, null, false);
     }
 
@@ -426,16 +429,31 @@ public sealed partial class PlanFlow
                 && (sample.OnGround == false || sample.EnginesRunning.Any(e => e == true) || (_brakeSeenSet && sample.ParkingBrakeSet != true)))
                 (_loadingEnded, _fuelFrozen) = (true, FuelNow(_refuelDone ? "done" : _handled?.Refuel == HandlingState.Running ? "running" : ""));
             _cargoSeen |= _handled?.CargoPercent is not null;
+            HoldBoarded();
         }
         List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);
     }
 
+    /// <summary>Each boarding counts anew, and its first counts can still be an earlier one's: so the last holds while it runs, and once done no lower one.</summary>
+    private void HoldBoarded()
+    {
+        if (_handled?.Boarding is not { } state) return;
+        var count = _handled.Boarded is > 0 and var read ? read : (int?)null;
+        if (state == HandlingState.Running) _boarded = count ?? (_boardingRuns ? _boarded : null);
+        else if (state == HandlingState.Done) _boarded = count > (_boarded ?? 0) ? count : _boarded;
+        else if (!_boardingDone) _boarded = null;
+        _boardingRuns = state == HandlingState.Running;
+    }
+
+    /// <summary>Whether the ground handling said at the last sample that it pushes; null when it didn't tell.</summary>
+    public bool? Pushing => _handled?.Pushback is { } said ? said == HandlingState.Running : null;
+
     /// <summary>The flight's service times with what the ground handling said at the last sample. The same list when nothing changed.</summary>
     public IReadOnlyList<ServiceRow> Served(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, _handled, at, asOf);
 
-    /// <summary>The same with what the loading program said last.</summary>
+    /// <summary>The service times with what the loading program said last.</summary>
     public IReadOnlyList<ServiceRow> Loaded(IReadOnlyList<ServiceRow> rows, DateTimeOffset at, DateTimeOffset? asOf) => _services.Look(rows, Loads, at, asOf);
 
     /// <summary>What of the loading is done, from the flight's service times and the last sample. Null when it can't be told.</summary>
@@ -738,7 +756,7 @@ public sealed partial class PlanFlow
         if (NoPlanComes || _picked is null) return;
         if (_asks[AskId.MakePlan].Open && Judged(_picked) is Verdict.Tonights)
             Close(events, AskId.MakePlan, "seen",
-                $"Plan made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
+                $"Plan read, made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
 
         if (_asks.TryGetValue(AskId.LoadAtOrigin, out var load) && load.Open)
         {
@@ -759,14 +777,14 @@ public sealed partial class PlanFlow
         if (!WithTracker || !booked) return;
         if (!_asks.ContainsKey(AskId.TrackerRefresh)) _asks[AskId.TrackerRefresh] = new() { RaisedAt = now, Kind = "done" };
         // Tracking says the booking shows: closed here, whichever loop read the line.
-        if (_trackedLines > 0 && Handling is { On: true } && IsOpen(AskId.TrackerRefresh))
+        if ((_trackedLines > 0 || _seenRunning) && Handling is { On: true } && IsOpen(AskId.TrackerRefresh))
             Close(events, AskId.TrackerRefresh, "seen", $"Your booking shows in {TheTracker}", now);
         if (!_asks.ContainsKey(AskId.TrackerStart) && StateOf(AskId.LoadAtOrigin) is not (null or "open"))
             _asks[AskId.TrackerStart] = new() { RaisedAt = now };
         if (_asks.TryGetValue(AskId.TrackerStart, out var start) && start.Open)
         {
             start.Kind = _readable ? "seen" : "done";
-            if (LogTracks || RestsInFlight) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
+            if (LogTracks || RestsInFlight || _seenRunning) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
         }
         if (_onStand && StateOf(AskId.TrackerStart) is not (null or "skipped") && !_asks.ContainsKey(AskId.TrackerComplete))
             _asks[AskId.TrackerComplete] = new() { RaisedAt = now };
@@ -809,8 +827,8 @@ public sealed partial class PlanFlow
                 return new("otherFlight", $"{_planner.Planner}'s latest plan is another flight");
             var held = Loads?.PlanId;
             if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
-            if (_matched is { Equal: true }) return new("cantTell", $"Can't tell: two plans in {_planner.Planner} fit this flight");
-            if (Newer) return new("cantTell", $"Can't tell: {_planner.Planner} has a newer plan{(_unsure ? "" : " for this flight")}");
+            if (_matched is { Equal: true }) return new("cantTell", $"Two plans in {_planner.Planner} fit this flight");
+            if (Newer) return new("cantTell", $"{_planner.Planner} has a newer plan{(_unsure ? "" : " for this flight")}");
             return held is not null || _readWorked ? new("current", !_byValues ? "Plan is current" : $"Plan is current, matched by {PlanMatch.By(_picked, _pick)}") : new("cantTell", "Plan not read again yet");
         }
     }
@@ -837,7 +855,7 @@ public sealed partial class PlanFlow
             var (title, line) = Words(id, amber);
             if (Handling is { On: true } handled && AskIds.Tracker(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
             if (id == AskId.TrackerStart && ask is { Open: true, Doubted: true } && _readable
-                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or tap Done again to close this.";
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or press Done again to close this.";
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = ask.Open && FiledUnseen ? FiledUnseenWords : FilingLine(ask.Open, line);
             AskView view = new(AskIds.Shown(id), state, ask.Open && Unseen(id) ? "done" : ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
@@ -878,39 +896,50 @@ public sealed partial class PlanFlow
 
     private string NoPlanRead => $"{_planner.Planner} is switched off, so wayPoint reads no plan.";
     /// <summary>What follows once the pilot has booked.</summary>
-    private string BackWords => PlannerOff ? $"Come back and press I've booked it to go on. {NoPlanRead}" : "Come back and press I've booked it: wayPoint then reads the plan.";
+    private string BackWords => PlannerOff ? $"Press I've booked it here after that. {NoPlanRead}" : "Press I've booked it here after that: wayPoint then reads the plan.";
 
     // The planner's page of a stopped Dispatch may stay open: a plan made there after the stop has none that came after it.
     private DateTimeOffset? StoppedAfter(PlanSummary plan) =>
         _cancelled.Where(c => c.At >= plan.MadeAt && TonightsPlan.OfCancelled(plan, _airline, [c])).Max(c => (DateTimeOffset?)c.At);
 
-    /// <summary>What the last press found instead of the new plan, and that the press may be made again.</summary>
+    /// <summary>What the last press found instead of the new plan, and what is the pilot's to do where the button beside it does not say it.</summary>
     private (string Title, string Line) NotThereWords()
     {
-        var again = FoundBooking is not null ? MakeOnPage : _airline ? "Press I've booked it again in a moment." : "Press I've generated it again once it is made.";
-        if (_read == "failed") return ("wayPoint couldn't read the plan", $"{_message} {again}");
+        const string notThere = "The new plan isn't there yet", isIt = "Is this your booking's plan?";
+        var (planner, press) = (_planner.Planner, _airline ? "press I've booked it" : "press I've generated it");
+        // Only of a press that was made, or may have been.
+        const string again = "wayPoint does not generate it again.";
+        var look = PressMade ? $" wayPoint does not generate another, so look in {planner} first." : "";
+        // The airline may still be making the plan of a booking.
+        var generate = PressMade ? $"{again} Generate it there only if it is missing, then {press}."
+            : $"Generate it there{(_airline ? " if it is missing" : "")}, then {press}.";
+        var onPage = FoundBooking is null ? $" {generate}" : $" {MakeOnPage}";
+        if (_read == "failed") return ("The plan was not read", $"{_message} " + (FoundBooking is not null ? MakeOnPage
+            : PressMade ? $"{again} Generate it only if it is missing, then {press}." : $"wayPoint reads it again when you {press}."));
         if (_matched is { Plan: null }) return _matched.Equal
-            ? ("wayPoint can't tell which plan is yours", $"Two plans in {_planner.Planner} fit this flight equally well. Keep only the one you fly there. {again}")
-            : ("The new plan isn't there yet", $"No plan in {_planner.Planner} fits this flight's route, aircraft and time. {again}");
-        return _latest is null ? ("The new plan isn't there yet", again)
-            : Judged(_latest) switch
-            {
-                Verdict.NoAirlineTag => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan was not made by {_site.Name}. {again}"),
-                Verdict.AnotherFlights => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan is {_latest.Origin.Icao} to {_latest.Destination.Icao}, another flight's. {MakeOnPage}"),
-                Verdict.Unsure when FoundBooking is not null => ($"Is it this booking's plan?", $"{_planner.Planner}'s latest plan is {_latest.Origin.Icao} to {_latest.Destination.Icao}, made {_latest.MadeAt.UtcDateTime:HH:mm}Z. If it is this booking's, press Use this plan."),
-                Verdict.Unsure => ("wayPoint can't tell which plan is yours", $"wayPoint doesn't know how this airline marks its plans, so it can't tell whether {_planner.Planner}'s latest plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, is your booking's. "
-                    + (Offered is null ? "It does not fit this flight. " + again : "If it is, press Use this plan.")),
-                Verdict.Cancelled when Offered is not null => Older(StoppedAfter(_latest) is { } at ? $"stopped Dispatch at {at.UtcDateTime:HH:mm}Z" : "pressed Dispatch"),
-                Verdict.Cancelled => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan belongs to a flight you cancelled. {again}"),
-                _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more",
-                    $"Open {_planner.Planner} and generate a new one, then press I've generated it."),
-                _ when Offered is not null => Older("pressed Dispatch"),
-                _ => ("The new plan isn't there yet", $"{_planner.Planner}'s latest was made {_latest.MadeAt.UtcDateTime:HH:mm}Z, before you pressed Dispatch. {again}"),
-            };
+            ? ("Two plans fit this flight", $"Keep only the one you fly in {planner}, then {press}.{look}")
+            : (notThere, $"No plan in {planner} fits this flight's route, aircraft and time.{onPage}");
+        if (_latest is null) return ("The plan is not read yet", FoundBooking is null ? $"{(PressMade ? again + " " : "")}Generate it in {planner} {(PressMade ? "only " : "")}if it is missing, then {press}." : MakeOnPage);
+        var (route, made) = ($"{_latest.Origin.Icao} to {_latest.Destination.Icao}", $"made {_latest.MadeAt.UtcDateTime:HH:mm}Z");
+        return Judged(_latest) switch
+        {
+            Verdict.NoAirlineTag => (notThere, $"{planner}'s latest is not from {_site.Name}.{onPage}"),
+            Verdict.AnotherFlights => (notThere, $"{planner}'s latest is {route}, another flight's. {MakeOnPage}"),
+            Verdict.Unsure when FoundBooking is not null => (isIt, $"{route}, {made}. If it is, press Use this plan."),
+            Verdict.Unsure when Offered is not null => (isIt, $"{planner}'s latest is {route}. Press Use this plan if it is right.{look}"),
+            Verdict.Unsure => (notThere, $"{route} is {planner}'s latest and does not fit this flight.{onPage}"),
+            Verdict.Cancelled when Offered is not null => Older(StoppedAfter(_latest) is { } at ? $"stopped Dispatch at {at.UtcDateTime:HH:mm}Z" : "pressed Dispatch"),
+            Verdict.Cancelled => (notThere, $"{planner}'s latest is of a flight you cancelled.{onPage}"),
+            _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more", PressMade ? $"{again} Generate it in {planner} only if it is missing, then {press}."
+                : $"Open {planner} and generate a new one, then {press}."),
+            _ when Offered is not null => Older("pressed Dispatch"),
+            _ => (notThere, $"{planner} still has the one {made}.{onPage}"),
+        };
 
-        (string, string) Older(string then) => ($"{_planner.Planner} has an older plan", $"This plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, was made {_latest.MadeAt.UtcDateTime:HH:mm}Z, before you {then}. "
-            + $"If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.");
+        (string, string) Older(string then) => ($"{planner} has an older plan", $"{route}, {made}, before you {then}. If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.{look}");
     }
+
+    private const string BookingReady = "Your booking is ready.", NeverSends = " wayPoint never sends it for you.";
 
     private (string Title, string Line) Words(AskId id, bool amber)
     {
@@ -918,31 +947,30 @@ public sealed partial class PlanFlow
         return id switch
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
-            AskId.MakePlan when PlannerOff && !_airline => ("Generate the plan", $"{NoPlanRead} Make your own, then press I've generated it to go on."),
-            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
+            AskId.MakePlan when PlannerOff && !_airline => ("Generate the plan", $"{NoPlanRead} Generate your own, then press I've generated it."),
+            AskId.MakePlan when _read == "checking" && !PlannerOff && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => ("Reading your plan", $"Waiting for {_planner.Planner}."),
             AskId.MakePlan when NotThere && (!BooksInWindow || BookedByPilot || FoundBooking is not null) && NoPlanWindow => NotThereWords(),
             // It books on no page wayPoint knows: only that it is booked, and who makes the plan.
             AskId.MakePlan when _airline && _site.Books is null => ($"Book your flight with {_site.Name}",
-                $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and make its plan in {_planner.Planner}" : "")}. {BackWords}"),
+                $"Book it on your airline's site{(_site.SaysOfPlans && _site.PlanOfBooking is null ? $" and generate its plan in {_planner.Planner}" : "")}. {BackWords}"),
             AskId.MakePlan when BooksInBrowser => ($"Book your flight in {_site.Name}",
-                $"Pick your flight in your browser, set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton}. {BackWords}"),
+                $"In your browser, choose your flight. Set network {NetworkWord}{(PlannerOff ? "" : $" and {_planner.Planner} on")}, then press {BookButton}. {BackWords}"),
             AskId.MakePlan when _airline => ($"Book {_start.From} to {_start.To} in {_site.Name}",
-                $"Network {NetworkWord},{(PlannerOff ? "" : $" {_planner.Planner} on,")} set the departure time, then {BookButton}."),
-            // It takes no flight from wayPoint: no page was filled in.
-            AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
-            AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
-            AskId.SubmitFiling => ("Submit the flight plan", FileYourself),
-            AskId.TrackerRefresh => ($"Refresh {TheTracker}, your booking is ready", $"In {TheTracker} press refresh, so your booking shows."),
+                $"Set network {NetworkWord} and the departure time{(PlannerOff ? "" : $". Switch {_planner.Planner} on")}, then press {BookButton}."),
+            AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"{_planner.Planner} takes no flight from wayPoint. Generate the plan there, then press I've generated it."),
+            AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser, filled in. Press {_planner.Making.Button} there, then press I've generated it."),
+            AskId.SubmitFiling => ("File your flight plan", FileYourself),
+            AskId.TrackerRefresh => ($"Refresh {TheTracker}", BookingReady),
             AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
-                ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."
-                : $"In {TheTracker} press Next, then Start Flight."),
-            AskId.TrackerComplete when Handling is null && TrackerPressed(TrackerStep.Submit) => ($"Look at your report in {TheTracker}",
+                ? $"wayPoint needs you: start the flight in {TheTracker} now, or press Done if it is tracking."
+                : "Press Next, then Start Flight there."),
+            AskId.TrackerComplete when Handling is null && TrackerPressed(TrackerStep.Submit) => ("Report not confirmed",
                 $"wayPoint pressed Submit in {TheTracker} for this flight. Look there before you press anything."),
-            AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", $"In {TheTracker} press Complete Flight, then Submit. wayPoint never files it for you."),
-            AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
+            AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", "Press Complete Flight, then Submit there." + NeverSends),
+            AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", "Paste the callsign and the type, then press Connect."),
             AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",
-                $"In the World Map pick {origin}, a gate and the {_picked?.AircraftIcao ?? "aircraft"}, then Fly."),
+                "In the World Map choose a stand there, then press Fly."),
             _ => throw new ArgumentOutOfRangeException(nameof(id)),
         };
     }
@@ -964,7 +992,7 @@ public sealed partial class PlanFlow
             ? new("atOrigin", "matches", $"at {at}")
             : _picked is null ? new("atOrigin", "waiting", "no plan yet")
             : _picked.Origin.Lat is null || _picked.Origin.Lon is null
-                ? new("atOrigin", "cantTell", $"Can't tell: the plan has no position for {at}")
+                ? new("atOrigin", "cantTell", $"Not known: the plan has no position for {at}")
             : Standing && FromOriginNm is { } nm
                 ? nm <= AtOriginNm ? new("atOrigin", "matches", $"at {at}")
                     : new("atOrigin", "differs", $"{Math.Round(nm).ToString("N0", CultureInfo.InvariantCulture)} NM from {at}", nm)
@@ -986,8 +1014,8 @@ public sealed partial class PlanFlow
                 : string.IsNullOrEmpty(reg) ? $"{type} without a registration" : $"{type} {reg}";
             return new("aircraft", "differs", $"plan has {plan}, you picked {_pick.AircraftType} {_pick.Registration}");
         }
-        if (string.IsNullOrEmpty(reg)) return new("aircraft", "cantTell", "Can't tell: the plan has no registration");
-        if (string.IsNullOrEmpty(type)) return new("aircraft", "cantTell", "Can't tell: the plan has no type");
+        if (string.IsNullOrEmpty(reg)) return new("aircraft", "cantTell", "Not known: the plan has no registration");
+        if (string.IsNullOrEmpty(type)) return new("aircraft", "cantTell", "Not known: the plan has no type");
         return new("aircraft", "matches", $"{type} {reg}");
     }
 
@@ -1012,7 +1040,7 @@ public sealed partial class PlanFlow
         var boarding = Item(_handled?.Boarding, _boardingDone, "Boarding", "Boarding done");
         var refuel = Item(_handled?.Refuel, _refuelDone, "Refuelling", "Refuelling done");
         return new(boarding, refuel,
-            _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running" or "done") ? boarded : null,
+            boarding.State == "done" ? _boarded : _handled is { Boarded: var boarded } && (boarded > 0 || boarding.State is "called" or "running") ? boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,
             _loader is null ? null : Loads is { } loads ? new(true, loads.Phase) : new(false, null),
             ground is null ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));

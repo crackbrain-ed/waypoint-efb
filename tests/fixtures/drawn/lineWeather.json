@@ -48,6 +48,7 @@
   "more.level.off",
   "more.method",
   "more.oat",
+  "more.planRead",
   "more.sector",
   "more.sector.read",
   "more.sector.warning",
@@ -98,8 +99,8 @@
   "": []
  },
  "scenes": {
-  "pc": 206,
-  "device": 197,
+  "pc": 152,
+  "device": 143,
   "book": 0
  }
 }

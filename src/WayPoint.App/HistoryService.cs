@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core;
 using WayPoint.Core.Network;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Outside;
@@ -105,23 +106,23 @@ public sealed class HistoryService(
 
     private static string? Incomplete(HistoryRead read, string network)
     {
-        var after = read.Total is { } total ? $"after {read.Rows} of {total} sessions" : $"after {read.Rows} sessions";
+        var sofar = read.Total is { } total ? $"with {read.Rows} of {total} sessions read" : read.Rows == 1 ? "with 1 session read" : $"with {read.Rows} sessions read";
         var why = read.Stop switch
         {
             null => null,
-            HistoryStop.Refused when read.Held is { Why: not OutsideWhy.Refused } => $"wayPoint stopped at its own limit for {network} {after}",
-            HistoryStop.Refused => $"{network} refused {after}",
-            HistoryStop.NoAnswer => $"{network} stopped answering {after}",
-            HistoryStop.Unreadable => $"{network} sent something wayPoint can't read {after}",
-            HistoryStop.Unreachable => $"{network} couldn't be reached {after}",
-            HistoryStop.Pages => $"wayPoint stopped at its limit of pages {after}",
-            HistoryStop.Size => $"wayPoint stopped at its limit of data {after}",
-            _ => $"wayPoint stopped at its limit of time {after}",
+            HistoryStop.Refused when read.Held is { Why: not OutsideWhy.Refused } => $"wayPoint stopped at its own limit for {network}, {sofar}",
+            HistoryStop.Refused => $"{network} refused, {sofar}",
+            HistoryStop.NoAnswer => $"{network} stopped answering, {sofar}",
+            HistoryStop.Unreadable => $"{network}'s answer was not read, {sofar}",
+            HistoryStop.Unreachable => $"no connection to {network}, {sofar}",
+            HistoryStop.Pages => $"wayPoint stopped at its limit of pages, {sofar}",
+            HistoryStop.Size => $"wayPoint stopped at its limit of data, {sofar}",
+            _ => $"wayPoint stopped at its limit of time, {sofar}",
         };
         var sentences = new[]
         {
             why is null ? null : $"This is not all of it: {why}. Bringing in again later adds the rest.",
-            read.FilingsTold ? null : $"{ClientNames.First(network)}'s flight plans couldn't be read, so no session has a route yet.",
+            read.FilingsTold ? null : $"{ClientNames.First(network)}'s flight plans were not read, so no session has a route yet.",
         }.OfType<string>().ToList();
         return sentences.Count == 0 ? null : string.Join(' ', sentences);
     }
@@ -131,9 +132,9 @@ public sealed class HistoryService(
         HistoryStop.Refused when held is not null => held.Words,
         HistoryStop.Refused => $"{ClientNames.First(network)} refused the reading. Try again later.",
         HistoryStop.NoAnswer => $"{ClientNames.First(network)} didn't answer. Try again later.",
-        HistoryStop.Unreadable => $"wayPoint can't read what {network} sent. Check your {network} ID in Settings, Accounts.",
+        HistoryStop.Unreadable => $"{ClientNames.First(network)}'s answer was not read. Look at your {network} ID in Settings, Accounts.",
         HistoryStop.NotGiven => $"{ClientNames.First(network)} doesn't give your history to read.",
-        HistoryStop.Unreachable => $"{ClientNames.First(network)} couldn't be reached. Check your connection and try again.",
+        HistoryStop.Unreachable => $"No connection to {network}. Look at your internet connection, then try again.",
         _ => "wayPoint stopped at its limit before it found a session. Try again later.",
     };
 
@@ -187,7 +188,7 @@ public sealed class HistoryService(
         catch (Exception e)
         {
             log($"Reading the {network.Name} history failed: {e.GetType().Name}");
-            lock (_gate) if (_reading == reading) _problem = (reading.Id, $"wayPoint couldn't read your {network.Name} history. Try again later.");
+            lock (_gate) if (_reading == reading) _problem = (reading.Id, $"Your {network.Name} history was not read. Try again later.");
         }
         finally
         {
@@ -329,7 +330,7 @@ internal static class HistoryRoutes
         {
             var (result, view) = await history.ViewAsync();
             return result == HistoryResult.Ok ? Results.Json(view, Snapshot.Json)
-                : Failure(503, "store-unavailable", "wayPoint can't read the flight file.");
+                : Failure(503, "store-unavailable", Words.FlightFileUnread);
         });
         app.MapPost("/api/history/read", async () => Told(await history.ReadAsync(), 202));
         app.MapPost("/api/history/bring-in", async (HttpRequest request) =>
