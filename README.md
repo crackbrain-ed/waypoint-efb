@@ -1,6 +1,6 @@
 # wayPoint EFB
 
-**One button gets your sim flight ready.** wayPoint is a free Windows program for Microsoft Flight Simulator 2024. You pick a flight and press **Dispatch**. It books the flight on vAMSYS, plans it in SimBrief and files it on VATSIM, starts your apps in the right order and connects vPilot. Then it follows the flight with you until you park, and writes it into your logbook.
+**One button gets your sim flight ready.** wayPoint is a free Windows program for Microsoft Flight Simulator 2024. You choose a flight and press **Dispatch**. It books the flight on vAMSYS, plans it in SimBrief and files it on VATSIM, starts your apps in the right order and connects vPilot. Then it follows the flight with you until you park, and writes it into your logbook.
 
 Fly offline? It works too. You need no airline and no VATSIM.
 
@@ -14,9 +14,9 @@ Fly offline? It works too. You need no airline and no VATSIM.
 
 | How you fly | By hand | With wayPoint |
 | --- | --- | --- |
-| **For an airline** | Book it on vAMSYS, plan it in SimBrief, file it on VATSIM, start Active Sky, start the sim and wait, start vPilot and connect, start Pegasus and the flight, look up who is online ahead, **fly**, send the report, disconnect vPilot, close your apps | Pick the flight, press Dispatch, **fly** |
-| **On VATSIM** | Plan it in SimBrief, file it on VATSIM, start Active Sky, start the sim and wait, start vPilot and connect, look up who is online ahead, **fly**, disconnect vPilot, close your apps | Pick the flight, press Dispatch, **fly** |
-| **Offline** | Plan it in SimBrief, start Active Sky, start the sim and wait, start your other apps, **fly**, close your apps | Pick the flight, press Dispatch, **fly** |
+| **For an airline** | Book it on vAMSYS, plan it in SimBrief, file it on VATSIM, start Active Sky, start the sim and wait, start vPilot and connect, start Pegasus and the flight, look up who is online ahead, **fly**, send the report, disconnect vPilot, close your apps | Choose the flight, press Dispatch, **fly** |
+| **On VATSIM** | Plan it in SimBrief, file it on VATSIM, start Active Sky, start the sim and wait, start vPilot and connect, look up who is online ahead, **fly**, disconnect vPilot, close your apps | Choose the flight, press Dispatch, **fly** |
+| **Offline** | Plan it in SimBrief, start Active Sky, start the sim and wait, start your other apps, **fly**, close your apps | Choose the flight, press Dispatch, **fly** |
 
 If a site needs you, for a sign-in or a security check, wayPoint asks. You can also fly without a SimBrief plan.
 
