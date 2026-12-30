@@ -62,10 +62,10 @@ export function farthestOf(account: Account): PartId | null {
   const parts = partsOf(account);
   return ORDER.filter((id) => parts[id].shown !== null).reduce<PartId | null>((far, id) => (far && Math.abs(parts[far].shown!) >= Math.abs(parts[id].shown!) ? far : id), null);
 }
-/** "Off blocks was 15 min late.", "Taxi out took 2 min more than planned." */
-export function againstPlan(account: Account, id: PartId): string {
-  const { shown, reason } = partsOf(account)[id];
-  if (shown === null) return `wayPoint doesn't know how ${id === 'before' ? 'off blocks' : lower(NAMES[id])} compares with the plan.${reason ? ` ${whyNot(reason)}` : ''}`;
+/** "Off blocks was 15 min late.", "Taxi out took 2 min more than planned." `said`: a line on the same page, whose reason is not said again. */
+export function againstPlan(account: Account, id: PartId, said?: string | null): string {
+  const { shown, reason } = partsOf(account)[id], why = reason && whyNot(reason);
+  if (shown === null) return `wayPoint doesn't know how ${id === 'before' ? 'off blocks' : lower(NAMES[id])} compares with the plan.${why && !said?.includes(why) ? ` ${why}` : ''}`;
   if (id === 'before') return `Off blocks was ${lateBy(shown, 'on time')}.`;
   return shown ? `${NAMES[id]} ${id === 'air' ? 'was' : 'took'} ${Math.abs(shown)} min ${shown > 0 ? 'more' : 'less'} than planned.` : `${NAMES[id]} was as planned.`;
 }
@@ -152,7 +152,7 @@ export function slipOf(d: Debrief, account: Account, pushback: Measure | undefin
 
   const difference = (id: PartId) => (all[id].shown === null ? undefined : all[id].shown === 0 ? 'as planned' : signed(all[id].shown!));
   const words = (id: PartId, took: number | null, ...more: (string | null | undefined | false)[]): PartWords => ({
-    name: NAMES[id], figure: took === null ? unknown : long(took, id === 'air'), ...(took !== null && difference(id) && { difference: difference(id) }), say: [againstPlan(account, id), ...more].filter((s) => s && s !== led.under).join(' '),
+    name: NAMES[id], figure: took === null ? unknown : long(took, id === 'air'), ...(took !== null && difference(id) && { difference: difference(id) }), say: [againstPlan(account, id, led.under), ...more].filter((s) => s && s !== led.under).join(' '),
   });
   const { atStand } = account;
   return {
