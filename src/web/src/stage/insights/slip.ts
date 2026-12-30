@@ -45,6 +45,8 @@ export const slipWords = {
   noHeight: 'The altitude of this flight was not recorded.',
 };
 export const NAMES: Record<PartId, string> = { before: 'Dispatch to off blocks', out: 'Taxi out', air: 'Air time', in: 'Taxi in' };
+/** The five moments of an evening, in order. */
+export const MOMENT_NAMES = ['Dispatch', 'Off blocks', 'Take-off', 'Landing', 'On stand'] as const;
 const ORDER = ['before', 'out', 'air', 'in'] as const, PARTS = [...ORDER, 'stand'] as const, unknown = 'not known';
 const two = (n: number) => `${n}`.padStart(2, '0');
 /** "64 min", "1:41 h". Air time is always in hours. */
@@ -106,8 +108,7 @@ function markOf(id: MeasureId | null, value: number | null, said: string, d: Deb
 
 /** Where the aircraft stands first: at what is marked on the way, at the landing where that leads, else in a part. Null: that is not known, or with `only` nothing is marked. */
 export function standsFirst({ moments, mark, farthest }: Slip, landing: boolean, only = false): Stop | null {
-  // The gate lies between two minutes: it stands at the nearest.
-  if (mark && mark.kind !== 'part') return mark.kind === 'stretch' ? mark.flown : mark.height === GATE ? Math.round(mark.at) : mark.at;
+  if (mark && mark.kind !== 'part') return mark.kind === 'stretch' ? mark.flown : mark.at;
   if (!mark && landing) return moments[3].flown;
   if (!mark && only) return null;
   const part = mark?.part ?? farthest ?? 'stand';
@@ -136,7 +137,7 @@ export function slipOf(d: Debrief, account: Account, pushback: Measure | undefin
   // A plan that is not the one the flight left with has no place beside it, and one to another airport none after take-off.
   const other = ['planReadLate', 'planOfAnotherDay', 'planUnread'].includes(all.before.reason ?? ''), times = other ? null : d.plan?.times ?? null;
   const planned = times ? [at[0], times.offBlocks, times.takeOff, ...(away ? [null, null] : [times.landing, times.onBlocks])] : at.map(() => null);
-  const moments = ['Dispatch', 'Off blocks', 'Take-off', 'Landing', 'On stand'].map((name, i): Moment => ({
+  const moments = MOMENT_NAMES.map((name, i): Moment => ({
     name, plan: planned[i] ? minute(planned[i]!) : null, flown: at[i] ? minute(at[i]!) : null, planTime: !planned[i] ? unknown : i ? formatTime(planned[i]!) : 'as yours', time: at[i] ? formatTime(at[i]!) : unknown,
   })) as Slip['moments'];
 

@@ -188,7 +188,7 @@ const pageRecords: Record<string, [record: string, file: string]> = {
   ...Object.fromEntries(['BandOfApproaches', 'BandLane', 'BandPoint'].map((n) => [n, [n, 'Insights/ApproachBand.cs']])),
 };
 const answersWrong = (types = pageTypes) => pageAnswers.flatMap(([name, type, body]) =>
-  (type === 'never' ? (body === null ? [] : ['a page']) : misfits(types, type, body)).filter((w) => !['ApproachesView.unread is not sent', 'FlightPage.flight.ended is not sent'].includes(w) && !(name === 'approaches' && w === 'ApproachesView.band is not sent')).map((w) => `${name}: ${w}`));
+  (type === 'never' ? (body === null ? [] : ['a page']) : misfits(types, type, body)).filter((w) => !['ApproachesView.unread is not sent', 'FlightPage.flight.ended is not sent'].includes(w) && !(name === 'approaches' && w === 'ApproachesView.band is not sent') && !/^FlightMoments\.rows\[\d+\]\.name is not sent$/.test(w)).map((w) => `${name}: ${w}`));
 const recordsWrong = (types = pageTypes) => Object.entries(pageRecords).flatMap(([type, [name, path]]) => {
   const page = [...fieldsOf(types, type) ?? []].map(([k, t]) => `${k}${parts(t, '|').includes('null') ? '?' : ''}`), sent = [...recordOf(core(path), name) ?? []].map(([k, none]) => `${k}${none ? '?' : ''}`);
   return [...sent.filter((k) => !page.includes(k)).map((k) => `${type}.${k} is the core's`), ...page.filter((k) => !sent.includes(k)).map((k) => `${type}.${k} is the page's`)];
@@ -279,6 +279,7 @@ const typed: [name: string, page: string[], file: string][] = [
   ['AirlineSwitchAt', pageUnion('AirlineSwitchAt'), 'Booking/AirlineIdentity.cs'],
   ['NotifyWhere', pageUnion('NotifyWhere'), 'Notifications/Places.cs'],
   ['SimPlace', texts(/interface NotifySim \{ state: ([^;}]*);/.exec(file('src/web/src/answer.ts'))?.[1]), 'Notifications/Places.cs'],
+  ['MomentName', texts(fieldsOf(pageTypes, 'Moment')?.get('name')), 'Insights/FlightMoments.cs'],
   ['SessionState', pageUnion('SessionState'), 'Pages/SessionState.cs'],
   ...['StepId', 'StepAt', 'StepOn', 'StepWhy', 'StepOut'].map((name): [string, string[], string] => [name, pageUnion(name), 'Session/StepState.cs']),
   ...['FoundCase', 'FoundPress', 'FoundPlace', 'FoundPlaceAt'].map((name): [string, string[], string] => [name, pageUnion(name), 'Session/Found.cs']),

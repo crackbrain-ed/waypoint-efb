@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -6,11 +7,14 @@ using WayPoint.Core.Stages;
 
 namespace WayPoint.Core.Insights;
 
+/// <summary>A moment that was seen and has a row of its own.</summary>
+public enum MomentName { OffBlocks, TakeOff, Touchdown, OnStand }
+
 /// <summary>What was so at each minute of a flight. No place is in it.</summary>
 /// <param name="From">Dispatch, else off blocks, else the first sample. Every minute here counts from it.</param>
 /// <param name="To">On stand, else the last sample.</param>
 /// <param name="Every">Minutes from one row to the next: 1, or more for a flight too long for that.</param>
-/// <param name="Rows">In order. The last one is <paramref name="To"/> itself.</param>
+/// <param name="Rows">In order: each such minute, <paramref name="To"/>, and the moments of <see cref="MomentName"/>. No two have the same minute.</param>
 /// <param name="Phases">The stages and steps of the rows, each once: <see cref="Moment.Phase"/> counts into it from 0. So a long flight stays small.</param>
 /// <param name="Atc">The same for the ATC and <see cref="Moment.Atc"/>.</param>
 /// <param name="Reason">Why no row has a value of a sample: the recording can't be read. Null: it was read.</param>
@@ -22,7 +26,12 @@ public sealed record MomentsView(string Id, DateTimeOffset From, DateTimeOffset 
 /// <param name="Speed">Over the ground, whole knots.</param>
 /// <param name="Wind">Whole knots, and its two parts against the way flown: <paramref name="Along"/> plus from behind, <paramref name="Across"/> plus from the left. The parts are null where the way can't be told.</param>
 /// <param name="Plan">The plan's wind along the way at the nearest point of its route that was passed. Null: none within 25 NM, or none to tell.</param>
-public sealed record Moment(double Minute, int Phase, double? Height, bool? Ground, double? Speed, double? Wind, double? Along, double? Across, double? Plan, int Atc);
+public sealed record Moment(double Minute, int Phase, double? Height, bool? Ground, double? Speed, double? Wind, double? Along, double? Across, double? Plan, int Atc)
+{
+    /// <summary>The moment this row is, to the second. Null and not sent: a minute between them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public MomentName? Name { get; init; }
+}
 
 /// <param name="Stage">Null: can't tell.</param>
 /// <param name="Step">Between Dispatch and off blocks: a step of <see cref="EveningAccount.Split"/>. Null at any other time.</param>
@@ -69,22 +78,24 @@ public static class FlightMoments
         double? When(DateTimeOffset? at) => at is { } a ? Minute(a) : null;
 
         var whole = (to - from).TotalMinutes;
-        // Two are left for the first row and for the end.
-        var every = Math.Max(1, (int)Math.Ceiling(whole / (InsightsRules.MomentRows - 2)));
-        var minutes = Enumerable.Range(0, (int)(whole / every) + 1).Select(i => (double)i * every).ToList();
-        // An end within seconds of the last whole minute is that minute: no two rows say the same one.
-        if (Tenth(whole) > minutes[^1]) minutes.Add(whole);
-        else minutes[^1] = whole;
+        // Five are left: for the first row, for the end and for the moments before it.
+        var every = Math.Max(1, (int)Math.Ceiling(whole / (InsightsRules.MomentRows - 5)));
+        // By the minute as it is sent. Within the same tenth the end stands for a whole minute, a moment for both, and the later of two moments for the earlier.
+        SortedDictionary<double, (DateTimeOffset At, MomentName? Name)> moments = [];
+        for (var m = 0; m <= whole; m += every) moments[m] = (from.AddMinutes(m), null);
+        moments[Tenth(whole)] = (to, null);
+        foreach (var (seen, name) in new[] { (offBlocks, MomentName.OffBlocks), (takeOff, MomentName.TakeOff), (landed, MomentName.Touchdown), (onBlocks, MomentName.OnStand) })
+            if (seen is { } at && at >= from && at <= to) moments[Minute(at)] = (at, name);
 
         var pieces = EveningAccount.Split(row.Flight);
         var air = new Samples(rows, plan, takeOff, landed);
         List<MomentPhase> phases = [];
         List<AtcMoment> atc = [];
-        var all = minutes.Select(m =>
+        var all = moments.Select(row =>
         {
-            var at = m == whole ? to : from.AddMinutes(m);
+            var ((at, name), m) = (row.Value, (row.Value.At - from).TotalMinutes);
             var step = at < offBlocks ? pieces.FirstOrDefault(p => p.From <= m && m < p.To)?.Kind : null;
-            return air.At(at) with { Minute = m == whole ? Tenth(m) : m, Phase = Known(phases, new(StageAt(flight.Stages, offBlocks, at), step)), Atc = Known(atc, AtcAt(flight.Atc, at)) };
+            return air.At(at) with { Minute = row.Key, Name = name, Phase = Known(phases, new(StageAt(flight.Stages, offBlocks, at), step)), Atc = Known(atc, AtcAt(flight.Atc, at)) };
         }).ToList();
 
         var figures = track is null ? FlightFigures.Unreadable : FlightFigures.From(rows, flight.Stages);
