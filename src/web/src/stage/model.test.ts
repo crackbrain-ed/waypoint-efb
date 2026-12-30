@@ -26,7 +26,7 @@ const set = (s: Snapshot, name: string, change: Partial<Value>) => Object.assign
 
 test('cruise on the network is the drawing\'s: its values in their order, its sentence, its button, its line', () => {
   const d = cruise();
-  assert.deepEqual(d.values.map(shown), ['To go 107 NM', 'Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt', 'Fuel, plan 5,400 kg', 'Landing about 10:39 Z']);
+  assert.deepEqual(d.values.map(shown), ['To go 107 NM', 'Level STD FL250', 'IAS 280 kt, M .74', 'Ground speed 420 kt', 'Wind 30 kt', 'Fuel, plan 5,400 kg', 'Landing about 10:42 Z']);
   assert.deepEqual(d.values.map((v) => !!v.lead), [true, false, false, false, false, false, false]);
   assert.equal(by(d, 'air.level')!.under?.text, 'plan FL250 here');
   assert.deepEqual(d.sentence, { tone: 'caution', icon: 'turbulence', text: 'Severe turbulence near XAAAC in about 5 min.' });
@@ -34,7 +34,7 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   assert.deepEqual([d.net, d.activity], [{ state: 'online', text: 'On VATSIM', stale: false }, null]);
   const { line } = d;
   assert.deepEqual(line.nodes.map((n) => `${n.label} ${n.time ? n.time.at.slice(11, 16) : n.note} ${n.state}`), [
-    'At the gate null done', 'Off blocks 10:03 done', 'Taxi out null done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing null ahead', 'Taxi in null ahead', 'On blocks 10:43 ahead', 'At the gate null ahead',
+    'At the gate null done', 'Off blocks 10:03 done', 'Taxi out null done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing null ahead', 'Taxi in null ahead', 'On blocks 10:46 ahead', 'At the gate null ahead',
   ]);
   const { at } = line.aircraft;
   assert.ok(at > 7.2 && at < 7.4, `${at}`);

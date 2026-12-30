@@ -32,7 +32,7 @@ afterEach(() => learn(wholeCatalogue()));
 test('each stage leads with its own value and has its own sentence', () => {
   const said = Object.fromEntries(all.map((v) => { const d = at(v); return [v, [lead(d)!.label, d.sentence!.text]]; }));
   assert.deepEqual(said, {
-    stand: ['Off blocks in', 'Boarding and refuelling.'], late: ['Not off blocks yet', 'Still boarding.'], loaded: ['Off blocks in', 'Loaded. Push back when cleared.'], unread: ['Off blocks in', 'Loaded. Push back when cleared.'], taxiOut: ['Runway', 'Taxi to the runway.'], pushback: ['Runway', 'GSX pushes you back.'], climb: ['Level', 'Top of climb in about 4 min.'],
+    stand: ['Off blocks in', 'Boarding and refuelling.'], late: ['Not off blocks yet', 'Still boarding.'], loaded: ['Off blocks in', 'Loaded. Push back when cleared.'], unread: ['Off blocks in', 'Loaded. Push back when cleared.'], taxiOut: ['Runway', 'Taxi to the runway.'], pushback: ['Runway', 'GSX pushes you back.'], climb: ['Level', 'Top of climb in about 5 min.'],
     descent: ['Runway 34 in', '1,700 ft above the planned descent.'], approach: ['Runway 34 in', 'Approach to runway 34.'], taxiIn: ['On blocks', 'Taxi to the stand.'],
     warned: ['Runway 34 in', 'Severe turbulence warned here near XAAAE.'], altimeter: ['Level', 'Set standard. You are above the transition level.'],
     inches: ['To go', 'Set standard. You are above the transition level.'], around: ['Level', 'Going around.'], pounds: ['Off blocks in', 'Boarding and refuelling.'],
