@@ -310,6 +310,8 @@ public sealed class VPilotHostTests
     public async Task The_briefing_still_shows_when_the_connect_ask_came_before_loading_was_done()
     {
         await using var run = await Run.Start();
+        // With no loading program ticked, loading is done with the aircraft at its departure airport, however fast this PC is.
+        await run.Host.Setup("tools", new { ticked = new[] { "msfs2024", "vpilot" } });
         await run.Filed();
         await run.Turns(1);
         var briefing = async () => (await run.Host.State()).GetProperty("flight").GetProperty("network").GetProperty("briefing").GetBoolean();
