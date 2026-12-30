@@ -265,7 +265,7 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
       // Without its own window the second sentence says once more that nothing is read.
-      words: words.before((at === 'noWindow' ? state.words.replace(/(?<=\.) .*/, '') : state.words).replace(/^You're/, "you're")),
+      words: words.before((at === 'noWindow' ? state.words.replace(/\. .*/, '.') : state.words).replace(/^You're/, "you're")),
       // Signed out nothing can be read: the sign-in is the way on, and wayPoint reads after it.
       presses: waits || at === 'notInUse' || at === 'signedOut' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };
