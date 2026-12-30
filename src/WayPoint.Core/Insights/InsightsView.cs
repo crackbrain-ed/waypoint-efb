@@ -37,9 +37,15 @@ public sealed record InsightsView(
     public required ChaptersView Chapters { get; init; }
     /// <summary>Null while there are too few flights for a mark, and while some are still to be read.</summary>
     public MarksView? Marks { get; init; }
+    /// <summary>The flights that were stopped, the newest first. They are in no other number here but the hours. Null: none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StoppedRow>? Stopped { get; init; }
     /// <summary>The ids of <see cref="LogRow.Measures"/>, in their order.</summary>
     public IReadOnlyList<string> Measures { get; } = Usual.Order;
 }
+
+/// <param name="At">Its place in the list of all flights, the newest being 0.</param>
+public sealed record StoppedRow(int At, LogRow Row);
 
 /// <param name="Usual">Its measures beside what is usual, and which one stood out.</param>
 /// <param name="Account">Its minutes between the plan and the stand.</param>
@@ -243,7 +249,7 @@ public sealed record CaughtView(int Catches, int Days, IReadOnlyList<CaughtItem>
 /// <param name="What">A check's id, or planRead for a newer plan.</param>
 public sealed record CaughtItem(DateOnly Date, string What, string? Note, bool StillSo);
 
-/// <param name="To">Null with <paramref name="ToReason"/>: endedElsewhere or noAirport.</param>
+/// <param name="To">Null with <paramref name="ToReason"/>: endedElsewhere, noAirport, or notAsPlanned for one that was stopped.</param>
 /// <param name="Aircraft">The type as the pages group it.</param>
 public sealed record LogRow(
     string Id, DateOnly Date, string? From, string? To, string? ToReason, string? Aircraft, string? Registration,
@@ -263,7 +269,10 @@ public sealed record LogRow(
     public required IReadOnlyList<double?> Measures { get; init; }
     /// <summary>Where it landed when <see cref="To"/> is null. Null: it can't be told.</summary>
     public string? LandedAt { get; init; }
-    /// <summary>Where a flight that ended elsewhere was going. Null for all others.</summary>
+    /// <summary>How it ended, where that is not as planned. Null for all others, and for a flight an older version ended.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Session.EndedView? Ended { get; init; }
+    /// <summary>Where a flight that did not end there was going. Null for all others.</summary>
     public string? PlannedTo { get; init; }
     /// <summary>Minutes on stand against the plan, plus is late: what leads a flight with too few before it. Null for all others, and when it can't be told.</summary>
     public int? AtStand { get; init; }

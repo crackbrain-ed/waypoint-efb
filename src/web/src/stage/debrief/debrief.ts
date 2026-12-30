@@ -12,6 +12,7 @@ import { live } from '../../wire/select.ts';
 import type { ActivityId } from '../../wire/rows.ts';
 import type { Step } from '../activity.ts';
 import type { StageButton, StageButtons } from '../buttons.ts';
+import { endedSay } from '../ended.ts';
 import { headOf } from '../head.ts';
 import { touchOf } from '../insights/touch.ts';
 import { gateAt, type LineModel, type LineStretch } from '../linePlace.ts';
@@ -101,6 +102,7 @@ function stable(d: Debrief | null): StageValue | null {
 function finding(d: Debrief | null, recorded: boolean): StageSentence | null {
   if (!d) return null;
   const notes = homeNotes(d), text = notes.map((n) => n.text).join(' ');
+  if (d.ended) return { tone: 'plain', icon: 'landing', text: `${endedSay(d.ended)}.`, ...(text && { second: text }) };
   if (!recorded) return { tone: 'plain', icon: 'landing', text: NO_LANDING, ...(text && { second: text }) };
   return text ? { tone: 'plain', icon: notes[0].kind === 'good' ? 'award' : 'target', text } : null;
 }

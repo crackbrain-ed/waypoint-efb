@@ -35,6 +35,8 @@ export interface Below {
   first: { sub: string; rows: { icon: string; name: string; when: string; next: boolean }[] } | null;
   scores: ScoreView[];
   notes: NoteView[];
+  /** It never landed: there is no touchdown to tell of, and no approach to it. */
+  noLanding?: boolean;
   touch: { sub: string; say: string | null; facts: Fact[]; how: How };
   approach: { verdicts: { heading: string; stable: boolean; rows: Fact[] }[]; how: How };
   path: { sub: string; chart: PathView; title: string; facts: Fact[]; how: How };
@@ -157,7 +159,7 @@ function Real({ real, title, busy, lost, onCompare }: { real: RealView; title: s
 }
 
 export function DebriefRows<R extends string, D extends FlownApproach<R>>({ below, approach: recorded, approachWords, ends, names, words: say, measured, read, busy, lost, onMute, onCompare }: BelowProps<R, D>) {
-  const { first, scores, notes, touch, approach, path, real, times, fuel, evening, summary } = below, around = { words: say, measured }, part = { measured };
+  const { first, scores, notes, noLanding, touch, approach, path, real, times, fuel, evening, summary } = below, around = { words: say, measured }, part = { measured };
   const chart = useMemo(() => <ApproachChart approach={recorded} words={approachWords} legend={say.legend} gearDown={say.gearDown} head={say.approachHead} gear={say.gear} none={say.none} />, [recorded, approachWords, say]);
   return (
     <div className="wl-page-logbook">
@@ -168,16 +170,16 @@ export function DebriefRows<R extends string, D extends FlownApproach<R>>({ belo
       )}
       {scores.map((s) => <Score {...around} score={s} key={s.id} />)}
       {notes.length > 0 && <Section {...part} wire="deb.say" title={say.notes}><div className="wl-page-insights__notes">{notes.map((n) => <Note {...around} note={n} lost={lost} busy={busy('deb.mute')} onMute={onMute} key={n.kind} />)}</div></Section>}
-      <Section {...part} wire="deb.touch" title={say.touch} sub={touch.sub} how={touch.how}>
+      {!noLanding && <Section {...part} wire="deb.touch" title={say.touch} sub={touch.sub} how={touch.how}>
         <Facts wire="deb.touch" facts={touch.facts} />
         {touch.say && <p className="wl-page-logbook__text">{touch.say}</p>}
-      </Section>
-      <Section {...part} wire="deb.approach" title={say.approach} how={approach.how}>
+      </Section>}
+      {!noLanding && <Section {...part} wire="deb.approach" title={say.approach} how={approach.how}>
         {chart}
         <div className="wl-page-insights__notes">
           {approach.verdicts.map((v) => <div data-stable={v.stable || undefined} key={v.heading}><h3 className="wl-page-logbook__title">{v.heading}</h3><MoreList rows={v.rows.map((r) => ({ wire: 'deb.approach', label: r.label, text: r.text, ...(r.note && { tag: r.note }) }))} /></div>)}
         </div>
-      </Section>
+      </Section>}
       <Section {...part} wire="deb.path" title={say.path} sub={path.sub} how={path.how}>
         <Flown path={path} ends={ends} names={names} read={read} none={say.reading} />
         <Facts wire="deb.table" facts={path.facts} label={path.title} />

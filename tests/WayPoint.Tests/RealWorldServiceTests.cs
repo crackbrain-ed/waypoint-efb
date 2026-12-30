@@ -103,6 +103,21 @@ public sealed class RealWorldServiceTests : IDisposable
         Assert.Null(_store.LoadReal("old2", "light"));
     }
 
+    [Theory]
+    [InlineData(EndKind.Arrived, true)]
+    [InlineData(EndKind.Returned, false)]
+    [InlineData(EndKind.Diverted, false)]
+    public void A_flight_that_ended_elsewhere_is_not_held_against_the_real_one_of_its_planned_route(EndKind kind, bool compared)
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin(Found(full: true));
+        var flight = _store.Load(Id)!;
+        flight.State.End = new(kind, true, null, SaidBy.WayPoint, SaidBy.Pilot, null, null);
+        _store.Save(new(flight, [], [], []));
+        Assert.Equal(compared, _session.Debrief(Id, At(3000)).Debrief!.Real is not null);
+        Assert.Equal(compared, _session.CompareFacts(Id).Facts is not null);
+    }
+
     [Fact]
     public async Task While_wayPoint_stays_open_the_twin_is_cleared_when_its_30_days_are_over_and_the_debrief_still_opens()
     {

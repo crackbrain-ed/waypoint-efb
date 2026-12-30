@@ -286,11 +286,11 @@ public sealed class StartTests : IDisposable
     }
 
     /// <summary>A completed flight in the logbook that left XEXC (at -35, -25) and stopped at XEXB (at -35, -20).</summary>
-    private void Landed(string? aircraft = null)
+    private void Landed(string? aircraft = null, string id = "done")
     {
         var flight = new StoredFlight
         {
-            Id = "done", Source = "real", Status = FlightStatus.Completed, StartedAt = At(-600), EndedAt = At(-100),
+            Id = id, Source = "real", Status = FlightStatus.Completed, StartedAt = At(-600), EndedAt = At(-100),
             Start = new StartInfo("justFly", "XEXC", "XEXB", At(-600)),
             State = new SavedState { Detector = new DetectorState { Latitude = -35, Longitude = -20 } },
         };
@@ -329,6 +329,23 @@ public sealed class StartTests : IDisposable
         // The sim closed: the last landing again.
         _rig.Close();
         Assert.Equal(LastArrival, From);
+    }
+
+    [Theory]
+    [InlineData(EndKind.Diverted, FlightStatus.Completed, "XEXD")]
+    [InlineData(EndKind.StoppedAfterLanding, FlightStatus.Incomplete, "XEXD")]
+    [InlineData(EndKind.StoppedInFlight, FlightStatus.Incomplete, "XEXB")]
+    public void The_airport_the_pilot_landed_at_last_is_offered(EndKind kind, FlightStatus status, string offered)
+    {
+        Landed();
+        Landed(id: "last");
+        var landed = _rig.Store.Load("last")!;
+        landed.EndedAt = At(-50);
+        landed.Status = status;
+        landed.State.End = new(kind, true, kind == EndKind.StoppedInFlight ? null : "XEXD", SaidBy.WayPoint, SaidBy.Pilot, SaidBy.WayPoint, null);
+        _rig.Store.Save(new(landed, [], [], []));
+        Known();
+        Assert.Equal(new(offered, "lastFlight"), From);
     }
 
     [Fact]

@@ -19,7 +19,7 @@ public static class FlownRoutes
         IEnumerable<LogbookFlight> rows, string? from, IEnumerable<CountedSession>? imported = null)
     {
         var flown = rows
-            .Where(f => f.OnBlocks is not null && f.Departure is { Length: > 0 } && f.Destination is { Length: > 0 })
+            .Where(f => f.OnBlocks is not null && Session.EndJudge.NotAsPlanned(f.Judged) is null && f.Departure is { Length: > 0 } && f.Destination is { Length: > 0 })
             .Select(f => (From: f.Departure!, To: f.Destination!, On: f.At.UtcDateTime,
                 Minutes: f.OffBlocks is { } off && f.OnBlocks is { } on && on > off ? (on - off).TotalMinutes : (double?)null));
         var brought = (imported ?? []).Where(i => i.From is { Length: > 0 } && i.To is { Length: > 0 })

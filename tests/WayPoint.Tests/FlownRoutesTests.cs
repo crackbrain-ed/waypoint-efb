@@ -1,6 +1,7 @@
 using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 
 namespace WayPoint.Tests;
 
@@ -28,6 +29,20 @@ public sealed class FlownRoutesTests
         Assert.Equal(60, out1.BlockMinutes);
         Assert.Equal(DateOnly.FromDateTime(Books.Day0.AddDays(2).UtcDateTime), out1.Last);
         Assert.Equal(1, Assert.Single(routes, r => r.From == "XEXB").Times);
+    }
+
+    [Theory]
+    [InlineData(null, 2)]
+    [InlineData(EndKind.Arrived, 2)]
+    [InlineData(EndKind.NotKnown, 2)]
+    [InlineData(EndKind.Returned, 1)]
+    [InlineData(EndKind.Diverted, 1)]
+    [InlineData(EndKind.AwayFromAirport, 1)]
+    public void A_flight_that_ended_elsewhere_flew_no_route_to_its_planned_destination(EndKind? kind, int times)
+    {
+        var judged = Flight(1, "XEXA", "XEXB", 90) with { Judged = kind is { } k ? new(k, true, null, SaidBy.WayPoint, SaidBy.Pilot, null, null) : null };
+        var route = FlownRoutes.From([Flight(0, "XEXA", "XEXB", 50), judged], null).Single();
+        Assert.Equal((times, times == 2 ? 70 : 50), (route.Times, route.BlockMinutes));
     }
 
     [Fact]
