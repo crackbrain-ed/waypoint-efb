@@ -3814,22 +3814,22 @@
       "before": {
        "name": "Dispatch to off blocks",
        "figure": "64 min",
-       "say": "wayPoint doesn't know how off blocks compares with the plan. There is no plan. Services at the stand took 31 of the 64 min."
+       "say": "wayPoint doesn't know how off blocks compares with the plan. Services at the stand took 31 of the 64 min."
       },
       "out": {
        "name": "Taxi out",
        "figure": "14 min",
-       "say": "wayPoint doesn't know how taxi out compares with the plan. There is no plan."
+       "say": "wayPoint doesn't know how taxi out compares with the plan."
       },
       "air": {
        "name": "Air time",
        "figure": "1:41 h",
-       "say": "wayPoint doesn't know how air time compares with the plan. There is no plan."
+       "say": "wayPoint doesn't know how air time compares with the plan."
       },
       "in": {
        "name": "Taxi in",
        "figure": "6 min",
-       "say": "wayPoint doesn't know how taxi in compares with the plan. There is no plan."
+       "say": "wayPoint doesn't know how taxi in compares with the plan."
       },
       "stand": null
      },
