@@ -140,6 +140,13 @@ public sealed class FirstPageValuesTests : IDisposable
         Assert.Equal([Began("lost"), Began("cut")], store.LoadCutOff("real"));
         Sql($"UPDATE flights SET scenario = 'justFly', from_icao = 'XEXA', start_pressed_at = {Began("cut").AddMinutes(-30).ToUnixTimeMilliseconds()} WHERE id = 'cut'");
         Assert.Equal([Began("lost"), Began("cut").AddMinutes(-30)], store.LoadCutOff("real"));
+
+        // Judged to have been stopped it is in the logbook; one that was never flown is not.
+        Sql($"UPDATE flights SET detector_state = json_set(detector_state, '$.End', json('{{\"Kind\":{(int)EndKind.StoppedInFlight}}}')) WHERE id = 'cut'");
+        Sql($"UPDATE flights SET detector_state = json_set(detector_state, '$.End', json('{{\"Kind\":{(int)EndKind.NotFlown}}}')) WHERE id = 'lost'");
+        Assert.Equal([Began("lost")], store.LoadCutOff("real"));
+        Assert.Equal(["cut", "whole"], store.LoadCompleted("real").Select(f => f.Id));
+        Assert.Equal(["cut"], store.LoadEarlier("whole").Select(f => f.Id));
     }
 
     /// <summary>One of the two, never both.</summary>

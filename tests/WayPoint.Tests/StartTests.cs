@@ -332,6 +332,17 @@ public sealed class StartTests : IDisposable
     }
 
     [Fact]
+    public void After_a_flight_that_was_judged_to_end_at_another_airport_that_one_is_offered()
+    {
+        Landed();
+        var landed = _rig.Store.LoadNewest("real", 1).Single();
+        landed.State.End = new(EndKind.Diverted, true, "XEXD", SaidBy.WayPoint, SaidBy.Pilot, SaidBy.WayPoint, null);
+        _rig.Store.Save(new(landed, [], [], []));
+        Known();
+        Assert.Equal(new("XEXD", "lastFlight"), From);
+    }
+
+    [Fact]
     public void Two_airports_near_the_aircraft_are_not_guessed_between()
     {
         Landed();

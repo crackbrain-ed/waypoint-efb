@@ -2,6 +2,7 @@ using WayPoint.Core.Aircraft;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Insights;
@@ -19,7 +20,7 @@ public sealed record EveningFacts(
 /// <param name="PickedAt">When it was read for the flight.</param>
 public sealed record AccountPlan(DateTimeOffset PickedAt, DateTimeOffset? OffBlocks, DateTimeOffset? TakeOff, DateTimeOffset? Landing, DateTimeOffset? OnBlocks);
 
-/// <summary>One completed flight as the logbook holds it: what of it never changes once it is done.</summary>
+/// <summary>One flight as the logbook holds it: what of it never changes once it is done.</summary>
 public sealed record LogbookFlight
 {
     public required string Id { get; init; }
@@ -45,6 +46,8 @@ public sealed record LogbookFlight
     public DateTimeOffset? TakeOff { get; init; }
     public DateTimeOffset? Landed { get; init; }
     public DateTimeOffset? OnBlocks { get; init; }
+    /// <summary>How it ended, as it was judged. Null: an older version ended it.</summary>
+    public FlightEnd? Judged { get; init; }
     public double? PlannedBlockMinutes { get; init; }
     public bool HasPlan { get; init; }
     /// <summary>Null without a plan, or with one that can't be read now.</summary>
@@ -83,6 +86,7 @@ public sealed record LogbookFlight
     public static LogbookFlight From(StoredFlight flight, PlanSummary? plan, TrackEnds ends, IReadOnlyList<Metric> metrics,
         IReadOnlyList<EventRow> events, NetworkRows network, FlightPlugins on, DateTimeOffset? planPickedAt, DateTimeOffset? servicesSince)
     {
+        metrics = MetricKeys.AsEnded(metrics, flight.State.End);
         var (offBlocks, takeOff, landed, onBlocks) = FlightFigures.Times(flight.Stages);
         static string? Code(params string?[] codes) =>
             codes.FirstOrDefault(c => !string.IsNullOrEmpty(c)) is { } code && KnownAirports.IsCode(code) ? code : null;
@@ -106,6 +110,7 @@ public sealed record LogbookFlight
             Scenario = flight.Start?.Scenario,
             On = on,
             StartAt = flight.Start?.At,
+            Judged = flight.State.End,
             OffBlocks = offBlocks, TakeOff = takeOff, Landed = landed, OnBlocks = onBlocks,
             PlannedBlockMinutes = times is { EstOut: { } estOut, EstIn: { } estIn } && estIn > estOut ? (estIn - estOut).TotalMinutes : null,
             HasPlan = plan is not null,
@@ -123,13 +128,16 @@ public sealed record LogbookFlight
     }
 
     /// <summary>
-    /// The planned or typed destination, unless the recording shows the flight ended elsewhere. Judged when read: a
-    /// plan stored since may have told wayPoint where the airport is.
+    /// The planned or typed destination, unless the flight was judged to end otherwise or, where nobody judged it or could
+    /// tell, the recording shows it ended elsewhere. That is worked out when read: a plan stored since may have told
+    /// wayPoint where the airport is.
     /// </summary>
     /// <param name="positionOf">Where an airport is; null: nobody knows.</param>
     public (string? To, string? Reason) Arrival(Func<string, (double Lat, double Lon)?> positionOf)
     {
         if (Destination is not { } code) return (null, "noAirport");
+        if (Judged?.Kind == EndKind.Arrived) return (code, null);
+        if (EndJudge.NotAsPlanned(Judged) is { } end) return (null, EndJudge.WasStopped(end) ? Reasons.NotAsPlanned : "endedElsewhere");
         var there = DestinationPlan ?? positionOf(code);
         return there is { } at && LastPlace is { } last && Geo.DistanceNm(last.Lat, last.Lon, at.Lat, at.Lon) > InsightsRules.ArrivedNm
             ? (null, "endedElsewhere") : (code, null);

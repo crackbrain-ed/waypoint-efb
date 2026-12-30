@@ -330,6 +330,8 @@ public sealed record RecentFlightView(
     /// <summary>Null for a flight that began by itself.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Scenario { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndedView? Ended { get; init; }
 }
 
 /// <summary>A completed flight, worked out from its stored rows alone.</summary>
@@ -338,6 +340,10 @@ public sealed record DebriefView(
     string Id, string? Aircraft, string Source, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, StartView? Start,
     FiguresView Figures, DateTimeOffset? TopOfClimbAt, DateTimeOffset? TopOfDescentAt, ProfileView Profile)
 {
+    /// <summary>Null where it ended as planned, where nobody can say, and for a flight an older version ended.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndedView? Ended { get; init; }
+    /// <summary>Of a flight that did not end as planned, without what the plan says of its destination.</summary>
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>
     public double? FlownLevelFt { get; init; }
@@ -365,6 +371,13 @@ public sealed record DebriefView(
     /// <summary>The real flight of the booked route and how this one differed; null when none was looked for or found.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RealDebriefView? Real { get; init; }
+}
+
+/// <summary>The end of a flight that did not go as planned.</summary>
+/// <param name="Airport">Null: away from any airport, in the air, or not known.</param>
+public sealed record EndedView(EndKind Kind, string? Airport)
+{
+    public static EndedView? Of(FlightEnd? end) => EndJudge.NotAsPlanned(end) is { } it ? new(it.Kind, it.Airport) : null;
 }
 
 public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);

@@ -240,13 +240,21 @@ public sealed class KeptPlansTests : IDisposable
         Assert.StartsWith("wayPoint doesn't know which runway you landed on; the plan names 16 and 34 (plan).", Line(New()));
     }
 
-    [Fact]
-    public void Where_the_last_flight_ended_is_told_to_a_waiting_flight_once_its_plan_is_read()
+    /// <summary>The last flight stands where its plan's destination is. Only its judged end says that it is another airport.</summary>
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(EndKind.Arrived, true)]
+    [InlineData(EndKind.Returned, false)]
+    [InlineData(EndKind.Diverted, false)]
+    [InlineData(EndKind.AwayFromAirport, false)]
+    [InlineData(EndKind.StoppedAfterLanding, false)]
+    public void Where_the_last_flight_ended_is_told_to_a_waiting_flight_once_its_plan_is_read(EndKind? ended, bool arrived)
     {
         var plan = Plans.Read("matching.json").Plan;
         Flown("last");
         var last = _store.Load("last")!;
-        _store.Save(new(last with { State = last.State with { Detector = new() { Latitude = plan.Destination.Lat, Longitude = plan.Destination.Lon, LastAt = At(-600) } } }, [], [], []));
+        _store.Save(new(last with { State = last.State with { Detector = new() { Latitude = plan.Destination.Lat, Longitude = plan.Destination.Lon, LastAt = At(-600) },
+            End = ended is { } kind ? new(kind, true, null, SaidBy.WayPoint, SaidBy.WayPoint, null, null) : null } }, [], [], []));
         _planner.Down = true;
         var session = New();
         Assert.Equal(CommandResult.Ok, session.Start(Plans.Start(Tools.VamsysOffline), At(3000)));
@@ -254,6 +262,12 @@ public sealed class KeptPlansTests : IDisposable
         _planner.Down = false;
         _clock.Advance(KeptPlans.Rest);
         session.Tick(At(3001));
+        if (!arrived)
+        {
+            Assert.DoesNotContain(session.Snapshot(At(3001)).Flight!.Asks, a => a.Id == "jumpseat");
+            Assert.Null(_store.Load(session.FlightId!)!.State.LastArrival);
+            return;
+        }
         Assert.Equal("wayPoint last saw you arrive at XEXB. This flight starts at XEXA.",
             session.Snapshot(At(3001)).Flight!.Asks.Single(a => a.Id == "jumpseat").Line);
         Assert.Equal("XEXB", _store.Load(session.FlightId!)!.State.LastArrival);

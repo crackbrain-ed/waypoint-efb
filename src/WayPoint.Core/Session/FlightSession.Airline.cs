@@ -14,8 +14,8 @@ public sealed partial class FlightSession
     private const double ArrivedNm = InsightsRules.ArrivedNm;
 
     /// <summary>
-    /// Where the newest flight in the logbook ended, if that is known: the flight is completed, has a plan and this source,
-    /// and the aircraft was last seen near the plan's destination. Anything else is "not known": an older flight is never used.
+    /// Where the newest flight in the logbook ended, if that is known: the flight ended as planned, has a plan and this source,
+    /// and the aircraft was last seen near the plan's destination. Anything else, also a flight that was judged to end elsewhere, is "not known": an older flight is never used.
     /// </summary>
     /// <param name="unread">That flight's plan can't be read now, so where it ended may still be told.</param>
     private string? LastArrival(out bool unread)
@@ -32,7 +32,7 @@ public sealed partial class FlightSession
                 if (flight is not { Status: FlightStatus.Incomplete, Active: false }
                     || (flight.State.Booking is null && flight.State.Filing?.PressedAt is null && flight.State.Client is null)) break;
             }
-            if (newest is not { Status: FlightStatus.Completed } || flight is null || flight.Source != _source) return null;
+            if (newest is null || flight is null || flight.Source != _source || !EndJudge.InLogbook(flight) || EndJudge.NotAsPlanned(flight.State.End) is not null) return null;
             var held = PlanOf(flight, _recorder.Store.LoadPlan(newest.Id));
             unread = held.Unread;
             _arrivalReader = ReaderOf(Scenarios.Of(flight.Start));

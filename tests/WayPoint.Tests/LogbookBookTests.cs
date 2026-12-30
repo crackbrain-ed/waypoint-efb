@@ -265,6 +265,71 @@ public sealed class LogbookBookTests : IDisposable
         Assert.Equal(2, view.You.Airports);
     }
 
+    private void Judged(string id, EndKind kind, string? airport) =>
+        Sql($"UPDATE flights SET detector_state = json_set(detector_state, '$.End', json('{System.Text.Json.JsonSerializer.Serialize(new { Kind = (int)kind, Final = true, Airport = airport })}')) WHERE id = '{id}'");
+
+    /// <summary>Each stands within reach of its planned destination, so the place alone would say that it arrived.</summary>
+    [Theory]
+    [InlineData(EndKind.Arrived, "XEXB", "XEXB", null, null, null)]
+    [InlineData(EndKind.NotKnown, null, "XEXB", null, null, null)]
+    [InlineData(EndKind.Returned, "XEXC", null, "endedElsewhere", "XEXC", "XEXB")]
+    [InlineData(EndKind.Diverted, "XEXE", null, "endedElsewhere", "XEXE", "XEXB")]
+    [InlineData(EndKind.AwayFromAirport, null, null, "endedElsewhere", null, "XEXB")]
+    [InlineData(EndKind.StoppedAfterLanding, "XEXB", null, Reasons.NotAsPlanned, "XEXB", null)]
+    [InlineData(EndKind.StoppedAfterLanding, "XEXE", null, Reasons.NotAsPlanned, "XEXE", "XEXB")]
+    [InlineData(EndKind.StoppedInFlight, null, null, Reasons.NotAsPlanned, null, "XEXB")]
+    public void A_flight_counts_as_it_was_judged_to_end_and_its_landing_stays(EndKind kind, string? airport, string? to, string? reason, string? landedAt, string? plannedTo)
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "old", 1);
+        Save(store, "a", 0, status: kind is EndKind.StoppedAfterLanding or EndKind.StoppedInFlight ? FlightStatus.Incomplete : FlightStatus.Completed);
+        foreach (var id in new[] { "old", "a" }) Plan(store, id, "XEXC", "XEXB");
+        Judged("a", kind, airport);
+        var session = Session(store);
+        var view = View(session);
+        var (row, old) = (view.Logbook[0], view.Logbook[1]);
+        Assert.Equal((2, "a", to, reason, landedAt, plannedTo), (view.Flights, row.Id, row.To, row.ToReason, row.LandedAt, row.PlannedTo));
+        Assert.Equal(("XEXB", null, null), (old.To, old.ToReason, old.Ended));
+        Assert.Equal((old.BlockMinutes, old.Rate, old.Landing, old.G), (row.BlockMinutes, row.Rate, row.Landing, row.G));
+
+        var asPlanned = to is not null;
+        Assert.Equal(asPlanned ? null : new EndedView(kind, airport), row.Ended);
+        Assert.Equal(asPlanned ? 2 : 1, view.Airports.Routes.Sum(r => r.AgainstPlan.Counted));
+        Assert.Equal((to ?? landedAt) == "XEXB" ? 2 : 1, view.Airports.Airports.Single(a => a.Code == "XEXB").Visits);
+
+        var (debrief, before) = (session.Debrief("a", At(3000)).Debrief!, session.Debrief("old", At(3000)).Debrief!);
+        Assert.Equal((row.Ended, null), (debrief.Ended, before.Ended));
+        Assert.Equal(before.Words!.Landing, debrief.Words!.Landing);
+        Assert.Equal((true, asPlanned), (before.Words.AirTime is not null, debrief.Words.AirTime is not null));
+        Assert.Equal((true, asPlanned), (before.Plan!.Times.Landing is not null, debrief.Plan!.Times.Landing is not null));
+        // What is kept is what was measured.
+        Assert.Equal(store.LoadMetrics("old").Select(m => (m.Key, m.Value)), store.LoadMetrics("a").Select(m => (m.Key, m.Value)));
+    }
+
+    [Fact]
+    public void Older_flights_read_as_before_beside_one_that_was_judged()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Save(store, "arrived", 5);
+        Save(store, "elsewhere", 4);
+        Save(store, "incomplete", 3, status: FlightStatus.Incomplete);
+        Plan(store, "arrived", "XEXC", "XEXB");
+        Plan(store, "elsewhere", "XEXC", "XEXD", -30, -21);
+        string Told(FlightSession session) => System.Text.Json.JsonSerializer.Serialize(new object?[]
+        {
+            View(session).Logbook.Where(r => r.Id != "new"), session.Debrief("arrived", At(3000)).Debrief, session.Debrief("elsewhere", At(3000)).Debrief,
+        }, Snapshot.Json);
+        var before = Told(Session(store));
+        Assert.DoesNotContain("\"ended\"", before);
+        Assert.Equal(CommandResult.NotCompleted, Session(store).Debrief("incomplete", At(3000)).Result);
+
+        Save(store, "new", 0);
+        Plan(store, "new", "XEXC", "XEXB");
+        Judged("new", EndKind.Returned, "XEXC");
+        Assert.Equal(before, Told(Session(store)));
+        Assert.Equal(["new", "elsewhere", "arrived"], View(Session(store)).Logbook.Select(r => r.Id));
+    }
+
     [Fact]
     public void A_diverted_flight_with_a_typed_destination_counts_where_it_landed()
     {

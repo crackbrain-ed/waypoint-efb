@@ -285,13 +285,14 @@ public sealed partial class FlightSession
     }
 
     /// <summary>
-    /// Where the newest completed flight ended: its destination when it stopped there, else the known airport it stopped
+    /// Where the newest completed flight ended: the airport it was judged to end at when that was another one, its destination when it stopped there, else the known airport it stopped
     /// at. The typed destination is taken on trust only when wayPoint has nothing to compare the place with.
     /// </summary>
     private string? ArrivalOfLastCompleted()
     {
         _arrivalUnread = false;
         if (_recorder.Store.LoadNewest(_source, 1, completedOnly: true) is not [{ } flight]) return null;
+        if (EndJudge.NotAsPlanned(flight.State.End) is { Airport: { } landed }) return landed;
         (double Lat, double Lon) stop;
         if (flight.State.Detector is { Latitude: { } lat, Longitude: { } lon }) stop = (lat, lon);
         // A flight split off at Resume has an empty detector.
@@ -660,7 +661,7 @@ public sealed partial class FlightSession
         {
             _recent = _recorder.Store.LoadRecent(RecentCount).Select(f => new RecentFlightView(
                 f.Id, f.Status, f.Start?.From, f.Start?.To, f.AircraftTitle, f.StartedAt, f.OnBlocksAt, f.EndedAt, f.LastStage)
-                { Scenario = f.Start?.Scenario }).ToList();
+                { Scenario = f.Start?.Scenario, Ended = EndedView.Of(f.End) }).ToList();
         }
         catch (StoreException)
         {

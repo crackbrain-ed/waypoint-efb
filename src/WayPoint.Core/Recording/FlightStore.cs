@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
+using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 
@@ -49,17 +50,17 @@ public interface IFlightStore : IDisposable
     /// <summary>Replaces all of the flight's metrics, in one transaction.</summary>
     void SaveMetrics(string flightId, IReadOnlyList<Metric> metrics);
     /// <summary>
-    /// Completed flights of the same source that started before this one (rowid orders equal starts), newest first.
+    /// The flights of the logbook (<see cref="EndJudge.InLogbook"/>) of the same source that started before this one (rowid orders equal starts), newest first.
     /// </summary>
     IReadOnlyList<EarlierFlight> LoadEarlier(string flightId);
     /// <summary>
-    /// Every completed flight of a source, oldest first (rowid orders equal starts), with its type by the rule of
-    /// <see cref="LoadEarlier"/>. Incomplete ones are not among them, and cancelled ones are not in the file.
+    /// Every flight of a source that is in the logbook (<see cref="EndJudge.InLogbook"/>), oldest first (rowid orders equal starts), with its
+    /// type by the rule of <see cref="LoadEarlier"/>. Cancelled ones are not in the file.
     /// </summary>
     IReadOnlyList<EarlierFlight> LoadCompleted(string source);
-    /// <summary>When each flight of a source began that moved and was never recorded to its end, oldest first: at its Start, else at its first sample.</summary>
+    /// <summary>When each flight of a source began that moved, was never recorded to its end and is not in the logbook, oldest first: at its Start, else at its first sample.</summary>
     IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => LoadNewest(source, int.MaxValue)
-        .Where(f => f.Status == FlightStatus.Incomplete && (f.Stages.Any(s => s.Segment == 0 && s.Stage is not (null or Stages.FlightStage.Prepare)) || f.State.Flown.Any(m => m.Segment == 0)))
+        .Where(f => f.Status == FlightStatus.Incomplete && !EndJudge.InLogbook(f) && (f.Stages.Any(s => s.Segment == 0 && s.Stage is not (null or Stages.FlightStage.Prepare)) || f.State.Flown.Any(m => m.Segment == 0)))
         .Select(f => f.Start?.At ?? f.StartedAt).Order().ToList();
     /// <summary>The kept landings of a source's completed flights that have both a runway and a place across it.</summary>
     IReadOnlyList<LandingOff> LoadLandings(string source) => LoadCompleted(source).Select(f => (f.Id, Metrics: LoadMetrics(f.Id)))
@@ -451,6 +452,9 @@ public sealed class FlightStore : IFlightStore
     public StoredFlight? Load(string id) => Flights(() => ReadFlights("WHERE id = $id", ("$id", id)).SingleOrDefault());
 
     private const string Finished = "status IN ('completed','incomplete')";
+    /// <summary>The incomplete flights that <see cref="EndJudge.InLogbook"/> has. CASE, as one broken document would lose the list.</summary>
+    private static readonly string WasStopped = $"COALESCE(CASE WHEN f.status = 'incomplete' AND json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.End.Kind') END, -1) IN ({(int)EndKind.StoppedInFlight},{(int)EndKind.StoppedAfterLanding})";
+    private static readonly string InLogbook = $"(f.status = 'completed' OR {WasStopped})";
     private const string Newest = "ORDER BY ended_at DESC, started_at DESC, rowid DESC LIMIT $count";
     /// <summary>How many of the newest plans give airports.</summary>
     private const int AirportPlans = 50;
@@ -492,7 +496,7 @@ public sealed class FlightStore : IFlightStore
     public IReadOnlyList<RecentFlight> LoadRecent(int count) => Flights(() =>
         ReadFlights($"WHERE {Finished} {Newest}", ("$count", count))
             .Select(f => new RecentFlight(f.Id, f.Status, f.Start, f.AircraftTitle, f.StartedAt,
-                FlightFigures.Times(f.Stages).OnBlocks, f.EndedAt, f.Stages.LastOrDefault(s => s.Stage is not null)?.Stage))
+                FlightFigures.Times(f.Stages).OnBlocks, f.EndedAt, f.Stages.LastOrDefault(s => s.Stage is not null)?.Stage, f.State.End))
             .ToList());
 
     // A value the schema allows but wayPoint never writes: the row is damaged.
@@ -867,18 +871,18 @@ public sealed class FlightStore : IFlightStore
 
     public IReadOnlyList<EarlierFlight> LoadEarlier(string flightId) => Flights<IReadOnlyList<EarlierFlight>>(() =>
     {
-        return Typed("""
+        return Typed($"""
             JOIN flights this ON this.id = $id
             LEFT JOIN plans p ON p.flight_id = f.id
-            WHERE f.status = 'completed' AND f.source = this.source
+            WHERE {InLogbook} AND f.source = this.source
               AND (f.started_at < this.started_at OR (f.started_at = this.started_at AND f.rowid < this.rowid))
             ORDER BY f.started_at DESC, f.rowid DESC
             """, ("$id", flightId));
     });
 
-    public IReadOnlyList<EarlierFlight> LoadCompleted(string source) => Flights(() => Typed("""
+    public IReadOnlyList<EarlierFlight> LoadCompleted(string source) => Flights(() => Typed($"""
         LEFT JOIN plans p ON p.flight_id = f.id
-        WHERE f.status = 'completed' AND f.source = $source
+        WHERE {InLogbook} AND f.source = $source
         ORDER BY f.started_at, f.rowid
         """, ("$source", source)));
 
@@ -908,9 +912,9 @@ public sealed class FlightStore : IFlightStore
     public IReadOnlyList<DateTimeOffset> LoadCutOff(string source) => Flights<IReadOnlyList<DateTimeOffset>>(() =>
     {
         List<DateTimeOffset> began = [];
-        using var command = Command("""
+        using var command = Command($$"""
             SELECT COALESCE(f.start_pressed_at, f.started_at) FROM flights f
-            WHERE f.status = 'incomplete' AND f.source = $source
+            WHERE f.status = 'incomplete' AND NOT {{WasStopped}} AND f.source = $source
               AND (EXISTS (SELECT 1 FROM stage_changes s WHERE s.flight_id = f.id AND s.segment = 0 AND s.stage IS NOT NULL AND s.stage <> 'prepare')
                 OR EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(f.detector_state) THEN f.detector_state ELSE '{}' END, '$.Flown') m
                     WHERE json_extract(m.value, '$.Segment') = 0))
@@ -924,11 +928,11 @@ public sealed class FlightStore : IFlightStore
     public IReadOnlyList<LandingOff> LoadLandings(string source) => Flights<IReadOnlyList<LandingOff>>(() =>
     {
         List<LandingOff> landings = [];
-        using var command = Command("""
+        using var command = Command($"""
             SELECT f.id, r.value, c.value, r.method, c.method FROM flights f
             JOIN metrics r ON r.flight_id = f.id AND r.key = $end AND r.value IS NOT NULL
             JOIN metrics c ON c.flight_id = f.id AND c.key = $off AND c.value IS NOT NULL
-            WHERE f.status = 'completed' AND f.source = $source
+            WHERE {InLogbook} AND f.source = $source
             """, null, ("$source", source), ("$end", Insights.MetricKeys.LandingRunway), ("$off", Insights.MetricKeys.LandingCentreline));
         using var row = command.ExecuteReader();
         while (row.Read()) landings.Add(new((string)row[0], (double)row[1], (double)row[2], ((string)row[3], (string)row[4])));

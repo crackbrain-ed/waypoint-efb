@@ -6,7 +6,7 @@ using WayPoint.Core.Sim;
 namespace WayPoint.Core.Session;
 
 /// <summary>
-/// The debrief of a completed flight: its rows and stages, and the scores and notes worked out from stored metrics.
+/// The debrief of a flight of the logbook: its rows and stages, and the scores and notes worked out from stored metrics.
 /// </summary>
 public sealed partial class FlightSession
 {
@@ -19,12 +19,13 @@ public sealed partial class FlightSession
         {
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
-            if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
+            if (!EndJudge.InLogbook(flight)) return (CommandResult.NotCompleted, null);
+            var ended = EndedView.Of(flight.State.End);
             var rows = store.LoadTrack(id);
             var record = store.LoadPlan(id);
             var kept = PlanOf(flight, record);
             var plan = kept.Plan;
-            var metrics = MetricsOf(flight, rows, kept);
+            var metrics = MetricKeys.AsEnded(MetricsOf(flight, rows, kept), flight.State.End);
             var draft = ScoreDraft.Current;
             var muted = FocusGoals.Muted(store.LoadCoaching(), now);
 
@@ -43,6 +44,8 @@ public sealed partial class FlightSession
                 counts, counts && flight.Source == _source && BesideScenery((id, metrics)).Contains(id)), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
+            if (ended is not null && times is not null)
+                times = times with { Times = times.Times with { Landing = null, OnBlocks = null }, Durations = times.Durations with { AirMin = null, TaxiInMin = null, BlockMin = null } };
             var figures = debrief.Figures;
             var words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
                 (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
@@ -58,6 +61,7 @@ public sealed partial class FlightSession
                 {
                     Touchdown = figures.Touchdown?.Judged(g?.Value, group, g?.Reason),
                 },
+                Ended = ended,
                 Plan = times,
                 Words = words,
                 Summary = FlightWords.Summary(words, times is not null, briefing, rough, id => _programs.Find(id)?.Name),
@@ -164,6 +168,7 @@ public sealed partial class FlightSession
 
     private FirstFlightView FirstOf(StoredFlight flight, IReadOnlyList<TrackRow> rows, PlanSummary? plan)
     {
+        var ended = EndJudge.NotAsPlanned(flight.State.End);
         var (lat, lon) = (flight.State.Detector.Latitude, flight.State.Detector.Longitude);
         // A flight split off at Resume has an empty detector.
         if (lat is null || lon is null)
@@ -171,7 +176,7 @@ public sealed partial class FlightSession
             var last = rows.LastOrDefault(r => r.Sample is { Latitude: not null, Longitude: not null })?.Sample;
             (lat, lon) = (last?.Latitude, last?.Longitude);
         }
-        var there = plan?.Destination is { Lat: { } dLat, Lon: { } dLon } destination && lat is { } y && lon is { } x
+        var there = (ended is null || ended.Airport == plan?.Destination.Icao) && plan?.Destination is { Lat: { } dLat, Lon: { } dLon } destination && lat is { } y && lon is { } x
             && Geo.DistanceNm(y, x, dLat, dLon) <= ArrivedNm ? destination.Icao : null;
         return new(there, AircraftOf.Registration(flight, plan), _recorder.Store.LoadNetwork(flight.Id).External.Any(Core.Network.NetworkFlow.IsConnection));
     }

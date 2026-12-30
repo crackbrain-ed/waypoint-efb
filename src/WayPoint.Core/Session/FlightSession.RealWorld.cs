@@ -156,7 +156,7 @@ public sealed partial class FlightSession
         {
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
-            if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
+            if (!EndJudge.InLogbook(flight)) return (CommandResult.NotCompleted, null);
             var rows = store.LoadTrack(id);
             var debrief = FlightDebrief.From(flight, rows);
             var f = debrief.Figures;

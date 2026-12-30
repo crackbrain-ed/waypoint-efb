@@ -78,6 +78,16 @@ public static class EndJudge
     public static bool AsPlanned(EndFacts f) =>
         f is { TakeOffSeen: true, Grounded: true, Doubted: false } && AtDestination(f);
 
+    /// <summary>The end where it is not the planned one, or was stopped before it. Null: it ended as planned, nobody can say, or an older version ended it.</summary>
+    public static FlightEnd? NotAsPlanned(FlightEnd? end) =>
+        end is { Kind: EndKind.Returned or EndKind.Diverted or EndKind.AwayFromAirport } || WasStopped(end) ? end : null;
+
+    /// <summary>It flew, and was stopped before it was parked.</summary>
+    public static bool WasStopped(FlightEnd? end) => end is { Kind: EndKind.StoppedInFlight or EndKind.StoppedAfterLanding };
+
+    /// <summary>It has a debrief and a place in the logbook. The flight file asks the same of its rows: see <see cref="FlightStore.LoadCompleted"/>.</summary>
+    public static bool InLogbook(StoredFlight flight) => flight.Status == FlightStatus.Completed || (flight.Status == FlightStatus.Incomplete && WasStopped(flight.State.End));
+
     /// <summary>What a stored flight says of its end. One an older version ended keeps its meaning.</summary>
     /// <param name="elsewhere">What the logbook's rule says of a flight without a judged end: see <see cref="LogbookFlight.Arrival"/>.</param>
     public static EndKind Of(StoredFlight flight, bool elsewhere) => (flight.Status, flight.State.End) switch
