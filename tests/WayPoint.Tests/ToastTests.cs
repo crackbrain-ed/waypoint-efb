@@ -180,6 +180,16 @@ public class ToastTests
     }
 
     [Fact]
+    public void What_the_page_alone_says_is_never_a_notification()
+    {
+        FlightAlert alert = new("a", ToastKind.ArrivalChanged, "Title", "Body", At(0));
+        Snapshot With(FlightAlert a, bool quiet) => Quiet() is var s ? s with { Flight = s.Flight! with { Quiet = quiet, Alerts = [a] } } : null!;
+        Assert.Empty(Started(Quiet()).Rules.Look(With(alert with { OnPage = true }, true), AllOn, inFront: false));
+        Assert.Empty(Started(Quiet()).Rules.Look(With(alert with { OnPage = true }, false), AllOn, inFront: false));
+        Assert.Single(Started(Quiet()).Rules.Look(With(alert, false), AllOn, inFront: false));
+    }
+
+    [Fact]
     public void In_a_critical_phase_an_ask_waits_and_is_told_once_after_it_and_a_countdown_is_never_unseen()
     {
         static Snapshot Busy(Snapshot s) => s with { Flight = s.Flight! with { Quiet = true } };

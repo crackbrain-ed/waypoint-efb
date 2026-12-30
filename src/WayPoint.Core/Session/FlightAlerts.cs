@@ -10,6 +10,8 @@ public sealed record FlightAlert(string Id, ToastKind Kind, string Title, string
 {
     /// <summary>Of <see cref="ToastKind.OffNetwork"/>: the flight is on the network again. Its card in the sim is not the red one.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool Connected { get; init; }
+    /// <summary>An open page says it, in a critical phase too, and no notification does.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool OnPage { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => Id;
 }
@@ -47,14 +49,14 @@ public sealed class FlightAlerts
     /// <param name="quiet">A critical phase: the others wait. Of those still held afterwards the newest of each kind is told, and the older ones go.</param>
     public IReadOnlyList<FlightAlert>? View(bool quiet)
     {
-        if (quiet) _waited.UnionWith(_held.Where(a => !a.Loud && !_told.Contains(a.Id)).Select(a => a.Id));
+        if (quiet) _waited.UnionWith(_held.Where(a => !a.Loud && !a.OnPage && !_told.Contains(a.Id)).Select(a => a.Id));
         else if (_waited.Count > 0)
         {
             var older = _held.Where(a => _waited.Contains(a.Id)).Reverse().GroupBy(a => a.Kind).SelectMany(k => k.OrderByDescending(a => a.At).Skip(1)).ToHashSet();
             _held.RemoveAll(older.Contains);
             _waited.Clear();
         }
-        var now = _held.Where(a => a.Loud || !quiet || _told.Contains(a.Id)).OrderBy(a => a.Kind).ThenByDescending(a => a.At).ToList();
+        var now = _held.Where(a => a.Loud || a.OnPage || !quiet || _told.Contains(a.Id)).OrderBy(a => a.Kind).ThenByDescending(a => a.At).ToList();
         _told.UnionWith(now.Select(a => a.Id));
         return now.Count > 0 ? now : null;
     }

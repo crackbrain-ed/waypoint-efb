@@ -87,7 +87,7 @@ public static partial class SimBriefDocument
 
     private static PlanAirport? Airport(JsonElement? node) =>
         Text(node, "icao_code") is { } icao
-            ? new(icao, Latitude(Number(node, "pos_lat")), Longitude(Number(node, "pos_long"))) { Name = Text(node, "name") }
+            ? new(icao, Latitude(Number(node, "pos_lat")), Longitude(Number(node, "pos_long"))) { Name = Text(node, "name"), ElevationFt = Altitude(Number(node, "elevation")) }
             : null;
 
     private static double? Latitude(double? v) => PlanLimits.Within(v, -90, 90);

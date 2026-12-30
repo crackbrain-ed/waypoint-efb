@@ -13,16 +13,21 @@ public sealed partial class FlightSession
     private DateTimeOffset? _slowSince, _unsureSince;
     /// <summary>As last known; until then the pilot counts as busy.</summary>
     private bool _critical = true;
+    /// <summary>The way down is quiet to its end, also where the ground or a level part would say otherwise.</summary>
+    private bool _goesDown;
     /// <summary>Since the landing. Another runway crossed on the way to the stand changes nothing.</summary>
     private bool _runwayLeft;
 
     /// <summary>With each sample, once its stage is known.</summary>
     private void FollowQuiet(DateTimeOffset at, SimSample sample, DateTimeOffset? previous)
     {
-        if (_detector?.Stage != FlightStage.TaxiIn) _runwayLeft = false;
+        var onRunway = sample.OnRunway == true || _placeNow is { Kind: PlaceKind.Runway };
+        // Fast on a runway again, it takes off or lands once more.
+        if (_detector?.Stage != FlightStage.TaxiIn || (onRunway && sample.GroundSpeedKt >= _stageRules.RollOutKt)) _runwayLeft = false;
+        _goesDown = _detector?.Stage is FlightStage.Descent && _goesDown;
+        if (_atcWatch is { } atc) atc.Landed = _detector?.Stage is FlightStage.TaxiIn or FlightStage.OnStand;
         // Without a place the speed alone says that the runway is left.
-        var taxis = _detector?.Stage == FlightStage.TaxiIn && _pause == 0 && sample.OnGround == true && sample.GroundSpeedKt < _stageRules.RollOutKt
-            && _placeNow is not { Kind: PlaceKind.Runway };
+        var taxis = _detector?.Stage == FlightStage.TaxiIn && _pause == 0 && sample.OnGround == true && sample.GroundSpeedKt < _stageRules.RollOutKt && !onRunway;
         _slowSince = !taxis ? null : at - previous > _rules.NoDataAfter ? at : _slowSince ?? at;
         _runwayLeft |= at - _slowSince >= TimeSpan.FromSeconds(RunwayLeftSeconds);
         IsCritical(at);
@@ -31,8 +36,13 @@ public sealed partial class FlightSession
     /// <summary>What can't be told now stays as it was, and only for a while: no quiet is without an end.</summary>
     private bool IsCritical(DateTimeOffset now)
     {
-        var known = CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules,
+        var known = CriticalPhase.Holds(_detector?.Stage, _sample, FieldFt(), _stageRules,
             _flight?.State.Detector.Ground is { } ground && ground.Stage == _detector?.Stage ? ground.Now?.Part : null, _runwayLeft, _detector?.LevelsOff == true);
+        if (_detector?.Stage == FlightStage.Descent)
+        {
+            _goesDown |= known == true;
+            if (_goesDown && known == false) known = true;
+        }
         _unsureSince = known is null ? _unsureSince ?? now : null;
         _critical = known ?? _critical;
         return _critical && !(now - _unsureSince >= CriticalPhase.UnsureFor) && !(now - _lastSampleAt >= CriticalPhase.UnsureFor);
@@ -47,6 +57,10 @@ public sealed partial class FlightSession
 
         bool Lately(DateTimeOffset? at) => now >= at && now - at < CriticalPhase.After;
     }
+
+    /// <summary>Of the airport the aircraft climbs from or comes down to. After a go-around that is the destination.</summary>
+    private double? FieldFt() => _detector?.Stage == FlightStage.Descent || (_flight is { } flight && WentAroundAt(flight) is not null)
+        ? Plan?.Picked?.Destination.ElevationFt : _departureAltitudeFt ?? Plan?.Picked?.Origin.ElevationFt;
 
     private static DateTimeOffset? WentAroundAt(StoredFlight flight)
     {

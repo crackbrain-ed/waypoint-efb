@@ -225,7 +225,7 @@ public sealed class ToastRules
                 Clip($"{report}. Landing {Landing(flight)}, air time {FlightTime(flight)}.", BodyLength),
                 [new("Open debrief", ToastPress.DebriefAction(flight.Id))]) { Unproven = became.Is != ReportIs.Sent };
         }
-        foreach (var alert in flight.Alerts ?? [])
+        foreach (var alert in (flight.Alerts ?? []).Where(a => !a.OnPage))
             yield return new($"alert-{flight.Id}-{alert.Id}", alert.Kind, Clip(alert.Title, TitleLength), Clip(alert.Body, BodyLength),
                 [new("Open wayPoint", ToastPress.OpenAction)]) { Connected = alert.Connected };
     }

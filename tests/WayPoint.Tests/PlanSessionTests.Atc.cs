@@ -5,6 +5,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
@@ -227,6 +228,22 @@ public sealed partial class PlanSessionTests
         Assert.Equal(FlightStatus.Completed, Flight(_t).Status);
         Assert.Null(Flight(_t).OffSince);
         Assert.Null(OffAlert);
+    }
+
+    [Theory]
+    [InlineData(5_000, true)]
+    [InlineData(0, false)]
+    public void The_way_down_is_quiet_by_the_height_over_the_destination(int elevation, bool quiet)
+    {
+        _change = p => p with { Origin = p.Origin with { ElevationFt = 0 }, Destination = p.Destination with { ElevationFt = elevation } };
+        Online();
+        Taxi();
+        Climb();
+        Go(300, t => Air(16_000, t));
+        Assert.False(Flight(_t).Quiet);
+        var from = _t;
+        Go(100, t => Air(16_000 - (t - from) * 30, t));
+        Assert.Equal((FlightStage.Descent, quiet), (_session.Snapshot(At(_t)).Stage.Id, Flight(_t).Quiet));
     }
 
     [Fact]

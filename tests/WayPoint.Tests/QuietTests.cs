@@ -104,6 +104,38 @@ public sealed class QuietTests : IDisposable
         Assert.True(_rig.T - around < CriticalPhase.After.TotalSeconds);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void On_the_way_down_no_ground_ends_it_and_a_climb_away_does(bool away)
+    {
+        Reach("descent");
+        for (var i = 0; i < 20; i++)
+        {
+            _rig.Run(1, t => Flies(_feet -= 20, t) with { HeightAboveGroundFt = 10_500 });
+            Assert.Equal((S.Descent, true), (_rig.Now.Stage.Id, Quiet));
+        }
+        if (!away) return;
+        To(12_500);
+        Assert.Equal((S.Climb, false), (_rig.Now.Stage.Id, Quiet));
+    }
+
+    [Fact]
+    public void A_second_landing_after_a_touch_and_go_is_quiet_again()
+    {
+        Reach("rollOut");
+        Rolls(10, 20);
+        Assert.Equal((S.TaxiIn, false), (_rig.Now.Stage.Id, Quiet));
+        int Landings() => _rig.Now.Flight!.Alerts?.Count(a => a.Kind == ToastKind.Landing) ?? 0;
+        var told = Landings();
+        _rig.Run(3, t => Ground(80, true, lon: -25 + t * 0.001) with { OnRunway = true });
+        Assert.True(Quiet);
+        To(4_000);
+        To(520, 60);
+        Rolls(5, 120);
+        Assert.Equal((S.TaxiIn, true, told), (_rig.Now.Stage.Id, Quiet, Landings()));
+    }
+
     private static SimSample Unread(SimSample s) => s with { AltitudeFt = null, PressureAltitudeFt = null, HeightAboveGroundFt = null };
 
     [Theory]

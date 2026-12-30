@@ -146,7 +146,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
 
     private static PlanAirport? Airport(PlanAirport? a) => Code(a?.Icao) is null ? null : a! with
     {
-        Lat = PlanLimits.Within(a.Lat, -90, 90), Lon = PlanLimits.Within(a.Lon, -180, 180), Name = Text(a.Name, PlanLimits.LongestName),
+        Lat = PlanLimits.Within(a.Lat, -90, 90), Lon = PlanLimits.Within(a.Lon, -180, 180), Name = Text(a.Name, PlanLimits.LongestName), ElevationFt = Altitude(a.ElevationFt),
     };
 
     /// <summary>The plan within the limits; null when it can't be read.</summary>

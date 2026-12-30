@@ -91,7 +91,7 @@ internal static class Rule11
         var all = evening.Truth.Readings.Where(r => !Rule2.Nowhere(r.Sample)).ToList();
         List<Phase> phases = [];
         DateTimeOffset? until = null;
-        bool rolls = false, flown = false;
+        bool rolls = false, flown = false, left = false;
         for (var i = 0; i < all.Count; i++)
         {
             var (at, s) = (all[i].At, all[i].Sample);
@@ -101,14 +101,17 @@ internal static class Rule11
                 var end = i;
                 while (end + 1 < all.Count && Rule2.Up(all[end + 1].Sample)) end++;
                 phases.AddRange(Leg(all, i, end, until));
-                (i, rolls, flown, until) = (end, false, true, phases[^1].Until);
+                (i, rolls, flown, left, until) = (end, false, true, false, phases[^1].Until);
                 continue;
             }
             if (Rule2.Stands(s)) flown = false;
             var fast = s.GroundSpeedKt is not { } speed || speed >= Phases.TakeOffRollKt;
             if (rolls && !fast) until = at + After;
             rolls = fast && !flown;
-            phases.Add(new(at, Rule2.Moves(s), fast, fast, until));
+            // Without a word of the sim on the runway, the speed of a taxi says that it is left.
+            left = s.OnRunway == true ? left && !fast : left || !fast;
+            var lands = flown ? !left : fast;
+            phases.Add(new(at, Rule2.Moves(s), lands, lands, until));
         }
         return phases;
     }

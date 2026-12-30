@@ -35,7 +35,7 @@ Two things are fixed. The one greeting stands on the first screen: "Hi Captain, 
 | Moment | The pilot | wayPoint | Example |
 |---|---|---|---|
 | At the gate | has time, wants to see what is done and what is theirs | says each step once: what is at work, whose turn it is | "SimBrief generates the plan." |
-| Busy in the air | reads at a glance | shows values and says only what needs an act; from lining up to 10,000 ft, from 10,000 ft on the way down until the runway is left, and for 5 minutes after a rejected take-off or a go-around, it holds back what can wait and tells the newest of each kind afterwards. What can't wait comes at once: a controller's message, the top of descent, a wrong altimeter setting, a call back from a time away, a sign-in or a security check | "Top of descent in 2 min. Come back." |
+| Busy in the air | reads at a glance | shows values and says only what needs an act; from lining up to 10,000 ft, from 10,000 ft on the way down until the runway is left, and for 5 minutes after a rejected take-off or a go-around, it holds back what can wait and tells the newest of each kind afterwards. What can't wait comes at once: a controller's message, the top of descent, a wrong altimeter setting, a call back from a time away, a sign-in or a security check. Another runway or QNH at the destination on the way down comes at once too, on the page alone | "Top of descent in 2 min. Come back." |
 | Something wrong | wants to know what failed, what still holds, what to do | says these three, in this order, and nothing else | "Pegasus didn't start. Without Pegasus, no report will be sent." |
 | Done | wants the result | gives the value, never "Done" | "Report sent through Pegasus. Landing 180 ft/min, air time 1 h 05 min." |
 

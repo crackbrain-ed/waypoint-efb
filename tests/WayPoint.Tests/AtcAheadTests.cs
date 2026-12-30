@@ -242,6 +242,7 @@ public sealed class AtcAheadTests
         public List<string> Titles => Alerts.View(false)?.Select(a => a.Title).ToList() ?? [];
         public string Body(string title) => Alerts.View(false)!.Single(a => a.Title == title).Body;
 
+        public bool Landed { set => _watch.Landed = value; }
         public void Quietly(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(t), At(t), NetworkPace.Round * 4, quiet: true);
         public void Feed(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(t), At(t), NetworkPace.Round * 4);
         public void Ground(int t, params string[] online) => _watch.Look(Look(0.1, online, 0, ground: true), false, At(t), At(t), NetworkPace.Round * 4);
@@ -273,6 +274,19 @@ public sealed class AtcAheadTests
         Assert.Null(Left(held));
         held.Feed(t + 15, lon + 0.2, "XEYY_CTR");
         Assert.InRange(Left(held)!.Value, 1, Left(told)!.Value - 1);
+    }
+
+    [Fact]
+    public void After_the_landing_only_the_destination_and_the_alternate_are_news()
+    {
+        var w = new Watched();
+        w.Feed(0, 1.5);
+        w.Feeds(15, 90, 1.5, "XEYY_CTR", "XEXB_APP");
+        Assert.Equal(2, w.Titles.Count(t => t.EndsWith("is online", StringComparison.Ordinal)));
+        w.Landed = true;
+        Assert.Equal(["XEXB_APP is online"], w.Titles);
+        w.Feeds(105, 300, 1.5, "XEYY_CTR", "XEXB_APP", "XEZZ_CTR", "XEXB_TWR");
+        Assert.Equal(["XEXB_APP is online", "XEXB_TWR is online"], w.Titles.Order());
     }
 
     [Fact]

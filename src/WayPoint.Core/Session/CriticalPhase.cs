@@ -15,11 +15,12 @@ public static class CriticalPhase
     /// <summary>The longest it is held on to while the stage, the height or the speed can't be read, or the sim is silent.</summary>
     public static readonly TimeSpan UnsureFor = TimeSpan.FromMinutes(5);
 
+    /// <param name="fieldFt">Of the departure in the climb, of the destination in the descent. Not known: the height above the ground counts, which begins the quiet no later.</param>
     /// <param name="part">Of the ground; null where none is told.</param>
     /// <param name="runwayLeft">After the landing.</param>
     /// <param name="levelsOff">Level on the way up for minutes.</param>
     /// <returns>Null when it can't be told.</returns>
-    public static bool? Holds(FlightStage? stage, SimSample? sample, double? departureAltitudeFt, StageRules rules,
+    public static bool? Holds(FlightStage? stage, SimSample? sample, double? fieldFt, StageRules rules,
         GroundPart? part = null, bool runwayLeft = false, bool levelsOff = false)
     {
         if (sample is null) return false;
@@ -28,7 +29,7 @@ public static class CriticalPhase
         if (stage == FlightStage.Approach) return true;
 
         var above = sample.HeightAboveGroundFt;
-        var height = stage == FlightStage.Climb && sample.AltitudeFt is { } altitude && departureAltitudeFt is { } field ? altitude - field : above ?? sample.AltitudeFt;
+        var height = stage is FlightStage.Climb or FlightStage.Descent && sample.AltitudeFt is { } altitude && fieldFt is { } field ? altitude - field : above ?? sample.AltitudeFt;
         if (above < rules.ApproachHeightFt || height < rules.ApproachHeightFt) return true;
         if (height >= HighFt) return false;
         return stage switch

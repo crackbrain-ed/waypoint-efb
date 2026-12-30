@@ -518,7 +518,7 @@ public sealed partial class FlightSession
         ForgetTold();
         (_rowsUnread, _readBackTriedAt, _readBackLogged) = (false, null, false);
         _detector = new StageDetector(_stageRules, stage);
-        (_holdAfterEnd, _loadedSinceEnd, _departureAltitudeFt, _preparedBefore, _elsewhereNow, _critical) = (false, false, null, false, false, true);
+        (_holdAfterEnd, _loadedSinceEnd, _departureAltitudeFt, _preparedBefore, _elsewhereNow, _critical, _goesDown) = (false, false, null, false, false, true, false);
         if (renew) _recorder.Renew(flight, at);
         else _recorder.Begin(flight, at);
         _figures = new FlightFigures();

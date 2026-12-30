@@ -82,7 +82,7 @@ test('risk R1: never on the lock, and not again after it', async () => {
 /** An alert as the core wrote it into a recorded flight. */
 const recorded = (name: Parameters<typeof load>[0], kind: FlightAlert['kind']): FlightAlert => { const all = load(name).flight!.alerts!, found = all.find((a) => a.kind === kind); assert.ok(found, `${name}: ${all.map((a) => a.kind).join()}`); return found; };
 const KINDS: Record<FlightAlert['kind'], boolean> = {
-  atcMessage: false, offVatsim: false, wrongAltimeter: false, away: false, atcAhead: false, atcOnline: false, landing: true, topOfDescent: true, arrivalChanged: false, standReady: false,
+  atcMessage: false, offVatsim: false, wrongAltimeter: false, away: false, atcAhead: false, atcOnline: false, landing: true, topOfDescent: true, arrivalChanged: true, standReady: false,
 };
 
 test('the landing and the top of descent say their own text under the title, word for word and once', async () => {
