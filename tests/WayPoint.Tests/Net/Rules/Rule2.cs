@@ -7,7 +7,7 @@ internal static class Rule2
 {
     // Not the program's own limits: one that grew there must be seen here.
     private const double AtAirportNm = 5, JumpNm = 10, JumpKt = 1000;
-    private static readonly TimeSpan Silent = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Silent = TimeSpan.FromSeconds(10), Hung = TimeSpan.FromMinutes(2);
 
     public static IEnumerable<Break> Breaks(Evening evening)
     {
@@ -68,7 +68,7 @@ internal static class Rule2
             yield return there is null ? ("2e", "where it is parked can't be told") : ("2a", $"it is not parked at {booking.To}");
         if (cuts.Count > 0) yield return ("2e", "the flight was interrupted, and went on");
         for (var i = moved; i < path.Count - 1 && path[i].At < end; i++)
-            if (i != last && Quiet(evening, path[i].At, path[i + 1].At))
+            if (i != last && Quiet(evening, path[i].At, path[i + 1].At) && (path[i + 1].At - path[i].At >= Hung || Jumped(path[i], path[i + 1])))
             {
                 yield return ("2e", $"the sim hung from {path[i].At:HH:mm:ss} on");
                 break;
@@ -101,9 +101,12 @@ internal static class Rule2
     {
         if (a.Sample.Slew == true || b.Sample.Slew == true) return "the aircraft was moved by hand";
         if (Quiet(evening, a.At, b.At)) return "no reading came";
-        return a.Sample is { Latitude: { } lat, Longitude: { } lon } && b.Sample is { Latitude: { } lat2, Longitude: { } lon2 }
-            && Geo.DistanceNm(lat, lon, lat2, lon2) > JumpNm + JumpKt * (b.At - a.At).TotalHours ? "the aircraft jumped" : null;
+        return Jumped(a, b) ? "the aircraft jumped" : null;
     }
+
+    private static bool Jumped(SimSampled a, SimSampled b) =>
+        a.Sample is { Latitude: { } lat, Longitude: { } lon } && b.Sample is { Latitude: { } lat2, Longitude: { } lon2 }
+            && Geo.DistanceNm(lat, lon, lat2, lon2) > JumpNm + JumpKt * (b.At - a.At).TotalHours;
 
     // A paused sim is silent too, and that is no gap.
     private static bool Quiet(Evening evening, DateTimeOffset from, DateTimeOffset to) =>

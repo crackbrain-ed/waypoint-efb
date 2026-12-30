@@ -12,6 +12,9 @@ public sealed record PressAnswer(PressResult Result, string? Why = null);
 /// <param name="Completed">A "Completed" line was read after the flight moved, and no tracking or phase line since.</param>
 public sealed record TrackerLogFacts(bool Readable, bool Completed, int Tracked, int Sent, int StartsFailed);
 
+/// <summary>Why a report is the pilot's to send although the aircraft is parked at the destination.</summary>
+public enum ReportYours { LandingUnseen, TrackedBefore, SlewedDown, LeftElsewhere, Interrupted, Froze, TrackedLate }
+
 /// <summary>One look at the world. A fact that could not be read is null and is never taken as "no".</summary>
 /// <param name="AtDestination">Where the aircraft stands now; another may have been loaded since the flight ended.</param>
 /// <param name="LogAtLook">The log's facts as applied before this look began.</param>
@@ -28,8 +31,7 @@ public sealed record TrackerFacts(
     /// <summary>By the flight's own recording. Nothing of the report is pressed unless this is true; null can't be told.</summary>
     public bool? EndedAsPlanned { get; init; }
     /// <summary>Why that can't be told, where it is known.</summary>
-    public bool LandingUnseen { get; init; }
-    public bool TrackedBefore { get; init; }
+    public ReportYours? Yours { get; init; }
     /// <summary>The ask is closed and the log has its line of a report, whoever sent it.</summary>
     public bool ReportSent { get; init; }
 
@@ -133,6 +135,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private const string Changed = "the window changed";
     private const string CantTellSim = "wayPoint doesn't know the sim's state, or it doesn't allow a press";
     private const string EndedElsewhere = "the flight did not end at its planned airport";
+    private const string NotAsPlanned = "the report is the pilot's to send";
     private const string EndUnknown = "wayPoint doesn't know where the flight ended";
     private const string NoBrake = "parking brake not seen set";
     private const string NotCompleted = "the log doesn't say completed";
@@ -428,19 +431,41 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private readonly string LandedElsewhere = $"This flight did not end at its planned airport, so wayPoint sends no report. Finish it in {name} yourself.";
     private readonly string EndNotTold = $"Not known if you landed at your planned airport, so wayPoint sends no report. Finish it in {name} yourself.";
 
-    private readonly string Unseen = $"wayPoint didn't see the landing, so it sends no report. Send it in {name} yourself.";
-    private readonly string Before = $"{name} tracked before Dispatch, so wayPoint sends no report. Send it in {name} yourself.";
+    private static readonly string FreezeLimit = $"{TrackerRules.FreezeLimit.TotalMinutes:0} min";
 
-    private string? HeldFor(TrackerFacts f) => f.EndedAsPlanned switch { true => null, false => LandedElsewhere, null => f.LandingUnseen ? Unseen : f.TrackedBefore ? Before : EndNotTold };
+    private string? HeldFor(TrackerFacts f) => f.EndedAsPlanned switch
+    {
+        true => null,
+        false => LandedElsewhere,
+        null => f.Yours switch
+        {
+            ReportYours.LandingUnseen => $"wayPoint didn't see the landing, so it sends no report. Send it in {name} yourself.",
+            ReportYours.TrackedBefore => $"{name} tracked before Dispatch, so wayPoint sends no report. Send it in {name} yourself.",
+            ReportYours.SlewedDown => $"Slew was on at the touchdown, so wayPoint sends no report. Send it in {name} yourself.",
+            ReportYours.LeftElsewhere => $"This flight left from another airport than planned, so wayPoint sends no report. Send it in {name} yourself.",
+            ReportYours.Interrupted => $"The flight was interrupted in MSFS, so wayPoint sends no report. Send it in {name} yourself.",
+            ReportYours.Froze => $"Nothing came from MSFS for over {FreezeLimit}, so wayPoint sends no report. Send it in {name} yourself.",
+            ReportYours.TrackedLate => $"{name} started tracking after off blocks, so wayPoint sends no report. Send it in {name} yourself.",
+            _ => EndNotTold,
+        },
+    };
 
     /// <param name="maybe">It stands beside "may already be sent": then it neither says that none was sent nor asks for one.</param>
     public string? ReportHeld(TrackerFacts now, bool maybe) => !now.OnStand ? null : !maybe ? HeldFor(now) : now.EndedAsPlanned switch
     {
         true => null,
         false => "wayPoint presses nothing, as this flight did not end at its planned airport.",
-        null when now.LandingUnseen => "wayPoint presses nothing, as it didn't see the landing.",
-        null when now.TrackedBefore => $"wayPoint presses nothing, as {name} tracked before Dispatch.",
-        null => "wayPoint presses nothing, as it doesn't know if you landed at your planned airport.",
+        null => now.Yours switch
+        {
+            ReportYours.LandingUnseen => "wayPoint presses nothing, as it didn't see the landing.",
+            ReportYours.TrackedBefore => $"wayPoint presses nothing, as {name} tracked before Dispatch.",
+            ReportYours.SlewedDown => "wayPoint presses nothing, as slew was on at the touchdown.",
+            ReportYours.LeftElsewhere => "wayPoint presses nothing, as this flight left from another airport than planned.",
+            ReportYours.Interrupted => "wayPoint presses nothing, as the flight was interrupted in MSFS.",
+            ReportYours.Froze => $"wayPoint presses nothing, as nothing came from MSFS for over {FreezeLimit}.",
+            ReportYours.TrackedLate => $"wayPoint presses nothing, as {name} started tracking after off blocks.",
+            _ => "wayPoint presses nothing, as it doesn't know if you landed at your planned airport.",
+        },
     };
 
     /// <summary>The last look showed this flight's line in the tracker: its report is still there to be sent.</summary>
@@ -890,7 +915,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>Why the sim and the aircraft don't allow a press on stand, whatever time passes; null when they do.</summary>
     private static string? Unfit(TrackerFacts f)
     {
-        if (f.EndedAsPlanned != true) return f.EndedAsPlanned == false ? EndedElsewhere : EndUnknown;
+        if (f.EndedAsPlanned != true) return f.EndedAsPlanned == false ? EndedElsewhere : f.Yours is null ? EndUnknown : NotAsPlanned;
         if (f.SimGone || f.SimRunning is null || f is not { OnGround: true, StoodStill: true, EnginesOff: true }) return CantTellSim;
         if (f.AtDestination == false) return "not at the destination";
         return f.AtDestination is null ? CantTellSim : null;
