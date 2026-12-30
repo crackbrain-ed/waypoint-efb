@@ -11,8 +11,6 @@ public sealed record StartingParts(IProgramWatch Watch, IToolStarter Starter, Ti
 /// <summary>Starting the flight's programs: one attempt at a time is decided on the channel, and made off it.</summary>
 public sealed partial class SessionWorker
 {
-    private static readonly TimeSpan StartsWaitedFor = TimeSpan.FromSeconds(3);
-
     private Task _startingLoop = Task.CompletedTask;
     private readonly SemaphoreSlim _startingTurn = new(1, 1);
     /// <summary>The attempts made; no turn waits for them.</summary>

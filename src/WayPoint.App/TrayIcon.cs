@@ -20,6 +20,7 @@ public sealed class TrayIcon : IDisposable
         // A small invisible window of wayPoint's own: Windows' confirmation needs a window to belong to.
         _owner = new Form { ShowInTaskbar = false, Opacity = 0, Size = new Size(0, 0), FormBorderStyle = FormBorderStyle.None };
         _ = _owner.Handle;
+        OnWindowsEnd(_owner, () => WindowsEnds?.Invoke());
         var menu = new ContextMenuStrip();
         var items = new TrayMenu(pin, new WindowsConfirmation(() => _owner.Handle), Tell, open, End);
         void Fill()
@@ -36,6 +37,12 @@ public sealed class TrayIcon : IDisposable
 
     /// <summary>Takes the words and the balloon, and says which way they go; none: the balloon.</summary>
     internal Func<string, Action<string>, Task>? Way { get; set; }
+
+    /// <summary>Windows shuts down or the pilot signs out, for certain. Windows may end the program as soon as this returns.</summary>
+    internal Action? WindowsEnds { get; set; }
+
+    internal static void OnWindowsEnd(Form form, Action ends) =>
+        form.FormClosed += (_, e) => { if (e.CloseReason == CloseReason.WindowsShutDown) ends(); };
 
     public void Tell(string text)
     {
