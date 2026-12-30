@@ -150,7 +150,7 @@ internal sealed class LiveCore : IAsyncDisposable
             HandOver = planning, Booking = booking, Sessions = sessions, Lists = lists, Jumpseat = jumpseat, Events = events, Filing = filing,
             Client = new(seat.Client, _clientsClock) { Of = client?.Id, Name = client?.Name ?? "the client" }, Clock = _waitsClock,
             Closing = new(programs, programs, programs.Executable, plugins.Filling<IClosingGuard>(), _clientsClock), Starting = new(programs, programs, clock), Handling = new(seat.Tracker, clock),
-            Apps = apps, Front = programs,
+            Apps = apps, Front = programs, Hand = new(seat.Hand, clock),
         });
 
         var pin = new PinLock(world.Pc.Pins, clock, () => OpenAsks.Count(_hub.Latest), messages: () => OpenAsks.Messages(_hub.Latest));
@@ -199,7 +199,7 @@ internal sealed class LiveCore : IAsyncDisposable
     private void StartWorker()
     {
         string[] looped = [nameof(WorkerPlans.Networks), nameof(WorkerPlans.Sky), nameof(WorkerPlans.RealWeather), nameof(WorkerPlans.Closing),
-            nameof(WorkerPlans.Starting), nameof(WorkerPlans.Client), nameof(WorkerPlans.Apps), nameof(WorkerPlans.Handling)];
+            nameof(WorkerPlans.Starting), nameof(WorkerPlans.Client), nameof(WorkerPlans.Apps), nameof(WorkerPlans.Handling), nameof(WorkerPlans.Hand)];
         var parts = looped.Select(name => typeof(WorkerPlans).GetProperty(name)!).Select(p => (Property: p, Part: p.GetValue(_plans))).ToList();
         foreach (var (property, _) in parts) property.SetValue(_plans, null);
         _worker.Start();
@@ -222,6 +222,7 @@ internal sealed class LiveCore : IAsyncDisposable
         // What waited for this second goes first, or it comes now before and now after the tick.
         if (_waitsClock.Waits != _waiting) await Settle();
         await _worker.Command((s, now) => { s.Tick(now); return true; });
+        await Turn("hand", _worker.PollHandAsync);
         await Turn("local", async () => { using (OnTurn.Open()) await _worker.PollLocalAsync(second % 5 == 0); });
         await Turn("network", _worker.PollNetworkAsync);
         if (second % 15 == 0) await Turn("weather", _worker.PollRealWeatherAsync);

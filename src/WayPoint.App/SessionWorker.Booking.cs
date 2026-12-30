@@ -100,7 +100,7 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>"Try again": the old window goes, and the new job looks for a booking before it does anything. With an open press it only looks.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> RetryBookingAsync(string id) => Command((s, now) =>
+    public Task<(CommandResult Result, Snapshot Snapshot)> RetryBookingAsync(string id) => HandCommand((s, now) =>
     {
         var result = Jumpseating ? CommandResult.Jumpseating : s.RetryBooking(id, now);
         if (result != CommandResult.Ok || _plans is not { Booking: { } window }) return result;

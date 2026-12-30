@@ -98,6 +98,10 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FoundView? Found { get; init; }
 
+    /// <summary>other: another wayPoint on this PC acts, and this one only shows. taken: it was another's a moment ago. takenInFlight: with a flight that was not dispatched here. Null for a wayPoint alone.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Hand { get; init; }
+
     /// <summary>Where each step of the flight stands, or of the look before one; null without either.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<StepState>? Steps { get; init; }

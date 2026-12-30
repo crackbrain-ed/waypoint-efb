@@ -100,7 +100,7 @@ public sealed partial class SessionWorker
         var taken = _trackerTaken;
         var (watch, id, called, roles, flight) = await Command((s, now) =>
         {
-            var watch = s.TrackerWants(now, Elapsed()) ? s.TrackerWatch() : null;
+            var watch = _hasHand && s.TrackerWants(now, Elapsed()) ? s.TrackerWatch() : null;
             return (watch, s.TrackerId, s.TrackerName, watch is null ? null : s.TrackerOf(watch), s.TrackedFlight());
         });
         // No setting, no flight, nothing left to do: no process, log or window call.
@@ -120,7 +120,7 @@ public sealed partial class SessionWorker
             var gone = leaving || _busy.Contains(id);
             // The picked plan changed meanwhile: the look was matched against another flight and counts for nothing.
             var changed = !Equals(s.TrackedFlight(), flight);
-            var given = changed ? null : s.TrackerTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
+            var given = changed || !_hasHand ? null : s.TrackerTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
                 gone ? new(WindowReach.NotRunning) : look, logAtLook);
             LogWhy(s);
             if (given is not { } next) return null;
@@ -209,6 +209,7 @@ public sealed partial class SessionWorker
     /// </summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> OpenTrackerAsync(string id)
     {
+        if (!_hasHand) return await Command((_, _) => CommandResult.OtherHasHand);
         if (!(await Command((s, _) => s.TrackerToOpen(id))).Known) return await Command((_, _) => CommandResult.NoFlight);
         // Asked once more, last before anything is brought: "It's sent" or a Start may have come in between.
         var ((known, tracker, called), held) = await Command((s, _) => (s.TrackerToOpen(id), s.HoldsFlight(id)));
@@ -235,7 +236,7 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>"Send it": wayPoint goes on with the report where its own rules let it press.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> SendReportAsync(string id) => Command((s, now) => s.SendReport(id, now));
+    public Task<(CommandResult Result, Snapshot Snapshot)> SendReportAsync(string id) => HandCommand((s, now) => s.SendReport(id, now));
 
     /// <summary>"It's sent", on Fly.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> ReportSentAsync(string id) => Command((s, _) => s.ReportSent(id));

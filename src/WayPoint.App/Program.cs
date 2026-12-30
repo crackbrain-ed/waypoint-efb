@@ -153,6 +153,8 @@ internal static class Program
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
                     Handling = new(services.TrackerWindow, TimeProvider.System),
                     Apps = apps, Front = services.Front,
+                    // Of the real sim's wayPoints alone: an example or a test run acts on nothing they share.
+                    Hand = options.Sim == SimSourceKind.Real && !UnseenWindows.Test ? new(new HandMark(HandMark.Name), TimeProvider.System) : null,
                 });
             // The network the pilot's saved id is on.
             var network = WayPoint.Core.NetworkClient.FlightNetwork.Flown(services.Plugins, services.Plugins.Scenarios.Pilots.Network ?? "");

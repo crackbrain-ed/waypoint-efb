@@ -148,7 +148,7 @@ public sealed class NothingRealTests
         [
             typeof(OutsidePages), typeof(OutsideHandler), typeof(FixedApps), typeof(FixedProgramDetector), typeof(ScriptedClient), typeof(SessionWorker), typeof(AppsService), typeof(BackupService),
             typeof(SetupService), typeof(SnapshotHub), typeof(ToastService), typeof(WallpaperStore), typeof(OwnAircraft), typeof(PcOpening), typeof(PcHold), typeof(WebServer), typeof(AppOptions), typeof(WorkerPlans),
-            typeof(AppsParts), typeof(ClientParts), typeof(ClosingParts), typeof(HandlingParts), typeof(StartingParts), typeof(WayPoint.App.Services),
+            typeof(AppsParts), typeof(ClientParts), typeof(ClosingParts), typeof(HandlingParts), typeof(HandParts), typeof(StartingParts), typeof(WayPoint.App.Services),
         ];
 
         /// <summary>What a class outside the app's own assembly reaches the PC, a site or the sim by.</summary>
