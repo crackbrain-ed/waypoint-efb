@@ -2,6 +2,11 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import postcss from 'postcss';
+import { createElement as h, draw, part } from '../../testing/ui.ts';
+import { EVENING_1, slip } from '../gallery/slip.ts';
+
+const EveningSlip = await part('data/EveningSlip');
 
 const here = new URL('./', import.meta.url), styles = new URL('../../../../../design-system/line/', import.meta.url);
 const files = readdirSync(here).filter((f) => f.endsWith('.tsx')), text = (f: string) => readFileSync(new URL(f, here), 'utf8');
@@ -56,4 +61,24 @@ const outside = (source: string) => source.match(/\bfetch\b|XMLHttpRequest|WebSo
 test('risk 4: no chart asks for something outside of this PC, in its code or its style', () => {
   for (const file of files) assert.deepEqual([outside(text(file)), outside(css(nameOf(file)))], [[], []], file);
   for (const source of ["fetch('/a')", '<img src="a.png" />', '<image href="a" />', "'https://example.com'", "'//example.com/a'", 'background: url(a.png)', 'new Image()', '<p dangerouslySetInnerHTML={x} />']) assert.ok(outside(source).length > 0, source);
+});
+
+test('no text is selected while a drawing is dragged, and all text around it still can be', () => {
+  const off = readdirSync(new URL('components/', styles)).filter((f) => f.endsWith('.css')).flatMap((f) => {
+    const found: string[] = [];
+    postcss.parse(readFileSync(new URL(`components/${f}`, styles), 'utf8')).walkRules((rule) => {
+      const said = rule.nodes.flatMap((n) => (n.type === 'decl' && n.prop.endsWith('user-select') ? [`${n.prop}: ${n.value}`] : []));
+      if (!said.length) return;
+      // The older engines know it by its prefix alone.
+      assert.deepEqual(said, ['-webkit-user-select: none', 'user-select: none'], rule.selector);
+      found.push(rule.selector);
+    });
+    return found;
+  });
+  assert.deepEqual(off.sort(), ['.wl-chart__place[role="slider"]', '.wl-chart__turned > .wl-chart__place', '.wl-profile-chart[role="slider"]']);
+  assert.deepEqual(files.filter((f) => text(f).includes('onPointerMove')).sort(), ['Chart.tsx', 'Globe.tsx', 'ProfileChart.tsx'], 'a new drawing that is dragged needs it too');
+  const { place } = draw(h(EveningSlip, { ...slip(EVENING_1), value: null, press: 'example', onPick: () => {}, moves: { at: [0, 100], now: 1, name: 'Minutes', words: 'Cruise', press: 'example.move', onPick: () => {} }, now: { wind: null, ground: false, wire: 'example.now', values: [{ id: 'stage', name: 'Stage', text: 'Cruise' }] } }));
+  const held = [...place.querySelectorAll(off.join())];
+  assert.deepEqual(held.map((e) => e.getAttribute('role')), ['slider']);
+  for (const around of ['.wl-evening-slip__now', '.wl-evening-slip__parts', '.wl-evening-slip__say']) assert.equal(place.querySelector(around)!.closest(off.join()), null, around);
 });
