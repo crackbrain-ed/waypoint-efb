@@ -327,9 +327,9 @@ public sealed class StageDetector
                 if (Confirmed("stand", parked, _rules.OnStandConfirm, at, dt, first, out var parkedSince))
                     Enter(FlightStage.OnStand, _s.EnginesOffSince ?? parkedSince, StageBasis.Observed, changes);
                 break;
-            // Only a flight that stays open is still followed here.
+            // Only a flight that stays open is still followed here. A tow with the engines off is no departure.
             case FlightStage.OnStand:
-                if (Confirmed("taxi", speed is { } rolls ? rolls >= _rules.TaxiMinKt : null, _rules.TaxiOutConfirm, at, dt, first, out var left))
+                if (Confirmed("taxi", And(engines, speed is { } rolls ? rolls >= _rules.TaxiMinKt : null), _rules.TaxiOutConfirm, at, dt, first, out var left))
                     Enter(FlightStage.TaxiOut, left, StageBasis.Observed, changes);
                 break;
         }
