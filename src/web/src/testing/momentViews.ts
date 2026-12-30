@@ -11,12 +11,12 @@ const station = (kind: 'tower' | 'approach' | 'centre', callsign: string, name: 
 const ATC: FlightMoments['atc'] = [{ state: 'notKept', kind: null, callsign: null, name: null }, station('tower', 'XEXB_TWR', 'Example Tower'), station('centre', 'XEXX_CTR', 'Example Centre'), { state: 'noneSeen', kind: null, callsign: null, name: null }, station('tower', 'XEXA_TWR', null)];
 
 const came: ToldSide = { value: 1, reason: null };
-/** A value for every whole minute from the Dispatch to the stand. `none`: nothing was recorded from the one minute to the other. `before`: from before ATC was kept, with the wind from behind. */
+/** A value for every whole minute from the Dispatch to the stand, and for the stand itself. `none`: nothing was recorded from the one minute to the other. `before`: from before ATC was kept, with the wind from behind. */
 export function momentsOf(d: Debrief, none: [from: number, to: number] | null = null, { rough = { roughTold: came, roughMet: came }, before = false }: { rough?: Pick<WeatherSides, 'roughTold' | 'roughMet'>; before?: boolean } = {}): FlightMoments {
   const from = d.start!.at!, { offBlocksAt, takeOffAt, landedAt, onBlocksAt } = d.figures, minute = (at: string | null) => Math.round(((Date.parse(at!) - Date.parse(from)) / 60_000) * 10) / 10;
   const [off, up, down, on] = [offBlocksAt, takeOffAt, landedAt, onBlocksAt].map(minute), way = d.profile.points.map((p) => ({ at: minute(p.at), feet: p.altitudeFt })), descent = d.topOfDescentAt ? minute(d.topOfDescentAt) : null;
   const feetAt = (at: number) => { const next = way.findIndex((p) => p.at >= at), [a, b] = [way[next - 1], way[next]]; return !a || a.feet === null || b.feet === null ? b?.feet ?? null : a.feet + ((at - a.at) / (b.at - a.at || 1)) * (b.feet - a.feet); };
-  const rows = Array.from({ length: Math.floor(on) + 1 }, (_, at): Moment => {
+  const minutes = Array.from({ length: Math.floor(on) + 1 }, (_, at) => at), rows = (on > minutes.at(-1)! ? [...minutes, on] : minutes).map((at): Moment => {
     const air = at >= up && at < down, phase = at < 9 ? 0 : at < 15 ? 1 : at < off - 8 ? 2 : at < off ? 3 : at < up ? 4 : at < up + 24 ? 5 : at < (descent ?? down - 20) ? 6 : at < down - 7 ? 7 : at < down ? 8 : at < on ? 9 : 10;
     // Weaker near the ground, and in the middle of the cruise.
     const high = air ? Math.min(1, feetAt(at)! / 36000) : 0, along = Math.round(8 + high * (5 + 3 * Math.cos(((at - up) / (down - up)) * 2 * Math.PI))), across = Math.round(high * 7 + (1 - high) * (at > (up + down) / 2 ? -9 : 3));

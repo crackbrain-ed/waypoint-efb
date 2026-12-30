@@ -30,7 +30,7 @@ test('risk 1: a value and a part are of this visit: the tab opened anew shows ag
   const first = [lead(page), minute(page), chosen(page)];
   assert.deepEqual(first[2], []);
   await pressTop(page, 'ins.last', { value: 'touchdown', part: 'out' });
-  assert.deepEqual([page.text('.wl-lead-value').startsWith('1.24'), chosen(page), minute(page)], [true, ['touchdown', 'out'], '77']);
+  assert.deepEqual([page.text('.wl-lead-value').startsWith('1.24'), chosen(page), minute(page)], [true, ['touchdown', 'out'], '71']);
   assert.equal(page.all('[data-v="ins.last.dots"] [role="slider"]')[0].getAttribute('aria-valuemax'), '21');
   await line.go('Flights');
   await line.go('Insights');
@@ -43,17 +43,37 @@ test('risk 1: a value and a part are of this visit: the tab opened anew shows ag
   assert.ok(document.activeElement === page.find('[data-press="ins.last.value"][value="pushback"]'), 'the keyboard goes on at the row that was chosen');
 });
 
-test('each value puts the aircraft at its moment, each part at its last minute, and a second press closes the part alone', async () => {
+test('each value puts the aircraft at its moment, each part at its middle, and a second press closes the part alone', async () => {
   const { page, end: close } = await openHome(view());
   end = close;
   const at = (press: string, value: string) => { page.click(page.find(`[data-press="ins.last.${press}"][value="${value}"]`)); return minute(page); };
   // Off blocks 64, take-off 78, landing 179, on stand 185; the middle of the air time lies at 128.5.
-  assert.deepEqual(['touchdown', 'point', 'centreline', 'airTime', 'pushback'].map((v) => at('value', v)), ['179', '179', '179', '129', '64']);
+  assert.deepEqual(['touchdown', 'point', 'centreline', 'airTime', 'pushback'].map((v) => at('value', v)), ['179', '179', '179', '129', '32']);
   assert.ok(Number(at('value', 'speed')) >= 170 && Number(minute(page)) <= 179);
-  assert.deepEqual(['before', 'out', 'air', 'in', 'stand'].map((v) => at('part', v)), ['63', '77', '178', '184', '185']);
+  assert.deepEqual(['before', 'out', 'air', 'in', 'stand'].map((v) => at('part', v)), ['32', '71', '129', '182', '185']);
   const stage = (part: string) => { at('part', part); return page.text('[data-v="ins.last.now"]').match(/Stage(.*?)(Height|Over)/)![1]; };
-  assert.deepEqual(['in', 'stand', 'air', 'out'].map(stage), ['Taxi in', 'On stand', 'Approach', 'Taxi out']);
-  assert.deepEqual([at('part', 'out'), chosen(page)], ['77', ['speed']]);
+  assert.deepEqual(['in', 'stand', 'air', 'out'].map(stage), ['Taxi in', 'On stand', 'Cruise', 'Taxi out']);
+  assert.deepEqual([at('part', 'out'), chosen(page)], ['71', ['speed']]);
+});
+
+test('risk 3: across the edge of a part the keys take the mark and the sentence along, and an opened part closes and stays closed', async () => {
+  const { page, end: close } = await openHome(view());
+  end = close;
+  const control = page.find('[data-press="ins.last.move"]'), key = (name: string) => { act(() => control.focus()); page.key(name); };
+  const stood = () => [minute(page), page.all('[data-press="ins.last.part"][aria-pressed="true"]').map((b) => b.getAttribute('value')).join(), page.text('.wl-evening-slip__say').split(' was ')[0].split(' took ')[0], page.all('[data-v="ins.last.inside"]').length];
+  assert.deepEqual(stood(), ['159', 'air', 'Air time', 0]);
+  await pressTop(page, 'ins.last', { part: 'in' });
+  assert.deepEqual(stood(), ['182', 'in', 'Taxi in', 1]);
+  for (let i = 0; i < 3; i++) key('ArrowLeft');
+  assert.deepEqual(stood(), ['179', 'in', 'Taxi in', 1]);
+  key('ArrowLeft');
+  assert.deepEqual(stood(), ['178', 'air', 'Air time', 0]);
+  key('ArrowRight');
+  assert.deepEqual(stood(), ['179', 'in', 'Taxi in', 0]);
+  // A value sends the aircraft away too.
+  await pressTop(page, 'ins.last', { part: 'out' });
+  await pressTop(page, 'ins.last', { value: 'touchdown' });
+  assert.deepEqual([...stood(), chosen(page)], ['179', 'in', 'Taxi in', 0, ['touchdown']]);
 });
 
 test('risk 4: minutes that come late change nothing that was pressed meanwhile', async () => {
@@ -66,7 +86,7 @@ test('risk 4: minutes that come late change nothing that was pressed meanwhile',
   const before = [lead(page), minute(page), chosen(page), time(page)];
   await act(async () => answer(momentsOf(one.insights.home.latest!)));
   assert.deepEqual([lead(page), minute(page), chosen(page), time(page)], before);
-  assert.match(page.text('[data-v="ins.last.now"]'), /StageYour own time/);
+  assert.match(page.text('[data-v="ins.last.now"]'), /StageServices at the stand/);
 });
 
 test('risk 4: minutes that can not be read say so once, the rest works, and they are read again by a press', async () => {
@@ -77,12 +97,12 @@ test('risk 4: minutes that can not be read say so once, the rest works, and they
   assert.ok(said() > 0);
   assert.equal(page.all('[data-v="ins.last.now"] .wl-sentence').length, 1);
   await pressTop(page, 'ins.last', { value: 'pushback', part: 'air' });
-  assert.deepEqual([chosen(page), minute(page)], [['pushback', 'air'], '178']);
+  assert.deepEqual([chosen(page), minute(page)], [['pushback', 'air'], '129']);
   assert.match(page.text('[data-v="ins.last.inside"]'), /Level on the way down/);
   failing = false;
   page.click(page.find('[data-press="ins.last.move.again"]'));
   await settle();
-  assert.deepEqual([said(), minute(page), page.all('[data-press="ins.last.move"]').length], [0, '178', 1]);
+  assert.deepEqual([said(), minute(page), page.all('[data-press="ins.last.move"]').length], [0, '129', 1]);
 });
 
 test('the aircraft is one control with a name: arrows, Home and End move it, and its minute is read out in words', async () => {

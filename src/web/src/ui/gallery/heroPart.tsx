@@ -12,11 +12,11 @@ import { nothing, Numbers, type Way } from './bookParts.tsx';
 
 /** The top of a flight as it was worked out once, with what is pressed on it (testing/topScene.ts). */
 export interface HeroData {
-  id: string; head: string; say: string | null; noSlip: string | null; stands: number | null;
+  id: string; head: string; say: string | null; noSlip: string | null; stands: number | null; here: EveningSlipProps['here'];
   lead: { figure: string | null; unit?: string; sign?: string; landing: boolean };
   strip: (UsualStripProps & { value: string | null; label: string }) | null;
   chosen?: { last: (Pick<TrendLineProps, 'head' | 'points' | 'scale' | 'side' | 'goal' | 'signs'> & { title: string; label: string }) | null; open: string; ask: string | null; back: string };
-  slip: (Omit<EveningSlipProps, 'value' | 'press' | 'onPick'> & { notes: string[] }) | null;
+  slip: (Omit<EveningSlipProps, 'here' | 'value' | 'press' | 'onPick'> & { notes: string[] }) | null;
   part?: NonNullable<EveningSlipProps['value']>;
   now?: { wind: SlipNow['wind']; values: SlipNow['values']; ground: boolean; says: string[]; moves?: { from: number; to: number; now: number; name: string; words: string }; state?: { reading: string } | { unread: string; second: string; again: string } };
   inside?: { steps: EveningStepsProps | null; rows: { id: string; name: string; text: string; under?: string; ways?: Way[] }[]; notes: string[] };
@@ -68,7 +68,7 @@ export function HeroPart({ last, head, wire, headId, own, children }: { last?: H
       {last && (
         <div className="wl-page-insights__wide" data-v={`${wire}.profile`}>
           {slip ? (
-            <EveningSlip {...slip} value={last.part ?? null} press={`${wire}.part`} onPick={nothing} aircraft={last.stands} moves={at && { at, now: moves.now, name: moves.name, words: moves.words, press: `${wire}.move`, onPick: nothing }}
+            <EveningSlip {...slip} value={last.part ?? null} here={last.here} press={`${wire}.part`} onPick={nothing} aircraft={last.stands} moves={at && { at, now: moves.now, name: moves.name, words: moves.words, press: `${wire}.move`, onPick: nothing }}
               now={now && { wire: `${wire}.now`, wind: now.wind, values: now.values, ground: now.ground, children: (
                 <>
                   {now.says.map((text) => <p className="wl-page-logbook__quiet" key={text}>{text}</p>)}

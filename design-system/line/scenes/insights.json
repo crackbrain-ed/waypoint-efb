@@ -990,6 +990,7 @@
     }
    },
    "stands": 159,
+   "here": "air",
    "now": {
     "wind": {
      "along": -14,
@@ -2420,19 +2421,20 @@
      "to": "airfield"
     }
    },
-   "stands": 64,
+   "stands": 32,
+   "here": "before",
    "now": {
     "wind": null,
     "values": [
      {
       "id": "time",
       "name": "Time",
-      "text": "07:04Z"
+      "text": "06:32Z"
      },
      {
       "id": "stage",
       "name": "Stage",
-      "text": "Taxi out"
+      "text": "Services at the stand"
      },
      {
       "id": "height",
@@ -2443,7 +2445,7 @@
      {
       "id": "speed",
       "name": "Over the ground",
-      "text": "14 kt"
+      "text": "standing"
      },
      {
       "id": "wind",
@@ -2454,7 +2456,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "Example Tower"
+      "text": "not recorded"
      }
     ],
     "ground": true,
@@ -2462,9 +2464,9 @@
     "moves": {
      "from": 0,
      "to": 185,
-     "now": 64,
+     "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 07:04Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
+     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "presses": {
@@ -3843,6 +3845,7 @@
     }
    },
    "stands": 160,
+   "here": "in",
    "now": {
     "wind": {
      "along": -8,
@@ -5100,19 +5103,20 @@
      "to": "airfield"
     }
    },
-   "stands": 64,
+   "stands": 32,
+   "here": "before",
    "now": {
     "wind": null,
     "values": [
      {
       "id": "time",
       "name": "Time",
-      "text": "07:04Z"
+      "text": "06:32Z"
      },
      {
       "id": "stage",
       "name": "Stage",
-      "text": "Taxi out"
+      "text": "Services at the stand"
      },
      {
       "id": "height",
@@ -5123,7 +5127,7 @@
      {
       "id": "speed",
       "name": "Over the ground",
-      "text": "14 kt"
+      "text": "standing"
      },
      {
       "id": "wind",
@@ -5134,7 +5138,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "Example Tower"
+      "text": "not recorded"
      }
     ],
     "ground": true,
@@ -5142,9 +5146,9 @@
     "moves": {
      "from": 0,
      "to": 185,
-     "now": 64,
+     "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 07:04Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
+     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "presses": {
@@ -6124,19 +6128,20 @@
      "to": "airfield"
     }
    },
-   "stands": 64,
+   "stands": 32,
+   "here": "before",
    "now": {
     "wind": null,
     "values": [
      {
       "id": "time",
       "name": "Time",
-      "text": "07:04Z"
+      "text": "06:32Z"
      },
      {
       "id": "stage",
       "name": "Stage",
-      "text": "Taxi out"
+      "text": "Services at the stand"
      },
      {
       "id": "height",
@@ -6147,7 +6152,7 @@
      {
       "id": "speed",
       "name": "Over the ground",
-      "text": "14 kt"
+      "text": "standing"
      },
      {
       "id": "wind",
@@ -6158,7 +6163,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "Example Tower"
+      "text": "not recorded"
      }
     ],
     "ground": true,
@@ -6166,9 +6171,9 @@
     "moves": {
      "from": 0,
      "to": 185,
-     "now": 64,
+     "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 07:04Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
+     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "presses": {
@@ -7190,19 +7195,20 @@
      "to": "airfield"
     }
    },
-   "stands": 64,
+   "stands": 32,
+   "here": "before",
    "now": {
     "wind": null,
     "values": [
      {
       "id": "time",
       "name": "Time",
-      "text": "07:04Z"
+      "text": "06:32Z"
      },
      {
       "id": "stage",
       "name": "Stage",
-      "text": "Taxi out"
+      "text": "Services at the stand"
      },
      {
       "id": "height",
@@ -7213,7 +7219,7 @@
      {
       "id": "speed",
       "name": "Over the ground",
-      "text": "14 kt"
+      "text": "standing"
      },
      {
       "id": "wind",
@@ -7224,7 +7230,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "Example Tower"
+      "text": "not recorded"
      }
     ],
     "ground": true,
@@ -7232,9 +7238,9 @@
     "moves": {
      "from": 0,
      "to": 185,
-     "now": 64,
+     "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 07:04Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
+     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "presses": {
@@ -8620,6 +8626,7 @@
     }
    },
    "stands": 159,
+   "here": "air",
    "now": {
     "wind": {
      "along": -14,
@@ -10076,6 +10083,7 @@
     }
    },
    "stands": 158,
+   "here": "air",
    "now": {
     "wind": {
      "along": -8,
@@ -11504,6 +11512,7 @@
     }
    },
    "stands": 160,
+   "here": "in",
    "now": {
     "wind": {
      "along": -8,
@@ -12930,6 +12939,7 @@
     }
    },
    "stands": 160,
+   "here": "in",
    "now": {
     "wind": {
      "along": -8,
@@ -13981,6 +13991,7 @@
     }
    },
    "stands": 179,
+   "here": "in",
    "now": {
     "wind": {
      "along": -8,
@@ -15160,6 +15171,7 @@
     }
    },
    "stands": 160,
+   "here": "in",
    "now": {
     "wind": {
      "along": -8,
@@ -16585,6 +16597,7 @@
     }
    },
    "stands": 179,
+   "here": "in",
    "now": {
     "wind": {
      "along": -8,
@@ -17777,6 +17790,7 @@
     }
    },
    "stands": 159,
+   "here": "air",
    "now": {
     "wind": {
      "along": -14,
@@ -18499,6 +18513,7 @@
    },
    "slip": null,
    "stands": null,
+   "here": null,
    "presses": {
     "flight": "Open this flight",
     "open": "Open debrief"
@@ -19865,7 +19880,7 @@
      "height": 0,
      "said": "1.24 G, a good landing."
     },
-    "farthest": null,
+    "farthest": "before",
     "parts": {
      "before": {
       "name": "Dispatch to off blocks",
@@ -20109,14 +20124,15 @@
     }
    },
    "part": "out",
-   "stands": 77,
+   "stands": 71,
+   "here": "out",
    "now": {
     "wind": null,
     "values": [
      {
       "id": "time",
       "name": "Time",
-      "text": "07:17Z"
+      "text": "07:11Z"
      },
      {
       "id": "stage",
@@ -20151,9 +20167,9 @@
     "moves": {
      "from": 0,
      "to": 185,
-     "now": 77,
+     "now": 71,
      "name": "The minutes of this flight",
-     "words": "Time 07:17Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
+     "words": "Time 07:11Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
     }
    },
    "inside": {
@@ -21578,19 +21594,20 @@
     }
    },
    "part": "before",
-   "stands": 63,
+   "stands": 32,
+   "here": "before",
    "now": {
     "wind": null,
     "values": [
      {
       "id": "time",
       "name": "Time",
-      "text": "07:03Z"
+      "text": "06:32Z"
      },
      {
       "id": "stage",
       "name": "Stage",
-      "text": "Your own time"
+      "text": "Services at the stand"
      },
      {
       "id": "height",
@@ -21612,7 +21629,7 @@
      {
       "id": "atc",
       "name": "ATC where you were",
-      "text": "not kept"
+      "text": "not recorded"
      }
     ],
     "ground": true,
@@ -21620,9 +21637,9 @@
     "moves": {
      "from": 0,
      "to": 185,
-     "now": 63,
+     "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 07:03Z. Stage Your own time. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not kept"
+     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "inside": {

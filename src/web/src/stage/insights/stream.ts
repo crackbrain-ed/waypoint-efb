@@ -23,7 +23,7 @@ function windOf(moments: FlightMoments, slip: Pick<Slip, 'moments' | 'base' | 'e
   const { touchdown, marks } = moments, [, , { flown: up }, { flown: down }] = slip.moments, shift = (Date.parse(moments.from) - slip.base) / 60_000;
   if (up === null || down === null) return [];
   const end = marks.touchdown === null || touchdown.along === null ? null : Math.min(down, marks.touchdown + shift);
-  const all = placesOf(moments, slip).filter(({ at }) => at >= up && at <= down && !(end !== null && at >= end)).map(({ at, row }) => ({ at, kt: row.ground ? null : row.along }));
+  const all = placesOf(moments, slip).filter(({ at }) => at >= up && at <= down && !(end !== null && at >= end)).map(({ at, row, ground }) => ({ at, kt: ground ? null : row.along }));
   if (end !== null) all.push({ at: end, kt: touchdown.along });
   return all.filter(({ kt }, i) => !i || i === all.length - 1 || kt !== all[i - 1].kt || kt !== all[i + 1].kt);
 }
@@ -63,6 +63,6 @@ export function streamOf(moments: FlightMoments, slip: Pick<Slip, 'moments' | 'b
     signs: {
       ...(most && { wind: streamWords.wind }), ...(stretch && told.value && { told: `rough air told${came.value === 0 ? ', did not come' : ''}` }), ...(met.length > 0 && { met: `rough air met${alone ? ', not told' : ''}` }), ...(online.length > 0 && { atc: streamWords.atc }),
     },
-    notes: [...open, ...placeless, ...line('Not kept with this flight', lost.filter((l) => !l.kept)), ...lost.filter((l) => l.kept).map(({ what }) => `wayPoint doesn't know ${what === 'rough air' ? 'about rough air' : what}.`)],
+    notes: [...open, ...placeless, ...line('Not recorded with this flight', lost.filter((l) => !l.kept)), ...lost.filter((l) => l.kept).map(({ what }) => `wayPoint doesn't know ${what === 'rough air' ? 'about rough air' : what}.`)],
   };
 }
