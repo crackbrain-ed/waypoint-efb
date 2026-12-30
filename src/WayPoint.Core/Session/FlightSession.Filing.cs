@@ -46,15 +46,23 @@ public sealed partial class FlightSession
     /// <summary>The one press of this filing is used: the flight's, or the one of a return to the network.</summary>
     private bool FilingPressedNow => (AwayOf(_flight) is { } away ? away.FiledAt : _flight?.State.Filing?.PressedAt) is not null;
 
+    /// <summary>By the flight's own time too: the plan's is the planner's clock, which may be ahead of the PC's.</summary>
+    private bool? FiledBeforeBackup(StoredFlight flight, PlanSummary plan) =>
+        BeforeBackup(flight.Start is { At: var start } && start < plan.MadeAt ? start : plan.MadeAt);
+
     private bool KeepFilingPlan(StoredFlight flight, PlanFlow plan)
     {
-        if (_rowsUnread || flight.State.Filing is not null || plan.StateOf(AskId.SubmitFiling) is null || plan.Picked is not { } picked)
+        if (_rowsUnread || flight.State.Filing is { MayBeFiled: true } || plan.StateOf(AskId.SubmitFiling) is null || plan.Picked is not { } picked
+            || FiledBeforeBackup(flight, picked) is not { } lost || (flight.State.Filing is not null && !(lost && flight.Status == FlightStatus.Open)))
             return false;
         FilingRecord? press;
         // Without the list nothing is kept, and a flight without a record is never filed by itself.
         try { press = plan.PressedBefore(picked) ?? PressedForEnded(picked, flight.Id); }
         catch (StoreException) { return false; }
-        flight.State.Filing = press is not null ? press with { PlanId = picked.RequestId, Before = true } : new(picked.RequestId, null);
+        flight.State.Filing = press is not null ? press with { PlanId = picked.RequestId, Before = true }
+            : lost ? new(picked.RequestId, null) { Before = true, ByHand = true, Of = FiledFlight.Of(picked) } : new(picked.RequestId, null);
+        // What was said of a filing still to come is not so any more.
+        if (lost && _filing?.FlightId == flight.Id) _filing = null;
         return true;
     }
 
@@ -101,11 +109,17 @@ public sealed partial class FlightSession
         // wayPoint's own limit is over: the filing starts again by itself, with everything judged afresh.
         if (_filing is { Step: { At: FilingAt.Limited, Until: { } until } } limited && limited.FlightId == flight.Id && now >= until)
             (_filing, _filingStarted, _filingChecked) = (null, null, null);
+        // A flight taken up from a backup, also while the network is not read.
+        if (KeepFilingPlan(flight, plan))
+        {
+            _recorder.Touch();
+            _recorder.Flush(now, stamp: false);
+        }
         if (flight.State.Filing is not { MayBeFiled: false } || _filingStarted == flight.Id || _filingByHand == flight.Id) return null;
         if (plan.Picked is not { } picked || Network is not { } network) return null;
         if (Unfit(flight, plan) is { } unfit) return Stop(unfit);
         if (_filingChecked?.FlightId != flight.Id) _filingChecked = (flight.Id, now);
-        var since = _filingChecked.Value.At;
+        var since = BackupShown is { } shown && shown > _filingChecked.Value.At ? shown : _filingChecked.Value.At;
         if (!network.ReadSince(since, now)) return Stop(new(now - since >= FeedWait ? FilingAt.Unread : FilingAt.Checking));
         if (network.Another(picked) is { } another) return Stop(new(another));
         // A filing newer than the plan closes the ask by itself.
@@ -170,7 +184,8 @@ public sealed partial class FlightSession
         if (unfit is { At: FilingAt.Moved }) return FilingAt.Moved;
         if (flight.State.Filing?.PlanId != planId || _filingByHand == flight.Id || unfit is not null
             || plan.Picked is not { } picked || Network is not { } network) return FilingAt.NoLongerFits;
-        if (!network.Fresh(now)) return FilingAt.Unread;
+        if (FiledBeforeBackup(flight, picked) is not false) return FilingAt.CantTell;
+        if (!network.Fresh(now) || network.FeedAt < BackupShown) return FilingAt.Unread;
         if (network.Another(picked) is { } another) return another;
         return network.Filed?.FiledAt > picked.MadeAt || network.StandingFor(picked) is not null ? FilingAt.NoLongerFits : null;
     }

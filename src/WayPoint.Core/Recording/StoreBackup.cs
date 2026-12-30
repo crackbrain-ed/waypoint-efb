@@ -348,6 +348,8 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
             using var source = StoreCopy.OpenReadOnly(backup);
             if (FlightStore.VersionOf(source) != picked.Version) return RestoreResult.NotWhole;
             facts = StoreCopy.Make(source, incoming, overwrite: false);
+            // Before the swap: a crash right after it must not lose it.
+            FlightStore.MarkFromBackup(incoming, clock.GetUtcNow());
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or SqliteException)
         {
@@ -374,6 +376,8 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
             if (had) File.Replace(incoming, _store, aside, ignoreMetadataErrors: true);
             else File.Move(incoming, _store);
             using (var opened = _open(_store)) _ = opened.LoadUnfinished();
+            // One of an old format could not take it before it was opened.
+            if (picked.Version < FlightStore.NewestVersion) FlightStore.MarkFromBackup(_store, clock.GetUtcNow());
             if (StoreCopy.Check(_store).Flights != facts.Flights) throw new BadCopyException("The file put in place does not hold every flight.");
             log?.Invoke($"Backup: {picked.Name} is in place, with {facts.Flights} flights. The damaged file is kept as {Path.GetFileName(aside)}.");
             return RestoreResult.Restored;

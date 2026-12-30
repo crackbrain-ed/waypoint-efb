@@ -194,6 +194,25 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Assert.Equal(9, lists);
     }
 
+    /// <summary>What this return filed before the restore may not show yet.</summary>
+    [Fact]
+    public void After_a_restored_backup_a_missing_plan_is_filed_again_only_once_the_network_would_show_it()
+    {
+        OnTheProgramsFile();
+        var store = System.Reflection.DispatchProxy.Create<IFlightStore, FilingStopTests.Unreadable>();
+        (((FilingStopTests.Unreadable)store).Inner, ((FilingStopTests.Unreadable)store).What) = (_store, nameof(IFlightStore.LoadSince));
+        _session = New(store);
+        Cruise();
+        Leave();
+        var restored = _t;
+        FlightStore.MarkFromBackup(_folder.Db, At(restored));
+        ((FilingStopTests.Unreadable)store).Fails = false;
+        Return();
+        for (var lists = 0; _jobs.Count == 0 && lists < 20; lists++) Feeds(NoPlan, 1);
+        Assert.Single(_jobs);
+        Assert.InRange(_t - restored, 180, 220);
+    }
+
     [Fact]
     public void After_a_second_end_nobody_asked_for_its_entry_is_not_the_third_connection_s()
     {
