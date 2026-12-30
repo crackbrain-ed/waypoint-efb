@@ -16,10 +16,10 @@ const DOWN = 12, TURN = 10, OVER = 20;
 export interface Cell { part: number; left: number; right: number; open: boolean }
 type Minutes = readonly (number | null)[];
 
-/** `minutes`: the five moments. A part without a beginning has no cell. `end`: the last minute that was recorded. */
+/** `minutes`: the five moments. A part without a beginning has no cell, and one without an end only where nothing was seen after it. `end`: the last minute that was recorded. */
 export function cellsOf(minutes: Minutes, end: number | null, x: (minute: number) => number): Cell[] {
   return minutes.slice(0, 4).flatMap((from, part) => {
-    const own = minutes[part + 1], to = own ?? minutes.slice(part + 1).find((m) => m !== null) ?? end;
+    const own = minutes[part + 1], to = own ?? (minutes.slice(part + 1).some((m) => m !== null) ? null : end);
     return from === null || to === null || to < from || (own === null && to === from) ? [] : [{ part, left: x(from), right: x(to), open: own === null }];
   });
 }
@@ -32,22 +32,28 @@ export function wordsOf(cells: readonly Cell[], minutes: Minutes, texts: readonl
   const told = texts.flatMap((text, part) => (text && (cellOf(part) || minutes.slice(part + 1).some((m) => m !== null) || (part === 4 && minutes[4] !== null)) ? [part] : []));
   const holds = (part: number) => { const cell = cellOf(part); return !!cell && cell.right - cell.left >= Math.max(HOLDS, long(part) + 2 * AIR); };
   const inside = told.filter(holds).map((part): Words => { const cell = cellOf(part)!; return { part, left: cell.left, width: cell.right - cell.left, inside: true, last: false }; });
-  const under: Words[] = [], place = (part: number, at: number, last = false) => under.push({ part, left: at, width: long(part), inside: false, last });
-  // From the right the stand and the taxi in, from the left the others; what is left of the one before it moves on.
-  let free = right;
-  if (told.includes(4)) { const at = x(minutes[4]!) - long(4); place(4, at, true); free = Math.min(at, x(minutes[4]!) - LAST) - APART; }
-  if (told.includes(3) && !holds(3)) { const cell = cellOf(3), end = Math.min(free, cell ? (cell.left + cell.right) / 2 - AIR : free); place(3, end - long(3), true); free = end - long(3) - APART; }
-  // A part without a cell stands before the moment that ended it.
-  const wanted = (part: number) => { const cell = cellOf(part), next = minutes.slice(part + 1).find((m) => m !== null) ?? 0; return cell ? cell.left + AIR : Math.max(left, x(next) - AIR - long(part)); };
-  const first = told.filter((part) => part < 3 && !holds(part)), at: number[] = [];
-  for (const part of first) at.push(Math.max(wanted(part), at.length ? at.at(-1)! + long(first[at.length - 1]) + APART : 0));
-  for (let i = first.length - 1; i >= 0; i--) { at[i] = Math.min(at[i], free - long(first[i])); free = at[i] - APART; }
-  first.forEach((part, i) => place(part, at[i]));
-  return [...inside, ...under.map((one) => ({ ...one, tie: tieOf(one, cellOf(one.part), minutes[4] === null ? null : x(minutes[4])) }))].sort((a, b) => a.part - b.part);
+  const under = told.filter((part) => !holds(part)), stand = minutes[4], sum = under.reduce((all, part) => all + long(part), 0);
+  // Where the drawing is too small for all of them they stand closer.
+  const apart = Math.min(APART, (right - sum) / Math.max(1, under.length - 1));
+  // The stand and the taxi in end at their place, the others begin there. One whose beginning was not seen stands before the moment that ended it.
+  const at = under.map((part) => {
+    const cell = cellOf(part), from = minutes[part], next = minutes.slice(part + 1).find((m) => m !== null) ?? 0;
+    if (part > 2) return (part === 4 ? x(stand!) : cell ? (cell.left + cell.right) / 2 - AIR : right) - long(part);
+    return from !== null ? x(from) + AIR : Math.max(left, x(next) - AIR - long(part));
+  });
+  const after = (i: number) => (i ? at[i - 1] + long(under[i - 1]) + apart : 0);
+  under.forEach((part, i) => { if (part < 3) at[i] = Math.max(at[i], after(i)); });
+  for (let i = under.length - 1, free = right; i >= 0; i--) { at[i] = Math.min(at[i], free - long(under[i])); free = (under[i] === 4 ? Math.min(at[i], x(stand!) - LAST) : at[i]) - apart; }
+  under.forEach((_, i) => { at[i] = Math.max(at[i], after(i)); });
+  const words = under.map((part, i): Words => ({ part, left: at[i], width: long(part), inside: false, last: part > 2 }));
+  return [...inside, ...tied(words, (part) => { const cell = cellOf(part); return part === 4 ? x(stand!) : cell && (cell.left + cell.right) / 2; })].sort((a, b) => a.part - b.part);
 }
-function tieOf({ part, left, width }: Words, cell: Cell | undefined, stand: number | null): string | undefined {
-  if (part === 4) return `M${stand} ${CELL}v${DOWN}`;
-  if (!cell) return undefined;
-  const from = (cell.left + cell.right) / 2, right = left + width;
-  return from >= left && from <= right ? `M${from} ${CELL}v${DOWN}` : `M${from} ${CELL}v${TURN}H${from > right ? right - OVER : left + OVER}`;
+/** Each with its line. Those that turn to the same side have a height of their own, in an order in which none crosses another. */
+function tied(words: readonly Words[], from: (part: number) => number | undefined): Words[] {
+  const sides = words.map((w) => { const at = from(w.part); return at === undefined ? 0 : Math.sign(Math.max(0, w.left - at) - Math.max(0, at - w.left - w.width)); });
+  return words.map((w, i) => {
+    const at = from(w.part), side = sides[i], same = sides.filter((s) => s === side).length, lower = sides.filter((s, j) => s === side && (side > 0 ? j < i : j > i)).length;
+    if (at === undefined) return w;
+    return { ...w, tie: side ? `M${at} ${CELL}v${TURN - lower * Math.min(3, (TURN - 2) / Math.max(1, same - 1))}H${side > 0 ? w.left + OVER : w.left + w.width - OVER}` : `M${at} ${CELL}v${DOWN}` };
+  });
 }

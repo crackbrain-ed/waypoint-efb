@@ -59,7 +59,9 @@ export function check(view = 'descent'): string[] {
     if (Math.abs((at.top + at.bottom - rail.top - rail.bottom) / 2) > 1) wrong.push('the aircraft is not on the rail');
 
   }
-  // The keys were pressed in a wide window: in a narrow one the parts are another list.
+  // The keys were pressed in a wide window; the list of a narrow one goes from top to bottom.
   if (view === 'focus' && innerWidth > 750 && document.activeElement?.getAttribute('value') !== 'out') wrong.push('Tab does not go from part to part');
+  const rows = [...document.querySelectorAll<HTMLButtonElement>('.wl-evening-slip__parts button')], tops = rows.map((b) => b.getBoundingClientRect().top);
+  if (rows.some((b, i) => b.tabIndex !== 0 || (i > 0 && tops[i] <= tops[i - 1])) || (rows.length > 0 && !['before', 'out', 'air', 'in', 'stand'].join().startsWith(rows.map((b) => b.value).join()))) wrong.push('Tab does not go down the list');
   return wrong;
 }

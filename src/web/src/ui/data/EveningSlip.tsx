@@ -331,7 +331,7 @@ export function EveningSlip({ label, parts, partsLabel, here, value, press, onPi
   const under = (drawn: Drawn, box: Box) => <>{box.width >= LIST && <Band data={drawn} box={box} all={all} />}{isEarly(drawn) && <p className="wl-chart__said">{data.early}</p>}{words(box.width < LIST)}</>;
   return (
     <div>
-      <Chart label={named} data={{ ...data, marked: here }} draw={draw} over={minute === null ? undefined : (all, box) => <Aircraft data={all} box={box} minute={minute} stands={high} />} table={table} edges={edges} under={under} height={highOf} empty={nothing ? empty : undefined}
+      <Chart label={named} data={{ ...data, marked: here }} draw={draw} over={minute === null ? undefined : (all, box) => <Aircraft data={all} box={box} minute={minute} stands={high} />} table={table} edges={edges} under={under} tableFirst height={highOf} empty={nothing ? empty : undefined}
         pick={moves && { of: () => moves.at.map((at, i) => ({ id: `${at}`, name: i === moves.now ? moves.words : '', said: null })), value: `${minute}`, name: moves.name, nearest: nearestTo(moves.at), press: moves.press, onPick: (id) => moves.onPick(Number(id)), pressed: true, drag: true }} />
       {nothing ? words(true) : <ChartKey signs={signsOf(signs, data)} />}
     </div>

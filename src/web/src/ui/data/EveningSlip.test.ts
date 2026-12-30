@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, click, createElement as h, draw, drawingOf, part, window } from '../../testing/ui.ts';
 import { AHEAD, broken, EVENING_1, FAST, HOLE, HOP, LATE_DOWN, LONG, SHORT, slip, stopped, unknown, USUAL } from '../gallery/slip.ts';
-import { cellsOf as cellsIn, wordsOf } from '../lib/slipBand.ts';
+import { BAND, CELL, cellsOf as cellsIn, wordsOf } from '../lib/slipBand.ts';
 
 const EveningSlip = await part('data/EveningSlip');
 const evening = slip(EVENING_1);
@@ -203,7 +203,7 @@ test('risk 1: no words of two parts touch or leave the drawing, and those in a c
     const cells = cellsIn(minutes, null, x), words = wordsOf(cells, minutes, texts, x, 45, width - 6), under = words.filter((w) => !w.inside).sort((a, b) => a.left - b.left);
     assert.equal(words.length, 5, of);
     for (const w of words) { const cell = cells.find((c) => c.part === w.part); assert.ok(w.inside ? w.left >= cell!.left && w.left + w.width <= cell!.right + 0.01 && w.width >= long[w.part] : w.left >= 0 && w.left + w.width <= width, `${of}: ${w.part}`); }
-    under.forEach((w, i) => { const next = under[i + 1]; if (next) assert.ok(w.left + w.width + 8 <= next.left, `${of}: ${w.part} and ${next.part}`); });
+    under.forEach((w, i) => { const next = under[i + 1]; if (next) assert.ok(w.left + w.width + (width > 700 ? 8 : 3) <= next.left, `${of}: ${w.part} and ${next.part}`); });
   }
 });
 
@@ -223,11 +223,43 @@ test('risk 3: a part without its end has an open cell as far as it was recorded,
   assert.ok(Math.abs(cells[2].right - rail[2]) < 0.2 && rail[2] < 900, 'the rail and the cell end together');
   const small = at(360, () => show(stopped())).place;
   assert.deepEqual(all(small, '.wl-evening-slip__parts button').map((b) => b.textContent).slice(2), ['Air time not known', 'Taxi in not known']);
-  // Without its beginning it has its words alone, and back at the stand without a take-off the taxi goes up to there.
+  // Without its beginning, or with a later moment than its missing end, it has its words alone.
   const seen = (...lost: number[]) => { const { place } = at(1112, () => show({ moments: evening.moments.map((m, i) => (lost.includes(i) ? { ...m, flown: null } : m)) })); return [cellsOf(place).map((c) => `${c.part}${c.open ? ' open' : ''}`), placed(place).length]; };
-  assert.deepEqual(seen(2), [['before', 'out open', 'in'], 5]);
-  assert.deepEqual(seen(2, 3), [['before', 'out open'], 5]);
+  assert.deepEqual(seen(2), [['before', 'in'], 5]);
+  assert.deepEqual(seen(2, 3), [['before'], 5]);
   assert.deepEqual(seen(0), [['out', 'air', 'in'], 5]);
+});
+
+test('risk 1: the words stay in the drawing where the plan begins or ends far from the flight, and no line from a cell runs along or over another one', () => {
+  const texts = [['Dispatch to off blocks', '64 min as planned'], ['Taxi out', '12 min as planned'], ['Air time', '1:41 h as planned'], ['Taxi in', '12 min as planned'], ['On stand', '102 min early']] as const;
+  let turned = 0;
+  for (const width of [700, 760, 860, 1112]) for (const from of [0, -60, -200]) for (const later of [0, 60, 400]) for (const parts of [[30, 30, 30, 30], [70, 20, 30, 8], [1, 12, 40, 5], [90, 12, 540, 5]]) for (const lost of [null, 1, 2]) {
+    const minutes = [0, 1, 2, 3, 4].map((n) => (n === lost ? null : parts.slice(0, n).reduce((a, b) => a + b, 0))), x = (m: number) => 45 + ((m - from) / (minutes[4]! + later - from)) * (width - 51), of = `${width}, ${from}, ${later}, ${minutes}`;
+    const under = wordsOf(cellsIn(minutes, null, x), minutes, texts, x, 45, width - 6).filter((w) => !w.inside);
+    under.forEach((w, i) => assert.ok(w.left >= -0.01 && w.left + w.width <= width - 5.99 && (!i || w.left - under[i - 1].left - under[i - 1].width > 3), `${of}: ${w.part} stands at ${w.left}`));
+    const lines = under.flatMap((w) => { const n = w.tie?.match(/-?[\d.]+/g)?.map(Number); return n ? [{ w, x: n[0], down: n[2], to: n[3] ?? n[0] }] : []; });
+    for (const a of lines) {
+      assert.ok(a.to >= a.w.left - 0.01 && a.to <= a.w.left + a.w.width + 0.01, `${of}: the line of ${a.w.part} misses its words`);
+      if (a.to === a.x) continue;
+      turned++;
+      const [left, right] = [Math.min(a.x, a.to), Math.max(a.x, a.to)];
+      for (const b of lines) if (b !== a) assert.ok(Math.max(b.x, b.to) < left || Math.min(b.x, b.to) > right || (Math.abs(a.down - b.down) > 1.9 && (b.x < left || b.x > right || b.down < a.down)), `${of}: the lines of ${a.w.part} and ${b.w.part}`);
+    }
+  }
+  assert.ok(turned > 100, `${turned}`);
+});
+
+test('the band is as high as its cells, and higher only with words under them', () => {
+  const high = (one: object) => at(1112, () => show(one)).place.querySelector<HTMLElement>('.wl-evening-slip__band')!.style.height, long = { ...slip({ plan: [60, 60, 60, 60], flown: [60, 60, 60, 60] }) };
+  assert.equal(high({ ...long, parts: { ...long.parts, stand: null } }), `${CELL}px`);
+  assert.deepEqual([high(long), high(slip(USUAL))], [`${BAND}px`, `${BAND}px`]);
+});
+
+test('risk 2: the times are read before the parts and what is opened in them', () => {
+  for (const width of [360, 1112]) {
+    const { place } = at(width, () => show({ value: 'out', children: h('p', { className: 'opened' }) })), inOrder = all(place, 'table, .wl-evening-slip__part, .opened').map((e) => e.localName);
+    assert.deepEqual(inOrder, ['table', 'button', 'button', 'button', 'button', 'button', 'p'], `${width}`);
+  }
 });
 
 test('no dot of rough air that was told runs through a word, and the words of rough air stand all or not at all', () => {

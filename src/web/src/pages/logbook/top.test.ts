@@ -176,6 +176,27 @@ test('risk 1: at every minute the band, the round picture and the words say the 
   assert.deepEqual([...seen].sort(), ['air', 'band', 'touchdown']);
 });
 
+test('over every minute the pressed part is the marked cell with the aircraft in it, and a part whose end was not seen has no cell', async () => {
+  for (const lost of [false, true]) {
+    const one = view(), minutes = momentsOf(one.insights.home.latest!);
+    if (lost) { one.insights.home.latest!.figures.takeOffAt = null; minutes.marks.takeOff = null; minutes.rows = minutes.rows.filter((r) => r.name !== 'takeOff'); }
+    const { page, end: close } = await openHome(one, { moments: async () => minutes });
+    act(() => page.find('[data-press="ins.last.move"]').focus());
+    page.key('Home');
+    const met = new Set<string>();
+    for (let i = 0; i <= 185; i++) {
+      const [part, ...others] = page.all('.wl-evening-slip__part[aria-pressed="true"]').map((b) => b.getAttribute('value')!), number = (e: Element, name: string) => Number(e.getAttribute(name)), x = number(page.find('.wl-evening-slip__now-at'), 'cx');
+      const cells = page.all('.wl-evening-slip__cell'), marked = cells.filter((c) => c.hasAttribute('data-on')), cell = cells.find((c) => c.getAttribute('data-part') === part), of = `${lost ? 'no take-off, ' : ''}${i}: ${part}`;
+      assert.deepEqual([others.length, marked.map((c) => c.getAttribute('data-part'))], [0, cell ? [part] : []], of);
+      if (cell) assert.ok(x >= number(cell, 'x') - 1.1 && x <= number(cell, 'x') + number(cell, 'width') + 1.1, `${of}, the aircraft at ${x}`);
+      met.add(`${part}${cell ? '' : ' alone'}`);
+      page.key('ArrowRight');
+    }
+    close();
+    assert.deepEqual([...met], lost ? ['before', 'out alone', 'in', 'stand alone'] : ['before', 'out', 'air', 'in', 'stand alone']);
+  }
+});
+
 test('a gap in the minutes is told, and no aircraft flies over it', async () => {
   const one = view(), d = one.insights.home.latest!, off = Date.parse(d.start!.at!), at = (m: number) => new Date(off + m * 60_000).toISOString();
   d.profile.gaps = [{ from: at(120), to: at(140) }];
