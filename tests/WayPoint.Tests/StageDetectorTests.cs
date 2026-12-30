@@ -142,7 +142,7 @@ public partial class StageDetectorTests
     [Fact]
     public void Low_level_off_then_climb_returns_to_climb()
     {
-        var f = new Flyer().TakeOff(5000).Level(150, 5000);
+        var f = new Flyer().TakeOff(5000).Level(310, 5000);
         Assert.Equal(S.Cruise, f.Stage);
         f.Change(5000, 12000);
         Assert.Equal(S.Climb, f.Stage);
@@ -247,6 +247,70 @@ public partial class StageDetectorTests
         hop.T += 600;
         hop.Run(1, _ => Ground(lon: -24));
         Assert.Equal(new StageChange(S.TaxiIn, null, StageBasis.Inferred), hop.Changes[^1]);
+    }
+
+    private static SimSample Slewed(SimSample sample) => sample with { Slew = true, GroundSpeedKt = 200 };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Slew_from_the_stand_and_down_elsewhere_is_no_flight(bool silent)
+    {
+        var f = new Flyer().Parked().Run(60, t => Slewed(Air(3000, t, 2500)));
+        if (silent) (f.T, f.Detector) = (f.T + 60, StageDetector.Restore(f.Detector.Save(), new StageRules()));
+        f.Run(60, _ => Slewed(Ground(0, true, lon: -24)));
+        Assert.True(f.Detector.Held);
+        f.Run(60, _ => Ground(lon: -24));
+        Assert.Equal([S.Prepare], f.Stages);
+        Assert.Equal((false, false, -24d), (f.Detector.Held, f.Detector.Save().AirborneSeen, f.Detector.Save().Longitude));
+        // From there it leaves as from any stand.
+        Assert.Equal([S.Prepare, S.TaxiOut, S.Climb], f.Run(10, t => Ground(10, true, lon: -24 + t * 1e-5)).Change(500, 3000).Stages);
+    }
+
+    [Theory]
+    [InlineData(0, "Prepare")]
+    [InlineData(60, "Prepare Climb TaxiIn")]
+    public void Let_go_above_its_stand_it_has_not_taken_off_until_it_flies_on(double speed, string rows)
+    {
+        SimSample Up(int t) => Ground(speed, true) with { OnGround = false, AltitudeFt = 700 - t };
+        var f = new Flyer().Parked().Run(5, t => Slewed(Up(t))).Run(10, Up).Run(2, _ => Ground(0, true)).Run(1, Up).Run(20, _ => Ground(0, true));
+        Assert.Equal(rows, string.Join(" ", f.Stages));
+        Assert.Equal(speed > 0, f.Detector.Save().AirborneSeen);
+    }
+
+    [Theory]
+    [InlineData(false, "Prepare TaxiIn OnStand")]
+    [InlineData(true, "Prepare")]
+    public void A_flight_in_a_gap_is_told_by_its_first_reading_unless_slew_was_on_before(bool before, string rows)
+    {
+        var f = new Flyer().Parked().Run(before ? 3 : 0, _ => Slewed(Ground()));
+        f.T += 900;
+        f.Run(3, _ => Slewed(Ground(lon: -24))).Run(60, _ => Ground(lon: -24));
+        Assert.Equal(rows, string.Join(" ", f.Stages));
+    }
+
+    [Fact]
+    public void Slewed_down_it_lands_without_a_time_once_slew_is_off()
+    {
+        var f = new Flyer().TakeOff(5000).Run(30, t => Slewed(Air(5000 - t, t))).Run(300, _ => Slewed(Ground()));
+        Assert.Equal(S.Climb, f.Stage);
+        f.Run(20, _ => Ground());
+        Assert.Equal(new StageChange(S.TaxiIn, null, StageBasis.Observed), f.Changes[^2]);
+        Assert.Equal(S.OnStand, f.Stage);
+    }
+
+    [Fact]
+    public void One_reading_without_slew_ends_the_hold_and_one_not_read_is_not_slew()
+    {
+        var f = new Flyer().TakeOff(5000).Run(30, t => Slewed(Air(5000, t))).Level(1, 5000);
+        Assert.False(f.Detector.Held);
+        f.Taxi();
+        Assert.Equal((S.TaxiIn, false), (f.Stage!.Value, f.Changes[^1].At is null));
+        var touched = new Flyer().TakeOff(5000).Taxi(1);
+        var contact = At(touched.T - 1);
+        Assert.Equal((S.TaxiIn, contact), (touched.Run(1, _ => Slewed(Ground())).Taxi().Stage!.Value, touched.Changes[^1].At!.Value));
+        var unread = new Flyer().TakeOff(5000).Run(10, t => Ground(10, true, lon: -25 + t * 1e-5) with { Slew = null });
+        Assert.Equal(S.TaxiIn, unread.Stage);
     }
 
     [Fact]

@@ -107,6 +107,8 @@ public sealed partial class FlightSession
     private bool _replacedUnsaved;
     /// <summary>The aircraft was seen parked with engines off and has not left, started up or gone silent since.</summary>
     private bool _seenParked;
+    /// <summary>Slew moves it off the stand it was seen on, so the next flight still begins at Prepare. No proof that it is parked now.</summary>
+    private bool _slewedFromStand;
     /// <summary>A flight cancelled in Prepare: the next Start holds its flight at Prepare, as the aircraft has not left.</summary>
     private bool _preparedBefore;
     /// <summary>What was typed for the flight held, which "Use the plan's airport" does not change.</summary>
@@ -860,7 +862,7 @@ public sealed partial class FlightSession
         _autopilotDriven = false;
         ForgetAltimeter();
         _own.Forget();
-        _seenParked = false;
+        (_seenParked, _slewedFromStand) = (false, false);
         _preparedBefore = false;
         _aircraft = null;
         _standing = null;
@@ -995,10 +997,11 @@ public sealed partial class FlightSession
         }
         JudgePlace(at, sample);
 
-        if (previous is null || at - previous > _rules.NoDataAfter) (_seenParked, _preparedBefore) = (false, false);
+        if (previous is null || at - previous > _rules.NoDataAfter) (_seenParked, _slewedFromStand, _preparedBefore) = (false, false, false);
         if (FlightPresence.Moves(sample)) _preparedBefore = false;
         // Seen standing with engines off before: only then can the next flight start at Prepare.
-        var wasParked = _seenParked;
+        var wasParked = _seenParked || _slewedFromStand;
+        _slewedFromStand = sample.Slew == true && wasParked;
         (_lastSampleAt, _sample, _readSinceLoad) = (at, sample, true);
         if (sample is { OnGround: true, AltitudeFt: { } fieldAltitude }) _departureAltitudeFt = fieldAltitude;
         for (var i = 0; i < sample.EnginesRunning.Length; i++)
@@ -1013,7 +1016,7 @@ public sealed partial class FlightSession
         if (_flight is { } stands && StaysOpen(stands))
         {
             if (!_elsewhereNow && (previous is not { } heard || at - heard > _rules.NoDataAfter)) LeaveParked(stands, previous ?? stands.State.Detector.LastAt ?? at);
-            if (_elsewhereNow && usable && !_presence.MainMenu) ReadAnew(at, sample, wasParked);
+            if (_elsewhereNow && usable && !_presence.MainMenu && sample.Slew != true) ReadAnew(at, sample, wasParked);
         }
         // Before a pick-up or the detector moves the saved position on.
         if (!_presence.MainMenu && !FlightPresence.AtNullIsland(sample) && !_elsewhereNow && (usable || !Unflown(_flight))) JudgeSilence(at, sample, previous);
@@ -1033,7 +1036,7 @@ public sealed partial class FlightSession
             // On stand stays until an engine starts, the aircraft moves or another flight is loaded.
             if (!usable) return;
             if (_loadedSinceEnd) Begin(at, sample, null);
-            else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample))
+            else if (sample.Slew != true && (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)))
                 Begin(at, sample, wasParked && sample.OnGround == true ? FlightStage.Prepare : null);
         }
         else if (Waiting)
@@ -1159,7 +1162,8 @@ public sealed partial class FlightSession
         var touched = before.Grounded == false && before.Confirmations.ContainsKey("flip");
         var landed = flight.Stages.LastOrDefault(s => s.Stage is not null)?.Stage == FlightStage.TaxiIn;
         var changes = _detector!.Process(at, sample, _pause != 0, open && (AwayFromDeparture(sample) || (_cameBack == flight.Id && _presence.IsUsable(sample))), open ? Plan?.Pushing : null,
-            open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null);
+            open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null,
+            open ? Plan?.Picked?.InitialAltitudeFt : null);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
         if (!elsewhere) saveNow |= MarkMoves(flight, at, sample, changes);
@@ -1182,7 +1186,7 @@ public sealed partial class FlightSession
         FollowLanding(flight, at, sample, previous);
 
         // One that stays open is judged once each time it parks: the landing's runway is read from the whole track.
-        if (_detector.Stage == FlightStage.OnStand && (changes.Count > 0 || !StaysOpen(flight)))
+        if (_detector is { Stage: FlightStage.OnStand, Held: false } && (changes.Count > 0 || !StaysOpen(flight)))
         {
             if (open) Park(flight, ParkedEnd(flight, LandedOn(flight)), at, changes.LastOrDefault()?.At ?? at);
             else
@@ -1613,10 +1617,12 @@ public sealed partial class FlightSession
         {
             // A detector restored after a core restart may be the only one that saw the aircraft airborne.
             KeepFlown(flight);
+            var last = IsElsewhere(flight, flight.State.Segment) ? null : flight.State.Detector;
             LeaveElsewhere(flight, at);
             var own = Own(flight);
             var taxiingIn = TaxiingIn(own.Stages, FlownFrom(own), sample);
             _detector = new StageDetector(_stageRules, taxiingIn ? FlightStage.TaxiIn : null);
+            if (last is not null) _detector.LastRead(last);
             if (HasFlown(own)) _detector.MarkAirborne();
             (_pickingUp, _pickUpFailedAt) = (true, null);
         }
@@ -1989,7 +1995,7 @@ public sealed partial class FlightSession
             false => Unread("notDriven"),
             null => View(null),
         };
-        return new Dictionary<string, ValueView>
+        var values = new Dictionary<string, ValueView>
         {
             ["aircraft"] = View(s?.AircraftTitle),
             ["pressureAltitude"] = View(s?.PressureAltitudeFt),
@@ -2012,5 +2018,9 @@ public sealed partial class FlightSession
             ["pitchDeg"] = View(s?.PitchDeg),
             ["simTime"] = SimTimeAt(state, now) ?? View(null),
         };
+        // Told only while it is so: there is nothing to say of a sim that runs as it should.
+        if (s?.Slew == true) values["slew"] = View(true);
+        if (s?.SimRate is > 0 and not 1 and var rate) values["simRate"] = View(rate);
+        return values;
     }
 }

@@ -40,6 +40,11 @@ public static class PlanRoute
     public const string NoPosition = "The aircraft doesn't report its position.";
     public const string OffRoute = "The aircraft is more than 50 NM from the planned route.";
 
+    /// <summary>So many miles in the pilot's minutes: the ground speed is in the sim's own time, which may run faster or slower. Null when too slow to tell.</summary>
+    /// <param name="simRate">One that is not read, or none a sim runs at, counts as 1.</param>
+    public static double? Minutes(double nm, double? groundSpeedKt, double? simRate) =>
+        groundSpeedKt is { } gs && gs >= SlowKt ? nm / gs * 60 / (simRate is > 0 and var rate ? rate : 1) : null;
+
     private static double Wrap(double degrees) => degrees - 360 * Math.Round(degrees / 360);
 
     /// <param name="Share">How much of the leg is flown.</param>
@@ -172,13 +177,13 @@ public static class PlanRoute
     }
 
     /// <returns>A <see cref="RoutePlace"/> or a <see cref="CantTellPlace"/>.</returns>
-    public static object Place(PlanSummary plan, double? lat, double? lon, double? groundSpeedKt, DateTimeOffset now)
+    public static object Place(PlanSummary plan, double? lat, double? lon, double? groundSpeedKt, DateTimeOffset now, double? simRate = null)
     {
         var located = Locate(plan, lat, lon);
         if (located is not Located at) return located;
         var (fixes, along, leg, share) = at;
         var here = at.Here;
-        double? Minutes(double nm) => groundSpeedKt is { } gs && gs >= SlowKt ? nm / gs * 60 : null;
+        double? Minutes(double nm) => PlanRoute.Minutes(nm, groundSpeedKt, simRate);
         DateTimeOffset? About(double? minutes) => minutes is { } m ? now.AddMinutes(m) : null;
         double? To(string ident)
         {

@@ -61,7 +61,7 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
                 s = s with { Latitude = lat, Longitude = lon };
             }
         }
-        var speed = sample.OnGround == true && sample.Slew != true ? sample.GroundSpeedKt : null;
+        var speed = sample.OnGround == true ? sample.GroundSpeedKt : null;
         return stage == FlightStage.TaxiIn ? s.Landed(at, speed, dt, first, rules) : s.Leaving(at, speed, off, engines, pushing, dt, enters, first, rules);
     }
 

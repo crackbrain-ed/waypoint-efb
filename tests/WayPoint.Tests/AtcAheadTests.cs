@@ -191,6 +191,8 @@ public sealed class AtcAheadTests
     {
         var corner = new Station("XEQQ_CTR", "134.350", StationKind.Centre, null, null, [new("XEQQ", [[[1.02, 0, 1.04, 0, 1.04, 1, 1.02, 1]]])], null, []);
         var ahead = new AtcAhead([corner], Plan, 0.5, 0.5, 360, false, SectorsTests.Made().Areas);
+        Assert.All(ahead.View.Next.Zip(new AtcAhead([corner], Plan, 0.5, 0.5, 360, false, SectorsTests.Made().Areas, simRate: 4).View.Next),
+            p => Assert.Equal(p.First.Minutes!.Value / 4, p.Second.Minutes!.Value, 6));
         var span = Assert.Single(ahead.View.Spans, s => s.Kind == "station");
         Assert.True(span.FromNm <= 0.52 * 60 && span.ToNm >= 0.54 * 60 && span.ToNm - span.FromNm < 4, $"{span}");
     }

@@ -30,7 +30,7 @@ export const always = {
   },
   'out.radar.show': { shows: 'Whether Radar is offered', reads: ['live.online', 'live.mayTrack'], shape: ['stage/ways.ts'], missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap' },
   'say.text': {
-    shows: 'The one sentence', reads: ['live.asks', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.staysOpen'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
+    shows: 'The one sentence', reads: ['live.asks', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.slew', 'live.simRate', 'live.staysOpen'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
     missing: { says: 'no sentence' }, stale: { says: "wayPoint isn't answering." }, pace: 'step',
   },
   'say.since': { shows: 'How long a step works', reads: ['live.asks', 'live.starting'], shape: ['stage/working.ts'], missing: { says: 'the ring without a time' }, stale: { says: 'it stops' }, pace: 'snap' },

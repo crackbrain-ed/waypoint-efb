@@ -471,7 +471,20 @@ public sealed record ElsewhereView(string? Airport, int Nm, bool SeenInAir);
 /// <param name="Readable">False when the recorded track can't be read.</param>
 public sealed record FiguresView(
     bool Readable, DateTimeOffset? OffBlocksAt, DateTimeOffset? TakeOffAt, DateTimeOffset? LandedAt, DateTimeOffset? OnBlocksAt,
-    double? DistanceNm, double? TrackDeg, double? ApproachLowestFt, TouchdownView? Touchdown, double? FuelUsedKg);
+    double? DistanceNm, double? TrackDeg, double? ApproachLowestFt, TouchdownView? Touchdown, double? FuelUsedKg)
+{
+    /// <summary>When slew was on between the take-off and the landing; left out where it never was.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SimStretch? Slew { get; init; }
+    /// <summary>When the sim ran faster or slower than the pilot's time, from off blocks to on blocks; left out where it never did.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RateStretch? SimRate { get; init; }
+}
+
+/// <param name="Rate">The highest.</param>
+/// <param name="Varied">It had other rates too.</param>
+public sealed record RateStretch(DateTimeOffset From, DateTimeOffset To, bool Broken, double Rate, bool Varied);
+
+/// <param name="Broken">Not all the time from the one to the other.</param>
+public sealed record SimStretch(DateTimeOffset From, DateTimeOffset To, bool Broken = false);
 
 /// <param name="RateFpm">The sim's touchdown velocity, positive. Null with pitch and bank when the values weren't seen to change.</param>
 public sealed record TouchdownView(

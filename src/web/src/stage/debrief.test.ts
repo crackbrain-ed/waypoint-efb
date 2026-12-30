@@ -40,6 +40,27 @@ test('risk 1: every state of the report has its own words and steps', () => {
   assert.match(top('pegasus-submit-countdown').questions![0].sentence.text, /^Sending your report in Pegasus in \d+ s\.$/);
 });
 
+test('slew between the take-off and the landing is said above the countdown of the report, and in the debrief', () => {
+  const at = (from: string, to: string, broken = false) => ({ from: `2026-01-01T${from}Z`, to: `2026-01-01T${to}Z`, broken }), slew = at('10:41:10', '10:44:50');
+  const said = (name: Name, on = slew) => top(with_(name, (s) => { s.flight!.figures.slew = on; })).questions?.map((q) => q.sentence.text) ?? [];
+  for (const name of ['pegasus-complete-countdown', 'pegasus-submit-countdown'] as const) {
+    const [first, second] = said(name);
+    assert.equal(first, 'Slew was on from 10:41Z to 10:44Z.');
+    assert.match(second, / in \d+ s\.$/);
+  }
+  assert.ok(!said('pegasus-send').some((x) => x.startsWith('Slew')), 'nothing goes out by itself');
+  const lines = (on?: typeof slew) => { const d = whole(); if (on) d.figures.slew = on; return belowOf(d, false).summary?.lines.filter((l) => l.text.startsWith('Slew')).map((l) => l.text) ?? []; };
+  assert.deepEqual([lines(), lines(slew), lines(at('10:41:10', '11:20:00', true)), lines(at('10:41:10', '10:41:40'))],
+    [[], ['Slew was on from 10:41Z to 10:44Z.'], ['Slew was on at times from 10:41Z to 11:20Z.'], ['Slew was on at 10:41Z.']]);
+  const both = whole(); both.figures.slew = slew;
+  assert.ok(!JSON.stringify(belowOf(both, false, true).summary).includes('Slew'), 'once on the page');
+});
+
+test('a sim that ran at another rate is one line of the debrief', () => {
+  const line = (rate: number, varied = false, broken = false) => { const d = whole(); d.figures.simRate = { from: '2026-01-01T10:41:00Z', to: '2026-01-01T10:55:00Z', broken, rate, varied }; return belowOf(d, false).summary!.lines[0].text; };
+  assert.deepEqual([line(4), line(0.5), line(8, true), line(4, false, true)], ['The sim ran at x4 from 10:41Z to 10:55Z.', 'The sim ran at x0.5 from 10:41Z to 10:55Z.', 'The sim ran at up to x8 from 10:41Z to 10:55Z.', 'The sim ran at x4 at times from 10:41Z to 10:55Z.']);
+});
+
 test('risk 1: "Report sent" is done, and "Sent by" said, only at the word of the core', () => {
   for (const state of ['current', 'waiting', 'seen', 'done', 'skipped'] as const) {
     const t = top(with_('pegasus-send', (s) => { Object.assign(asks(s, 'completePegasus'), { state, ...(state !== 'current' && state !== 'waiting' && { closedAt: s.now }) }); }));

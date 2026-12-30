@@ -195,7 +195,7 @@ public sealed partial class FlightSession
         // Put on the ground at its destination, it is taxiing in.
         if (sample.OnGround == true && _fits == true && _replacedInAir) return true;
         return CriticalPhase.Holds(_detector?.Stage, sample, _departureAltitudeFt, _stageRules)
-            || (FlightPresence.InAir(sample) && _detector?.Stage != FlightStage.Cruise && sample.HeightAboveGroundFt < _stageRules.InferCruiseHeightFt);
+            || (FlightPresence.InAir(sample) && _detector is not ({ Stage: FlightStage.Cruise } or { LevelsOff: true }) && sample.HeightAboveGroundFt < _stageRules.InferCruiseHeightFt);
     }
 
     private ElsewhereView? ElsewhereNow(StoredFlight flight)

@@ -449,7 +449,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const warning = planless || lost ? null : flight?.warning ?? null;
       const warned = warning && marks.length + (end ? 1 : 0) > 0 ? { fromNm: warning.fromNm, toNm: warning.toNm } : null;
       return {
-        ...base, here: here(), ...(warning && !base.say && { say: warningSay(warning, gs), warn: warning.kind }),
+        ...base, here: here(), ...(warning && !base.say && { say: warningSay(warning, gs, num('simRate') ?? 1), warn: warning.kind }),
         values: [
           ...(planless ? [] : [toGo]), altitude({ label: high ? 'Level' : 'Altitude', plan: planFt === null ? undefined : `plan ${level(planFt)}` }),
           ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', weighed(place?.planFuelHereKg), `The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`, landingFuel)]),

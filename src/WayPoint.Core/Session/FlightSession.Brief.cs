@@ -245,7 +245,7 @@ public sealed partial class FlightSession
     /// <summary>The estimate, else the plan's time; null without both.</summary>
     private DateTimeOffset? LandingTime(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
         BeforeTakeOff(flight, plan, now)?.Landing is { } expected ? expected
-        : PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn;
+        : PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now, _sample?.SimRate) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn;
 
     /// <summary>The box for this stage, and in cruise the warned stretch; both null where there is none.</summary>
     private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)

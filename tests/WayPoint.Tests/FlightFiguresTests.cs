@@ -32,6 +32,44 @@ public class FlightFiguresTests
     private static double Leg(double lon1, double lon2) => Geo.DistanceNm(-35, lon1, -35, lon2);
 
     [Fact]
+    public void Slew_is_kept_from_the_take_off_to_the_landing_alone()
+    {
+        void Slews(double from, double to) { for (var t = from; t <= to; t++) Add(t, At35(0, ground: false) with { Slew = true }); }
+        Slews(0, 5);
+        Stage(S.Climb, 6, 6);
+        Add(6, At35(0, ground: false) with { Slew = null });
+        Assert.Null(View.Slew);
+        Slews(10, 20);
+        Assert.Equal(new SimStretch(At(10), At(20)), View.Slew);
+        Add(21, At35(0, ground: false));
+        Slews(30, 31);
+        Assert.Equal(new SimStretch(At(10), At(31), Broken: true), View.Slew);
+        Stage(S.TaxiIn, null, 32);
+        Slews(40, 50);
+        Assert.Equal(At(31), View.Slew!.To);
+    }
+
+    [Fact]
+    public void The_sim_rate_is_kept_from_off_blocks_on()
+    {
+        void At_(double t, double? rate) => Add(t, At35(0) with { SimRate = rate });
+        At_(0, 4);
+        Stage(S.TaxiOut, 1, 1);
+        foreach (var (t, rate) in new (double, double?)[] { (2, 1), (3, null), (4, 0) }) At_(t, rate);
+        Assert.Null(View.SimRate);
+        At_(5, 4);
+        At_(6, 4);
+        Assert.Equal(new RateStretch(At(5), At(6), false, 4, false), View.SimRate);
+        At_(7, 2);
+        Assert.Equal(new RateStretch(At(5), At(7), false, 4, true), View.SimRate);
+        At_(8, 1);
+        At_(9, 4);
+        Stage(S.OnStand, 10, 10);
+        At_(11, 8);
+        Assert.Equal(new RateStretch(At(5), At(9), true, 4, true), View.SimRate);
+    }
+
+    [Fact]
     public void Distance_skips_a_gap_a_pause_and_a_jump()
     {
         Assert.Null(View.DistanceNm);

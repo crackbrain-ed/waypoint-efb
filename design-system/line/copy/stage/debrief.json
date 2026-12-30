@@ -1,5 +1,9 @@
 [
   "Your first flight",
+  "Slew was on {}.",
+  "The sim ran at {}{} {}.",
+  "up to",
+  "{}from {} to {}",
   "How it went",
   "Notes",
   "Touchdown",

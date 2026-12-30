@@ -476,6 +476,25 @@ public sealed partial class PlanFlowTests
         Assert.Equal(3, place.Upcoming.Count);
     }
 
+    [Theory]
+    [InlineData(4d, 4d)]
+    [InlineData(0.5, 0.5)]
+    [InlineData(0d, 1d)]
+    [InlineData(null, 1d)]
+    public void Every_minute_and_time_of_the_place_is_the_pilots(double? rate, double faster)
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        RoutePlace At_(double lon, double? simRate) => Assert.IsType<RoutePlace>(PlanRoute.Place(plan, -35, lon, 420, At(0), simRate));
+        IEnumerable<double> Told(RoutePlace p) => new[]
+        {
+            p.Next.Minutes, p.ToGoMinutes, p.TodMinutes, p.TocMinutes, p.Upcoming[^1].Minutes,
+            (p.LandingAbout - At(0))?.TotalMinutes, (p.TodAbout - At(0))?.TotalMinutes, (p.TocAbout - At(0))?.TotalMinutes,
+        }.Select(m => m!.Value);
+        Assert.All(Told(At_(-24.9, null)).Zip(Told(At_(-24.9, rate))), p => Assert.Equal(p.First / faster, p.Second, 3));
+        Assert.Equal(120 / 420d * 60 / faster, PlanRoute.Minutes(120, 420, rate)!.Value, 6);
+        Assert.Null(PlanRoute.Minutes(120, 20, 4));
+    }
+
     [Fact]
     public void The_stretch_goes_to_the_next_gate_with_the_plan_s_winds()
     {
