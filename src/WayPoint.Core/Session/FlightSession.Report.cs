@@ -13,27 +13,25 @@ namespace WayPoint.Core.Session;
 public sealed partial class FlightSession
 {
     private readonly IReportKeeper? _reports;
-    /// <summary>The flight finished without its report seen as sent, until the next Start or "It's sent".</summary>
-    private (string FlightId, string Callsign, bool Elsewhere)? _unsentReport;
-    /// <summary>The tracker of that flight.</summary>
-    private string? _unsentTo;
+    /// <summary>The flights finished without their report seen as sent, the newest first. Only the pilot's word or the log ends one.</summary>
+    private readonly List<ReportKept> _unsent = [];
+    private ReportKept? Reminder(string? id) => _unsent.Find(r => r.FlightId == id);
     /// <summary>The tracker of the reminder's flight, while it can be opened: here and in use. No other is given for it.</summary>
-    private PluginEntry? UnsentTracker =>
-        _unsentReport is not null && _plugins?.Filler<IFlightTracker>(_unsentTo)?.Plugin is { Usable: true } its ? its : null;
+    private PluginEntry? UnsentTracker(ReportKept? reminder) =>
+        reminder is not null && _plugins?.Filler<IFlightTracker>(reminder.Tracker)?.Plugin is { Usable: true } its ? its : null;
 
     /// <summary>
     /// The tracker that a press of this flight may open: the reminder's own, else the one of the flight held. A flight that was put away
     /// has none, but for its reminder. Known false: the flight is neither.
     /// </summary>
-    public (bool Known, string? Tracker, string Called) TrackerToOpen(string id) => _unsentReport?.FlightId == id
-        ? (true, UnsentTracker?.Id, UnsentTracker?.Called ?? "your tracker") : (HoldsFlight(id) && id != _doneId, TrackerId, TrackerName);
+    public (bool Known, string? Tracker, string Called) TrackerToOpen(string id) => Reminder(id) is { } its
+        ? (true, UnsentTracker(its)?.Id, UnsentTracker(its)?.Called ?? "your tracker") : (HoldsFlight(id) && id != _doneId, TrackerId, TrackerName);
 
-    /// <summary>This flight is the reminder's, and its tracker can be opened.</summary>
-    public bool ReminderOpens(string id) => _unsentReport?.FlightId == id && UnsentTracker is not null;
+    /// <summary>This flight has a reminder, and its tracker can be opened.</summary>
+    public bool ReminderOpens(string id) => UnsentTracker(Reminder(id)) is not null;
 
     /// <summary>The finished flight taken up from the file: for its report and for nothing else.</summary>
     private ReportKept? _takenForReport;
-    private ReportKept? _reportWritten;
     /// <summary>The flight file was not open yet, so what the small file names was not looked for: it is not written over.</summary>
     private bool _reportUnread;
 
@@ -62,7 +60,7 @@ public sealed partial class FlightSession
     private ReportView? ReportViewOf(DateTimeOffset now)
     {
         var value = _flight?.State.Report;
-        if (OpenReport() is null) return _unsentReport?.FlightId is { } left && left == _flight?.Id ? new(false, value?.Is == ReportIs.MayBeSent, false) : null;
+        if (OpenReport() is null) return Reminder(_flight?.Id) is not null ? new(false, value?.Is == ReportIs.MayBeSent, false) : null;
         var handling = Handled();
         var maybe = _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly)
             || (value?.Is == ReportIs.MayBeSent && handling?.Sends != true);
@@ -159,12 +157,10 @@ public sealed partial class FlightSession
     /// <summary>"It's sent", on Fly's reminder or where the finished flight asks.</summary>
     public CommandResult ReportSent(string id, DateTimeOffset now)
     {
-        if (_unsentReport?.FlightId != id) return AnswerReport(id, ReportIs.Sent, now) is CommandResult.Ok ? CommandResult.Ok : CommandResult.AskClosed;
+        if (Reminder(id) is not { } reminder) return AnswerReport(id, ReportIs.Sent, now) is CommandResult.Ok ? CommandResult.Ok : CommandResult.AskClosed;
         if (!KeepSaidSent(id, now)) return CommandResult.StoreUnavailable;
-        _unsentReport = null;
-        // The pilot's own word: the one thing that ends a reminder whose tracker is not here, and only the one of this flight.
-        if (_reports is { Away: true } && _reportWritten?.FlightId == id && _reports.Save(null)) _reportWritten = null;
-        else KeepReport();
+        _unsent.Remove(reminder);
+        KeepReport();
         return CommandResult.Ok;
     }
 
@@ -173,51 +169,73 @@ public sealed partial class FlightSession
     {
         if (OpenReport() is not { } open) return;
         if (!_rowsUnread && ReportViewOf(now) is { MayBeSent: true } && Say(_flight!, ReportIs.MayBeSent, SaidBy.WayPoint, now, tried: false)) _recorder.Flush(now, stamp: false);
-        (_unsentReport, _unsentTo) = ((open.FlightId, open.Callsign, false), On.Tracker);
+        Leave(open.FlightId, open.Callsign, false);
     }
+
+    private void Leave(string id, string callsign, bool elsewhere)
+    {
+        _unsent.RemoveAll(r => r.FlightId == id);
+        _unsent.Insert(0, new(id, callsign, true, elsewhere, _flight?.EndedAt) { Tracker = ReportTracker });
+    }
+
+    private string ReportTracker => On.Tracker ?? _takenForReport?.Tracker ?? "";
 
     /// <summary>A flight that stayed open was never asked about its report. It is the pilot's, unless it was seen sent, or gone from the tracker.</summary>
     private void LeaveHeldReport(StoredFlight flight)
     {
-        if (On.Tracker is not { } tracker || flight.State.Report is { Open: false }) return;
-        (_unsentReport, _unsentTo) = ((flight.Id, Plan?.Picked?.Callsign ?? "", flight.State.Report?.Is != ReportIs.MayBeSent), tracker);
-        KeepReport();
+        if (On.Tracker is null || flight.State.Report is { Open: false }) return;
+        Leave(flight.Id, Plan?.Picked?.Callsign ?? "", flight.State.Report?.Is != ReportIs.MayBeSent);
+        KeepReport(letGo: true);
     }
 
-    /// <summary>The small file says what is still to be remembered. One that can't be written is tried again on the tick.</summary>
-    private void KeepReport()
+    /// <summary>The small file says what is still to be remembered. One that can't be read or written is tried again on the tick.</summary>
+    /// <param name="letGo">The flight still held is just being put away: it asks nothing more.</param>
+    private void KeepReport(bool letGo = false)
     {
-        if (_reports is null or { Away: true } || _reportUnread) return;
-        var kept = OpenReport() is { } open ? new ReportKept(open.FlightId, open.Callsign, false)
-            : _unsentReport is { } left ? new ReportKept(left.FlightId, left.Callsign, true, left.Elsewhere) : null;
-        if (kept != _reportWritten && _reports.Save(kept, kept is { Left: false } ? On.Tracker : _unsentTo)) _reportWritten = kept;
+        if (_reports is null || _reportUnread) return;
+        if (_reports.Unread) Remind(StillOpen(_reports.Load()));
+        var open = letGo ? null : OpenReport();
+        // A flight of an older flight file ends once more: its question takes the reminder's place.
+        if (open is not null) _unsent.RemoveAll(r => r.FlightId == open.Value.FlightId);
+        _reports.Save(open is { } its ? [new(its.FlightId, its.Callsign, false, At: _flight!.EndedAt) { Tracker = ReportTracker }, .. _unsent] : _unsent);
+    }
+
+    /// <summary>What was kept is older than what this run left.</summary>
+    private void Remind(IEnumerable<ReportKept> kept) =>
+        // One whose tracker is not here stays as it is: its question may still be asked once the tracker is back.
+        _unsent.AddRange(kept.Where(k => Reminder(k.FlightId) is null).Select(k => k.Away ? k : k with { Left = true }).ToList());
+
+    /// <summary>Without those answered already, where the small file could not be written after it.</summary>
+    private List<ReportKept> StillOpen(IReadOnlyList<ReportKept> kept)
+    {
+        // Held after all, as its end never reached the flight file: its own ask speaks of the report.
+        return [.. kept.Where(k => (k.Left || k.FlightId != _flight?.Id) && !Answered(k.FlightId))];
+
+        bool Answered(string id)
+        {
+            try { return _recorder.Store.Load(id)?.State.Report is { Open: false }; }
+            catch (StoreException) { return false; }
+        }
     }
 
     /// <summary>
     /// After a start: the newest completed flight comes back when its report was left open, for the report only. When
-    /// another flight is held, or it can't be read or ended too long ago, the reminder on Fly is what is left.
+    /// another flight is held, or it can't be read or ended too long ago, the reminder on Fly is what is left. So it is of every other.
     /// </summary>
     private void TakeUpReport(DateTimeOffset now)
     {
         _reportUnread = _recorder.Store is ReopeningStore { IsOpen: false };
         if (_reports is null || _reportUnread) return;
-        if (_reports.Load() is not { } kept) return;
-        (_reportWritten, _unsentTo) = (kept, _reports.Tracker);
-        // Held after all, as its end never reached the flight file: its own ask speaks of the report.
-        if (kept.FlightId == _flight?.Id) return;
-        if (_reports.Away)
-        {
-            // Without its tracker there is no question to ask and nothing to press: Fly's line alone is true.
-            _unsentReport ??= (kept.FlightId, kept.Callsign, kept.Elsewhere);
-            return;
-        }
+        var all = StillOpen(_reports.Load());
+        // Without its tracker there is no question to ask and nothing to press: Fly's line alone is true.
         // An aircraft that only stands in the sim is no flight yet.
-        if (kept.Left || _flight is not (null or { Status: FlightStatus.Open, Active: false, Start: null }) || Newest(kept.FlightId) is not { } flight
-            || now - (flight.EndedAt ?? flight.LastSavedAt ?? flight.StartedAt) > ReportAskedFor)
+        if (all.Find(k => k is { Left: false, Away: false }) is not { } kept || _flight is not (null or { Status: FlightStatus.Open, Active: false, Start: null })
+            || Newest(kept.FlightId) is not { } flight || now - (flight.EndedAt ?? flight.LastSavedAt ?? flight.StartedAt) > ReportAskedFor)
         {
-            _unsentReport ??= (kept.FlightId, kept.Callsign, kept.Elsewhere);
+            Remind(all);
             return;
         }
+        Remind(all.Where(k => k != kept));
         var saved = flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt;
         if (_flight is not null)
         {

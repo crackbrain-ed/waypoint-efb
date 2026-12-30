@@ -58,7 +58,9 @@ public sealed class PinnedFlightFileTests
         var app = new PilotApp("own", "Example Tool", $@"C:\ExampleApps\{Marker}.exe", Marker, true, AppMoment.BeforeSim, true, $"--key {Marker}", $"example/{Marker}");
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(PinnedRun.Everything with { Apps = [app], Planner = PlannerId.Parse(Marker) }));
         Assert.True(RealSources.Slot(folder.Path, new FakeProtector(), _ => { }).Save(SecretKey.Parse(Marker + Marker)!));
-        Assert.True(ReportKeeperFile.For(Support.BuiltIns(), folder.Path, _ => { })!.Save(new(Marker, "WPT101", true)));
+        var reminders = ReportKeeperFile.For(Support.BuiltIns(), folder.Path, _ => { })!;
+        Assert.Empty(reminders.Load());
+        Assert.True(reminders.Save([new(Marker, "WPT101", true) { Tracker = "pegasus" }]));
         // The parts of the setup as the reset knows them, a folder with a file in it, and what is kept beside them.
         string[] parts = [.. FolderReset.SettingsParts.Select(p => Path.HasExtension(p) ? p : $"{p}/one/marked"), OutsideCalls.FileName, "vatsim-events.json", "aircraft.json",
             "simbrief-profiles.json", "simbrief-airframes.json", "vamsys-airport.json", JumpseatPressFile.FileName, BookingPressFile.FileName, WayPoint.Core.Updates.AppVersionsFile.FileName, "settings.unreadable.json", "pegasus-report.json",

@@ -197,15 +197,68 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Assert.Null(Snap().UnsentReport);
     }
 
+    private (string? Flight, int? Count) Reminds => (Snap().UnsentReportFlight, Snap().UnsentReportCount);
+
+    /// <summary>Two flights with one callsign, and a third Dispatch: each is answered for itself, over restarts.</summary>
     [Fact]
-    public void The_next_booking_ends_the_reminder()
+    public void Every_open_report_keeps_its_reminder_until_the_pilot_answers_for_it()
     {
-        var id = Fly();
-        Assert.Equal(CommandResult.Ok, FlyOn(id));
-        Assert.True(File.Exists(Kept));
-        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), At(_now)));
-        Assert.Null(Snap().UnsentReport);
+        var first = Fly();
+        Assert.Equal(CommandResult.Ok, FlyOn(first));
+        var alone = File.ReadAllText(Kept);
+        var second = Fly(_now + 10);
+        _now += 5010;
+        // While the second one asks, the first is only remembered.
+        Assert.Equal((first, null), Reminds);
+        Assert.Equal(CommandResult.Ok, FlyOn(second));
+        var ended = _store.Load(second)!.EndedAt;
+        Assert.Equal((second, 2), Reminds);
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), At(++_now)));
+        // The tracker's line names no flight, so what comes now is not taken for one of these.
+        Log(TrackerSign.ReportSending);
+        Second();
+        Assert.Equal((second, 2), Reminds);
+        Assert.Equal(CommandResult.Ok, _session.Cancel(_session.FlightId!, At(++_now)));
+        for (var i = 0; i < 2; i++)
+        {
+            Restart();
+            Assert.Equal((second, 2), Reminds);
+            Assert.Equal(("XAMPLE1", ended, "pegasus"), (Snap().UnsentReport, Snap().UnsentReportAt, Snap().UnsentReportTracker));
+            Assert.All([first, second], id => Assert.True(_session.ReminderOpens(id)));
+        }
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(second, At(_now)));
+        Assert.Equal((first, null), Reminds);
+        Assert.Equal((ReportIs.Sent, false), (_store.Load(second)!.State.Report!.Is, _store.Load(first)!.State.Report!.Is == ReportIs.Sent));
+        Assert.Equal(alone, File.ReadAllText(Kept));
+        Assert.Equal(CommandResult.AskClosed, _session.ReportSent(second, At(_now)));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(first, At(_now)));
+        Assert.Equal((null, null), Reminds);
         Assert.False(File.Exists(Kept));
+    }
+
+    /// <summary>Months old, deleted from the logbook, or its flight file from a backup: the reminder waits for its answer all the same.</summary>
+    [Fact]
+    public void A_reminder_outlives_its_flight_and_one_answered_does_not_come_back()
+    {
+        var first = Fly();
+        Assert.Equal(CommandResult.Ok, FlyOn(first));
+        var second = Fly(_now + 10);
+        _now += 5010;
+        Assert.Equal(CommandResult.Ok, FlyOn(second));
+        _store.Discard(first);
+        Restart(TimeSpan.FromDays(90));
+        Assert.Equal((second, 2), Reminds);
+        // The file is held as the pilot answers, and wayPoint ends before it can be written.
+        using (File.Open(Kept, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.Equal(CommandResult.Ok, _session.ReportSent(second, At(_now)));
+            Restart();
+        }
+        Assert.Equal((first, null), Reminds);
+        Second();
+        Assert.DoesNotContain(second, File.ReadAllText(Kept));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(first, At(_now)));
+        Assert.Equal((null, null), Reminds);
     }
 
     [Fact]
@@ -343,10 +396,10 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Assert.Equal((id, "XAMPLE1"), (Snap().UnsentReportFlight, Snap().UnsentReport));
         Assert.Null(Snap().Flight?.Report);
         Assert.Equal(CommandResult.NoFlight, _session.SendReport(id, At(_now)));
-        // Another flight takes the line off Fly, and leaves the file.
+        // Another flight leaves the line and the file.
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.SimBriefOffline), At(++_now)));
         Second();
-        Assert.Null(Snap().UnsentReportFlight);
+        Assert.Equal(id, Snap().UnsentReportFlight);
         Assert.Equal(was, File.ReadAllText(Kept));
         Assert.Equal(CommandResult.Ok, _session.Cancel(_session.FlightId!, At(++_now)));
         Assert.Equal(0, _presses);
@@ -390,12 +443,11 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
         var later = Fly(_now + 10);
         _now += 5010;
         Assert.NotEqual(first, later);
-        Assert.Null(Snap().UnsentReportFlight);
+        Assert.Equal(first, Snap().UnsentReportFlight);
         Assert.Equal(CommandResult.Ok, FlyOn(later));
-        Assert.Equal(later, Snap().UnsentReportFlight);
-        Assert.Equal(CommandResult.AskClosed, _session.ReportSent(first, At(_now)));
+        Assert.Equal((later, 2), (Snap().UnsentReportFlight, Snap().UnsentReportCount));
         Assert.Equal(CommandResult.Ok, _session.ReportSent(later, At(_now)));
-        Assert.Null(Snap().UnsentReportFlight);
+        Assert.Equal(first, Snap().UnsentReportFlight);
         Second();
         Assert.Equal(was, File.ReadAllText(Kept));
 
@@ -404,27 +456,29 @@ public sealed class ReportKeptLaterTests : ReportKeptSetUp
         Assert.Equal(first, Snap().UnsentReportFlight);
     }
 
-    /// <summary>One that is not valid is nobody's reminder: it stays until the next report takes its place. One that can't be opened may be one.</summary>
+    /// <summary>One that is not valid is nobody's reminder: it stays until the next report takes its place. One that can't be opened may be one, and is read later.</summary>
     [Theory]
     [InlineData("{ not", true)]
     [InlineData("null", true)]
     [InlineData("{}", true)]
-    [InlineData("{ not", false)]
-    public void An_invalid_file_does_not_keep_a_later_report_out_and_one_that_is_held_does(string text, bool opens)
+    [InlineData("""{"flightId":"example","callsign":"WPT101","left":true}""", false)]
+    public void An_invalid_file_does_not_keep_a_later_report_out_and_one_that_is_held_is_not_written_over(string text, bool opens)
     {
         File.WriteAllText(Kept, text);
         _plugins = Without("failed");
-        using (opens ? null : File.Open(Kept, FileMode.Open, FileAccess.Read, FileShare.None)) Restart();
+        string id;
+        using (opens ? null : File.Open(Kept, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Restart();
+            id = Fly(_now + 10);
+            _now += 5010;
+            Assert.Equal(CommandResult.Ok, FlyOn(id));
+        }
         Second();
-        Assert.Equal(text, File.ReadAllText(Kept));
-        var id = Fly(_now + 10);
-        _now += 5010;
-        Assert.Equal(CommandResult.Ok, FlyOn(id));
-        Second();
-        if (opens) Assert.Contains(id, File.ReadAllText(Kept));
-        else Assert.Equal(text, File.ReadAllText(Kept));
+        Assert.Contains(id, File.ReadAllText(Kept));
+        Assert.Equal((id, opens ? null : 2), (Snap().UnsentReportFlight, Snap().UnsentReportCount));
         Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
-        Second();
+        Assert.Equal(opens ? null : "example", Snap().UnsentReportFlight);
         Assert.Equal(!opens, File.Exists(Kept));
     }
 
@@ -736,7 +790,7 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
         }
         // Its end reached the small file and not the flight file.
         _session.Shutdown(At(1500));
-        Keeper().Save(new(id!, "WPT101", false));
+        File.WriteAllText(Kept, $$"""{"flightId":"{{id}}","callsign":"WPT101","left":false}""");
         _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
         _session = Open(_store);
@@ -789,10 +843,13 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
     [InlineData("""{"flightId":"example","callsign":"WPT101 <b>","left":true}""", "")]
     [InlineData("""{"flightId":"example","callsign":null,"left":true}""", "")]
     [InlineData("""{"flightId":"example","callsign":"WPT101","left":true}""", "WPT101")]
-    public void The_small_file_is_not_trusted(string text, string? callsign)
+    [InlineData("""{"flightId":"example","callsign":"WPT101","left":true,"older":"none"}""", "WPT101")]
+    [InlineData("""{"flightId":"example","callsign":"WPT101","left":true,"older":[{"flightId":7},null,{"flightId":"example"},{"flightId":"older","callsign":"WPT102"}]}""", "WPT101,WPT102")]
+    [InlineData("""{"flightId":7,"older":[{"flightId":"older","callsign":"WPT102"}]}""", "WPT102")]
+    public void The_small_file_is_not_trusted(string text, string? callsigns)
     {
         File.WriteAllText(Kept, text);
-        Assert.Equal(callsign, Keeper().Load()?.Callsign);
+        Assert.Equal(callsigns, Keeper().Load() is { Count: > 0 } kept ? string.Join(',', kept.Select(k => k.Callsign)) : null);
         Assert.DoesNotContain(_log, l => l.Contains(_folder.Path, StringComparison.OrdinalIgnoreCase));
     }
 
@@ -800,12 +857,16 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
     public void A_small_file_that_can_not_be_written_is_said_once_and_tried_again()
     {
         var keeper = Keeper();
+        ReportKept[] kept = [new("example", "WPT101", true) { Tracker = "pegasus" }, new("older", "WPT101", true, true, At(1)) { Tracker = "pegasus" }];
+        Assert.Empty(keeper.Load());
         Directory.CreateDirectory(Kept + ".tmp");
-        Assert.False(keeper.Save(new("example", "WPT101", true)));
-        Assert.False(keeper.Save(new("example", "WPT101", true)));
+        Assert.False(keeper.Save(kept));
+        Assert.False(keeper.Save(kept));
         Assert.Single(_log);
         Directory.Delete(Kept + ".tmp");
-        Assert.True(keeper.Save(new("example", "WPT101", true)));
-        Assert.Equal(new ReportKept("example", "WPT101", true), keeper.Load());
+        Assert.True(keeper.Save(kept));
+        Assert.Equal(kept, Keeper().Load());
+        // What a version before 1.0.19 reads of it.
+        Assert.StartsWith("""{"flightId":"example","callsign":"WPT101","left":true""", File.ReadAllText(Kept));
     }
 }
