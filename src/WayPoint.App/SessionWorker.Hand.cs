@@ -79,8 +79,11 @@ public sealed partial class SessionWorker
     /// <param name="back">Asked for by the wayPoint that dispatched the flight, not by the pilot.</param>
     private Task<bool> GiveHandAsync(bool back) => Command((s, now) =>
     {
-        if (!_hasHand || AtPress(s, now) || (back && (_byPress || !NotDispatchedHere(s)))) return false;
-        (_hasHand, _tookOver, _byPress, _handFree) = (false, false, !back, null);
+        if (!_hasHand || (back && (_byPress || s.OwnFlight))) return false;
+        // Before the look at what is at work: a window that begins after it asks MayAct, and finds the hand gone.
+        _hasHand = false;
+        if (AtPress(s, now)) return !(_hasHand = true);
+        (_tookOver, _byPress, _handFree) = (false, !back, null);
         // A countdown for the apps and a Dispatch that waits would go on where nobody sees them.
         _closing.Needs(false, default);
         SeeClosing(s);
@@ -91,9 +94,9 @@ public sealed partial class SessionWorker
         return true;
     });
 
-    /// <summary>Something goes out, waits in a window of wayPoint's, or counts down to it.</summary>
+    /// <summary>Something goes out, is worked on in a window, or counts down to it. A window that waits for the pilot is none.</summary>
     private bool AtPress(FlightSession s, DateTimeOffset now) => Volatile.Read(ref _acts) > 0 || _pressing is not null || _sending is not null || _busy.Count + _busyApps.Count > 0
-        || Jumpseating || _plans is { } plans && (plans.HandOver?.Busy == true || plans.Booking?.Busy == true || plans.Filing?.Busy == true || plans.Lists?.Switching == true)
+        || Jumpseating || _plans is { } plans && (plans.HandOver?.Works == true || plans.Booking?.Works == true || plans.Filing?.Works == true || plans.Lists?.Switching == true)
         || s.Snapshot(now) is var told && (told.Tracker is not null || told.Flight?.Asks.Any(a => a.Countdown is not null) == true);
 
     /// <summary>Whether its report is sent nobody here can tell, so no app is closed after it.</summary>

@@ -409,13 +409,13 @@ public sealed class AppsHostTests
     private const string ExamplePath = @"C:\ExampleApps\Example Tool\ExampleTool.exe";
     private static readonly string ExampleTool = AppScan.IdOf(ExamplePath);
 
-    private static string Hash(InventedPc pc, string path)
+    internal static string Hash(InventedPc pc, string path)
     {
         using var file = pc.Pc.Open(path);
         return file!.Sha256;
     }
 
-    private static TempFolder WithApps(params PilotApp[] apps)
+    internal static TempFolder WithApps(params PilotApp[] apps)
     {
         var folder = new TempFolder();
         new JsonSettingsStore(Path.Combine(folder.Path, "replay"), _ => { }).Save(SetupSettings.Empty with { Apps = apps });

@@ -209,20 +209,26 @@ public sealed partial class SessionWorker
     /// </summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> OpenTrackerAsync(string id)
     {
-        if (!_hasHand) return await Command((_, _) => CommandResult.OtherHasHand);
         if (!(await Command((s, _) => s.TrackerToOpen(id))).Known) return await Command((_, _) => CommandResult.NoFlight);
-        // Asked once more, last before anything is brought: "It's sent" or a Start may have come in between.
-        var ((known, tracker, called), held) = await Command((s, _) => (s.TrackerToOpen(id), s.HoldsFlight(id)));
-        if (!known) return await Command((_, _) => CommandResult.NoFlight);
-        if (_plans?.Front is not { } front || tracker is null) return await Command((_, _) => CommandResult.ToolNotFound);
+        // Asked once more, last before anything is brought: "It's sent" or a Start may have come in between. Counted with the yes: the
+        // hand is not given until it is over.
+        var (refused, tracker, called, held) = await Command((s, _) =>
+        {
+            var (known, tracker, called) = s.TrackerToOpen(id);
+            CommandResult? no = !_hasHand ? CommandResult.OtherHasHand : !known ? CommandResult.NoFlight : _plans?.Front is null || tracker is null ? CommandResult.ToolNotFound : null;
+            if (no is null) Interlocked.Increment(ref _acts);
+            return (no, tracker, called, s.HoldsFlight(id));
+        });
+        if (refused is { } why) return await Command((_, _) => why);
         FrontResult result;
-        try { result = await front.BringAsync(tracker, _stop.Token); }
+        try { result = await _plans!.Front!.BringAsync(tracker!, _stop.Token); }
         catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
         catch (Exception e)
         {
             _log?.Invoke($"Opening {called} failed: {e.GetType().Name}");
             result = FrontResult.Failed;
         }
+        finally { Interlocked.Decrement(ref _acts); }
         if (result == FrontResult.Hidden) _log?.Invoke($"Opening {called}: it runs with its window hidden, nothing started.");
         // A cancel committed during the action answers as no flight, not as a success. A reminder answered meanwhile is no fault.
         return await Command((s, _) => held && !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch

@@ -253,6 +253,7 @@ public sealed partial class SessionWorker
 
         public void At(string icao) => worker._work.Writer.TryWrite((s, now) => { if (Site.Airline == worker.PilotsAirline) worker.AirportSeen(s, icao, Site.Start.Host, now); });
 
+        public bool MayAct => worker._hasHand;
         public bool SwitchedOn => worker._plans?.Setup.Of(Site.Airline).On(SettingUse.Book) == true;
 
         public void NoWindow() => InBrowser(false);

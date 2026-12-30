@@ -17,6 +17,8 @@ public interface IPlanHandOver
 
     /// <summary>A job is running.</summary>
     bool Busy => false;
+    /// <summary>A press or wayPoint's own way to it is under way: the window does not merely wait for the pilot.</summary>
+    bool Works => Busy;
 }
 
 /// <param name="Pressed">The one press of this Start is used already.</param>
@@ -37,6 +39,8 @@ public interface IPlanJobTold
     void NotPressed();
     /// <summary>The pilot's switch, as it is now: asked again when the press goes to the plugin and to the page.</summary>
     bool SwitchedOn { get; }
+    /// <summary>This wayPoint acts. While it doesn't, nothing is done in the window, which stays as it is. Any thread.</summary>
+    bool MayAct => true;
     void BriefingSeen();
     /// <summary>wayPoint's own browser can't run on this PC.</summary>
     void NoWindow();

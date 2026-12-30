@@ -27,7 +27,7 @@ public sealed class HandMark : IHandMark
 
     private readonly object _gate = new();
     private readonly string _name;
-    private readonly EventWaitHandle? _asked, _askedBack, _refused;
+    private EventWaitHandle? _asked, _askedBack, _refused;
     private readonly List<RegisteredWaitHandle> _hears = [];
     private EventWaitHandle? _mark;
     private bool _over;
@@ -35,7 +35,19 @@ public sealed class HandMark : IHandMark
     public HandMark(string name)
     {
         _name = $@"Local\{name}";
-        (_asked, _askedBack, _refused) = (Open("-asked", out _), Open("-asked-back", out _), Open("-refused", out _));
+        Reach();
+    }
+
+    /// <summary>One that could not be opened belonged to a wayPoint with more rights, and may be gone with it.</summary>
+    private void Reach()
+    {
+        lock (_gate)
+        {
+            if (_over) return;
+            _asked ??= Open("-asked", out _);
+            _askedBack ??= Open("-asked-back", out _);
+            _refused ??= Open("-refused", out _);
+        }
     }
 
     public Func<bool, Task<bool>>? Asked { get; set; }
@@ -60,6 +72,7 @@ public sealed class HandMark : IHandMark
                 return false;
             }
             _mark = mark;
+            Reach();
             // What was asked of the holder before is not asked of this one.
             foreach (var (asks, back) in new[] { (_asked, false), (_askedBack, true) })
             {
@@ -103,6 +116,7 @@ public sealed class HandMark : IHandMark
 
     public async Task<HandAnswer> AskAsync(CancellationToken ct)
     {
+        Reach();
         _refused?.Reset();
         _asked?.Set();
         for (var began = Stopwatch.GetTimestamp(); Stopwatch.GetElapsedTime(began) < AnswersWithin; await Task.Delay(LooksEvery, ct))
@@ -114,7 +128,11 @@ public sealed class HandMark : IHandMark
         return HandAnswer.Silent;
     }
 
-    public void AskBack() => _askedBack?.Set();
+    public void AskBack()
+    {
+        Reach();
+        _askedBack?.Set();
+    }
 
     public void Dispose()
     {

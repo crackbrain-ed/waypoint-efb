@@ -98,6 +98,7 @@ public sealed partial class SessionWorker
             if (!Stopped) s.FilingStepped(id, step);
         });
 
+        public bool MayAct => worker._hasHand;
         public bool SwitchedOn => worker._plans?.Setup.Of(Network).On(SettingUse.File) == true;
 
         /// <summary>The ID can change before the job is stopped: no press under another one.</summary>
