@@ -4,6 +4,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Session;
@@ -117,7 +118,7 @@ public sealed partial class FlightSession
             RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
-            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), LandingUnseen = flight.State.LandingUnknown, TrackedBefore = flight.State.TrackedBefore,
+            EndedAsPlanned = EndedAsPlanned(flight, plan.Picked), Yours = YoursFor(flight.State),
             ReportSent = plan.ReportSending && plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done",
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
         };
@@ -126,6 +127,76 @@ public sealed partial class FlightSession
     private const double SameDistanceNm = 0.5;
     private ((double Lat, double Lon, double Nm) Of, IReadOnlyList<string> Codes)? _endScan;
 
+    /// <summary>The one reason that is told: what hides most of the flight goes first.</summary>
+    private static ReportYours? YoursFor(SavedState state) => state switch
+    {
+        { LandingUnknown: true } => ReportYours.LandingUnseen,
+        { TrackedBefore: true } => ReportYours.TrackedBefore,
+        { ReportMarks.SlewedDown: true } => ReportYours.SlewedDown,
+        { ReportMarks.LeftElsewhere: true } => ReportYours.LeftElsewhere,
+        { ReportMarks.Interrupted: true } => ReportYours.Interrupted,
+        { ReportMarks.Froze: true } => ReportYours.Froze,
+        { ReportMarks.TrackedLate: true } => ReportYours.TrackedLate,
+        _ => null,
+    };
+
+    /// <summary>True when that was not known yet; it is still to be saved.</summary>
+    private bool Mark(StoredFlight flight, Func<ReportMarks, ReportMarks> seen)
+    {
+        var marks = flight.State.ReportMarks ?? new();
+        var now = seen(marks);
+        if (now == marks) return false;
+        flight.State.ReportMarks = now == new ReportMarks() ? null : now;
+        _recorder.Touch();
+        return true;
+    }
+
+    private static bool OffBlocks(StoredFlight flight) =>
+        HasFlown(flight) || flight.State.Detector.AirborneSeen || flight.Stages.Any(s => s.Stage is not (null or FlightStage.Prepare));
+
+    /// <summary>Before the detector's state of this sample is kept: where the aircraft stood, and whether it flew, are still those of the sample before.</summary>
+    private bool MarkMoves(StoredFlight flight, SimSample sample, IReadOnlyList<StageChange> changes)
+    {
+        var before = flight.State.Detector;
+        var marked = false;
+        if (!OffBlocks(flight) && changes.Any(c => c.Stage is not (null or FlightStage.Prepare)) && before is { Grounded: true, Latitude: { } lat, Longitude: { } lon }
+            && Plan?.Picked?.Origin is { Lat: { } fromLat, Lon: { } fromLon } && Geo.DistanceNm(lat, lon, fromLat, fromLon) > PlanFlow.AtOriginNm)
+            marked = Mark(flight, m => m with { LeftElsewhere = true });
+        if (before.Grounded == false && FlightPresence.Grounded(sample) is { } down)
+        {
+            var slews = sample.Slew == true;
+            marked |= Mark(flight, m => m with { SlewedDown = down && (m.SlewedDown || slews || _slewedInAir) });
+            _slewedInAir = !down && slews;
+        }
+        // The sim was closed while wayPoint was. A start time that can't be read tells nothing.
+        if (OffBlocks(flight) && flight.State.SimStartedAt is { } was && _simStartedAt is { } its && was != its)
+            marked |= Mark(flight, m => m with { Interrupted = true });
+        return marked;
+    }
+
+    private bool _slewedInAir;
+
+    /// <summary>Asked before a reading, a pause or a tick is taken in: how long the sim has been silent since the last reading or pause.</summary>
+    private void MarkFreeze(DateTimeOffset now)
+    {
+        if (!_connected || _pause != 0 || (_lastSampleAt is { } read && !(read < _since) ? read : _since) is not { } from || now - from <= TrackerRules.FreezeLimit
+            || _flight is not { Status: FlightStatus.Open or FlightStatus.Interrupted, State: { Stopped: false, Detector.Grounded: false } } flight) return;
+        // Not stamped: the time of the last save is that of the last reading.
+        if (Mark(flight, m => m with { Froze = true })) _recorder.Flush(now, stamp: false);
+    }
+
+    /// <summary>The flight whose log was read to its end once it was off blocks: only a line read after that was surely written after it.</summary>
+    private string? _readOffBlocks;
+
+    private void MarkTracked(StoredFlight flight, PlanFlow plan, TrackerRead read, DateTimeOffset now)
+    {
+        // Once the report is on its way out, a new start is the next flight's.
+        var next = flight.Status == FlightStatus.Completed && (plan.ReportSending || read.Signs.TakeWhile(s => s != TrackerSign.TrackingStarted).Contains(TrackerSign.ReportSending));
+        if (_readOffBlocks == flight.Id && !next && read.Signs.Contains(TrackerSign.TrackingStarted) && Mark(flight, m => m with { TrackedLate = true }))
+            _recorder.Flush(now, stamp: false);
+        _readOffBlocks = read.Readable && OffBlocks(flight) ? flight.Id : null;
+    }
+
     /// <summary>By the last place of its own recording, so that it holds after a restart and with another aircraft loaded. Null: can't be told.</summary>
     private bool? EndedAsPlanned(StoredFlight flight, PlanSummary? plan)
     {
@@ -133,7 +204,7 @@ public sealed partial class FlightSession
             || plan is not { Origin: var from, Destination: { Lat: { } toLat, Lon: { } toLon } to }) return null;
         var off = Geo.DistanceNm(lat, lon, toLat, toLon);
         if (off > PlanFlow.AtOriginNm) return false;
-        if (flight.State.LandingUnknown || flight.State.TrackedBefore) return null;
+        if (YoursFor(flight.State) is not null) return null;
         // A stand far out at the destination and a landing at its neighbour look the same from here.
         if (from.Icao != to.Icao && (from is not { Lat: { } fromLat, Lon: { } fromLon } || Geo.DistanceNm(lat, lon, fromLat, fromLon) <= off + SameDistanceNm)) return null;
         var nearer = off - SameDistanceNm;

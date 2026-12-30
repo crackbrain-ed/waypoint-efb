@@ -105,6 +105,7 @@ public sealed partial class FlightSession
             flight.State.TrackedBefore = false;
             _recorder.Touch();
         }
+        MarkTracked(flight, plan, read, now);
         Apply(plan.Tracker(read, Moved(flight), now), now);
     }
 

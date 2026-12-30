@@ -1704,7 +1704,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     /// <summary>Booked and flown to the stand, with Pegasus's "Completed" read. Gives the last sample.</summary>
     private SimSampled Stand(double destinationMovedDeg) => Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + destinationMovedDeg } });
 
-    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880, bool logged = true, Action? atTheGate = null)
+    private SimSampled Stand(Func<PlanSummary, PlanSummary> plan, Func<string, string>? raw = null, int seconds = 2880, bool logged = true, Action? atTheGate = null, Func<SimSample, SimSample>? flown = null)
     {
         var example = Support.Example();
         var signals = example.Signals().TakeWhile(s => s.At <= example.StartUtc.AddSeconds(seconds)).ToList();
@@ -1712,7 +1712,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         SimSampled? last = null;
         foreach (var given in signals)
         {
-            var signal = given is SimConnected there ? there with { StartedAt = _simBegan } : given;
+            var signal = given switch { SimConnected there => there with { StartedAt = _simBegan }, SimSampled s when flown is not null => s with { Sample = flown(s.Sample) }, _ => given };
             if (!started && signal.At >= example.StartUtc.AddSeconds(20))
             {
                 started = true;
@@ -1793,7 +1793,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         }
         Seconds(10);
         Assert.Equal(at == "the departure" ? FlightStatus.Open : FlightStatus.Completed, Flight().Status);
-        Log(TrackerSign.TrackingStarted, TrackerSign.Completed);
+        Log(TrackerSign.Completed);
 
         Assert.Equal(sent ? TrackerStep.Complete : null, Press(end));
         Assert.Equal(sent ? TrackerStep.Submit : null, Press(Summary));
@@ -1933,7 +1933,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         if (how == "restarted, with more fuel") parked = parked with { Sample = parked.Sample with { FuelKg = last.Sample.FuelKg + 100 } };
         Seconds(parked, 15);
         Assert.Equal(FlightStatus.Completed, Flight().Status);
-        Log(TrackerSign.TrackingStarted, TrackerSign.Completed);
+        Log(TrackerSign.Completed);
 
         Assert.Equal(sent ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
         Assert.Equal(sent ? TrackerStep.Submit : null, PressOn(parked, Summary));
@@ -1942,6 +1942,165 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         // The press on the phone and on the PC is the same one.
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, _now));
         Assert.Null(PressOn(parked, TheEnd));
+    }
+
+    /// <summary>In the cruise, where <paramref name="how"/> happens, then on to the stand. Gives the last sample.</summary>
+    private SimSampled Flown(string how)
+    {
+        _setup = _setup with { SubmitReport = true };
+        var example = Support.Example();
+        var all = example.Signals().OfType<SimSampled>().Where(s => s.At <= example.StartUtc.AddSeconds(2880)).ToList();
+        var touchdown = all.FindIndex(s => s.At > example.StartUtc.AddSeconds(2600) && s.Sample.OnGround == true);
+        var cruise = all.FindIndex(s => s.At > example.StartUtc.AddSeconds(1400));
+        void Quiet(int seconds) => _session.Tick(_now = _now.AddSeconds(seconds));
+        void Resume() => Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, _now));
+
+        _now = example.StartUtc.AddSeconds(-90);
+        OpenAgain();
+        // The log is read for the first time here: when its start was written is not known.
+        var last = Stand(p => how == "left from another airport" ? p with { Origin = p.Origin with { Lon = p.Origin.Lon - 0.2 } } : p, seconds: 1400,
+            atTheGate: () => { if (how == "loaded again at the gate") _session.Handle(new SimFlightLoaded(_now, false, false)); });
+        switch (how)
+        {
+            case "tracked anew in the cruise": Log(TrackerSign.TrackingStarted); break;
+            case "a start read after the log was not": _session.TrackerArrived(_session.TrackerWatch()!, TrackerRead.Unreadable, _now); Log(TrackerSign.TrackingStarted); break;
+            case "frozen for 2 min": Quiet(119); break;
+            case "frozen for longer": _now = _now.AddSeconds(120); break;
+            case "frozen for longer, wayPoint restarted in it" or "wayPoint restarted, the old start read again" or "MSFS closed while wayPoint was":
+                if (how.StartsWith("frozen", StringComparison.Ordinal)) Quiet(121);
+                if (how.StartsWith("MSFS", StringComparison.Ordinal)) _simBegan = _now.AddSeconds(30);
+                OpenAgain();
+                Resume();
+                SimThere();
+                Feed(last, s => s);
+                if (how.EndsWith("again", StringComparison.Ordinal)) Log(TrackerSign.TrackingStarted);
+                break;
+            case "paused for 10 min":
+                _session.Handle(new SimPaused(_now, 1));
+                Quiet(600);
+                _session.Handle(new SimPaused(_now, 0));
+                break;
+            case "MSFS closed" or "MSFS closed after Resume":
+                if (how.EndsWith("Resume", StringComparison.Ordinal))
+                {
+                    OpenAgain();
+                    Resume();
+                    SimThere();
+                }
+                _session.Handle(new SimClosed(_now));
+                Quiet(30);
+                SimThere();
+                Feed(last, s => s);
+                if (Flight().Status == FlightStatus.Interrupted) Resume();
+                break;
+            case "another flight loaded":
+                _session.Handle(new SimFlightLoaded(_now, false, false));
+                Feed(last, s => s);
+                Resume();
+                break;
+        }
+        for (var i = cruise; i < all.Count; i++)
+        {
+            var slews = how switch
+            {
+                "slewed in the cruise" => i < cruise + 60, "slewed on the approach" => i < touchdown - 5,
+                "slewed down, on in the air" => i > touchdown - 60 && i < touchdown, "slewed down, on at the ground" => i == touchdown, _ => false,
+            };
+            Feed(last = all[i], s => s with { Slew = slews });
+        }
+        Assert.Equal(FlightStatus.Completed, Flight().Status);
+        Log(TrackerSign.Completed);
+        return last;
+    }
+
+    [Theory]
+    [InlineData("nothing")]
+    [InlineData("loaded again at the gate")]
+    [InlineData("slewed in the cruise")]
+    [InlineData("slewed on the approach")]
+    [InlineData("paused for 10 min")]
+    [InlineData("frozen for 2 min")]
+    [InlineData("a start read after the log was not")]
+    [InlineData("wayPoint restarted, the old start read again")]
+    public void A_flight_that_went_as_planned_sends_its_own_report(string how)
+    {
+        var parked = Flown(how);
+        Assert.Equal(TrackerStep.Complete, PressOn(parked, TheEnd));
+        Assert.Equal(TrackerStep.Submit, PressOn(parked, Summary));
+        Assert.Null(_store.Load(_session.FlightId!)!.State.ReportMarks);
+    }
+
+    [Theory]
+    [InlineData("left from another airport", "This flight left from another airport than planned, so wayPoint sends no report.", "this flight left from another airport than planned.")]
+    [InlineData("tracked anew in the cruise", "Pegasus started tracking after off blocks, so wayPoint sends no report.", "Pegasus started tracking after off blocks.")]
+    [InlineData("slewed down, on in the air", "Slew was on at the touchdown, so wayPoint sends no report.", "slew was on at the touchdown.")]
+    [InlineData("slewed down, on at the ground", "Slew was on at the touchdown, so wayPoint sends no report.", "slew was on at the touchdown.")]
+    [InlineData("MSFS closed", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
+    [InlineData("MSFS closed after Resume", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
+    [InlineData("MSFS closed while wayPoint was", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
+    [InlineData("another flight loaded", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
+    [InlineData("frozen for longer", "The sim froze in the air for over 2 min, so wayPoint sends no report.", "the sim froze in the air for over 2 min.")]
+    [InlineData("frozen for longer, wayPoint restarted in it", "The sim froze in the air for over 2 min, so wayPoint sends no report.", "the sim froze in the air for over 2 min.")]
+    public void A_flight_that_did_not_go_as_planned_leaves_its_report_to_the_pilot_also_after_a_restart(string how, string line, string maybe)
+    {
+        var parked = Flown(how);
+        var id = _session.FlightId!;
+        Assert.All([TheEnd, Summary, TheEnd], page => Assert.Null(PressOn(parked, page)));
+        Assert.Null(_session.Snapshot(_now).Tracker);
+        StillYours($"{line} Send it in Pegasus yourself.");
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, _now));
+
+        OpenAgain();
+        SimThere();
+        Seconds(parked, 1);
+        Assert.Equal((id, false, $"wayPoint presses nothing, as {maybe}"), (_session.FlightId, Flight().Report!.CanSend, Flight().Report!.Held));
+        Log(TrackerSign.Completed);
+        Assert.All([TheEnd, Summary, TheEnd], page => Assert.Null(PressOn(parked, page)));
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, _now));
+        Assert.Null(PressOn(parked, TheEnd));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_start_of_the_tracker_on_the_stand_ends_the_countdown_and_takes_back_the_press_under_way(bool pressed)
+    {
+        var parked = Flown("nothing");
+        var id = _session.FlightId!;
+        (string, TrackerStep Step, TrackerLook)? given = null;
+        for (var i = 0; i < 40 && given is null && (pressed || _session.Snapshot(_now).Tracker is null); i++)
+        {
+            Seconds(parked, 1);
+            given = _session.TrackerTurn(_now, TimeSpan.FromSeconds(++_turns), true, true, TheEnd.Told(), _session.TrackerLogNow());
+        }
+        Assert.Equal(pressed ? TrackerStep.Complete : null, given?.Step);
+        Assert.Equal(pressed, _session.StillHandling(id, TrackerStep.Complete, _now));
+        Log(TrackerSign.TrackingStarted, TrackerSign.Completed);
+        Assert.False(_session.StillHandling(id, TrackerStep.Complete, _now));
+        Assert.Null(PressOn(parked, TheEnd));
+        Assert.Null(_session.Snapshot(_now).Tracker);
+    }
+
+    /// <summary>Once the report is out, a start in the tracker is the next flight's.</summary>
+    [Fact]
+    public void The_next_flights_start_says_nothing_of_a_report_that_is_out()
+    {
+        var parked = Flown("nothing");
+        Assert.Equal(TrackerStep.Complete, PressOn(parked, TheEnd));
+        Assert.Equal(TrackerStep.Submit, PressOn(parked, Summary));
+        Log(TrackerSign.ReportSending, TrackerSign.TrackingStarted);
+        Log(TrackerSign.TrackingStarted);
+        Assert.Null(_store.Load(_session.FlightId!)!.State.ReportMarks);
+    }
+
+    /// <summary>A flight without a mark is written as before, and a mark a version doesn't know is passed over.</summary>
+    [Fact]
+    public void Report_marks_are_read_by_a_version_that_knows_them_and_passed_over_by_one_that_does_not()
+    {
+        Assert.DoesNotContain("ReportMarks", System.Text.Json.JsonSerializer.Serialize(new SavedState()));
+        Assert.Null(System.Text.Json.JsonSerializer.Deserialize<SavedState>("""{"TrackedBefore":true}""")!.ReportMarks);
+        var later = System.Text.Json.JsonSerializer.Deserialize<SavedState>("""{"TrackedBefore":true,"ReportMarks":{"Froze":true,"NotKnownYet":true},"NotKnownEither":{"A":1}}""")!;
+        Assert.Equal((true, new ReportMarks(Froze: true)), (later.TrackedBefore, later.ReportMarks));
     }
 
     /// <summary>The flight is resumed on the approach, so that what was seen at Dispatch has to come from the file.</summary>
@@ -2096,7 +2255,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             _session.Shutdown(Support.At(0));
             _session = Open(AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXC\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n"));
         }
-        var last = Stand(p =>
+        // It leaves from the planned departure, however near that lies: only the end is judged here.
+        var ground = Support.Example().Signals().OfType<SimSampled>().Where(s => s.At <= Support.Example().StartUtc.AddSeconds(2880)).ToList();
+        double gate = ground[0].Sample.Longitude!.Value, stand = ground[^1].Sample.Longitude!.Value;
+        double? apart = ends switch { "back at a departure airport beside the destination" => 0.01, "as near to both" => fourNm, _ => null };
+        var last = Stand(flown: apart is not { } d ? null : s => s with { Longitude = stand + (s.Longitude - stand) * d / (stand - gate) }, plan: p =>
         {
             var there = p.Destination.Lon;
             PlanSummary With(double? from, double? to) => p with { Origin = p.Origin with { Lon = from }, Destination = p.Destination with { Lon = to } };
