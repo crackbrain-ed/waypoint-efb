@@ -71,6 +71,9 @@ public sealed class ToolClosing
     /// <summary>A flight was started since: the round is not that one's.</summary>
     private bool _flightSince;
 
+    /// <summary>The sim is gone, and nothing is closed before the pilot answered.</summary>
+    public bool Holds => _phase == Phase.EndWaits;
+
     private bool Shown => _phase == Phase.Closing || (_phase == Phase.Used && _left.Count + _leftApps.Count > 0);
 
     public ClosingNeeds Needs(bool on, TimeSpan at)

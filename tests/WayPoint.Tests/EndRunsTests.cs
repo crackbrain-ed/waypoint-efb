@@ -65,7 +65,7 @@ public sealed class EndRunsTests : IDisposable
                 var got = Plans.Read("vamsys.json", SimBriefAddress.StaticId(Id));
                 _session.PlanArrived(_session.PlanRead(Id, ReadReason.MadeThePlan).Ticket!, got with { Plan = got.Plan with
                 {
-                    Callsign = "XAMPLE1", Origin = got.Plan.Origin with { Icao = "XEXA", Lat = -35, Lon = -25 }, Destination = got.Plan.Destination with { Icao = "XEXB", Lat = -35, Lon = -7.226111 },
+                    MadeAt = _now.AddSeconds(30), Callsign = "XAMPLE1", Origin = got.Plan.Origin with { Icao = "XEXA", Lat = -35, Lon = -25 }, Destination = got.Plan.Destination with { Icao = "XEXB", Lat = -35, Lon = -7.226111 },
                 } }, _now);
                 Assert.NotNull(Now.Flight!.Plan);
                 Log(tracked ? [TrackerSign.TrackingStarted] : []);
@@ -140,6 +140,20 @@ public sealed class EndRunsTests : IDisposable
         Assert.True(_session.NothingRecorded);
         Assert.Equal(CommandResult.Ok, _session.ReportSent(id, _now));
         Assert.Equal((ProgramId.Pegasus, ReportIs.Sent), (_session.ReportSettled!.Value.Tracker, _session.ReportSettled.Value.Report.Is));
+    }
+
+    [Fact]
+    public void Ended_while_its_report_may_be_sent_the_report_is_not_settled()
+    {
+        Fly("returned-flight");
+        Log(TrackerSign.ReportSending);
+        Stand(5, new PegasusLook(WindowReach.CantRead).Told());
+        var id = Id;
+        Assert.Equal(CommandResult.Ok, _session.End(id, _now));
+        Assert.Equal(ReportIs.MayBeSent, _store.Load(id)!.State.Report!.Is);
+        Assert.Null(_session.ReportSettled);
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, _now));
+        Assert.NotNull(_session.ReportSettled);
     }
 
     [Fact]

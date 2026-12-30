@@ -7,6 +7,9 @@ namespace WayPoint.Core.Session;
 public sealed partial class FlightSession
 {
     private Closing.ClosingView? _closing;
+    private bool _closingHolds;
+
+    private bool SeenGone => _closing is not null || _closingHolds;
 
     private IReadOnlyList<AppNoticeView>? _appNotices;
 
@@ -35,11 +38,11 @@ public sealed partial class FlightSession
     }
 
     /// <summary>What the pages are told about closing the tools. It is no part of the flight.</summary>
-    public void ClosingSeen(Closing.ClosingView? view, StepCase? at = null)
+    public void ClosingSeen(Closing.ClosingView? view, StepCase? at = null, bool holds = false)
     {
-        (_closing, _closingAt) = (view, at);
+        (_closing, _closingAt, _closingHolds) = (view, at, holds);
         // In the same work item, so two countdowns never stand side by side.
-        if (view is not null) _handling?.StopCountdown(Unflown(_flight));
+        if (SeenGone) _handling?.StopCountdown(Unflown(_flight));
     }
 
     /// <summary>The answer as it stood when the sim link closed, kept until the sim is back.</summary>

@@ -231,7 +231,7 @@
   {"step":"closePrograms","word":"countdown","state":"working","on":null,"why":null,"outs":[],"limit":30,"tries":null,"once":false},
   {"step":"closePrograms","word":"held","state":"waiting","on":"simGone","why":null,"outs":["doIt","leaveIt"],"limit":null,"tries":null,"once":false},
   {"step":"closePrograms","word":"closing","state":"working","on":null,"why":null,"outs":[],"limit":15,"tries":null,"once":false},
-  {"step":"closePrograms","word":"waiting","state":"waiting","on":"report","why":null,"outs":["doIt","leaveIt"],"limit":null,"tries":null,"once":false},
+  {"step":"closePrograms","word":"waiting","state":"waiting","on":"report","why":null,"outs":["doIt","leaveIt"],"limit":300,"tries":null,"once":false},
   {"step":"closePrograms","word":"leftOpen","state":"needsYou","on":null,"why":"leftOpen","outs":["doIt","leaveIt"],"limit":null,"tries":null,"once":false},
   {"step":"closePrograms","word":"left","state":"needsYou","on":null,"why":"leftOpen","outs":["doIt","leaveIt"],"limit":null,"tries":null,"once":false},
   {"step":"closePrograms","word":"flightCantTell","state":"needsYou","on":null,"why":"flightUnknown","outs":["doIt","leaveIt"],"limit":null,"tries":null,"once":false},

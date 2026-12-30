@@ -108,7 +108,7 @@ public sealed partial class FlightSession
             Its(On.Tracker).On(SettingUse.Submit), plan.StateOf(AskId.MakePlan) == "seen", running,
             state switch { SimState.Running => true, SimState.Paused => false, _ => null },
             // While the closing part has seen MSFS gone, its countdown is the only one.
-            SimGone: state == SimState.Off || _closing is not null,
+            SimGone: state == SimState.Off || SeenGone,
             Unmoved: flight is { Status: FlightStatus.Open, Active: false },
             OnStand: OnStand(flight),
             At(plan.Picked?.Origin), At(plan.Picked?.Destination), sample is null ? null : FlightPresence.Grounded(sample),
