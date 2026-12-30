@@ -79,8 +79,7 @@
     .wl-app-shell__call { grid-auto-flow: row; }
     .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
     /* A short sentence and a link: a phone has no room for a row more. */
-    .wl-app-shell__ask[data-ask="unread"] { grid-template-columns: minmax(0, 1fr) auto; }
-    .wl-app-shell__ask[data-ask="unread"] .wl-app-shell__presses { margin-block: calc(var(--wl-space-1) * -1); }
+    .wl-app-shell__ask[data-ask="unread"] { grid-template-columns: minmax(0, 1fr) auto; margin-top: var(--wl-space-3); }
     .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
     .wl-app-shell__stage[data-before="true"] .wl-app-shell__top { column-gap: var(--wl-space-1); }
     /* A long word has no room beside the route. */
