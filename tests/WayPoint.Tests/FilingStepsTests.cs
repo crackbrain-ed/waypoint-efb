@@ -222,9 +222,61 @@ public sealed class FilingStepsTests
         Settle(Page(), 3);
         _steps.PressMade(_now);
         Look(Page(), 179);
-        Assert.Equal("Sent. wayPoint checks that VATSIM has it. If it does not show, wayPoint says so here.", Line());
+        Assert.Equal("Sent. If your plan doesn't show, wayPoint says so here.", Line());
         Look(Page(), 1);
-        Assert.Equal("Not known if the plan was filed. Press Look at myVATSIM to see.", Line());
+        Assert.Equal("wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", Line());
+    }
+
+    /// <summary>What wayPoint did, did not or may have done stands whole at every stop, and beside each is a button for what is left to do.</summary>
+    [Fact]
+    public void Every_stop_says_what_was_not_filed_and_offers_the_way_on()
+    {
+        const string form = "Look at the form", site = "Look at myVATSIM", myself = "File it myself", did = "wayPoint did not file: ", onForm = " File it on the form.", over = " Look over the form, then file it there.";
+        static string Once(string field) => $" Correct the {field} on the form if it is wrong, then file it there.";
+        const string unknown = "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", notRecorded = "wayPoint can't save the press, so it did not press. File your plan on myVATSIM yourself.";
+        var flow = new PlanFlow("f1", new(Tools.SimBriefVatsim, "XEXA", "XEXB", T0), [], plugins: Support.BuiltIns());
+        flow.Read(Plans.Read("matching.json", SimBriefAddress.StaticId("f1")), T0.AddSeconds(40));
+        (FilingStep Step, string Line, string? Open)[] stops =
+        [
+            (new(FilingAt.OtherFiling), "VATSIM already shows a plan of yours for these airports, so wayPoint filed nothing. To replace it with this flight's plan, file on the form.", form),
+            (new(FilingAt.ChecksDiffer), did + "the plan's checks don't all pass. If it is the right plan, file it on the form.", form),
+            (new(FilingAt.ChecksDiffer, "from", "XEXA", "XEXC"), did + "the plan has departure XEXA, the booking XEXC." + Once("departure"), form),
+            (new(FilingAt.NoText), did + "the plan has no filing text it can read." + onForm, form),
+            (new(FilingAt.TextDiffers, "level", "FL250", "FL240"), did + "the link has level FL240, the plan FL250." + Once("level"), form),
+            (new(FilingAt.TextDiffers, "?level", "FL250", "FL240"), did + "it can't compare the level, FL240 in the link and FL250 in the plan." + Once("level"), form),
+            (new(FilingAt.Unread), did + "VATSIM's data was not read." + onForm, form),
+            (new(FilingAt.StillConnected, "XAMPLE2"), "You are still connected as XAMPLE2. Disconnect in vPilot: wayPoint files after that.", null),
+            (new(FilingAt.Differs, "level", "FL250", "FL240"), did + "the form shows level FL240, not FL250." + Once("level"), form),
+            (new(FilingAt.Missing, "level"), did + "it can't find the level on the page." + over, form),
+            (new(FilingAt.PageError), did + "the page shows an error." + over, form),
+            (new(FilingAt.NoButton), did + "it can't find the File Plan button." + onForm, form),
+            (new(FilingAt.ButtonOff), did + "the File Plan button can't be pressed." + onForm, form),
+            (new(FilingAt.PageChanged), did + "the page is not the form it knows." + over, form),
+            (new(FilingAt.NoAnswer), did + "myVATSIM didn't answer." + onForm, form),
+            (new(FilingAt.NoLongerFits), did + "the flight or its plan changed. Look on myVATSIM first. File your plan on the form only if none is there.", form),
+            (new(FilingAt.Moved), did + "the aircraft moved, or wayPoint lost sight of it." + onForm, form),
+            (new(FilingAt.Closed), did + "myVATSIM's page was closed." + onForm, form),
+            (new(FilingAt.NotRecorded), notRecorded, site),
+            (new(FilingAt.NoRuntime), "wayPoint can't open its own window on this PC. myVATSIM opens filled in from your plan. Press File Plan there.", myself),
+            (new(FilingAt.CantTell), unknown, site),
+        ];
+        AskView Ask(FilingStep step, bool pressed)
+        {
+            (flow.Filing, flow.FilingPressed) = (step, pressed);
+            return flow.Asks().Single(a => a.Id == "submitFiling");
+        }
+        foreach (var (step, line, open) in stops)
+        {
+            var ask = Ask(step, false);
+            Assert.Equal((line, open, step.At == FilingAt.CantTell), (ask.Line, ask.Open, ask.MayBeFiled));
+            // With the press used no stop tells the pilot to file.
+            var after = Ask(step, true);
+            Assert.Equal(step.At == FilingAt.NotRecorded ? (notRecorded, site, false) : (unknown, step.At == FilingAt.StillConnected ? null : site, true), (after.Line, after.Open, after.MayBeFiled));
+        }
+        // The value that differs is named, and both sides where it is the plan or the booking.
+        Assert.Equal("wayPoint doesn't know if your plan or your booking is right. Correct the departure on the form if it is wrong, then file it there.", Ask(new(FilingAt.ChecksDiffer, "from", "XEXA", "XEXC"), false).Differs!.Then);
+        Assert.Equal("wayPoint doesn't know which is right. Correct the level on the form if it is wrong, then file it there.", Ask(new(FilingAt.Differs, "level", "FL250", "FL240"), false).Differs!.Then);
+        Assert.Equal(Enum.GetValues<FilingAt>().Except([FilingAt.Checking, FilingAt.Working, FilingAt.Pressed, FilingAt.SignedOut, FilingAt.RobotCheck, FilingAt.Limited]).Order(), stops.Select(s => s.Step.At).Distinct().Order());
     }
 
     [Theory]

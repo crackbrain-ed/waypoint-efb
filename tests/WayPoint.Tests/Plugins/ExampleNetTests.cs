@@ -106,7 +106,7 @@ public sealed class ExampleNetTests
             flow.Apply(new(await network.ReadFeedAsync(id, default), null, await network.ReadFilingsAsync(id, default)), id, plan, At(50));
             Assert.Null(flow.NetworkCallsign);
             var check = flow.FilingCheck(plan, false)!;
-            Assert.Equal(told ? ("matches", "filed 10:00Z") : ("cantTell", "Can't tell: Example Net doesn't show what is filed"), (check.State, check.Note));
+            Assert.Equal(told ? ("matches", "filed 10:00Z") : ("cantTell", "Not known: Example Net doesn't show what is filed"), (check.State, check.Note));
             Assert.Null(flow.FilingCheck(plan, true));
         }
     }
@@ -173,7 +173,7 @@ public sealed class ExampleNetTests
         await run.Feed();
         await run.Quiet();
         var ask = await run.Ask(a => a.GetProperty("state").GetString() == "current");
-        Assert.Equal("File your plan on Example Net yourself.", ask.GetProperty("line").GetString());
+        Assert.Equal("File it on Example Net yourself.", ask.GetProperty("line").GetString());
         Assert.False(ask.TryGetProperty("window", out _), ask.GetRawText());
         Assert.False(ask.TryGetProperty("canOpen", out var can) && can.GetBoolean(), ask.GetRawText());
         Assert.Empty(run.Pages.Windows);
@@ -440,7 +440,7 @@ public sealed class ExampleNetTests
         Assert.Equal("No connection to your network.", AtcAheadView.Unread(gone.Name).Why);
         var flow = new NetworkFlow("flight", gone, "Example Planner");
         flow.Apply(new() { Feed = new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Unreachable) }, Id, null, At(0));
-        Assert.Contains("Your network can't be reached.", System.Text.Json.JsonSerializer.Serialize(flow.View(Plans.Read("matching.json").Plan, new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0)), "open", false, false, new(null, null), At(0)), Snapshot.Json).Replace("\\u0027", "'"));
+        Assert.Contains("No connection to your network.", System.Text.Json.JsonSerializer.Serialize(flow.View(Plans.Read("matching.json").Plan, new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0)), "open", false, false, new(null, null), At(0)), Snapshot.Json).Replace("\\u0027", "'"));
         Assert.Equal("eXample", ClientNames.First("eXample"));
     }
 

@@ -111,8 +111,8 @@ export function withoutPress(line: string, words: string | null | undefined): st
   const at = words ? line.indexOf(`Press ${words}`) : -1;
   if (at < 0) return line;
   const after = line.slice(at + 'Press '.length + words!.length);
-  // It says no more than the button, or what follows the colon is the pilot's to do.
-  const alone = /^( to see( why| it)?( there)?)?\.(\s+|$)|^: (?=make the plan there\b)/.exec(after);
+  // It says no more than the button.
+  const alone = /^( to see( why| it)?( there)?)?\.(\s+|$)/.exec(after);
   // What else is to be done: a word that asks for it. One that weighs the button against another, or only names the next button, is not.
   const more = /^(, | to | and )(?!then\b|go on\b|or\b)[a-z]+ (?![^.;]*\bor [A-Z])/.exec(after);
   if (!alone && !more) return line;

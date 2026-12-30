@@ -103,7 +103,7 @@ public sealed class VPilotHandlingTests
     [Theory]
     [InlineData(VPilotAnswer.AlreadyConnected, "vPilot says it is already connected: look in vPilot.")]
     [InlineData(VPilotAnswer.Failed, "vPilot did not connect. Connect there, or press Try again.")]
-    [InlineData(VPilotAnswer.NoAnswer, "vPilot didn't answer. Look there, and connect if it has not.")]
+    [InlineData(VPilotAnswer.NoAnswer, "vPilot didn't answer. If it isn't connected, connect there.")]
     public void A_refusal_or_silence_is_said_and_nothing_is_tried_again(VPilotAnswer answer, string said)
     {
         Count(Ready());
@@ -211,7 +211,7 @@ public sealed class VPilotHandlingTests
         Look(Ready() with { BeforeOffBlocks = false });
         Assert.Equal(line, _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false, LostSight = true });
-        Assert.Equal("MSFS loaded the flight again, or wayPoint lost sight of the aircraft. wayPoint does not connect for you: connect in vPilot.", _handling.Words.Connect);
+        Assert.Equal("wayPoint does not connect for you: connect in vPilot. MSFS loaded the flight again, or wayPoint lost sight of the aircraft.", _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false, Link = On });
         Assert.Null(_handling.Words.Connect);
         var used = new VPilotHandling("f", true, false, Support.Client);
@@ -234,6 +234,7 @@ public sealed class VPilotHandlingTests
 
     [Theory]
     [InlineData(VPilotAnswer.Failed, "vPilot did not disconnect. Disconnect there.")]
+    [InlineData(VPilotAnswer.AlreadyConnected, "vPilot did not disconnect. Disconnect there.")]
     [InlineData(VPilotAnswer.NoAnswer, "vPilot didn't answer. Look there.")]
     [InlineData(null, "Not known if vPilot disconnected. Look there.")]
     public void A_disconnect_that_did_not_happen_or_is_not_known_says_which(VPilotAnswer? answer, string said)
@@ -244,6 +245,11 @@ public sealed class VPilotHandlingTests
         Assert.Equal(said, _handling.Words.Disconnect);
         Assert.Null(Count(Parked(), 60));
     }
+
+    /// <summary>The same silence on the way back to a lost network, where no ask stands beside it.</summary>
+    [Fact]
+    public void Silence_on_the_way_back_says_where_to_look() =>
+        Assert.Equal("vPilot didn't answer. Look there.", new WayPoint.Core.NetworkClient.ClientNames("vPilot", "VATSIM").AnswerLine(VPilotAnswer.NoAnswer));
 
     [Theory]
     [InlineData("flying")]

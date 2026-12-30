@@ -68,7 +68,7 @@ Below, 18/26 means a size of 18 px on a line of 26 px. The smallest text is 13 p
 | call | B612 | 700 | 44/54 | 30/36 | The frequency to call next. | 126.700 |
 | title | B612 | 700 | 34/44 | 26/34 | A page's title, a score, the greeting. | Hi, where do you want to go today? |
 | value | B612 | 700 | 26/32 | 21/27 | A small figure at the top of a stage. | FL250 |
-| lead | B612 | 400 | 18/26 | 16/23 | The sentence that says what is happening, and the unit of the large figure. | SimBrief makes the plan. |
+| lead | B612 | 400 | 18/26 | 16/23 | The sentence that says what is happening, and the unit of the large figure. | SimBrief generates the plan. |
 | lead-strong | B612 | 700 | 18/26 | 16/23 | What was chosen in a box, and the title of a panel or a group of rows. | XX-AAA |
 | control | B612 | 400 | 16/22 | 16/22 | Tabs, quiet choices, rows of a list and what you type. | Navigraph Charts |
 | control-strong | B612 | 700 | 16/22 | 16/22 | Buttons, the chosen option, the name in a row. | Step away |

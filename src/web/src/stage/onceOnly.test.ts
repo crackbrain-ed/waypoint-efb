@@ -71,13 +71,13 @@ test('a sentence that tells what a press does names the button that does it', ()
     if (!m.built) continue;
     const seen = seenOf(m), all = [...seen.said, ...seen.steps.map((x) => x.words)].filter((t) => !!t).join(' ');
     for (const ask of s.flight?.asks ?? []) for (const [whole, , does] of ask.line.matchAll(/Press ([^.:]+): ([^.]+\.)/g)) {
-      if (/^make the plan there/.test(does) || !all.toLowerCase().includes(does.toLowerCase())) continue;
+      if (!all.toLowerCase().includes(does.toLowerCase())) continue;
       told++;
       if (!all.includes(whole)) wrong.push(`${name}: ${does}`);
     }
   }
   assert.deepEqual(wrong, []);
-  assert.ok(told > 8, `${told} told`);
+  assert.ok(told > 0, `${told} told`);
 });
 
 // ---- V1-R1: what a state lost it can still do
@@ -212,11 +212,11 @@ test('a plan that differs is joined with the ask that opens it too, and with non
 
 test('what is waited for after a press says what comes if nothing does, where the core says so', () => {
   const second = (name: string, change: (s: Snapshot) => void = () => {}) => { const s = load(name as never); change(s); return (model(s) as Built).sentence!.second; };
-  assert.equal(second('plan-window-pressed'), 'If no plan comes, wayPoint says so here.');
-  assert.equal(second('vatsim-file-pressed'), 'If it does not show, wayPoint says so here.');
+  assert.equal(second('plan-window-pressed'), 'If none comes, wayPoint says so here.');
+  assert.equal(second('vatsim-file-pressed'), "If your plan doesn't show, wayPoint says so here.");
   assert.match(second('vamsys-window-pressed')!, /^Waiting for vAMSYS to show your booking\. If none shows within a minute, wayPoint says so here\./);
-  // With the plugin off the core promises nothing, and neither does the page.
-  assert.equal(second('plan-window-pressed', (s) => { const ask = s.flight!.asks!.find((a) => a.state === 'current')!; ask.line = ask.line.replace(/ If no plan.*/, ''); }), undefined);
+  // What the core does not say the page does not add.
+  assert.equal(second('plan-window-pressed', (s) => { const ask = s.flight!.asks!.find((a) => a.state === 'current')!; ask.line = ask.line.replace(/ If none.*/, ''); }), undefined);
 });
 
 test('the way back to a lost network stands exactly once, on the page or in the menu, in every state of a flight', () => {

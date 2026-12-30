@@ -214,7 +214,7 @@ public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
         Second();
         Assert.Empty(_jobs);
         // Not pressed, it says so: wayPoint lost sight of the aircraft with the restart, so it files no more.
-        Assert.StartsWith(pressed ? "Not known if" : "wayPoint did not file", Flight(_t).Asks.Single(a => a.Id == "submitFiling").Line);
+        Assert.StartsWith(pressed ? "wayPoint doesn't know if" : "wayPoint did not file", Flight(_t).Asks.Single(a => a.Id == "submitFiling").Line);
     }
 
     [Fact]
