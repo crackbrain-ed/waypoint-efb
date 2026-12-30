@@ -115,7 +115,7 @@ internal static class Rule8
         var same = before?.State?.Flight is { } earlier && earlier.Id == flight.Id ? earlier : null;
         var stages = flight.Stages.Select(s => s.Id).Except(same?.Stages.Select(s => s.Id) ?? []).ToList();
         var path = stages.Count > 0 || flight.Status != same?.Status ? Rule2.Path(evening, begun, m.At) : [];
-        if (flight.Status == FlightStatus.Completed && same?.Status != FlightStatus.Completed)
+        if (flight.Status is FlightStatus.Completed or FlightStatus.EndOpen && same?.Status is not (FlightStatus.Completed or FlightStatus.EndOpen))
         {
             var to = truth.Trackings.LastOrDefault(t => t.At <= m.At && !(t.At < begun)) is { } tracking && truth.Bookings.FirstOrDefault(b => b.Number == tracking.Booking) is { } booking ? booking.To : flight.Start?.To ?? flight.Plan?.To;
             if (!Rule2.Ended(evening, begun, m.At) && !Rule2.ClosedAfterLanding(evening, begun, m.At)) yield return Not("status", "it is said to be completed, and the aircraft has not flown and parked");

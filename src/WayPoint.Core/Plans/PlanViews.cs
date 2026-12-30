@@ -96,6 +96,8 @@ public sealed record AskView(
     /// <summary>"Start the rest" covers this start ask, which stands behind it. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool InRest { get; init; }
+    /// <summary>The pilot stopped wayPoint at it, and knows that it is theirs now.</summary>
+    [JsonIgnore] public bool StoppedByPilot { get; init; }
     /// <summary>While the ask is open and wayPoint does something for it: where that stands. Left out otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskActivity? Activity { get; init; }

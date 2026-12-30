@@ -75,7 +75,7 @@ public abstract record ToastPress
 
 /// <summary>
 /// Which notifications the snapshots call for: an ask only the pilot can answer, a countdown before
-/// wayPoint acts by itself, the report sent through the tracker, and the flight's own alerts. Each is told once; it shows only with its switch on
+/// wayPoint acts by itself, the flight done once its report went out, and the flight's own alerts. Each is told once; it shows only with its switch on
 /// and the wayPoint window not in front, and goes again once it no longer holds. The flight's own alerts are a toast on
 /// every page of a window in front; on the lock screen they are not, so there the notification tells them. What is already there at the first
 /// look is never told: a restart says nothing old.
@@ -87,6 +87,8 @@ public sealed class ToastRules
 
     private readonly HashSet<string> _told = [];
     private readonly HashSet<string> _shown = [];
+    /// <summary>The asks a restart found open with nobody at them, by their tags. Until wayPoint takes one on it is an old one.</summary>
+    private readonly HashSet<string> _foundOpen = [];
     public const string LockedMessages = "alert-messages";
     private bool _looked;
 
@@ -107,6 +109,9 @@ public sealed class ToastRules
             if (messages.Count(m => _told.Add(m.Tag)) > 0) _told.Remove(LockedMessages);
             else _told.Add(LockedMessages);
         }
+        var idle = snapshot.Flight is not { } flight ? [] : flight.Asks.Where(a => _looked ? Rests(a) : a.State == "current" && Rests(a)).Select(a => NeedsTag(flight, a)).ToList();
+        if (_looked) _foundOpen.IntersectWith(idle);
+        else _foundOpen.UnionWith(idle);
         // Gone: the ask answered, the countdown over or stopped.
         foreach (var tag in _shown.Where(t => now.All(w => w.Tag != t)).ToList())
         {
@@ -115,7 +120,7 @@ public sealed class ToastRules
         }
         foreach (var toast in now)
         {
-            if (!_told.Add(toast.Tag) || !_looked || !Allowed(toast.Kind, on)) continue;
+            if (!_told.Add(toast.Tag) || !_looked || _foundOpen.Contains(toast.Tag) || !Allowed(toast.Kind, on)) continue;
             var place = Places.Of(toast.Kind, on.Where, facts, locked);
             if (!place.Any) continue;
             _shown.Add(toast.Tag);
@@ -146,6 +151,12 @@ public sealed class ToastRules
         _ => on.FlightDone,
     };
 
+    /// <summary>Nobody is at it. A start in the tracker of before a restart may well have been made: only a new press for it is work.</summary>
+    private static bool Rests(AskView ask) => ask is { State: "current" or "waiting", Countdown: null } && (ask.Id == AskIds.Shown(AskId.TrackerStart)
+        ? ask.Activity?.At is not ("counting" or "pressed") : ask.Activity is null && ask.Window != "working");
+
+    private static string NeedsTag(FlightView flight, AskView ask) => $"needs-{flight.Id}-{ask.Id}-{ask.RaisedAt.ToUnixTimeSeconds()}";
+
     /// <summary>What the snapshot calls for now, each with its own tag.</summary>
     public static IEnumerable<Toast> Wanted(Snapshot snapshot)
     {
@@ -156,6 +167,7 @@ public sealed class ToastRules
                 "Open wayPoint to update. Your flights and settings stay.", [new("Open wayPoint", ToastPress.OpenAction)]);
         if (snapshot.Flight is not { } flight) yield break;
         var callsign = flight.Values?.Callsign?.Value is { Length: > 0 } c ? c : flight.Plan?.Callsign;
+        var forPilot = OpenAsks.ForPilot(snapshot).ToList();
         foreach (var ask in flight.Asks)
         {
             if (ask.State != "current") continue;
@@ -169,16 +181,19 @@ public sealed class ToastRules
                     [new("Stop", ToastPress.StopAction(flight.Id, count.Round)), new("Open wayPoint", ToastPress.OpenAction)])
                     { CardTitle = Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} shortly", TitleLength) };
             }
-            // wayPoint working in its own window is not the pilot's to do.
-            else if (ask.Window != "working")
+            else if (forPilot.Contains(ask) && !ask.StoppedByPilot)
             {
-                yield return new($"needs-{flight.Id}-{ask.Id}-{ask.RaisedAt.ToUnixTimeSeconds()}", ToastKind.NeedsYou, Clip(ask.Title, TitleLength),
+                yield return new(NeedsTag(flight, ask), ToastKind.NeedsYou, Clip(ask.Title, TitleLength),
                     NeedsBody(ask), [new("Open wayPoint", ToastPress.OpenAction)]);
             }
         }
-        if (flight.Report is null && flight.Asks.FirstOrDefault(a => a.Id == OldNames.TrackerComplete && a.State == "seen") is { } over)
+        // It ends with the pilot's press, and no ask says so.
+        if (flight.StaysOpen is { } stays)
+            yield return new($"needs-{flight.Id}-end", ToastKind.NeedsYou, "This flight stays open",
+                Clip($"{stays[..(stays.IndexOf('.') + 1)]} When it is over, press End this flight under More.", BodyLength), [new("Open wayPoint", ToastPress.OpenAction)]);
+        if (flight is { Report: null, ReportValue: { Open: false, Is: ReportIs.Sent or ReportIs.MayBeSent } became } && flight.Asks.Any(a => a.Id == OldNames.TrackerComplete && a.State == "seen"))
         {
-            var report = over.Fact is { } fact && fact == PlanFlow.StartedSending(flight.TrackedIn ?? "Your tracker") ? fact : $"Report sent through {flight.TrackedIn ?? "your tracker"}";
+            var report = became.Is == ReportIs.Sent ? $"Report sent through {flight.TrackedIn ?? "your tracker"}" : PlanFlow.StartedSending(flight.TrackedIn ?? "Your tracker");
             yield return new($"done-{flight.Id}", ToastKind.FlightDone, Clip(callsign is null ? "Flight done" : $"Flight done · {callsign}", TitleLength),
                 Clip($"{report}. Landing {Landing(flight)}, air time {FlightTime(flight)}.", BodyLength),
                 [new("Open debrief", ToastPress.DebriefAction(flight.Id))]);

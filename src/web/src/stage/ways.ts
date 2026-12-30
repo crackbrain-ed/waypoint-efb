@@ -1,5 +1,6 @@
 // The ways out of wayPoint beside the aircraft, and what else the menu of the online state has. Each is there only while it can be pressed, and
 // nothing here opens anything: the model gives the address, and the press or the link of the page holds it.
+import { isOver } from '../flightScreen.ts';
 import type { Snapshot } from '../state.ts';
 import { nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
@@ -25,7 +26,7 @@ export function waysOf(s: Snapshot, page: Page): StageWays {
   const flight = live.flightId(s), charts = live.planCharts(s), outs: StageWays['outs'] = [];
   // Without the core nobody knows what can be opened now.
   if (!flight || page.lost) return { outs, menu: [] };
-  if (charts && live.chartsButton(s) && live.status(s) !== 'completed') outs.push({ press: 'out.charts', icon: 'map', text: 'Charts', args: { flight }, href: charts, opens: `Opens in ${nameOf(CHARTS)}` });
+  if (charts && live.chartsButton(s) && !isOver(live.status(s))) outs.push({ press: 'out.charts', icon: 'map', text: 'Charts', args: { flight }, href: charts, opens: `Opens in ${nameOf(CHARTS)}` });
   if (live.mayTrack(s) && netOf(s, page).state === 'online') outs.push({ press: 'net.track', icon: 'target', text: 'Radar', args: { flight, at: live.now(s) }, href: null, opens: say('Opens {network} Radar') });
   const back = reconnect(s, page);
   return { outs, menu: back ? inMenu(back, back.label) : [] };

@@ -1,4 +1,5 @@
 // Which page a snapshot shows.
+import { isOver } from './flightScreen.ts';
 import type { Snapshot } from './state.ts';
 
 /** Four places, and the events, which are under Fly. The first four ids are what Fly shows. */
@@ -20,6 +21,6 @@ export function pageFor(snapshot: Snapshot | null, openedDebrief: string | null,
   if (snapshot.setup && !snapshot.setup.stored) return 'firstRun';
   if (takes) return 'flight';
   if (openedDebrief) return 'debrief';
-  if (flight?.status === 'completed' && !flight.closed) return 'flight';
+  if (flight && isOver(flight.status) && !flight.closed) return 'flight';
   return 'start';
 }

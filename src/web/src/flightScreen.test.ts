@@ -5,9 +5,9 @@ import { screenStage, simAsk } from './flightScreen.ts';
 import type { Snapshot } from './state.ts';
 import { load } from './testing/snapshots.ts';
 
-test('the stage drawn: the question first, then the completed flight, a started flight that waits, and what the core says', () => {
-  assert.deepEqual((['resume-waiting', 'on-stand', 'on-stand-sim-closed', 'started-sim-off', 'taxi-out', 'ambiguous'] as const).map((n) => screenStage(load(n))),
-    ['resume', 'onStand', 'onStand', 'prepare', 'taxiOut', 'unknown']);
+test('the stage drawn: the question first, then the flight that is over, its report open or not, a started flight that waits, and what the core says', () => {
+  assert.deepEqual((['resume-waiting', 'on-stand', 'on-stand-sim-closed', 'pegasus-send', 'started-sim-off', 'taxi-out', 'ambiguous'] as const).map((n) => screenStage(load(n))),
+    ['resume', 'onStand', 'onStand', 'onStand', 'prepare', 'taxiOut', 'unknown']);
 });
 
 test('a started flight waiting in Prepare asks for the sim only while it is off', () => {

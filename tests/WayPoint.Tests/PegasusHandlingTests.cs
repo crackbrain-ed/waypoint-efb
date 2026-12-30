@@ -1829,7 +1829,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
         }
         Seconds(10);
-        Assert.Equal(at == "the departure" ? FlightStatus.Open : FlightStatus.Completed, Flight().Status);
+        Assert.Equal(at == "the departure" ? FlightStatus.Open : FlightStatus.EndOpen, Flight().Status);
         Log(TrackerSign.Completed);
 
         Assert.Equal(sent ? TrackerStep.Complete : null, Press(end));
@@ -1969,7 +1969,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         if (how == "silent until it taxis") for (var i = 0; i < 10; i++) Feed(parked, s => s with { GroundSpeedKt = 12, EnginesRunning = [true, true, null, null] });
         if (how == "restarted, with more fuel") parked = parked with { Sample = parked.Sample with { FuelKg = last.Sample.FuelKg + 100 } };
         Seconds(parked, 15);
-        Assert.Equal(FlightStatus.Completed, Flight().Status);
+        Assert.Equal(FlightStatus.EndOpen, Flight().Status);
         Log(TrackerSign.Completed);
 
         Assert.Equal(sent ? TrackerStep.Complete : null, PressOn(parked, TheEnd));
@@ -2063,7 +2063,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             Feed(last = all[i], s => s with { Slew = slews });
             if (how == "frozen for 40 s, then far away" && i == cruise) Resume();
         }
-        Assert.Equal(FlightStatus.Completed, Flight().Status);
+        Assert.Equal(FlightStatus.EndOpen, Flight().Status);
         Log(TrackerSign.Completed);
         return last;
     }
@@ -2202,7 +2202,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         SimThere();
         var parked = example.Signals().OfType<SimSampled>().Last(s => s.At <= example.StartUtc.AddSeconds(2880));
         Seconds(parked, 15);
-        Assert.Equal(FlightStatus.Completed, Flight().Status);
+        Assert.Equal(FlightStatus.EndOpen, Flight().Status);
         Log(TrackerSign.Completed);
         return parked;
     }
@@ -2418,7 +2418,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             Feed(last, s => s with { OnGround = false, AltitudeFt = 5000, PressureAltitudeFt = 5000, HeightAboveGroundFt = 4500, GroundSpeedKt = 290, EnginesRunning = [true, true, null, null], Longitude = s.Longitude + on * i / 120 });
         for (var i = 0; i < 10; i++) Feed(last, s => s with { GroundSpeedKt = 30, EnginesRunning = [true, true, null, null], Longitude = s.Longitude + on });
         for (var i = 0; i < 10; i++) Feed(last, s => s with { Longitude = s.Longitude + on });
-        Assert.Equal(FlightStatus.Completed, Flight().Status);
+        Assert.Equal(FlightStatus.EndOpen, Flight().Status);
         _session.TrackerArrived(_session.TrackerWatch()!, new(true, [TrackerSign.Completed]), _now);
         Assert.False(Turns(15));
         Assert.Equal("This flight landed elsewhere first, so wayPoint sends no report. Send it in Pegasus yourself.", Flight().Report!.Held);

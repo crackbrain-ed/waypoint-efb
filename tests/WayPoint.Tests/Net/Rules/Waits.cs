@@ -109,7 +109,7 @@ internal static class Waits
 
     /// <summary>The asks a flight has open now. What was left open before it was over is asked no more.</summary>
     public static IEnumerable<AskView> Open(FlightView flight) => flight.Asks.Where(a => a is { State: "current" or "waiting", InRest: false }
-        && (flight.Status == FlightStatus.Open || (flight is { Status: FlightStatus.Completed, Closed: false } && AskIds.OnStand(a.Id))));
+        && (flight.Status == FlightStatus.Open || (flight is { OnStand: true } && AskIds.OnStand(a.Id))));
 
     private static bool AsksForSim(Snapshot s, FlightView flight) =>
         flight is { Status: FlightStatus.Open, Start: not null, Active: false } && s.Sim.State == SimState.Off && flight.Starting?.CoversSim != true;

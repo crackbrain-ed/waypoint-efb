@@ -11,6 +11,7 @@ public sealed record ClientShown(ClientCountdown? Counting, ClientWords Words, b
     /// <summary>Where the connect and the disconnect stand; null for one that is not under way.</summary>
     public ClientAt? ConnectAt { get; init; }
     public ClientAt? DisconnectAt { get; init; }
+    public bool StoppedByPilot { get; init; }
 }
 
 public sealed partial class PlanFlow
@@ -78,6 +79,7 @@ public sealed partial class PlanFlow
         {
             Title = shown.Words.ConnectTitle ?? view.Title, CanRetry = shown.Again, Window = shown.Words.ConnectWorks ? "working" : null,
         };
+        if (shown.StoppedByPilot && (connect ? shown.ConnectAt : shown.DisconnectAt) == ClientAt.Stopped) view = view with { StoppedByPilot = true };
         if (shown.Counting is not { } c || c.Connect != connect) return view;
         return view with
         {

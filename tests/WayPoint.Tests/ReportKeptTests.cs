@@ -88,7 +88,7 @@ public abstract class ReportKeptSetUp : IDisposable
             _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new Core.Plans.PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), sampled.At);
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
         }
-        Assert.Equal(FlightStatus.Completed, Snap().Flight!.Status);
+        Assert.Equal(FlightStatus.EndOpen, Snap().Flight!.Status);
         Assert.NotNull(Snap().Flight!.Report);
         return id!;
     }
@@ -307,7 +307,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Assert.Equal((FlightStatus.Interrupted, id), (Snap().Flight!.Status, Snap().UnsentReportFlight));
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_now)));
         _session.Tick(At(++_now));
-        Assert.Equal(FlightStatus.Completed, Snap().Flight!.Status);
+        Assert.Equal(FlightStatus.EndOpen, Snap().Flight!.Status);
         Assert.NotNull(Snap().Flight!.Report);
         Assert.Null(Snap().UnsentReportFlight);
         Assert.Equal(CommandResult.Ok, FlyOn(id));
@@ -374,7 +374,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Restart();
         SimAgain();
         var flight = Snap().Flight!;
-        Assert.Equal((id, FlightStatus.Completed, false), (flight.Id, flight.Status, flight.Closed));
+        Assert.Equal((id, FlightStatus.EndOpen, false), (flight.Id, flight.Status, flight.Closed));
         Assert.True(_session.FlightUnderWay);
         Assert.Equal(new ReportView(false, true, true), flight.Report);
         Assert.Null(_session.NetworkRequest());

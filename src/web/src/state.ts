@@ -1164,7 +1164,8 @@ export interface Snapshot {
   stage: { id: StageId | null; since: string | null; reason: 'simOff' | 'noFlight' | 'notRecording' | 'ambiguous' | null };
   flight: null | {
     id: string;
-    status: 'open' | 'interrupted' | 'completed' | 'incomplete';
+    /** endOpen: it is over, and its report is still open. */
+    status: 'open' | 'interrupted' | 'completed' | 'incomplete' | 'endOpen';
     startedAt: string;
     endedAt: string | null;
     stages: { id: StageId; at: string | null; repeat: boolean }[];

@@ -7,7 +7,8 @@ using WayPoint.Core.Weather;
 
 namespace WayPoint.Core.Recording;
 
-public enum FlightStatus { Open, Interrupted, Completed, Incomplete }
+/// <summary>EndOpen is only told and never stored: the flight is over, and its report is still open.</summary>
+public enum FlightStatus { Open, Interrupted, Completed, Incomplete, EndOpen }
 public enum InterruptionCause { SimClosed, FlightReplaced, CoreRestart }
 public enum EventKind
 {

@@ -8,7 +8,7 @@ using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Lock;
 
-/// <summary>How many questions wait for the pilot. What wayPoint is at itself, or waits for, is none.</summary>
+/// <summary>What waits for the pilot, and how much of it. What wayPoint is at itself, or waits for, is none.</summary>
 public static class OpenAsks
 {
     /// <summary>How many ATC messages are on the flight page. All a locked screen is told of them.</summary>
@@ -51,17 +51,20 @@ public static class OpenAsks
         if (s.Flight is not { } f) return 0;
         var jumpseat = s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck ? 1 : 0;
         var away = AwayAsks.Contains(f.Away?.Step ?? "") ? 1 : 0;
-        var asks = f.Asks.Where(a => a.State is "current" or "waiting" && !a.InRest && NeedsPilot(s, a));
         return jumpseat + away + f.Status switch
         {
-            FlightStatus.Open => asks.Count() + (f.Start is not null && !f.Active && s.Sim.State == SimState.Off && f.Starting?.CoversSim != true ? 1 : 0)
+            FlightStatus.Open => ForPilot(s).Count() + (f.Start is not null && !f.Active && s.Sim.State == SimState.Off && f.Starting?.CoversSim != true ? 1 : 0)
                 // Parked elsewhere, it waits for "End this flight".
                 + (f.StaysOpen is not null ? 1 : 0),
             FlightStatus.Interrupted => f.Interruption is { ResumeWaiting: true } ? 0 : 1,
-            _ when f.OnStand => asks.Count(a => AskIds.OnStand(a.Id)),
+            _ when f.OnStand => ForPilot(s).Count(),
             _ => 0,
         };
     }
+
+    /// <summary>The flight's asks that go on with a press of the pilot, and only so.</summary>
+    public static IEnumerable<AskView> ForPilot(Snapshot s) => s.Flight is not { } f || !(f.Status == FlightStatus.Open || f.OnStand) ? []
+        : f.Asks.Where(a => a.State is "current" or "waiting" && !a.InRest && (f.Status == FlightStatus.Open || AskIds.OnStand(a.Id)) && NeedsPilot(s, a));
 
     private static bool NeedsPilot(Snapshot s, AskView ask)
     {

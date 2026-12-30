@@ -5,6 +5,7 @@ using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using WayPoint.Tests.Net;
 
 namespace WayPoint.Tests;
 
@@ -45,8 +46,9 @@ public class ToastTests
 
     private static Snapshot Quiet() => Connect(a => a["state"] = "seen");
 
-    // What the tracker is called is not sent to the page either.
-    private static Snapshot Done(double? rate = 182.4) => Arrived(rate) is var shown ? shown with { Flight = shown.Flight! with { TrackedIn = "Pegasus" } } : null!;
+    // What the tracker is called and what became of the report are not sent to the page either.
+    private static Snapshot Done(double? rate = 182.4) => Reported(new(ReportIs.Sent, SaidBy.TrackerLog, Support.At(0)), rate);
+    private static Snapshot Reported(FlightReport? report, double? rate = 182.4) => Arrived(rate) is var shown ? shown with { Flight = shown.Flight! with { TrackedIn = "Pegasus", ReportValue = report } } : null!;
 
     private static Snapshot Arrived(double? rate) => Connect(a => a["state"] = "seen", f =>
     {
@@ -245,8 +247,85 @@ public class ToastTests
         Assert.Equal(new ToastPress.Debrief("example"), ToastPress.Parse(Assert.Single(toast.Buttons).Action));
         // The log's line alone does not say that it went through.
         (rules, sent) = Started(Quiet());
-        Apply(rules.Look(Done() is var s ? s with { Flight = s.Flight! with { Asks = [.. s.Flight.Asks.Select(a => a with { Fact = "Pegasus started sending your report" })] } } : null!, AllOn, false), sent);
+        Apply(rules.Look(Reported(new(ReportIs.MayBeSent, SaidBy.TrackerLog, Support.At(0), true)), AllOn, false), sent);
         Assert.Equal("Pegasus started sending your report. Landing 182 ft/min, air time 2 h 31 min.", Assert.Single(sent.Shown).Body);
+        // The window went on showing the flight after that line: what was told is taken away.
+        Apply(rules.Look(Reported(new(ReportIs.MayBeSent, SaidBy.TrackerLog, Support.At(0), true, StillThere: true)), AllOn, false), sent);
+        Assert.Equal([sent.Shown[0].Tag], sent.Hidden);
+    }
+
+    /// <summary>The ask closed, and the report is not out, or nobody knows.</summary>
+    [Theory]
+    [InlineData(null, SaidBy.WayPoint)]
+    [InlineData(ReportIs.NotSent, SaidBy.WayPoint)]
+    [InlineData(ReportIs.MayBeSent, SaidBy.WayPoint)]
+    [InlineData(ReportIs.None, SaidBy.Pilot)]
+    public void Without_a_report_that_went_out_the_flight_is_not_told_as_done(ReportIs? value, SaidBy by) =>
+        Assert.Empty(Started(Quiet()).Rules.Look(Reported(value is { } its ? new(its, by, Support.At(0)) : null), AllOn, false));
+
+    public static TheoryData<string> Kept => [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "fixtures", "snapshots"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)];
+
+    /// <summary>Every kept state: the pilot is told of the current ask where it can be answered, and of no other.</summary>
+    [Theory]
+    [MemberData(nameof(Kept))]
+    public void The_pilot_is_needed_only_where_something_can_be_pressed(string name)
+    {
+        var s = JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "snapshots", name + ".json")), Snapshot.Json)!;
+        var asked = Waits.Questions(s).Where(q => q is { First: true, Begins: false }).Select(q => q.At).Concat(Waits.All(s).Where(w => w is { First: true, Pilot: true }).Select(w => w.At));
+        var told = Started(Quiet()).Rules.Look(s, AllOn, false).OfType<ToastChange.Show>().Where(c => c.Toast.Kind == ToastKind.NeedsYou && !c.Toast.Tag.EndsWith("-end", StringComparison.Ordinal)).Select(c => $"ask {c.Toast.Tag.Split('-')[^2]}");
+        Assert.Equal(asked.Where(at => at.StartsWith("ask ", StringComparison.Ordinal)), told);
+    }
+
+    /// <summary>wayPoint is at it, or begins in a moment. Once it is the pilot's it is told, and taken away when wayPoint goes on.</summary>
+    [Theory]
+    [InlineData("sent")]
+    [InlineData("connected")]
+    [InlineData(null)]
+    public void What_wayPoint_is_at_is_told_when_it_becomes_the_pilots(string? at)
+    {
+        Snapshot At(string? word) => Connect(a => { if (word is not null) a["activity"] = new JsonObject { ["at"] = word }; }) is var s
+            ? s with { Setup = s.Setup with { ConnectForMe = true }, Steps = [.. s.Steps!.Select(x => word is "sent" or "connected" && x.Step == StepId.Connect ? x with { State = StepAt.Waiting } : x)] } : null!;
+        var (rules, sent) = Started(Quiet());
+        Apply(rules.Look(At(at), AllOn, false), sent);
+        Assert.Empty(sent.Shown);
+        foreach (var word in new[] { "noAnswer", "noAnswer", "sent", "noAnswer" }) Apply(rules.Look(At(word), AllOn, false), sent);
+        Assert.Equal([Assert.Single(sent.Shown).Tag], sent.Hidden);
+    }
+
+    /// <summary>What a restart finds open is old, also where wayPoint would begin it and does not. What it takes on and can't end is new.</summary>
+    [Theory]
+    [InlineData(false, 0)]
+    [InlineData(true, 1)]
+    public void An_ask_found_open_after_a_restart_is_told_only_once_wayPoint_was_at_it(bool takenOn, int told)
+    {
+        var begins = Connect() is var s ? s with { Setup = s.Setup with { ConnectForMe = true } } : null!;
+        var (rules, sent) = Started(begins);
+        if (takenOn) Apply(rules.Look(Counting(1, 9), AllOn with { Countdown = false }, false), sent);
+        Apply(rules.Look(begins with { Now = begins.Now.AddMinutes(2) }, AllOn, false), sent);
+        Assert.Equal(told, sent.Shown.Count);
+    }
+
+    [Fact]
+    public void The_pilots_own_Stop_is_not_told_back()
+    {
+        var stopped = Connect(a => a["activity"] = new JsonObject { ["at"] = "stopped" });
+        Assert.Single(Started(Quiet()).Rules.Look(stopped, AllOn, false));
+        Assert.Empty(Started(Quiet()).Rules.Look(stopped with { Flight = stopped.Flight! with { Asks = [.. stopped.Flight.Asks.Select(a => a with { StoppedByPilot = true })] } }, AllOn, false));
+    }
+
+    [Theory]
+    [InlineData("Parked at XEXC, not XEXB.")]
+    [InlineData("Parked away from any airport.")]
+    public void A_flight_parked_elsewhere_is_told_once_with_the_press_that_ends_it(string where)
+    {
+        var parked = Quiet() is var s ? s with { Flight = s.Flight! with { StaysOpen = $"{where} The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing." } } : null!;
+        var (rules, sent) = Started(Quiet());
+        for (var i = 0; i < 2; i++) Apply(rules.Look(parked, AllOn, false), sent);
+        var toast = Assert.Single(sent.Shown);
+        Assert.Equal((ToastKind.NeedsYou, "This flight stays open", $"{where} When it is over, press End this flight under More."), (toast.Kind, toast.Title, toast.Body));
+        Assert.Equal($"{where} Open wayPoint.", Cards.Of(toast).Text);
+        Apply(rules.Look(Quiet(), AllOn, false), sent);
+        Assert.Equal([toast.Tag], sent.Hidden);
     }
 
     private static Snapshot Alerted(params FlightAlert[] alerts) => Quiet() is { } s ? s with { Flight = s.Flight! with { Alerts = alerts } } : null!;

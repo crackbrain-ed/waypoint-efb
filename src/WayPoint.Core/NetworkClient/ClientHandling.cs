@@ -273,11 +273,13 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     /// <summary>No look can be taken (the switch is off): a countdown is dropped, and starts again in full.</summary>
     public void Drop() => _counting = null;
 
+    public bool StoppedByPilot { get; private set; }
+
     /// <summary>The pilot's Stop, for the countdown the page showed. It is final.</summary>
     public bool Stop(int round)
     {
         if (_counting is not { } c || round != _round) return false;
-        _counting = null;
+        (_counting, StoppedByPilot) = (null, true);
         var state = c.Connect ? _connect : _disconnect;
         (state.Used, state.End) = (true, End.Stopped);
         if (c.Connect) (_cut, _again) = (false, false);
@@ -285,7 +287,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     }
 
     /// <summary>A command that was due and is not sent after all: the step is the pilot's, as after Stop.</summary>
-    public void NotSent(bool connect) => (connect ? _connect : _disconnect).End = End.Stopped;
+    public void NotSent(bool connect) => ((connect ? _connect : _disconnect).End, StoppedByPilot) = (End.Stopped, false);
 
     /// <summary>
     /// The client's tick was taken away: what counts down, waits to, or would ask again by itself is the pilot's, for good.

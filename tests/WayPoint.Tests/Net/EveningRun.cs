@@ -248,7 +248,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
         {
             "ask" => state.Flight is { } asked && Waits.Open(asked).Any(a => a.Id == value) || Waits.Questions(state).Any(q => q.At == $"ask {value}"),
             "stage" => state.Flight?.Stages.LastOrDefault()?.Id is { } stage && stage.ToString().Equals(value, StringComparison.OrdinalIgnoreCase),
-            "flight" => value == "none" ? state.Flight is null : state.Flight?.Status.ToString().Equals(value, StringComparison.OrdinalIgnoreCase) == true,
+            "flight" => value == "none" ? state.Flight is null : value == "completed" ? state.Flight is { Status: FlightStatus.Completed or FlightStatus.EndOpen } : state.Flight?.Status.ToString().Equals(value, StringComparison.OrdinalIgnoreCase) == true,
             "found" => state.Found?.Rows.Any(r => r.Case.ToString().Equals(value, StringComparison.OrdinalIgnoreCase)) == true,
             "offers" => PilotHand.Find(World, state, value, new Dictionary<string, string>()) is not null,
             "tracker" => World.Tracker.Open is not null == (value == "records"),
