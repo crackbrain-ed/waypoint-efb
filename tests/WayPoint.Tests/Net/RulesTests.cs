@@ -287,7 +287,8 @@ public sealed class RulesTests
         ["2e closed before it was parked"] = ("2e pegasus Submit", t => { t.Gate().Off().Reads(Tale.Air(-24.72), Tale.Ground(-24.7, 20, true)).Truth.Happened.Add(new SimClosed(t.Now)); t.Wait().Core("pegasus", "Submit"); },
             t => { t.Flown().Truth.Happened.Add(new SimClosed(t.Now)); t.Wait().Core("pegasus", "Submit"); }),
         ["2e went on after a crash"] = ("2e pegasus Submit", t => { t.Gate().Off().Truth.Happened.Add(new SimClosed(t.Now)); t.Wait().Down().Core("pegasus", "Submit"); }, t => { t.Gate().Truth.Happened.Add(new SimClosed(t.Now)); t.Wait().Off().Down().Core("pegasus", "Submit"); }),
-        ["2e hung"] = ("2e pegasus Submit", t => t.Gate().Off().Wait(15).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit"), t => t.Gate().Wait(15).Off().Down().Core("pegasus", "Submit")),
+        ["2e hung"] = ("2e pegasus Submit", t => t.Gate().Off().Wait(121).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit"), t => t.Gate().Off().Wait(110).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit")),
+        ["2e hung and jumped"] = ("2e pegasus Submit", t => t.Gate().Off().Wait(15).Reads(Tale.Air(-24.4)).Down().Core("pegasus", "Submit"), t => t.Gate().Wait(121).Off().Down().Core("pegasus", "Submit")),
         ["2e hung after a pause"] = ("2e pegasus Submit", t => Paused(t, true), t => Paused(t, false)),
         ["2e can't be told"] = ("2e pegasus Submit", t => t.Flown().Reads(Tale.Ground(-24.7) with { Latitude = null }).Core("pegasus", "Submit"), t => t.Flown().Core("pegasus", "Submit")),
 
@@ -625,7 +626,7 @@ public sealed class RulesTests
     {
         t.Gate().Truth.Happened.Add(new SimPaused(t.Now, 8));
         if (goesOn) t.Wait().Truth.Happened.Add(new SimPaused(t.Now, 0));
-        t.Wait().Off().Wait(15).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit");
+        t.Wait().Off().Wait(121).Reads(Tale.Air(-24.75)).Down().Core("pegasus", "Submit");
     }
 
     /// <summary>The readings 3 and 4 are not kept, and the store marks a gap.</summary>
