@@ -319,6 +319,7 @@ internal sealed class Host : IAsyncDisposable
     public SessionWorker Worker => _worker;
     /// <summary>Stops the worker alone, as the program does before it ends.</summary>
     public async Task StopWorker() => await _worker.DisposeAsync();
+    public void SaveNow() => _worker.SaveNow();
     public FixtureNetwork Vatsim { get; private set; } = null!;
     public FixturePlans SimBrief { get; private set; } = null!;
     public RecordingUrlOpener Opener { get; private set; } = null!;

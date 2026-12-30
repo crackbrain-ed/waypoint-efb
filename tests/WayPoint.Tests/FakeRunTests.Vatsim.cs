@@ -203,11 +203,14 @@ internal sealed class PumpedSource : ISimSource
     public SimSourceKind Kind => SimSourceKind.Replay;
     public TimeProvider Clock => Hand;
     public Task<ChannelWriter<SimSignal>> Sink => _sink.Task;
+    /// <summary>It does not end when it is told to, as a call into the sim that never returns.</summary>
+    public bool Hangs { get; set; }
 
     public async Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
         _sink.TrySetResult(sink);
-        await Task.Delay(Timeout.Infinite, ct);
+        try { await Task.Delay(Timeout.Infinite, ct); }
+        catch (OperationCanceledException) when (Hangs) { await Task.Delay(Timeout.Infinite, CancellationToken.None); }
     }
 }
 
