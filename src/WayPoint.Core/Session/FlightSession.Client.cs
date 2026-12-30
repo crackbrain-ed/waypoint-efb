@@ -86,7 +86,7 @@ public sealed partial class FlightSession
             Network?.OnlineNow(now) == true, StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
             flight is { Status: FlightStatus.Open } && !flight.State.MovedUnseen
                 && !flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)),
-            flight.Status == FlightStatus.Completed && flight.Id != _doneId,
+            EndRuns(flight),
             loaded && FlightPresence.ParkedEnginesOff(sample!, _enginesRead),
             screenSeen, plan.StateOf(AskId.Connect) is not (null or "open"), plan.StateOf(AskId.Disconnect) is not (null or "open"),
             Network?.Use(picked?.Callsign, now) ?? CallsignUse.CantTell)
@@ -206,13 +206,13 @@ public sealed partial class FlightSession
 
     /// <summary>The finished flight's one disconnect, while it is unused and the client is still connected as that flight.</summary>
     private ClientHandling? ToDisconnect(ClientState link) =>
-        _flight is { Status: FlightStatus.Completed } flight && flight.Id != _doneId
+        _flight is { } flight && OnStand(flight)
         && Connecting() is { DisconnectUsed: false } handling && ClientHandling.Ours(link, Plan!.Picked?.Callsign) ? handling : null;
 
     /// <summary>"Fly on from here": Done, and with <paramref name="disconnect"/> (the page said so) the one disconnect, saved first.</summary>
     public (CommandResult Result, ClientCommand? Command) FlyOn(string id, bool disconnect, DateTimeOffset now, TimeSpan at, ClientState link)
     {
-        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id != id) return (CommandResult.NotCompleted, null);
+        if (_flight is not { } flight || !Finished || flight.Id != id) return (CommandResult.NotCompleted, null);
         ClientCommand? command = null;
         var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
         (_flownOff, _stillConnected) = (null, null);

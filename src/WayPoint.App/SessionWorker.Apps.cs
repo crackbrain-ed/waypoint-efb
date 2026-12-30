@@ -226,7 +226,7 @@ public sealed partial class SessionWorker
             var tools = view.Tools.Where(t => !t.App || names.ContainsKey(t.Id)).Select(t => t.App ? t with { Name = names[t.Id] } : t).ToList();
             view = tools.Count == 0 ? null : view with { Tools = tools };
         }
-        session.ClosingSeen(view, _closing.Over);
+        session.ClosingSeen(view, _closing.Over, _closing.Holds);
     }
 
     private async Task CloseApp(string id, AppRun run, int round)

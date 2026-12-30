@@ -370,7 +370,7 @@ internal sealed partial class EveningRun : IAsyncDisposable
         {
             if (state.Flight is not { Status: FlightStatus.Open, Start: not null } || !World.Is("msfs", "gate") || questions.Count + waits.Count > 0) return Not();
         }
-        else if (state.Flight is { Status: FlightStatus.Open or FlightStatus.Interrupted } || questions.Count + waits.Count > 0 || _script.Flight != "none" && World.Sim.Up || Stopped() != (_script.End.Kind == "skipped")) return Not();
+        else if (state.Flight is { Status: FlightStatus.Open or FlightStatus.Interrupted } || questions.Count + waits.Count > 0 || _script.Flight != "none" && World.Sim.Up || Stopped() != (_script.End.Kind == "skipped") && !(_script.End.Kind == "done" && state.Flight is null && Rule2.EndedByPilot(new(World.Truth, World.Ledger.All, _moments), World.Clock.GetUtcNow()))) return Not();
         if (_question is null) (_question, _since) = ("", _step);
         return _step - _since >= Stands;
 

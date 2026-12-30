@@ -407,8 +407,21 @@ public sealed class EndJudgeTests : IDisposable
         Assert.Equal((status, kind, !parked), (stored.Status, stored.State.End!.Kind, stored.State.ReportMarks?.Interrupted ?? false));
         Assert.Equal(parked, stored.Stages.Any(s => s.Stage == FlightStage.OnStand));
         Assert.Null(rig.Now.Flight!.Interruption);
-        // Programs are closed only after a flight that was seen parked where it was planned.
-        Assert.Equal(!parked || status == FlightStatus.Open, rig.Session.OffBlocksUnfinished());
+        // One that stays open holds the programs until the pilot ended it. Here no report is asked about, and still rolling none is closed.
+        Assert.Equal((status == FlightStatus.Open || !parked, status == FlightStatus.Open), (rig.Session.OffBlocksUnfinished(), rig.Session.EndWaits));
+        Assert.Equal(CommandResult.Ok, status == FlightStatus.Open ? rig.Session.End(id, Support.At(rig.T)) : rig.Session.Done(id, Support.At(rig.T), without: true));
+        Assert.Equal((status != FlightStatus.Open && !parked, false), (rig.Session.OffBlocksUnfinished(), rig.Session.EndWaits));
+    }
+
+    [Fact]
+    public void MSFS_closed_while_rolling_closes_no_program_after_a_flight_without_a_report()
+    {
+        using var folder = new TempFolder();
+        using var rig = new Rig(folder);
+        rig.Connect().Parked();
+        Assert.Equal(CommandResult.Ok, rig.Session.Start(new("justFly", "XEXA", "XEXB"), Support.At(rig.T)));
+        rig.Taxi().Climb().Run(10, _ => Ground(30, true, -35, -24.9)).Close();
+        Assert.Equal((FlightStatus.Completed, true, false), (rig.Now.Flight!.Status, rig.Session.OffBlocksUnfinished(), rig.Session.EndWaits));
     }
 
     [Theory]

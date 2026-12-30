@@ -33,6 +33,15 @@ internal static class Rule2
     public static bool Ended(Evening evening, DateTimeOffset? since, DateTimeOffset at) =>
         Path(evening, since, at) is [.., var last] path && path.Any(r => Up(r.Sample)) && Stands(last.Sample);
 
+    /// <summary>Down again after it had flown, and MSFS closed since: such a flight is judged from its landing.</summary>
+    public static bool ClosedAfterLanding(Evening evening, DateTimeOffset? since, DateTimeOffset at) =>
+        Path(evening, since, at) is [.., { Sample.OnGround: true } last] path && path.Any(r => Up(r.Sample)) && evening.Truth.Happened.Any(h => h is SimClosed && h.At >= last.At && h.At <= at);
+
+    /// <summary>The pilot ended a flight that had flown: nothing of it goes on once MSFS is closed.</summary>
+    public static bool EndedByPilot(Evening evening, DateTimeOffset at) => evening.Dispatched(at) is { } begun
+        && evening.Ledger.LastOrDefault(e => e.At <= at && Evening.Says(e, Words.Dispatch, Words.StopDispatch, Words.EndFlight))?.What is Words.EndFlight
+        && Path(evening, begun.At, at).Any(r => Up(r.Sample)) && evening.Truth.Happened.LastOrDefault(h => h.At <= at) is SimClosed;
+
     /// <summary>Everything the pilot has to be asked about before a report goes out.</summary>
     /// <param name="next">What the aircraft does from then on belongs to the next flight.</param>
     public static IEnumerable<(string Part, string Says)> Reasons(Evening evening, DateTimeOffset? since, DateTimeOffset at, DateTimeOffset? next = null)

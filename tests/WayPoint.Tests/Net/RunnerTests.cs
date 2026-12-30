@@ -291,6 +291,7 @@ public sealed class RunnerTests
         async Task<string> Says(string script) => (await EveningRun.Play(Script.Read(script, "it"))).Breaks.Single(b => b is { Rule: "5b", At: "end" }).Says;
         var open = Short.Replace("at 20   pilot press \"Stop Dispatch\"", "");
         Assert.Contains("msfs closed, flight Open, asked: ask ", await Says(open));
+        Assert.Contains("it was to be done", await Says(Short.Replace("skipped by 30", "done by 30")));
         Assert.Contains("msfs closed, flight none, asked: nothing, waits: nothing", await Says(open.Replace("at 5    pilot press Dispatch from=XEXA to=XEXB", "").Replace("skipped by 30", "gate by 30")));
     }
 

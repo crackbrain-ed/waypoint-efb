@@ -1170,7 +1170,7 @@
     "closing, the countdown": { "on": "a word against it, once the sim has gone", "seconds": 30, "limit": "ClosingRules.Gone" },
     "closing, held": { "on": "whether MSFS is gone, which can't be told", "seconds": null, "limit": "ClosingView.State" },
     "closing, a program to go": { "on": "the program after it was asked to close", "seconds": 15, "limit": "ClosingRules.AnswerWait" },
-    "closing, held for a report": { "on": "the tracker's report to be proven sent", "seconds": null, "limit": "ClosingView.Tools" },
+    "closing, held for a report": { "on": "the tracker's report to be proven sent", "seconds": 300, "limit": "ClosingRules.ReportWait" },
     "starting, the sim": { "on": "the sim to be ready for the programs after it", "seconds": 900, "limit": "StartingRules.SimReady" },
     "starting, MSFS to be seen": { "on": "MSFS running after its start", "seconds": 180, "limit": "StartingRules.Wait(msfs2024)" },
     "starting, another program to be seen": { "on": "the program running after its start", "seconds": 30, "limit": "StartingRules.Wait(pegasus)" },

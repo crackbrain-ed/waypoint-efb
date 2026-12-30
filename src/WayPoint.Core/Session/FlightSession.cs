@@ -368,7 +368,7 @@ public sealed partial class FlightSession
     /// The end of wayPoint would cut something of a flight: one is open or interrupted, or completed and not done yet, or the client is
     /// still being disconnected for the last one. An old report on Start is none of these: it is kept over a restart.
     /// </summary>
-    public bool FlightUnderWay => !CanStart || (_flight is { Status: FlightStatus.Completed } flight && flight.Id != _doneId) || _flownOff is not null;
+    public bool FlightUnderWay => !CanStart || (_flight is { } flight && OnStand(flight)) || _flownOff is not null;
 
     public CommandResult Start(StartRequest request, DateTimeOffset now) => Start(request, now, null);
 
@@ -454,7 +454,7 @@ public sealed partial class FlightSession
         DropFiling();
         ForgetTold();
         (_typed, _kept, _nearSim) = ((_flight!.Id, from, to), null, null);
-        (_stillConnected, _connectsYet, _flownOff) = (null, null, null);
+        (_stillConnected, _connectsYet, _flownOff, _ended) = (null, null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (on.Network is { } network)
         {
@@ -523,7 +523,7 @@ public sealed partial class FlightSession
     public CommandResult Done(string id, DateTimeOffset now, bool without = false)
     {
         if (without && Reminder(id) is { } reminder) return AnswerReminder(reminder, ReportIs.None, now);
-        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id != id) return CommandResult.NotCompleted;
+        if (_flight is not { } flight || !Finished || flight.Id != id) return CommandResult.NotCompleted;
         // A flight completed a moment ago may not have been judged yet.
         JudgeOnStand(now);
         if (!without && OpenReport() is not null) return CommandResult.ReportOpen;
@@ -634,6 +634,7 @@ public sealed partial class FlightSession
             _recorder.Release();
         }
         var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
+        _ended = Finished && On.Tracker is { } tracker ? (id, tracker, flight.State.Report) : null;
         LetGo();
         // wayPoint disconnects nothing here, so Fly says that the client is still connected, also when it connects only now.
         if (ClientHandling.Ours(_link, callsign)) _stillConnected = callsign;
@@ -759,7 +760,6 @@ public sealed partial class FlightSession
     }
 
     private bool Waiting => _flight is { Status: FlightStatus.Interrupted, ResumeRequestedAt: not null };
-    private bool Finished => _flight is { Status: FlightStatus.Completed };
 
     public void Handle(SimSignal signal)
     {
@@ -782,10 +782,10 @@ public sealed partial class FlightSession
             case SimClosed c:
                 if (!_connected) break;
                 // Before anything is cleared or interrupted.
-                if (_seenParked) EndAtClose(c.At);
-                KeepUnderWay();
-                // Still rolling, its report may be wanted yet: no program is closed after it.
-                if (!_seenParked) EndAtClose(c.At);
+                if (!_seenParked) KeepUnderWay();
+                EndAtClose(c.At);
+                // Still rolling, no program is closed after it, unless the pilot is asked first.
+                if (_seenParked || EndWaits) KeepUnderWay();
                 var lost = LostSince(c.At);
                 Disconnected();
                 (_since, _simLeft) = (c.At, true);
@@ -995,7 +995,7 @@ public sealed partial class FlightSession
         else if (Finished)
         {
             // How long it has stood parked, whether or not the sample would begin anything.
-            if (_flight.Id != _doneId && !ReportOnly)
+            if (OnStand(_flight) && !ReportOnly)
             {
                 if (FlightPresence.ParkedEnginesOff(sample, _enginesRead)) Network?.Parked(true, at);
                 else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)) Network?.Parked(false, at);
@@ -1105,6 +1105,7 @@ public sealed partial class FlightSession
         if (open && active && !flight.Active)
         {
             flight.Active = saveNow = true;
+            _ended = null;
             // Another flight is under way: what was typed for the cancelled one, and where the aircraft stood, are stale.
             (_kept, _nearSim) = (null, null);
         }
