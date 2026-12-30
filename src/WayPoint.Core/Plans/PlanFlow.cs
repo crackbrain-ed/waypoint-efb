@@ -919,7 +919,7 @@ public sealed partial class PlanFlow
         if (_matched is { Plan: null }) return _matched.Equal
             ? ("Two plans fit this flight", $"Keep only the one you fly in {planner}, then {press}.{look}")
             : (notThere, $"No plan in {planner} fits this flight's route, aircraft and time.{onPage}");
-        if (_latest is null) return ("The plan is not read yet", FoundBooking is null ? generate.Replace("there", $"in {planner}") : MakeOnPage);
+        if (_latest is null) return ("The plan is not read yet", FoundBooking is null ? $"{(PressMade ? again + " " : "")}Generate it in {planner} {(PressMade ? "only " : "")}if it is missing, then {press}." : MakeOnPage);
         var (route, from) = ($"{_latest.Origin.Icao} to {_latest.Destination.Icao}", $"from {_latest.MadeAt.UtcDateTime:HH:mm}Z");
         return Judged(_latest) switch
         {
