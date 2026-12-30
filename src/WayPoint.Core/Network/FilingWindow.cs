@@ -42,6 +42,8 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
         public IPageWindow? Window;
+        /// <summary>From just before an act or a press until it is over.</summary>
+        public bool AtWork;
         public FilingStep? Told;
         public bool Shown = job.LookOnly;
         public SessionState? Session;
@@ -59,6 +61,18 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
     public bool Busy
     {
         get { lock (_gate) return _running is not null; }
+    }
+
+    public bool Works
+    {
+        get { lock (_gate) return _running is { } running && (running.AtWork || running.Steps?.Step.Works == true); }
+    }
+
+    /// <summary>Said to be at work first, and only then asked: who takes the hand away does it the other way round.</summary>
+    private bool Begins(Running running)
+    {
+        lock (_gate) running.AtWork = true;
+        return running.Job.Told.MayAct;
     }
 
     public void File(FilingJob job)
@@ -194,7 +208,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         await running.One.WaitAsync();
         try
         {
-            if (!Current(running)) return;
+            if (!Current(running) || !running.Job.Told.MayAct) return;
             bool shown;
             lock (_gate) shown = running.Shown;
             var answer = await window.AskAsync(Look, acts: false);
@@ -210,6 +224,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 session?.Invoke(running.Job.On.Plugin, state);
             }
             var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, shown);
+            if (next is FilingNext.Press or FilingNext.Reopen && !Begins(running)) return;
             switch (next)
             {
                 case FilingNext.Press press:
@@ -223,7 +238,11 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { Note(running, $"a look failed ({e.GetType().Name})"); }
-        finally { running.One.Release(); }
+        finally
+        {
+            lock (_gate) running.AtWork = false;
+            running.One.Release();
+        }
     }
 
     private async Task Press(Running running, FilingSteps steps, IPageWindow window, FilingNext.Press press)

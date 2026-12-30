@@ -151,11 +151,11 @@ internal sealed class HandledRun : IAsyncDisposable
     public static async Task<HandledRun> Start(
         string script = "handled", bool on = true, bool submit = true, bool page = true, ClosingParts? closing = null,
         Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null, PluginRegistry? plugins = null,
-        Func<ScriptedTracker, ITrackerWindow>? window = null)
+        Func<ScriptedTracker, ITrackerWindow>? window = null, HandParts? hand = null)
     {
         var run = new HandledRun(script, window);
         run.Host = await Host.Start(run.Source, folder: folder, pegasus: run.Log, closing: closing, store: store, watch: run.Watch, plugins: plugins,
-            handling: new(run.Window, run.Source.Hand));
+            handling: new(run.Window, run.Source.Hand), hand: hand);
         await VamsysRunTests.SetUp(run.Host);
         if (on) await run.Host.Setup("pegasus", new { on = true });
         if (on && submit) await run.Host.Setup("pegasus/submit", new { on = true });

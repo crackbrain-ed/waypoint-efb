@@ -92,10 +92,11 @@ public sealed class RunnerTests
             pilot   script
             limit   100
             at 3    core second
-            at 5    pilot press Dispatch on=second from=XEXA to=XEXB
+            at 5    pilot press "Take over here" on=second
+            at 6    pilot press Dispatch on=second from=XEXA to=XEXB
             end     done by 20
             """, "two-of-them"));
-        Assert.Equal("second", Assert.Single(run.World.Ledger.All, e => e.Act == Act.Press && e.Who == Ledger.Pilot).Pressed);
+        Assert.Equal(["second", "second"], run.World.Ledger.All.Where(e => e.Act == Act.Press && e.Who == Ledger.Pilot).Select(e => e.Pressed));
         Assert.Empty(run.Wrong);
         Assert.Contains(run.Breaks, b => b is { Rule: "5b", At: "ask makePlan", Says: "it still waits when the evening ends" });
     }
@@ -152,7 +153,7 @@ public sealed class RunnerTests
             limit   100
             at 3    core second
             at 5    core gone
-            at 8    pilot press Dispatch on=second from=XEXA to=XEXB
+            at 20   pilot press Dispatch on=second from=XEXA to=XEXB
             when    offers="Stop Dispatch"
             at +2   pilot press "Stop Dispatch" on=second
             end     skipped by 90

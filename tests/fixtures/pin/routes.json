@@ -65,6 +65,7 @@
   "POST /api/found/not-its-plan",
   "POST /api/found/other",
   "POST /api/found/sign-in",
+  "POST /api/hand (this PC only)",
   "GET /api/history",
   "POST /api/history/bring-in",
   "POST /api/history/drop",

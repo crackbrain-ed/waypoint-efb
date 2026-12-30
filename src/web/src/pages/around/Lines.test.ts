@@ -44,6 +44,15 @@ test('the countdown: what ticks is not read out, and Keep them open sends its ro
   end();
 });
 
+test('Take over here asks the core, and what it refuses stands in the line', async () => {
+  const { find, press, sent, end } = await openStanding({ told: start({ hand: 'other' }) });
+  await press('hand.take');
+  assert.equal(sent[0].url, '/api/hand');
+  await sent[0].answer({ error: { code: 'hand-busy', message: 'The other wayPoint is pressing or sending now. Take over when it is done.' } }, 409);
+  assert.match(find('.wl-banner').textContent!, /Take over when it is done\./);
+  end();
+});
+
 test('risk 2: the notice of an app is answered on the PC, and shows no press on a phone', async () => {
   const pc = await openStanding({ told: start(changed) });
   await pc.press('app.answer');

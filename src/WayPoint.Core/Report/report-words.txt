@@ -50,7 +50,6 @@ PIN
 Panels
 Plugins
 Points
-Pressing
 Progman
 Radar
 Reconnect
@@ -518,6 +517,7 @@ gspeed
 gust
 gusts
 hail
+hand
 handle
 handled
 handles
@@ -863,6 +863,7 @@ prerelease
 press
 pressed
 presses
+pressing
 preview
 private
 probability

@@ -4,7 +4,8 @@ import { openMore, refusedKey } from '../aroundViews.ts';
 import type { Scene } from '../coverage.ts';
 import { openLine, tick } from '../line.ts';
 import { load } from '../snapshots.ts';
-import { locked, openStanding, standing } from '../standing.ts';
+import { locked, openStanding, otherHasHand, standing, start } from '../standing.ts';
+import type { Standing } from '../standingViews.ts';
 
 const { entryFor } = await source('/src/pages/registry.ts') as typeof import('../../pages/registry.ts');
 
@@ -12,7 +13,7 @@ export default async function around(): Promise<Scene[]> {
   const scenes: Scene[] = [];
   const add = (name: string, place: Scene['place']) => scenes.push({ name, place, markup: document.body.innerHTML });
   for (const place of ['pc', 'device'] as const) {
-    for (const [name, view] of Object.entries(standing)) {
+    for (const [name, view] of Object.entries({ ...standing, otherHasHand: { told: start(otherHasHand) } as Standing })) {
       const open = await openStanding({ ...view, place });
       if (view.opens) await open.press(view.opens);
       add(`around, ${name}, on ${place}`, place);

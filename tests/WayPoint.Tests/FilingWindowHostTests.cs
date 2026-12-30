@@ -71,13 +71,13 @@ public sealed class FilingWindowHostTests
         public ManualClock? Clock;
 
         public static async Task<Run> Start(bool on = true, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
-            ManualClock? clock = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null, string? member = null)
+            ManualClock? clock = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null, string? member = null, WayPoint.App.HandParts? hand = null)
         {
             var source = new PumpedSource();
             source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
             var pages = new ScriptedPages();
             var vatsim = new ScriptedVatsim(source.Hand);
-            var host = await Host.Start(source, pages: pages, vatsim: vatsim, store: store, folder: folder, filingClock: clock, windows: pages.Clock, plugins: plugins);
+            var host = await Host.Start(source, pages: pages, vatsim: vatsim, store: store, folder: folder, filingClock: clock, windows: pages.Clock, plugins: plugins, hand: hand);
             await VatsimRouteTests.SetUp(host, member ?? "9000001");
             if (on) await host.Setup("vatsim/window", new { on = true });
             await pages.ForgetChecks(host);
