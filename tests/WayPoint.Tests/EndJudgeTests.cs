@@ -166,9 +166,9 @@ public sealed class EndJudgeTests : IDisposable
             again.Handle(new SimFlightLoaded(Support.At(rig.T), false, true));
             again.Handle(new SimRunning(Support.At(rig.T), true));
             Assert.Equal(CommandResult.Ok, again.Resume(id, Support.At(rig.T)));
-            for (var i = 0; i < 12; i++, rig.T++)
+            for (var i = 0; i < 15; i++, rig.T++)
             {
-                again.Handle(new SimSampled(Support.At(rig.T), Ground(lat: lat, lon: lon)));
+                again.Handle(new SimSampled(Support.At(rig.T), Ground(i < 3 ? 10 : 0, i < 3, lat, lon)));
                 again.Tick(Support.At(rig.T));
             }
         }
