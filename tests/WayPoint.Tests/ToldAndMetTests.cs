@@ -529,7 +529,7 @@ public class ToldAndMetTests
         // On the way over AAA the wind was told from behind, over BBB from ahead. The one that is nearer counts, and none beyond 25 miles.
         var plan = PlanOf(flown, Fix("AAA", 300), Fix("BBB", 900, from: 90, kt: 20));
         var calm = Of(Briefing, plan);
-        Assert.Equal([null, 30, 30, -20, -20, null], new[] { 0, 5, 9, 11, 23, 24 }.Select(m => calm.Rows[m].Plan));
+        Assert.Equal([null, 30, 30, -20, -20, null], new[] { 0, 5, 9, 11, 23 }.Select(m => calm.Rows.Single(r => r.Minute == m).Plan).Append(calm.Rows[^1].Plan));
         Assert.Equal((At(0), 20d, 0d), (calm.From, calm.Rows[9].Along, calm.Rows[9].Across));
 
         double Minute(int second) => Math.Round(second / 60d, 1, MidpointRounding.AwayFromZero);
@@ -543,7 +543,7 @@ public class ToldAndMetTests
         foreach (var (briefing, reason) in new (BriefingRecord?, string)[] { (Stretch(at + 200, at + 300), "notKept"), (null, "notKept"), (new() { AtLanding = new(At(0), true, false) }, "notRead") })
             Assert.Equal(new ToldSide(null, reason), Rough(briefing).Met[0].Told);
         var sent = Of(Stretch(at - 60, at + 60), plan);
-        StageSnapshotTests.Matches("insights-pages", "moments-rough", System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(sent with { Rows = [.. sent.Rows.Skip(9).Take(2)] }, WayPoint.Core.Session.Snapshot.Json))!);
+        StageSnapshotTests.Matches("insights-pages", "moments-rough", System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(sent with { Rows = [.. sent.Rows.Where(r => r.Minute is 9 or 10)] }, WayPoint.Core.Session.Snapshot.Json))!);
     }
 
     [Fact]

@@ -12,16 +12,16 @@ const along = (now: number, ground: boolean): Pick<EveningSlipProps, 'moves' | '
   now: { wire: 'example', ground, wind: null, values: [['Time', '08:10Z'], ['Stage', ground ? 'Taxi out' : 'Cruise'], ['Height', ground ? 'on the ground' : 'about 36,000 ft', 'above sea level'], ['Over the ground', ground ? '14 kt' : '413 kt'], ['Wind', ground ? 'on the ground' : '16 kt ahead, 7 kt from the left', 'told 18 kt ahead'], ['ATC where you were', 'Example Centre']].map(([name, text, under]) => ({ id: name, name, text, ...(under && !ground && { under }), ...((name === 'Height' || name === 'Wind') && { air: true }) })) },
 });
 const VIEWS: Record<string, [name: string, evening: Shown, pressed?: EveningSlipProps['value']]> = {
-  descent: ['a late start of descent stood out: no part is filled', { ...evening, mark: LATE_DOWN }],
+  descent: ['a late start of descent stood out: no part is filled', { ...evening, here: null, mark: LATE_DOWN }],
   speed: ['the speed at 1,000 ft stood out, and a part is pressed: the mark stays', { ...evening, mark: FAST }, 'out'],
-  before: ['nothing stood out: the part farthest from the plan is filled', evening],
+  before: ['nothing stood out: the part the aircraft is in is filled', evening],
   sum: ['the sum is pressed', evening, 'stand'],
   focus: ['a part reached by the keyboard', evening],
   short: ['0:35 h of air time, not high', slip(SHORT)],
   long: ['9:00 h of air time: only the first and the last time have room', slip(LONG)],
   late: ['Dispatch was pressed after the planned off blocks', slip({ plan: [-20, 12, 105, 5], flown: [15, 14, 101, 6] })],
   broken: ['off blocks and a piece of the way are not known', broken()],
-  air: ['the aircraft on the way', { ...evening, mark: LATE_DOWN, ...along(130, false) }],
+  air: ['the aircraft on the way', { ...evening, here: 'air', mark: LATE_DOWN, ...along(130, false) }],
   ground: ['on the ground, with a part opened', { ...evening, ...along(70, true), children: null }, 'out'],
   empty: ['nothing of the evening is known', unknown()],
 };
@@ -33,7 +33,7 @@ export const kept: Record<string, [number, number][]> = { ...Object.fromEntries(
 
 export default function Scene({ view = 'descent' }: { view?: string }) {
   const [name, shown, pressed = null] = VIEWS[view], [value, setValue] = useState(pressed);
-  return <div style={{ maxWidth: 1160, maxHeight: '100vh', overflowY: 'auto', padding: '8px 24px' }}><State name={name}><div style={{ width: '100%' }}><EveningSlip {...shown} value={value} press="example" onPick={setValue} /></div></State></div>;
+  return <div style={{ maxWidth: 1160, maxHeight: '100vh', overflowY: 'auto', padding: '8px 24px' }}><State name={name}><div style={{ width: '100%' }}><EveningSlip {...shown} here={value ?? shown.here} value={value} press="example" onPick={setValue} /></div></State></div>;
 }
 
 /** No word on another one, the first and the last time always there, and the right part filled. */
@@ -42,8 +42,8 @@ export function check(view = 'descent'): string[] {
   if (view !== 'empty' && (!times.includes('0') || !times.includes('4'))) wrong.push(`the times of ${times} alone`);
   if (times.includes('2') && !times.includes('1') && view !== 'broken') wrong.push('take-off has its time and off blocks has none');
   const pressed = document.querySelectorAll('.wl-evening-slip__part[aria-pressed="true"]').length, filled = document.querySelectorAll('.wl-evening-slip__chosen').length;
-  if (pressed !== (['descent', 'air', 'empty'].includes(view) ? 0 : 1)) wrong.push(`${pressed} parts are pressed`);
-  if (filled !== (['descent', 'air', 'empty', 'sum'].includes(view) ? 0 : 1)) wrong.push(`${filled} parts are filled`);
+  if (pressed !== (['descent', 'empty'].includes(view) ? 0 : 1)) wrong.push(`${pressed} parts are pressed`);
+  if (filled !== (['descent', 'empty', 'sum'].includes(view) ? 0 : 1)) wrong.push(`${filled} parts are filled`);
   for (const part of document.querySelectorAll('.wl-evening-slip__part')) for (const word of part.children) { const own = document.createRange(); own.selectNodeContents(word); if (own.getBoundingClientRect().right > part.getBoundingClientRect().right + 1) wrong.push(`"${word.textContent}" touches the next part`); }
   // With the sum or without it, the rule over the parts goes to the right edge: 12 px are the air behind the last one.
   const parts = document.querySelector('.wl-evening-slip__parts')!, last = parts.lastElementChild!.getBoundingClientRect().right;

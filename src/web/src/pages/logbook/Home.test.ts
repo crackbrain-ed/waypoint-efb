@@ -34,11 +34,11 @@ test('every time stands at its minute, and what stood out between its two, and a
   // Dispatch at 0 and on stand at 185 min: everything else lies between them by its minutes.
   const near = (now: number, then: number, what: string) => assert.ok(Math.abs(now - then) < 0.6, `${what}: ${now}, not ${then}`), at = (minute: number) => dots[0] + (minute / 185) * (dots[4] - dots[0]);
   [0, 64, 78, 179, 185].forEach((m, i) => near(dots[i], at(m), `moment ${i}`));
-  const [a, , b] = svg.querySelector('.wl-evening-slip__mark[data-kind="stretch"]')!.getAttribute('d')!.match(/[\d.]+/g)!.map(Number);
+  const stretch = svg.querySelector('.wl-evening-slip__mark[data-kind="stretch"]')!.getAttribute('d')!.match(/[\d.]+/g)!.map(Number), [a, b] = [stretch[0], stretch.at(-2)!];
   near(a, at(153), 'the planned start of descent'); near(b, at(159), 'the flown one');
-  assert.match(text(page, 'ins.last.profile'), /Off blocks was 15 min late\./);
-  page.click(page.find('[data-press="ins.last.part"][value="air"]'));
   assert.match(text(page, 'ins.last.profile'), /Air time was 4 min less than planned\./);
+  page.click(page.find('[data-press="ins.last.part"][value="before"]'));
+  assert.match(text(page, 'ins.last.profile'), /Off blocks was 15 min late\./);
   end();
 });
 
