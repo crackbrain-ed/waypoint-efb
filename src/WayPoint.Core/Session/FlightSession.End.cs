@@ -1,5 +1,6 @@
 using WayPoint.Core.Insights;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Network;
 using WayPoint.Core.Sim;
@@ -26,7 +27,7 @@ public sealed partial class FlightSession
         // The tracker's own guard goes by the plan's places alone.
         var unplaced = from is null || to is null || plan is not { Destination: { Lat: not null, Lon: not null } } || (from.Code != to.Code && plan.Origin is not { Lat: not null, Lon: not null });
         return new(HasFlown(flight) || seen.AirborneSeen, seen.Grounded, near, Directory is { Count: > 0 }, landedOn, from, to,
-            on.Booked || on.Tracker is not null, unplaced || YoursFor(flight.State, plan) is not null,
+            HasReport(on), unplaced || YoursFor(flight.State, plan) is not null,
             flight is { Start: not null, State.MovedUnseen: false } && _leftBefore != flight.Id);
 
         EndAirport Planned(Plugins.Contracts.PlanAirport its) => new(its.Icao, its is { Lat: { } y, Lon: { } x } ? (y, x) : PlaceOf(its.Icao));
@@ -44,6 +45,8 @@ public sealed partial class FlightSession
             double Off((double Lat, double Lon)? at) => at is { } p ? Geo.DistanceNm(lat, lon, p.Lat, p.Lon) : double.PositiveInfinity;
         }
     }
+
+    private static bool HasReport(FlightPlugins on) => on.Booked || on.Tracker is not null;
 
     private (double Lat, double Lon)? PlaceOf(string code) =>
         Directory?.Find(code) is { Lat: { } lat, Lon: { } lon } ? (lat, lon) : _airports.PositionOf(code);
@@ -215,7 +218,7 @@ public sealed partial class FlightSession
         if (!StaysOpen(flight) || flight.State.End is not { } end) return null;
         var to = Plan?.Picked?.Destination.Icao ?? flight.Start?.To;
         var where = end.Airport is { } at ? $"Parked at {at}, not {to}." : "Parked away from any airport.";
-        return $"{where} The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.";
+        return $"{where} The flight stays open until you press End this flight under More. wayPoint {(HasReport(On) ? "sends, disconnects" : "disconnects")} and closes nothing.";
     }
 
     /// <summary>A flight that others were recorded after, or that was never resumed: its last place is in its own rows.</summary>

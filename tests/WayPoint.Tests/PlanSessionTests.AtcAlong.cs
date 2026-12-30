@@ -296,7 +296,8 @@ public sealed partial class PlanSessionTests
         Go(20, _ => Ground(20, true, lon: _lon += 1e-4));
         Hear(Tower("XEXD"));
         Go(10, _ => Ground(0, false, lon: _lon));
-        Assert.Equal(FlightStatus.Completed, Flight(_t).Status);
+        // It waits there for the pilot's End this flight.
+        Assert.Equal(FlightStatus.Open, Flight(_t).Status);
         var rows = AtcOf(id);
         NoHole(rows);
         Assert.Equal(known ? [K.NoneSeen, K.Unknown, K.Tower] : [K.NoneSeen, K.Unknown], rows.Select(r => r.Kind));
@@ -361,6 +362,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void B5_4_a_flight_that_is_not_on_the_network_keeps_nothing()
     {
+        _change = Near;
         Connect(0);
         var id = Picked();
         _t = 2;

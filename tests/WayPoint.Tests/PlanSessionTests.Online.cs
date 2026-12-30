@@ -25,6 +25,8 @@ public abstract partial class PlanSessionSetUp
     protected Func<PlanSummary, PlanSummary> _change = p => p;
     /// <summary>The destination is moved so far on that a way down before the top of descent can be a change of level.</summary>
     protected static PlanSummary Far(PlanSummary plan) => plan with { Destination = plan.Destination with { Lon = -12 } };
+    /// <summary>The destination is where <see cref="Land"/> comes down after a taxi and a climb.</summary>
+    protected static PlanSummary Near(PlanSummary plan) => plan with { Destination = plan.Destination with { Lon = -24.92 } };
 
     protected string Online()
     {
@@ -236,6 +238,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_flight_on_stand_asks_to_disconnect_after_ten_minutes_and_reads_until_Done()
     {
+        _change = Near;
         var id = Online();
         Filings(Filed);
         Feed(Pilot());
@@ -329,6 +332,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Disconnect_can_be_passed_over_and_a_running_engine_restarts_the_ten_minutes()
     {
+        _change = Near;
         var id = Online();
         Feed(Pilot());
         Taxi();
@@ -345,6 +349,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Disconnect_on_a_completed_flight_takes_not_this_time()
     {
+        _change = Near;
         var id = Online();
         Feed(Pilot());
         Taxi();
@@ -360,6 +365,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void An_answer_that_lands_after_Done_the_next_Start_or_another_ID_is_dropped()
     {
+        _change = Near;
         var id = Online();
         var late = _session.NetworkRequest()!;
         _setup = _setup with { Member = MemberId.Parse("9000002") };

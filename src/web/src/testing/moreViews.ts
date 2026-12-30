@@ -6,6 +6,8 @@ import { load } from './snapshots.ts';
 /** As wide as a callsign can be: the longest there is, in the widest letters. */
 export const WIDEST = 'WWW88WW';
 export const wide = () => { const s = load('vatsim-cruise'); s.flight!.plan!.callsign = WIDEST; return s; };
+/** Of an airline, so with a tracker. */
+export const booked = () => { const s = load('vatsim-cruise'); s.flight!.start!.scenario = 'vamsysVatsim'; return s; };
 /** The service of the real flights did not accept the saved key. */
 export const refusedKey = () => { const s = load('twin-taxi-out'); s.flight!.twin = { ...load('twin-cant-tell').flight!.twin!, why: 'badKey' }; return s; };
 
@@ -15,7 +17,7 @@ export interface MoreView { told: () => Snapshot; pinSet?: boolean; /** Pressed 
 export const moreViews: Record<string, MoreView> = {
   more: { told: wide, pinSet: true }, asks: { told: wide, pinSet: true, then: ['more.asks'] }, apps: { told: () => load('cruise'), then: ['more.apps'] }, record: { told: () => load('vatsim-cruise'), then: ['more.record'] }, before: { told: () => load('plan-make') },
   real: { told: () => load('twin-adsblol') }, key: { told: refusedKey }, counting: { told: () => load('closing-countdown'), then: ['more.record'] },
-  end: { told: () => load('vatsim-cruise'), then: ['more.end'] }, cancel: { told: () => load('starting-tools'), then: ['more.cancel'] },
+  end: { told: booked, then: ['more.end'] }, cancel: { told: () => load('starting-tools'), then: ['more.cancel'] },
   // This flight's booking was pressed and has no answer.
   cancelPressed: { told: () => dispatchViews.looked()[0], then: ['more.cancel'] }, refused: { told: () => load('starting-tools'), then: ['more.cancel', 'more.cancel'], refusal: TOO_LATE },
 };

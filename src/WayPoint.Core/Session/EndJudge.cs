@@ -50,7 +50,7 @@ public static class EndJudge
             : f.To is not { } to ? EndKind.EndedAt
             : airport == to.Code ? EndKind.Arrived
             : airport == f.From?.Code ? EndKind.Returned : EndKind.Diverted;
-        var final = !f.HasReport || (kind == EndKind.Arrived && AsPlanned(f));
+        var final = f.HasReport ? kind == EndKind.Arrived && AsPlanned(f) : !IsElsewhere(kind, f);
         return new(kind, final, airport, SaidBy.WayPoint, final ? SaidBy.WayPoint : null, airport is null ? null : SaidBy.WayPoint, f.LandedOn);
     }
 
@@ -111,6 +111,10 @@ public static class EndJudge
         var nearest = near.OrderBy(a => a.Nm).Take(2).ToList();
         return nearest.Count == 0 || (nearest.Count == 2 && nearest[1].Nm - nearest[0].Nm < ClearlyNearerNm) ? null : nearest[0].Code;
     }
+
+    /// <summary>A destination that nobody can place may be that same airport under another code.</summary>
+    private static bool IsElsewhere(EndKind kind, EndFacts f) =>
+        kind == EndKind.Returned || (kind is EndKind.Diverted or EndKind.AwayFromAirport && f.To is { Place: not null });
 
     private static bool IsAway(EndFacts f) => f is { Near.Count: 0, Listed: true } && Placed(f);
 

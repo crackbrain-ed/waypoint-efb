@@ -6,7 +6,7 @@ import { act, document, media, window, type Page } from './dom.ts';
 import { openLine, tick, until } from './line.ts';
 import { load } from './snapshots.ts';
 
-export { refusedKey, wide, WIDEST } from './moreViews.ts';
+export { booked, refusedKey, wide, WIDEST } from './moreViews.ts';
 
 type Tree = string | [tag: string, attributes: Record<string, string>, children: Tree[]];
 export interface Shown {

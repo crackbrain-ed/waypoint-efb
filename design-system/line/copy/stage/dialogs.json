@@ -43,5 +43,7 @@
   "track, times and stages since {time}.",
   "Lost:",
   "the rest of the flight, its landing and its debrief.",
-  {"says":"MSFS, {client} and {tracker}. wayPoint presses nothing there: disconnect and end the flight there yourself.","reads":"MSFS, vPilot and Pegasus. wayPoint presses nothing there: disconnect and end the flight there yourself."}
+  {"says":"MSFS, {client} and {tracker}. wayPoint presses nothing there: disconnect and end the flight there yourself.","reads":"MSFS, vPilot and Pegasus. wayPoint presses nothing there: disconnect and end the flight there yourself."},
+  {"says":"MSFS and {client}. wayPoint presses nothing there: disconnect there yourself.","reads":"MSFS and vPilot. wayPoint presses nothing there: disconnect there yourself."},
+  "MSFS. wayPoint presses nothing there."
 ]

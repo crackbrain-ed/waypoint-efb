@@ -87,7 +87,8 @@ public abstract partial class PlanSessionSetUp : IDisposable
     {
         Assert.Equal(CommandResult.Ok, _session.Start(Offline, At(t)));
         var ticket = _session.PressedTicket();
-        _session.PlanArrived(ticket, Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId)), At(t + 1));
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
+        _session.PlanArrived(ticket, read with { Plan = _change(read.Plan) }, At(t + 1));
         return ticket.FlightId;
     }
 }

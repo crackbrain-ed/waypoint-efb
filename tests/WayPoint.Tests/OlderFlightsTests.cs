@@ -284,6 +284,24 @@ public sealed class OlderFlightsTests : ReportKeptSetUp
         Assert.False(_session.EndWaits);
     }
 
+    [Theory]
+    [InlineData(false, FlightStatus.Completed, EndKind.Arrived)]
+    [InlineData(true, FlightStatus.Open, EndKind.Returned)]
+    public void Without_an_airline_one_left_parked_elsewhere_stays_open_after_Resume(bool elsewhere, FlightStatus status, EndKind kind)
+    {
+        Update("1.0.18", "stand-after-restart", state => { if (elsewhere) state["Detector"]!["Longitude"] = Gate.Longitude; }, tables: tables =>
+        {
+            tables["flights"]![0]!["scenario"] = Tools.SimBriefOffline;
+            foreach (var row in tables["track_samples"]!.AsArray().TakeLast(2))
+                if (elsewhere) row!["longitude"] = Gate.Longitude;
+        });
+        SimAgain();
+        Assert.Equal(CommandResult.Ok, _session.Resume(Id, At(_now)));
+        Assert.Equal((status, kind, elsewhere), (Status, _store.Load(Id)!.State.End!.Kind, _session.EndWaits));
+        if (elsewhere) Assert.Equal(CommandResult.Ok, _session.End(Id, At(_now)));
+        Assert.Null(Snap().UnsentReportFlight);
+    }
+
     [Fact]
     public void Ended_at_the_gate_nobody_says_that_it_was_not_flown()
     {

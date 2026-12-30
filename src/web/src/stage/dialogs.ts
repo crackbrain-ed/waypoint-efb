@@ -6,7 +6,7 @@ import { screenStage, simAsk } from '../flightScreen.ts';
 import type { GateId } from '../flightBand.ts';
 import type { PlanAsk, Snapshot, StageId } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
-import { countdownBanner, hasPlan, stageRail } from '../viewModel.ts';
+import { countdownBanner, hasPlan, isAirline, isOnline, stageRail } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
@@ -143,13 +143,16 @@ export function questionOf(s: Snapshot, { kind }: Ending): Question {
       ],
     };
   }
-  const parked = !!live.staysOpen(s);
+  const parked = !!live.staysOpen(s), scenario = live.start(s)?.scenario;
+  // Only what this flight has: without an airline there is no tracker.
+  const untouched = isAirline(scenario) ? 'MSFS, {client} and {tracker}. wayPoint presses nothing there: disconnect and end the flight there yourself.'
+    : isOnline(scenario) ? 'MSFS and {client}. wayPoint presses nothing there: disconnect there yourself.' : 'MSFS. wayPoint presses nothing there.';
   return {
     title: 'End this flight?', text: parked ? 'wayPoint keeps this flight as it ended here, with its landing and debrief.' : "wayPoint stops recording and keeps this flight as incomplete. You can't resume it afterwards.", keep: 'Keep the flight', go: 'End this flight',
     limits: [
       { icon: 'record', head: 'Kept:', text: `track, times and stages since ${formatTime(live.startedAt(s)!)}.`, wire: 'more.kept' },
       ...(parked ? [] : [{ icon: 'stopped', head: 'Lost:', text: 'the rest of the flight, its landing and its debrief.' }]),
-      { icon: 'info', head: 'Stays as it is:', text: say('MSFS, {client} and {tracker}. wayPoint presses nothing there: disconnect and end the flight there yourself.') },
+      { icon: 'info', head: 'Stays as it is:', text: say(untouched) },
     ],
   };
 }
