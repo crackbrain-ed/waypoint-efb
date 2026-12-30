@@ -1907,7 +1907,7 @@ public sealed partial class FlightSession
             CanCancel = CanCancel(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
-            Quiet = quiet, StaysOpen = StaysOpenLine(flight),
+            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), StaysOpen = StaysOpenLine(flight),
             Alerts = Alerts.View(quiet),
             Messages = _messages.View(quiet),
             OffSince = _off.View(quiet),

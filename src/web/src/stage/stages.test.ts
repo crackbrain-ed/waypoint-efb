@@ -265,6 +265,15 @@ test('in the take-off roll the speed leads and the aircraft is at Take-off with 
   }
 });
 
+test('a sim that falls silent in the take-off roll leaves the aircraft at Take-off', () => {
+  const s = stageViews.stages.taxiOut()[0], last = { flight: s.flight!.id, at: gateAt.to };
+  part(s, undefined);
+  silence(s);
+  const m = stageModel(s, { lost: false, last });
+  assert.ok(m.built);
+  assert.deepEqual([m.line.aircraft.at, node(m, 'to').state], [gateAt.to, 'at']);
+});
+
 test('from the taxi the aircraft moves on by the planned taxi less the pushback, and never past four fifths of the way', () => {
   for (const [view, now, from, next, key, a, b] of [['taxiOut', 'taxiOut', 1, 2, 'offBlocksAt', 'offBlocks', 'takeOff'], ['taxiIn', 'taxiIn', 13.5, 14.5, 'landedAt', 'landing', 'onBlocks']] as const) for (const late of [30, 0, -10]) {
     const drawn = (minutes: number, before = 2, planned = 12, change: (s: Snapshot) => void = () => {}) => at(view, (s) => {
