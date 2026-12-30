@@ -25,6 +25,7 @@ internal static class PilotHand
         if (word.Equals(Words.Dispatch, StringComparison.OrdinalIgnoreCase))
             return state.Flight is { Status: FlightStatus.Open, Start: not null } or { Status: FlightStatus.Interrupted } ? null
                 : new(Words.Dispatch, "/api/flights", new { scenario = world.Pc.Scenario, from = Of("from"), to = Of("to"), registration = Of("registration") ?? AirlineStand.Aircraft, aircraftType = Of("type") ?? "XTWN", callsign = Of("callsign"), departureTime = Of("departs") ?? "10:05", asks = true });
+        if (word == Words.TakeOver) return state.Hand == "other" ? new(word, "/api/hand") : null;
         // The page says it by itself when the pilot comes back to it.
         if (word == Words.InFront) return state.Found is null ? null : new(word, "/api/found/back");
         if (Presses.TryGetValue(word, out var press))

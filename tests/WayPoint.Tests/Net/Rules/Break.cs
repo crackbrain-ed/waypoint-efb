@@ -22,7 +22,7 @@ internal static class Words
     public const string NotThere = "It is not there", BookForMe = "Book it for me", FileAgain = "File it again", MakeAgain = "Make it again";
     public const string SendAsItIs = "Send it as it is", NoReport = "No report";
     public const string Disconnect = "Disconnect now", CloseNow = "Close now", FlyOn = "Fly on from here", StartNow = "Start it now", OpenTracker = "Open the tracker";
-    public const string KeepOpen = "Keep them open", StopDisconnect = "Stop the disconnect", StayOff = "Stay off", NotThisTime = "Not this time";
+    public const string KeepOpen = "Keep them open", StopDisconnect = "Stop the disconnect", StayOff = "Stay off", NotThisTime = "Not this time", TakeOver = "Take over here";
     public const string Reset = "Reset", Restore = "Restore";
     public const string Done = "Done", DoneIt = "I've done it", MadeIt = "I've made it", UsePlan = "Use this plan", OpenPlan = "Open the planner", OpenFiling = "Open the filing";
     public const string StartRest = "Start the rest", StartAnyway = "Start anyway", SignIn = "Sign in", SentIt = "It's sent";
