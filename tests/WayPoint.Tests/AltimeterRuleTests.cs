@@ -368,7 +368,7 @@ public class AltimeterSessionTests
         void Read(int seconds, DateTimeOffset? time) =>
             drive.Session.Handle(new SimSampled(last.AddSeconds(seconds), Example().Signals().OfType<SimSampled>().First(x => x.Sample.OnGround == false).Sample with { SimTimeUtc = time }));
         foreach (var s in new[] { 1, 60, 1200 }) Read(s, last + ahead);
-        Assert.Equal(last.AddSeconds(1200) + ahead, Said(1200).Value);
+        Assert.Equal((last.AddSeconds(1200) + ahead, ValueState.Stale), ((DateTimeOffset)Said(1200).Value!, Said(1200).State));
         // A reading that fails for once changes nothing.
         Read(1201, null);
         Assert.Equal((last.AddSeconds(1201) + ahead, ValueState.Stale), ((DateTimeOffset)Said(1201).Value!, Said(1201).State));
@@ -386,6 +386,11 @@ public class AltimeterSessionTests
         drive.Session.Handle(new SimClosed(last.AddSeconds(1301)));
         Assert.Equal(SimState.Off, drive.Session.Snapshot(last.AddSeconds(1301)).Sim.State);
         Assert.Equal(new ValueView(last.AddHours(14).AddSeconds(5000 - 1202), ValueState.Stale, last.AddSeconds(1300), null), Said(5000));
+
+        // It comes back at the time it closed at.
+        drive.Session.Handle(new SimConnected(last.AddSeconds(5001), "MSFS 2024"));
+        Read(5002, last.AddHours(14));
+        Assert.Equal(new ValueView(last.AddHours(14), ValueState.Ok, last.AddSeconds(5002), null), Said(5002));
     }
 
     [Fact]

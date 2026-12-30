@@ -559,7 +559,8 @@ public sealed class SessionRestartTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_locked_file_is_opened_later_and_the_question_appears(bool flyMeanwhile)
+    [InlineData(true, 3)]
+    public void A_locked_file_is_opened_later_and_the_question_appears(bool flyMeanwhile, int away = 60)
     {
         var first = new Rig(_folder);
         first.Connect().Parked().Taxi().Climb(200);
@@ -569,7 +570,7 @@ public sealed class SessionRestartTests : IDisposable
 
         using var locker = Lock(_folder.Db);
         using var store = new ReopeningStore(() => FlightStore.Open(_folder.Db));
-        var t = first.T + 60;
+        var t = first.T + away;
         Assert.False(store.TryOpen(At(t)));
         var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(t), "MSFS 2024"));
@@ -587,6 +588,7 @@ public sealed class SessionRestartTests : IDisposable
         Assert.Equal((old, FlightStatus.Interrupted), (snapshot.Flight!.Id, snapshot.Flight.Status));
         Assert.Equal(flyMeanwhile ? EndEffect.NewFlight : EndEffect.Nothing, snapshot.Flight.Interruption!.OnEnd);
         if (!flyMeanwhile) return;
+        Assert.Equal((At(first.T - 1), At(t)), store.Load(old)!.Gaps.Select(g => (g.From, g.To)).Single());
         Assert.Equal(CommandResult.Ok, session.EndAsIncomplete(old, At(t + 31)));
         var next = session.Snapshot(At(t + 31)).Flight!;
         using var check = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_folder.Db};Pooling=False");
