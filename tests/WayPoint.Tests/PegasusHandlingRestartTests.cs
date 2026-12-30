@@ -165,6 +165,43 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Assert.Equal("wayPoint needs you: press refresh in Pegasus.", Line());
     }
 
+    /// <summary>A start pressed just before a backup was restored is in no file any more, and the window may not show it yet.</summary>
+    [Theory]
+    [InlineData(20, "started", 0)]
+    [InlineData(20, "not started", 1)]
+    [InlineData(20, "unread", 0)]
+    [InlineData(-100, "not started", 1)]
+    [InlineData(5000, "not started", 1)]
+    public void After_a_restored_backup_the_window_is_looked_at_before_the_start_is_pressed(int restored, string comes, int presses)
+    {
+        FilingStopTests.Backup(_folder.Db);
+        _store.Dispose();
+        FilingStopTests.Restore(_folder.Db, restored);
+        _store = FlightStore.Open(_folder.Db);
+        _session = Open();
+        if (comes == "unread")
+        {
+            var unread = System.Reflection.DispatchProxy.Create<IFlightStore, FilingStopTests.Unreadable>();
+            (((FilingStopTests.Unreadable)unread).Inner, ((FilingStopTests.Unreadable)unread).What) = (_store, nameof(IFlightStore.LoadSince));
+            _session = new(new FlightRecorder(unread), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: _plugins) { TrackerPresses = Proven.Steps() };
+        }
+        Booked();
+        Assert.Equal(comes != "unread" && restored < 0 ? 1 : 0, Starts(30, Looks.Booking));
+        if (comes == "started") Assert.Equal(0, Starts(5, Looks.Look(complete: ControlState.Enabled, cancels: 1, line: FlightMatch.Same)));
+        Assert.Equal(restored < 0 ? 0 : presses, Starts(60, Looks.Booking));
+
+        int Starts(int turns, PegasusLook look)
+        {
+            var starts = 0;
+            for (var i = 0; i < turns; i++)
+            {
+                _session.Handle(new SimSampled(At(21 + _turns), Ground()));
+                if (Turn(look) == TrackerStep.Start) starts++;
+            }
+            return starts;
+        }
+    }
+
     /// <summary>What was pressed stands beside the plan: while that can't be read, no page is pressed on.</summary>
     [Fact]
     public void With_a_plan_that_can_t_be_read_now_nothing_is_pressed()

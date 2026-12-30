@@ -1234,6 +1234,7 @@ public sealed partial class FlightSession
 
     public void Tick(DateTimeOffset now)
     {
+        SettleBackup(now);
         _since ??= now;
         _clockNow = now;
         if (_recorder.Store is ReopeningStore store && store.TryOpen(now)) Adopt(now);
@@ -1265,6 +1266,7 @@ public sealed partial class FlightSession
     /// </summary>
     private void Adopt(DateTimeOffset now)
     {
+        SettleBackup(now);
         LogbookChanged();
         if (_recorder.Store.LoadUnfinished() is not { } unfinished)
         {

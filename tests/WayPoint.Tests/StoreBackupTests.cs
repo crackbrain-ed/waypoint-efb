@@ -206,7 +206,9 @@ public sealed class StoreBackupTests : IDisposable
         var backup = Path.Combine(Backups, First);
         var was = File.ReadAllBytes(backup);
         Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
-        Assert.Equal(Content(backup), Content(_folder.Db));
+        // It differs in one row: from when what was pressed may be missing in it.
+        Assert.Equal([$"coaching|since|{FlightStore.FromBackup}|{At(0).ToUnixTimeMilliseconds()}|||"], Content(_folder.Db).Except(Content(backup)));
+        Assert.Empty(Content(backup).Except(Content(_folder.Db)));
         // Copied, not moved; and the damaged file and its journal stand beside, as they were.
         Assert.Equal(was, File.ReadAllBytes(backup));
         var aside = _folder.Db + ".damaged-20260110T100000Z";
@@ -858,6 +860,7 @@ public sealed class StoreBackupTests : IDisposable
         File.WriteAllText(_folder.Db, "damaged beyond reading");
         Assert.Equal(RestoreResult.Restored, Backup().Restore(name, out _));
         Assert.Equal(OldBooks.Newest, Content(_folder.Db)[0]);
+        using (var store = FlightStore.Open(_folder.Db)) Assert.Equal(At(0), store.LoadSince(FlightStore.FromBackup));
         Assert.Equal("the copy from the real upgrade", File.ReadAllText(upgrade));
         Assert.Equal($"{version}", Content(Path.Combine(Backups, name))[0]);
     }

@@ -115,6 +115,7 @@ public sealed partial class FlightSession
             sample?.GroundSpeedKt is { } speed ? speed < 1 : null, engines, sample?.ParkingBrakeSet,
             plan.Log, screenSeen, look, logAtLook)
         {
+            StartMayBeOut = BackupRead() && now < _backupAt + TrackerRules.TrackingWait,
             RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
             CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
@@ -242,7 +243,7 @@ public sealed partial class FlightSession
         if (handling.ReportProven)
             Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Complete), $"{TrackerName} sent your report", now), now);
         if (given is not { } press) return null;
-        if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now)))
+        if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now)) || (press.Step == TrackerStep.Start && !BackupRead()))
         {
             handling.NotRecorded(press.Step);
             return null;
