@@ -123,6 +123,20 @@ public sealed class ResumePlaceTests : IDisposable
         Assert.Equal(jumped, _rig.Store.Load(id)!.State.ReportMarks?.Interrupted == true);
     }
 
+    [Theory]
+    [InlineData(1500, false)]
+    [InlineData(null, false)]
+    [InlineData(20000, true)]
+    public void Over_a_restart_only_a_flight_last_read_high_may_be_loaded_farther_off(int? height, bool fits)
+    {
+        Cruise(0);
+        _rig.Run(1, t => Air(7500, t) with { HeightAboveGroundFt = height });
+        var last = LastLon;
+        Restart(60).Connect(_rig.T);
+        Flies(last + 30 * Nm, 5);
+        Assert.Equal((fits, !fits), (Question!.Elsewhere is null, Question.ResumeWaits));
+    }
+
     private string Approach(int? began = null, double? fuel = null)
     {
         _rig.Connect(began).Parked().Taxi().Climb(60).Climb(60, 2600)
