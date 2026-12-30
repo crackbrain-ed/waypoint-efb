@@ -226,7 +226,7 @@ const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), sho
 const SAY = [
   ["You choose your flight", "Now press Dispatch, and wayPoint takes over."],
   ["wayPoint books it", "You press nothing. If the airline’s site wants a security check, wayPoint calls you, then goes on by itself."],
-  ["wayPoint gets the plan", "Your SimBrief plan is made, then filed on VATSIM."],
+  ["wayPoint gets the plan", "Your SimBrief plan is generated, then filed on VATSIM."],
   ["wayPoint starts everything", "Weather, the sim, vPilot and Pegasus, in the right order. It also connects you to VATSIM."],
   ["You are ready to fly", "All you did was press Dispatch. Boarding has begun."]
 ];
