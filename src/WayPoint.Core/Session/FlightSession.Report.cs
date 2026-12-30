@@ -43,12 +43,6 @@ public sealed partial class FlightSession
     /// <summary>The flight held was finished before this run. Nothing of it goes on but its report.</summary>
     private bool ReportOnly => _takenForReport is { } kept && kept.FlightId == _flight?.Id;
 
-    /// <summary>
-    /// The held flight's report may be on its way, or not: from before Submit is pressed until its proof or the pilot's word, also
-    /// over a restart and after Done. Nothing is disconnected or closed by itself while this is true.
-    /// </summary>
-    public bool ReportMayBeSent => _flight?.State.Report?.Is == ReportIs.MayBeSent;
-
     /// <summary>The report of the finished flight on screen while it is not seen as sent; null otherwise.</summary>
     private (string FlightId, string Callsign)? OpenReport()
     {
