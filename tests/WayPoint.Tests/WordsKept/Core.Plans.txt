@@ -1,8 +1,3 @@
 PlanFlow.Tracker.cs: "needs you": wayPoint needs you:
-PlanFlow.cs: "come back and press": Make the plan in {} for this flight, then come back and press I've generated it.
-PlanFlow.cs: "come back and press": Press Generate there, then come back and press I've generated it.
-PlanFlow.cs: "make the plan": Make the plan in {} for this flight, then come back and press I've generated it.
 PlanFlow.cs: "needs you": wayPoint needs you:
 PlanFlow.cs: "picked": plan has {}, you picked {} {}
-PlanFlow.cs: over 14 words: Make the plan in {} for this flight, then come back and press I've generated it.
-PlanFlow.cs: over 14 words: wayPoint doesn't know how this airline marks its plans, so it can't tell whether {}'s latest plan, {} to {}, is your booking's.

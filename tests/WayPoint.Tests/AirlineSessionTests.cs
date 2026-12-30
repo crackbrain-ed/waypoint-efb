@@ -341,7 +341,7 @@ public sealed class AirlineSessionTests : IDisposable
             session.SaidBooked(next, () => { }, At(3702));
             session.PlanArrived(session.PlanRead(next, ReadReason.MadeThePlan).Ticket!, Older(), At(3702));
             var ask = NotTaken();
-            Assert.Equal(("SimBrief has an older plan", "This plan, XEXA to XEXB, was made 08:00Z, before you stopped Dispatch at 11:00Z. If it is your booking's, press Use this plan."), (ask.Title, ask.Line));
+            Assert.Equal(("SimBrief has an older plan", "XEXA to XEXB, from 08:00Z, before you stopped Dispatch at 11:00Z. If it is your booking's, press Use this plan."), (ask.Title, ask.Line));
             Again();
         }
         session.PlanArrived(session.PlanRead(next, ReadReason.MadeThePlan).Ticket!, Older(), At(3704));
