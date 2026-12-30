@@ -120,16 +120,18 @@ public sealed class QuietTests : IDisposable
         Assert.Equal((S.Climb, false), (_rig.Now.Stage.Id, Quiet));
     }
 
-    [Fact]
-    public void A_second_landing_after_a_touch_and_go_is_quiet_again()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(null)]
+    public void A_second_landing_after_a_touch_and_go_is_quiet_again(bool? onRunway)
     {
         Reach("rollOut");
         Rolls(10, 20);
         Assert.Equal((S.TaxiIn, false), (_rig.Now.Stage.Id, Quiet));
         int Landings() => _rig.Now.Flight!.Alerts?.Count(a => a.Kind == ToastKind.Landing) ?? 0;
         var told = Landings();
-        _rig.Run(3, t => Ground(80, true, lon: -25 + t * 0.001) with { OnRunway = true });
-        Assert.True(Quiet);
+        _rig.Run(3, t => Ground(80, true, lon: -25 + t * 0.001) with { OnRunway = onRunway });
+        Assert.Equal(onRunway == true, Quiet);
         To(4_000);
         To(520, 60);
         Rolls(5, 120);
