@@ -12,7 +12,7 @@ import { debriefTop, type Asked } from './debrief/debrief.ts';
 import { realOf } from './insights/flight.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
-import { pathOf } from './debrief/path.ts';
+import { pathOf, seenTimes } from './debrief/path.ts';
 import { headOf } from './head.ts';
 import { pictureOf } from './picture.ts';
 import { drawnOf, layoutOf, planeLength, viewOf } from '../ui/line/geometry.ts';
@@ -208,6 +208,17 @@ test('risk 4: where the next flight also disconnects, the sentence says it and t
   const t = top(s);
   assert.match(t.sentence!.second!, /Fly on from here also disconnects XAMPLE1 from VATSIM\.$/);
   assert.equal((t.buttons.quiet!.args as { disconnect: boolean }).disconnect, true);
+});
+
+test('a flight that did not end as planned says so first, with the airport it ended at', () => {
+  const said = (ended: Debrief['ended']) => top('vatsim-cruise', {}, whole((d) => { d.ended = ended; }), false).sentence!;
+  assert.deepEqual([said({ kind: 'returned', airport: 'XEXA' }).text, said({ kind: 'diverted', airport: 'XEXC' }).text, said({ kind: 'awayFromAirport', airport: null }).text], ['Returned to XEXA.', 'Diverted to XEXC.', 'Landed away from any airport.']);
+  assert.equal(said({ kind: 'diverted', airport: 'XEXC' }).second, said(undefined).text, 'what the debrief found stays');
+  assert.deepEqual([said({ kind: 'stoppedAfterLanding', airport: 'XEXB' }).text, said({ kind: 'stoppedAfterLanding', airport: null }).text], ['Stopped after landing at XEXB.', 'Stopped after landing.']);
+  // Stopped in the air the line ends where it was last seen, short of a landing.
+  const cut = whole((d) => { d.ended = { kind: 'stoppedInFlight', airport: null }; Object.assign(d.figures, { landedAt: null, onBlocksAt: null, touchdown: null }); }), t = top('vatsim-cruise', {}, cut, false);
+  assert.equal(t.sentence!.text, 'Stopped in flight.');
+  assert.equal(t.line.aircraft.at, seenTimes(cut).at(-1)![1]);
 });
 
 test('risk 6: a stored flight has no press that sends, ends or disconnects, whatever is open now', () => {
