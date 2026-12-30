@@ -18,9 +18,9 @@ public sealed record PlaceHold
     {
         if (place is null) return Empty;
         var since = place == Read && at >= ReadAt && at - ReadAt <= Time ? Since : at;
-        // Between places that change too fast to hold, the last one shown is not kept either.
+        // The name before stays until the new one has held; between places that change too fast for that, it goes.
         var shown = at - since >= Time ? place
-            : place == Shown || (at >= ShownReadAt && at - ShownReadAt < Time) ? Shown : null;
+            : place == Shown || (since >= ShownReadAt && since - ShownReadAt < Time) ? Shown : null;
         return new() { Shown = shown, Read = place, ReadAt = at, Since = since, ShownReadAt = place == shown ? at : ShownReadAt };
     }
 }

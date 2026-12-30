@@ -139,6 +139,8 @@ public class PlaceTests
         Assert.Equal(new(PlaceKind.None, null, "XEXA"), Find(map, 7_990, 0));
         Assert.Null(Find(map, 8_010, 0));
         Assert.Null(PlaceFinder.Find([map], At(8_010, 0) with { OnRunway = true }));
+        var far = Map(stands: [new(3, 10, 0, 2, 0, 18, -8_100, 0)], ident: "XEXB", east: 15_100);
+        Assert.Equal(new(PlaceKind.None, null, "XEXA"), PlaceFinder.Find([map, far], At(7_000, 0)));
     }
 
     [Fact]
@@ -219,6 +221,7 @@ public class PlaceTests
     [InlineData("J J J", null)]
     [InlineData("J J J J", "J")]
     [InlineData("J J J J R J", "J")]
+    [InlineData("J J J J R R R", "J")]
     [InlineData("J J J J R R R R", "R")]
     [InlineData("J J J J R K R K", null)]
     [InlineData("J J J J -", null)]
