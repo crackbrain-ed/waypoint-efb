@@ -26,9 +26,9 @@ public sealed class ResumePlaceTests : IDisposable
     private double LastLon => (_rig.T - 1) * 0.001 - 25;
 
     /// <summary>Parked, taxi, climb and cruise; the last reading is 20 NM from the stand.</summary>
-    private string Cruise()
+    private string Cruise(int? began = null, double? fuel = null)
     {
-        _rig.Connect().Parked().Taxi().Climb(200).Level(200, 7500);
+        _rig.Connect(began).Parked().Taxi().Climb(200).Run(200, t => Air(7500, t) with { FuelKg = fuel });
         Assert.Equal(S.Cruise, _rig.Now.Stage.Id);
         return _rig.Id;
     }
@@ -49,8 +49,9 @@ public sealed class ResumePlaceTests : IDisposable
     [InlineData(0, true, true)]
     [InlineData(9.8, true, false)]
     [InlineData(9.8, true, true)]
-    [InlineData(10.3, false, false)]
-    [InlineData(10.3, false, true)]
+    [InlineData(49.5, true, true)]
+    [InlineData(50.7, false, false)]
+    [InlineData(50.7, false, true)]
     [InlineData(300, false, false)]
     [InlineData(300, false, true)]
     public void After_MSFS_closed_only_an_aircraft_near_the_last_reading_goes_on_with_the_flight(double off, bool fits, bool pressedBefore)
@@ -89,18 +90,142 @@ public sealed class ResumePlaceTests : IDisposable
     }
 
     [Theory]
+    [InlineData("the aircraft is low")]
+    [InlineData("the aircraft is on the ground")]
+    [InlineData("last seen on the approach")]
+    public void On_the_approach_and_on_the_ground_the_place_must_be_near(string how)
+    {
+        if (how.EndsWith("approach", StringComparison.Ordinal)) Approach();
+        else Cruise();
+        var last = LastLon;
+        _rig.Close().Connect().Run(20, t => how.EndsWith("ground", StringComparison.Ordinal) ? Ground(lon: last + 10.3 * Nm)
+            : Air(7500, t, how.EndsWith("low", StringComparison.Ordinal) ? 2900 : 20000) with { Longitude = last + 10.3 * Nm + (t % 1000) * 1e-6 });
+        Assert.NotNull(Question!.Elsewhere);
+    }
+
+    [Theory]
     [InlineData(1, 25, true)]
-    [InlineData(1, 40, false)]
+    [InlineData(1, 40, true, true)]
+    [InlineData(1, 55, false)]
     [InlineData(60, 900, true)]
     [InlineData(60, 1050, false)]
-    public void While_wayPoint_was_closed_the_aircraft_may_have_flown_on(int minutes, double off, bool fits)
+    [InlineData(60, 900, false, false, true)]
+    public void While_wayPoint_was_closed_the_aircraft_may_have_flown_on(int minutes, double off, bool fits, bool jumped = false, bool newSim = false)
+    {
+        var id = Cruise(0);
+        var last = LastLon;
+        Restart(minutes * 60).Connect(newSim ? _rig.T : 0);
+        Flies(last + off * Nm, 5);
+        Assert.Equal((fits, !fits), (Question!.Elsewhere is null, Question.ResumeWaits));
+        if (!fits) return;
+        Assert.Equal(CommandResult.Ok, Resume());
+        _rig.Session.Shutdown(At(_rig.T));
+        Assert.Equal(jumped, _rig.Store.Load(id)!.State.ReportMarks?.Interrupted == true);
+    }
+
+    private string Approach(int? began = null, double? fuel = null)
+    {
+        _rig.Connect(began).Parked().Taxi().Climb(60).Climb(60, 2600)
+        .Run(60, t => Air(4600 - (t % 60) * 35, t, 2000) with { FuelKg = fuel }).Run(30, t => Air(2500 - (t % 30) * 20, t, 1500) with { FuelKg = fuel });
+        Assert.Equal(S.Approach, _rig.Now.Stage.Id);
+        return _rig.Id;
+    }
+
+    [Theory]
+    [InlineData("cruise", 60, 0, true)]
+    [InlineData("cruise", 60, 0, true, true)]
+    [InlineData("cruise", 4, 0, false)]
+    [InlineData("cruise", 60, 100, false)]
+    [InlineData("cruise", 60, 0, false, false, true)]
+    [InlineData("approach", 2, 0, true)]
+    [InlineData("approach", 2, 100, false)]
+    [InlineData("approach", 2, 0, false, false, true)]
+    public void Back_at_the_departure_it_has_landed_only_where_it_can_have_flown_there(string from, int minutes, int fuelAdded, bool returned, bool pressedBefore = false, bool newSim = false)
+    {
+        var id = from == "approach" ? Approach(0, 5000) : Cruise(0, 5000);
+        Restart(minutes * 60);
+        if (pressedBefore) Assert.Equal(CommandResult.Ok, Resume());
+        _rig.Connect(newSim ? _rig.T : 0).Run(5, _ => Ground() with { FuelKg = 5000 + fuelAdded });
+        if (!pressedBefore) Assert.Equal(CommandResult.Ok, Resume());
+        _rig.Run(20, _ => Ground() with { FuelKg = 5000 + fuelAdded });
+        _rig.Session.Shutdown(At(_rig.T));
+        Assert.Equal((id, returned ? FlightStatus.Completed : FlightStatus.Interrupted), (_rig.Id, _rig.Now.Flight!.Status));
+        Assert.Equal(returned, _rig.Now.Flight.Stages.Any(s => s.Id == S.OnStand));
+    }
+
+    [Theory]
+    [InlineData("said not to be on the ground")]
+    [InlineData("read before MSFS runs, then loaded again")]
+    [InlineData("read before MSFS runs, Resume pressed, then loaded again")]
+    public void The_stand_is_not_the_flight_that_was_last_seen_close_to_it(string how)
+    {
+        _rig.Connect().Parked().Taxi().Climb(120);
+        var (id, last) = (_rig.Id, LastLon);
+        if (how.StartsWith("said", StringComparison.Ordinal))
+        {
+            _rig.Load().Run(3, _ => Ground() with { OnGround = false });
+            Assert.Equal(CommandResult.Ok, Resume());
+        }
+        else
+        {
+            _rig.Close().Connect().Send(at => new SimRunning(at, false)).Parked(5);
+            if (how.Contains("Resume", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, Resume());
+            _rig.Load().Send(at => new SimRunning(at, true));
+        }
+        _rig.Parked(10);
+        Assert.Equal((FlightStatus.Interrupted, "last seen in the air"), (_rig.Now.Flight!.Status, Question!.Elsewhere?.SeenInAir == true ? "last seen in the air" : "at its place"));
+        _rig.Load();
+        Flies(last, 5);
+        if (Question is not null) Assert.Equal(CommandResult.Ok, Resume());
+        Assert.Equal((id, FlightStatus.Open), (_rig.Id, _rig.Now.Flight!.Status));
+        Assert.DoesNotContain(_rig.Store.LoadTrack(id), r => r.At > At(140) && r.Sample.OnGround != false);
+    }
+
+    [Fact]
+    public void Where_MSFS_holds_an_aircraft_it_loads_is_no_place_of_the_flight()
+    {
+        var id = Cruise();
+        var last = LastLon;
+        for (var i = 0; i < 2; i++) _rig.Close().Connect().Run(6, _ => Ground(lat: 0, lon: 90.0003));
+        _rig.Run(5, _ => Ground(lat: -30));
+        Assert.Equal(301, Question!.Elsewhere!.Nm);
+        _rig.Load();
+        Flies(last, 5);
+        Assert.Equal(CommandResult.Ok, Resume());
+        Assert.Equal((id, FlightStatus.Open), (_rig.Id, _rig.Now.Flight!.Status));
+        Assert.All(_rig.Store.LoadTrack(id), r => Assert.Equal(-35, r.Sample.Latitude));
+    }
+
+    [Fact]
+    public void What_the_flight_recorded_under_the_question_stays_its_own_over_a_restart()
+    {
+        var id = Cruise(0);
+        _rig.Close().Connect(0).Level(60, 7500);
+        var last = LastLon;
+        Restart(12 * 3600);
+        var rows = _rig.Store.LoadTrack(id).Count;
+        _rig.Connect(_rig.T).Run(20, _ => Ground(lat: -30));
+        Assert.NotNull(Question!.Elsewhere);
+        _rig.Load();
+        Flies(last, 5);
+        Assert.Equal(CommandResult.Ok, Resume());
+        _rig.Session.Shutdown(At(_rig.T));
+        Assert.Equal((id, FlightStatus.Open, rows + 5), (_rig.Id, _rig.Now.Flight!.Status, _rig.Store.LoadTrack(id).Count));
+        Assert.Single(_rig.Store.LoadNewest("real", 5));
+    }
+
+    [Fact]
+    public void Between_a_load_and_the_next_reading_Resume_waits()
     {
         Cruise();
         var last = LastLon;
-        Restart(minutes * 60).Connect();
-        Flies(last + off * Nm, 5);
-        Assert.Equal(fits, Question!.Elsewhere is null);
-        Assert.Equal(!fits, Question.ResumeWaits);
+        _rig.Close().Connect();
+        Flies(last, 3);
+        _rig.Load();
+        Assert.True(Question!.ResumeWaits);
+        Assert.Equal(CommandResult.Ok, Resume());
+        _rig.Run(20, _ => Ground(lon: last + 20));
+        Assert.Equal((FlightStatus.Interrupted, true), (_rig.Now.Flight!.Status, Question!.ResumeWaiting));
     }
 
     [Fact]
@@ -139,11 +264,9 @@ public sealed class ResumePlaceTests : IDisposable
     [InlineData("MSFS closed on the approach")]
     public void Set_back_to_the_departure_is_no_return_and_the_question_stays(string how)
     {
-        _rig.Connect().Parked().Taxi().Climb(60);
-        if (how.EndsWith("approach", StringComparison.Ordinal))
-            _rig.Climb(60, 2600).Run(60, t => Air(4600 - (t % 60) * 35, t, 2000)).Run(30, t => Air(2500 - (t % 30) * 20, t, 1500));
+        if (how.EndsWith("approach", StringComparison.Ordinal)) Approach();
+        else _rig.Connect().Parked().Taxi().Climb(60);
         var id = _rig.Id;
-        Assert.Equal(how.EndsWith("approach", StringComparison.Ordinal) ? S.Approach : S.Climb, _rig.Now.Stage.Id);
         if (how.StartsWith("wayPoint", StringComparison.Ordinal)) Restart(60).Connect();
         else if (how.StartsWith("MSFS", StringComparison.Ordinal)) _rig.Close().Connect();
         else _rig.Load();
@@ -181,15 +304,30 @@ public sealed class ResumePlaceTests : IDisposable
         Assert.All(_rig.Store.LoadTrack(id), r => Assert.Equal(-35, r.Sample.Latitude));
     }
 
-    [Fact]
-    public void A_flight_flown_elsewhere_under_the_question_is_kept_apart_from_the_one_that_goes_on()
+    [Theory]
+    [InlineData("before it")]
+    [InlineData("while it is parked")]
+    [InlineData("after it")]
+    public void A_flight_flown_elsewhere_under_the_question_is_kept_apart_from_the_one_that_goes_on(string pressed)
     {
         var id = Cruise();
         var last = LastLon;
-        _rig.Load().Run(6, _ => Ground(lat: 20, lon: 20)).Run(20, t => Ground(10, true, 20, 20 + (t % 100) * 1e-5)).Run(20, _ => Ground(lat: 20, lon: 20));
+        if (pressed == "before it")
+        {
+            _rig.Close();
+            Assert.Equal(CommandResult.Ok, Resume());
+            _rig.Connect();
+        }
+        else _rig.Load();
+        _rig.Run(6, _ => Ground(lat: 20, lon: 20)).Run(20, t => Ground(10, true, 20, 20 + (t % 100) * 1e-5)).Run(20, _ => Ground(lat: 20, lon: 20));
+        if (pressed == "while it is parked")
+        {
+            Assert.Equal(CommandResult.Ok, Resume());
+            Assert.Equal((id, FlightStatus.Interrupted), (_rig.Id, _rig.Now.Flight!.Status));
+        }
         _rig.Load();
         Flies(last, 5);
-        Assert.Equal(CommandResult.Ok, Resume());
+        if (pressed == "after it") Assert.Equal(CommandResult.Ok, Resume());
         Flies(last, 5);
         _rig.Session.Shutdown(At(_rig.T));
 

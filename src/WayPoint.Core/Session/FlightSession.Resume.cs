@@ -25,12 +25,17 @@ public sealed partial class FlightSession
         State = flight.State with { Flown = [.. flight.State.Flown.Where(m => !IsElsewhere(flight, m.Segment))] },
     };
 
-    /// <summary>Call before the detector or the segment is replaced.</summary>
-    private static void KeepOwnLast(StoredFlight flight)
+    /// <summary>Call while the flight is still open: only then is all the detector read its own.</summary>
+    private void KeepOwnLast(StoredFlight flight)
     {
-        if (flight.State.Detector is { Latitude: { } lat, Longitude: { } lon, LastAt: { } at } seen && !IsElsewhere(flight, flight.State.Segment))
-            flight.State.OwnLast = new(lat, lon, at, seen.Grounded);
+        if (flight.State.Detector is { Latitude: { } lat, Longitude: { } lon, LastAt: { } at } seen) flight.State.OwnLast = new(lat, lon, at, seen.Grounded, _figures?.LastHeightFt);
     }
+
+    /// <summary>The current segment holds readings of this flight. An older file doesn't tell: there they count as its own.</summary>
+    private static bool HasOwn(SavedState state) => state.SegmentFirstAt is { } first && !(state.OwnLast?.At < first);
+
+    private static void SetApart(StoredFlight flight, DateTimeOffset at) =>
+        flight.State.Elsewhere = [.. flight.State.Elsewhere ?? [], new(flight.State.Segment, flight.State.OwnLast?.At ?? flight.InterruptedAt ?? at, null)];
 
     /// <summary>
     /// What is read far from the flight goes into a segment that is not its own. The place is asked once per segment, as a load or
@@ -38,34 +43,34 @@ public sealed partial class FlightSession
     /// </summary>
     private void JudgePlace(DateTimeOffset at, SimSample sample)
     {
-        if (_flight is not { Status: FlightStatus.Interrupted } flight || _pickingUp || !_presence.IsUsable(sample)) return;
+        if (_flight is not { Status: FlightStatus.Interrupted } flight || !_presence.IsUsable(sample)) return;
+        var state = flight.State;
+        if (state.Stopped && !IsElsewhere(flight, state.Segment)) return;
+        if (!_pickingUp && (_fits is null || Waiting)) Judge(flight, at, sample);
+        if (_fits == true && !IsElsewhere(flight, state.Segment))
+            state.OwnLast = new(sample.Latitude!.Value, sample.Longitude!.Value, at, state.Detector.Grounded ?? FlightPresence.Grounded(sample), sample.HeightAboveGroundFt);
+    }
+
+    private void Judge(StoredFlight flight, DateTimeOffset at, SimSample sample)
+    {
         var state = flight.State;
         var elsewhere = IsElsewhere(flight, state.Segment);
-        if ((!elsewhere && state.Stopped) || (_fits is not null && !Waiting)) return;
-        var fits = Fits(flight, sample, at, elsewhere);
+        if (Fits(flight, sample, at, elsewhere, out var jumped) is not { } fits) return;
         if (fits != _fits) _generation++;
-        (_fits, _unread) = (fits, false);
-        if (!fits)
-        {
-            state.OnlyRestartHid = false;
-            if (OffBlocks(flight)) Mark(flight, m => m with { Interrupted = true });
-            _recorder.Touch();
-        }
-        if (Waiting) return;
+        if (jumped && OffBlocks(flight)) Mark(flight, m => m with { Interrupted = true });
         if (!fits && !elsewhere)
         {
-            // A detector that was at work for the flight must not go on from here.
-            if (state.SegmentCause == InterruptionCause.CoreRestart
-                || (state.Detector is { Latitude: { } lat, Longitude: { } lon, LastAt: { } last } && Jumped((lat, lon, last), sample.Latitude!.Value, sample.Longitude!.Value, at)))
-                Replaced(InterruptionCause.FlightReplaced, at);
-            state.Elsewhere = [.. state.Elsewhere ?? [], new(state.Segment, state.OwnLast?.At ?? flight.InterruptedAt ?? at, null)];
+            // What the flight itself recorded stays its own, and a detector that was at work for it must not go on from here.
+            if (state.SegmentCause == InterruptionCause.CoreRestart || HasOwn(state)) Replaced(InterruptionCause.FlightReplaced, at, apart: true);
+            SetApart(flight, at);
         }
-        else if (fits)
+        else if (fits && !Waiting)
         {
             if (elsewhere) Replaced(InterruptionCause.FlightReplaced, at);
             BackAtPlace(flight, at);
         }
-        _fits = fits;
+        (_fits, _unread) = (fits, false);
+        _recorder.Touch();
     }
 
     private void BackAtPlace(StoredFlight flight, DateTimeOffset at)
@@ -81,26 +86,36 @@ public sealed partial class FlightSession
         var state = flight.State;
         if (IsElsewhere(flight, state.Segment))
         {
-            if (state.Kept.LastOrDefault() is { ReplacedAt: null } kept && kept.Segment == state.Segment) (kept.ReplacedAt, kept.ReplacedBy) = (at, InterruptionCause.FlightReplaced);
+            if (state.Kept.LastOrDefault() is { ReplacedAt: null } kept && kept.Segment == state.Segment) (kept.ReplacedAt, kept.ReplacedBy) = (state.Detector.LastAt ?? at, InterruptionCause.FlightReplaced);
             (state.Stopped, state.SegmentCause, state.SegmentFirstAt, state.SegmentTitle) = (false, InterruptionCause.FlightReplaced, null, null);
             state.Segment++;
         }
         BackAtPlace(flight, at);
     }
 
-    private bool Fits(StoredFlight flight, SimSample sample, DateTimeOffset at, bool elsewhere)
+    /// <summary>Null while it can't be told: MSFS says "not on ground" for seconds of an aircraft it puts on its stand.</summary>
+    /// <param name="jumped">It is farther than it can have flown.</param>
+    private bool? Fits(StoredFlight flight, SimSample sample, DateTimeOffset at, bool elsewhere, out bool jumped)
     {
+        jumped = false;
         var (lat, lon) = (sample.Latitude!.Value, sample.Longitude!.Value);
         var state = flight.State;
+        (double Lat, double Lon)? shown = _figures?.LastSeen is { Latitude: { } y, Longitude: { } x } ? (y, x) : null;
+        (double Lat, double Lon)? last = state.OwnLast is { } o ? (o.Lat, o.Lon) : shown;
         var stage = Own(flight).Stages.LastOrDefault(s => s.Stage is not null)?.Stage;
-        var flew = state.OwnLast?.Grounded is { } grounded ? !grounded : stage is FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent or FlightStage.Approach;
-        if (flew && FlightPresence.Grounded(sample) == true)
+        var flew = state.OwnLast?.Grounded is { } was ? !was : stage is FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent or FlightStage.Approach;
+        var grounded = FlightPresence.Grounded(sample);
+        var placed = grounded is null && !FlightPresence.Moves(sample);
+        var rate = SimRateOf(sample);
+        if (flew && (grounded == true || placed))
         {
-            // On the ground where it left, the sim has most likely set it back. Only an approach that wayPoint's own restart hid can have ended there.
+            // On the ground where it left, the sim has most likely set it back, unless only wayPoint's own restart hid the way there.
             if (Within(Departure(flight)) || Within(_figures?.BeganOnGroundAt))
             {
-                var landed = stage == FlightStage.Approach && _unread && !elsewhere && state.SegmentCause == InterruptionCause.CoreRestart
-                    && !AnotherSim(sample) && sample.FuelKg is not null && _beforeRestart.FuelKg is not null;
+                if (placed) return null;
+                var landed = _unread && !elsewhere && state.SegmentCause == InterruptionCause.CoreRestart
+                    && !AnotherSim(sample) && sample.FuelKg is not null && _beforeRestart.FuelKg is not null
+                    && (stage == FlightStage.Approach || (state.OwnLast is { } left && at - left.At >= WayBack(Geo.DistanceNm(left.Lat, left.Lon, lat, lon) / rate)));
                 if (landed) _cameBack = flight.Id;
                 return landed;
             }
@@ -108,17 +123,22 @@ public sealed partial class FlightSession
         }
         var reach = _rules.JumpBaseNm;
         // Only while wayPoint was away can it have flown on unseen, and not in a sim that was started since.
-        if (_unread && !elsewhere && state.OwnLast is { } own && (state.SegmentCause == InterruptionCause.CoreRestart || state.SegmentFirstAt is not null)
-            && !(state.SimStartedAt is { } was && _simStartedAt is { } its && was != its))
-            reach += _rules.JumpSpeedKt * SimRateOf(sample) * Math.Max(0, (at - own.At).TotalHours);
-        (double Lat, double Lon)? shown = _figures?.LastSeen is { Latitude: { } y, Longitude: { } x } ? (y, x) : null;
-        (double Lat, double Lon)? last = state.OwnLast is { } o ? (o.Lat, o.Lon) : shown;
+        if (_unread && !elsewhere && state.OwnLast is { } own && (state.SegmentCause == InterruptionCause.CoreRestart || HasOwn(state))
+            && !(state.SimStartedAt is { } began && _simStartedAt is { } its && began != its))
+            reach += _rules.JumpSpeedKt * rate * Math.Max(0, (at - own.At).TotalHours);
         // The page gives the last confirmed place to be copied; the flight may have gone on from there under the question.
-        return last is null || Near(last, reach) || Near(shown, _rules.JumpBaseNm);
+        if (last is null || Near(last, reach) || Near(shown, _rules.JumpBaseNm)) return true;
+        // A place set by hand on the World Map is only roughly the last one.
+        jumped = flew && stage != FlightStage.Approach && !(state.OwnLast?.HeightFt < _stageRules.ApproachHeightFt)
+            && grounded == false && sample.HeightAboveGroundFt >= _stageRules.ApproachHeightFt && Near(last, _rules.LoadedByHandNm);
+        return jumped ? true : flew && placed ? null : false;
 
         bool Near((double Lat, double Lon)? place, double nm) => place is { } p && Geo.DistanceNm(p.Lat, p.Lon, lat, lon) <= nm;
         bool Within((double Lat, double Lon)? airport) => Near(airport, PlanFlow.AtOriginNm);
     }
+
+    /// <summary>The least time to fly back from there, land and taxi in.</summary>
+    private static TimeSpan WayBack(double nm) => TimeSpan.FromMinutes(5) + TimeSpan.FromHours(nm / 500);
 
     private (double Lat, double Lon)? Departure(StoredFlight flight) => Plan?.Picked?.Origin is { Lat: { } lat, Lon: { } lon } ? (lat, lon)
         : (Plan?.Picked?.Origin.Icao ?? flight.Start?.From) is { Length: > 0 } code ? PlaceOf(code) : null;

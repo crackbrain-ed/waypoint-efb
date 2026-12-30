@@ -2025,9 +2025,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             case "silent for 15 s, connected anew, far away": Quiet(15); SimThere(); cruise += 300; break;
             case "frozen for 40 s, then far away":
                 Quiet(39);
-                Feed(all[cruise + 300], s => s);
+                Feed(all[cruise += 300], s => s);
                 Resume();
-                LastPlaceAgain();
                 break;
             case "frozen for 100 s at sim rate 4":
                 Feed(last, s => s with { SimRate = 4 });

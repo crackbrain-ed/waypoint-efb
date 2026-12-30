@@ -250,7 +250,8 @@ public sealed record StartMark(
     string? ClosedHow, string? Fact, string? Name = null, bool AfterSim = false, bool HasOptions = false);
 
 /// <param name="Grounded">Null when it can't be told.</param>
-public sealed record OwnPlace(double Lat, double Lon, DateTimeOffset At, bool? Grounded);
+/// <param name="HeightFt">Above the ground. Null where it was not read.</param>
+public sealed record OwnPlace(double Lat, double Lon, DateTimeOffset At, bool? Grounded, double? HeightFt = null);
 
 /// <param name="Since">The flight's last own reading before it.</param>
 /// <param name="Until">The first reading back at the flight's place. Null until then.</param>

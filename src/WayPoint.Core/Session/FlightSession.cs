@@ -51,6 +51,8 @@ public sealed record SessionRules
     public TimeSpan NoDataAfter { get; init; } = TimeSpan.FromSeconds(10);
     public double JumpBaseNm { get; init; } = 10;
     public double JumpSpeedKt { get; init; } = 1000;
+    /// <summary>How far from its last place, above the approach, a flight loaded by hand may be.</summary>
+    public double LoadedByHandNm { get; init; } = 50;
     /// <summary>Within this an aircraft has stayed where it stood: about 20 m, well under any pushback or taxi.</summary>
     public double StoodWithinNm { get; init; } = 0.01;
 }
@@ -713,7 +715,6 @@ public sealed partial class FlightSession
         var parked = StaysOpen(flight);
         if (flight.Status == FlightStatus.Open && !parked) MarkInterrupted(flight, saved);
         else if (!flight.State.Stopped) ContactLost(flight, saved);
-        if (!parked) KeepOwnLast(flight);
         (_fits, _unread) = (null, true);
         flight.ResumeRequestedAt = null;
         _detector = StageDetector.Restore(flight.State.Detector, _stageRules);
@@ -834,10 +835,11 @@ public sealed partial class FlightSession
 
     /// <summary>The sim closed, or the flight in it is no longer the one being recorded.</summary>
     /// <param name="lost">Since when nothing was read, where a close has cleared what tells it.</param>
-    private void Replaced(InterruptionCause cause, DateTimeOffset at, DateTimeOffset? lost = null)
+    /// <param name="apart">What comes now is another flight's, also while Resume waits.</param>
+    private void Replaced(InterruptionCause cause, DateTimeOffset at, DateTimeOffset? lost = null, bool apart = false)
     {
         lost ??= LostSince(at);
-        _fits = null;
+        (_fits, _cameBack) = (null, null);
         // A countdown cut by an interruption is over. MSFS loading its flight interrupts nothing.
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
@@ -858,12 +860,14 @@ public sealed partial class FlightSession
         }
         flight.State.OnlyRestartHid = false;
         if (!flight.State.Stopped && OffBlocks(flight)) Mark(flight, m => m with { Interrupted = true });
-        if (Waiting)
+        if (Waiting && _pickingUp)
         {
-            if (!_pickingUp || flight.State.Stopped) return;
+            if (flight.State.Stopped) return;
             // The resume never reached the file and that flight is gone from the sim: ask again.
             (flight.ResumeRequestedAt, _pickingUp) = (null, false);
         }
+        // A Resume that waits keeps its segment, unless something was read into it that is not the flight's.
+        else if (Waiting && !apart && !IsElsewhere(flight, flight.State.Segment) && (flight.State.SegmentFirstAt is null || HasOwn(flight.State))) return;
 
         if (flight.Status == FlightStatus.Open)
         {
@@ -878,6 +882,7 @@ public sealed partial class FlightSession
             SetAtc(flight, AtcAlong.End(flight.Atc, lost.Value, AtcKeptAt(flight)));
             _recorder.AddEvent(at, EventKind.Interrupted, 0, cause.ToString());
             StopStarts(at);
+            KeepOwnLast(flight);
         }
         else if (flight.State.Stopped)
         {
@@ -887,9 +892,10 @@ public sealed partial class FlightSession
 
         if (flight.State.Kept.LastOrDefault() is { ReplacedAt: null } kept && kept.Segment == flight.State.Segment)
             (kept.ReplacedAt, kept.ReplacedBy) = (at, cause);
+        // Never told to be the flight's: read while the sim loaded.
+        if (flight.State.SegmentFirstAt is not null && !HasOwn(flight.State) && !IsElsewhere(flight, flight.State.Segment)) SetApart(flight, at);
         (flight.State.SegmentFirstAt, flight.State.SegmentTitle) = (null, null);
         KeepFlown(flight);
-        KeepOwnLast(flight);
         flight.State.Segment++;
         flight.State.SegmentCause = cause;
         ContactLost(flight, lost.Value);
@@ -1018,7 +1024,7 @@ public sealed partial class FlightSession
         else if (Waiting)
         {
             // Only the first try is made here; the tick makes the later ones.
-            if (usable && !_pickingUp && _fits != false) PickUp(at, sample);
+            if (usable && !_pickingUp && _fits == true) PickUp(at, sample);
         }
 
         _sample = sample = _own.Read(sample);
@@ -1047,7 +1053,7 @@ public sealed partial class FlightSession
                 KeepServices(flight, flow.Served(flight.Services, at, _servicesAsOf));
             }
         }
-        if (_flight is null || Finished || _elsewhereNow || (Waiting && !_pickingUp) || _flight.State.Stopped) return;
+        if (_flight is null || Finished || _elsewhereNow || (Waiting && !_pickingUp && !IsElsewhere(_flight, _flight.State.Segment)) || _flight.State.Stopped) return;
         if (_presence.MainMenu || FlightPresence.AtNullIsland(sample)) return;
         // Loading screens are not the started flight.
         if (Unflown(_flight) && !usable) return;
@@ -1151,7 +1157,7 @@ public sealed partial class FlightSession
         (flight.State.SilentInAir, flight.State.SimStartedAt) = (false, _simStartedAt);
         if (_afterSilence || AnotherSim(sample)) flight.State.OnlyRestartHid = false;
         if (flight.State.Detector.Grounded == false) flight.State.LandingUnknown = false;
-        if (open && flight.State.Detector.Grounded == false) flight.State.OnlyRestartHid = false;
+        if (open && flight.State.Detector.Grounded == false) (flight.State.OnlyRestartHid, _cameBack) = (false, null);
         // An observed landing, or a wheel on the ground in the last reading before the gap, was seen.
         if (!elsewhere && !landed && !touched && changes.Any(c => c is { Stage: FlightStage.TaxiIn, Basis: StageBasis.Inferred }))
             flight.State.LandingUnknown = !flight.State.OnlyRestartHid;
@@ -1908,7 +1914,8 @@ public sealed partial class FlightSession
     private bool ResumeCompletes(StoredFlight flight) =>
         flight.State.LandedSegment is not null || (!IsElsewhere(flight, flight.State.Segment) && (_detector?.Stage == FlightStage.OnStand || flight.State.Stopped));
 
-    private bool ResumeMustWait => NoSimFlight || _fits == false;
+    /// <summary>Only a reading that fits lets it go on: after a load the last one is of the flight before.</summary>
+    private bool ResumeMustWait => NoSimFlight || _fits != true;
 
     /// <summary>Without a flight in the sim there is nothing to carry on with yet.</summary>
     private bool NoSimFlight => !_connected || _sample is null || !_presence.IsUsable(_sample);
