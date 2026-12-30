@@ -20,41 +20,29 @@ public sealed class AtcMessages
     /// <summary>Placeholder value.</summary>
     public static readonly TimeSpan KeptFor = TimeSpan.FromMinutes(10);
 
-    private sealed class Row(AtcMessageView view)
-    {
-        public AtcMessageView View => view;
-        public bool Shown;
-    }
-
-    private readonly List<Row> _rows = [];
+    private readonly List<AtcMessageView> _rows = [];
     /// <summary>Counts on over flights, so no two messages of a run share a number.</summary>
     private int _last;
 
     public AtcMessageView Add(AtcSaid said, DateTimeOffset now)
     {
         var view = new AtcMessageView(++_last, said.Kind, said.From, Words(said.Frequency), now, said.Text);
-        _rows.Insert(0, new(view));
+        _rows.Insert(0, view);
         return view;
     }
 
     /// <summary>The rows too old or too many, taken out: their numbers.</summary>
     public IReadOnlyList<int> Prune(DateTimeOffset now)
     {
-        var gone = _rows.Where((r, i) => i >= Most || now - r.View.At >= KeptFor).ToList();
+        var gone = _rows.Where((r, i) => i >= Most || now - r.At >= KeptFor).ToList();
         foreach (var row in gone) _rows.Remove(row);
-        return gone.Select(r => r.View.N).ToList();
+        return gone.Select(r => r.N).ToList();
     }
 
     public void Clear() => _rows.Clear();
 
     /// <summary>The newest first. Null without any.</summary>
-    /// <param name="quiet">A critical phase: only what was shown before it.</param>
-    public IReadOnlyList<AtcMessageView>? View(bool quiet)
-    {
-        if (!quiet) _rows.ForEach(r => r.Shown = true);
-        var shown = _rows.Where(r => r.Shown).Select(r => r.View).ToList();
-        return shown.Count > 0 ? shown : null;
-    }
+    public IReadOnlyList<AtcMessageView>? View() => _rows.Count > 0 ? [.. _rows] : null;
 
     /// <summary>The client's number as it is tuned: 20805 is 120.805. Null for what is no VHF air band frequency.</summary>
     public static string? Words(int? frequency) =>

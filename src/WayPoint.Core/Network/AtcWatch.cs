@@ -28,7 +28,8 @@ public sealed class AtcWatch(FlightAlerts alerts)
     /// <summary>With every fresh feed, and between feeds as the aircraft moves on.</summary>
     /// <param name="moves">In the air, or moved on this flight: an aircraft loaded elsewhere has left nothing.</param>
     /// <param name="freshFor">How long a feed of the network says something.</param>
-    public void Look(AtcAhead ahead, bool moves, DateTimeOffset feedAt, DateTimeOffset now, TimeSpan freshFor)
+    /// <param name="quiet">A critical phase: the ATC ahead waits, and then says the minutes that are left. An airspace left meanwhile is no news then.</param>
+    public void Look(AtcAhead ahead, bool moves, DateTimeOffset feedAt, DateTimeOffset now, TimeSpan freshFor, bool quiet = false)
     {
         // The first feed, and the first after a gap, is what the next ones are compared with.
         var first = _feedAt is not { } before || feedAt - before > freshFor;
@@ -38,26 +39,26 @@ public sealed class AtcWatch(FlightAlerts alerts)
             _inside.Clear();
             foreach (var station in ahead.Stations) _known[station.Callsign] = new(station) { ToldOnline = true };
         }
-        else if (feedAt != _feedAt) Compare(ahead, feedAt, now);
+        else if (feedAt != _feedAt) Compare(ahead, feedAt, now, quiet);
         _feedAt = feedAt;
-        Near(ahead.View, ahead.Stations, first, moves, now);
+        Near(ahead.View, ahead.Stations, first, moves, quiet, now);
     }
 
     private static string Id(string what, string callsign) => $"atc:{what}:{callsign}";
 
-    private void Near(AtcAheadView view, IReadOnlyList<Station> online, bool first, bool moves, DateTimeOffset now)
+    private void Near(AtcAheadView view, IReadOnlyList<Station> online, bool first, bool moves, bool quiet, DateTimeOffset now)
     {
         if (!view.HereKnown) return;
         if (!moves) _inside.Clear();
         foreach (var gone in _aheadTold.Where(c => view.Next.All(n => n.Callsign != c))) alerts.Drop(Id("ahead", gone));
         foreach (var next in view.Next)
-            if (next.Minutes <= AheadMinutes && (first || moves) && _aheadTold.Add(next.Callsign) && !first)
+            if (next.Minutes <= AheadMinutes && (first || (moves && !quiet)) && _aheadTold.Add(next.Callsign) && !first)
                 alerts.Raise(new(Id("ahead", next.Callsign), ToastKind.AtcAhead, $"ATC ahead in {Math.Max(1, Math.Round(next.Minutes.Value)):0} min",
                     AheadBody(next), now));
         foreach (var was in _inside.Where(c => view.Here.All(h => h.Callsign != c)).ToList())
         {
             _inside.Remove(was);
-            if (online.Any(s => s.Callsign == was) && _leftTold.Add(was))
+            if (!quiet && online.Any(s => s.Callsign == was) && _leftTold.Add(was))
                 alerts.Raise(new(Id("left", was), ToastKind.AtcAhead, $"Leaving {was}", "You have likely left its airspace.", now));
         }
         foreach (var here in view.Here)
@@ -72,7 +73,7 @@ public sealed class AtcWatch(FlightAlerts alerts)
         return full.Length <= ToastRules.BodyLength ? full : Body("");
     }
 
-    private void Compare(AtcAhead ahead, DateTimeOffset feedAt, DateTimeOffset now)
+    private void Compare(AtcAhead ahead, DateTimeOffset feedAt, DateTimeOffset now, bool quiet)
     {
         var online = ahead.Stations.DistinctBy(s => s.Callsign, StringComparer.OrdinalIgnoreCase).ToDictionary(s => s.Callsign, StringComparer.OrdinalIgnoreCase);
         foreach (var (callsign, station) in online)
@@ -97,7 +98,7 @@ public sealed class AtcWatch(FlightAlerts alerts)
                 known.Alert = Id(isOnline ? "on" : "off", $"{callsign}:{feedAt.ToUnixTimeSeconds()}");
                 alerts.Raise(isOnline
                     ? new(known.Alert, ToastKind.AtcOnline, $"{callsign} is online",
-                        $"{known.Station.Frequency} · {concerns.Place}{(concerns.When is { } when ? $", {when}" : "")}", now)
+                        $"{known.Station.Frequency} · {concerns.Place}{(concerns.When is { } when && !quiet ? $", {when}" : "")}", now)
                     : new(known.Alert, ToastKind.AtcOnline, $"{callsign} went offline", $"It was {concerns.Place}.", now));
             }
         }

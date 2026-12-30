@@ -265,7 +265,7 @@ public class AltimeterSessionTests
         var wrong = drive.To(735).Snapshot;
         Assert.Equal(AltimeterWrong.SetStandard, wrong.Flight!.Altimeter!.Wrong);
         var alert = Told(wrong)!;
-        Assert.Equal(("Wrong altimeter setting", "Set standard. You are above the transition level.", false), (alert.Title, alert.Body, alert.Loud));
+        Assert.Equal(("Wrong altimeter setting", "Set standard. You are above the transition level.", true), (alert.Title, alert.Body, alert.Loud));
         Assert.Null(Told(drive.To(760).Snapshot));
     }
 

@@ -283,7 +283,7 @@ public sealed record FlightView(
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CanCancel { get; init; }
-    /// <summary>A critical phase of an active flight: no ask is raised or shown, and no ask toast appears.</summary>
+    /// <summary>A critical phase of an active flight: no ask is raised or shown but a sign-in or a security check, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>

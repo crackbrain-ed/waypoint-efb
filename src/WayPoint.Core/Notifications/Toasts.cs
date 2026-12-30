@@ -134,6 +134,8 @@ public sealed class ToastRules
                 _unproven.Remove(toast.Tag);
                 if (_takenBack.Remove(toast.Tag)) _told.Remove(toast.Tag);
             }
+            // It waits for the end of the critical phase. A countdown would go on unseen, so it never does.
+            if (_looked && snapshot.Flight is { Quiet: true } && toast.Kind == ToastKind.NeedsYou && !_told.Contains(toast.Tag)) continue;
             if (!_told.Add(toast.Tag) || !_looked || _foundOpen.Contains(toast.Tag) || !Allowed(toast.Kind, on)) continue;
             var place = Places.Of(toast.Kind, on.Where, facts, locked);
             if (!place.Any) continue;

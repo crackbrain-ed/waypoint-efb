@@ -148,7 +148,7 @@ public sealed class ResumePlaceTests : IDisposable
     private DateTimeOffset? Held => Question!.HeldUntil;
 
     [Fact]
-    public void Low_the_question_waits_until_the_aircraft_stands_and_a_restart_says_nothing_of_a_silent_sim()
+    public void Low_the_question_waits_until_the_runway_is_left_and_a_restart_says_nothing_of_a_silent_sim()
     {
         Approach();
         Restart(5);
@@ -158,9 +158,9 @@ public sealed class ResumePlaceTests : IDisposable
         _rig.Run(5, t => Air(1900, t, 900));
         Assert.Equal((SimState.Running, 0), (_rig.Now.Sim.State, WayPoint.Core.Lock.OpenAsks.Count(_rig.Now)));
         var until = Held;
-        _rig.Run(20, t => Ground(15, true, lon: LastLon));
+        _rig.Run(5, t => Ground(15, true, lon: LastLon));
         Assert.Equal(until, Held);
-        _rig.Run(1, _ => Ground(0, false, lon: LastLon));
+        _rig.Run(15, t => Ground(15, true, lon: LastLon));
         Assert.Equal((null, 1), (Held, WayPoint.Core.Lock.OpenAsks.Count(_rig.Now)));
     }
 
@@ -216,7 +216,8 @@ public sealed class ResumePlaceTests : IDisposable
                 _rig.Run(100, t => Air(19000, t, 6000));
                 Assert.NotNull(Held);
             }
-            _rig.Run(how == "it is level" ? 40 : 1, t => Air(19000, t, how == "it is level" ? 6000 : 10100));
+            // The approach was broken off: five more minutes.
+            _rig.Run(300, t => Air(19000, t, how == "it is level" ? 6000 : 10100));
         }
         else if (how == "the limit")
         {

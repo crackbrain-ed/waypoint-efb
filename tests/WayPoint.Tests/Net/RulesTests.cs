@@ -508,7 +508,7 @@ public sealed class RulesTests
 
         ["11a a notification on the roll"] = ("11a notification AtcAhead", t => Tells(Taxis(t).Reads(Tale.Ground(-25, 80, true))), t => Tells(Taxis(t).Reads(Tale.Ground(-25, 30, true)))),
         ["11a a card in the climb"] = ("11a notification AtcAhead", t => Tells(Taxis(t).Reads(Tale.Air(-24.9, 3000, 2500)), Act.Card), t => Tells(Cruises(t), Act.Card)),
-        ["11a the taxi in"] = ("11a notification AtcAhead", t => Tells(Cruises(t).Reads(Tale.Ground(-24.7, 60, true), Tale.Ground(-24.7, 10, true))), t => Tells(Cruises(t).Reads(Tale.Ground(-24.7, 60, true), Tale.Ground(-24.7)).Shows(f => f with { Asks = [Tale.Ask(AskId.TrackerComplete)] }))),
+        ["11a the taxi in"] = ("11a notification AtcAhead", t => Tells(Cruises(t).Reads(Tale.Ground(-24.7, 60, true))), t => Tells(Cruises(t).Reads(Tale.Ground(-24.7, 60, true), Tale.Ground(-24.7, 10, true)))),
         ["11a the approach"] = ("11a notification AtcAhead", t => Tells(Cruises(t).Reads(Tale.Air(-24.75, 2000, 1500))), t => Tells(Cruises(t).Reads(Tale.Air(-24.75, 11900, 11400)))),
         ["11a a question"] = ("11a ask connect", t => Taxis(t).Reads(Tale.Ground(-25, 80, true)).Shows(f => f with { Asks = [Tale.Ask(AskId.Connect)] }).Reads(Tale.Ground(-25, 90, true)), t => Taxis(t).Shows(f => f with { Asks = [Tale.Ask(AskId.Connect)] }).Reads(Tale.Ground(-25, 30, true), Tale.Ground(-25, 80, true))),
         ["11a a window"] = ("11a window pegasus", t => Taxis(t).Reads(Tale.Ground(-25, 80, true)).Do("core", Act.Front, "pegasus", "main"), t => Taxis(t).Reads(Tale.Ground(-25, 80, true)).Pilot(Words.OpenTracker).Do("core", Act.Front, "pegasus", "main")),
@@ -882,7 +882,8 @@ public sealed class RulesTests
     [InlineData("10:26:12", "11a")]
     [InlineData("10:28:00", "11d")]
     [InlineData("10:30:00", "11a")]
-    [InlineData("10:35:40", "11a")]
+    [InlineData("10:34:15", "11a")]
+    [InlineData("10:35:40", "")]
     [InlineData("10:37:20", "")]
     public void The_silence_follows_the_readings_of_a_whole_flight(string time, string part)
     {
@@ -895,7 +896,7 @@ public sealed class RulesTests
     [Fact]
     public void Only_what_may_be_told_passes_the_silence()
     {
-        ToastKind[] passes = [ToastKind.AtcMessage, ToastKind.TopOfDescent, ToastKind.Away, ToastKind.Landing];
+        ToastKind[] passes = [ToastKind.AtcMessage, ToastKind.TopOfDescent, ToastKind.WrongAltimeter, ToastKind.Away, ToastKind.Landing];
         var truth = new Truth();
         truth.Readings.Add(new(Support.At(0), Tale.Ground(-25, 80, true)));
         foreach (var kind in Enum.GetValues<ToastKind>())

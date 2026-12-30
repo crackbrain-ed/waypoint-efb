@@ -1859,8 +1859,14 @@
       "any2gsx",
       "vpilot"
     ],
-    "quiet": true,
     "alerts": [
+      {
+        "id": "atc:on:SUEO_FSS:1768039320",
+        "kind": "atcOnline",
+        "title": "SUEO_FSS is online",
+        "body": "126.700 \u00B7 on your route, you are likely in it",
+        "at": "2026-01-10T10:02:00\u002B00:00"
+      },
       {
         "id": "landing:1768041860000",
         "kind": "landing",

@@ -66,7 +66,7 @@ public sealed partial class FlightSession
         if (network.Places == PlacesTold.CantTell) return;
         // Away has its own alerts: a station is not told twice. Nobody went away when the connection ended by itself.
         if (OffNetworkAway && AwayOf(flight) is { Unasked: false }) _atcWatch = null;
-        else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now, network.FreshFor);
+        else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now, network.FreshFor, RaisesNothing(now));
     }
 
     /// <summary>By the shipped file. One placed at exactly 0, 0 has a placeholder, not a place.</summary>
@@ -98,22 +98,13 @@ public sealed partial class FlightSession
         FlownOnNetwork is { } flight && !OffNetworkAway && !AsksToConnect(flight)
         && (!HasLanded(flight) || LoadedSample(now)?.GroundSpeedKt >= 1);
 
-    /// <summary>A critical phase holds the ask back. Taxiing in does not: there is no other time left to ask.</summary>
-    private bool HoldsAsk(DateTimeOffset now) => RaisesNothing(now, _detector?.Stage is FlightStage.TaxiIn ? null : _detector?.Stage);
-
-    private bool RaisesNothing(DateTimeOffset now) => RaisesNothing(now, _detector?.Stage);
-
-    /// <summary>In a critical phase, and for a while after a rejected take-off whatever the aircraft does then.</summary>
-    private bool RaisesNothing(DateTimeOffset now, FlightStage? stage) => CriticalPhase.Holds(stage, _sample, _departureAltitudeFt, _stageRules)
-        || (_flight?.State.Detector.RejectedAt is { } rejected && now >= rejected && now - rejected < CriticalPhase.AfterRejected);
-
     /// <summary>False when there is no flight on the network to show it on, or no controller sent it. A SELCAL has no kind of sender.</summary>
     public bool MessageArrived(AtcSaid said, DateTimeOffset now)
     {
         if (FlownOnNetwork is null || (said.Kind != MessageKind.Selcal && !OnNetwork.Calls(said.From))) return false;
         var message = _messages.Add(said, now);
         var (title, body) = AtcMessages.Told(message);
-        Alerts.Raise(new(MessageAlert(message.N), ToastKind.AtcMessage, title, body, now));
+        Alerts.Raise(new(MessageAlert(message.N), ToastKind.AtcMessage, title, body, now, Loud: true));
         PruneMessages(now);
         return true;
     }

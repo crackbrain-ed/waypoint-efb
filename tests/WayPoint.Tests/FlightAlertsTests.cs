@@ -22,6 +22,23 @@ public class FlightAlertsTests
     }
 
     [Fact]
+    public void Of_what_waited_the_newest_of_each_kind_is_told()
+    {
+        Raise("shown", at: 1);
+        Told();
+        Raise("old", at: 2);
+        Raise("new", at: 3);
+        Raise("off", ToastKind.OffNetwork, 2);
+        Assert.Equal(["shown"], Told(quiet: true));
+        Raise("ready", ToastKind.StandReady, 4);
+        Assert.Equal(["off", "new", "shown", "ready"], Told());
+        // What comes after it is told as ever.
+        Raise("one", at: 5);
+        Raise("two", at: 5);
+        Assert.Equal(["off", "one", "two", "new", "shown", "ready"], Told());
+    }
+
+    [Fact]
     public void One_told_before_a_critical_phase_is_not_taken_away_by_it()
     {
         Raise("a");

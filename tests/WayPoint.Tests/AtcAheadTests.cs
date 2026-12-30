@@ -242,6 +242,7 @@ public sealed class AtcAheadTests
         public List<string> Titles => Alerts.View(false)?.Select(a => a.Title).ToList() ?? [];
         public string Body(string title) => Alerts.View(false)!.Single(a => a.Title == title).Body;
 
+        public void Quietly(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(t), At(t), NetworkPace.Round * 4, quiet: true);
         public void Feed(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(t), At(t), NetworkPace.Round * 4);
         public void Ground(int t, params string[] online) => _watch.Look(Look(0.1, online, 0, ground: true), false, At(t), At(t), NetworkPace.Round * 4);
         public void Loaded(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), false, At(t), At(t), NetworkPace.Round * 4);
@@ -251,6 +252,27 @@ public sealed class AtcAheadTests
         {
             for (var t = from; t <= to; t += 15) Feed(t, lon, online);
         }
+    }
+
+    [Fact]
+    public void In_a_critical_phase_the_ATC_ahead_waits_and_then_says_the_minutes_left()
+    {
+        double? Left(Watched w) => w.Titles.SingleOrDefault(t => t.StartsWith("ATC ahead", StringComparison.Ordinal)) is { } t ? double.Parse(t.Split(' ')[3], System.Globalization.CultureInfo.InvariantCulture) : null;
+        var (told, held) = (new Watched(), new Watched());
+        var lon = 0.0;
+        int t = 0;
+        for (; Left(told) is null; t += 15, lon += 0.02)
+        {
+            Assert.True(lon < 3, "it never comes near");
+            told.Feed(t, lon, "XEYY_CTR");
+            if (t == 0) held.Feed(t, lon, "XEYY_CTR");
+            else held.Quietly(t, lon, "XEYY_CTR");
+        }
+        Assert.Null(Left(held));
+        held.Quietly(t, lon + 0.2, "XEYY_CTR");
+        Assert.Null(Left(held));
+        held.Feed(t + 15, lon + 0.2, "XEYY_CTR");
+        Assert.InRange(Left(held)!.Value, 1, Left(told)!.Value - 1);
     }
 
     [Fact]

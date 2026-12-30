@@ -14,7 +14,7 @@ internal static class Rule11
     // The core's own numbers, and nothing else of it: which phase it is comes from the readings.
     private static readonly StageRules Phases = new();
 
-    /// <param name="Quiet">From the roll to 3,000 ft, and from there down to the end of the taxi in.</param>
+    /// <param name="Quiet">From the roll to 3,000 ft, and from there down until the runway is left.</param>
     /// <param name="Busy">From the roll to 10,000 ft and from there down until the runway is left, and five minutes after a roll that was rejected or an approach that was broken off.</param>
     /// <param name="Until">The end of those five minutes.</param>
     private sealed record Phase(DateTimeOffset At, bool Moves, bool Quiet, bool Busy, DateTimeOffset? Until);
@@ -32,7 +32,7 @@ internal static class Rule11
             if (window && evening.Before(e).Any(w => w is { Who: Ledger.Pilot, Act: Act.Press, On: Words.On } && e.At - w.At <= AtOnce)) continue;
             var (kind, what) = (Rule7.Kind(e), window ? "a window" : "a notification");
             var place = window ? $"window {e.On}" : $"notification {kind}";
-            if (now.Quiet && (window ? e.Act != Act.Open : !Passes(e))) yield return new("11a", evening.Step(e.At), place, $"{what} between the roll and 3,000 ft, or from there down to the stand");
+            if (now.Quiet && (window ? e.Act != Act.Open : !Passes(e))) yield return new("11a", evening.Step(e.At), place, $"{what} between the roll and 3,000 ft, or from there down until the runway is left");
             else if (now.Moves && window) yield return new("11b", evening.Step(e.At), place, "wayPoint opens it while the aircraft moves");
             else if (now.Busy && (!Passes(e) || kind == ToastKind.Landing)) yield return new("11d", evening.Step(e.At), place, $"{what} in the silence");
         }
@@ -47,7 +47,7 @@ internal static class Rule11
             {
                 if (Ends(q) && !Parked(evening, m.At)) yield return new("11c", m.Step, q, "the end is asked about before the aircraft is parked");
                 if (answered || now is null) continue;
-                if (now.Quiet) yield return new("11a", m.Step, q, "a new question between the roll and 3,000 ft, or from there down to the stand");
+                if (now.Quiet) yield return new("11a", m.Step, q, "a new question between the roll and 3,000 ft, or from there down until the runway is left");
                 else if (now.Busy) yield return new("11d", m.Step, q, "a new question in the silence");
             }
             foreach (var c in Counts(m.State!).Where(c => !counted.Contains(c)))
@@ -61,8 +61,8 @@ internal static class Rule11
         }
     }
 
-    /// <summary>A controller's message and the pilot's own alarm for the top of descent, always; the flight's safety words; and the landing, once the runway is left.</summary>
-    private static bool Passes(Entry e) => Rule7.Kind(e) is ToastKind.AtcMessage or ToastKind.TopOfDescent or ToastKind.Away or ToastKind.Landing || (Rule7.Kind(e) == ToastKind.OffNetwork && e.What.Contains("-late:", StringComparison.Ordinal));
+    /// <summary>A controller's message and the pilot's own alarm for the top of descent, always; the flight's safety words and a wrong altimeter setting; and the landing, once the runway is left.</summary>
+    private static bool Passes(Entry e) => Rule7.Kind(e) is ToastKind.AtcMessage or ToastKind.TopOfDescent or ToastKind.WrongAltimeter or ToastKind.Away or ToastKind.Landing || (Rule7.Kind(e) == ToastKind.OffNetwork && e.What.Contains("-late:", StringComparison.Ordinal));
 
     private static bool Ends(string at) => at == $"ask {AskIds.Shown(AskId.TrackerComplete)}" || at == $"ask {AskIds.Shown(AskId.Disconnect)}";
 
@@ -108,7 +108,7 @@ internal static class Rule11
             var fast = s.GroundSpeedKt is not { } speed || speed >= Phases.TakeOffRollKt;
             if (rolls && !fast) until = at + After;
             rolls = fast && !flown;
-            phases.Add(new(at, Rule2.Moves(s), fast || flown, fast, until));
+            phases.Add(new(at, Rule2.Moves(s), fast, fast, until));
         }
         return phases;
     }

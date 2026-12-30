@@ -17,8 +17,7 @@ public sealed class DescentWatch(FlightAlerts alerts)
     /// <summary>Once a second.</summary>
     /// <param name="minutes">To the top of descent by the plan's times, in the pilot's time; null when it can't be told, and that is no look.</param>
     /// <param name="away">The time away has its own alert, earlier than this one.</param>
-    /// <param name="quiet">A critical phase: it waits, and then says the minutes that are left.</param>
-    public void Look(string? planId, double? minutes, DateTimeOffset? about, FlightStage? stage, bool away, bool quiet, DateTimeOffset now)
+    public void Look(string? planId, double? minutes, DateTimeOffset? about, FlightStage? stage, bool away, DateTimeOffset now)
     {
         if (planId != _plan)
         {
@@ -33,9 +32,9 @@ public sealed class DescentWatch(FlightAlerts alerts)
         _looked = true;
         if (left > AheadMinutes) return;
         if (first || away) _done.Add(planId);
-        else if (before && !quiet && _done.Add(planId))
+        else if (before && _done.Add(planId))
             alerts.Raise(new(Id(planId), ToastKind.TopOfDescent, $"Top of descent in about {Math.Max(1, Math.Round(left)):0} min",
-                about is { } at ? $"By your plan, about {FlightBrief.Clock(at)}." : "By your plan.", now));
+                about is { } at ? $"By your plan, about {FlightBrief.Clock(at)}." : "By your plan.", now, Loud: true));
     }
 
     private static string Id(string planId) => $"descent:{planId}";

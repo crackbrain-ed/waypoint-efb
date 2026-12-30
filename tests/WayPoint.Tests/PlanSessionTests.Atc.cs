@@ -230,7 +230,7 @@ public sealed partial class PlanSessionTests
     }
 
     [Fact]
-    public void In_a_critical_phase_both_wait_and_show_afterwards_only_if_still_true()
+    public void In_a_critical_phase_the_end_waits_and_shows_afterwards_only_if_still_true_and_a_message_passes()
     {
         Online();
         VPilot(Connected);
@@ -239,7 +239,9 @@ public sealed partial class PlanSessionTests
         Assert.True(Flight(_t).Quiet);
         VPilot(Off);
         Assert.True(_session.MessageArrived(Hello, At(_t)));
-        Assert.Equal((null, null, null), (Flight(_t).OffSince, Flight(_t).Messages, Flight(_t).Alerts));
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Single(Flight(_t).Messages!);
+        Assert.Equal(ToastKind.AtcMessage, Assert.Single(Flight(_t).Alerts!).Kind);
         VPilot(Connected);
         Go(150, t => Air(8000, t));
         Assert.False(Flight(_t).Quiet);

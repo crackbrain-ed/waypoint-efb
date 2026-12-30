@@ -4,7 +4,7 @@ namespace WayPoint.Core.Session;
 
 /// <summary>One thing the pilot is told once: a Windows notification, and a toast on an open page.</summary>
 /// <param name="Id">The same for the same event, so raising it again tells nothing new.</param>
-/// <param name="Loud">Shown in a critical phase too.</param>
+/// <param name="Loud">Shown in a critical phase too: afterwards it would be too late.</param>
 public sealed record FlightAlert(string Id, ToastKind Kind, string Title, string Body, DateTimeOffset At,
     [property: System.Text.Json.Serialization.JsonIgnore] bool Loud = false)
 {
@@ -20,6 +20,7 @@ public sealed class FlightAlerts
     private readonly List<FlightAlert> _held = [];
     /// <summary>Told already: a critical phase that begins later takes nothing away.</summary>
     private readonly HashSet<string> _told = [];
+    private readonly HashSet<string> _waited = [];
 
     public void Raise(FlightAlert alert)
     {
@@ -43,9 +44,16 @@ public sealed class FlightAlerts
     }
 
     /// <summary>In the order they are told, by kind and the newest first. Null without any.</summary>
-    /// <param name="quiet">A critical phase: the others wait, and are told afterwards if still held.</param>
+    /// <param name="quiet">A critical phase: the others wait. Of those still held afterwards the newest of each kind is told, and the older ones go.</param>
     public IReadOnlyList<FlightAlert>? View(bool quiet)
     {
+        if (quiet) _waited.UnionWith(_held.Where(a => !a.Loud && !_told.Contains(a.Id)).Select(a => a.Id));
+        else if (_waited.Count > 0)
+        {
+            var older = _held.Where(a => _waited.Contains(a.Id)).Reverse().GroupBy(a => a.Kind).SelectMany(k => k.OrderByDescending(a => a.At).Skip(1)).ToHashSet();
+            _held.RemoveAll(older.Contains);
+            _waited.Clear();
+        }
         var now = _held.Where(a => a.Loud || !quiet || _told.Contains(a.Id)).OrderBy(a => a.Kind).ThenByDescending(a => a.At).ToList();
         _told.UnionWith(now.Select(a => a.Id));
         return now.Count > 0 ? now : null;

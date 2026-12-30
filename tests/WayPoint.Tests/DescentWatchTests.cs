@@ -17,19 +17,19 @@ public sealed class DescentWatchTests
 
     private FlightAlert? Alert => _alerts.View(false)?.SingleOrDefault();
 
-    private FlightAlert? Look(double? minutes, S? stage = S.Cruise, bool away = false, bool quiet = false, string? plan = "1")
+    private FlightAlert? Look(double? minutes, S? stage = S.Cruise, bool away = false, string? plan = "1")
     {
         _t++;
-        _watch.Look(plan, minutes, minutes is { } m ? At(_t).AddMinutes(m) : null, stage, away, quiet, At(_t));
+        _watch.Look(plan, minutes, minutes is { } m ? At(_t).AddMinutes(m) : null, stage, away, At(_t));
         return Alert;
     }
 
     [Fact]
-    public void At_5_minutes_it_is_told_once_and_quietly()
+    public void At_5_minutes_it_is_told_once()
     {
         Assert.Null(Look(6));
         var told = Look(5)!;
-        Assert.Equal((ToastKind.TopOfDescent, false), (told.Kind, told.Loud));
+        Assert.Equal((ToastKind.TopOfDescent, true), (told.Kind, told.Loud));
         Assert.Equal(("Top of descent in about 5 min", $"By your plan, about {At(_t + 300).UtcDateTime:HH:mm}Z."), (told.Title, told.Body));
         Assert.Equal(told, Look(4));
         Assert.Equal(told, Look(1));
@@ -38,8 +38,8 @@ public sealed class DescentWatchTests
     [Fact]
     public void Without_a_time_the_words_leave_it_out()
     {
-        _watch.Look("1", 6, null, S.Climb, false, false, At(1));
-        _watch.Look("1", 5, null, S.Climb, false, false, At(2));
+        _watch.Look("1", 6, null, S.Climb, false, At(1));
+        _watch.Look("1", 5, null, S.Climb, false, At(2));
         Assert.Equal("By your plan.", Alert!.Body);
     }
 
@@ -127,10 +127,9 @@ public sealed class DescentWatchTests
     }
 
     [Fact]
-    public void In_a_critical_phase_it_waits_and_then_says_the_minutes_left()
+    public void A_critical_phase_does_not_hold_it()
     {
-        Look(6, S.Climb, quiet: true);
-        Assert.Null(Look(5, S.Climb, quiet: true));
-        Assert.Equal("Top of descent in about 4 min", Look(4, S.Climb)!.Title);
+        Look(6, S.Climb);
+        Assert.True(Look(5, S.Climb)!.Loud);
     }
 }
