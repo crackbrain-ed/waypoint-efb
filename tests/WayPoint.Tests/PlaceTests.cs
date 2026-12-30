@@ -50,7 +50,7 @@ public class PlaceTests
     [InlineData(27, 1, "Runway 27L")]
     [InlineData(36, 3, "Runway 36C")]
     [InlineData(37, 0, "Runway N")]
-    [InlineData(38, 4, "Runway NEW")]
+    [InlineData(38, 4, "Runway NE")]
     [InlineData(44, 0, "Runway NW")]
     [InlineData(0, 0, null)]
     [InlineData(45, 0, null)]

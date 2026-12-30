@@ -24,7 +24,9 @@ public static class PlaceName
     public static string? Runway(RunwayName runway)
     {
         var number = runway.Number is >= 1 and <= 36 ? $"{runway.Number:00}" : At(Directions, runway.Number - 37);
-        return number is null || At(Designators, runway.Designator) is not { } side ? null : $"Runway {number}{side}";
+        // A W for water would read as part of the direction: "NEW".
+        var side = runway is { Number: > 36, Designator: 4 } ? "" : At(Designators, runway.Designator);
+        return number is null || side is null ? null : $"Runway {number}{side}";
     }
 
     private static string? Letter(int number) => number is >= 12 and <= 37 ? $"{(char)('A' + number - 12)}" : null;
