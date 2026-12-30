@@ -26,6 +26,8 @@ test('risk 1: the stream has at every minute the wind its words say, and at the 
   assert.ok(told > 90);
   assert.ok(wind.every((w) => w.at >= up! && w.at <= down!));
   assert.deepEqual(wind.at(-1), { at: down, kt: -8 });
+  assert.deepEqual(wind[0], { at: up, kt: moments.rows.find((r) => r.name === 'takeOff')!.along });
+  assert.notEqual(wind[0].kt, null);
   const landing = placesOf(moments, slip).filter(({ at }) => at >= down!).map((p) => nowOf(moments, p, slip.base));
   assert.deepEqual([landing[0].wind, landing[0].values.find((v) => v.id === 'wind')], [{ along: -8, across: -9 }, { id: 'wind', name: 'Wind', text: '8 kt ahead, 9 kt from the right', under: 'at the touchdown' }]);
   assert.ok(landing.slice(1).every((n) => n.wind === null));
@@ -45,10 +47,10 @@ test('risk 2: rough air says in words what was told and what came, and nothing i
     [side(1), side(0), stretch, [], ['rough air told, did not come'], ['rough air told, did not come', undefined], []],
     [side(0), side(1), null, met(side(0)), [undefined, 'rough air came, not told'], [undefined, 'rough air met, not told'], []],
     [side(0), side(0), null, [], [undefined], [undefined, undefined], []],
-    [side(1), side(1), null, met(side(1)), [undefined, 'rough air met'], [undefined, 'rough air met'], ['Rough air was told and came.', 'Not kept with this flight: where rough air was told.']],
-    [side(1), side(0), null, [], [undefined], [undefined, undefined], ['Rough air was told and did not come.', 'Not kept with this flight: where rough air was told.']],
-    [side(null), side(1), null, met(side(null)), [undefined, 'rough air met'], [undefined, 'rough air met'], ['Not kept with this flight: whether rough air was told.']],
-    [side(null), side(null), null, [], [undefined], [undefined, undefined], ['Not kept with this flight: rough air.']],
+    [side(1), side(1), null, met(side(1)), [undefined, 'rough air met'], [undefined, 'rough air met'], ['Rough air was told and came.', 'Not recorded with this flight: where rough air was told.']],
+    [side(1), side(0), null, [], [undefined], [undefined, undefined], ['Rough air was told and did not come.', 'Not recorded with this flight: where rough air was told.']],
+    [side(null), side(1), null, met(side(null)), [undefined, 'rough air met'], [undefined, 'rough air met'], ['Not recorded with this flight: whether rough air was told.']],
+    [side(null), side(null), null, [], [undefined], [undefined, undefined], ['Not recorded with this flight: rough air.']],
     [side(0), side(null, 'gap'), null, [], [undefined], [undefined, undefined], ["wayPoint doesn't know whether rough air came."]],
   ] as const;
   for (const [told, came, where, all, over, signs, notes] of cases) {
@@ -67,10 +69,11 @@ test('without the take-off or the landing no wind is drawn, and one sentence say
   }
 });
 
-test('ATC is drawn from the minute it was seen to the first one it was not, and "not kept" is said', () => {
+test('ATC is drawn from the minute it was seen to the first one it was not, and what was not recorded is left to the value beside it', () => {
   const { atc, moments } = flown(), online = (m: FlightMoments, i: number) => m.atc[m.rows[i].atc].state === 'station';
   moments.rows.forEach((r, i) => assert.equal(atc.some((a) => r.minute >= a.from && r.minute < a.to), online(moments, i) && i < moments.rows.length - 1, `${r.minute}`));
   const none = flown((m) => { for (const r of m.rows) r.atc = 0; });
-  assert.deepEqual([none.atc, none.signs.atc, none.notes], [[], undefined, ['Not kept with this flight: where ATC was online.']]);
+  assert.deepEqual([none.atc, none.signs.atc, none.notes], [[], undefined, []]);
+  assert.match(nowOf(none.moments, placesOf(none.moments, slip)[100], slip.base).words, /ATC where you were not recorded$/);
   assert.deepEqual(flown((m) => { for (const r of m.rows) r.atc = 3; }).notes, [], 'none seen is no gap');
 });

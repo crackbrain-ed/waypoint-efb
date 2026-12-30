@@ -20,10 +20,10 @@ export const alongText = (kt: number) => (Math.round(kt) ? `${Math.abs(Math.roun
 /** One of the two on one flight. What came without being told is said as clearly as what was told and did not come. */
 export function toldCell({ value: told, reason: whyTold }: ToldSide, { value: met, reason: whyMet }: ToldSide): Cell {
   if (told === null && met === null) {
-    if (whyTold === 'notKept' && whyMet === 'notKept') return { text: 'not kept', quiet: true };
+    if (whyTold === 'notKept' && whyMet === 'notKept') return { text: 'not recorded', quiet: true };
     return { text: UNKNOWN, under: [...new Set([whyOf(whyTold), whyOf(whyMet)])].join(' '), quiet: true };
   }
-  if (told === null) return { text: met ? 'came' : 'did not come', under: whyTold === 'notKept' ? 'What was told was not kept.' : `What was told is not known. ${whyOf(whyTold)}`, ...(met ? { strong: true } : { quiet: true }) };
+  if (told === null) return { text: met ? 'came' : 'did not come', under: whyTold === 'notKept' ? 'What was told was not recorded.' : `What was told is not known. ${whyOf(whyTold)}`, ...(met ? { strong: true } : { quiet: true }) };
   if (met === null) return { text: told ? 'told' : 'not told', under: `wayPoint doesn't know if it came. ${whyOf(whyMet)}`, ...(!told && { quiet: true }) };
   if (told) return { text: met ? 'told, came' : 'told, did not come', strong: true };
   return met ? { text: 'not told, came', strong: true } : { text: 'none told, none came', quiet: true };

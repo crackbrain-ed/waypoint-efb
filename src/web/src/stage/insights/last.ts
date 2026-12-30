@@ -9,7 +9,7 @@ import { changedRule, sixtyRule, tensRule } from './answers.ts';
 import { chosenOf, type Chosen } from './chosen.ts';
 import { measuredBy } from './measured.ts';
 import { countSay, measures, standSay, stripOf, underUsual, USUAL_RULE, type Strip } from './measures.ts';
-import { againstPlan, farthestOf, momentOf, slipOf, slipWords, whyNot, type Slip } from './slip.ts';
+import { againstPlan, farthestOf, slipOf, slipWords, standsFirst, whyNot, type Slip, type Stop } from './slip.ts';
 import { ABOUT_PLACE } from './onRunway.ts';
 import { G_METHOD, leadUnit, limitSay, touchOf } from './touch.ts';
 
@@ -28,8 +28,8 @@ export interface LastFlight {
   /** Null: the core has no values of this flight. */
   strip: Strip | null;
   slip: Slip | null;
-  /** The minute of the evening the aircraft stands at until it is moved. */
-  stands: number | null;
+  /** Where the aircraft stands until it is moved. */
+  stands: Stop | null;
   /** One of the values was pressed: it leads in the place of what was different. */
   chosen: Chosen | null;
   /** In the place of the evening. */
@@ -98,9 +98,9 @@ export function heroOf({ row, d, last }: Flown, view: Around, day: string, book:
   const slipBy = ({ lead, say, of }: { lead: Lead; say: string | null; of: Measure | null | undefined }) =>
     (d?.figures.readable && last ? slipOf(d, last.account, last.usual.measures.find((one) => one.id === 'pushback'), { id: of?.id ?? null, value: of?.value ?? null, said: `${lead.figure} ${lead.unit}.`, under: say }) : null);
   const at = slipBy(first), own = m && chosen && slipBy({ ...chosen, of: m }), { lead, say } = chosen ?? first;
-  // No part is filled beside a chosen value: it is not what is spoken of. One without a place on the way leaves the aircraft where it stood.
-  const slip = own ? { ...own, farthest: null, signs: { ...slipWords.signs, mark: chosen!.name.toLowerCase() } } : at;
-  const stands = (own && momentOf(own, LANDING.includes(m!.id), true)) ?? (at && momentOf(at, first.lead.landing));
+  // A value without a place on the way leaves the aircraft where it stood.
+  const slip = own ? { ...own, signs: { ...slipWords.signs, mark: chosen!.name.toLowerCase() } } : at;
+  const stands = (own && standsFirst(own, LANDING.includes(m!.id), true)) ?? (at && standsFirst(at, first.lead.landing));
   return {
     id: row.id, head: headOf(day, row, d), stands, chosen,
     lead, say, strip: last && stripOf(last.usual, row, view), slip, noSlip: slip ? null : lastWords.unread, notes: notesOf(d, row, view), ends: { from: row.from, to: row.to },

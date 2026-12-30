@@ -957,6 +957,7 @@
     "WayPoint.App.WebServer.Where": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Plugins.Contracts.AirlinePage": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Session.ValueState": "how sure a value is; a source that gives none is a state of its own",
+    "WayPoint.Core.Insights.MomentName": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Insights.Confidence": "how sure a value is; a source that gives none is a state of its own",
     "WayPoint.Core.Stages.GroundSource": "how sure a value is; a source that gives none is a state of its own",
     "WayPoint.Core.Stages.StageBasis": "how sure a value is; a source that gives none is a state of its own",

@@ -275,7 +275,7 @@ public sealed class EndRunsTests : IDisposable
         foreach (var line in lines)
         {
             if (Regex.Match(line, @"^    (?:public|private|internal|protected)\b(?:[^=({]|\([^)]*\)\??\s)*?\b(?!static\b)(\w+)\s*(?:[(={]|$)") is { Success: true } its) member = its.Groups[1].Value;
-            if (member != "" && Regex.IsMatch(Regex.Replace(line, "//.*", ""), @"(?<!AskIds\.|plan\.|FlightStage\.|bool |PlanEffects )\bOnStand\b(?! = |:)|(?<!bool )\bRecordingOver\(")) yield return member;
+            if (member != "" && Regex.IsMatch(Regex.Replace(line, "//.*", ""), @"(?<!AskIds\.|plan\.|FlightStage\.|MomentName\.|bool |PlanEffects )\bOnStand\b(?! = |:)|(?<!bool )\bRecordingOver\(")) yield return member;
         }
     }
 

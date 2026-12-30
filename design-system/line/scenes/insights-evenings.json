@@ -4,7 +4,7 @@
   "caught": "What the checks caught",
   "none": "No flight from Dispatch to off blocks yet.",
   "open": "Open this flight",
-  "notKept": "Not kept before 1.0.16.",
+  "notKept": "Not recorded before 1.0.16.",
   "notRead": "No service was read on this evening.",
   "noEnd": "The end of a service was not read.",
   "notWhole": "No service was read from start to end.",
@@ -89,7 +89,7 @@
        {
         "id": "services",
         "name": "Services at the stand",
-        "under": "Not kept before 1.0.16.",
+        "under": "Not recorded before 1.0.16.",
         "figure": "not known"
        },
        {
@@ -2014,7 +2014,7 @@
        {
         "id": "services",
         "name": "Services at the stand",
-        "under": "Not kept before 1.0.16.",
+        "under": "Not recorded before 1.0.16.",
         "figure": "not known"
        },
        {
@@ -2546,7 +2546,7 @@
        {
         "id": "services",
         "name": "Services at the stand",
-        "under": "Not kept before 1.0.16.",
+        "under": "Not recorded before 1.0.16.",
         "figure": "not known"
        },
        {
@@ -2684,7 +2684,7 @@
        {
         "id": "services",
         "name": "Services at the stand",
-        "under": "Not kept before 1.0.16.",
+        "under": "Not recorded before 1.0.16.",
         "figure": "not known"
        },
        {

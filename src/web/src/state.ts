@@ -1608,10 +1608,12 @@ export interface FlightPage {
  * One minute of a flight. `minute` counts from `FlightMoments.from`. `phase` and `atc` say which of `FlightMoments.phases` and `.atc`, from 0, and stand without a sample too. The rest is of a sample, and null is "can't tell".
  * `height`: feet above sea level. `along` and `across`: the wind against the way flown, plus from behind and plus from the left; null where the way can't be told, on the stand say.
  * `plan`: the plan's wind along the way, null where it has none near.
+ * `name`: the row is this moment itself. A minute between them has none, a moment that was not seen has no row, and an older core sends no names.
  */
 export interface Moment {
   minute: number; phase: number; height: number | null; ground: boolean | null; speed: number | null;
   wind: number | null; along: number | null; across: number | null; plan: number | null; atc: number;
+  name?: 'offBlocks' | 'takeOff' | 'touchdown' | 'onStand' | null;
 }
 /** `step`: only between Dispatch and off blocks. */
 export interface MomentPhase { stage: StageId | null; step: 'waypoint' | 'tool' | 'services' | 'pilot' | 'unknown' | null }
