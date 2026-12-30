@@ -52,7 +52,7 @@ test('risks 2 and 7: with an old feed, an unplaced station, no outlines, or a sp
   const cases: [string, (s: Snapshot) => void, string | null][] = [
     ['no places from the network, and Tower listed', (s) => { delete s.flight!.atc; s.flight!.network!.arrival.online = [{ name: 'XEXB Tower', frequency: '122.100' }]; }, 'ATC not known'],
     ['an old feed', (s) => { s.flight!.network!.state = 'unknown'; }, 'No connection to VATSIM'],
-    ['can\'t tell', lost('No outlines.'), 'ATC not known'], ['off the route', lost(off), 'ATC not known: off the planned route'],
+    ['not known', lost('No outlines.'), 'ATC not known'], ['off the route', lost(off), 'ATC not known: off the planned route'],
     ['a span not known', (s) => { for (const x of s.flight!.atc!.spans) if (x.kind === 'noneSeen') x.kind = 'unknown'; }, null],
     ['one unplaced', (s) => { s.flight!.atc!.nearUnplaced = ['XEXD_CTR']; }, null],
     ['one unplaced, and nobody listed', (s) => { none(s); s.flight!.atc!.state = 'none'; s.flight!.atc!.spans = [{ ...s.flight!.atc!.spans[1], fromNm: 0, toNm: 200, here: true }]; s.flight!.atc!.nearUnplaced = ['XEXD_CTR']; }, 'ATC online near you, sector not known'],

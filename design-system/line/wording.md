@@ -133,7 +133,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 |---|---|---|---|
 | Begin the evening | Dispatch | the step at work | the stage |
 | Book | Book it for me | Booking your flight | Booked |
-| Generate the plan | Generate it in SimBrief | Generating your plan | Plan read 10:00Z |
+| Generate the plan | Generate it in SimBrief | Generating your plan | Plan read, made 10:00Z |
 | File the plan | File it myself | Filing your flight plan | Filed FL250 |
 | Start apps | Start the rest · Start it again | vPilot is starting. | Running |
 | Connect | Connect now | Connecting as XAMPLE1 | Connected as XAMPLE1 |
@@ -171,6 +171,7 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | No connection to VATSIM | can't be read, could not be read, can't be reached | the network does not answer |
 | no reading | unavailable, no data | the sim or the ground handling gives no value |
 | not known | unclear | it can't be worked out |
+| Not known: {why} | can't tell | a value; in a sentence "wayPoint doesn't know if". Better than both: the reason and what to do, "The flight list was not read. Look in vAMSYS." |
 | about | approx, est. | wayPoint worked it out |
 | likely | probably, maybe | a station that may be the one to call |
 | may already be | may have pressed, may have booked | an outcome elsewhere that is not known |
@@ -197,7 +198,6 @@ These depend on the meaning, so the reviewer holds them.
 | not read | error, failed | a source did not answer |
 | not recorded | missing | it is past and was not kept |
 | plan (tag) | planned value, expected | the value comes from the plan |
-| can't tell | "can't tell" alone | only in a sentence that says why; as a value it is "not known" |
 | wayPoint doesn't know if | can't see whether | a sentence about what is not known; "Not known if" where room is short |
 | Launch | Start | the stop where the apps start |
 | Dispatch | Start | the press that begins an evening |
@@ -211,7 +211,7 @@ These depend on the meaning, so the reviewer holds them.
 | type | enter | letters and figures into a field; a PIN is entered |
 | paste | enter | what wayPoint copied for another product |
 | look in, correct, set | check | the pilot's own step |
-| from 08:00Z | made 08:00Z | when a plan was generated |
+| made 08:00Z | from 08:00Z | when a plan was generated |
 | not working | failed | a plugin that does not do its job |
 | didn't start | failed, crashed | an app |
 | isn't answering | not responding | wayPoint itself, or a source asked again and again |
@@ -233,7 +233,7 @@ These depend on the meaning, so the reviewer holds them.
 9. Examples use invented data only: XAMPLE1, Example Air, XEXA to XEXF, XX-AAA, XTWN.
 10. Tips, and the line that says what a place is for, stand behind "Show tips" in Settings. A page must be clear without them. What the pilot has to know is never only in a tip.
 
-**What can't be read.** A value that can't be read is not shown, or has its short sign. It never has a figure, and never only "can't tell".
+**What can't be read.** A value that can't be read is not shown, or has its short sign. It never has a figure.
 
 | What | Then |
 |---|---|

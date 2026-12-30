@@ -141,7 +141,7 @@
   "{time}Z",
   "Weather comes after Dispatch",
   "{}{} {} from {}",
-  { "says": "{airline} was not read again.", "reads": "vAMSYS was not read again." },
+  { "says": "No newer list: {airline} was not read again.", "reads": "No newer list: vAMSYS was not read again." },
   { "says": "Reading your flights in {airline}", "reads": "Reading your flights in vAMSYS" },
   "Show the window",
   "{reason} These are the flights from before.",

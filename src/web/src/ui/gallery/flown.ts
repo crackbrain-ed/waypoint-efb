@@ -18,4 +18,4 @@ const drawn: Record<string, LaneApproach[]> = {
   none: [],
 };
 /** Without an answer the same approaches are drawn. */
-export const flown: Record<string, LaneApproach[]> = { ...drawn, waits: drawn.ten, "can't tell": drawn['less recorded'] };
+export const flown: Record<string, LaneApproach[]> = { ...drawn, waits: drawn.ten, 'not known': drawn['less recorded'] };

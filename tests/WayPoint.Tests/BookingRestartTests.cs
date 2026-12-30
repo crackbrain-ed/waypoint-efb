@@ -1264,7 +1264,7 @@ public sealed class BookingRestartTests : IDisposable
         var id = Start();
         broken.Fail = true;
         Assert.False(Press(id));
-        Assert.Equal(("wayPoint can't save the press, so it did not press. Press Try again: wayPoint looks for a booking first.", false), (Ask().Line, Ask().MayBeBooked));
+        Assert.Equal(("wayPoint can't save the flight, so it did not press. Press Try again: wayPoint looks for a booking first.", false), (Ask().Line, Ask().MayBeBooked));
         Assert.Null(_session.OpenPress);
         Assert.Equal(CommandResult.StoreUnavailable, _session.RetryBooking(id, At(3)));
         Assert.False(Press(id, 4));

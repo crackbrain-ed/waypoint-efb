@@ -343,7 +343,7 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
   const says = [
     ...((starting.on && !starting.tools.length) || (closing.on && !closing.tools.length) ? ['None of your apps was found and ticked at the first start.'] : []),
     ...(both.every((name) => name) ? [`${both[0]} and ${both[1]} are both on. They drive the same hardware, so one is usually enough.`] : []),
-    ...(setup.simListRead(view) === false ? ["wayPoint can't tell which apps the sim starts itself: the sim's start list was not read."] : []),
+    ...(setup.simListRead(view) === false ? ["wayPoint doesn't know which apps the sim starts itself: its start list was not read."] : []),
   ];
   const orders = lines.filter((l) => l.place).length > 1, own = setup.suggestedOrder(view) === false;
   // An app of the pilot's own list goes by its own switch alone. The core's own tools go by both, and theirs is not shown while this one is off.

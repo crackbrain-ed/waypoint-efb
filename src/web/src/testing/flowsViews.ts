@@ -23,7 +23,7 @@ const START = 'wayPoint starts it', apps = (): FlowLine[] => [
   line('wx', START, { place: 'before' }), mine('x-1', 'Example Moving Map', 'before'),
   line('msfs2024', 'wayPoint starts it and waits until it is ready', { place: 'sim' }), line('load', 'Starts with the sim; wayPoint follows boarding', { byWayPoint: false, control: null }),
 ];
-const chat = line('chat', 'wayPoint starts it and connects it', { place: 'after' }), real = service('real', 'Finds the real flight on your route for the debrief; without a key a free source is used', true, { state: 'notSetUp' });
+const chat = line('chat', 'wayPoint starts it and connects it', { place: 'after' }), real = service('real', 'Finds the real flight on your route for the debrief. Without a key it uses a free source', true, { state: 'notSetUp' });
 const report = (on: boolean) => line('report', on ? 'wayPoint submits it in Example Tracker' : 'You press Submit', { byWayPoint: on, control: { kind: 'switch', on, enabled: true } });
 const flows = (): NonNullable<SetupView['flows']> => {
   const airline = (online: boolean) => [

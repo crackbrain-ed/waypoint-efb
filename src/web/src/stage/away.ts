@@ -83,7 +83,7 @@ function unknownAhead(s: Snapshot): { atc: boolean; descent: boolean; why: strin
 const DOWN = ['descent', 'approach'];
 function away(c: Case): Says {
   const { s, away: a, lost } = c, by = need(s, { lost }), who = nameHere(c), COME = 'Come back.';
-  if (a.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not connect.", second: say('You are still off {network}.') };
+  if (a.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save the flight, so it did not connect.", second: say('You are still off {network}.') };
   if (who) return caution('headset', `${who} is online where you are. ${COME}`);
   // Without the sim nothing can be watched, so the page does not say that it is. A silent one is told under this (sentence.ts).
   if (unheard(s)) return caution('unknown', "wayPoint doesn't know when to call you back.", live.sim(s) === 'off' ? 'Sim not connected.' : undefined);
@@ -108,7 +108,7 @@ export const awayRows: Record<AwayStep, Row> = {
   askLeave: {
     says: (c) => {
       const who = nameHere(c), tell = who ? say('{network} asks for their permission first.') : null;
-      if (c.away.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save this, so it did not disconnect.", second: say(who ? `Ask ${who} first. Disconnect in {client} once they agree.` : 'If a controller covers you, tell them first. Then disconnect in {client}.') };
+      if (c.away.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save the flight, so it did not disconnect.", second: say(who ? `Ask ${who} first. Disconnect in {client} once they agree.` : 'If a controller covers you, tell them first. Then disconnect in {client}.') };
       return who ? turn('headset', `Ask ${who} before you leave.`, both(tell, airline(c.s))) : turn('headset', "wayPoint doesn't know if a controller covers you.", both('If one does, tell them first.', airline(c.s)));
     },
     values: 'own', call: true, filled: press('away.now', 'Leave {network}', 'coffee'), link: stay, atc: true,

@@ -43,7 +43,7 @@ public sealed class FlowLinesTests
             "wayPoint starts it", "wayPoint starts it and waits until it is ready", "Starts with the sim; wayPoint follows boarding",
             "Starts with the sim; wayPoint follows boarding", "wayPoint starts it and connects it",
             "wayPoint completes the flight; you press Refresh and Start", "wayPoint submits it in Pegasus",
-            "Finds the real flight on your route for the debrief; without a key a free source is used"], lines.Select(l => l.Does));
+            "Finds the real flight on your route for the debrief. Without a key it uses a free source"], lines.Select(l => l.Does));
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class FlowLinesTests
     public void Filing_and_connecting_switched_off_leave_the_presses_to_the_pilot()
     {
         var off = Lines(Tools.SimBriefVatsim, On with { FileForMe = false, ConnectForMe = false });
-        Assert.Equal("wayPoint checks your flight plan; you press Submit", off.Single(l => l.Id == "vatsim").Does);
+        Assert.Equal("You file your plan; wayPoint checks it", off.Single(l => l.Id == "vatsim").Does);
         Assert.Equal("wayPoint starts it; you press Connect", off.Single(l => l.Id == "vpilot").Does);
         var started = Lines(Tools.SimBriefVatsim, On with { StartTools = false });
         Assert.Equal("You start it; wayPoint connects it", started.Single(l => l.Id == "vpilot").Does);

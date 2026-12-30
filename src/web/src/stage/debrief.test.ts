@@ -6,8 +6,10 @@ import { load, loadDebrief, type Name } from '../testing/snapshots.ts';
 import type { Debrief, PlanAsk, Reason, Snapshot } from '../state.ts';
 import { activities as maps } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
+import { askRows } from './asks.ts';
 import { belowOf } from './debrief/below.ts';
 import { debriefTop, type Asked } from './debrief/debrief.ts';
+import { realOf } from './insights/flight.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
 import { pathOf } from './debrief/path.ts';
@@ -128,6 +130,10 @@ test('the disconnect counts with Stop, and says so when it is done', () => {
   const counts = debriefViews.disconnecting(), t = top(counts.told), at = t.questions![0], stop = at.presses[0];
   assert.match(at.sentence.text, /^Disconnecting XAMPLE1 in 8 s\.$/);
   assert.deepEqual([t.act, t.questions!.length, stop.press, stop.name, (stop.args as { round: number }).round, t.buttons.link], ['act.disconnect', 1, 'dis.stop', 'Stop: disconnecting', 3, null]);
+  // Before the debrief is there the ask stands by itself.
+  const alone = askRows.disconnect.presses({ s: counts.told, ask: asks(counts.told, 'disconnect'), flight: 'f', lost: false, works: true }).ways[0];
+  assert.ok(alone);
+  assert.deepEqual([alone.press, alone.label, alone.name], ['dis.stop', 'Stop', 'Stop: disconnecting']);
   assert.deepEqual(steps(t), ['Report sent: done', 'Disconnecting XAMPLE1: work', 'Off VATSIM: toCome']);
   const done = top(debriefViews.done().told);
   assert.deepEqual(steps(done), ['Report sent: done', 'Off VATSIM: done']);
@@ -287,4 +293,12 @@ test('on every width the flight that ended has its gate with the sign, and off b
     const first = said('gateOut');
     if (first) assert.ok(Math.abs(first.wordsX - first.x) < 0.01 && Math.abs(first.wordY - first.y) < 40, `${where}: ${first.wordsX - first.x}, ${first.wordY - first.y}`);
   }
+});
+
+test("a line kept by an earlier version is said in today's words, in the debrief and in Insights", () => {
+  const old = ["In the air: yours can't tell, the real flight can't tell.", "Time to top of climb: can't tell on either side."], now = ['In the air: yours not known, the real flight not known.', 'Time to top of climb: not known on either side.'];
+  const d = whole((x) => { x.real!.lines = old.map((words) => ({ topic: 'airTime', words })) as NonNullable<Debrief['real']>['lines']; });
+  assert.deepEqual(belowOf(d, false).real!.lines.map((l) => l.text), now);
+  const page = { real: { number: null, type: null, compared: true, rows: [], sentences: old } } as unknown as Parameters<typeof realOf>[0];
+  assert.deepEqual(realOf(page).sentences, now);
 });

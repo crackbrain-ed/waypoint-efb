@@ -33,7 +33,7 @@
   "Oct",
   "Nov",
   "Dec",
-  "From {day}{madeAt}Z",
+  "Made {day}{madeAt}Z",
   "It departs {from}. Your aircraft stands at {icao}.",
   "It departs {from}. You landed last at {icao}.",
   "Type not known",

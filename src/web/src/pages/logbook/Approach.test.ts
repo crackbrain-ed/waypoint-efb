@@ -154,7 +154,7 @@ test('E5.3: the start of descent of each flight at its value, the level time, an
 });
 
 test('E5: while the answer waits or can not be told the approaches are drawn, the title says so with the count, and nothing is told as an answer', async () => {
-  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 1], ["can't tell", "Not known. Your last flight has no reading of it.", 1]] as const) {
+  for (const [name, title, gates] of [['waits', 'Your older flights are being worked out: 12 flights to go.', 1], ['not known', "Not known. Your last flight has no reading of it.", 1]] as const) {
     const seen: unknown[] = [], { page, end } = await open(approachViews[name](), { seen: async (id) => { seen.push(id); return { id, type: null, at: '' } as never; } });
     assert.equal(page.text('#answer'), title);
     assert.deepEqual([lines(page) > 0, page.all('[data-v="app.reads"]').length, page.all('[data-v="app.gates"]').length], [true, 1, gates], name);
@@ -164,7 +164,7 @@ test('E5: while the answer waits or can not be told the approaches are drawn, th
     end();
   }
   // The address of today, and none of it where nothing was recorded.
-  const { insights } = approachViews.waits(), none = approachViews["can't tell"]().insights;
+  const { insights } = approachViews.waits(), none = approachViews['not known']().insights;
   for (const r of none.logbook) Object.assign(r, { stable1000: null, stable500: null, rate: null, g: null });
   assert.deepEqual([insights, none].map((view) => placeIn(view, { tab: 'home', q: 'stable' }).q ?? null), ['stable', null]);
 });

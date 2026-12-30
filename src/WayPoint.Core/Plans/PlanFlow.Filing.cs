@@ -105,7 +105,7 @@ public sealed partial class PlanFlow
             FilingAt.Working => $"wayPoint files your plan on {network}.",
             FilingAt.Pressed => "Sent. If your plan doesn't show, wayPoint says so here.",
             FilingAt.CantTell => cantTell,
-            FilingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. File your plan on {FilingSite} yourself.",
+            FilingAt.NotRecorded => $"wayPoint can't save the flight, so it did not press. File your plan on {FilingSite} yourself.",
             _ when FilingPressed => cantTell,
             FilingAt.SignedOut => Core.Words.SignedOut(network),
             FilingAt.RobotCheck => Core.Words.SecurityCheck(first),

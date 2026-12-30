@@ -469,7 +469,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -954,7 +954,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -1438,7 +1438,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -1929,7 +1929,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -2415,7 +2415,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -2910,7 +2910,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -3412,7 +3412,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -3871,7 +3871,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -4178,7 +4178,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -4559,7 +4559,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -5124,7 +5124,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -5686,7 +5686,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -6201,7 +6201,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -6690,7 +6690,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",
@@ -7081,7 +7081,7 @@
      "key": "flow-real",
      "label": "The real flight on your route",
      "state": "Example Flights",
-     "note": "Finds the real flight on your route for the debrief; without a key a free source is used.",
+     "note": "Finds the real flight on your route for the debrief. Without a key it uses a free source.",
      "control": {
       "kind": "button",
       "press": "plg.toAccount",

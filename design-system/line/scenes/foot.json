@@ -295,7 +295,7 @@
        {
         "wire": "more.why",
         "label": "No weather report",
-        "text": "wayPoint can't tell if Active Sky runs."
+        "text": "wayPoint doesn't know if Active Sky is running."
        }
       ]
      },

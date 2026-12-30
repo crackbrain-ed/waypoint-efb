@@ -120,7 +120,7 @@ test('what there is to know of the apps stands under them', () => {
   view.apps!.groups.at(-1)!.apps.push(...['SimAppPro', 'SimAppPro2'].map((name) => ({ id: name.toLowerCase(), name, tool: false, on: true, moment: 'beforeSim' as const, close: false, state: 'cantTell' as const })));
   view.starting.tools = [];
   const says = step(flow({ view }), 'start').says.join(' ');
-  for (const one of [/drive the same hardware/, /sim's start list was not read/, /found and ticked at the first start/]) assert.match(says, one);
+  for (const one of [/drive the same hardware/, /its start list was not read/, /found and ticked at the first start/]) assert.match(says, one);
   assert.equal(step(flow({ view }), 'start').says.length, 3);
   assert.match(says, /SimAppPro and SimAppPro2 are both on/);
   assert.match(JSON.stringify(app(flow(), 'x-1').rows), /Example: ReShade's inject64\.exe needs FlightSimulator2024\.exe here/);

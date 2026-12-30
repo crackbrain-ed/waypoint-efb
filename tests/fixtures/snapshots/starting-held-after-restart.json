@@ -210,7 +210,7 @@
         "line": "In your browser, choose your flight. Set network VATSIM and SimBrief on, then press Create Booking. Press I\u0027ve booked it here after that: wayPoint then reads the plan.",
         "raisedAt": "2026-01-10T10:00:00\u002B00:00",
         "closedAt": "2026-01-10T10:00:00\u002B00:00",
-        "fact": "Plan made 10:00Z, XEXA to XEXB.",
+        "fact": "Plan read, made 10:00Z, XEXA to XEXB.",
         "canDone": false,
         "amber": false
       },

@@ -1,5 +1,6 @@
 // What the plan says before the flight: behind the Plan stop and in the list of the stand. Every row is the plan's, and says so.
 import { level } from '../openLeg.ts';
+import { bareStatus } from '../phrases.ts';
 import type { Snapshot } from '../state.ts';
 import { durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
@@ -23,6 +24,6 @@ export function planFacts(s: Snapshot): StageRow[] {
     ...planRow('more.fuel.trip', 'Trip fuel', off == null || left == null ? null : planWeight(s, off - left)), ...planRow('more.fuel.landing', 'Landing fuel', planWeight(s, left)),
     ...planRow('more.alternate', 'Alternate', plan.alternate), ...planRow('more.first', 'First waypoint', first?.ident),
     ...planRow('more.checks', 'Checks', checks.length > 0 && [`${checks.filter((c) => c.state === 'matches').length} of ${checks.length} match`, wrong?.note].filter(Boolean).join('. ')),
-    ...planRow('more.planStatus', 'Plan', status && status.state !== 'current' && status.line),
+    ...planRow('more.planStatus', 'Plan', status && status.state !== 'current' && bareStatus(status.line)),
   ];
 }

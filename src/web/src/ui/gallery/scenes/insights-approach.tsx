@@ -107,7 +107,7 @@ export default function Scene({ view = 'usual' }: { view?: string }) {
 /** Many approaches are one band and fewer are lines, every flight has its two gates, no word lies on another, and nothing of the lanes reaches into what stands beside them. */
 export function check(view = 'usual'): string[] {
   const wrong = [...checkBook(), ...apart()], { gates } = drawn[of(view)], count = (what: string) => document.querySelectorAll(what).length;
-  const lines = count('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-chart__line'), wanted = { usual: 2, all: 2, ten: 20, waits: 20, "can't tell": 8, 'less recorded': 8, one: 2 }[of(view)] ?? 0, bands = count('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual');
+  const lines = count('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-chart__line'), wanted = { usual: 2, all: 2, ten: 20, waits: 20, 'not known': 8, 'less recorded': 8, one: 2 }[of(view)] ?? 0, bands = count('.wl-page-insights__lanes svg.wl-chart:not(.wl-chart__swatch) .wl-approach-lanes__usual');
   if (lines !== wanted) wrong.push(`${lines} lines, not ${wanted}`);
   if (bands !== (['usual', 'all'].includes(of(view)) ? 2 : 0)) wrong.push(`${bands} bands of what is usual`);
   const dots = count('[data-v="app.gates"] svg.wl-chart circle');

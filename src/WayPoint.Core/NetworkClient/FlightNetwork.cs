@@ -17,7 +17,7 @@ public sealed record ClientNames(string Client, string Network)
     /// <summary>What the flight's file keeps of a connection that ended; null when the network can't be named.</summary>
     public string? OffFact => Network == Unknown.Network ? null : $"Off {Network}";
 
-    public string NoEventLine => $"{Client} did not say it connected: look in {Client}.";
+    public string NoEventLine => $"Not known if {Client} connected. Look there.";
 
     /// <summary>The connect is the pilot's again, and the client was not asked.</summary>
     public string StoppedLine => $"Stopped. Connect in {Client} with this callsign and type.";

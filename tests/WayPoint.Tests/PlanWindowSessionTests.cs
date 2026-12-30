@@ -107,7 +107,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         var id = Start();
         _fails.Fail = true;
         Assert.False(_session.MayPress(id, At(1)));
-        Assert.Equal("wayPoint can't save right now, so it did not press Generate Flight. Press it there.", Ask().Line);
+        Assert.Equal("wayPoint can't save the flight, so it did not press Generate Flight. Press it there.", Ask().Line);
         Assert.False(_session.MayPress(id, At(30)));
         // It did not press, and nothing says that it did.
         _session.Making(id, new(MakingAt.Closed));
@@ -239,7 +239,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         var ticket = Generated(id);
         Assert.Equal(("Reading your plan", "Waiting for SimBrief."), (Ask().Title, Ask().Line));
         _session.PlanArrived(ticket, AirlinePlanTests.Older(), At(5));
-        Assert.Equal(("SimBrief has an older plan", "XEXA to XEXB, from 08:00Z, before you pressed Dispatch. If it is this flight's, press Use this plan."), (Ask().Title, Ask().Line));
+        Assert.Equal(("SimBrief has an older plan", "XEXA to XEXB, made 08:00Z, before you pressed Dispatch. If it is this flight's, press Use this plan."), (Ask().Title, Ask().Line));
         // No answer at all, on the next press.
         _session.PlanArrived(Generated(id), new PlanAnswer.NotFound(), At(9));
         Assert.Equal("The plan was not read", Ask().Title);
@@ -266,7 +266,7 @@ public sealed class PlanMakingSessionTests : IDisposable
             flow.Checking();
             Assert.Equal(("Reading your plan", "Waiting for SimBrief."), (Made().Title, Made().Line));
             flow.Read(answer, At(5));
-            const string older = "XEXA to XEXB, from 08:00Z, before you pressed Dispatch. If it is this flight's, press Use this plan.", read = "wayPoint reads it again when you press I've generated it.",
+            const string older = "XEXA to XEXB, made 08:00Z, before you pressed Dispatch. If it is this flight's, press Use this plan.", read = "wayPoint reads it again when you press I've generated it.",
                 first = " wayPoint does not generate another, so look in SimBrief first.", again = "wayPoint does not generate it again. Generate it only if it is missing, then press I've generated it.";
             Assert.Equal(answer is PlanAnswer.Got ? older + first : $"No answer from SimBrief. {again}", Made().Line);
             // With no press of wayPoint's nothing is said of one.

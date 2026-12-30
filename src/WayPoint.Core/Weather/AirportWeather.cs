@@ -127,7 +127,7 @@ public static class AirportWeather
         else if (skyRuns == false) why.Add($"{name} isn't running.");
         else if (skyRuns == true) why.Add(sky is null || sky.Asked is { } asked && !asked.Contains(icao, StringComparer.OrdinalIgnoreCase) ? $"{name}'s file is not read yet."
             : fresh is null ? $"{name}'s file was not read or is old." : $"{name} has no report for it.");
-        else why.Add($"wayPoint can't tell if {name} runs.");
+        else why.Add($"wayPoint doesn't know if {name} is running.");
         return new(icao, null, atis?.Letter, atis?.Was, null, null, null, atis?.Text is { } own ? WeatherReader.Clean(own) : null, string.Join(' ', why), null);
     }
 

@@ -55,7 +55,7 @@ const tableOf = (head: string): string[][] => {
 };
 /** A phrase of the guide as it is looked for: whole, in every spelling of "can't" and "could not". */
 const finds = (phrase: string) => new RegExp((/^\w/.test(phrase) ? '\\b' : '') + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  .replace("can't", "(can(['’]|&apos;)?t|cannot)").replace('could not', "could( not|n(['’]|&apos;)t)") + (/\w$/.test(phrase) ? '\\b' : ''), 'i');
+  .replace("can't", "(can(['’]|&apos;)?t|can ?not)").replace('could not', "could( not|n(['’]|&apos;)t)") + (/\w$/.test(phrase) ? '\\b' : ''), 'i');
 /** The first table of section 5. The second needs a reader. */
 export const NEVER = tableOf('| Say | Never |').flatMap(([, never]) => never.split(', ')).map((phrase) => ({ phrase, finds: finds(phrase) }));
 /** An honest text that has such a phrase in it. */
@@ -131,8 +131,7 @@ export function wordFaults(text: string, names: readonly string[] = []): string[
   check(/[\u2012-\u2015\u2212]/.test(words), 'a long dash');
   check(/&#?\w+;/.test(words), 'a sign written as code');
   check(!GREETING.test(text) && (FILLER.test(words) || EMPTY.test(words)), 'filler');
-  // At the end nothing says why.
-  check(/\b(can['’]?t|can ?not) tell[.…]*$/i.test(words.trim()), "a bare can't tell");
+  check(/\b(can['’]?t|can ?not) tell\b/i.test(words), "can't tell");
   check(/\b(can|could)( ?not|n?['’]?t)? be told\b/i.test(words), UNTOLD);
   return out;
 }

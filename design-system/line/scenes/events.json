@@ -755,7 +755,7 @@
      "again": null,
      "beside": null,
      "state": {
-      "text": "Not read again: you're signed out of vAMSYS.",
+      "text": "No newer list: you're signed out of vAMSYS.",
       "reads": false,
       "links": [
        {

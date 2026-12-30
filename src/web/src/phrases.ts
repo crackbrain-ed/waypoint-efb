@@ -18,3 +18,5 @@ export const UNCHANGED = "wayPoint isn't answering. Nothing was changed.";
 export const SITE_UNREAD: Partial<Record<ListsAt, string>> = {
   noAnswer: "{airline} didn't answer.", noWindow: "wayPoint can't open its own window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.",
 };
+/** The status of the plan beside the label "Plan", which already says of what. */
+export const bareStatus = (line: string) => line.replace(/^Plan (\w)/, (_, first: string) => first.toUpperCase());

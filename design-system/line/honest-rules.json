@@ -60,10 +60,10 @@
       { "file": "src/stage/missing.test.ts", "test": "risk 3: a sim that stopped or is paused, and a page without the core: no figure is of now, in every stage" },
       { "file": "src/stage/sector.test.ts", "test": "risk 1: a warning is not shown as current without the core, and one by an old place has the time of that place" }
     ] },
-    { "id": "HV14", "rule": "What can't be read has its short sign or no place, never a figure, and \"can't tell\" never stands alone.", "by": [
+    { "id": "HV14", "rule": "What can't be read has its short sign or no place, never a figure, and what is not known is said so: no text has \"can't tell\".", "by": [
       { "file": "src/stage/model.test.ts", "test": "risk 2: a value the core marks unreadable closes its place, also with a figure still in it" },
-      { "file": "src/wire/lineWords.test.ts", "test": "risk 1: a sample that shows a figure, a claim or a bare can't tell for an unread value fails, and the sign passes" },
-      { "file": "src/words.test.ts", "test": "no source of the page holds can't tell alone between quotes or tags" }
+      { "file": "src/wire/lineWords.test.ts", "test": "risk 1: a sample that shows a figure, a claim or can't tell for an unread value fails, and the sign passes" },
+      { "file": "src/words.test.ts", "test": "no text of the page, the tablet, the gallery or a scene says can't tell" }
     ] },
     { "id": "HV15", "rule": "A thing not seen is never told as a fact: no \"nobody online\" by an old or unread list, no autopilot \"Off\" the aircraft never showed, no clear weather nobody reported.", "by": [
       { "file": "src/stage/atc.test.ts", "test": "risks 2 and 7: with an old feed, an unplaced station, no outlines, or a span not known, nothing says that nobody is there" },

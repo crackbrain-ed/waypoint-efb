@@ -53,7 +53,7 @@ function lines({ rows, places }: Found, now: string): FoundLine[] {
   const { plan } = its, from = (role: string, when?: string) => [say(role), when].filter(Boolean).join(', '), read = places.find((p) => p.place === 'planner')?.readAt;
   const booking: FoundLine = { icon: 'ticket', name: 'Booking', text: its.from && its.to ? `${its.from} to ${its.to}` : DOUBT, ...(!its.from && { quiet: true }), at: from('{airline}', readAt(its.readAt)) };
   const one: Partial<Record<FoundCase, FoundLine>> = {
-    ...(plan && { planProven: { icon: 'route-plane', name: 'Plan', text: `${plan.from} to ${plan.to}`, at: from('{planner}', `from ${madeAt(plan.madeAt, now)}`) } }), ...(plan && { planAsked: { icon: 'unknown', name: 'Plan', text: `${plan.from} to ${plan.to}`, at: from('{planner}', `from ${madeAt(plan.madeAt, now)}`) } }),
+    ...(plan && { planProven: { icon: 'route-plane', name: 'Plan', text: `${plan.from} to ${plan.to}`, at: from('{planner}', `made ${madeAt(plan.madeAt, now)}`) } }), ...(plan && { planAsked: { icon: 'unknown', name: 'Plan', text: `${plan.from} to ${plan.to}`, at: from('{planner}', `made ${madeAt(plan.madeAt, now)}`) } }),
     planMissing: { icon: 'minus', name: 'Plan', text: 'None for this booking', quiet: true, at: from('{planner}', readAt(read)) }, planUnread: { icon: 'minus', name: 'Plan', text: DOUBT, quiet: true, at: say('{planner}') },
   };
   return [booking, ...(one[its.case] ? [one[its.case]!] : [])];
@@ -65,12 +65,12 @@ function says({ case: id, from, to, plan, flownAt }: FoundRow, f: FormFly, now: 
   switch (id) {
     case 'endNotOver': return [to ? `The report for ${to} waits for your answer.` : 'The last report was not seen as sent.'];
     case 'endInTracker': return ['End the flight in {tracker} first.', 'wayPoint presses nothing there.'];
-    case 'tracked': return [from && to ? `{tracker} is tracking ${from} to ${to}.` : '{tracker} is tracking a flight.', plan && `${latest}, from ${madeAt(plan.madeAt, now)}. Is it this booking's?`];
+    case 'tracked': return [from && to ? `{tracker} is tracking ${from} to ${to}.` : '{tracker} is tracking a flight.', plan && `${latest}, made ${madeAt(plan.madeAt, now)}. Is it this booking's?`];
     case 'staysBooked': return [`${from} to ${to} stays booked.`, joined(tracks && '{tracker} takes your oldest booking first, so it will show that flight.', 'To fly something else, change the booking in {airline} yourself.')];
     case 'routeUnread': return ['You have a booking in {airline}.', "wayPoint doesn't know which."];
     case 'flown': return [flownAt ? `This booking was flown on ${shortDate(flownAt)} and its report was sent.` : have, '{airline} still shows it.'];
-    case 'planProven': return [have, plan && `Its plan is ready, from ${madeAt(plan.madeAt, now)}.`];
-    case 'planAsked': return [have, plan && `${latest}, from ${madeAt(plan.madeAt, now)}. Is it this booking's?`];
+    case 'planProven': return [have, plan && `Its plan is ready, made ${madeAt(plan.madeAt, now)}.`];
+    case 'planAsked': return [have, plan && `${latest}, made ${madeAt(plan.madeAt, now)}. Is it this booking's?`];
     case 'planMissing': return [have, joined('Its plan is not in {planner}.', plan && `${latest}.`)];
     case 'planUnread': return [have];
     case 'signedOut': return ["You're signed out of {airline}, so your bookings were not read."];

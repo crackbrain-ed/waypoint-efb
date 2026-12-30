@@ -94,7 +94,7 @@
   "The apps wayPoint starts and closes, and their order, are set on the PC.",
   "None of your apps was found and ticked at the first start.",
   "{app} and {other} are both on. They drive the same hardware, so one is usually enough.",
-  "wayPoint can't tell which apps the sim starts itself: the sim's start list was not read.",
+  "wayPoint doesn't know which apps the sim starts itself: its start list was not read.",
   "Close my apps when MSFS closes",
   "Off: apps from your own list still close by their own switch.",
   "The start order can be changed only on the PC.",

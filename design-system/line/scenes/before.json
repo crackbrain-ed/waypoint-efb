@@ -3334,7 +3334,7 @@
    "lines": [
     {
      "key": "plan",
-     "text": "From 09:40Z, XX-AAA XTWN, read 09:49Z.",
+     "text": "Made 09:40Z, XX-AAA XTWN, read 09:49Z.",
      "links": [
       {
        "press": "fly.checkPlan",
@@ -5759,7 +5759,7 @@
        "icon": "route-plane",
        "name": "Plan",
        "text": "XEXA to XEXB",
-       "at": "SimBrief, from 09:12Z"
+       "at": "SimBrief, made 09:12Z"
       }
      ],
      "looks": false,
@@ -5781,7 +5781,7 @@
     "tone": "plain",
     "icon": "ticket",
     "text": "You have a booking, XEXA to XEXB.",
-    "second": "Its plan is ready, from 09:12Z."
+    "second": "Its plan is ready, made 09:12Z."
    },
    "boxes": [
     {
@@ -6125,7 +6125,7 @@
        "icon": "unknown",
        "name": "Plan",
        "text": "XEXA to XEXB",
-       "at": "SimBrief, from 09:12Z"
+       "at": "SimBrief, made 09:12Z"
       }
      ],
      "looks": false,
@@ -6155,7 +6155,7 @@
     "tone": "plain",
     "icon": "ticket",
     "text": "You have a booking, XEXA to XEXB.",
-    "second": "SimBrief's latest plan is XEXA to XEXB, from 09:12Z. Is it this booking's?"
+    "second": "SimBrief's latest plan is XEXA to XEXB, made 09:12Z. Is it this booking's?"
    },
    "boxes": [
     {
@@ -18562,7 +18562,7 @@
    "lines": [
     {
      "key": "plan",
-     "text": "Your plan XEXA to XEXB, from 09:12Z, XX-AAA XTWN, read 09:49Z.",
+     "text": "Your plan XEXA to XEXB, made 09:12Z, XX-AAA XTWN, read 09:49Z.",
      "links": [
       {
        "press": "fly.plan.use",

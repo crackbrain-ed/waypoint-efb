@@ -637,7 +637,7 @@ test('where the two airports came from is said, and when the plan was read', asy
   assert.match(under(flown), /XEXB is from a flight before\./);
   flown.end();
   const plan = await openBefore(beforeViews.plan());
-  assert.match(under(plan), /Your plan XEXA to XEXB, from 09:12Z, .*, read 09:49Z\./);
+  assert.match(under(plan), /Your plan XEXA to XEXB, made 09:12Z, .*, read 09:49Z\./);
   plan.end();
 });
 

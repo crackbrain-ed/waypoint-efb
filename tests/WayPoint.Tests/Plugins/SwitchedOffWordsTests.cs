@@ -65,7 +65,7 @@ public sealed class SwitchedOffWordsTests
                         foreach (var line in lines) Assert.Empty(SwitchedOffWords.Promised(id, line.Does));
                     // Its own line says that it is off, claims nothing for wayPoint and has no switch.
                     foreach (var own in lines.Where(l => l.Id == id)) Assert.Equal((false, null, true, $"{own.Name} is switched off."), (own.ByWayPoint, own.Control, own.PluginOut, own.Does));
-                    if (id == "adsblol") Assert.DoesNotContain(lines, l => l.Does.Contains("free source is used", StringComparison.Ordinal));
+                    if (id == "adsblol") Assert.DoesNotContain(lines, l => l.Does.Contains("a free source", StringComparison.Ordinal));
                 }
     }
 
