@@ -22,11 +22,13 @@ Description
 Digest
 Discarding
 Disconnecting
+Dock
 Enter
 Exception
 Explorer
 Finding
 Forgot
+Gate
 Generating
 GitHub
 I'm
@@ -67,6 +69,7 @@ Splash
 Store
 System
 Takeoff
+Taxiway
 Telemetry
 Tower
 Unlock
@@ -397,6 +400,7 @@ enough
 enroute
 entries
 entry
+enum
 environment
 equally
 equipment
