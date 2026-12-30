@@ -56,6 +56,16 @@ public sealed class PlaceSessionTests : IDisposable
         rig.T--;
     }
 
+    private void Restart(int at)
+    {
+        _rig.Session.Shutdown(Support.At(_rig.T));
+        _rig.Dispose();
+        _rig = Open();
+        _rig.T = at;
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+    }
+
     private static IEnumerable<(S, string, string?, DateTimeOffset?)> Kept(Rig rig) => (rig.Now.Flight!.KeptPlaces ?? []).Select(p => (p.Stage, p.Name, p.Airport, p.RollBegan));
 
     private StoredFlight Stored(string id)
@@ -75,15 +85,7 @@ public sealed class PlaceSessionTests : IDisposable
         var id = _rig.Id;
         (S, string, string?, DateTimeOffset?)[] left = [(S.TaxiOut, "Parking 25", null, null), (S.Climb, "Runway 09", "XEXA", Support.At(392))];
         Assert.Equal(left, Kept(_rig));
-        if (restarted)
-        {
-            _rig.Session.Shutdown(Support.At(_rig.T));
-            _rig.Dispose();
-            _rig = Open();
-            _rig.T = LiftOff + 21;
-            _rig.Connect();
-            Maps(_rig, PlaceTests.Flown.Map);
-        }
+        if (restarted) Restart(LiftOff + 21);
         Fly(_rig, LiftOff + 21, 635 + Up, flown: true);
         if (restarted)
         {
@@ -136,6 +138,88 @@ public sealed class PlaceSessionTests : IDisposable
         var top = Way[392..448].Max(s => s.Sample.GroundSpeedKt!.Value);
         Assert.Equal((Support.At(447), new RejectedRoll(Support.At(392), Math.Round(top, 1), "Runway 09", "XEXA")), (told.At, RejectedRoll.Of(told)));
         Assert.Null(RejectedRoll.Of(told with { Detail = "{" }));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void After_a_gap_in_the_roll_the_top_speed_is_what_was_read_of_it_and_after_a_restart_not_known(bool restarted)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 419, false);
+        var id = _rig.Id;
+        if (restarted)
+        {
+            Restart(421);
+            Fly(_rig, 421, 422, false);
+            Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
+        }
+        Fly(_rig, restarted ? 423 : 430, 460, false);
+        Stored(id);
+        double? top = restarted ? null : Math.Round(Way[392..420].Max(s => s.Sample.GroundSpeedKt!.Value), 1);
+        Assert.Equal(new RejectedRoll(null, top, "Runway 09", "XEXA"), RejectedRoll.Of(Assert.Single(_rig.Store.LoadEvents(id), e => e.Kind == EventKind.TakeOffRejected)));
+    }
+
+    [Fact]
+    public void A_sim_closed_right_after_the_engines_keeps_the_stand()
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 602 + Up, flown: true);
+        Assert.Equal(S.TaxiIn, _rig.Now.Stage.Id);
+        var id = _rig.Id;
+        _rig.Close();
+        var (row, place) = Stored(id).PlacesKept().Last();
+        Assert.Equal((S.OnStand, "Stand 4"), (row.Stage, place.Name));
+    }
+
+    [Fact]
+    public void A_flight_recorded_while_the_file_was_locked_keeps_its_stand_beside_that_of_the_one_in_the_file()
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 130, false);
+        var id = _rig.Id;
+        _rig.Session.Shutdown(Support.At(_rig.T));
+        var locked = true;
+        using var late = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_folder.Db));
+        var session = new FlightSession(new FlightRecorder(late), new(), new(), plugins: BuiltIns());
+        session.Handle(new SimConnected(Support.At(1000), "MSFS 2024"));
+        session.Handle(new SimAirports(Support.At(1000), [PlaceTests.Flown.Map]));
+        for (var i = 0; i <= 200; i++)
+        {
+            locked = i <= 130;
+            session.Handle(new SimSampled(Support.At(1000 + i), Way[i].Sample));
+            session.Tick(Support.At(1000 + i));
+        }
+        session.Shutdown(Support.At(1200));
+        Assert.Equal(id, session.FlightId);
+        Assert.Equal([(S.TaxiOut, false), (S.TaxiOut, true)], late.Load(id)!.PlacesKept().Select(p => (p.Row.Stage!.Value, p.Row.Segment > 0)));
+        Assert.Single(session.Snapshot(Support.At(1200)).Flight!.KeptPlaces!);
+        Assert.Equal(CommandResult.Ok, session.EndAsIncomplete(id, Support.At(1201)));
+        Assert.Single(late.Load(id)!.PlacesKept());
+        Assert.Single(session.Snapshot(Support.At(1201)).Flight!.KeptPlaces!);
+    }
+
+    [Fact]
+    public void Another_aircraft_on_a_stand_is_no_place_of_the_flight_that_stays_open()
+    {
+        Assert.Equal(CommandResult.Ok, _rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(0)));
+        var id = _rig.Session.FlightId!;
+        _rig.Session.PlanArrived(_rig.Session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, Plans.Read("vamsys.json", SimBriefAddress.StaticId(id)), Support.At(0));
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 640 + Up, flown: true);
+        var parked = At(640 + Up, true) with { AircraftTitle = "Example Twin" };
+        _rig.Run(5, _ => parked);
+        Assert.Equal((FlightStatus.Open, "Stand 4"), (_rig.Now.Flight!.Status, _rig.Now.Flight.AirportPlace!.Name));
+        _rig.Close().Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        _rig.Run(10, _ => Way[0].Sample with { AircraftTitle = "Another Twin" });
+        Assert.Equal((id, FlightStatus.Open, null), (_rig.Id, _rig.Now.Flight!.Status, _rig.Now.Flight.AirportPlace));
+        _rig.Run(10, _ => parked);
+        Assert.Equal((id, "Stand 4"), (_rig.Id, _rig.Now.Flight!.AirportPlace!.Name));
     }
 
     /// <summary>Pegasus and vPilot are beside it, so what is asked, alerted, commanded, held back in a critical phase and shown of the altimeter is all compared.</summary>

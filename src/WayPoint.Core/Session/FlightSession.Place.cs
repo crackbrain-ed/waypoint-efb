@@ -15,9 +15,10 @@ public sealed partial class FlightSession
     private PlaceHold _placeHeld = PlaceHold.Empty;
     /// <summary>The take-off roll the aircraft is in: when it began and on which runway, as far as both are known.</summary>
     private (DateTimeOffset? Began, Place? Runway)? _roll;
-    private double _topKt;
+    /// <summary>The highest since it was last read slow; null while that was not seen.</summary>
+    private double? _topKt;
 
-    private void ForgetPlace() => (_maps, _placeNow, _placeHeld, _roll, _topKt) = ([], null, PlaceHold.Empty, null, 0);
+    private void ForgetPlace() => (_maps, _placeNow, _placeHeld, _roll, _topKt) = ([], null, PlaceHold.Empty, null, null);
 
     private void SeePlace(DateTimeOffset at, SimSample sample, bool usable)
     {
@@ -45,13 +46,12 @@ public sealed partial class FlightSession
     private bool FollowRoll(StoredFlight flight, GroundState? before, DateTimeOffset at, SimSample sample)
     {
         var ground = flight.State.Detector.Ground;
-        if (_afterSilence) _topKt = 0;
         if (_pause == 0 && sample is { Slew: not true, OnGround: true, GroundSpeedKt: { } speed })
-            _topKt = _roll is not null || speed >= _stageRules.TakeOffRollKt ? Math.Max(_topKt, speed) : 0;
+            _topKt = _roll is not null || speed >= _stageRules.TakeOffRollKt ? _topKt is { } top ? Math.Max(top, speed) : null : 0;
         var rejected = ground?.Rejected is { } now && now != before?.Rejected ? now : null;
         if (rejected is not null)
             _recorder.AddEvent(rejected.Ended ?? at, EventKind.TakeOffRejected, flight.State.Segment,
-                new RejectedRoll(rejected.Began, Math.Round(_topKt, 1), _roll?.Runway?.Name, _roll?.Runway?.Airport).ToDetail());
+                new RejectedRoll(rejected.Began, _topKt is { } kt ? Math.Round(kt, 1) : null, _roll?.Runway?.Name, _roll?.Runway?.Airport).ToDetail());
         _roll = ground?.Now is { Part: GroundPart.TakeOffRoll } roll ? _roll ?? (roll.Since, _placeNow is { Kind: PlaceKind.Runway } ? _placeNow : null) : null;
         return rejected is not null;
     }

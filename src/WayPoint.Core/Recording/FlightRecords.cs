@@ -180,9 +180,9 @@ public sealed record StagePlace(long Seq, string Name,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? RollBegan = null);
 
 /// <summary>The detail of <see cref="EventKind.TakeOffRejected"/>, whose time is when the aircraft was slow again.</summary>
-/// <param name="TopKt">Over the ground.</param>
+/// <param name="TopKt">Over the ground; null when the roll was not read from its beginning.</param>
 /// <param name="Runway">Null where it was not read, as the airport.</param>
-public sealed record RejectedRoll(DateTimeOffset? Began, double TopKt, string? Runway, string? Airport)
+public sealed record RejectedRoll(DateTimeOffset? Began, double? TopKt, string? Runway, string? Airport)
 {
     public string ToDetail() => System.Text.Json.JsonSerializer.Serialize(this, System.Text.Json.JsonSerializerOptions.Web);
 
