@@ -219,7 +219,7 @@ public sealed class EndRunsTests : IDisposable
             for (var i = 0; i < 2; i++) Stand(60, AtItsEnd);
             Assert.True(_session.EndWaits);
             Assert.Equal(CommandResult.Ok, _session.DoneAsk(Id, AskId.TrackerComplete, _now));
-            byHand = false;
+            Assert.Equal((false, true), (_session.EndWaits, _session.ReportSettled is not null));
         }
         Stand(60, (what == "may be sent" ? new PegasusLook(WindowReach.CantRead) : Looks.Empty).Told());
         Assert.Equal(["Disconnect"], _acts);
