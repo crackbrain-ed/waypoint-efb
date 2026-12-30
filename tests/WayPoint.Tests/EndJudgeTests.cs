@@ -1,0 +1,143 @@
+using System.Text.Json;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>How a flight ended and where, on invented airports.</summary>
+public sealed class EndJudgeTests : IDisposable
+{
+    private readonly Rig _rig = new(directory: AirportDirectoryTests.Read(
+        "# example\n# countries\nXA\tExampleland\n# airports\nXEXA\t\tA\tA\tXA\t-35\t-25\tM\nXEXB\t\tB\tB\tXA\t-35\t-24.9\tM\nXEXC\t\tC\tC\tXA\t-35.1\t-24.9\tM\n"));
+
+    public void Dispose() => _rig.Dispose();
+
+    /// <summary>From XEXA to XEXB, parked with these airports around.</summary>
+    private static EndFacts At(params (string Code, double Nm)[] near) =>
+        new(true, true, near, true, null, new("XEXA", (-35, -25)), new("XEXB", (-35, -21)), true, false, true);
+
+    private static (EndKind, string?, bool) Told(FlightEnd? end) => end is null ? default : (end.Kind, end.Airport, end.Final);
+
+    [Fact]
+    public void The_right_airport_is_named_or_none()
+    {
+        // Two fields 6 NM apart, landed and parked at each.
+        Assert.Equal((EndKind.Arrived, "XEXB", true), Told(EndJudge.Parked(At(("XEXB", 0.4), ("XEXC", 5.8)) with { LandedOn = "XEXB" })));
+        Assert.Equal((EndKind.Arrived, "XEXB", true), Told(EndJudge.Parked(At(("XEXB", 0.4), ("XEXC", 5.8)))));
+        Assert.Equal((EndKind.Diverted, "XEXC", false), Told(EndJudge.Parked(At(("XEXB", 5.8), ("XEXC", 0.4)) with { LandedOn = "XEXC" })));
+        Assert.Equal((EndKind.Diverted, "XEXC", false), Told(EndJudge.Parked(At(("XEXB", 5.8), ("XEXC", 0.4)))));
+        // A far stand with a small field nearer: the runway names the airport, and without one the nearer field is not taken for certain.
+        var far = At(("XEXB", 2), ("XEXC", 1.2));
+        Assert.Equal((EndKind.Arrived, "XEXB", false), Told(EndJudge.Parked(far with { LandedOn = "XEXB" })));
+        Assert.Equal((EndKind.Diverted, "XEXC", false), Told(EndJudge.Parked(far with { LandedOn = "XEXC" })));
+        Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(far)));
+        // A neighbour hardly nearer, or a little farther, takes nothing from a normal flight; its runway does.
+        var close = At(("XEXB", 1), ("XEXC", 0.7));
+        Assert.Equal((EndKind.Arrived, "XEXB", true), Told(EndJudge.Parked(close)));
+        Assert.Equal((EndKind.Diverted, "XEXC", false), Told(EndJudge.Parked(close with { LandedOn = "XEXC" })));
+
+        Assert.Equal((EndKind.Returned, "XEXA", false), Told(EndJudge.Parked(At(("XEXA", 0.3)))));
+        Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(At(("XEXA", 3), ("XEXB", 3)))));
+        // A round trip has arrived.
+        Assert.Equal((EndKind.Arrived, "XEXB", true), Told(EndJudge.Parked(At(("XEXB", 0.3)) with { From = new("XEXB", (-35, -21)) })));
+        Assert.Equal((EndKind.EndedAt, "XEXC", true), Told(EndJudge.Parked(At(("XEXC", 0.3)) with { To = null, HasReport = false })));
+        Assert.Equal((EndKind.AwayFromAirport, null, false), Told(EndJudge.Parked(At())));
+        // No list, no position, or an airport of the flight that nobody can place: not known, and never a guess.
+        Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(At() with { Listed = false })));
+        Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(At() with { Near = null, Grounded = null })));
+        Assert.Equal((EndKind.NotKnown, null, false), Told(EndJudge.Parked(At(("XEXC", 0.3)) with { To = new("XEXB", null) })));
+    }
+
+    [Fact]
+    public void An_impossible_end_is_refused()
+    {
+        var there = At(("XEXB", 0.3)) with { LandedOn = "XEXB" };
+        // No arrival, return or diversion without a take-off, and none in the air.
+        Assert.Null(EndJudge.Parked(there with { TakeOffSeen = false }));
+        Assert.Null(EndJudge.Parked(there with { Grounded = false }));
+        // Not "not flown" where wayPoint did not watch.
+        Assert.Null(EndJudge.Stopped(there with { TakeOffSeen = false, Watched = false }));
+        Assert.Equal((EndKind.NotFlown, null, true), Told(EndJudge.Stopped(there with { TakeOffSeen = false })));
+        Assert.Equal((EndKind.StoppedInFlight, null, true), Told(EndJudge.Stopped(there with { Grounded = false })));
+        Assert.Equal((EndKind.StoppedAfterLanding, "XEXB", true), Told(EndJudge.Stopped(there)));
+        Assert.Equal(SaidBy.Pilot, EndJudge.Stopped(there)!.KindBy);
+        // An end says nothing of a flight that goes on.
+        var end = EndJudge.Parked(there);
+        Assert.Equal(EndKind.Open, EndJudge.Of(Stored(FlightStatus.Open, end), false));
+        Assert.Equal(EndKind.Interrupted, EndJudge.Of(Stored(FlightStatus.Interrupted, end), false));
+    }
+
+    /// <summary>Every mix of place, runway and doubt: final with a report only as planned, and as planned only where it arrived.</summary>
+    [Fact]
+    public void An_end_with_a_report_is_final_only_where_the_flight_arrived_as_planned()
+    {
+        double?[] offs = [null, 0.2, 1, 1.3, 1.7, 2.4, 4.9, 5.1, 9];
+        var asPlanned = 0;
+        foreach (var a in offs)
+        foreach (var b in offs)
+        foreach (var c in offs)
+        foreach (var on in new[] { null, "XEXA", "XEXB", "XEXC" })
+        foreach (var doubted in new[] { false, true })
+        {
+            var f = At([.. new[] { ("XEXA", a), ("XEXB", b), ("XEXC", c) }.Where(n => n.Item2 is not null).Select(n => (n.Item1, n.Item2!.Value))]) with { LandedOn = on, Doubted = doubted };
+            var end = EndJudge.Parked(f)!;
+            Assert.Equal(EndJudge.AsPlanned(f), end.Final);
+            if (end.Final) Assert.Equal((EndKind.Arrived, "XEXB", false, true), (end.Kind, end.Airport, doubted, b <= 5));
+            if (end.Final) asPlanned++;
+        }
+        Assert.NotEqual(0, asPlanned);
+    }
+
+    private static StoredFlight Stored(FlightStatus status, FlightEnd? end = null) => new()
+    {
+        Id = status.ToString(), Source = "real", StartedAt = Support.At(0), EndedAt = status is FlightStatus.Completed or FlightStatus.Incomplete ? Support.At(9) : null, Status = status,
+        State = new() { Detector = new() { AirborneSeen = true, Grounded = true, Latitude = -35, Longitude = -24 }, End = end },
+    };
+
+    [Fact]
+    public void An_older_flight_keeps_its_meaning_and_its_bytes()
+    {
+        // As the file has it, and with nothing of a judged end in it.
+        List<object?[]> Rows() => _rig.Query("SELECT id, status, ended_at, last_saved_at, detector_state FROM flights WHERE id IN ('Completed','Incomplete','Interrupted') ORDER BY id");
+        foreach (var status in new[] { FlightStatus.Completed, FlightStatus.Incomplete, FlightStatus.Interrupted }) _rig.Store.Save(new(Stored(status), [], [], []));
+        var before = Rows();
+        Assert.All(before, r => Assert.DoesNotContain("\"End\"", (string)r[4]!));
+
+        EndKind Of(FlightStatus status, bool elsewhere = false) => EndJudge.Of(_rig.Store.Load(status.ToString())!, elsewhere);
+        Assert.Equal((EndKind.Arrived, EndKind.EndedElsewhere), (Of(FlightStatus.Completed), Of(FlightStatus.Completed, elsewhere: true)));
+        Assert.Equal((EndKind.EndedIncomplete, EndKind.Interrupted), (Of(FlightStatus.Incomplete), Of(FlightStatus.Interrupted)));
+        // Another flight, with its own end, writes nothing into them.
+        _rig.Connect().Parked().Taxi().Climb().Land(Stand);
+        Assert.Equal(EndKind.EndedAt, Newest!.Kind);
+        Assert.Equal(before, Rows());
+
+        // A kind that only a later version knows.
+        var later = JsonSerializer.Deserialize<SavedState>("""{"End":{"Kind":99,"Final":true,"Airport":"XEXB","New":1}}""")!;
+        Assert.Equal(EndKind.NotKnown, EndJudge.Of(Stored(FlightStatus.Completed, later.End), false));
+    }
+
+    private const double Stand = -24.91;
+    private FlightEnd? Newest => _rig.Store.LoadNewest("real", 1).Single().State.End;
+
+    [Theory]
+    [InlineData("parked", EndKind.EndedAt, "XEXB", SaidBy.WayPoint)]
+    [InlineData("MSFS closed on the taxi in, resumed on the stand", EndKind.EndedAt, "XEXB", SaidBy.WayPoint)]
+    [InlineData("ended in the air", EndKind.StoppedInFlight, null, SaidBy.Pilot)]
+    [InlineData("ended on the taxi in", EndKind.StoppedAfterLanding, "XEXB", SaidBy.Pilot)]
+    public void A_flight_is_stored_with_its_end(string how, EndKind kind, string? airport, SaidBy by)
+    {
+        _rig.Connect().Parked().Taxi().Climb();
+        var id = _rig.Id;
+        if (how != "ended in the air") _rig.Run(10, _ => Ground(30, true, lon: Stand));
+        if (how.StartsWith("ended", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, _rig.Session.End(id, Support.At(_rig.T)));
+        else if (how == "parked") _rig.Run(10, _ => Ground(lon: Stand));
+        else
+        {
+            _rig.Close().Connect().Run(1, _ => Ground(lon: Stand));
+            Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
+        }
+        Assert.Equal(id, _rig.Store.LoadNewest("real", 1).Single().Id);
+        Assert.Equal(new FlightEnd(kind, true, airport, by, by, airport is null ? null : SaidBy.WayPoint, null), Newest);
+    }
+}

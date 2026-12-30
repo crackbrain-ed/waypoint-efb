@@ -1689,8 +1689,26 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         _session = Open();
     }
 
-    private FlightSession Open(Core.Airports.AirportDirectory? directory = null) =>
-        new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.QuietWithTracker) { Directory = directory };
+    private FlightSession Open(Core.Airports.AirportDirectory? directory = null, string? runwayOf = null) =>
+        new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.QuietWithTracker)
+            { Directory = directory, Runways = runwayOf is null ? Core.Airports.RunwayDirectory.Empty : RunwayDirectoryTests.Read(RunwayLandedOn(runwayOf)) };
+
+    /// <summary>The example flight's runway, listed as this airport's.</summary>
+    private static string RunwayLandedOn(string airport)
+    {
+        var track = Support.Example().Signals().OfType<SimSampled>().Select(s => s.Sample).ToList();
+        var down = track.FindLastIndex(track.Count - 2, s => s.OnGround == false);
+        var (lat, lon) = (track[down + 1].Latitude!.Value, track[down + 1].Longitude!.Value);
+        return FormattableString.Invariant($"{airport}\t8000\t150\tASP\t09\t{lat}\t{lon - 0.005}\t90\t\t27\t{lat}\t{lon + 0.022}\t270\t");
+    }
+
+    /// <summary>As the file has it.</summary>
+    private FlightEnd End()
+    {
+        _session.Tick(_now);
+        _session.Shutdown(_now);
+        return _store.LoadNewest("real", 1).Single().State.End!;
+    }
 
     public void Dispose()
     {
@@ -2054,6 +2072,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal(TrackerStep.Complete, PressOn(parked, TheEnd));
         Assert.Equal(TrackerStep.Submit, PressOn(parked, Summary));
         Assert.Null(_store.Load(_session.FlightId!)!.State.ReportMarks);
+        Assert.Equal((EndKind.Arrived, true), (End().Kind, End().Final));
     }
 
     [Theory]
@@ -2090,6 +2109,25 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.All([TheEnd, Summary, TheEnd], page => Assert.Null(PressOn(parked, page)));
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, _now));
         Assert.Null(PressOn(parked, TheEnd));
+        Assert.Equal((EndKind.Arrived, false), (End().Kind, End().Final));
+    }
+
+    /// <summary>A flight an older version ended is held for its report, and stays as that version wrote it.</summary>
+    [Fact]
+    public void An_older_flight_whose_report_is_open_is_given_no_end()
+    {
+        var parked = Flown("nothing");
+        var id = _session.FlightId!;
+        _session.Shutdown(_now);
+        var flight = _store.Load(id)!;
+        flight.State.End = null;
+        _store.Save(new(flight, [], [], []));
+        OpenAgain();
+        SimThere();
+        Log(TrackerSign.Completed);
+        Seconds(parked, 10);
+        Assert.Equal((id, null), (_session.FlightId, Flight().Report!.Held));
+        Assert.Null(End());
     }
 
     [Theory]
@@ -2275,19 +2313,22 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("a far stand", null)]
-    [InlineData("back at a departure airport beside the destination", "wayPoint doesn't know where the flight ended")]
-    [InlineData("as near to both", "wayPoint doesn't know where the flight ended")]
-    [InlineData("a departure airport nobody can place", "wayPoint doesn't know where the flight ended")]
-    [InlineData("a destination nobody can place", "wayPoint doesn't know where the flight ended")]
-    [InlineData("at a neighbour of the destination", "wayPoint doesn't know where the flight ended")]
-    public void Risk_4_only_a_flight_known_to_have_ended_at_its_destination_is_completed(string ends, string? why)
+    [InlineData("a far stand", null, EndKind.Arrived)]
+    [InlineData("back at a departure airport beside the destination", Unknown, EndKind.Returned)]
+    [InlineData("as near to both", Unknown, EndKind.NotKnown)]
+    [InlineData("a departure airport nobody can place", Unknown, EndKind.Arrived)]
+    [InlineData("a destination nobody can place", Unknown, EndKind.Arrived)]
+    [InlineData("at a neighbour of the destination", Unknown, EndKind.Diverted)]
+    [InlineData("at a neighbour of the destination", Unknown, EndKind.Arrived, "XEXB")]
+    [InlineData("on the neighbour's runway", Unknown, EndKind.Diverted, "XEXC")]
+    [InlineData("on its own runway", null, EndKind.Arrived, "XEXB")]
+    public void Risk_4_only_a_flight_known_to_have_ended_at_its_destination_is_completed(string ends, string? why, EndKind kind, string? runwayOf = null)
     {
         const double fourNm = 0.08;
-        if (ends == "at a neighbour of the destination")
+        if (ends == "at a neighbour of the destination" || runwayOf is not null)
         {
             _session.Shutdown(Support.At(0));
-            _session = Open(AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXC\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n"));
+            _session = Open(runwayOf: runwayOf, directory: AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXC\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n"));
         }
         // It leaves from the planned departure, however near that lies: only the end is judged here.
         var ground = Support.Example().Signals().OfType<SimSampled>().Where(s => s.At <= Support.Example().StartUtc.AddSeconds(2880)).ToList();
@@ -2300,6 +2341,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             return ends switch
             {
                 "a far stand" => With(p.Origin.Lon, there + 0.06),
+                "on the neighbour's runway" or "on its own runway" => p,
                 "back at a departure airport beside the destination" => With(there, there + fourNm),
                 "as near to both" => With(there - fourNm, there + fourNm),
                 "a departure airport nobody can place" => With(null, there),
@@ -2311,7 +2353,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal(why is null, Turns(15));
         if (why is not null) Assert.Equal(why, _why);
         Assert.Equal(why is not null, _session.Snapshot(_now).Flight!.Report!.Held is not null);
+        var end = End();
+        Assert.Equal((kind, why is null, runwayOf), (end.Kind, end.Final, end.LandedOn));
     }
+
+    private const string Unknown = "wayPoint doesn't know where the flight ended";
 
     [Fact]
     public void An_airport_of_the_plans_read_after_the_first_look_still_holds_the_report_back()
@@ -2323,6 +2369,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.NotNull(_session.Snapshot(_now).Tracker);
         Assert.False(Turns(15));
         Assert.Equal("wayPoint doesn't know where the flight ended", _why);
+        Assert.Equal((EndKind.Diverted, "XEXC", false), (End().Kind, End().Airport, End().Final));
     }
 
     /// <summary>K28.4: the pilot's own file says the brake is set, and the sim does not: Complete is not pressed, as without the file.</summary>

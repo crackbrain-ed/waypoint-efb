@@ -600,11 +600,12 @@ public sealed partial class FlightSession
         }
         else
         {
+            flight.State.End = EndJudge.Stopped(EndFactsOf(flight, Plan?.Picked, LandedOn(flight)));
             (flight.Status, flight.EndedAt) = (FlightStatus.Incomplete, now);
             _recorder.Touch();
             if (!_recorder.Flush(now))
             {
-                (flight.Status, flight.EndedAt) = (FlightStatus.Open, null);
+                (flight.Status, flight.EndedAt, flight.State.End) = (FlightStatus.Open, null, null);
                 _recorder.Touch();
                 return CommandResult.StoreUnavailable;
             }
@@ -1117,6 +1118,7 @@ public sealed partial class FlightSession
             {
                 flight.Status = FlightStatus.Completed;
                 flight.EndedAt = changes.LastOrDefault()?.At ?? at;
+                flight.State.End = ParkedEnd(flight, LandedOn(flight));
                 SetAtc(flight, AtcAlong.End(flight.Atc, flight.EndedAt.Value, AtcKeptAt(flight)));
                 StopStarts(at);
                 LogbookChanged(flight.Id);
@@ -1228,6 +1230,7 @@ public sealed partial class FlightSession
         LateArrival(now);
         EndOverdue(now);
         JudgeDisconnect(now);
+        KeepEnd();
         JudgeOnStand(now);
         LookAtAtc(now);
         LookAtAltimeter(now);
@@ -1443,6 +1446,7 @@ public sealed partial class FlightSession
                 ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom,
             },
         };
+        if (done) confirmed.State.End = ParkedEnd(confirmed, landed is null ? LandedOn(flight) : null);
         var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };
         try { _recorder.Store.Resume(batch); }
         catch (StoreException) { return false; }
