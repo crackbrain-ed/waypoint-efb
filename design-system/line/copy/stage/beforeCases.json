@@ -35,6 +35,7 @@
   "Report 1 of {count} was not seen as sent.",
   { "says": "Look in {tracker} before you fly.", "reads": "Look in Pegasus before you fly." },
   { "says": "That flight did not end at its planned airport, so wayPoint sends no report. Finish it in {tracker} yourself.", "reads": "That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself." },
+  "Finish without it",
   { "says": "Open {tracker}", "reads": "Open Pegasus" },
   "{callsign} is still connected.",
   { "says": "Disconnect it in {client}.", "reads": "Disconnect it in vPilot." }

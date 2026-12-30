@@ -170,8 +170,8 @@ function ofLast(s: Snapshot): BeforeCase[] {
     const said = count ? (which ? `Report 1 of ${count} was not seen as sent: ${which}.` : `Report 1 of ${count} was not seen as sent.`) : unsent ? `The report for ${unsent} was not seen as sent.` : 'The last report was not seen as sent.';
     out.push({
       id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(said, its(live.unsentReportElsewhere(s) ? 'That flight did not end at its planned airport, so wayPoint sends no report. Finish it in {tracker} yourself.' : 'Look in {tracker} before you fly.')),
-      // Without a tracker that can be opened Dispatch is the button. "It's sent" puts the reminder away, so it is the quietest.
-      press: flight && tracker ? { press: 'fly.openTracker', text: its('Open {tracker}'), args: { flight } } : null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }] : [],
+      // Without a tracker that can be opened Dispatch is the button. The two answers put the reminder away, so they are the quietest.
+      press: flight && tracker ? { press: 'fly.openTracker', text: its('Open {tracker}'), args: { flight } } : null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }, { press: 'fly.withoutReport', text: 'Finish without it', args: { flight } }] : [],
     });
   }
   if (still) out.push({ id: 'stillConnected', wire: 'pre.case.stillConnected', holds: false, sentence: caution(`${still} is still connected.`, say('Disconnect it in {client}.')), press: null, links: [] });

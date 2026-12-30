@@ -256,6 +256,7 @@
   "fly.sessions",
   "fly.signIn",
   "fly.swap",
+  "fly.withoutReport",
   "found.answer",
   "found.back",
   "found.fly",
