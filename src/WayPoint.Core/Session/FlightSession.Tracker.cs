@@ -167,6 +167,14 @@ public sealed partial class FlightSession
             marked |= Mark(flight, m => m with { SlewedDown = down && (m.SlewedDown || slews || _slewedInAir) });
             _slewedInAir = !down && slews;
         }
+        // Moved there by slew, it was not flown to its destination: it landed elsewhere.
+        if (before is { Grounded: true, Latitude: { } y, Longitude: { } x } && (sample.Slew == true || before.Slewed) && HasFlown(flight) && !(flight.State.FirstLanding is { FlownOn: true })
+            && sample is { Latitude: { } toY, Longitude: { } toX }
+            && Destination(flight) is { } to && Geo.DistanceNm(y, x, to.Lat, to.Lon) > PlanFlow.AtOriginNm && Geo.DistanceNm(toY, toX, to.Lat, to.Lon) <= PlanFlow.AtOriginNm)
+        {
+            flight.State.FirstLanding = (flight.State.FirstLanding ?? new(flight.State.End?.Airport, null)) with { FlownOn = true };
+            marked = true;
+        }
         // The sim was closed while wayPoint was. A start time that can't be read tells nothing.
         if (OffBlocks(flight) && flight.State.SimStartedAt is { } was && _simStartedAt is { } its && was != its)
             marked |= Mark(flight, m => m with { Interrupted = true });
