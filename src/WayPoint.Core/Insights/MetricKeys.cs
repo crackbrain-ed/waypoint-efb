@@ -13,6 +13,13 @@ public static class MetricKeys
     public const string Failed = "failed";
     /// <summary>What a landing's word goes by.</summary>
     public static readonly string[] Touchdown = ["landing.rate", "landing.g"];
+    /// <summary>What says how a flight went against the way to its planned destination.</summary>
+    private static readonly HashSet<string> AgainstPlan = ["flight.airTimePlan", "flight.airTimeExpected", "flight.topOfClimbPlan", "flight.topOfDescentPlan", "flight.levelPlan", "flight.onBlocksLate"];
+
+    /// <summary>The metrics as they may be told: a flight that didn't end as planned is not held against the plan. What is kept stays.</summary>
+    public static IReadOnlyList<Metric> AsEnded(IReadOnlyList<Metric> metrics, Session.FlightEnd? end) => Session.EndJudge.NotAsPlanned(end) is null ? metrics
+        : metrics.Select(m => AgainstPlan.Contains(m.Key) ? m with { Value = null, Confidence = Confidence.CantTell, Reason = Reasons.NotAsPlanned } : m).ToList();
+
     /// <summary>The start of the descent against the plan.</summary>
     public static readonly string[] Descent = ["flight.topOfDescent", "flight.topOfDescentPlan"];
     /// <summary>What a gate is judged by.</summary>

@@ -410,6 +410,7 @@
   {"in":"stage/logbook.ts","at":"namesOf","value":"log.rows","says":["to"]},
   {"in":"stage/logbook.ts","at":"figureOf","value":"log.rows","says":["Not recorded"]},
   {"in":"stage/logbook.ts","at":"stoodSay","value":"log.rows","says":["Not worked out yet","Too few flights before it to compare","Nothing outside your usual"]},
+  {"in":"stage/logbook.ts","at":"stoodSay","value":"log.rows","says":["Not compared"]},
   {"in":"stage/logbook.ts","at":"flightRows","value":"log.rows","says":["Type not told","Not recorded"]},
   {"in":"stage/logbook.ts","at":"importedRows","value":"log.imported","says":["{} to {}","From {}","To {}","{}, filed","No route: no flight plan","Imported from {network}","{} online"]},
   {"in":"stage/logbook.ts","at":"list","value":"log.rows","says":["Flights, imported","Show more","Copy as CSV","Copied","Flight","What stood out","Block","Touchdown","Landing score","The flights were not copied."]},

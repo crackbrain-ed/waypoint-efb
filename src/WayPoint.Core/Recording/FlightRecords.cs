@@ -271,10 +271,14 @@ public sealed record AirportSeen(string Icao, double Lat, double Lon, DateTimeOf
 /// <summary>A finished flight, as the list of recent flights shows it.</summary>
 public sealed record RecentFlight(
     string Id, FlightStatus Status, StartInfo? Start, string? AircraftTitle, DateTimeOffset StartedAt,
-    DateTimeOffset? OnBlocksAt, DateTimeOffset? EndedAt, FlightStage? LastStage);
+    DateTimeOffset? OnBlocksAt, DateTimeOffset? EndedAt, FlightStage? LastStage, Session.FlightEnd? End = null);
 
-/// <summary>A completed flight before this one, with what names its aircraft type.</summary>
-public sealed record EarlierFlight(string Id, string? Title, string? Type);
+/// <summary>A flight of the logbook before this one, with what names its aircraft type.</summary>
+public sealed record EarlierFlight(string Id, string? Title, string? Type)
+{
+    /// <summary>As <see cref="Session.EndJudge.WasStopped"/> has it: listed, and not counted.</summary>
+    public bool Stopped { get; init; }
+}
 
 /// <summary>How far from the centreline a completed flight landed, plus to the right, and on which runway, as it is kept.</summary>
 /// <param name="Runway">Its code: see <see cref="Insights.RunwayMatch.Code"/>.</param>

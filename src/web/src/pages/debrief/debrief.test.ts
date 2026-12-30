@@ -165,6 +165,15 @@ test('risk 2: nothing recorded is told as that, and never as 0', async () => {
   end();
 });
 
+test('a flight that was stopped has no score, and one stopped in flight has no touchdown to tell of', async () => {
+  for (const [kind, scores, touch] of [['returned', true, true], ['stoppedAfterLanding', false, true], ['stoppedInFlight', false, false]] as const) {
+    const debrief = { ...loadDebrief('scored'), ended: { kind, airport: null }, ...(!scores && { landing: null, flight: null, notes: [] }) } as never;
+    const { page, end } = await openDebrief({ ...debriefViews.stored(), debrief });
+    assert.deepEqual([/of 100/.test(page.text()), !!page.all('[data-v="deb.touch"]').length, !!page.all('[data-v="deb.approach"]').length], [scores, touch, touch], kind);
+    end();
+  }
+});
+
 test('risk 8: with a catalogue without a tracker no sentence of the page names one', async () => {
   const { page, end } = await openDebrief(debriefViews['your turn']()), text = () => press(page, 'fly.openTracker')[0].textContent;
   assert.equal(text(), 'Open Pegasus');

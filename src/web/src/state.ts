@@ -93,6 +93,9 @@ export interface Profile {
 /** What was typed when Start was pressed. */
 export interface Start { scenario: string; from: string; to: string | null; at: string }
 
+/** The end of a flight that did not go as planned. `airport`: null away from any airport, in the air, or where it is not known. */
+export interface Ended { kind: 'returned' | 'diverted' | 'awayFromAirport' | 'stoppedInFlight' | 'stoppedAfterLanding'; airport: string | null }
+
 export interface RecentFlight {
   id: string;
   status: 'completed' | 'incomplete';
@@ -105,9 +108,13 @@ export interface RecentFlight {
   lastStage: StageId | null;
   /** Left out for a flight that began by itself. */
   scenario?: string;
+  /** Left out where it ended as planned, and where nobody can say. */
+  ended?: Ended;
 }
 
 export interface Debrief {
+  /** Left out where it ended as planned, and where nobody can say. */
+  ended?: Ended;
   /** The real flight of the booked route and how this one differed. */
   real?: RealDebrief;
   id: string;
@@ -171,7 +178,7 @@ export interface FlightWords { landing: string | null; stable: string | null; ti
 /** Why something can't be told: `Insights/Reasons.cs`. */
 export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
-  | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
+  | 'notAsPlanned' | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
   | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread' | 'noRunwayMatch' | 'noPlaceHere' | 'placeUnsure' | 'runwayUnsure' | 'before1016'
   | 'notKept' | 'notRead' | 'notThere' | 'otherWay' | 'sceneryBeside';
 /** `touchdown` is judged by the G; with `g` missing, by the landing rate. */
@@ -1338,10 +1345,12 @@ export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'services' | 'unk
 export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[]; account: Account; middles: StepMiddle[] }
 export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
 export interface LogRow {
-  id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
+  id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | 'notAsPlanned' | null;
+  /** Left out where it ended as planned, and where nobody can say. */
+  ended?: Ended;
   /** Where it landed, when `to` has none. Null: it can't be told. */
   landedAt: string | null;
-  /** Where it was going, when it ended elsewhere. */
+  /** Where it was going, when it did not end there. */
   plannedTo: string | null;
   /** Minutes on stand against the plan, plus is late. Only with `tooFew` in `stoodOut`; null also when it can't be told. */
   atStand: number | null;
@@ -1641,6 +1650,8 @@ export interface Insights {
     caught: { catches: number; days: number; items: CaughtItem[] };
   };
   logbook: LogRow[];
+  /** The flights that were stopped, each with its place in the list of all, the newest being 0. In `logbook` and in the numbers they are not: only the hours count them. */
+  stopped?: { at: number; row: LogRow }[];
   coaching: Coaching;
   /** Null without an import. */
   imported: ImportedView | null;
