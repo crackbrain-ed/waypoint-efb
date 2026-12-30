@@ -9,33 +9,38 @@
   .wl-evening-slip__over { stroke: var(--wl-color-ground); stroke-width: var(--wl-size-line); stroke-linejoin: round; paint-order: stroke; }
   .wl-evening-slip__mark { stroke: var(--wl-color-chart-newest); }
   .wl-evening-slip__mark[data-kind] { stroke-width: calc(var(--wl-size-line) + var(--wl-size-stroke)); }
-  .wl-evening-slip__thin, .wl-evening-slip__stem { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
+  .wl-evening-slip__thin, .wl-evening-slip__stem { fill: none; stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-evening-slip__thin[data-slip] { stroke-width: var(--wl-size-icon-stroke); }
   .wl-evening-slip__at { fill: var(--wl-color-muted); }
   .wl-evening-slip__aircraft { fill: var(--wl-color-text); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-hair); }
   .wl-evening-slip__now-at { fill: var(--wl-color-text); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-stroke); }
-  /* Its height is that of the full values: while they are read nothing under them moves. */
-  .wl-evening-slip__now { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--wl-space-7); min-height: calc(var(--wl-size-hit) * 4); padding: var(--wl-space-3) 0; }
+  /* They begin beside the names of the rails. Its height is that of the full values: while they are read nothing under them moves. */
+  .wl-evening-slip__now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--wl-space-7); min-height: calc(var(--wl-size-hit) * 4); padding: var(--wl-space-3) 0 var(--wl-space-3) calc(var(--wl-space-10) + var(--wl-space-1)); }
   .wl-evening-slip__beside { display: grid; align-content: start; gap: var(--wl-space-2); }
-  .wl-evening-slip__values { display: grid; align-content: start; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wl-space-3) var(--wl-space-4); }
+  .wl-evening-slip__values { display: grid; align-content: start; grid-template-columns: repeat(3, minmax(0, var(--wl-size-range))); gap: var(--wl-space-3) var(--wl-space-4); }
   .wl-evening-slip__value { font: var(--wl-type-body-strong); }
   .wl-evening-slip__under { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-evening-slip__chosen { fill: var(--wl-color-picked); }
-  .wl-evening-slip__parts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: var(--wl-space-2) 0; }
-  .wl-evening-slip__part { display: grid; min-height: var(--wl-size-hit); margin-right: var(--wl-space-3); grid-template-rows: auto 1fr auto; }
-  .wl-evening-slip__part::before { content: ""; height: var(--wl-size-line); margin: 0 calc(var(--wl-space-3) * -1) var(--wl-space-2) 0; background: var(--wl-color-rule); }
-  .wl-evening-slip__part[aria-pressed="true"]::before { background: var(--wl-color-text); }
+  /* A part under its place. In the marked one the aircraft stands, an open one has no end. */
+  .wl-evening-slip__cell { fill: var(--wl-color-raised); stroke: var(--wl-color-picked); stroke-width: var(--wl-size-hair); }
+  .wl-evening-slip__cell[data-on] { fill: var(--wl-color-chart); fill-opacity: .26; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-icon-stroke); }
+  .wl-evening-slip__cell[data-open] { stroke-dasharray: 4; }
+  .wl-evening-slip__band { position: relative; }
+  .wl-evening-slip__cells { display: block; width: 100%; height: 100%; overflow: visible; }
+  .wl-evening-slip__part { display: grid; align-content: center; min-height: var(--wl-size-hit); }
+  .wl-evening-slip__part[data-look] { position: absolute; bottom: 0; white-space: nowrap; }
+  .wl-evening-slip__part[data-look="cell"] { top: 0; bottom: auto; padding: 0 var(--wl-space-2); }
+  .wl-evening-slip__part[data-last] { text-align: right; }
+  .wl-evening-slip__part[data-look="under"][aria-pressed="true"] :is(.wl-evening-slip__name, .wl-evening-slip__figure) { color: var(--wl-color-chart); }
+  .wl-evening-slip__reach { position: absolute; bottom: calc(var(--wl-size-hit) + var(--wl-space-3)); height: var(--wl-size-hit); }
   .wl-evening-slip__name { color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-evening-slip__figure { font: var(--wl-type-lead-strong); }
+  .wl-evening-slip__figure { font: var(--wl-type-body-strong); }
   .wl-evening-slip__say { padding-bottom: var(--wl-space-2); }
-  @media (max-width: 700px) {
-    .wl-evening-slip__values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wl-evening-slip__now[data-ground] [data-air] { display: none; }
-    .wl-evening-slip__now { gap: var(--wl-space-4); min-height: calc(var(--wl-size-hit) * 7.25); }
-    .wl-evening-slip__now[data-ground] { min-height: calc(var(--wl-size-hit) * 4); }
-    .wl-evening-slip__parts { grid-auto-flow: row; }
-    .wl-evening-slip__part { grid-template: auto 1fr / 1fr auto; align-items: center; margin: 0; padding: 0 var(--wl-space-2); }
-    .wl-evening-slip__part::before { grid-column: 1 / -1; height: var(--wl-size-hair); margin: 0 calc(var(--wl-space-2) * -1); }
-    .wl-evening-slip__part[aria-pressed="true"] { background: var(--wl-color-raised); }
-  }
+  /* A narrow drawing has its parts in a list, and the values take the whole width. */
+  .wl-evening-slip__now[data-list] { grid-template-columns: minmax(0, 1fr); min-height: calc(var(--wl-size-hit) * 5.5); padding-left: 0; }
+  .wl-evening-slip__now[data-list] .wl-evening-slip__values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wl-evening-slip__parts { padding-bottom: var(--wl-space-2); }
+  .wl-evening-slip__part:not([data-look]) { position: relative; grid-template-columns: 1fr auto; align-items: center; width: 100%; min-height: var(--wl-space-12); padding: 0 var(--wl-space-2); }
+  .wl-evening-slip__part:not([data-look])::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: var(--wl-size-hair); background: var(--wl-color-rule); }
+  .wl-evening-slip__part:not([data-look])[aria-pressed="true"] { background: var(--wl-color-raised); }
+  .wl-evening-slip__part:not([data-look])[aria-pressed="true"]::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--wl-size-line); background: var(--wl-color-chart); }
 }

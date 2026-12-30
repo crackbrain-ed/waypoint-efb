@@ -81,7 +81,7 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
             <EveningSlip {...slipWords} {...slip} stream={stream ?? undefined} cities={{ from: drawing(last.ends.from), to: drawing(last.ends.to) }} value={part} here={here?.part ?? null} press={`${wire}.part`}
               onPick={(one) => { const close = one === part; setPart(close ? null : one); if (!close && spanOf(slip.moments, one)) move(one); }}
               aircraft={here?.at ?? null} high={row ? row.over : here?.ground ? 0 : undefined} moves={now ? { at: places.map((p) => p.at), now: at, name: minuteWords.control, words: now.words, press: `${wire}.move`, onPick: (to) => go(`${to}`) } : undefined}
-              now={{ wire: `${wire}.now`, wind: now?.wind ?? null, values: now ? now.values : here ? [timeAt(base!, here.at)] : [], ground: here?.ground === true, children: (
+              now={{ wire: `${wire}.now`, wind: now?.wind ?? null, values: now ? now.values : here ? [timeAt(base!, here.at)] : [], children: (
                 <>
                   {now?.says.map((text) => <p className="wl-page-logbook__quiet" key={text}>{text}</p>)}
                   {!told && !failed && <Sentence tone="working" icon="logbook" work={!lost}>{minuteWords.reading}</Sentence>}

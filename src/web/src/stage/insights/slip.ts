@@ -19,7 +19,7 @@ export type Mark =
   | { kind: 'stretch'; plan: number; flown: number; height: number; text: string; said: string }
   | { kind: 'point'; at: number; height: number; said: string }
   | { kind: 'part'; part: PartId };
-interface PartWords { name: string; figure: string; difference?: string; say: string }
+interface PartWords { name: string; figure?: string; difference?: string; say: string }
 export interface Slip {
   label: string;
   /** Minutes after Dispatch; without its time, after the first moment that is known. */
@@ -64,10 +64,16 @@ export function farthestOf(account: Account): PartId | null {
   const parts = partsOf(account);
   return ORDER.filter((id) => parts[id].shown !== null).reduce<PartId | null>((far, id) => (far && Math.abs(parts[far].shown!) >= Math.abs(parts[id].shown!) ? far : id), null);
 }
+const since = (why: string | null | undefined, said?: string | null) => (why && !said?.includes(why) ? ` ${why}` : '');
+/** On stand without the minutes against the plan, and the first reason there is. */
+function standUnknown({ parts }: Account, said?: string | null): string {
+  const reason = parts.find((p) => p.reason)?.reason;
+  return `wayPoint doesn't know how late you were on stand.${since(reason && whyNot(reason), said)}`;
+}
 /** "Off blocks was 15 min late.", "Taxi out took 2 min more than planned." `said`: a line on the same page, whose reason is not said again. */
 export function againstPlan(account: Account, id: PartId, said?: string | null): string {
   const { shown, reason } = partsOf(account)[id], why = reason && whyNot(reason);
-  if (shown === null) return `wayPoint doesn't know how ${id === 'before' ? 'off blocks' : lower(NAMES[id])} compares with the plan.${why && !said?.includes(why) ? ` ${why}` : ''}`;
+  if (shown === null) return `wayPoint doesn't know how ${id === 'before' ? 'off blocks' : lower(NAMES[id])} compares with the plan.${since(why, said)}`;
   if (id === 'before') return `Off blocks was ${lateBy(shown, 'on time')}.`;
   return shown ? `${NAMES[id]} ${id === 'air' ? 'was' : 'took'} ${Math.abs(shown)} min ${shown > 0 ? 'more' : 'less'} than planned.` : `${NAMES[id]} was as planned.`;
 }
@@ -156,7 +162,7 @@ export function slipOf(d: Debrief, account: Account, pushback: Measure | undefin
     parts: {
       before: words('before', account.evening, largestSay(account), led.id !== 'pushback' && pushback && countSay(pushback, 1, ' evenings')),
       out: words('out', all.out.took), air: words('air', all.air.took, airSay(all.air)), in: words('in', all.in.took),
-      stand: atStand === null ? null : { name: 'On stand', figure: lateBy(atStand, 'on time'), say: `${ORDER.map((id, i) => `${i ? NAMES[id].toLowerCase() : NAMES[id]} ${signed(all[id].shown!)}`).join(', ')}: ${lateBy(atStand, 'on time')} on stand.` },
+      stand: moments[4].flown === null ? null : atStand === null ? { name: MOMENT_NAMES[4], say: standUnknown(account, led.under) } : { name: 'On stand', figure: lateBy(atStand, 'on time'), say: `${ORDER.map((id, i) => `${i ? NAMES[id].toLowerCase() : NAMES[id]} ${signed(all[id].shown!)}`).join(', ')}: ${lateBy(atStand, 'on time')} on stand.` },
     },
     notes: [...(recorded ? [] : [slipWords.noHeight]), ...gaps.map((g) => `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.`)],
   };

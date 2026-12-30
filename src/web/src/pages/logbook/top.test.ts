@@ -4,7 +4,7 @@ import { after, afterEach, test } from 'node:test';
 import { flushSync } from 'react-dom';
 import { act, close, type Page } from '../../testing/dom.ts';
 import { flightCalls, flightViews, pageOf } from '../../testing/flightViews.ts';
-import { latest } from '../../testing/homeViews.ts';
+import { latest, noPlan } from '../../testing/homeViews.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt } from '../../testing/logbookViews.ts';
 import { agreed, momentsOf } from '../../testing/momentViews.ts';
@@ -99,6 +99,17 @@ test('a part whose end was not seen opens where the aircraft stands, and closes 
   act(() => page.find('[data-press="ins.last.move"]').focus());
   page.key('ArrowRight');
   assert.deepEqual(stood(), ['33', 'before', []]);
+});
+
+test('without a plan the stand is a part too: the aircraft marks it there, and its sentence says why it has no figure', async () => {
+  const { page, end: close } = await openHome({ ...view(), insights: agreed(noPlan()) });
+  end = close;
+  act(() => page.find('[data-press="ins.last.move"]').focus());
+  page.key('End');
+  const stand = page.find('[data-press="ins.last.part"][value="stand"]');
+  assert.deepEqual([stand.getAttribute('aria-pressed'), stand.textContent, page.text('.wl-evening-slip__say')], ['true', 'On stand', "wayPoint doesn't know how late you were on stand."]);
+  page.click(stand);
+  assert.deepEqual([chosen(page), page.text('[data-v="ins.last.inside"]')], [['stand'], '']);
 });
 
 test('risk 4: minutes that come late change nothing that was pressed meanwhile', async () => {

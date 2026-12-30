@@ -4,6 +4,7 @@ import { Chart, ChartKey, Dot, sideOf, type Signs, type Table } from './Chart.ts
 import { useGliding } from '../lib/glide.ts';
 import { heightLine, type HeightLine } from '../lib/heightLine.ts';
 import { FROM_ABOVE } from '../lib/plane.ts';
+import { BAND, BARE, CELL, cellsOf, LIST, wordsOf, type Cell } from '../lib/slipBand.ts';
 import { halfOf, lay, WindSign, WindStream, type StreamPoint } from '../weather/WindStream.tsx';
 import { WindRound, type WindRoundProps } from '../weather/WindRound.tsx';
 import { Cities, type HeightAt, type ProfileChartProps } from './ProfileChart.tsx';
@@ -11,6 +12,9 @@ import { Cities, type HeightAt, type ProfileChartProps } from './ProfileChart.ts
 /** The parts of an evening, each between two of its moments: Dispatch to off blocks, taxi out, air time, taxi in. */
 export const SLIP_PARTS = ['before', 'out', 'air', 'in'] as const;
 export type SlipPart = (typeof SLIP_PARTS)[number];
+/** A part, or the stand after them. */
+type Part = SlipPart | 'stand';
+const PARTS: readonly Part[] = [...SLIP_PARTS, 'stand'];
 /** Dispatch, off blocks, take-off, landing or on stand, in minutes after Dispatch; before it they are below 0. Null: it can't be told. */
 export interface SlipMoment {
   name: string;
@@ -20,8 +24,8 @@ export interface SlipMoment {
   planTime: string;
   time: string;
 }
-/** What one press says: "Taxi out", "14 min", "+2", and the sentence under the parts. */
-export interface SlipWords { name: string; figure: string; difference?: string; say: string }
+/** What one press says: "Taxi out", "14 min", "+2", and the sentence under the parts. The stand has no figure without a plan. */
+export interface SlipWords { name: string; figure?: string; difference?: string; say: string }
 /** What stood out: a stretch of the way with its minutes over it, a point of the way, or a part of the evening. `said` is its sentence for who can't see it. */
 export type SlipMark =
   | { kind: 'stretch'; plan: number; flown: number; height: number; text: string; said: string }
@@ -58,9 +62,7 @@ export interface SlipStream {
 export interface SlipNow {
   /** The wind around it. Null: none is known there, or it stands on the ground. */
   wind: WindRoundProps['wind'];
-  /** `air`: a value of the air, which a phone leaves out on the ground. */
-  values: readonly { id: string; name: string; text: string; under?: string; air?: boolean }[];
-  ground: boolean;
+  values: readonly { id: string; name: string; text: string; under?: string }[];
   /** Its id for the wiring. */
   wire: string;
   /** Under the values, or in their place while they are read. */
@@ -86,16 +88,16 @@ interface Data {
 export interface EveningSlipProps extends Data {
   /** The drawing in one sentence. */
   label: string;
-  /** What each press says. `stand` is the sum; null: a part can't be told, so there is none. */
+  /** What each press says. `stand` is the sum; null: it was not seen. */
   parts: Record<SlipPart, SlipWords> & { stand: SlipWords | null };
   /** The name of the presses together. */
   partsLabel: string;
-  /** The part the aircraft is in: it is filled. Null: that is not known. */
-  here: SlipPart | 'stand' | null;
+  /** The part the aircraft is in: it is marked. Null: that is not known. */
+  here: Part | null;
   /** The part that is open; null: none. */
-  value: SlipPart | 'stand' | null;
+  value: Part | null;
   press: string;
-  onPick: (part: SlipPart | 'stand') => void;
+  onPick: (part: Part) => void;
   signs: { flown: string; plan: string; mark: string };
   /** Shown where nothing of the evening is known. */
   empty: string;
@@ -109,10 +111,13 @@ export interface EveningSlipProps extends Data {
   /** What is inside of the open part. */
   children?: ReactNode;
 }
-type Drawn = Data & { filled: SlipPart | 'stand' | null };
+type Drawn = Data & { marked: Part | null };
 
-/** Where all stands from top to bottom: the highest flight, the ground, the two rails, and all of it. */
-const WIDE = { top: 66, ground: 216, plan: 246, you: 282, all: 314 }, SMALL = { top: 52, ground: 156, plan: 186, you: 222, all: 254 };
+/** Where all stands from top to bottom: the highest flight, the ground and the two rails. The parts stand so far under the lower one. */
+const WIDE = { top: 66, ground: 216, plan: 246, you: 282 }, SMALL = { top: 52, ground: 156, plan: 186, you: 222 }, PARTS_AT = 36;
+const placeOf = (width: number) => (width < NARROW ? SMALL : WIDE);
+/** Cells without words are in the drawing itself, the others right under it. */
+const highOf = (width: number) => placeOf(width).you + PARTS_AT + (width < LIST ? BARE + 2 : 0);
 /** Heights up to this one are drawn to one scale, so a low flight looks low. */
 const CEILING = 38000;
 /** A city drawing is so wide at most, and as wide as this share of the way at most. */
@@ -124,7 +129,7 @@ const table = ({ head, moments }: Drawn): Table => ({ head, rows: moments.map((m
 
 /** Where a minute and a height stand. Everything in the drawing asks here. */
 function placesIn({ moments, flown, plan, mark, end = null }: Drawn, box: Box) {
-  const at = box.width < NARROW ? SMALL : WIDE;
+  const at = placeOf(box.width);
   const minutes = [0, ...moments.flatMap((m) => [m.plan, m.flown]).filter(known), ...(known(end) ? [end] : []), ...[...flown, ...plan].map((p) => p.at), ...(mark?.kind === 'stretch' ? [mark.plan, mark.flown] : [])];
   const [from, to] = minutes.reduce(([least, most], m) => [Math.min(least, m), Math.max(most, m)], [0, 1]), high = [...flown, ...plan].reduce((most, p) => Math.max(most, p.height ?? 0), CEILING);
   return { at, x: (minute: number) => box.left + ((minute - from) / (to - from)) * (box.right - box.left), y: (height: number) => at.ground - (Math.max(0, height) / high) * (at.ground - at.top) };
@@ -132,15 +137,19 @@ function placesIn({ moments, flown, plan, mark, end = null }: Drawn, box: Box) {
 
 /** Off blocks was planned before Dispatch was pressed. */
 const isEarly = ({ moments: [dispatch, off] }: Data) => known(dispatch.plan) && known(off.plan) && off.plan < dispatch.plan;
-const under = (data: Drawn) => isEarly(data) && <p className="wl-chart__said">{data.early}</p>;
 
-/** The times under your rail. Where two would touch take-off goes first, then off blocks. The landing has its time in the table alone. */
+/** The times under your rail. Where two would touch take-off goes. Off blocks and the landing have theirs in the table alone. */
 function timesOf({ moments }: Drawn, x: (minute: number) => number, box: Box) {
-  const anchors = ['start', 'middle', 'start', null, 'end'] as const;
+  const anchors = ['start', null, 'start', null, 'end'] as const, free = freeRoom(box.width);
   const all = moments.flatMap((m, i) => (known(m.flown) && anchors[i] ? [{ i, x: x(m.flown), anchor: anchors[i], name: box.width < NARROW ? '' : `${m.name} `, time: m.time }] : []));
-  const touch = (some: typeof all) => { const free = freeRoom(box.width); return !some.every((t) => free({ x: t.x, y: 0, anchor: t.anchor, strong: true }, t.name + t.time)); };
-  return [2, 1].reduce((left, out) => (touch(left) ? left.filter((t) => t.i !== out) : left), all);
+  return [...all].sort((a, b) => Number(a.i === 2) - Number(b.i === 2)).filter((t) => free({ x: t.x, y: 0, anchor: t.anchor, strong: true }, t.name + t.time) || t.i !== 2);
 }
+
+/** The parts of the evening, each from its first moment to its last. */
+const cellsIn = (data: Drawn, x: (minute: number) => number) => cellsOf(data.moments.map((m) => m.flown), data.end ?? null, x);
+const Cells = ({ cells, marked, top, height }: { cells: readonly Cell[]; marked: Part | null; top: number; height: number }) => cells.map(({ part, left, right, open }) => (
+  <rect className="wl-evening-slip__cell" data-part={PARTS[part]} data-on={PARTS[part] === marked || undefined} data-open={open || undefined} x={left + 1} y={top} width={Math.max(2, right - left - 2)} height={height} rx="3" key={part} />
+));
 
 /** The mark on the line of the flight: a stretch with its two ends, or a circle around a point. `clear`: so far over the line its words stand. */
 function markOf(mark: SlipMark | undefined, line: HeightLine, x: (minute: number) => number, y: (height: number) => number, box: Box, clear: number, free: ReturnType<typeof freeRoom>): ReactNode {
@@ -224,7 +233,7 @@ const nearestTo = (all: readonly number[]) => (data: Drawn, box: Box, left: numb
 };
 
 function draw(data: Drawn, box: Box) {
-  const { plan, rails, cities, mark, filled, stream } = data, { at, x, y } = placesIn(data, box), narrow = box.width < NARROW, free = freeRoom(box.width), line = heightLine(data.flown), rough = roughOf(data, line, x, y, narrow);
+  const { plan, rails, cities, mark, stream } = data, { at, x, y } = placesIn(data, box), narrow = box.width < NARROW, free = freeRoom(box.width), line = heightLine(data.flown), rough = roughOf(data, line, x, y, narrow);
   const flying = stream ? waysOf(data, line, x, y, stream.wind[0]?.at ?? 0, stream.wind.at(-1)?.at ?? 0, true) : [], held = mark?.kind === 'stretch' ? stream?.wind.filter((w) => w.at >= Math.min(mark.plan, mark.flown) - 5 && w.at <= Math.max(mark.plan, mark.flown) + 5) : [];
   const marked = markOf(mark, line, x, y, box, Math.max(26, ...(held ?? []).map((w) => halfOf(w.kt ?? 0, narrow) + 12)), free), most = mostOf(data, line, x, y, box, free, rough.crossed);
   // All of them have room, or the key alone says it.
@@ -233,12 +242,14 @@ function draw(data: Drawn, box: Box) {
   const moments = isEarly(data) ? data.moments.map((m, i) => (i ? m : { ...m, plan: null })) : data.moments;
   const way = (points: readonly HeightAt[]) => runs(points.map((p): Point | null => (p.height === null ? null : { x: x(p.at), y: y(p.height) }))).map((run) => linePath(run, 1)).filter(Boolean).join('');
   // A rail is broken where one of its moments can't be told.
-  const rail = (minutes: (number | null)[], high: number) => runs(minutes).filter((run) => run.length > 1).map((run) => `M${x(run[0])} ${high}H${x(run.at(-1)!)}`).join('');
-  const part = filled && filled !== 'stand' ? data.moments.slice(SLIP_PARTS.indexOf(filled), SLIP_PARTS.indexOf(filled) + 2) : [], [a, b] = part;
+  const rail = (minutes: readonly (number | null)[], high: number) => runs(minutes).filter((run) => run.length > 1).map((run) => `M${x(run[0])} ${high}H${x(run.at(-1)!)}`).join('');
+  const cells = cellsIn(data, x), parts = at.you + PARTS_AT, flown = moments.map((m) => m.flown), seen = flown.reduce<number>((last, m, i) => (known(m) ? i : last), -1);
+  // Without its end it goes on as far as it was recorded.
+  const recorded = seen >= 0 && seen < 4 && known(data.end ?? null) && data.end! > flown[seen]! ? [...flown.slice(0, seen + 1), data.end!] : flown;
   return (
     <>
       <Cities cities={cities} left={box.left} right={box.width} floor={at.ground} width={Math.min(CITY, (box.right - box.left) * SHARE)} />
-      {part.length > 0 && known(a.plan) && known(b.plan) && known(a.flown) && known(b.flown) && <path className="wl-evening-slip__chosen" data-part={filled} d={`M${x(Math.min(a.plan, b.plan))} ${at.plan}H${x(b.plan)}L${x(b.flown)} ${at.you}H${x(a.flown)}Z`} />}
+      {box.width < LIST ? <Cells cells={cells} marked={data.marked} top={parts} height={BARE} /> : <path className="wl-evening-slip__stem" d={flown.filter(known).map((minute) => `M${x(minute)} ${at.you}V${parts}`).join('')} />}
       <WindStream ways={flying} ground={at.ground} narrow={narrow} />
       <path className="wl-evening-slip__thin" d={`M${box.left} ${at.ground}H${box.width}`} />
       <path className="wl-evening-slip__plan" d={way(drawnLine(heightLine(plan)))} />
@@ -247,14 +258,14 @@ function draw(data: Drawn, box: Box) {
       {rough.shakes && <path className="wl-evening-slip__rough" d={rough.shakes} />}
       {stream && stream.atc.length > 0 && <path className="wl-evening-slip__atc" d={stream.atc.map((a) => `M${x(a.from)} ${at.you}H${x(a.to)}`).join('')} />}
       <path className="wl-evening-slip__plan" data-rail="" d={rail(moments.map((m) => m.plan), at.plan)} />
-      <path className="wl-evening-slip__flown" data-rail="" d={rail(moments.map((m) => m.flown), at.you)} />
+      <path className="wl-evening-slip__flown" data-rail="" d={rail(recorded, at.you)} />
       {marked}
       {moments.map((m, i) => i > 0 && known(m.plan) && known(m.flown) && <path className="wl-evening-slip__thin" data-slip="" d={`M${x(m.plan)} ${at.plan}L${x(m.flown)} ${at.you}`} key={m.name} />)}
       {moments.map((m) => known(m.plan) && <circle className="wl-evening-slip__at" cx={x(m.plan)} cy={at.plan} r="3.5" key={m.name} />)}
       {moments.map((m, i) => known(m.flown) && <Dot x={x(m.flown)} y={at.you} kind="in" newest={i === moments.length - 1} key={m.name} />)}
       <text className="wl-chart__word" x="0" y={at.plan + 5}>{rails.plan}</text>
       <text className="wl-chart__word wl-chart__word--strong" x="0" y={at.you + 5}>{rails.flown}</text>
-      {timesOf(data, x, box).map((t) => <text className="wl-chart__word" data-moment={t.i} x={t.x} y={at.you + 24} textAnchor={t.anchor} key={t.i}>{t.name}<tspan className="wl-chart__word--strong">{t.time}</tspan></text>)}
+      {timesOf(data, x, box).map((t) => <text className="wl-chart__word wl-evening-slip__over" data-moment={t.i} x={t.x} y={at.you + 24} textAnchor={t.anchor} key={t.i}>{t.name}<tspan className="wl-chart__word--strong">{t.time}</tspan></text>)}
       {most}
       {over.length === rough.words.length && over.map((w) => <text className="wl-chart__word wl-evening-slip__over" data-rough="" x={w.x} y={w.y} textAnchor={w.anchor} key={w.x}>{w.text}</text>)}
     </>
@@ -268,36 +279,61 @@ const signsOf = (words: EveningSlipProps['signs'], { plan, moments, mark, stream
   ...(mark && mark.kind !== 'part' ? [{ kind: { drawn: mark.kind === 'stretch' && mark.plan !== mark.flown ? <path className="wl-evening-slip__mark" data-kind="stretch" d="M1 8H23" /> : <circle className="wl-evening-slip__mark" cx="12" cy="8" r="6" />, air: mark.kind === 'stretch' && mark.plan !== mark.flown ? 0 : 4 }, text: words.mark }] : []),
 ];
 
+type Pressed = Pick<EveningSlipProps, 'parts' | 'partsLabel' | 'here' | 'value' | 'press' | 'onPick'> & { opens: boolean };
+/** One part to press: a row of the list, or words at a place of the band. `cell`: the place of its cell, seen from these words. */
+function PartPress({ id, all: { parts, here, value, press, onPick, opens }, look, last, at, cell }: { id: Part; all: Pressed; look?: 'cell' | 'under'; last?: boolean; at?: { left: number; width: number }; cell?: { left: number; width: number } }) {
+  const { name, figure, difference } = parts[id]!;
+  return (
+    <button type="button" className="wl-evening-slip__part" data-look={look} data-last={last || undefined} style={at} aria-pressed={here === id} aria-expanded={opens ? value === id : undefined} data-press={press} value={id} onClick={() => onPick(id)}>
+      {cell && <span className="wl-evening-slip__reach" style={cell} />}
+      <span className="wl-evening-slip__name">{name}</span>{figure && <> <span className="wl-evening-slip__figure">{figure}{difference && <> <span className="wl-evening-slip__name">{difference}</span></>}</span></>}
+    </button>
+  );
+}
+/** The parts right under their place in the drawing. One too short for its words has them under it, with a line from its cell. */
+function Band({ data, box, all }: { data: Drawn; box: Box; all: Pressed }) {
+  const { x } = placesIn(data, box), cells = cellsIn(data, x), texts = PARTS.map((id) => { const part = all.parts[id]; return part && [part.name, [part.figure, part.difference].filter(Boolean).join(' ')] as const; });
+  const words = wordsOf(cells, data.moments.map((m) => m.flown), texts, x, box.left, box.right);
+  return (
+    <div className="wl-evening-slip__band" role="group" aria-label={all.partsLabel} style={{ height: words.some((w) => !w.inside) ? BAND : CELL }}>
+      <svg className="wl-evening-slip__cells" aria-hidden="true"><Cells cells={cells} marked={data.marked} top={0} height={CELL} /><path className="wl-evening-slip__stem" d={words.map((w) => w.tie).join('')} /></svg>
+      {words.map(({ part, left, width, inside, last }) => {
+        const cell = inside ? undefined : cells.find((c) => c.part === part);
+        return <PartPress id={PARTS[part]} all={all} look={inside ? 'cell' : 'under'} last={last} at={{ left, width }} cell={cell && { left: cell.left - left, width: cell.right - cell.left }} key={part} />;
+      })}
+    </div>
+  );
+}
+
 /** One evening from Dispatch to on stand: the flight over its plan, the plan's times over yours with the slip between them, and its parts to press. */
 export function EveningSlip({ label, parts, partsLabel, here, value, press, onPick, signs, empty, aircraft = null, high, moves, now, children, ...data }: EveningSlipProps) {
-  const { mark, moments, stream } = data, said = value ?? here;
+  const { mark, moments, stream } = data, said = value ?? here, all = { parts, partsLabel, here, value, press, onPick, opens: children !== undefined };
   const nothing = moments.every((m) => m.plan === null && m.flown === null), minute = moves ? moves.at[moves.now] : aircraft, named = [label, mark && mark.kind !== 'part' && mark.said, stream?.said].filter(Boolean).join(' ');
-  return (
-    <div>
-      <Chart label={named} data={{ ...data, filled: here }} draw={draw} over={minute === null ? undefined : (all, box) => <Aircraft data={all} box={box} minute={minute} stands={high} />} table={table} edges={edges} under={under} height={(width) => (width < NARROW ? SMALL : WIDE).all} empty={nothing ? empty : undefined}
-        pick={moves && { of: () => moves.at.map((at, i) => ({ id: `${at}`, name: i === moves.now ? moves.words : '', said: null })), value: `${minute}`, name: moves.name, nearest: nearestTo(moves.at), press: moves.press, onPick: (id) => moves.onPick(Number(id)), pressed: true, drag: true }} />
+  const words = (list: boolean) => (
+    <>
       {now && !nothing && (
-        <div className="wl-evening-slip__now" data-ground={now.ground || undefined} data-v={now.wire}>
-          <WindRound wind={now.wind} />
+        <div className="wl-evening-slip__now" data-list={list || undefined} data-v={now.wire}>
           <div className="wl-evening-slip__beside">
             <dl className="wl-evening-slip__values">
-              {now.values.map((v) => <div data-air={v.air} key={v.id}><dt className="wl-evening-slip__name">{v.name}</dt><dd className="wl-evening-slip__value">{v.text}{v.under && <> <span className="wl-evening-slip__under">{v.under}</span></>}</dd></div>)}
+              {now.values.map((v) => <div key={v.id}><dt className="wl-evening-slip__name">{v.name}</dt><dd className="wl-evening-slip__value">{v.text}{v.under && <> <span className="wl-evening-slip__under">{v.under}</span></>}</dd></div>)}
             </dl>
             {now.children}
           </div>
+          {!list && <WindRound wind={now.wind} />}
         </div>
       )}
-      <div className="wl-evening-slip__parts" role="group" aria-label={partsLabel}>
-        {([...SLIP_PARTS, 'stand'] as const).map((id) => parts[id] && (
-          <button type="button" className="wl-evening-slip__part" aria-pressed={here === id} aria-expanded={children === undefined ? undefined : value === id} data-press={press} value={id} onClick={() => onPick(id)} key={id}>
-            <span className="wl-evening-slip__name">{parts[id].name}</span>{' '}
-            <span className="wl-evening-slip__figure">{parts[id].figure}{parts[id].difference && <> <span className="wl-evening-slip__name">{parts[id].difference}</span></>}</span>
-          </button>
-        ))}
-      </div>
+      {list && <div className="wl-evening-slip__parts" role="group" aria-label={partsLabel}>{PARTS.map((id) => parts[id] && <PartPress id={id} all={all} key={id} />)}</div>}
       <p className="wl-evening-slip__say" role="status">{said && parts[said]?.say}</p>
       {children}
-      {!nothing && <ChartKey signs={signsOf(signs, data)} />}
+    </>
+  );
+  // Whether the parts have room at the drawing follows from its width.
+  const under = (drawn: Drawn, box: Box) => <>{box.width >= LIST && <Band data={drawn} box={box} all={all} />}{isEarly(drawn) && <p className="wl-chart__said">{data.early}</p>}{words(box.width < LIST)}</>;
+  return (
+    <div>
+      <Chart label={named} data={{ ...data, marked: here }} draw={draw} over={minute === null ? undefined : (all, box) => <Aircraft data={all} box={box} minute={minute} stands={high} />} table={table} edges={edges} under={under} height={highOf} empty={nothing ? empty : undefined}
+        pick={moves && { of: () => moves.at.map((at, i) => ({ id: `${at}`, name: i === moves.now ? moves.words : '', said: null })), value: `${minute}`, name: moves.name, nearest: nearestTo(moves.at), press: moves.press, onPick: (id) => moves.onPick(Number(id)), pressed: true, drag: true }} />
+      {nothing ? words(true) : <ChartKey signs={signsOf(signs, data)} />}
     </div>
   );
 }
