@@ -233,7 +233,7 @@ public sealed class FilingStepsTests
     {
         const string form = "Look at the form", site = "Look at myVATSIM", myself = "File it myself", did = "wayPoint did not file: ", onForm = " File it on the form.", over = " Look over the form, then file it there.";
         static string Once(string field) => $" Correct the {field} on the form if it is wrong, then file it there.";
-        const string unknown = "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", notRecorded = "wayPoint can't save the press, so it did not press. File your plan on myVATSIM yourself.";
+        const string unknown = "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", notRecorded = "wayPoint can't save the flight, so it did not press. File your plan on myVATSIM yourself.";
         var flow = new PlanFlow("f1", new(Tools.SimBriefVatsim, "XEXA", "XEXB", T0), [], plugins: Support.BuiltIns());
         flow.Read(Plans.Read("matching.json", SimBriefAddress.StaticId("f1")), T0.AddSeconds(40));
         (FilingStep Step, string Line, string? Open)[] stops =

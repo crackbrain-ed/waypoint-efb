@@ -756,7 +756,7 @@ public sealed partial class PlanFlow
         if (NoPlanComes || _picked is null) return;
         if (_asks[AskId.MakePlan].Open && Judged(_picked) is Verdict.Tonights)
             Close(events, AskId.MakePlan, "seen",
-                $"Plan made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
+                $"Plan read {(Record?.PickedAt ?? now).UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
 
         if (_asks.TryGetValue(AskId.LoadAtOrigin, out var load) && load.Open)
         {
@@ -827,9 +827,9 @@ public sealed partial class PlanFlow
                 return new("otherFlight", $"{_planner.Planner}'s latest plan is another flight");
             var held = Loads?.PlanId;
             if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
-            if (_matched is { Equal: true }) return new("cantTell", $"Can't tell: two plans in {_planner.Planner} fit this flight");
-            if (Newer) return new("cantTell", $"Can't tell: {_planner.Planner} has a newer plan{(_unsure ? "" : " for this flight")}");
-            return held is not null || _readWorked ? new("current", !_byValues ? "Plan is current" : $"Plan is current, matched by {PlanMatch.By(_picked, _pick)}") : new("cantTell", "Plan not read again yet");
+            if (_matched is { Equal: true }) return new("cantTell", $"Two plans in {_planner.Planner} fit this flight");
+            if (Newer) return new("cantTell", $"{_planner.Planner} has a newer plan{(_unsure ? "" : " for this flight")}");
+            return held is not null || _readWorked ? new("current", !_byValues ? "Plan is current" : $"Plan is current, matched by {PlanMatch.By(_picked, _pick)}") : new("cantTell", "Not read again yet");
         }
     }
 
@@ -992,7 +992,7 @@ public sealed partial class PlanFlow
             ? new("atOrigin", "matches", $"at {at}")
             : _picked is null ? new("atOrigin", "waiting", "no plan yet")
             : _picked.Origin.Lat is null || _picked.Origin.Lon is null
-                ? new("atOrigin", "cantTell", $"Can't tell: the plan has no position for {at}")
+                ? new("atOrigin", "cantTell", $"Not known: the plan has no position for {at}")
             : Standing && FromOriginNm is { } nm
                 ? nm <= AtOriginNm ? new("atOrigin", "matches", $"at {at}")
                     : new("atOrigin", "differs", $"{Math.Round(nm).ToString("N0", CultureInfo.InvariantCulture)} NM from {at}", nm)
@@ -1014,8 +1014,8 @@ public sealed partial class PlanFlow
                 : string.IsNullOrEmpty(reg) ? $"{type} without a registration" : $"{type} {reg}";
             return new("aircraft", "differs", $"plan has {plan}, you picked {_pick.AircraftType} {_pick.Registration}");
         }
-        if (string.IsNullOrEmpty(reg)) return new("aircraft", "cantTell", "Can't tell: the plan has no registration");
-        if (string.IsNullOrEmpty(type)) return new("aircraft", "cantTell", "Can't tell: the plan has no type");
+        if (string.IsNullOrEmpty(reg)) return new("aircraft", "cantTell", "Not known: the plan has no registration");
+        if (string.IsNullOrEmpty(type)) return new("aircraft", "cantTell", "Not known: the plan has no type");
         return new("aircraft", "matches", $"{type} {reg}");
     }
 

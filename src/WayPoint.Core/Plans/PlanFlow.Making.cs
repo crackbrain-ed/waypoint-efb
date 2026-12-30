@@ -108,7 +108,7 @@ public sealed partial class PlanFlow
             MakingAt.Closed => $"{planner}'s page is closed.",
             MakingAt.Limited when PressMade => $"{step.Shown} {MayBeThere} Generate it only if it is missing.",
             MakingAt.Limited => $"{step.Shown} {MakingAgainWords} then, or generate the plan in your browser.",
-            MakingAt.NotRecorded => $"wayPoint can't save right now, so it did not press {button}. Press it there.",
+            MakingAt.NotRecorded => $"wayPoint can't save the flight, so it did not press {button}. Press it there.",
             MakingAt.Reading => $"{planner} has generated it.",
             MakingAt.Changed => $"Your flight or {planner} ID changed, so wayPoint did not press {button}. {planner}'s form needs filling in again.",
             MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet. Press I've generated it.",

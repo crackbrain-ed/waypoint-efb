@@ -445,7 +445,7 @@ public sealed class ConnectTakenBackTests
         Assert.True(await pipe.Run.Host.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(1)));
         await pipe.Say("taken 1");
         await off;
-        if (how == "switch") Assert.Equal("vPilot did not say it connected: look in vPilot.", await pipe.Line());
+        if (how == "switch") Assert.Equal("Not known if vPilot connected. Look there.", await pipe.Line());
         Assert.True(await pipe.Next(TimeSpan.FromMilliseconds(500)) is null or "");
     }
 

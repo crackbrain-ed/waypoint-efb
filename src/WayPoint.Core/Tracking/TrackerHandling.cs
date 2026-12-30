@@ -492,7 +492,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (step != TrackerStep.Start) return (null, true);
         if (f.SimRunning == false) return ("Waiting for the sim to be unpaused.", false);
         if (f.SimRunning is null) return ("Waiting for data from MSFS.", true);
-        return ReadyToStart(f) ? (null, true) : ("Waiting for the aircraft to stand at its departure airport.", false);
+        return ReadyToStart(f) ? (null, true) : ("Waiting for the aircraft at its departure airport.", false);
     }
 
     /// <summary>What the one press that is made waits for; null without one.</summary>

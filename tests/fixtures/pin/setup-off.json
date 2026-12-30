@@ -70,7 +70,7 @@
       {
         "id": "vatsim",
         "name": "VATSIM",
-        "does": "wayPoint checks your flight plan; you press Submit",
+        "does": "You file your plan; wayPoint checks it",
         "byWayPoint": true,
         "state": "account",
         "control": {"kind":"account","on":true,"enabled":true},
@@ -141,7 +141,7 @@
       {
         "id": "fr24",
         "name": "Flightradar24",
-        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "does": "Finds the real flight on your route for the debrief. Without a key it uses a free source",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":false,"enabled":true},
@@ -224,7 +224,7 @@
       {
         "id": "fr24",
         "name": "Flightradar24",
-        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "does": "Finds the real flight on your route for the debrief. Without a key it uses a free source",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":false,"enabled":true},
@@ -246,7 +246,7 @@
       {
         "id": "vatsim",
         "name": "VATSIM",
-        "does": "wayPoint checks your flight plan; you press Submit",
+        "does": "You file your plan; wayPoint checks it",
         "byWayPoint": true,
         "state": "account",
         "control": {"kind":"account","on":true,"enabled":true},
@@ -297,7 +297,7 @@
       {
         "id": "fr24",
         "name": "Flightradar24",
-        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "does": "Finds the real flight on your route for the debrief. Without a key it uses a free source",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":false,"enabled":true},
@@ -350,7 +350,7 @@
       {
         "id": "fr24",
         "name": "Flightradar24",
-        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "does": "Finds the real flight on your route for the debrief. Without a key it uses a free source",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":false,"enabled":true},
@@ -382,7 +382,7 @@
       {
         "id": "fr24",
         "name": "Flightradar24",
-        "does": "Finds the real flight on your route for the debrief; without a key a free source is used",
+        "does": "Finds the real flight on your route for the debrief. Without a key it uses a free source",
         "byWayPoint": true,
         "state": "notSetUp",
         "control": {"kind":"account","on":false,"enabled":true},

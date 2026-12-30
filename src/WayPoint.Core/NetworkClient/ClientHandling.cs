@@ -159,7 +159,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     private (string Line, bool EndsByItself)? Wait(ClientFacts f) =>
         f.SimPaused ? ($"Waiting for the sim to be unpaused. Then wayPoint connects {Client}.", false)
         : !f.SimRunning ? ($"Waiting for MSFS. Then wayPoint connects {Client}.", true)
-        : !f.AtOrigin || !f.OnGround ? ($"Waiting for the aircraft to stand at its departure airport. Then wayPoint connects {Client}.", false)
+        : !f.AtOrigin || !f.OnGround ? ($"Waiting for the aircraft at its departure airport. Then wayPoint connects {Client}.", false)
         : !f.FilingAgrees ? ($"Waiting for a matching flight plan on {Network}. Then wayPoint connects {Client}.", false)
         : !f.ScreenSeen ? ($"Waiting for an open, unlocked screen. Then wayPoint connects {Client}.", false) : null;
 
@@ -323,7 +323,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
                     : $"{Client} says the sim isn't ready yet. wayPoint keeps asking.";
             case End.SimNotReady: return $"{Client} says the sim isn't ready, so wayPoint stopped asking. Connect there, or press Try again.";
             case End.Failed: return $"{Client} did not connect. Connect there, or press Try again.";
-            case End.NotRecorded: return $"wayPoint can't save that it asked, so it did not ask: connect in {Client}.";
+            case End.NotRecorded: return $"wayPoint can't save the flight, so it did not connect. Connect in {Client}.";
             case End.NoAnswer: return $"{Client} didn't answer. If it isn't connected, connect there.";
             case End.NoEvent: return names.NoEventLine;
             case End.NoFeed: return $"Not known if you are on {Network}: look in {Client}.";
@@ -351,7 +351,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
             End.Sent => $"wayPoint asked {Client} to disconnect.",
             End.Stopped => $"Stopped. Disconnect in {Client} when you like.",
             End.SimNotReady or End.Failed or End.AlreadyConnected => $"{Client} did not disconnect. Disconnect there.",
-            End.NotRecorded => $"wayPoint can't save that it asked, so it did not ask: disconnect in {Client}.",
+            End.NotRecorded => $"wayPoint can't save the flight, so it did not disconnect. Disconnect in {Client}.",
             End.NoAnswer => $"{Client} didn't answer. Look there.",
             End.NoEvent => $"Not known if {Client} disconnected. Look there.",
             _ => null,

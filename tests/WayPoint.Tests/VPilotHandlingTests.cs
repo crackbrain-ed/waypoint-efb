@@ -117,8 +117,8 @@ public sealed class VPilotHandlingTests
         Assert.Equal("vPilot did not connect. Connect there.", Support.Client.AnswerLine(VPilotAnswer.Failed));
 
     [Theory]
-    [InlineData(true, "wayPoint can't save that it asked, so it did not ask: connect in vPilot.")]
-    [InlineData(false, "wayPoint can't save that it asked, so it did not ask: disconnect in vPilot.")]
+    [InlineData(true, "wayPoint can't save the flight, so it did not connect. Connect in vPilot.")]
+    [InlineData(false, "wayPoint can't save the flight, so it did not disconnect. Disconnect in vPilot.")]
     public void A_command_that_could_not_be_saved_is_not_said_to_have_failed_in_vPilot(bool connect, string said)
     {
         var facts = connect ? Ready() : Parked();
@@ -177,7 +177,7 @@ public sealed class VPilotHandlingTests
         Look(Ready(), 29);
         Assert.Equal("wayPoint asked vPilot to connect.", _handling.Words.Connect);
         Look(Ready(), 2);
-        Assert.Contains("did not say it connected", _handling.Words.Connect);
+        Assert.Contains("Not known if vPilot connected", _handling.Words.Connect);
         // A late event still counts, and then the feed has three minutes.
         Look(Ready() with { Link = On });
         Assert.Contains("waiting for VATSIM", _handling.Words.Connect);

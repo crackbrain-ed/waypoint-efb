@@ -187,7 +187,7 @@ public sealed class NoDeadEndsTests
     [Theory]
     [InlineData("paused", "Waiting for the sim to be unpaused. Then wayPoint connects vPilot.")]
     [InlineData("sim", "Waiting for MSFS. Then wayPoint connects vPilot.")]
-    [InlineData("airport", "Waiting for the aircraft to stand at its departure airport. Then wayPoint connects vPilot.")]
+    [InlineData("airport", "Waiting for the aircraft at its departure airport. Then wayPoint connects vPilot.")]
     [InlineData("filing", "Waiting for a matching flight plan on VATSIM. Then wayPoint connects vPilot.")]
     [InlineData("screen", "Waiting for an open, unlocked screen. Then wayPoint connects vPilot.")]
     public void A_cut_countdown_says_on_what_it_waits_and_starts_again(string what, string said)
@@ -257,7 +257,7 @@ public sealed class NoDeadEndsTests
     [Theory]
     [InlineData("paused", "Waiting for the sim to be unpaused. Then wayPoint starts the flight in Pegasus.")]
     [InlineData("noData", "Waiting for data from MSFS. Then wayPoint starts the flight in Pegasus.")]
-    [InlineData("airport", "Waiting for the aircraft to stand at its departure airport. Then wayPoint starts the flight in Pegasus.")]
+    [InlineData("airport", "Waiting for the aircraft at its departure airport. Then wayPoint starts the flight in Pegasus.")]
     [InlineData("ready", "wayPoint starts the flight in Pegasus once your booking shows there.")]
     public void The_start_ask_says_on_what_it_waits(string what, string said)
     {

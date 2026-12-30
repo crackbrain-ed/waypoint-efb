@@ -119,7 +119,7 @@ public sealed class ExamplePlannerTests
         plans = $"{Good()}\n{Good("b", made: 110)}";
         flow.Read(await PluginPlans.Of(registry).ReadLatestAsync(Id, default), At(120));
         Assert.Equal("a", flow.Picked!.RequestId);
-        Assert.Equal(("cantTell", "Can't tell: two plans in Example Planner fit this flight"), (flow.ReadView.Status!.State, flow.ReadView.Status.Line));
+        Assert.Equal(("cantTell", "Two plans in Example Planner fit this flight"), (flow.ReadView.Status!.State, flow.ReadView.Status.Line));
         Assert.False(flow.FilingChecksPass);
     }
 

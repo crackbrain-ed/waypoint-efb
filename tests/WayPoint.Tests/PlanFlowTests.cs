@@ -150,7 +150,7 @@ public sealed partial class PlanFlowTests
         var effects = flow.Read(Plans.Read("matching.json", Static), At(40));
         Assert.Equal([EventKind.PlanPicked, EventKind.AskSeen], effects.Events.Select(e => e.Kind));
         var ask = Ask(flow, "makePlan");
-        Assert.Equal(("seen", "Plan made 10:00Z, XEXA to XEXB."), (ask.State, ask.Fact));
+        Assert.Equal(("seen", "Plan read 10:00Z, XEXA to XEXB."), (ask.State, ask.Fact));
         Assert.Equal("current", Ask(flow, "loadAtOrigin").State);
         Assert.Equal("Load the XTWN at XEXA", Ask(flow, "loadAtOrigin").Title);
     }

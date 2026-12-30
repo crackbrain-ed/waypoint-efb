@@ -319,7 +319,7 @@
         "readAt": null,
         "report": null,
         "text": null,
-        "why": "wayPoint can\u0027t tell if Active Sky runs.",
+        "why": "wayPoint doesn\u0027t know if Active Sky is running.",
         "differs": null
       }
     },

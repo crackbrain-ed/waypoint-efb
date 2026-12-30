@@ -107,7 +107,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         var id = Start();
         _fails.Fail = true;
         Assert.False(_session.MayPress(id, At(1)));
-        Assert.Equal("wayPoint can't save right now, so it did not press Generate Flight. Press it there.", Ask().Line);
+        Assert.Equal("wayPoint can't save the flight, so it did not press Generate Flight. Press it there.", Ask().Line);
         Assert.False(_session.MayPress(id, At(30)));
         // It did not press, and nothing says that it did.
         _session.Making(id, new(MakingAt.Closed));

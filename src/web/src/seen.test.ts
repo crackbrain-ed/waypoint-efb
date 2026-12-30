@@ -6,7 +6,7 @@ import { NOTHING_SEEN, saidBy, seenNow } from './seen.ts';
 
 test('the plan is told before the others that close with it, and one snapshot tells one thing', () => {
   const s = load('vatsim-connected'), before = { ...NOTHING_SEEN, flight: s.flight!.id, open: ['connect', 'makePlan'] }, { seen, tell } = seenNow(before, s, false);
-  assert.equal(tell!.body, 'Plan made 10:00Z, XEXA to XEXB.');
+  assert.equal(tell!.body, 'Plan read 10:00Z, XEXA to XEXB.');
   assert.equal(seenNow(seen, s, false).tell, null, 'the same snapshot again tells nothing');
 });
 

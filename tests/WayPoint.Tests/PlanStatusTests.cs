@@ -13,10 +13,10 @@ public sealed partial class PlanFlowTests
         flow.ReadView.Status is { } s ? (s.State, s.Line) : null;
 
     private static readonly (string, string)? Current = ("current", "Plan is current");
-    private static readonly (string, string)? CantTell = ("cantTell", "Plan not read again yet");
+    private static readonly (string, string)? CantTell = ("cantTell", "Not read again yet");
     private static readonly (string, string)? OtherFlight = ("otherFlight", "SimBrief's latest plan is another flight");
     private static readonly (string, string)? OtherInAny2Gsx = ("any2GsxOther", "Any2GSX holds another plan");
-    private static readonly (string, string)? NewerForThis = ("cantTell", "Can't tell: SimBrief has a newer plan for this flight");
+    private static readonly (string, string)? NewerForThis = ("cantTell", "SimBrief has a newer plan for this flight");
 
     private static PlanAnswer NewerTonight(PlanFlow flow) => new PlanAnswer.Got(flow.Picked! with { RequestId = "900000077" }, "{}");
 

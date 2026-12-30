@@ -165,7 +165,7 @@ public static class FlyNext
         { Reason: "noFlight" } => "No flight with wayPoint yet.",
         { Reason: "reading" } => "Your flights are still being read.",
         { Reason: "notKnown" } => "Your last flight ended at an airport wayPoint does not know. The sim is not read now.",
-        _ => "Can't tell where your last flight ended. The sim is not read now.",
+        _ => "wayPoint doesn't know where your last flight ended. The sim is not read now.",
     };
 
     /// <summary>Why it is offered, with what it counts. The page puts the route and the day before it.</summary>

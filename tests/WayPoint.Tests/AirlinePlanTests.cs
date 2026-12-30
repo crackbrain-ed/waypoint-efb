@@ -76,10 +76,10 @@ public sealed class AirlinePlanTests
     {
         var flow = NewFlow();
         flow.Read(new PlanAnswer.Got(Tagged("vamsys.json") with { Registration = null }, "{}"), At(40));
-        Assert.Equal(("cantTell", "Can't tell: the plan has no registration"), (flow.Checks().Last().State, flow.Checks().Last().Note));
+        Assert.Equal(("cantTell", "Not known: the plan has no registration"), (flow.Checks().Last().State, flow.Checks().Last().Note));
         var other = NewFlow();
         other.Read(new PlanAnswer.Got(Tagged("vamsys.json") with { AircraftIcao = null }, "{}"), At(40));
-        Assert.Equal("Can't tell: the plan has no type", other.Checks().Last().Note);
+        Assert.Equal("Not known: the plan has no type", other.Checks().Last().Note);
     }
 
     [Fact]
@@ -274,7 +274,7 @@ public sealed class AirlinePlanTests
         flow.Read(Newer(), At(4100));
 
         Assert.Equal("900000002", flow.Record!.RequestId);
-        Assert.Equal("Plan made 11:05Z, XEXA to XEXB.", Ask(flow, "makePlan").Fact);
+        Assert.Equal("Plan read 11:08Z, XEXA to XEXB.", Ask(flow, "makePlan").Fact);
         Assert.Equal(filing, flow.StateOf(AskId.SubmitFiling));
     }
 
@@ -307,7 +307,7 @@ public sealed class AirlinePlanTests
 
         var restarted = new PlanFlow(Id, start, Flow, Pick, plugins: SimBriefPlugged.Quiet);
         restarted.Restore(flow.Record, Rows(flow));
-        Assert.Equal(("seen", "Plan made 11:05Z, XEXA to XEXB."), (restarted.StateOf(AskId.MakePlan), Ask(restarted, "makePlan").Fact));
+        Assert.Equal(("seen", "Plan read 11:08Z, XEXA to XEXB."), (restarted.StateOf(AskId.MakePlan), Ask(restarted, "makePlan").Fact));
         Assert.Equal("open", restarted.StateOf(AskId.SubmitFiling));
         restarted.Read(Newer("900000003", "2026-01-10T11:10:00Z"), At(4300));
         Assert.Equal("900000002", restarted.Record!.RequestId);
