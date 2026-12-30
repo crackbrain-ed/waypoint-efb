@@ -33,7 +33,9 @@ public sealed class SessionTests : IDisposable
     [Fact]
     public void Resume_never_shows_Prepare_on_a_flown_flight()
     {
-        Airborne().Close().Connect().Parked(10);
+        Airborne().Climb(60, 2600);
+        var lon = _rig.T * 0.001 - 25;
+        _rig.Close().Connect().Run(10, _ => Ground(lon: lon));
         Assert.Equal(S.Prepare, _rig.Now.Stage.Id);
 
         Assert.Equal(CommandResult.Ok, _rig.Session.Resume(_rig.Id, At(_rig.T)));
@@ -321,7 +323,7 @@ public sealed class SessionTests : IDisposable
         _rig.Load().Run(6, _ => Ground(lat: 30, lon: 30)).Run(5, t => Ground(10, true, 30, 30 + t * 1e-5));
         var interruption = _rig.Now.Flight!.Interruption!;
         Assert.Equal((EndEffect.NewFlight, 2, null), (interruption.OnEnd, interruption.KeptFlights, interruption.DroppedSince));
-        Assert.Equal(interruption.RecordingSince, interruption.KeptSince);
+        Assert.Null(interruption.RecordingSince);
 
         Assert.Equal(CommandResult.Ok, _rig.Session.EndAsIncomplete(old, At(_rig.T)));
 

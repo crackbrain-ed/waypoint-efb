@@ -1779,7 +1779,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         return last!;
     }
 
-    /// <param name="until">2700 is on the taxi in, 2600 on the approach, 1400 in the cruise: from there the stand can't be reached in the time wayPoint was away.</param>
+    /// <param name="until">2700 is on the taxi in, 2600 on the approach, 1400 in the cruise: from there the stand can't be reached in the time wayPoint was away, and Resume waits.</param>
     [Theory]
     [InlineData(2600, true, "the destination", true)]
     [InlineData(2700, true, "the destination", true)]
@@ -1829,12 +1829,14 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
         }
         Seconds(10);
-        Assert.Equal(at == "the departure" ? FlightStatus.Open : FlightStatus.Completed, Flight().Status);
+        var elsewhere = until == 1400;
+        Assert.Equal(elsewhere ? FlightStatus.Interrupted : at == "the departure" ? FlightStatus.Open : FlightStatus.Completed, Flight().Status);
+        if (at == "the departure") Assert.Equal(EndKind.Returned, End().Kind);
         Log(TrackerSign.Completed);
 
         Assert.Equal(sent ? TrackerStep.Complete : null, Press(end));
         Assert.Equal(sent ? TrackerStep.Submit : null, Press(Summary));
-        if (sent || at == "the departure") return;
+        if (sent || elsewhere || at == "the departure") return;
 
         var yours = at == "another airport"
             ? "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself."
@@ -1912,6 +1914,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("silent until it taxis", false)]
     [InlineData("silent from the touchdown on", true)]
     [InlineData("connected anew", false)]
+    [InlineData("loaded on the stand, its engines running", false)]
     [InlineData("restarted", true)]
     [InlineData("restarted, the sim's start can't be read now", false)]
     [InlineData("restarted, the sim's start could not be read before", false)]
@@ -1966,6 +1969,15 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         else if (!seen) Quiet(90);
         if (how == "seen, then a long silence") Quiet(40 * 60);
         if (how == "connected anew") SimThere();
+        if (how.StartsWith("loaded", StringComparison.Ordinal))
+        {
+            _session.Handle(new SimFlightLoaded(_now, false, false));
+            SimSample Runs(SimSample s) => s with { EnginesRunning = [true, true, null, null] };
+            Feed(parked, Runs);
+            Assert.Equal(CommandResult.Ok, _session.Resume(id, _now));
+            for (var i = 0; i < 10; i++) Feed(parked, Runs);
+            Assert.Equal(FlightStage.TaxiIn, _session.Snapshot(_now).Stage.Id);
+        }
         if (how == "silent until it taxis") for (var i = 0; i < 10; i++) Feed(parked, s => s with { GroundSpeedKt = 12, EnginesRunning = [true, true, null, null] });
         if (how == "restarted, with more fuel") parked = parked with { Sample = parked.Sample with { FuelKg = last.Sample.FuelKg + 100 } };
         Seconds(parked, 15);
@@ -1991,6 +2003,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         var cruise = all.FindIndex(s => s.At > example.StartUtc.AddSeconds(1400));
         void Quiet(int seconds) => _session.Tick(_now = _now.AddSeconds(seconds));
         void Resume() => Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, _now));
+        void LastPlaceAgain()
+        {
+            Assert.True(Flight().Interruption is { ResumeWaiting: true, Elsewhere: not null });
+            _session.Handle(new SimFlightLoaded(_now, false, false));
+        }
 
         _now = example.StartUtc.AddSeconds(-90);
         OpenAgain();
@@ -2006,7 +2023,12 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             case "frozen for 2 min": _now = _now.AddSeconds(119); break;
             case "frozen for 40 s": Quiet(39); break;
             case "silent for 15 s, connected anew, far away": Quiet(15); SimThere(); cruise += 300; break;
-            case "frozen for 40 s, then far away": Quiet(39); cruise += 300; break;
+            case "frozen for 40 s, then far away":
+                Quiet(39);
+                Feed(all[cruise + 300], s => s);
+                Resume();
+                LastPlaceAgain();
+                break;
             case "frozen for 100 s at sim rate 4":
                 Feed(last, s => s with { SimRate = 4 });
                 Quiet(99);
@@ -2016,9 +2038,11 @@ public sealed class PegasusHandlingFactsTests : IDisposable
                 if (how.StartsWith("silent", StringComparison.Ordinal)) Quiet(how.Contains("15 s") ? 15 : 60);
                 OpenAgain();
                 if (how.EndsWith("10 min", StringComparison.Ordinal)) _now = _now.AddSeconds(510);
-                else cruise += 700;
                 Resume();
                 SimThere();
+                if (!how.EndsWith("far away", StringComparison.Ordinal)) break;
+                Feed(all[cruise + 700], s => s);
+                LastPlaceAgain();
                 break;
             case "frozen for longer, wayPoint restarted in it" or "wayPoint restarted, the old start read again" or "MSFS closed while wayPoint was":
                 if (how.StartsWith("frozen", StringComparison.Ordinal)) Quiet(121);
@@ -2061,7 +2085,6 @@ public sealed class PegasusHandlingFactsTests : IDisposable
                 "slewed down, on in the air" => i > touchdown - 60 && i < touchdown, "slewed down, on at the ground" => i == touchdown, _ => false,
             };
             Feed(last = all[i], s => s with { Slew = slews });
-            if (how == "frozen for 40 s, then far away" && i == cruise) Resume();
         }
         Assert.Equal(FlightStatus.Completed, Flight().Status);
         Log(TrackerSign.Completed);

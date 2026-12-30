@@ -90,12 +90,12 @@ internal static class Rule10
         return [.. gaps.Select(g => (g.From, Back(evening, moments, g.From) is { } back && back < g.To ? back : g.To))];
     }
 
-    /// <summary>The first reading a running core got after the gap began: no gap is longer. One that a crash made begins with what was not saved yet.</summary>
+    /// <summary>The first reading a running core got after the gap began: no gap is longer. What is read while the aircraft is elsewhere is not the flight's. One that a crash made begins with what was not saved yet.</summary>
     private static DateTimeOffset? Back(Evening evening, IReadOnlyList<Moment> moments, DateTimeOffset from)
     {
         var steps = moments.Zip(moments.Skip(1)).ToList();
         if (steps.FirstOrDefault(s => s.First.Run != s.Second.Run && from >= s.First.At - Written && from <= s.Second.At) is { Second: { } started }) from = started.At;
-        return evening.Truth.Readings.FirstOrDefault(r => r.At > from && !Rule2.Nowhere(r.Sample) && steps.Any(s => s.First.Run == s.Second.Run && r.At > s.First.At && r.At <= s.Second.At))?.At;
+        return evening.Truth.Readings.FirstOrDefault(r => r.At > from && !Rule2.Nowhere(r.Sample) && steps.Any(s => s.First.Run == s.Second.Run && r.At > s.First.At && r.At <= s.Second.At && s.Second.State?.Flight?.Interruption?.Elsewhere is null))?.At;
     }
 
     private static bool Near(List<long> track, DateTimeOffset at)
@@ -118,8 +118,9 @@ internal static class Rule10
             var id = was.Flight.Id;
             // "Stop Dispatch" speaks of a flight that has not moved. One that has is not taken away by it.
             if (Said(evening, before, m, id, [Words.Reset, Words.Restore, .. was.Flight.Active ? Array.Empty<string>() : [Words.StopDispatch]])) continue;
-            // These settle what came after an interruption. The flight itself stays.
-            var settled = Said(evening, before, m, id, Words.EndFlight, Words.Resume);
+            // These settle what came after an interruption, a Resume that waited when the aircraft is back. The flight itself stays.
+            var settled = Said(evening, before, m, id, Words.EndFlight, Words.Resume)
+                || (before.State?.Flight?.Interruption is { ResumeWaiting: true } && m.State?.Flight?.Interruption is null);
             if (m.Kept!.Of(id) is not { } now)
             {
                 yield return new("10c", m.Step, "flight", "a flight is gone, and the pilot did not say so");

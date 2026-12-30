@@ -301,7 +301,9 @@ public sealed class StageDetector
                 }
                 var stands = Confirmed("stand", flewHere ? parked : false, _rules.OnStandConfirm, at, dt, first, out _);
                 var taxis = Confirmed("taxi", !flewHere ? false : speed is { } moving ? moving >= _rules.TaxiMinKt : null, _rules.TaxiOutConfirm, at, dt, first, out _);
-                if (stands || taxis) Enter(FlightStage.TaxiIn, null, StageBasis.Inferred, changes);
+                // With its engines running, or not read, it may stand there for long.
+                var down = Confirmed("down", flewHere, _rules.OnStandConfirm, at, dt, first, out _) && !_s.Confirmations.ContainsKey("stand");
+                if (stands || taxis || down) Enter(FlightStage.TaxiIn, null, StageBasis.Inferred, changes);
                 // Since when it has stood is known only where the engines were seen going off.
                 if (stands) Enter(FlightStage.OnStand, _s.EnginesOffSince, StageBasis.Inferred, changes);
                 break;

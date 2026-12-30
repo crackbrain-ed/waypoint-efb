@@ -713,6 +713,8 @@ public sealed partial class FlightSession
         var parked = StaysOpen(flight);
         if (flight.Status == FlightStatus.Open && !parked) MarkInterrupted(flight, saved);
         else if (!flight.State.Stopped) ContactLost(flight, saved);
+        if (!parked) KeepOwnLast(flight);
+        (_fits, _unread) = (null, true);
         flight.ResumeRequestedAt = null;
         _detector = StageDetector.Restore(flight.State.Detector, _stageRules);
         _recorder.Touch();
@@ -733,6 +735,8 @@ public sealed partial class FlightSession
         flight.Status = FlightStatus.Interrupted;
         flight.InterruptedAt = at;
         flight.InterruptionCause = InterruptionCause.CoreRestart;
+        KeepOwnLast(flight);
+        (_fits, _unread) = (null, true);
         flight.State.Segment++;
         flight.State.SegmentCause = InterruptionCause.CoreRestart;
         _recorder.AddEvent(at, EventKind.Interrupted, 0, nameof(InterruptionCause.CoreRestart));
@@ -833,6 +837,7 @@ public sealed partial class FlightSession
     private void Replaced(InterruptionCause cause, DateTimeOffset at, DateTimeOffset? lost = null)
     {
         lost ??= LostSince(at);
+        _fits = null;
         // A countdown cut by an interruption is over. MSFS loading its flight interrupts nothing.
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
@@ -874,12 +879,17 @@ public sealed partial class FlightSession
             _recorder.AddEvent(at, EventKind.Interrupted, 0, cause.ToString());
             StopStarts(at);
         }
-        else if (flight.State.Stopped) return;
+        else if (flight.State.Stopped)
+        {
+            if (!IsElsewhere(flight, flight.State.Segment)) return;
+            flight.State.Stopped = false;
+        }
 
         if (flight.State.Kept.LastOrDefault() is { ReplacedAt: null } kept && kept.Segment == flight.State.Segment)
             (kept.ReplacedAt, kept.ReplacedBy) = (at, cause);
         (flight.State.SegmentFirstAt, flight.State.SegmentTitle) = (null, null);
         KeepFlown(flight);
+        KeepOwnLast(flight);
         flight.State.Segment++;
         flight.State.SegmentCause = cause;
         ContactLost(flight, lost.Value);
@@ -962,6 +972,7 @@ public sealed partial class FlightSession
             if (_position is { } p && Jumped(p, lat, lon, at, Math.Max(SimRateOf(_sample), SimRateOf(sample)))) Replaced(InterruptionCause.FlightReplaced, at);
             _position = (lat, lon, at);
         }
+        JudgePlace(at, sample);
 
         if (previous is null || at - previous > _rules.NoDataAfter) (_seenParked, _preparedBefore) = (false, false);
         if (FlightPresence.Moves(sample)) _preparedBefore = false;
@@ -1007,7 +1018,7 @@ public sealed partial class FlightSession
         else if (Waiting)
         {
             // Only the first try is made here; the tick makes the later ones.
-            if (usable && !_pickingUp) PickUp(at, sample);
+            if (usable && !_pickingUp && _fits != false) PickUp(at, sample);
         }
 
         _sample = sample = _own.Read(sample);
@@ -1088,6 +1099,7 @@ public sealed partial class FlightSession
         var flight = _flight!;
         var segment = flight.State.Segment;
         var open = flight.Status == FlightStatus.Open;
+        var elsewhere = !open && IsElsewhere(flight, segment);
         var active = FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample);
         var saveNow = false;
 
@@ -1108,7 +1120,7 @@ public sealed partial class FlightSession
         }
         if (!open)
         {
-            flight.State.RecordingSince ??= at;
+            if (!elsewhere) flight.State.RecordingSince ??= at;
             flight.State.SegmentFirstAt ??= at;
             flight.State.SegmentTitle ??= sample.AircraftTitle;
             var different = flight.State.SegmentCause is InterruptionCause.SimClosed or InterruptionCause.FlightReplaced;
@@ -1123,11 +1135,11 @@ public sealed partial class FlightSession
         var before = flight.State.Detector;
         var touched = before.Grounded == false && before.Confirmations.ContainsKey("flip");
         var landed = flight.Stages.LastOrDefault(s => s.Stage is not null)?.Stage == FlightStage.TaxiIn;
-        var changes = _detector!.Process(at, sample, _pause != 0, open && AwayFromDeparture(sample), open ? Plan?.Pushing : null,
+        var changes = _detector!.Process(at, sample, _pause != 0, open && (AwayFromDeparture(sample) || (_cameBack == flight.Id && _presence.IsUsable(sample))), open ? Plan?.Pushing : null,
             open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
-        saveNow |= MarkMoves(flight, at, sample, changes);
+        if (!elsewhere) saveNow |= MarkMoves(flight, at, sample, changes);
         foreach (var change in changes)
         {
             AddStage(change, at, segment);
@@ -1141,7 +1153,7 @@ public sealed partial class FlightSession
         if (flight.State.Detector.Grounded == false) flight.State.LandingUnknown = false;
         if (open && flight.State.Detector.Grounded == false) flight.State.OnlyRestartHid = false;
         // An observed landing, or a wheel on the ground in the last reading before the gap, was seen.
-        if (!landed && !touched && changes.Any(c => c is { Stage: FlightStage.TaxiIn, Basis: StageBasis.Inferred }))
+        if (!elsewhere && !landed && !touched && changes.Any(c => c is { Stage: FlightStage.TaxiIn, Basis: StageBasis.Inferred }))
             flight.State.LandingUnknown = !flight.State.OnlyRestartHid;
         if (offBlocks) FreezeChecks(flight, at);
         FollowLanding(flight, at, sample, previous);
@@ -1358,7 +1370,7 @@ public sealed partial class FlightSession
         if (Gaps.Open(old.Gaps) is not null) old.Gaps = Gaps.Lost(old.Gaps, flight.StartedAt, null, first);
         old.Gaps = [.. Gaps.Back(old.Gaps, flight.StartedAt, _rules.NoDataAfter), .. flight.Gaps.Select(g => g with { Segment = first + g.Segment })];
         // The first landing wins: a later flight that lands must not move it.
-        if (state.Stopped) state.LandedSegment ??= first - 1;
+        if (state.Stopped && !IsElsewhere(old, first - 1)) state.LandedSegment ??= first - 1;
         state.Stopped = flight.State.Stopped;
         _recorder.Touch();
         Append(held, first);
@@ -1411,7 +1423,7 @@ public sealed partial class FlightSession
         _generation++;
 
         var done = ResumeCompletes(flight);
-        if (!done && NoSimFlight)
+        if (!done && ResumeMustWait)
         {
             try { _recorder.Store.RequestResume(flight.Id, now); }
             catch (StoreException) { return CommandResult.StoreUnavailable; }
@@ -1429,12 +1441,15 @@ public sealed partial class FlightSession
     private bool Confirm(StoredFlight flight, DateTimeOffset now, bool done, StageDetector? detector, bool pickedUp)
     {
         var landed = flight.State.LandedSegment;
-        var rows = landed is null ? [] : TrackOf(flight);
+        var (ownFlight, away) = (Own(flight), (flight.State.Elsewhere ?? []).Select(e => e.Segment).ToList());
+        var others = flight.State.Kept.Where(k => away.Contains(k.Segment) && !(k.Segment > landed)).ToList();
+        var rows = landed is null && others.Count == 0 ? [] : TrackOf(flight);
+        var apart = Split(flight, now, others, rows, goesOn: false);
         var later = landed is null ? [] : Split(flight, now, flight.State.Kept.Where(k => k.Segment > landed).ToList(), rows);
         // With later flights the detector is the newest one's, not this flight's: it is left alone.
         if (later.Count == 0) landed = null;
-        var own = flight.Stages.Where(s => landed is null || s.Segment <= landed).ToList();
-        var flownFrom = FlownFrom(flight, landed);
+        var own = ownFlight.Stages.Where(s => landed is null || s.Segment <= landed).ToList();
+        var flownFrom = FlownFrom(ownFlight, landed);
         var dropped = PrepareAfterFlying(own, flownFrom);
 
         var state = new DetectorState { Stage = FlightStage.OnStand };
@@ -1443,7 +1458,7 @@ public sealed partial class FlightSession
         if (landed is null)
         {
             state = detector?.Save() ?? flight.State.Detector.Copy();
-            state.AirborneSeen |= HasFlown(flight);
+            state.AirborneSeen |= HasFlown(ownFlight);
             var prepare = own.LastOrDefault(s => s.Stage == FlightStage.Prepare);
             if (state.Stage == FlightStage.Prepare && prepare is not null && dropped.Contains(prepare.Seq))
                 (correct, correction) = (true, null);
@@ -1463,7 +1478,7 @@ public sealed partial class FlightSession
         {
             Status = FlightStatus.Open, LastSavedAt = now, EndedAt = null,
             InterruptedAt = null, InterruptionCause = null, ResumeRequestedAt = null,
-            Gaps = [.. flight.Gaps.Where(g => landed is null || g.Segment <= landed).Select(g => g with { Segment = 0 })],
+            Gaps = OwnGaps(flight, landed),
             State = new SavedState
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
@@ -1477,17 +1492,17 @@ public sealed partial class FlightSession
         if (done)
         {
             // With later flights the last place is gone with the detector, and nothing waits for this one any more.
-            var end = landed is null ? ParkedEnd(confirmed, LandedOn(flight)) : EndByRows(confirmed, FlightStatus.Completed, rows.Where(r => r.Segment <= landed));
+            var end = landed is null ? ParkedEnd(confirmed, LandedOn(flight)) : EndByRows(confirmed, FlightStatus.Completed, rows.Where(r => r.Segment <= landed && !away.Contains(r.Segment)));
             stays = landed is null && EndJudge.StaysOpen(end);
             if (stays) (confirmed.State.End, done) = (end, false);
             else Finish(confirmed, FlightStatus.Completed, onStand?.At ?? onStand?.NoticedAt ?? now, end);
         }
-        var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };
+        var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = [.. apart, .. later], Elsewhere = away };
         try { _recorder.Store.Resume(batch); }
         catch (StoreException) { return false; }
-        if (done || later.Count > 0) LogbookChanged([flight.Id, .. later.Select(l => l.Flight.Id)]);
+        if (done || batch.Later.Count > 0) LogbookChanged([flight.Id, .. batch.Later.Select(l => l.Flight.Id)]);
         if (done) FlightCompleted(flight);
-        else if (later.Any(l => l.Flight.Status == FlightStatus.Completed)) FlightCompleted(null);
+        else if (batch.Later.Any(l => l.Flight.Status == FlightStatus.Completed)) FlightCompleted(null);
 
         if (landed is not null)
         {
@@ -1503,10 +1518,11 @@ public sealed partial class FlightSession
         (flight.InterruptedAt, flight.InterruptionCause, flight.ResumeRequestedAt) = (null, null, null);
         flight.Gaps = confirmed.Gaps;
         flight.NextEventSeq = seq;
-        flight.Stages.RemoveAll(s => dropped.Contains(s.Seq));
+        flight.Stages.RemoveAll(s => dropped.Contains(s.Seq) || away.Contains(s.Segment));
         for (var i = 0; i < flight.Stages.Count; i++) flight.Stages[i] = flight.Stages[i] with { Segment = 0 };
         _detector = detector;
-        _figures?.Confirmed();
+        if (away.Count == 0) _figures?.Confirmed();
+        else RebuildFigures();
         // Not HasFlown: the marks went with the old saved state, and the detector's own state now carries the fact.
         if (state.AirborneSeen) _detector?.MarkAirborne();
         if (correct) _detector?.Correct(correction);
@@ -1522,7 +1538,7 @@ public sealed partial class FlightSession
     {
         _recorder.Release();
         var (next, segment) = (flights[^1].Flight, flights[^1].Segment);
-        (_flight, _pickingUp) = (next, false);
+        (_flight, _pickingUp, _fits, _unread) = (next, false, null, false);
         (_rowsUnread, _readBackTriedAt, _readBackLogged) = (false, null, false);
         _recorder.Begin(next, now, stored: true);
         if (segment != currentSegment)
@@ -1566,9 +1582,11 @@ public sealed partial class FlightSession
         {
             // A detector restored after a core restart may be the only one that saw the aircraft airborne.
             KeepFlown(flight);
-            var taxiingIn = TaxiingIn(flight.Stages, FlownFrom(flight), sample);
+            LeaveElsewhere(flight, at);
+            var own = Own(flight);
+            var taxiingIn = TaxiingIn(own.Stages, FlownFrom(own), sample);
             _detector = new StageDetector(_stageRules, taxiingIn ? FlightStage.TaxiIn : null);
-            if (HasFlown(flight)) _detector.MarkAirborne();
+            if (HasFlown(own)) _detector.MarkAirborne();
             (_pickingUp, _pickUpFailedAt) = (true, null);
         }
         // While saving fails nothing can be confirmed, and trying would only wait for the file once more.
@@ -1621,9 +1639,10 @@ public sealed partial class FlightSession
     /// Every different flight recorded while the question was open becomes a flight of its own. Only the newest
     /// can stay unfinished; the older ones are completed or incomplete.
     /// </summary>
-    private List<SplitFlight> Split(StoredFlight flight, DateTimeOffset now, IReadOnlyList<KeptSegment> segments, IReadOnlyList<TrackRow> rows) => segments.Select((kept, index) =>
+    /// <param name="goesOn">False: the interrupted flight itself goes on, so none of them does.</param>
+    private List<SplitFlight> Split(StoredFlight flight, DateTimeOffset now, IReadOnlyList<KeptSegment> segments, IReadOnlyList<TrackRow> rows, bool goesOn = true) => segments.Select((kept, index) =>
     {
-        var newest = index == segments.Count - 1;
+        var newest = goesOn && index == segments.Count - 1;
         var current = kept.Segment == flight.State.Segment;
         var status = kept.Completed ? FlightStatus.Completed
             : !newest ? FlightStatus.Incomplete
@@ -1871,7 +1890,7 @@ public sealed partial class FlightSession
         return new(flight.InterruptionCause ?? InterruptionCause.CoreRestart, question.At, question.RecordingSince,
             ConfirmedStage(flight), flight.ResumeRequestedAt is not null, question.OnEnd, question.KeptSince,
             question.KeptFlights, question.DroppedSince, _figures?.LastSeen, question.ResumeWaits, question.ResumeSplits,
-            offBlocks, landed, before.FirstOrDefault(s => s.Stage is not null)?.Stage);
+            offBlocks, landed, before.FirstOrDefault(s => s.Stage is not null)?.Stage) { Elsewhere = ElsewhereNow(flight) };
     }
 
     private ShownQuestion Question(StoredFlight flight)
@@ -1881,13 +1900,15 @@ public sealed partial class FlightSession
             : flight.State.RecordingSince is not null ? EndEffect.Dropped : EndEffect.Nothing;
         return new(flight.InterruptedAt ?? flight.StartedAt, effect, flight.State.RecordingSince,
             kept.Count > 0 ? kept[0].FirstAt : null, kept.Count, flight.State.DroppedSince,
-            !ResumeCompletes(flight) && NoSimFlight,
+            !ResumeCompletes(flight) && ResumeMustWait,
             flight.State.LandedSegment is { } landed && kept.Any(k => k.Segment > landed));
     }
 
     /// <summary>Resume would complete the flight, with nothing more to wait for.</summary>
     private bool ResumeCompletes(StoredFlight flight) =>
-        _detector?.Stage == FlightStage.OnStand || flight.State.Stopped || flight.State.LandedSegment is not null;
+        flight.State.LandedSegment is not null || (!IsElsewhere(flight, flight.State.Segment) && (_detector?.Stage == FlightStage.OnStand || flight.State.Stopped));
+
+    private bool ResumeMustWait => NoSimFlight || _fits == false;
 
     /// <summary>Without a flight in the sim there is nothing to carry on with yet.</summary>
     private bool NoSimFlight => !_connected || _sample is null || !_presence.IsUsable(_sample);
