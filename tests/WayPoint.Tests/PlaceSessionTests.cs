@@ -337,7 +337,7 @@ public sealed class PlaceSessionTests : IDisposable
         Assert.All(told.Where(t => t.Part != GroundPart.TaxiOut), t => Assert.Null(t.Way));
         Assert.Equal(ways.Order(), ways);
         Assert.Equal(0, ways[0]);
-        Assert.InRange(ways[^1], 0.9, 1);
+        Assert.Equal(0.96, ways[^1]);
         Assert.All(ways, w => Assert.InRange(JsonSerializer.Serialize(w).Length, 1, 4));
         Assert.InRange(ways.Distinct().Count(), 5, 51);
 

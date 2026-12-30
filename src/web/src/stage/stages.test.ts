@@ -338,6 +338,7 @@ test('on the taxi out the aircraft stands by the way left to the runway, whateve
   };
   assert.deepEqual([undefined, 0, 0.3, 0.62, 1].map((way) => placed(way)[0]), [1.8, 1, 1.3, 1.62, 1.8]);
   assert.deepEqual([placed(1)[1], placed(1, 1.8)[1]], ['ahead', 'ahead']);
+  assert.equal(placed(undefined, 1.4, (s) => part(s, 'linedUp'))[0], gateAt.to, 'from an intersection the line-up brings it to Take-off');
   assert.equal(placed(0.3, 1.5)[0], 1.5, 'where it was shown stays behind it');
   assert.deepEqual(placed(undefined, 1.3, (s) => { delete s.flight!.ground; silence(s); }), [1.3, 'ahead'], 'a silent sim holds it');
   assert.deepEqual(placed(undefined, gateAt.to, (s) => { s.flight!.ground!.since = s.now; s.flight!.rejected = { began: null, ended: s.now }; }), [1, 'ahead'], 'a rejected take-off is back at the taxi');

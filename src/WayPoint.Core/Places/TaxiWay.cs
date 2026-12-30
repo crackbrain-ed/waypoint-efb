@@ -5,12 +5,12 @@ using WayPoint.Core.Stages;
 namespace WayPoint.Core.Places;
 
 /// <summary>
-/// How much of the way to the line of the departure runway the taxi has behind it. It is measured from the farthest point of this taxi and only
+/// How much of the way to where the take-off begins the taxi has behind it. It is measured from the farthest point of this taxi and only
 /// grows: a wavering reading, a taxiway that leads away and a second without a reading hold it.
 /// </summary>
 /// <param name="FarM">The farthest since this runway is the one.</param>
 /// <param name="From">What was behind when this runway became the one.</param>
-/// <param name="Share">From 0 to 1, on the runway's line.</param>
+/// <param name="Share">From 0 to 1, where the runway begins.</param>
 public sealed record TaxiWay(string Runway, double FarM, double From, double Share)
 {
     /// <summary>The page gets it in steps of this size.</summary>
@@ -19,7 +19,7 @@ public sealed record TaxiWay(string Runway, double FarM, double From, double Sha
     /// <summary>Always down, so that the aircraft is never shown ahead of its place.</summary>
     public double Shown => Math.Round(Math.Floor(Share * Steps + 1e-9) / Steps, 2);
 
-    /// <param name="metres">To the nearest point of the runway's line; null while that is not known.</param>
+    /// <param name="metres">To the beginning of the runway in use; null while that is not known.</param>
     /// <returns>Null outside of the taxi to the runway, and after a rejected take-off.</returns>
     public static TaxiWay? Next(TaxiWay? was, GroundState? ground, string? runway, double? metres)
     {
@@ -37,8 +37,8 @@ public sealed record TaxiWay(string Runway, double FarM, double From, double Sha
         static string Bare(string name) => name.StartsWith('0') ? name[1..] : name;
         var name = Bare(runway);
         bool Is(RunwayName end) => PlaceName.Runway(end) is { } full && Bare(full["Runway ".Length..]) == name;
-        double? left = maps.FirstOrDefault(m => m.Ident == airport)?.Runways.FirstOrDefault(r => Is(r.First) || Is(r.Second)) is { } read ? PlaceFinder.OffRunway(read, lat, lon)
-            : runways.Ends(airport).FirstOrDefault(e => Bare(e.Name) == name) is { } listed ? PlaceFinder.OffStrip(lat, lon, (listed.Lat, listed.Lon), (listed.FarLat, listed.FarLon)) : null;
+        double? left = maps.FirstOrDefault(m => m.Ident == airport)?.Runways.FirstOrDefault(r => Is(r.First) || Is(r.Second)) is { } read ? PlaceFinder.ToEnd(read, Is(read.First), lat, lon)
+            : runways.Ends(airport).FirstOrDefault(e => Bare(e.Name) == name) is { } listed ? Geo.DistanceNm(listed.Lat, listed.Lon, lat, lon) * 1852 : null;
         return left <= PlaceFinder.ReachM ? left : null;
     }
 }

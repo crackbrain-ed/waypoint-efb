@@ -249,14 +249,31 @@ public class PlaceTests
     }
 
     [Fact]
-    public void The_way_left_is_to_the_nearest_point_of_the_planned_runway_at_the_airport_of_the_plan()
+    public void The_way_left_is_to_the_beginning_of_the_planned_runway_at_the_airport_of_the_plan()
     {
         var map = Map(runways: [Strip(0, 0, 90, 9, 0), Strip(0, -5_000, 90, 10, 0)]);
         double? Left(double east, double north, string airport = "XEXA", string? runway = "09", bool? slew = null) =>
             TaxiWay.Left([map], RunwayDirectory.Empty, airport, runway, At(east, north) with { Slew = slew }) is { } m ? Math.Round(m) : null;
-        Assert.Equal((400, 400, 500), (Left(0, 400), Left(-1_200, -400), Left(1_800, 400)));
-        Assert.Equal((400, 400, 4_600), (Left(0, 400, runway: "9"), Left(0, 400, runway: "27"), Left(0, -400, runway: "28")));
+        Assert.Equal((1_552, 500, 3_324), (Left(0, 400), Left(-1_200, -400), Left(1_800, 400)));
+        Assert.Equal((500, 500, 4_600), (Left(-1_200, 400, runway: "9"), Left(1_200, 400, runway: "27"), Left(1_500, -400, runway: "28")));
         Assert.Equal((null, null, null, null, null), (Left(0, 400, "XEXB"), Left(0, 400, runway: "18"), Left(0, 400, runway: null), Left(0, 400, slew: true), Left(0, 9_000)));
+    }
+
+    [Fact]
+    public void Along_a_parallel_taxiway_the_way_grows_and_at_an_intersection_it_waits_for_the_line_up()
+    {
+        var map = Map(runways: [Strip(0, 0, 90, 9, 0)]);
+        TaxiWay? way = null;
+        double Go(double east, double north, GroundPart part = GroundPart.TaxiOut)
+        {
+            way = TaxiWay.Next(way, Taxi with { Now = Taxi.Now! with { Part = part } }, "09", TaxiWay.Left([map], RunwayDirectory.Empty, "XEXA", "09", At(east, north)));
+            return way!.Shown;
+        }
+        Assert.Equal([0, 0.16, 0.32, 0.48, 0.66, 0.82, 0.92], new double[] { 1_500, 1_000, 500, 0, -500, -1_000, -1_500 }.Select(east => Go(east, 200)));
+
+        way = null;
+        Assert.Equal([0, 0.4, 0.4], new[] { Go(1_000, 400), Go(0, 200), Go(0, 60) });
+        Assert.Equal(0.4, Go(0, 0, GroundPart.LinedUp));
     }
 
     // ---- the 3 s
