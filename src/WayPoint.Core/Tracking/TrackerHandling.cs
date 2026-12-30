@@ -415,12 +415,13 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
                 return new(null, submit.Why == Comment ? $"{Needs}finish your comment, then press Submit in {name}." : PressSubmit);
         }
         return complete.State == State.Stopped || submit.State == State.Stopped
-            ? new($"Look in {name} first", complete.Known ? CompletePressed : MayBeCompleted) : null;
+            ? complete.State == State.Done ? new("Report not confirmed", complete.Made ? CompletePressed : Completed) : new("Flight end not confirmed", complete.Known ? CompletePressed : MayBeCompleted) : null;
     }
 
     /// <summary>The ask's own title tells the pilot to complete the flight, which is wrong over a report that may be out.</summary>
-    private readonly TrackerOwnWords Sent = new($"Look at your report in {name}", $"Your report may already be sent. Look in {name} before you press anything.");
+    private readonly TrackerOwnWords Sent = new("Report not confirmed", $"Your report may already be sent. Look in {name} before you press anything.");
     private readonly string CompletePressed = $"wayPoint pressed Complete Flight in {name}. Look there before you press anything.";
+    private readonly string Completed = $"The flight is completed in {name}. Look there before you press anything.";
     private readonly string MayBeCompleted = $"The flight may already be completed in {name}. Look there before you press anything.";
     private readonly string PressComplete = $"{Needs}press Complete Flight, then Submit in {name}.";
     private readonly string PressSubmit = $"{Needs}press Submit in {name}.";

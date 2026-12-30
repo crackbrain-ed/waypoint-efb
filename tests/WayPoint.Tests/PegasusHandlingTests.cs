@@ -1391,7 +1391,7 @@ public sealed class PegasusHandlingTests
         Assert.True(run.Handling.Leave(step == TrackerStep.Complete ? 1 : 2));
         Answer(run, step, result);
         Assert.Equal(line, run.Line);
-        Assert.Equal(step == TrackerStep.Submit ? "Look at your report in Pegasus" : "Look in Pegasus first", run.Handling.Words.Complete!.Title);
+        Assert.Equal(step == TrackerStep.Submit ? "Report not confirmed" : "Flight end not confirmed", run.Handling.Words.Complete!.Title);
         Assert.Equal(step == TrackerStep.Submit, run.Handling.Words.HoldsReport);
         run.Turns(step == TrackerStep.Complete ? Summary : Empty, 20);
         Assert.Equal(step == TrackerStep.Complete ? 1 : 2, run.Presses.Count);

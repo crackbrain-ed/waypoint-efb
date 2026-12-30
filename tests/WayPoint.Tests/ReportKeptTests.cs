@@ -591,7 +591,7 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
         Assert.Null(Turns(Looks.Empty));
         Assert.Equal(new ReportView(false, true, true, why), Snap().Flight!.Report);
         var ask = Snap().Flight!.Asks.Single(a => a.Id == "completePegasus");
-        Assert.Equal(("Look at your report in Pegasus", "Your report may already be sent. Look in Pegasus before you press anything."), (ask.Title, ask.Line));
+        Assert.Equal(("Report not confirmed", "Your report may already be sent. Look in Pegasus before you press anything."), (ask.Title, ask.Line));
     }
 
     [Theory]

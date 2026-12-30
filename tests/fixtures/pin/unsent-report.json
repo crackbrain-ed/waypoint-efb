@@ -90,7 +90,7 @@
       "changed": {
         "asks": {
           "completePegasus": {
-            "title": "Look at your report in Pegasus",
+            "title": "Report not confirmed",
             "line": "Your report may already be sent. Look in Pegasus before you press anything.",
             "activity": {"at":"stopped","since":"2026-01-10T10:48:06+00:00","slowAfter":"gone"},
             "window": "gone"
