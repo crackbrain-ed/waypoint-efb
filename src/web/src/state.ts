@@ -1139,6 +1139,8 @@ export interface Snapshot {
   unsentReportFlight?: string;
   /** The tracker of that flight, by its id, while it can be opened; absent when it is unknown or not in use. */
   unsentReportTracker?: string;
+  /** That flight did not end at its planned airport, so its report is the pilot's. */
+  unsentReportElsewhere?: boolean;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
@@ -1170,6 +1172,8 @@ export interface Snapshot {
     canCancel?: boolean;
     /** A critical phase of an active flight: the core raises nothing. */
     quiet?: boolean;
+    /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
+    staysOpen?: string;
     /** What is to be told now, the first first. */
     alerts?: FlightAlert[];
     /** What controllers sent the pilot, the newest first. */

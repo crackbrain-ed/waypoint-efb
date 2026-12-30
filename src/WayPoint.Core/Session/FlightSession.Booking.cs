@@ -54,7 +54,7 @@ public sealed partial class FlightSession
         }
         if (now - pick.DepartureTime <= Overdue) return;
         KeepPress();
-        (flight.Status, flight.EndedAt) = (FlightStatus.Incomplete, now);
+        Finish(flight, FlightStatus.Incomplete, now, EndJudge.Stopped(EndFactsOf(flight, Plan?.Picked, null)));
         _recorder.Touch();
         // The end stands also when the file refuses it: the recorder keeps it queued and retries, while the flight
         // now in the sim is recorded as its own. It never moved, so nothing holds that one back.

@@ -134,6 +134,10 @@ public sealed class GroundPartTests
         m.Engines = false;
         m.Go(10, 0).Go(20, 3, 180, true);
         Assert.Equal((S.OnStand, null), (m.Detector.Stage, m.Now));
+        // Pushed back with an engine running it leaves again.
+        m.Engines = true;
+        m.Go(20, 3, 180);
+        Assert.Equal((S.TaxiOut, P.Pushback), (m.Detector.Stage, m.Now?.Part));
     }
 
     [Fact]

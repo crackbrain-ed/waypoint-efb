@@ -90,6 +90,9 @@ public sealed record Snapshot(
     /// <summary>That flight's tracker, by its id, while it can be opened; null when it is unknown or not in use.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? UnsentReportTracker { get; init; }
+    /// <summary>That flight did not end at its planned airport, so its report is the pilot's.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool UnsentReportElsewhere { get; init; }
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
@@ -272,6 +275,9 @@ public sealed record FlightView(
     /// <summary>A critical phase of an active flight: no ask is raised or shown, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
+    /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? StaysOpen { get; init; }
     /// <summary>What is to be told now, in the order it is told; null without any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<FlightAlert>? Alerts { get; init; }

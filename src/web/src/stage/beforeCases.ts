@@ -165,7 +165,7 @@ function ofLast(s: Snapshot): BeforeCase[] {
   const its = (text: string) => (tracker && knownTool(tracker) && roleOf(tracker) === 'tracker' ? text.replace('{tracker}', () => calledOf(tracker)) : say(text));
   if (unsent != null) {
     out.push({
-      id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(unsent ? `The report for ${unsent} was not seen as sent.` : 'The last report was not seen as sent.', its('Look in {tracker} before you fly.')),
+      id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(unsent ? `The report for ${unsent} was not seen as sent.` : 'The last report was not seen as sent.', its(live.unsentReportElsewhere(s) ? 'That flight did not end at its planned airport, so wayPoint sends no report. Finish it in {tracker} yourself.' : 'Look in {tracker} before you fly.')),
       // Without a tracker that can be opened Dispatch is the button. "It's sent" puts the reminder away, so it is the quietest.
       press: flight && tracker ? { press: 'fly.openTracker', text: its('Open {tracker}'), args: { flight } } : null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }] : [],
     });

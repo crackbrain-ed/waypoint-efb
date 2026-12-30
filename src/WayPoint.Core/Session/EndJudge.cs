@@ -68,6 +68,12 @@ public static class EndJudge
         FlightEnd By(EndKind kind, string? airport) => new(kind, true, airport, SaidBy.Pilot, SaidBy.Pilot, airport is null ? null : SaidBy.WayPoint, f.LandedOn);
     }
 
+    /// <summary>The pilot's "End this flight" on one that is parked elsewhere: it ended as it was judged.</summary>
+    public static FlightEnd Confirmed(FlightEnd end) => end with { Final = true, FinalBy = SaidBy.Pilot };
+
+    /// <summary>Parked elsewhere, it goes on until the pilot ends it: the aircraft may move again. Where that is not known, it may well have arrived.</summary>
+    public static bool StaysOpen(FlightEnd? end) => end is { Final: false, Kind: EndKind.Returned or EndKind.Diverted or EndKind.AwayFromAirport };
+
     /// <summary>The parked place alone says that it ended at its destination: what the automatic end asks for.</summary>
     public static bool AsPlanned(EndFacts f) =>
         f is { TakeOffSeen: true, Grounded: true, Doubted: false } && AtDestination(f);

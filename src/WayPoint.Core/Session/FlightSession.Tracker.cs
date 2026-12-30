@@ -132,6 +132,7 @@ public sealed partial class FlightSession
         { TrackedBefore: true } => ReportYours.TrackedBefore,
         { ReportMarks.SlewedDown: true } => ReportYours.SlewedDown,
         { LeftFrom: { } left } when plan?.Origin is { Lat: { } lat, Lon: { } lon } && Geo.DistanceNm(left.Lat, left.Lon, lat, lon) > PlanFlow.AtOriginNm => ReportYours.LeftElsewhere,
+        { FirstLanding.FlownOn: true } => ReportYours.LandedElsewhereFirst,
         { ReportMarks.Interrupted: true } => ReportYours.Interrupted,
         { ReportMarks.Froze: true } => ReportYours.Froze,
         { ReportMarks.TrackedLate: true } => ReportYours.TrackedLate,

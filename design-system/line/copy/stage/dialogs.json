@@ -38,6 +38,7 @@
   "wayPoint won't use that plan or booking for another flight.",
   "End this flight?",
   "wayPoint stops recording and keeps this flight as incomplete. You can't resume it afterwards.",
+  "wayPoint keeps this flight as it ended here, with its landing and debrief.",
   "End this flight",
   "track, times and stages since {time}.",
   "Lost:",

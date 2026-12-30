@@ -254,6 +254,12 @@ test('an unsent report: looking in its tracker is the filled button, Dispatch th
   s.end();
 });
 
+test('the report of a flight that ended elsewhere: the pilot sends it, and why', async () => {
+  const b = await openBefore(caseViews.unsentElsewhere());
+  assert.deepEqual([words(b), labels(b)], ['The report for XAMPLE9 was not seen as sent. That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.', ['Open Pegasus', 'Dispatch', "It's sent"]]);
+  b.end();
+});
+
 test('C3-R2: without a tracker that can be opened there is no button for it, and Dispatch stays the filled one', async () => {
   const b = await openBefore(caseViews.unsentOff());
   assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Dispatch', 'filled'], ["It's sent", 'link']]]);

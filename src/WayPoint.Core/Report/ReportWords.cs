@@ -27,8 +27,8 @@ public sealed partial class ReportWords(string names)
     [GeneratedRegex(@"^([A-Z][A-Za-z]*(Exception|Error)|Win32Exception)\z", RegexOptions.CultureInvariant)]
     private static partial Regex ExceptionName();
 
-    // No name of code has a digit behind a dot or four in a row: an address or an id has.
-    [GeneratedRegex(@"^(?!.*(\.[0-9]|[0-9]{4}))(WayPoint|System|Microsoft)\.[A-Za-z0-9._+`<>\[\](),$&|]+\z", RegexOptions.CultureInvariant)]
+    // No name of code has a digit behind a dot or four in a row: an address or an id has. Only the compiler counts a class's members past 999.
+    [GeneratedRegex(@"^(?!.*(\.[0-9]|[0-9]{5}|(?<!(DisplayClass|>[bd]__|>g__[A-Za-z0-9_]+\|)(?=1[0-9]{3}(?![0-9A-Za-z])))[0-9]{4}))(WayPoint|System|Microsoft)\.[A-Za-z0-9._+`<>\[\](),$&|]+\z", RegexOptions.CultureInvariant)]
     private static partial Regex CodeName();
 
     /// <summary>A part of a name in capitals only, as a callsign or an airport is.</summary>

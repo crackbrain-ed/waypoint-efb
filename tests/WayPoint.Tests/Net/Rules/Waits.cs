@@ -96,6 +96,7 @@ internal static class Waits
         // The page asks for the sim itself, by these same fields.
         if (AsksForSim(s, flight)) all.Add(new("ask sim", false, true, true));
         if (flight.Away is { } away && Away.TryGetValue(Word(away.Step), out var waits) && waits.Length == 0) all.Add(new("away", false, true, true));
+        if (flight.StaysOpen is not null) all.Add(new("stays open", false, true, true));
         return all;
     }
 

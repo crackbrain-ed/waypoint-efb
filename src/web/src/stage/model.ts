@@ -60,16 +60,16 @@ export interface StageDrawing {
 /** What is no stage of a flight that goes on is not built here. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);
 
-const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing>> = { prepare, taxiOut, climb, cruise, descent, approach, taxiIn, unknown: untold };
+const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawing | null>> = { prepare, taxiOut, climb, cruise, descent, approach, taxiIn, onStand: (s, page) => (live.staysOpen(s) ? taxiIn(s, page) : null), unknown: untold };
 
 /** Without a start and before anything moves there is no page of a flight; one that ended or was interrupted has a page of its own. */
 const elsewhere = (s: Snapshot): boolean => live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s));
 
 export function stageModel(s: Snapshot, page: Page): StageModel {
-  const stage = screenStage(s), draw = built[stage];
-  if (!draw || elsewhere(s)) return { built: false, stage };
+  const stage = screenStage(s), drawn = elsewhere(s) ? null : built[stage]?.(s, page);
+  if (!drawn) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  return { built: true, stage, ...withMenu(s, page, withCall(early ?? withStep(s, page, draw(s, page)))) };
+  return { built: true, stage, ...withMenu(s, page, withCall(early ?? withStep(s, page, drawn))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */

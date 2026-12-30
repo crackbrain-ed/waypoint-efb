@@ -104,7 +104,7 @@ public sealed class SessionTests : IDisposable
         var lon = _rig.T * 0.001 - 25;
         _rig.Run(10, _ => Ground(30, true, lon: lon));
         var landing = _rig.Now.Stage.Since;
-        _rig.Close();
+        _rig.Load().Close();
         var id = _rig.Id;
         if (waiting) Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, At(_rig.T)));
         _rig.Connect().Run(5, _ => Ground(10, true, lon: lon));
@@ -120,7 +120,7 @@ public sealed class SessionTests : IDisposable
     {
         Airborne();
         var lon = _rig.T * 0.001 - 25;
-        _rig.Run(10, _ => Ground(30, true, lon: lon)).Close().Connect().Run(3, t => Air(2000, t) with { Longitude = lon });
+        _rig.Run(10, _ => Ground(30, true, lon: lon)).Load().Close().Connect().Run(3, t => Air(2000, t) with { Longitude = lon });
         Assert.Equal(CommandResult.Ok, _rig.Session.Resume(_rig.Id, At(_rig.T)));
         Assert.NotEqual(S.TaxiIn, _rig.Now.Stage.Id);
     }
@@ -397,13 +397,13 @@ public sealed class SessionTests : IDisposable
     {
         Airborne();
         var lon = _rig.T * 0.001 - 25;
-        _rig.Run(10, _ => Ground(30, true, lon: lon)).Close();
+        _rig.Run(10, _ => Ground(30, true, lon: lon)).Load().Close();
         var id = _rig.Id;
         Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, At(_rig.T)));
         Assert.True(_rig.Now.Flight!.Interruption!.ResumeWaiting);
         Assert.Equal(CommandResult.NotInterrupted, _rig.Session.Resume(id, At(_rig.T)));
 
-        _rig.Connect().Run(3, _ => Ground(lon: lon));
+        _rig.Connect().Run(10, _ => Ground(lon: lon));
 
         Assert.Equal((id, FlightStatus.Completed), (_rig.Id, _rig.Now.Flight!.Status));
     }
