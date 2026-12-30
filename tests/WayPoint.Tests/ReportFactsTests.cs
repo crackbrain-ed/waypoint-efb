@@ -72,9 +72,9 @@ public sealed class ReportFactsTests : IDisposable
     {
         var node = Node("vamsys-window-stopped.json");
         var ask = node["flight"]!["asks"]!.AsArray().Single(a => (string?)a!["state"] == "current")!;
-        ask["title"] = "Make the plan";
+        ask["title"] = "Generate the plan";
         ask["line"] = "Flight number is 48 on SimBrief's page, and wayPoint sent 482. Departure is 09:05Z.";
-        Assert.Equal("Make the plan | Flight number is … on SimBrief's page, and wayPoint sent …. Departure is ….", Text(From(Snap(node)), "shown"));
+        Assert.Equal("Generate the plan | Flight number is … on SimBrief's page, and wayPoint sent …. Departure is ….", Text(From(Snap(node)), "shown"));
         (ask["id"], ask["title"]) = ("startRest", "Start Sky Dolly");
         var facts = From(Snap(node));
         Assert.Null(Text(facts, "shown"));

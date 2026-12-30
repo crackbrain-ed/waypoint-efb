@@ -68,7 +68,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "Back on VATSIM, plan attached." **Not:** "Done" as the state of a step that has a value
 - **Question** `question`: `{question}?` with its answers as buttons, each a verb or the thing itself.
   - Must: asked only when the answer changes what wayPoint does. It names its object. Never "Yes" and "No".
-  - Good: "Jumpseat to which airport?" · "Is it this booking's plan?" with "Use this plan" **Not:** the answers "Yes, fly it" and "No, it is not"
+  - Good: "Jumpseat to which airport?" · "Is this your booking's plan?" with "Use this plan" **Not:** the answers "Yes, fly it" and "No, it is not"
 - **Before something that can't be taken back** `confirm`: title `{verb} {object}?`, then what is lost, what stays, and the buttons `{verb} {object}` and `Keep {object}`.
   - Must: what is lost, and that it can't be taken back; what wayPoint leaves alone elsewhere. The verb of the title is the verb of the button and of the text. The safe button is the filled one, and it is never "Cancel".
   - Good: "Cancel this flight?" "wayPoint discards this flight and what it recorded." with "Cancel this flight" and "Keep the flight" **Not:** "wayPoint deletes everything it keeps on this PC" under the button "Erase everything"

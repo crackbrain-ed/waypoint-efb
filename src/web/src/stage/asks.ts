@@ -246,7 +246,7 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   if (ask.differs) return { text: ask.differs.said, second: ask.differs.then };
   if (own) return own;
   const line = unpressed(ask.line, label).replace(/^wayPoint needs you: (.)/, (_, c: string) => c.toUpperCase());
-  if (notThere(c)) return { text: `${ask.title.replace(/\.$/, '')}.`, second: line };
+  if (notThere(c)) return { text: /[.?]$/.test(ask.title) ? ask.title : `${ask.title}.`, second: line };
   if (ask.amber) return { text: 'Parking brake released.', second: line };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
   if (line && !TITLED.test(ask.line) && (ask.window || ask.activity || ask.said)) return { text: line };
@@ -276,7 +276,7 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (/\bpress Done\b/i.test(ask.line) && (ask.id !== ASK.start || unseen(ask))) return null;
   if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';
   if (ask.id === 'makePlan') {
-    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint then reads the plan/.test(ask.line) ? null : 'Nothing is read until you press.';
+    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint (then reads the plan|reads it again when you press)/.test(ask.line) ? null : 'Nothing is read until you press.';
     const at = ask.activity?.at;
     return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint will see a booking you make.' : null;
   }
