@@ -107,6 +107,8 @@ public sealed partial class FlightSession
     private bool _replacedUnsaved;
     /// <summary>The aircraft was seen parked with engines off and has not left, started up or gone silent since.</summary>
     private bool _seenParked;
+    /// <summary>Slew moves it off the stand it was seen on, so the next flight still begins at Prepare. No proof that it is parked now.</summary>
+    private bool _slewedFromStand;
     /// <summary>A flight cancelled in Prepare: the next Start holds its flight at Prepare, as the aircraft has not left.</summary>
     private bool _preparedBefore;
     /// <summary>What was typed for the flight held, which "Use the plan's airport" does not change.</summary>
@@ -860,7 +862,7 @@ public sealed partial class FlightSession
         _autopilotDriven = false;
         ForgetAltimeter();
         _own.Forget();
-        _seenParked = false;
+        (_seenParked, _slewedFromStand) = (false, false);
         _preparedBefore = false;
         _aircraft = null;
         _standing = null;
@@ -995,10 +997,11 @@ public sealed partial class FlightSession
         }
         JudgePlace(at, sample);
 
-        if (previous is null || at - previous > _rules.NoDataAfter) (_seenParked, _preparedBefore) = (false, false);
+        if (previous is null || at - previous > _rules.NoDataAfter) (_seenParked, _slewedFromStand, _preparedBefore) = (false, false, false);
         if (FlightPresence.Moves(sample)) _preparedBefore = false;
         // Seen standing with engines off before: only then can the next flight start at Prepare.
-        var wasParked = _seenParked;
+        var wasParked = _seenParked || _slewedFromStand;
+        _slewedFromStand = sample.Slew == true && wasParked;
         (_lastSampleAt, _sample, _readSinceLoad) = (at, sample, true);
         if (sample is { OnGround: true, AltitudeFt: { } fieldAltitude }) _departureAltitudeFt = fieldAltitude;
         for (var i = 0; i < sample.EnginesRunning.Length; i++)

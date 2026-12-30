@@ -169,6 +169,11 @@ public sealed class SessionTests : IDisposable
         _rig.Run(1, _ => what == "engine" ? Ground(0, true, lon: _lon) : Ground(3, false, lon: _lon));
         Assert.NotEqual(first, _rig.Id);
         Assert.Equal(S.Prepare, _rig.Now.Stage.Id);
+
+        _rig.Run(10, t => Ground(10, true, lon: _lon + t * 1e-6));
+        Assert.Equal([S.Prepare, S.TaxiOut], _rig.Now.Flight!.Stages.Select(e => e.Id));
+        // Already moving in its first reading, a flight has no known off blocks, with slew or without.
+        Assert.Equal(what == "engine", _rig.Now.Flight.Stages[^1].At is not null);
     }
 
     [Fact]

@@ -2453,6 +2453,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("on the taxi in", false)]
     [InlineData("from the stand", false)]
     [InlineData("through the air", false)]
+    [InlineData("over a restart", false)]
     [InlineData("never", true)]
     [InlineData("before the take-off", true)]
     [InlineData("to another stand", true)]
@@ -2463,12 +2464,20 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         OpenAgain();
         double on = sends ? 0 : 0.2, moves = slews switch { "never" or "before the take-off" => 0, "to another stand" => 0.01, _ => on };
         var read = 0;
-        var last = Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + on } }, seconds: 2700, flown: s => slews == "before the take-off" ? s with { Slew = read++ < 60 } : s);
+        var last = Stand(p => p with { Destination = p.Destination with { Lon = p.Destination.Lon + on } },
+            // A restart reads the plan from its text again.
+            raw: r => on > 0 ? r.Replace("\"-20.965000\"", "\"-20.765000\"") : r, seconds: 2700, flown: s => slews == "before the take-off" ? s with { Slew = read++ < 60 } : s);
         Assert.Equal((FlightStage.TaxiIn, true), (_session.Snapshot(_now).Stage.Id, last.Sample.OnGround));
         SimSampled Parked(double by) => last with { Sample = last.Sample with { GroundSpeedKt = 0, ParkingBrakeSet = true, EnginesRunning = [false, false, null, null], Longitude = last.Sample.Longitude + by } };
         if (slews == "from the stand") Seconds(Parked(0), 15);
         for (var i = 1; moves > 0 && i <= 300; i++)
+        {
             Feed(slews == "from the stand" ? Parked(0) : last, s => s with { Slew = true, Longitude = s.Longitude + moves * i / 300, OnGround = slews != "through the air" || i is < 60 or > 240 });
+            if (slews != "over a restart" || i != 100) continue;
+            OpenAgain();
+            Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, _now));
+            SimThere();
+        }
         var parked = Parked(moves);
         Seconds(parked, 15);
         Log(TrackerSign.Completed);

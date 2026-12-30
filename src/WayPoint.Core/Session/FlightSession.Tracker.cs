@@ -161,11 +161,12 @@ public sealed partial class FlightSession
         var marked = false;
         if (!OffBlocks(flight) && changes.Any(c => c.Stage is not (null or FlightStage.Prepare)) && before.Grounded == true && (before.GapLatitude ?? before.Latitude) is { } lat && (before.GapLongitude ?? before.Longitude) is { } lon)
             flight.State.LeftFrom = new(lat, lon);
-        // The pick-up began a new detector: the last reading before it is the one kept.
-        if (_slewedBefore is { } kept && FlightPresence.Grounded(sample) is not null)
+        // The pick-up began a new detector, and while slew is on that one doesn't learn whether it was on the ground.
+        if (_slewedBefore is { } kept)
         {
-            if (kept.Flight == flight.Id && before.Grounded is null) before = kept.Last;
-            _slewedBefore = null;
+            if (kept.Flight == flight.Id && before.Grounded is null)
+                before = before.Latitude is null ? kept.Last : before with { Grounded = kept.Last.Grounded };
+            else _slewedBefore = null;
         }
         if (before.Grounded == false && FlightPresence.Grounded(sample) is { } down)
         {
