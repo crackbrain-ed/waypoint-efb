@@ -171,6 +171,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     [InlineData(20, "not started", 1)]
     [InlineData(20, "unread", 0)]
     [InlineData(-100, "not started", 1)]
+    [InlineData(5000, "not started", 1)]
     public void After_a_restored_backup_the_window_is_looked_at_before_the_start_is_pressed(int restored, string comes, int presses)
     {
         FilingStopTests.Backup(_folder.Db);

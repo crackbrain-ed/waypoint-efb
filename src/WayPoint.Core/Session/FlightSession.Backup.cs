@@ -60,6 +60,12 @@ public sealed partial class FlightSession
         return _backupRead;
     }
 
+    /// <summary>The PC's clock was ahead at the restore and is right now: it counts as a restore of now, so nothing waits longer than after one.</summary>
+    private void SettleBackup(DateTimeOffset now)
+    {
+        if (BackupRead() && _backupAt > now) _backupAt = now;
+    }
+
     /// <summary>It is from before a backup took the flight file's place, so what was pressed for it may be missing there. Null: can't be read.</summary>
     private bool? BeforeBackup(DateTimeOffset made) => BackupRead() ? made <= _backupAt : null;
 

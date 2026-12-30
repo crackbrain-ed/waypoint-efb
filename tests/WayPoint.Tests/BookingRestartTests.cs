@@ -215,6 +215,15 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal((id, true), (_session.FlightId, Job(id)?.CheckFirst));
     }
 
+    [Fact]
+    public void While_a_restored_backup_cant_be_read_a_booking_is_looked_for_first()
+    {
+        var unread = System.Reflection.DispatchProxy.Create<IFlightStore, FilingStopTests.Unreadable>();
+        (((FilingStopTests.Unreadable)unread).Inner, ((FilingStopTests.Unreadable)unread).What) = (_store, nameof(IFlightStore.LoadSince));
+        _session = New(unread);
+        Assert.True(Job(StartWithPrograms())!.CheckFirst);
+    }
+
     /// <summary>Parked samples and one booking event, so that the file holds rows of every kind.</summary>
     private void RecordRows(string id)
     {

@@ -239,11 +239,12 @@ public sealed class FilingStopTests : PlanSessionSetUp
         Assert.Equal(RestoreResult.Restored, copies.Restore(Assert.Single(copies.List()).Name, out _));
     }
 
-    private void Restore(double at)
+    /// <param name="clock">What the PC's clock said at the restore; null: the right time.</param>
+    private void Restore(double at, double? clock = null)
     {
         _session.Shutdown(At(at));
         _store.Dispose();
-        Restore(_folder.Db, at);
+        Restore(_folder.Db, clock ?? at);
         Reopen();
         Connect((int)at);
     }
@@ -258,6 +259,7 @@ public sealed class FilingStopTests : PlanSessionSetUp
     [InlineData("same flight", "late")]
     [InlineData("same flight", "unread")]
     [InlineData("same flight, restart", "gone")]
+    [InlineData("same flight, planner ahead", "gone")]
     public void A_plan_of_before_a_restored_backup_is_looked_for_and_not_filed(string backup, string feed)
     {
         OnTheProgramsFile();
@@ -276,7 +278,7 @@ public sealed class FilingStopTests : PlanSessionSetUp
             Backup(_folder.Db);
         }
         // Read back from the file the plan has its document's own time, 30 s into the test's day.
-        Turns(same ? 40 : 3);
+        Turns(same && !backup.EndsWith("ahead") ? 40 : 3);
         Assert.True(_session.MayFile(id, Assert.Single(_jobs).PlanId, At(_t)));
         var filed = _t++;
         Restore(++_t);
@@ -306,17 +308,19 @@ public sealed class FilingStopTests : PlanSessionSetUp
 
     /// <summary>The same flight may have been filed with an older plan: the network shows that only after a while.</summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void A_plan_made_after_a_restored_backup_is_filed_once_the_network_shows_no_other(bool other)
+    [InlineData(false, 10)]
+    [InlineData(true, 10)]
+    [InlineData(false, 5000)]
+    public void A_plan_made_after_a_restored_backup_is_filed_once_the_network_shows_no_other(bool other, int clock)
     {
         OnTheProgramsFile();
         WithVatsim();
         _setup = _setup with { FileForMe = true };
         Backup(_folder.Db);
-        Restore(10);
-        _t = 12;
-        var id = Dispatch("900000102", 12);
+        Restore(10, clock);
+        _session.Tick(At(11));
+        _t = 13;
+        var id = Dispatch("900000102", 13);
         Turns(170);
         Assert.Empty(_jobs);
         Assert.False(_session.MayFile(id, "900000102", At(_t)));

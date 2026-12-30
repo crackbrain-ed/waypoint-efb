@@ -46,10 +46,14 @@ public sealed partial class FlightSession
     /// <summary>The one press of this filing is used: the flight's, or the one of a return to the network.</summary>
     private bool FilingPressedNow => (AwayOf(_flight) is { } away ? away.FiledAt : _flight?.State.Filing?.PressedAt) is not null;
 
+    /// <summary>By the flight's own time too: the plan's is the planner's clock, which may be ahead of the PC's.</summary>
+    private bool? FiledBeforeBackup(StoredFlight flight, PlanSummary plan) =>
+        BeforeBackup(flight.Start is { At: var start } && start < plan.MadeAt ? start : plan.MadeAt);
+
     private bool KeepFilingPlan(StoredFlight flight, PlanFlow plan)
     {
         if (_rowsUnread || flight.State.Filing is { MayBeFiled: true } || plan.StateOf(AskId.SubmitFiling) is null || plan.Picked is not { } picked
-            || BeforeBackup(picked.MadeAt) is not { } lost || (flight.State.Filing is not null && !(lost && flight.Status == FlightStatus.Open)))
+            || FiledBeforeBackup(flight, picked) is not { } lost || (flight.State.Filing is not null && !(lost && flight.Status == FlightStatus.Open)))
             return false;
         FilingRecord? press;
         // Without the list nothing is kept, and a flight without a record is never filed by itself.
@@ -180,7 +184,7 @@ public sealed partial class FlightSession
         if (unfit is { At: FilingAt.Moved }) return FilingAt.Moved;
         if (flight.State.Filing?.PlanId != planId || _filingByHand == flight.Id || unfit is not null
             || plan.Picked is not { } picked || Network is not { } network) return FilingAt.NoLongerFits;
-        if (BeforeBackup(picked.MadeAt) is not false) return FilingAt.CantTell;
+        if (FiledBeforeBackup(flight, picked) is not false) return FilingAt.CantTell;
         if (!network.Fresh(now) || network.FeedAt < BackupShown) return FilingAt.Unread;
         if (network.Another(picked) is { } another) return another;
         return network.Filed?.FiledAt > picked.MadeAt || network.StandingFor(picked) is not null ? FilingAt.NoLongerFits : null;
