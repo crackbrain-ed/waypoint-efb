@@ -194,6 +194,7 @@ export const live = {
   topOfDescentMinutes: (s: Snapshot) => placed(s)?.todMinutes,
   topOfDescentAbout: (s: Snapshot) => placed(s)?.todAbout,
   landingAbout: (s: Snapshot) => placed(s)?.landingAbout,
+  notHeadingThere: (s: Snapshot) => s.flight?.notHeadingThere,
   plannedLevel: (s: Snapshot) => placed(s)?.plannedLevelFt,
   plannedFuelHere: (s: Snapshot) => placed(s)?.planFuelHereKg,
   nextPoint: (s: Snapshot) => placed(s)?.next,

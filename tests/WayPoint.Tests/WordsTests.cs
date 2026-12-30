@@ -63,7 +63,7 @@ public sealed partial class WordsTests
     [InlineData("$\"didn't see it running within {StartingRules.Wait(e.Tool).TotalSeconds:0} s.\"", true)]
     [InlineData("\"Read once a second.\"", true)]
     [InlineData("\"wayPoint keeps looking.\"", false)]
-    [InlineData("$\"ATC ahead in {minutes:0} min\"", false)]
+    [InlineData("$\"ATC ahead in about {minutes:0} min\"", false)]
     [InlineData("$\"Wait {answer.WaitSeconds} s, then try again.\"", true)]
     [InlineData("\"MSFS was not ready after 15 minutes.\"", true)]
     [InlineData("$\"not ready within {limit.TotalMinutes:0} min\"", true)]

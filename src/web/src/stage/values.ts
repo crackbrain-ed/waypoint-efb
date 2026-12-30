@@ -165,7 +165,7 @@ export function fuel(s: Snapshot, page: Page): StageValue | null {
 /** An estimate from where the aircraft is, and it says so. */
 export function landing(s: Snapshot, page: Page): StageValue | null {
   const at = live.landingAbout(s);
-  return at == null ? null : { wire: 'air.eta', label: 'Landing', figure: `about ${formatTime(at).slice(0, -1)}`, unit: 'Z', ...placedNow(s, page), more: ownList.landing(s, page) };
+  return at == null ? live.notHeadingThere(s) ? { wire: 'air.eta', label: 'Landing', figure: null, state: 'sign', sign: 'not known', more: ownList.landing(s, page) } : null : { wire: 'air.eta', label: 'Landing', figure: `about ${formatTime(at).slice(0, -1)}`, unit: 'Z', ...placedNow(s, page), more: ownList.landing(s, page) };
 }
 
 /** A value read so shortly before the others is as old as they are, in milliseconds. */

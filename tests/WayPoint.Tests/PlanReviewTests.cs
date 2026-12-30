@@ -166,8 +166,8 @@ public sealed class PlanRouteEndsTests
     public void The_first_waypoint_is_next_until_it_is_passed()
     {
         var place = Place(Plan, -35, -25);
-        Assert.Equal("XAAAA", place.Next.Ident);
-        Assert.InRange(place.Next.DistanceNm, 1, 2);
+        Assert.Equal("XAAAA", place.Next!.Ident);
+        Assert.InRange(place.Next!.DistanceNm, 1, 2);
         Assert.InRange(place.ToGoNm, 196, 200);
     }
 
@@ -175,7 +175,7 @@ public sealed class PlanRouteEndsTests
     public void To_go_runs_to_the_airport_past_the_last_fix()
     {
         var place = Place(Plan, -35, -21.05);
-        Assert.Equal("XEXB", place.Next.Ident);
+        Assert.Equal("XEXB", place.Next!.Ident);
         Assert.InRange(place.ToGoNm, 3, 6);
     }
 
@@ -199,8 +199,8 @@ public sealed class PlanRouteEndsTests
         };
         var place = Place(plan, 45, lon);
 
-        Assert.Equal(next, place.Next.Ident);
-        Assert.InRange(place.Next.DistanceNm, toNext - 5, toNext + 5);
+        Assert.Equal(next, place.Next!.Ident);
+        Assert.InRange(place.Next!.DistanceNm, toNext - 5, toNext + 5);
         Assert.IsType<CantTellPlace>(PlanRoute.Place(plan, 45, 145, 420, At(0)));
     }
 }

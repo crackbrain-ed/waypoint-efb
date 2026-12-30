@@ -1180,6 +1180,7 @@ public sealed partial class FlightSession
             KeepPlace(flight, was, change);
             (was, saveNow) = (change.Stage, true);
         }
+        saveNow |= KeepLandingRunway(flight, at);
         if (StaysOpen(flight) && changes.Any(c => c.Stage is not (null or FlightStage.TaxiIn or FlightStage.OnStand))) GoesOn(flight);
         flight.State.Detector = _detector.Save();
         saveNow |= FollowRoll(flight, before.Ground, at, sample);

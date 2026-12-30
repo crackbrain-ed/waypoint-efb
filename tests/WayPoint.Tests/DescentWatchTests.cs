@@ -30,7 +30,7 @@ public sealed class DescentWatchTests
         Assert.Null(Look(6));
         var told = Look(5)!;
         Assert.Equal((ToastKind.TopOfDescent, false), (told.Kind, told.Loud));
-        Assert.Equal(("Top of descent in 5 min", $"By your plan and your speed now, about {At(_t + 300).UtcDateTime:HH:mm}Z."), (told.Title, told.Body));
+        Assert.Equal(("Top of descent in about 5 min", $"By your plan, about {At(_t + 300).UtcDateTime:HH:mm}Z."), (told.Title, told.Body));
         Assert.Equal(told, Look(4));
         Assert.Equal(told, Look(1));
     }
@@ -40,7 +40,7 @@ public sealed class DescentWatchTests
     {
         _watch.Look("1", 6, null, S.Climb, false, false, At(1));
         _watch.Look("1", 5, null, S.Climb, false, false, At(2));
-        Assert.Equal("By your plan and your speed now.", Alert!.Body);
+        Assert.Equal("By your plan.", Alert!.Body);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class DescentWatchTests
         Assert.Null(Look(8));
         for (var i = 0; i < 5; i++) Assert.Null(Look(null));
         // Read again past the 5 minutes: it says the minutes that are left.
-        Assert.Equal("Top of descent in 3 min", Look(3.2)!.Title);
+        Assert.Equal("Top of descent in about 3 min", Look(3.2)!.Title);
     }
 
     [Fact]
@@ -131,6 +131,6 @@ public sealed class DescentWatchTests
     {
         Look(6, S.Climb, quiet: true);
         Assert.Null(Look(5, S.Climb, quiet: true));
-        Assert.Equal("Top of descent in 4 min", Look(4, S.Climb)!.Title);
+        Assert.Equal("Top of descent in about 4 min", Look(4, S.Climb)!.Title);
     }
 }

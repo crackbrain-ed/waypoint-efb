@@ -650,7 +650,7 @@ public sealed partial class FlightSession
         var offline = away.Offline && !_away.On && !Online(away, now);
         return new(Named(step), away.GoneAt ?? away.LeftAt, offline, away.Callsign, away.Type)
         {
-            BackBy = !offline || BeforeOffBlocks(flight) ? null : AwayBackBy.Of(Plan?.Picked, LoadedSample(now), StageAway,
+            BackBy = !offline || BeforeOffBlocks(flight) ? null : AwayBackBy.Of(_heading.NotThere ? null : Plan?.Picked, LoadedSample(now), StageAway,
                 flight.Stages.Any(s => s.Stage == FlightStage.Cruise), atc, _atcAt, now),
             Here = step is AwayStep.Coordinate or AwayStep.Observer ? _away.StopHere : here, Mine = mine, Theirs = theirs, NotSaved = _away.NotSaved,
             Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? FlightNetwork.IsCallsign(_away.StopAs) ? _away.StopAs : null

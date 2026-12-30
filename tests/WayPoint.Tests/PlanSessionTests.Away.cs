@@ -1053,6 +1053,19 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
     }
 
     [Fact]
+    public void Flown_back_the_way_it_came_no_top_of_descent_says_when_to_be_back()
+    {
+        Cruise();
+        Leave();
+        Second();
+        Assert.Equal("topOfDescent", BackBy!.By);
+        var (from, lon) = (_t, Air(25000, _t).Longitude);
+        Go(700, t => Air(25000, t) with { Longitude = lon - (t - from) * 0.0016 });
+        Assert.True(Flight(_t).NotHeadingThere);
+        Assert.Null(BackBy);
+    }
+
+    [Fact]
     public void An_aircraft_that_starts_down_calls_the_pilot_at_once_each_time_also_where_it_may_only_change_its_level()
     {
         const string down = "Your aircraft has started down";
@@ -1203,7 +1216,8 @@ public sealed class PlanSessionAwayTests : PlanSessionSetUp
         Assert.Equal("atc", first.By);
         Assert.InRange((first.About - At(_t)).TotalMinutes, 2, 15);
         Second(10);
-        Assert.InRange((BackBy!.About - first.About).TotalSeconds, -0.01, 0.01);
+        // Under the plan's 327 kt it loses less than a second in ten.
+        Assert.InRange((BackBy!.About - first.About).TotalSeconds, 0, 1);
         Assert.Equal(first.Nm - 300 / 360d, BackBy.Nm, 3);
     }
 

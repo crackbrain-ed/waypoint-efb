@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.App;
+using WayPoint.Core.Airports;
 using WayPoint.Core.Network;
 using WayPoint.Core.Places;
 using WayPoint.Core.Plans;
@@ -190,16 +191,52 @@ public sealed class PlaceSessionTests : IDisposable
     }
 
     [Theory]
+    [InlineData(true, "Runway 27")]
+    // In the air a second after it was read slow: nobody read which runway that was.
+    [InlineData(false, null)]
+    public void A_take_off_after_a_rejected_one_has_a_runway_of_its_own_or_none(bool read, string? runway)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 470, false);
+        Assert.Equal("Runway 09", RejectedRoll.Of(Assert.Single(_rig.Store.LoadEvents(_rig.Id), e => e.Kind == EventKind.TakeOffRejected))!.Runway);
+        _rig.T++;
+        if (read) foreach (var roll in Way[392..LiftOff]) _rig.Run(1, _ => roll.Sample with { HeadingTrueDeg = (roll.Sample.HeadingTrueDeg + 180) % 360 });
+        _rig.Run(20, _ => At(LiftOff, flown: true));
+        Assert.Equal(S.Climb, _rig.Now.Stage.Id);
+        Assert.Equal(runway, Kept(_rig).SingleOrDefault(p => p.Item1 == S.Climb).Item2);
+    }
+
+    [Theory]
+    [InlineData(false, "Runway 09")]
+    [InlineData(true, null)]
+    public void Where_the_map_has_the_aircraft_beside_every_runway_the_app_s_own_list_names_none(bool map, string? runway)
+    {
+        using var rig = new Rig(runways: ListedAt(Way[395].Sample, 0));
+        rig.Connect();
+        if (map) Maps(rig, PlaceTests.Flown.Map);
+        for (var i = 0; i < LiftOff; i++) rig.Run(1, _ => Way[i].Sample with { OnRunway = false });
+        rig.Run(20, _ => At(LiftOff, flown: true));
+        Assert.Equal(S.Climb, rig.Now.Stage.Id);
+        Assert.Equal(runway, Kept(rig).SingleOrDefault(p => p.Item1 == S.Climb).Item2);
+    }
+
+    /// <summary>A list with one runway, that begins at the sample and is turned so much from its heading.</summary>
+    private static RunwayDirectory ListedAt(SimSample at, double off)
+    {
+        var (heading, along) = (at.HeadingTrueDeg!.Value + off, 1.4812 / 60);
+        string N(double v) => v.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
+        var (lat, lon, turn) = (at.Latitude!.Value, at.Longitude!.Value, heading * Math.PI / 180);
+        return RunwayDirectoryTests.Read(string.Join('\t', "XEXA", "9000", "150", "ASP", "09", N(lat), N(lon), N(heading), "", "27",
+            N(lat + along * Math.Cos(turn)), N(lon + along * Math.Sin(turn) / Math.Cos(lat * Math.PI / 180)), N(heading + 180), ""));
+    }
+
+    [Theory]
     [InlineData(5, true)]
     [InlineData(40, false)]
     public void Without_a_place_a_roll_follows_a_runway_of_the_app_s_own_list(double off, bool told)
     {
-        var at = Way[395].Sample;
-        var (heading, along) = (at.HeadingTrueDeg!.Value + off, 1.4812 / 60);
-        string N(double v) => v.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
-        var (lat, lon, turn) = (at.Latitude!.Value, at.Longitude!.Value, heading * Math.PI / 180);
-        var runways = RunwayDirectoryTests.Read(string.Join('\t', "XEXA", "9000", "150", "ASP", "09", N(lat), N(lon), N(heading), "", "27",
-            N(lat + along * Math.Cos(turn)), N(lon + along * Math.Sin(turn) / Math.Cos(lat * Math.PI / 180)), N(heading + 180), ""));
+        var runways = ListedAt(Way[395].Sample, off);
         Assert.Equal(1, runways.Count);
         using var rig = new Rig(runways: runways);
         rig.Connect();

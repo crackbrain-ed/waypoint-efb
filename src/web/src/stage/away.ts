@@ -2,7 +2,7 @@
 // wayPoint is at as small steps under the aircraft. Every step and every press is the core's; nothing here goes on, or leaves, by itself.
 import type { AwayView, Snapshot } from '../state.ts';
 import { isAirline } from '../viewModel.ts';
-import { durationText, formatNumber, formatTime } from '../wire/format.ts';
+import { durationText, formatNumber, formatTime, inAbout } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { StepState } from './activity.ts';
@@ -89,8 +89,8 @@ function away(c: Case): Says {
   if (unheard(s)) return caution('unknown', "wayPoint doesn't know when to call you back.", live.sim(s) === 'off' ? 'Sim not connected.' : undefined);
   if (by?.already && by.by === 'topOfDescent') return caution('stage-descent', `Your aircraft has started down. ${COME}`);
   if (by && by.minutes < SOON) {
-    const left = by.minutes < 1 ? 'under 1 min' : `${by.minutes} min`;
-    return by.by === 'atc' ? caution('headset', `Next ATC in ${left}. ${COME}`) : caution('stage-descent', `Top of descent in ${left}. ${COME}`);
+    const left = inAbout(by.minutes);
+    return by.by === 'atc' ? caution('headset', `Next ATC ${left}. ${COME}`) : caution('stage-descent', `Top of descent ${left}. ${COME}`);
   }
   const no = unknownAhead(s);
   if (!by && no.atc && no.descent) return caution('unknown', "wayPoint doesn't know when to call you back.", no.why.length ? `Top of descent and next ATC: not known. ${no.why.join(' ')}` : 'Top of descent and next ATC: not known.');

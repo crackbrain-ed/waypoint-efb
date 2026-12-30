@@ -931,11 +931,11 @@
       },
       "lastIdent": "XEXB",
       "toGoNm": 103.25526542219434,
-      "toGoMinutes": 14.75075220317062,
-      "landingAbout": "2026-01-10T10:39:25.0451321\u002B00:00",
+      "toGoMinutes": 17.92962962962962,
+      "landingAbout": "2026-01-10T10:42:35.7777777\u002B00:00",
       "todNm": 25.793353430608647,
-      "todMinutes": 3.684764775801235,
-      "todAbout": "2026-01-10T10:28:21.0858865\u002B00:00",
+      "todMinutes": 3.429629629629619,
+      "todAbout": "2026-01-10T10:28:05.7777777\u002B00:00",
       "tocNm": null,
       "tocMinutes": null,
       "tocAbout": null,
@@ -951,13 +951,13 @@
         {
           "ident": "TOD",
           "distanceNm": 25.793353430608647,
-          "minutes": 3.684764775801235,
+          "minutes": 3.5605988125616523,
           "altitudeFt": 25000
         },
         {
           "ident": "XAAAE",
           "distanceNm": 67.10633527131397,
-          "minutes": 9.586619324473423,
+          "minutes": 10.560598812561652,
           "altitudeFt": 9000
         }
       ]
@@ -1374,7 +1374,7 @@
       "ifGone": null,
       "filed": false,
       "backBy": {
-        "about": "2026-01-10T10:28:21.0858865\u002B00:00",
+        "about": "2026-01-10T10:28:05.7777777\u002B00:00",
         "by": "topOfDescent",
         "nm": 25.793353430608647,
         "mayBeEarlier": true

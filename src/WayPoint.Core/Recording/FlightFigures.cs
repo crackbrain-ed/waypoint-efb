@@ -229,6 +229,10 @@ public sealed class FlightFigures
         _newest is null || (_points.Count > 0 && _points[^1] == _newest) ? _points.ToArray() : [.. _points, _newest],
         _gaps.ToArray());
 
+    /// <summary>The last two minutes of the track.</summary>
+    internal IReadOnlyList<TrackRow> Recent => [.. _recent];
+    /// <summary>Over the ground, from true north; null while it hardly moves.</summary>
+    internal double? TrackDeg => Track();
     public double? LastFuelKg { get; private set; }
     internal double? LastHeightFt => _last?.Sample.HeightAboveGroundFt;
 
