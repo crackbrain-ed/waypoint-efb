@@ -44,7 +44,7 @@ public sealed partial class FlightSession
     private string? _notItsPlan;
     /// <summary>What the logbook says of the open booking, until that changes.</summary>
     private (string Number, DateTimeOffset? At)? _flownBooking;
-    private IReadOnlySet<string>? _flownPlans;
+    private (string? Booking, IReadOnlySet<string> Plans)? _flownPlans;
 
     private void ForgetFlown() => (_flownBooking, _flownPlans) = (null, null);
 
@@ -224,8 +224,13 @@ public sealed partial class FlightSession
         && _airlineSeen?.Mark?.Number == look.Shown.Number && FlownBooking() is null && look.Tracker is not { Tracks: true, Match: not FlightMatch.Same }
         && !(PlanServes(look) && _planGot?.Got?.Plan is { } plan && Proof(plan) == PlanOfBooking.NotProven && plan.RequestId != _itsPlan && plan.RequestId != _notItsPlan);
 
-    private PlanOfBooking Proof(PlanSummary plan) => Open is { From: { } from, To: { } to }
-        ? BookingProof.Of(plan, new(from, to, _airlineSeen?.Mark?.Number, _airlineSeen?.Mark?.PlanId), Site.PlanTag, _flownPlans ??= FlownPlans()) : PlanOfBooking.Other;
+    private PlanOfBooking Proof(PlanSummary plan)
+    {
+        if (Open is not { From: { } from, To: { } to }) return PlanOfBooking.Other;
+        var number = _airlineSeen?.Mark?.Number;
+        if (_flownPlans is not { } held || held.Booking != number) _flownPlans = held = (number, FlownPlans(number));
+        return BookingProof.Of(plan, new(from, to, number, _airlineSeen?.Mark?.PlanId), Site.PlanTag, held.Plans);
+    }
 
     /// <summary>When the open booking was flown: a completed flight has its number, and its report is out, or may be. Null otherwise.</summary>
     private DateTimeOffset? FlownBooking()
