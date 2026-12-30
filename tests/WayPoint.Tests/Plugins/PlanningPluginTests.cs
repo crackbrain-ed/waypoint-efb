@@ -557,7 +557,7 @@ public sealed class PlanningPluginTests
         Assert.True(held.Window.Closed);
         await held.LetGo();
         Assert.Equal((0, 1), (held.Window.Clicks, held.Plugin.Asked));
-        Assert.Equal(("Flight or SimBrief ID changed, so wayPoint did not press Generate Flight. SimBrief's form needs filling in again.", "Fill in SimBrief"),
+        Assert.Equal(("Your flight or SimBrief ID changed, so wayPoint did not press Generate Flight. SimBrief's form needs filling in again.", "Fill in SimBrief"),
             await held.Ask());
         // Filled in anew, and the one yes is used: the press is the pilot's.
         await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
@@ -648,7 +648,7 @@ public sealed class PlanningPluginTests
         if (afterTheYes) await held.LetGo();
         else await held.Looks(40);
         Assert.Equal((0, afterTheYes ? 1 : 0, true), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
-        Assert.StartsWith("Flight or SimBrief ID changed", (await held.Ask()).Line);
+        Assert.StartsWith("Your flight or SimBrief ID changed", (await held.Ask()).Line);
     }
 
     [Theory]
@@ -730,7 +730,7 @@ public sealed class PlanningPluginTests
         else await held.Change(what);
         await held.Looks(40);
         Assert.Equal((0, 0, true), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
-        Assert.StartsWith("Flight or SimBrief ID changed", (await held.Ask()).Line);
+        Assert.StartsWith("Your flight or SimBrief ID changed", (await held.Ask()).Line);
         await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
         await held.AtThePlugin();
         await held.LetGo();

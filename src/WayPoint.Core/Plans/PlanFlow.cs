@@ -908,31 +908,35 @@ public sealed partial class PlanFlow
         const string notThere = "The new plan isn't there yet", isIt = "Is this your booking's plan?";
         var (planner, press) = (_planner.Planner, _airline ? "press I've booked it" : "press I've generated it");
         // Only of a press that was made, or may have been.
-        var again = PressMade ? " wayPoint does not generate it again." : "";
-        var look = PressMade ? $"{again} Look there, then {press}." : "";
-        var onPage = FoundBooking is null ? look : $" {MakeOnPage}";
-        if (_read == "failed") return ("The plan was not read", $"{_message}{again} " + (FoundBooking is null ? $"To read it again, {press}." : MakeOnPage));
+        const string again = "wayPoint does not generate it again.";
+        var look = PressMade ? $" wayPoint does not generate another, so look in {planner} first." : "";
+        // The airline may still be making the plan of a booking.
+        var generate = PressMade ? $"{again} Generate it there only if it is missing, then {press}."
+            : $"Generate it there{(_airline ? " if it is missing" : "")}, then {press}.";
+        var onPage = FoundBooking is null ? $" {generate}" : $" {MakeOnPage}";
+        if (_read == "failed") return ("The plan was not read", $"{_message} " + (FoundBooking is not null ? MakeOnPage
+            : PressMade ? $"{again} Generate it only if it is missing, then {press}." : $"wayPoint reads it again when you {press}."));
         if (_matched is { Plan: null }) return _matched.Equal
-            ? ("Two plans fit this flight", $"Keep only the one you fly in {planner}, then {press}.{again}")
+            ? ("Two plans fit this flight", $"Keep only the one you fly in {planner}, then {press}.{look}")
             : (notThere, $"No plan in {planner} fits this flight's route, aircraft and time.{onPage}");
-        // Read before the planner was switched off, and not since.
-        if (_latest is null) return (notThere, $"{planner}'s plan is not read yet.{onPage}");
+        if (_latest is null) return ("The plan is not read yet", FoundBooking is null ? generate.Replace("there", $"in {planner}") : MakeOnPage);
         var (route, from) = ($"{_latest.Origin.Icao} to {_latest.Destination.Icao}", $"from {_latest.MadeAt.UtcDateTime:HH:mm}Z");
         return Judged(_latest) switch
         {
             Verdict.NoAirlineTag => (notThere, $"{planner}'s latest is not from {_site.Name}.{onPage}"),
             Verdict.AnotherFlights => (notThere, $"{planner}'s latest is {route}, another flight's. {MakeOnPage}"),
             Verdict.Unsure when FoundBooking is not null => (isIt, $"{route}, {from}. If it is, press Use this plan."),
-            Verdict.Unsure when Offered is not null => (isIt, $"{route} is {planner}'s latest. wayPoint doesn't know if it is your booking's. If it is, press Use this plan."),
+            Verdict.Unsure when Offered is not null => (isIt, $"{planner}'s latest is {route}. Press Use this plan if it is right.{look}"),
             Verdict.Unsure => (notThere, $"{route} is {planner}'s latest and does not fit this flight.{onPage}"),
             Verdict.Cancelled when Offered is not null => Older(StoppedAfter(_latest) is { } at ? $"stopped Dispatch at {at.UtcDateTime:HH:mm}Z" : "pressed Dispatch"),
             Verdict.Cancelled => (notThere, $"{planner}'s latest is of a flight you cancelled.{onPage}"),
-            _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more", $"Open {planner} and generate a new one, then press I've generated it.{again}"),
+            _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more", PressMade ? $"{again} Generate it in {planner} only if it is missing, then {press}."
+                : $"Open {planner} and generate a new one, then {press}."),
             _ when Offered is not null => Older("pressed Dispatch"),
-            _ => (notThere, $"{planner} still has the one {from}." + (FoundBooking is null ? $"{again} Look there, then {press}." : $" {MakeOnPage}")),
+            _ => (notThere, $"{planner} still has the one {from}.{onPage}"),
         };
 
-        (string, string) Older(string then) => ($"{planner} has an older plan", $"{route}, {from}, before you {then}. If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.{again}");
+        (string, string) Older(string then) => ($"{planner} has an older plan", $"{route}, {from}, before you {then}. If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.{look}");
     }
 
     private (string Title, string Line) Words(AskId id, bool amber)

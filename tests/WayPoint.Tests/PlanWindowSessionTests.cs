@@ -177,7 +177,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         // A look that found nothing does not make it "not made".
         restored.PageOpened();
         restored.Read(new PlanAnswer.NotFound(), At(100));
-        Assert.Equal("No answer from SimBrief. wayPoint does not generate it again. To read it again, press I've generated it.", Made().Line);
+        Assert.Equal("No answer from SimBrief. wayPoint does not generate it again. Generate it only if it is missing, then press I've generated it.", Made().Line);
         // Its page opened again.
         restored.Making = new(MakingAt.Pressed);
         Assert.Equal("Waiting for SimBrief's plan. If none comes, wayPoint says so here.", Made().Line);
@@ -203,7 +203,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         _session.Making(id, new(MakingAt.Closed));
         Assert.Equal("SimBrief's page is closed.", Ask().Line);
         _session.Making(id, new(MakingAt.Changed));
-        Assert.Equal("Flight or SimBrief ID changed, so wayPoint did not press Generate Flight. SimBrief's form needs filling in again.", Ask().Line);
+        Assert.Equal("Your flight or SimBrief ID changed, so wayPoint did not press Generate Flight. SimBrief's form needs filling in again.", Ask().Line);
         Assert.False(_session.WindowUp(id));
     }
 
@@ -243,7 +243,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         // No answer at all, on the next press.
         _session.PlanArrived(Generated(id), new PlanAnswer.NotFound(), At(9));
         Assert.Equal("The plan was not read", Ask().Title);
-        Assert.Equal("No answer from SimBrief. To read it again, press I've generated it.", Ask().Line);
+        Assert.Equal("No answer from SimBrief. wayPoint reads it again when you press I've generated it.", Ask().Line);
         Assert.DoesNotContain("Press Generate", Ask().Line);
         Assert.Null(Ask().Open);
     }
@@ -266,8 +266,9 @@ public sealed class PlanMakingSessionTests : IDisposable
             flow.Checking();
             Assert.Equal(("Reading your plan", "Waiting for SimBrief."), (Made().Title, Made().Line));
             flow.Read(answer, At(5));
-            const string older = "XEXA to XEXB, from 08:00Z, before you pressed Dispatch. If it is this flight's, press Use this plan.", read = "To read it again, press I've generated it.", again = " wayPoint does not generate it again.";
-            Assert.Equal(answer is PlanAnswer.Got ? older + again : $"No answer from SimBrief.{again} {read}", Made().Line);
+            const string older = "XEXA to XEXB, from 08:00Z, before you pressed Dispatch. If it is this flight's, press Use this plan.", read = "wayPoint reads it again when you press I've generated it.",
+                first = " wayPoint does not generate another, so look in SimBrief first.", again = "wayPoint does not generate it again. Generate it only if it is missing, then press I've generated it.";
+            Assert.Equal(answer is PlanAnswer.Got ? older + first : $"No answer from SimBrief. {again}", Made().Line);
             // With no press of wayPoint's nothing is said of one.
             var own = new PlanFlow("f2", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [], plugins: SimBriefPlugged.Quiet) { OpensWindow = true, Making = new(MakingAt.NoRuntime) };
             own.PageOpened();

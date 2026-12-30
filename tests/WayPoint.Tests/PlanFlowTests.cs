@@ -52,6 +52,54 @@ public sealed partial class PlanFlowTests
         Assert.IsType<Verdict.Tonights>(TonightsPlan.Judge(plan with { StaticId = "other" }, Typed, Static, [gone]));
     }
 
+    /// <summary>A second plan is made by mistake where the words forget wayPoint's own press, or name one that never was.</summary>
+    [Theory]
+    [InlineData("failed", "The plan was not read")]
+    [InlineData("cut off", "The plan is not read yet")]
+    [InlineData("two", "Two plans fit this flight")]
+    [InlineData("none", "The new plan isn't there yet")]
+    [InlineData("still the old one", "The new plan isn't there yet")]
+    [InlineData("older", "SimBrief has an older plan")]
+    [InlineData("cancelled", "SimBrief has an older plan")]
+    [InlineData("cancelled, another route", "The new plan isn't there yet")]
+    [InlineData("chosen is gone", "The plan you chose isn't the latest any more")]
+    [InlineData("untagged", "The new plan isn't there yet")]
+    [InlineData("unsure", "Is this your booking's plan?")]
+    [InlineData("unsure, another route", "The new plan isn't there yet")]
+    public void Every_plan_that_is_not_there_names_wayPoints_press_only_after_one(string state, string title)
+    {
+        var flow = NotThere(state);
+        var planner = state is "two" or "none" ? "Example Planner" : "SimBrief";
+        string[] ofPress = ["wayPoint does not generate", "only if it is missing", $"look in {planner} first"];
+        var before = Ask(flow, "makePlan");
+        Assert.Equal(title, before.Title);
+        Assert.Matches("(press I've (generated|booked) it|[Pp]ress Use this plan)", before.Line);
+        Assert.All(ofPress, words => Assert.DoesNotContain(words, before.Line));
+        flow.Press(At(700));
+        var after = Ask(flow, "makePlan");
+        Assert.Equal(title, after.Title);
+        Assert.Contains(ofPress[0], after.Line);
+        Assert.True(after.Line.Contains(ofPress[1]) || after.Line.Contains(ofPress[2]), after.Line);
+    }
+
+    private static PlanFlow NotThere(string state)
+    {
+        if (state == "two") return ExamplePlannerTests.Pressed($"{ExamplePlannerTests.Good("a")}\n{ExamplePlannerTests.Good("b", made: 70)}").Flow;
+        if (state == "none") return ExamplePlannerTests.Pressed(ExamplePlannerTests.Good(off: 4 * 3600)).Flow;
+        var late = Typed with { At = At(600), To = state is "still the old one" || state.EndsWith("another route") ? "XEXD" : "XEXB" };
+        if (state is "untagged" || state.StartsWith("unsure")) late = late with { Scenario = Tools.VamsysOffline };
+        var flow = new PlanFlow(Id, late, [], state == "chosen is gone" ? new("X-EXMP", "XTWN", null, At(3600), PlanId: "900000009") : null,
+            cancelled: state.StartsWith("cancelled") ? [new CancelledFlight(At(700), "wp-gone", false, [])] : [],
+            plugins: state.StartsWith("unsure") ? TestPlugin.Started([new WayPoint.Plugins.SimBrief.SimBriefPlugin()]).Registry : BuiltIns());
+        flow.Read(state is "failed" or "cut off" ? new PlanAnswer.NotFound() : Plans.Read("matching.json", "wp-gone"), At(710));
+        if (state == "cut off")
+        {
+            flow.Checking();
+            flow.Idle();
+        }
+        return flow;
+    }
+
     [Theory]
     [InlineData("stopped Dispatch at 10:01Z", 60)]
     [InlineData("stopped Dispatch at 10:08Z", 480, 300, 10)]

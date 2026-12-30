@@ -110,7 +110,7 @@ public sealed partial class PlanFlow
             MakingAt.Limited => $"{step.Shown} {MakingAgainWords} then, or generate the plan in your browser.",
             MakingAt.NotRecorded => $"wayPoint can't save right now, so it did not press {button}. Press it there.",
             MakingAt.Reading => $"{planner} has generated it.",
-            MakingAt.Changed => $"Flight or {planner} ID changed, so wayPoint did not press {button}. {planner}'s form needs filling in again.",
+            MakingAt.Changed => $"Your flight or {planner} ID changed, so wayPoint did not press {button}. {planner}'s form needs filling in again.",
             MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet. Press I've generated it.",
             _ => line,
         };

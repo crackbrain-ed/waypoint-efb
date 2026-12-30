@@ -8277,7 +8277,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one from 08:00Z. wayPoint does not generate it again. Look there, then press I've generated it.",
+   "second": "SimBrief still has the one from 08:00Z. wayPoint does not generate it again. Generate it there only if it is missing, then press I've generated it.",
    "tag": "Your turn",
    "work": true
   },
@@ -8776,7 +8776,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one from 08:00Z. Look there, then press I've generated it. Nothing is read until you press.",
+   "second": "SimBrief still has the one from 08:00Z. Generate it there, then press I've generated it. Nothing is read until you press.",
    "tag": "Your turn",
    "work": true
   },
@@ -9262,7 +9262,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one from 08:00Z. Look there, then press I've booked it.",
+   "second": "SimBrief still has the one from 08:00Z. Generate it there if it is missing, then press I've booked it.",
    "tag": "Your turn",
    "work": true
   },
@@ -12339,7 +12339,7 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Flight or SimBrief ID changed, so wayPoint did not press Generate Flight.",
+   "words": "Your flight or SimBrief ID changed, so wayPoint did not press Generate Flight.",
    "second": "SimBrief's form needs filling in again.",
    "tag": "Your turn",
    "work": true

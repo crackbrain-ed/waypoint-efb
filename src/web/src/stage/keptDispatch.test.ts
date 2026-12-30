@@ -221,7 +221,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
   for (const view of ['planNotThere', 'planNotThereOwn'] as const) {
     const [s] = dispatchViews[view](), d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", view);
-    assert.match(d.sentence!.second!, /^SimBrief still has the one from 08:00Z\. .*Look there, then press I've generated it\./, view);
+    assert.match(d.sentence!.second!, /^SimBrief still has the one from 08:00Z\. .*Generate it there( only if it is missing)?, then press I've generated it\./, view);
     // B2-R1: that wayPoint does not press again stands there, and the button reads.
     assert.equal(d.sentence!.second!.includes(pressed), view === 'planNotThere');
     assert.deepEqual([d.buttons.filled!.press, d.buttons.filled!.label], ['dis.read', "I've generated it"], view);
@@ -229,7 +229,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
 
     // No answer: the reason is part of the core's line, and is not said before it too.
     Object.assign(s.flight!, { plan: null, planRead: { state: 'failed', message: 'No answer from SimBrief.' } });
-    Object.assign(current(s), { title: "The plan was not read", line: `No answer from SimBrief. ${pressed} To read it again, press I've generated it.` });
+    Object.assign(current(s), { title: "The plan was not read", line: `No answer from SimBrief. ${pressed} Generate it only if it is missing, then press I've generated it.` });
     const f = now(s), all = `${f.sentence!.text} ${f.sentence!.second}`;
     assert.deepEqual([f.sentence!.text, f.sentence!.tone], ["The plan was not read.", 'failed'], view);
     assert.equal(all.split('No answer from SimBrief').length, 2, all);
@@ -280,7 +280,7 @@ test('a booking the pilot made, with the plan not there yet: that is said, and n
     current(s).activity!.at = at;
     const d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", at);
-    assert.match(d.sentence!.second!, /^SimBrief still has the one from 08:00Z\. Look there, then press I've booked it\./, at);
+    assert.match(d.sentence!.second!, /^SimBrief still has the one from 08:00Z\. Generate it there if it is missing, then press I've booked it\./, at);
     assert.equal(d.buttons.filled!.press, 'dis.read', at);
     assert.doesNotMatch(JSON.stringify([d.sentence, d.step]), /Create Booking|Book it/, at);
   }
