@@ -1,6 +1,6 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
 import type { EventsView } from '../events.ts';
-import type { AltimeterSetting, AtcMessage, AtcRow, AtcSpan, Snapshot, Value } from '../state.ts';
+import type { AirportPlace, AltimeterSetting, AtcMessage, AtcRow, AtcSpan, GroundPart, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
 import { quiet } from './beforeViews.ts';
@@ -106,6 +106,15 @@ function pushed(s: Snapshot): Snapshot {
   s.flight!.ground = { part: 'pushback', since: s.now, from: 'handling' };
   return s;
 }
+/** Off blocks from Parking 25, and on that place now. */
+function left(s: Snapshot, kind: AirportPlace['kind'], name: string | null, part: GroundPart['part'], airport = 'XEXA'): Snapshot {
+  s.flight!.keptPlaces = [{ stage: 'taxiOut', at: s.flight!.figures.offBlocksAt, name: 'Parking 25', airport: null, rollBegan: null }];
+  s.flight!.airportPlace = { kind, name, airport };
+  s.flight!.ground = { ...(s.flight!.ground ?? { since: null, from: 'movement' }), part };
+  return s;
+}
+const onStand = (s: Snapshot): Snapshot => { s.flight!.airportPlace = { kind: 'stand', name: 'Parking 25', airport: 'XEXA' }; return s; };
+const rejected = (s: Snapshot): Snapshot => { Object.assign(s.flight!, { rejected: { began: null, ended: s.now }, quiet: true, afterRejected: true }); return s; };
 /** The same flight with its plan made in pounds, in whole figures there; the core's own sentence is in them too. */
 export function inPounds(s: Snapshot): Snapshot {
   const kg = (lb: number) => lb * 0.45359237, { plan, loading, place, brief } = s.flight!;
@@ -128,6 +137,7 @@ function leaving(s: Snapshot): Snapshot {
   s.flight!.atc = { state: 'ok', why: null, hereKnown: true, here: [], next: [{ ...control, distanceNm: at, minutes: null }], nearUnplaced: [], spans: [span('station', 0, at, tower), span('station', at, toGo, control)] };
   return grounded(s);
 }
+const out = () => setting(grounded(stations(load('vatsim-taxi-out'))), {});
 /** What the core says, whether it is lost, and how the pilot has the weather of each airport told. */
 type Views = Record<string, () => [Snapshot, boolean, Modes?]>;
 export const stageViews = {
@@ -136,12 +146,13 @@ export const stageViews = {
     offroute: () => [offRoute(only(load('vatsim-cruise'))), false], free: () => [load('cruise'), false], pounds: () => [inPounds(online()), false],
   },
   stages: {
-    stand: () => [load('plan-loading'), false], late: () => [late(load('plan-loading')), false],
+    stand: () => [onStand(load('plan-loading')), false], late: () => [late(load('plan-loading')), false],
     // All loaded: with its values, and with nothing read of them.
     loaded: () => [load('plan-ready'), false], unread: () => [unloaded(load('plan-ready')), false],
-    taxiOut: () => [setting(grounded(stations(load('vatsim-taxi-out'))), {}), false], climb: () => [stations(load('vatsim-climb')), false],
-    pushback: () => [pushed(setting(grounded(stations(load('vatsim-taxi-out'))), {})), false],
-    descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [landed(only(load('vatsim-taxi-in'))), false],
+    taxiOut: () => [left(out(), 'taxiway', 'Taxiway J', 'taxiOut'), false], climb: () => [stations(load('vatsim-climb')), false],
+    pushback: () => [pushed(out()), false], tug: () => [left(out(), 'none', null, 'pushback'), false],
+    linedUp: () => { const s = left(out(), 'runway', 'Runway 16', 'linedUp'); s.values.groundSpeed!.value = 0; return [s, false]; }, rejected: () => [rejected(left(out(), 'runway', 'Runway 16', 'taxiOut')), false],
+    descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [left(landed(only(load('vatsim-taxi-in'))), 'taxiway', 'Taxiway H', 'taxiIn', 'XEXB'), false],
     warned: () => [rough(stations(load('vatsim-descent'))), false],
     altimeter: () => [setting(stations(load('vatsim-climb')), { wrong: 'setStandard' }), false],
     // The longest words beside a small level.

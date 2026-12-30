@@ -32,17 +32,16 @@ function taxi(s: Snapshot, page: Page, node: LineNode): StageRow[] {
 }
 
 const stands: Partial<Record<LineNode['state'], string>> = { at: 'here', done: 'done', ahead: 'to come' };
-/** The airport is the plan's: which gate it is, or that it is this airport, nobody has read. */
+/** The airport is the plan's. */
 function end(s: Snapshot, node: LineNode): StageRow[] {
-  const { from, to } = endsOf(s);
-  return [row(WIRE, 'Now', stands[node.state]!), ...planRow(WIRE, 'Airport', node.id === 'gateOut' ? from : to)];
+  return [row(WIRE, 'Now', stands[node.state]!), ...planRow(WIRE, 'Airport', endsOf(s).from)];
 }
 
 export function stopsOf(s: Snapshot, page: Page, nodes: LineNode[], here: number): Record<string, StageList> {
   const gates = gatesOf(s, page.lost, here);
   return Object.fromEntries(nodes.map((n) => {
     const g = gates.find((x) => x.id === n.id);
-    const rows = n.id === 'gateOut' || n.id === 'gateIn' ? end(s, n) : !g ? taxi(s, page, n) : [
+    const rows = n.id === 'gateOut' ? end(s, n) : !g ? taxi(s, page, n) : [
       ...gateRows(g).map((r) => row(WIRE, r.label, r.at ? formatTime(r.at) : r.words ?? '')),
       ...(g.note === 'passed' ? [row(WIRE, 'Now', 'passed')] : []), ...(n.state !== 'ahead' ? [] : distance(s, page, g.id)),
     ];

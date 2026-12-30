@@ -311,7 +311,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -418,22 +418,6 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
-     }
-    ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
      }
     ]
    },
@@ -673,7 +657,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -751,22 +735,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "plan 10:47Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -814,7 +788,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
@@ -875,7 +849,7 @@
   },
   "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is here: At the gate"
+   "The aircraft is here: Parked"
   ],
   "around": {
    "time": "35 min",
@@ -1619,7 +1593,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -1788,22 +1762,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -1812,7 +1770,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -1890,22 +1848,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -1953,7 +1901,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
@@ -2773,7 +2721,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -2942,22 +2890,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -2966,7 +2898,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -3044,22 +2976,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -3107,7 +3029,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],

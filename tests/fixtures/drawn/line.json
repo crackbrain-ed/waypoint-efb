@@ -42,6 +42,7 @@
   "head.route",
   "line.aircraft",
   "line.pitch",
+  "line.places",
   "line.position",
   "line.profile",
   "line.start",
@@ -163,8 +164,8 @@
   "": []
  },
  "scenes": {
-  "pc": 211,
-  "device": 196,
+  "pc": 209,
+  "device": 194,
   "book": 0
  }
 }

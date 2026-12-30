@@ -30,7 +30,7 @@ export const always = {
   },
   'out.radar.show': { shows: 'Whether Radar is offered', reads: ['live.online', 'live.mayTrack'], shape: ['stage/ways.ts'], missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap' },
   'say.text': {
-    shows: 'The one sentence', reads: ['live.asks', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.slew', 'live.simRate', 'live.staysOpen'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
+    shows: 'The one sentence', reads: ['live.asks', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.slew', 'live.simRate', 'live.staysOpen', 'live.afterRejected'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
     missing: { says: 'no sentence' }, stale: { says: "wayPoint isn't answering." }, pace: 'step',
   },
   'say.since': { shows: 'How long a step works', reads: ['live.asks', 'live.starting'], shape: ['stage/working.ts'], missing: { says: 'the ring without a time' }, stale: { says: 'it stops' }, pace: 'snap' },
@@ -42,6 +42,10 @@ export const always = {
   'line.times': {
     shows: 'Times of the nodes, with Z', reads: ['live.planTakeOff', 'live.planLanding', 'live.planOffBlocks', 'live.planOnBlocks', 'live.figures'], shape: ['stage/stops.ts'],
     missing: 'hide', pace: 'step',
+  },
+  'line.places': {
+    shows: 'The names of the stands and of the taxiway, as the sim gives them', reads: ['live.airportPlace', 'live.keptPlaces', 'live.planFrom', 'live.planTo', 'live.start'], shape: ['stage/linePlace.ts'],
+    missing: { says: 'Parked, and no name elsewhere' }, stale: { says: 'the stands stay, and no taxiway' }, pace: 'step',
   },
   'line.aircraft': { shows: 'The drawing of the type', reads: ['live.aircraftType', 'live.planType'], shape: ['ui/lib/plane.ts'], missing: { says: 'the plain drawing' }, pace: 'once' },
   'line.start': { shows: 'The start point of the line', reads: ['live.stage'], shape: ['stage/linePlace.ts'], missing: 'never', pace: 'step' },

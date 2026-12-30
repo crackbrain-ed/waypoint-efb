@@ -34,7 +34,7 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   assert.deepEqual([d.net, d.activity], [{ state: 'online', text: 'On VATSIM', stale: false }, null]);
   const { line } = d;
   assert.deepEqual(line.nodes.map((n) => `${n.label} ${n.time ? n.time.at.slice(11, 16) : n.note} ${n.state}`), [
-    'At the gate null done', 'Off blocks 10:03 done', 'Taxi out null done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing null ahead', 'Taxi in null ahead', 'On blocks 10:43 ahead', 'At the gate null ahead',
+    'Parked null done', 'Off blocks 10:03 done', 'Taxi out null done', 'Take-off 10:07 done', 'Top of climb 10:19 done', 'Top of descent 10:28 ahead', 'Landing null ahead', 'Taxi in null ahead', 'On blocks 10:43 ahead',
   ]);
   const { at } = line.aircraft;
   assert.ok(at > 7.2 && at < 7.4, `${at}`);
@@ -42,7 +42,7 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
   assert.deepEqual(line.stretches.map((s) => [s.kind, s.label]), [['flown', null], ['aheadAtc', null], ['aheadUnknown', null], ['turbulence', 'turbulence']]);
   const [flown, ahead, , rough] = line.stretches;
   assert.ok(flown.to === at && ahead.from === at && rough.from > at && rough.to > rough.from && rough.to < 9.2);
-  assert.deepEqual([line.heights[0], line.heights.find(([x]) => x === 5.4), line.heights.at(-1)], [[0, 0], [5.4, 1], [14.5, 0]]);
+  assert.deepEqual([line.heights[0], line.heights.find(([x]) => x === 5.4), line.heights.at(-1)], [[0, 0], [5.4, 1], [15.5, 0]]);
 });
 
 test('while slew is on the page says that no stage is judged, under what is more urgent', () => {
@@ -205,6 +205,14 @@ const stays = (): Snapshot => {
   s.stage.id = 'onStand';
   return s;
 };
+
+test('parked elsewhere On blocks has the stand, and the sentence the airport it is at', () => {
+  const s = stays(), at = s.flight!.figures.onBlocksAt = s.now;
+  s.flight!.keptPlaces = [{ stage: 'onStand', at, name: 'Stand 4', airport: null, rollBegan: null }];
+  const m = stageModel(s, here);
+  assert.ok(m.built);
+  assert.deepEqual([m.line.nodes.at(-1)!.note, m.sentence!.text], ['Stand 4', 'Parked at XEXC, not XEXB.']);
+});
 
 test('parked elsewhere the page of the flight stays, with the line that says so, also without the sim', () => {
   const s = stays(), gone = stays();

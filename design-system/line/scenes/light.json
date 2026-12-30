@@ -356,7 +356,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -525,22 +525,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -549,7 +533,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -627,22 +611,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -690,7 +664,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
@@ -824,8 +798,8 @@
       45
      ],
      "right": [
-      41,
-      44,
+      42,
+      45,
       51
      ],
      "tone": [
@@ -846,7 +820,7 @@
       214
      ],
      "right": [
-      219,
+      220,
       222,
       226
      ],
@@ -1490,7 +1464,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -1659,22 +1633,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -1683,7 +1641,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -1761,22 +1719,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -1824,7 +1772,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
@@ -1959,8 +1907,8 @@
      ],
      "right": [
       60,
-      51,
-      46
+      50,
+      45
      ],
      "tone": [
       15,
@@ -1980,9 +1928,9 @@
       210
      ],
      "right": [
-      238,
+      237,
       228,
-      214
+      213
      ],
      "tone": [
       243,
@@ -2624,7 +2572,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -2793,22 +2741,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -2817,7 +2749,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -2895,22 +2827,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -2958,7 +2880,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
@@ -3753,7 +3675,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -3922,22 +3844,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -3946,7 +3852,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -4024,22 +3930,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -4087,7 +3983,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
@@ -4877,7 +4773,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -5046,22 +4942,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -5070,7 +4950,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -5148,22 +5028,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -5211,7 +5081,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
@@ -5997,7 +5867,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -6166,22 +6036,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -6190,7 +6044,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -6268,22 +6122,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -6331,7 +6175,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],
@@ -7117,7 +6961,7 @@
   },
   "stops": {
    "gateOut": {
-    "title": "At the gate",
+    "title": "Parked",
     "rows": [
      {
       "wire": "line.stop.more",
@@ -7286,22 +7130,6 @@
       "text": "4 min early"
      }
     ]
-   },
-   "gateIn": {
-    "title": "At the gate",
-    "rows": [
-     {
-      "wire": "line.stop.more",
-      "label": "Now",
-      "text": "to come"
-     },
-     {
-      "wire": "line.stop.more",
-      "label": "Airport",
-      "text": "XEXB",
-      "tag": "plan"
-     }
-    ]
    }
   },
   "line": {
@@ -7310,7 +7138,7 @@
      "id": "gateOut",
      "at": -1,
      "icon": "stand",
-     "label": "At the gate",
+     "label": "Parked",
      "above": false,
      "note": null,
      "time": null,
@@ -7388,22 +7216,12 @@
     },
     {
      "id": "on",
-     "at": 14.5,
+     "at": 15.5,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
      "note": null,
      "time": "about 10:43Z",
-     "state": "ahead"
-    },
-    {
-     "id": "gateIn",
-     "at": 15.5,
-     "icon": "stand",
-     "label": "At the gate",
-     "above": false,
-     "note": null,
-     "time": null,
      "state": "ahead"
     }
    ],
@@ -7451,7 +7269,7 @@
      0
     ],
     [
-     14.5,
+     15.5,
      0
     ]
    ],

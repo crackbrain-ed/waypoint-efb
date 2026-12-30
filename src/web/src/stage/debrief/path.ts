@@ -2,7 +2,7 @@
 import type { Debrief, Snapshot } from '../../state.ts';
 import { formatTime } from '../../wire/format.ts';
 import { live } from '../../wire/select.ts';
-import { along, gateAt, heightsOf, nodesOf, PARKED, type LineModel, type LineStretch } from '../linePlace.ts';
+import { along, gateAt, heightsOf, nodesOf, type LineModel, type LineStretch } from '../linePlace.ts';
 
 type Points = [time: number, at: number][];
 /** The times of the flight that were seen, with their places on the line, in their order. A time between two of them lies between their places. */
@@ -28,10 +28,11 @@ export const missedAt = (d: Debrief, times: Points): LineStretch[] => d.profile.
 
 /** `offline`: the parts that were flown off the network, by the same places (`seenTimes`). */
 export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: readonly LineStretch[] = []): LineModel {
-  // A recording that ends before on blocks never saw it at a gate: its line ends at On blocks.
   const seen = !!(d?.figures ?? live.figures(s))?.onBlocksAt, times = d ? seenTimes(d) : [];
   // One that was stopped in the air ends at the last place that was seen of it.
-  const at = seen ? PARKED : d?.ended?.kind === 'stoppedInFlight' ? times.at(-1)?.[1] ?? gateAt.to : gateAt.on, nodes = nodesOf(s, lost, at).filter((n) => seen || n.id !== 'gateIn'), start = nodes[0]?.at ?? gateAt.off;
+  const at = !seen && d?.ended?.kind === 'stoppedInFlight' ? times.at(-1)?.[1] ?? gateAt.to : gateAt.on,
+    // The stand is told of the planned airport only: until the recording says how the flight ended nobody knows whose it is.
+    nodes = nodesOf(s, lost, at).map((n) => (n.id === 'on' && seen && (!d || d.ended) ? { ...n, note: null } : n)), start = nodes[0]?.at ?? gateAt.off;
   // Without one point there is no gap to be told either: none of it was recorded.
   const missed: LineStretch[] = !d ? [] : d.profile.points.length === 0 ? [{ from: start, to: at, kind: 'aheadUnknown', label: 'not recorded' }] : missedAt(d, times);
   // The line is solid only where the flight was recorded.

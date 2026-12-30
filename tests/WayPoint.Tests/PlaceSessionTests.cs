@@ -98,6 +98,7 @@ public sealed class PlaceSessionTests : IDisposable
         Assert.Equal(["Parking 25", "Runway 09", "Stand 4"], kept.PlacesKept().Select(p => p.Place.Name));
         Assert.All(kept.PlacesKept(), p => Assert.Equal((p.Place.Seq, 0), (p.Row.Seq, p.Row.Segment)));
         Assert.DoesNotContain(_rig.Store.LoadEvents(id), e => e.Kind == EventKind.TakeOffRejected);
+        Assert.Equal(_rig.Now.Flight!.KeptPlaces, _rig.Session.Debrief(id, Support.At(_rig.T)).Debrief!.KeptPlaces);
     }
 
     [Fact]

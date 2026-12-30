@@ -163,6 +163,7 @@ export interface Debrief {
   approach?: Approach | null;
   /** The take-offs that were rejected, oldest first. `topKt` is null unless the whole roll was read, `runway` where it was not read. */
   rejected?: { at: string; topKt: number | null; runway: string | null }[];
+  keptPlaces?: KeptPlace[];
 }
 
 /** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */

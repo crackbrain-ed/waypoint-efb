@@ -1,3 +1,5 @@
+import { usePhone } from '../../lib/phone.ts';
+import { endOfLine } from '../../line/geometry.ts';
 import { STAGES } from '../flight.ts';
 import { InBand, measure } from '../line.tsx';
 
@@ -5,7 +7,8 @@ import { InBand, measure } from '../line.tsx';
 export const views = ['cruise', 'climb', 'descent', 'ready', 'done', 'plan', 'file', 'sent', 'start', 'conn', 'back', 'away', 'offline', 'nosim'];
 
 export default function Scene({ view = 'cruise' }: { view?: string }) {
-  return <InBand key={view} {...STAGES[view]} />;
+  const phone = usePhone(), { model, steps, ...more } = STAGES[view], { nodes, hangs } = endOfLine(model.nodes, phone && view === 'done');
+  return <InBand key={view} model={{ ...model, nodes }} steps={steps && view === 'done' ? { ...steps, under: hangs } : steps} {...more} />;
 }
 
 export function check(view = 'cruise'): string[] {
