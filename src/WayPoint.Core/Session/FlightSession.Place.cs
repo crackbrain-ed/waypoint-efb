@@ -18,6 +18,10 @@ public sealed partial class FlightSession
     /// <summary>The highest since it was last read slow; null while that was not seen.</summary>
     private double? _topKt;
 
+    /// <summary>From either end of a runway the aircraft is on, it is no farther.</summary>
+    private const double NearNm = 3;
+    private static readonly TimeSpan SecondRead = TimeSpan.FromSeconds(2);
+
     private void ForgetPlace() => (_maps, _placeNow, _placeHeld, _roll, _topKt) = ([], null, PlaceHold.Empty, null, null);
 
     private void SeePlace(DateTimeOffset at, SimSample sample, bool usable)
@@ -26,6 +30,15 @@ public sealed partial class FlightSession
         var looks = usable && sample.Slew != true && (sample.OnRunway == true || sample.GroundSpeedKt < _stageRules.RollOutKt);
         _placeNow = looks ? PlaceFinder.Find(_maps, sample) : null;
         _placeHeld = _placeHeld.Next(at, _placeNow);
+    }
+
+    /// <summary>By the app's own list, for a take-off roll where no place is read. Null where the list has no runway near, or the heading is not read.</summary>
+    private bool? AlongRunway(SimSample sample)
+    {
+        if (_placeNow is not null || _detector?.Stage != FlightStage.TaxiOut || !(sample.GroundSpeedKt >= _stageRules.TakeOffRollKt)
+            || sample is not { OnGround: true, HeadingTrueDeg: { } heading, Latitude: { } lat, Longitude: { } lon }) return null;
+        var runways = Runways.Near(lat, lon, NearNm).Select(e => e.TrueHeading).OfType<double>().ToList();
+        return runways.Count == 0 ? null : runways.Any(r => Math.Abs(Geo.TurnDeg(r, heading)) <= _stageRules.LinedUpMaxDeg);
     }
 
     /// <summary>Names the place at which the stage of the newest row began. A stage told before its place was read stays without.</summary>
@@ -54,6 +67,23 @@ public sealed partial class FlightSession
                 new RejectedRoll(rejected.Began, _topKt is { } kt ? Math.Round(kt, 1) : null, _roll?.Runway?.Name, _roll?.Runway?.Airport).ToDetail());
         _roll = ground?.Now is { Part: GroundPart.TakeOffRoll } roll ? _roll ?? (roll.Since, _placeNow is { Kind: PlaceKind.Runway } ? _placeNow : null) : null;
         return rejected is not null;
+    }
+
+    /// <summary>Facts for the debrief and nothing else: no score, note or goal reads them. What was read under an open question may be another flight's.</summary>
+    private static IReadOnlyList<RejectedView>? RejectedOf(IReadOnlyList<EventRow> events, IReadOnlyList<TrackRow> rows) =>
+        events.Where(e => e is { Kind: EventKind.TakeOffRejected, Segment: 0 }).Select(e => RejectedRoll.Of(e) is { } roll
+            ? new RejectedView(e.At, ReadWhole(roll.Began, e.At, rows) ? roll.TopKt : null, roll.Runway) : new(e.At, null, null)).ToList() is { Count: > 0 } all ? all : null;
+
+    /// <summary>The highest speed is known only of a roll that was read second by second from its beginning.</summary>
+    private static bool ReadWhole(DateTimeOffset? began, DateTimeOffset ended, IReadOnlyList<TrackRow> rows)
+    {
+        var last = began;
+        foreach (var row in rows.Where(r => r.At >= began && r.At <= ended))
+        {
+            if (row.Sample.GroundSpeedKt is null || row.At - last > SecondRead) return false;
+            last = row.At;
+        }
+        return ended - last <= SecondRead;
     }
 
     /// <summary>Only those of these rows; null when there is none.</summary>

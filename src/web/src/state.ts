@@ -161,6 +161,8 @@ export interface Debrief {
   /** Only on the first flight ever. */
   first?: { landedAt: string | null; registration: string | null; connected: boolean } | null;
   approach?: Approach | null;
+  /** The take-offs that were rejected, oldest first. `topKt` is null unless the whole roll was read, `runway` where it was not read. */
+  rejected?: { at: string; topKt: number | null; runway: string | null }[];
 }
 
 /** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */
@@ -1223,6 +1225,8 @@ export interface Snapshot {
     ground?: GroundPart;
     /** The last take-off rejected in this taxi out: when its roll began and when it was slow again. */
     rejected?: { began: string | null; ended: string | null };
+    /** It is quiet as the minutes after a rejected take-off still run. */
+    afterRejected?: true;
     /** Absent while it is not read. */
     airportPlace?: AirportPlace;
     /** The places that were read, in the order they came. */

@@ -40,16 +40,17 @@ function takeOffValue(s: Snapshot, page: Page): StageValue | null {
 }
 
 export function taxiOut(s: Snapshot, page: Page): StageDrawing {
-  const off = live.figures(s)?.offBlocksAt, { runway: name } = inUse(s, 'from'), plan = live.plan(s), place = taxiPlace(s, page, 'out'), waits = place.at === gateAt.off, pushed = live.ground(s)?.part === 'pushback';
+  const off = live.figures(s)?.offBlocksAt, { runway: name } = inUse(s, 'from'), plan = live.plan(s), place = taxiPlace(s, page, 'out'), waits = place.at === gateAt.off, pushed = live.ground(s)?.part === 'pushback', rolls = place.at === gateAt.to;
   return drawingOf(s, page, {
     // Told by the movement alone, the pushback stands under its stop.
-    says: [!pushed ? { tone: 'plain', icon: 'stage-taxi-out', text: 'Taxi to the runway.' } : live.ground(s)!.from === 'handling' ? { tone: 'plain', icon: 'off-blocks', text: say('{handling} pushes you back.') } : null], none: NO_SPEED,
+    says: [rolls ? { tone: 'plain', icon: 'takeoff', text: 'Take-off roll.' } : !pushed ? { tone: 'plain', icon: 'stage-taxi-out', text: 'Taxi to the runway.' } : live.ground(s)!.from === 'handling' ? { tone: 'plain', icon: 'off-blocks', text: say('{handling} pushes you back.') } : null], none: NO_SPEED,
     list: { title: 'Taxi out', rows: [
       ...(off ? [simRow(s, page, 'more.taxi', 'Taxi time', durationText(runsUntil(s) - Date.parse(off)))] : []), ...flaps(s, page), ...(name ? [] : runwayAside(s, page, 'from')),
       ...planRow('more.cruise', 'Cruise level', levelText(plan?.initialAltitudeFt)), ...planRow('more.fuel.tow', 'Take-off fuel', planWeight(s, plan?.takeoffFuelKg)), ...planRow('more.first', 'First waypoint', firstPoint(s)),
     ] },
-    values: [runway(s, page), groundSpeed(s, page, 'txo.gs'), windOnGround(s, page, 'from'), altimeter(s, page), squawk(s), takeOffValue(s, page)],
-    place, shape: { camera: OUT, own: waits ? 'off' : 'taxiOut', ground: true, along: runwayDeg(name) },
+    // In the roll the speed is the large one.
+    values: [...(rolls ? [groundSpeed(s, page, 'txo.gs'), runway(s, page)] : [runway(s, page), groundSpeed(s, page, 'txo.gs')]), windOnGround(s, page, 'from'), altimeter(s, page), squawk(s), rolls ? null : takeOffValue(s, page)],
+    place, shape: { camera: OUT, own: waits ? 'off' : rolls ? 'to' : 'taxiOut', ground: true, along: runwayDeg(name) },
   });
 }
 

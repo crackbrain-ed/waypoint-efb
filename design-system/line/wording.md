@@ -35,7 +35,7 @@ Two things are fixed. The one greeting stands on the first screen: "Hi Captain, 
 | Moment | The pilot | wayPoint | Example |
 |---|---|---|---|
 | At the gate | has time, wants to see what is done and what is theirs | says each step once: what is at work, whose turn it is | "SimBrief generates the plan." |
-| Busy in the air | reads at a glance | shows values and says only what needs an act; from the take-off roll to 3,000 ft, and below 3,000 ft on the way down until the taxi in is over, it holds back what can wait and tells it afterwards; the landing comes once the pilot leaves the runway | "Top of descent in 2 min. Come back." |
+| Busy in the air | reads at a glance | shows values and says only what needs an act; from the take-off roll to 3,000 ft, for 5 minutes after a rejected take-off, and below 3,000 ft on the way down until the taxi in is over, it holds back what can wait and tells it afterwards; the landing comes once the pilot leaves the runway | "Top of descent in 2 min. Come back." |
 | Something wrong | wants to know what failed, what still holds, what to do | says these three, in this order, and nothing else | "Pegasus didn't start. Without Pegasus, no report will be sent." |
 | Done | wants the result | gives the value, never "Done" | "Report sent through Pegasus. Landing 180 ft/min, air time 1 h 05 min." |
 
@@ -196,6 +196,7 @@ These depend on the meaning, so the reviewer holds them.
 | Say | Never | When |
 |---|---|---|
 | not read | error, failed | a source did not answer |
+| take-off rejected | aborted, failed, RTO | a take-off roll that ended on the runway: a fact with its time, never told as a fault |
 | not recorded | missing | it is past and was not kept |
 | plan (tag) | planned value, expected | the value comes from the plan |
 | wayPoint doesn't know if | can't see whether | a sentence about what is not known; "Not known if" where room is short |

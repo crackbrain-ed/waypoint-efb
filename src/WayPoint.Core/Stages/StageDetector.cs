@@ -65,6 +65,8 @@ public sealed record DetectorState
     public List<AltitudePoint> Level { get; set; } = [];
     public GroundState? Ground { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public StandHold? Stand { get; set; }
+    /// <summary>When the last take-off was rejected; kept through the stages after it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DateTimeOffset? RejectedAt { get; set; }
 
     /// <summary>Sets the stage without reporting a change; running confirmations start over.</summary>
     public void Correct(FlightStage? stage)
@@ -143,8 +145,9 @@ public sealed class StageDetector
     /// <param name="ahead">Null when the aircraft can't be placed on a plan's route.</param>
     /// <param name="plannedFt">The first cruise level of the plan; null without one.</param>
     /// <param name="place">Where on the airport it is; null when that was not read. It ends no stage but the one before off blocks.</param>
+    /// <param name="along">Whether it heads along a runway of its airport; null where none is known.</param>
     public IReadOnlyList<StageChange> Process(DateTimeOffset at, SimSample sample, bool paused, bool flewHere = false, bool? pushing = null, RouteAhead? ahead = null, double? plannedFt = null,
-        Place? place = null)
+        Place? place = null, bool? along = null)
     {
         var changes = new List<StageChange>();
         var gapStarted = _s.LastAt is { } last && ((at - last).TotalSeconds > _rules.GapSeconds || _s.Restarted);
@@ -198,7 +201,8 @@ public sealed class StageDetector
         if (_s.Grounded == true) ForgetLevels();
 
         if (_s.Stage is null) UseHint(ground, changes);
-        _s.Ground = GroundState.Next(_s.Ground, _s.Stage, changes.LastOrDefault(c => c.Stage == _s.Stage)?.At, at, sample, engines, pushing, dt, first, _rules, place);
+        _s.Ground = GroundState.Next(_s.Ground, _s.Stage, changes.LastOrDefault(c => c.Stage == _s.Stage)?.At, at, sample, engines, pushing, dt, first, _rules, place, along);
+        _s.RejectedAt = _s.Ground?.Rejected?.Ended ?? _s.RejectedAt;
 
         _s.Continuous = true;
         (_s.Latitude, _s.Longitude, _s.FrozenAltitude) = (sample.Latitude ?? _s.Latitude, sample.Longitude ?? _s.Longitude, sample.AltitudeFt);

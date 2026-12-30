@@ -9,6 +9,7 @@
   "Later, for you",
   "Asks and steps in this flight",
   "From the take-off roll to 3,000 ft wayPoint raises nothing.",
+  "For 5 minutes after a rejected take-off wayPoint raises nothing.",
   "On the approach, until off the runway, wayPoint raises nothing.",
   "more for you",
   "more by wayPoint",

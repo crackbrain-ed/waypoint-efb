@@ -9,6 +9,8 @@ namespace WayPoint.Core.Session;
 /// </summary>
 public static class CriticalPhase
 {
+    public static readonly TimeSpan AfterRejected = TimeSpan.FromMinutes(5);
+
     public static bool Holds(FlightStage? stage, SimSample? sample, double? departureAltitudeFt, StageRules rules)
     {
         if (stage is FlightStage.Approach or FlightStage.TaxiIn) return true;

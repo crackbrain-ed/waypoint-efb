@@ -26,13 +26,13 @@ public sealed partial class GroundPartTests
     }
 
     [Theory]
-    [InlineData("example-flight.jsonl", "Prepare:->3 TaxiOut:184>189 taxiout:281>286 Climb:466>469 .:->469 Cruise:1191>1311 Descent:1799>1923 Approach:2476>2486 TaxiIn:2655>2658 rollout:2655>2658 taxiin:2687>2692 OnStand:2825>2830 .:->2830")]
-    [InlineData("example-flight-approach.jsonl", "Prepare:->3 TaxiOut:184>189 taxiout:281>286 Climb:466>469 .:->469 Cruise:1191>1311 Descent:1797>1917 Approach:2449>2459 TaxiIn:2655>2658 rollout:2655>2658 taxiin:2687>2692 OnStand:2825>2830 .:->2830")]
-    [InlineData("example-flight-steady.jsonl", "Prepare:->3 TaxiOut:184>189 taxiout:281>286 Climb:466>469 .:->469 Cruise:1191>1311 Descent:1797>1917 Approach:2449>2459 TaxiIn:2655>2658 rollout:2655>2658 taxiin:2687>2692 OnStand:2825>2830 .:->2830")]
+    [InlineData("example-flight.jsonl", "Prepare:->3 TaxiOut:184>189 taxiout:281>286 takeoffroll:440>445 Climb:466>469 .:->469 Cruise:1191>1311 Descent:1799>1923 Approach:2476>2486 TaxiIn:2655>2658 rollout:2655>2658 taxiin:2687>2692 OnStand:2825>2830 .:->2830")]
+    [InlineData("example-flight-approach.jsonl", "Prepare:->3 TaxiOut:184>189 taxiout:281>286 takeoffroll:440>445 Climb:466>469 .:->469 Cruise:1191>1311 Descent:1797>1917 Approach:2449>2459 TaxiIn:2655>2658 rollout:2655>2658 taxiin:2687>2692 OnStand:2825>2830 .:->2830")]
+    [InlineData("example-flight-steady.jsonl", "Prepare:->3 TaxiOut:184>189 taxiout:281>286 takeoffroll:440>445 Climb:466>469 .:->469 Cruise:1191>1311 Descent:1797>1917 Approach:2449>2459 TaxiIn:2655>2658 rollout:2655>2658 taxiin:2687>2692 OnStand:2825>2830 .:->2830")]
     [InlineData("example-flight-cant-tell.jsonl", "Prepare:->3")]
-    [InlineData("hop.jsonl", "Prepare:->3 TaxiOut:31>36 taxiout:63>68 Climb:148>151 .:->151 Descent:351>351 Approach:388>398 TaxiIn:537>540 rollout:537>540 taxiin:553>558 OnStand:592>597 .:->597")]
-    [InlineData("returned-flight.jsonl", "Prepare:->3 TaxiOut:2160>2165 pushback:2160>2165 taxiout:2346>2351 Climb:2753>2756 .:->2756 Descent:2977>2977 Approach:2978>2988 TaxiIn:3046>3049 rollout:3046>3049 taxiin:3066>3071 OnStand:3205>3210 .:->3210")]
-    [InlineData("returned-flight-second.jsonl", "Prepare:->3 TaxiOut:2160>2165 pushback:2160>2165 taxiout:2346>2351 Climb:2753>2756 .:->2756 Cruise:4115>4235 Descent:9701>9837 Approach:10923>10933 TaxiIn:11213>11216 rollout:11213>11216 taxiin:11236>11241 OnStand:11423>11428 .:->11428")]
+    [InlineData("hop.jsonl", "Prepare:->3 TaxiOut:31>36 taxiout:63>68 takeoffroll:131>136 Climb:148>151 .:->151 Descent:351>351 Approach:388>398 TaxiIn:537>540 rollout:537>540 taxiin:553>558 OnStand:592>597 .:->597")]
+    [InlineData("returned-flight.jsonl", "Prepare:->3 TaxiOut:2160>2165 pushback:2160>2165 taxiout:2346>2351 takeoffroll:2555>2560 taxiout:2590>2595 takeoffroll:2731>2736 Climb:2753>2756 .:->2756 Descent:2977>2977 Approach:2978>2988 TaxiIn:3046>3049 rollout:3046>3049 taxiin:3066>3071 OnStand:3205>3210 .:->3210")]
+    [InlineData("returned-flight-second.jsonl", "Prepare:->3 TaxiOut:2160>2165 pushback:2160>2165 taxiout:2346>2351 takeoffroll:2555>2560 taxiout:2590>2595 takeoffroll:2731>2736 Climb:2753>2756 .:->2756 Cruise:4115>4235 Descent:9701>9837 Approach:10923>10933 TaxiIn:11213>11216 rollout:11213>11216 taxiin:11236>11241 OnStand:11423>11428 .:->11428")]
     public void Without_a_place_every_sample_run_gives_the_stages_and_parts_of_the_speed_alone(string file, string told)
     {
         using var reader = File.OpenText(Path.Combine(AppContext.BaseDirectory, "fixtures", file));
@@ -265,6 +265,70 @@ public sealed partial class GroundPartTests
         // Airborne, the second roll was a take-off.
         Assert.Equal(P.TakeOffRoll, m.Go(10, 120).Now!.Part);
         Assert.Equal((S.Climb, null), (m.Fly(5).Detector.Stage, m.Now));
+    }
+
+    // ---- the roll where no place is read
+
+    [Fact]
+    public void Without_a_place_a_roll_and_its_end_are_told_by_the_speed_and_a_second_roll_is_another()
+    {
+        var m = Taxiing();
+        m.Place = null;
+        var rolls = m.Gain(6, 10, 5).T;
+        Assert.Equal(P.TaxiOut, m.Gain(5, 40, 5).Now!.Part);
+        Assert.Equal(Of(P.TakeOffRoll, rolls), m.Go(1, 65).Now);
+        // A pause holds it, and slower is not rejected yet.
+        Assert.Equal(P.TakeOffRoll, m.Go(20, 100).Go(60, 0, paused: true).Go(30, 35).Now!.Part);
+        var slow = m.T;
+        Assert.Equal(P.TakeOffRoll, m.Go(5, 29).Now!.Part);
+        Assert.Equal(Of(P.TaxiOut, slow), m.Go(1, 29).Now);
+        Assert.Equal((new RejectedTakeOff(At(rolls), At(slow)), At(slow)), (m.Detector.Save().Ground!.Rejected, m.Detector.Save().RejectedAt));
+        Assert.Equal((S.TaxiOut, 2), (m.Detector.Stage, m.Changes.Count));
+        var again = m.Go(60, 15).T;
+        Assert.Equal(Of(P.TakeOffRoll, again), m.Gain(20, 41, 5).Now);
+        Assert.Equal((S.Climb, At(slow)), (m.Fly(5).Detector.Stage, m.Detector.Save().RejectedAt));
+    }
+
+    [Theory]
+    [InlineData("a fast taxi")]
+    [InlineData("a fast taxi that gains slowly")]
+    [InlineData("a short sprint")]
+    [InlineData("a taxi in a fast sim")]
+    [InlineData("slew")]
+    [InlineData("a pause")]
+    [InlineData("a silence")]
+    [InlineData("a second not read")]
+    [InlineData("off the runway")]
+    [InlineData("across every runway")]
+    [InlineData("on a taxiway")]
+    [InlineData("a restart")]
+    public void Risk9_without_a_place_no_roll_and_no_rejection_comes_of(string what)
+    {
+        var m = Taxiing();
+        m.Place = null;
+        Func<int, double, Mover> gains = (seconds, from) => m.Gain(seconds, from, 5);
+        switch (what)
+        {
+            case "a fast taxi": m.Gain(8, 10, 5).Go(60, 48); break;
+            case "a fast taxi that gains slowly": m.Gain(20, 10, 2.9).Go(20, 67); break;
+            case "a short sprint": gains(11, 10).Go(20, 60); break;
+            case "a taxi in a fast sim": m.Gain(15, 10, 11, read: s => s with { SimRate = 4 }); break;
+            case "slew": m.Gain(20, 10, 5, read: s => s with { Slew = true }); break;
+            case "a pause": gains(8, 10).Gain(20, 50, 5, paused: true).Go(3, 50); break;
+            case "a silence": gains(9, 10); m.T += 60; gains(5, 100); break;
+            case "a second not read": gains(10, 10).Go(1, 60, read: s => s with { GroundSpeedKt = null }); gains(5, 65); break;
+            case "off the runway": m.Gain(20, 10, 5, read: s => s with { OnRunway = false }); break;
+            case "across every runway": m.Along = false; gains(20, 10); break;
+            case "on a taxiway": m.Place = Apron; gains(20, 10); break;
+            case "a restart":
+                gains(9, 10);
+                m.Detector = StageDetector.Restore(JsonSerializer.Deserialize<DetectorState>(JsonSerializer.Serialize(m.Detector.Save()))!, new StageRules());
+                gains(5, 55);
+                break;
+        }
+        m.Go(30, 10);
+        Assert.DoesNotContain(m.Told, t => t.Part == P.TakeOffRoll);
+        Assert.Null(m.Detector.Save().RejectedAt);
     }
 
     [Theory]

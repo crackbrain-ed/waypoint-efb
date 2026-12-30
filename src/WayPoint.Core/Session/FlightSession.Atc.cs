@@ -99,7 +99,16 @@ public sealed partial class FlightSession
         && (!HasLanded(flight) || LoadedSample(now)?.GroundSpeedKt >= 1);
 
     /// <summary>A critical phase holds the ask back. Taxiing in does not: there is no other time left to ask.</summary>
-    private bool HoldsAsk() => CriticalPhase.Holds(_detector?.Stage is FlightStage.TaxiIn ? null : _detector?.Stage, _sample, _departureAltitudeFt, _stageRules);
+    private bool HoldsAsk(DateTimeOffset now) => RaisesNothing(now, _detector?.Stage is FlightStage.TaxiIn ? null : _detector?.Stage);
+
+    private bool RaisesNothing(DateTimeOffset now) => RaisesNothing(now, _detector?.Stage);
+
+    /// <summary>In a critical phase, and for a while after a rejected take-off whatever the aircraft does then.</summary>
+    private bool RaisesNothing(DateTimeOffset now, FlightStage? stage) => CriticalPhase.Holds(stage, _sample, _departureAltitudeFt, _stageRules)
+        || AfterRejected(now);
+
+    private bool AfterRejected(DateTimeOffset now) =>
+        _flight?.State.Detector.RejectedAt is { } rejected && now >= rejected && now - rejected < CriticalPhase.AfterRejected;
 
     /// <summary>False when there is no flight on the network to show it on, or no controller sent it. A SELCAL has no kind of sender.</summary>
     public bool MessageArrived(AtcSaid said, DateTimeOffset now)

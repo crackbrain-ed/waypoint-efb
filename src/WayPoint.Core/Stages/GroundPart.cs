@@ -62,6 +62,10 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Told { get; init; }
     /// <summary>In a take-off roll, slow again.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Confirmation? Slow { get; init; }
+    /// <summary>Without a place: at the speed of a take-off roll and gaining, the speed it began with and the last one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Confirmation? Gains { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? GainsFromKt { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? GainsToKt { get; init; }
     /// <summary>The last one since the aircraft left its stand.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RejectedTakeOff? Rejected { get; init; }
     /// <summary>Still in the line of the rejected take-off: standing there is no other line-up.</summary>
@@ -72,8 +76,9 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
     /// <param name="pushing">What the ground handling says of its pushback; null without an answer.</param>
     /// <param name="first">The first sample after a gap: nothing is compared across it.</param>
     /// <param name="place">Null, not read: the speed and the course alone tell the part.</param>
+    /// <param name="along">Whether it heads along a runway of its airport; null where none is known. Asked only without a place.</param>
     public static GroundState? Next(GroundState? was, FlightStage? stage, DateTimeOffset? entered, DateTimeOffset at, SimSample sample,
-        bool? engines, bool? pushing, double dt, bool first, StageRules rules, Place? place = null)
+        bool? engines, bool? pushing, double dt, bool first, StageRules rules, Place? place = null, bool? along = null)
     {
         if (stage is not (FlightStage.Prepare or FlightStage.TaxiOut or FlightStage.TaxiIn)) return null;
         var enters = was?.Stage != stage;
@@ -98,7 +103,8 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         var speed = sample.OnGround == true ? sample.GroundSpeedKt : null;
         if (stage == FlightStage.TaxiIn) return s.Landed(at, speed, place, dt, first, rules);
         if (s.Now?.Part == GroundPart.TakeOffRoll && !first) return s.Rolling(at, speed, dt, rules);
-        s = s.See(at, sample, speed, off, engines, place, dt, first, rules);
+        s = s.See(at, sample, speed, off, engines, place, dt, first, rules)
+            .Gaining(at, place is null && sample.OnRunway != false && along != false ? speed : null, sample.SimRate is > 0 and var rate ? rate : 1, dt, first, rules);
         return s.Leaving(at, speed, off, engines, pushing, place, sample.PushbackAttached == true, dt, enters, first, rules);
     }
 
@@ -142,6 +148,15 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         place.Kind != PlaceKind.Runway ? false
         : place.RunwayHeadingDeg is { } runway && sample.HeadingTrueDeg is { } heading ? Math.Abs(Geo.TurnDeg(runway, heading)) <= rules.LinedUpMaxDeg : null;
 
+    /// <summary>A fast taxi holds its speed or gains little. One second that was not read begins the count again.</summary>
+    private GroundState Gaining(DateTimeOffset at, double? speed, double rate, double dt, bool first, StageRules rules)
+    {
+        if (!(speed >= rules.TakeOffRollKt)) return this with { Gains = null, GainsFromKt = null, GainsToKt = null };
+        if (!first && Gains is { } was && speed > GainsToKt && speed - GainsFromKt >= rules.RollGainKt * rate * (was.Held + dt))
+            return this with { Gains = was with { Held = was.Held + dt }, GainsToKt = speed };
+        return this with { Gains = new(0, first ? null : at), GainsFromKt = speed, GainsToKt = speed };
+    }
+
     /// <summary>A roll ends in the air, which is another stage, or slow again. No place is needed for its end.</summary>
     private GroundState Rolling(DateTimeOffset at, double? speed, double dt, StageRules rules)
     {
@@ -149,7 +164,7 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         if (!(slow?.Held >= rules.RejectedConfirm)) return this with { Slow = slow };
         return this with
         {
-            Slow = null, Shown = null, ShownFor = null, Back = null, Taxis = null, InLine = true,
+            Slow = null, Shown = null, ShownFor = null, Back = null, Taxis = null, Gains = null, GainsFromKt = null, GainsToKt = null, InLine = true,
             Rejected = new(Now!.Since, slow.Since), Now = new(GroundPart.TaxiOut, slow.Since, GroundSource.Movement),
         };
     }
@@ -180,6 +195,7 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
             Now = pushes == true ? new(GroundPart.Pushback, goesOn ? Now!.Since : enters ? From : !first && Pushing == false ? at : null, GroundSource.Handling)
                 : shown is { } part ? Now?.Part == part ? Now with { From = GroundSource.Movement }
                     : new(part, part is GroundPart.LinedUp or GroundPart.TakeOffRoll ? s.ShownFor!.Since : s.Since(s.ShownFor!), GroundSource.Movement)
+                : s.Gains?.Held >= rules.RollConfirm ? new(GroundPart.TakeOffRoll, s.Gains.Since, GroundSource.Movement)
                 : Now?.Part == GroundPart.TaxiOut ? Now
                 : s.Taxis?.Held >= rules.TaxiOutConfirm ? new(GroundPart.TaxiOut, s.Since(s.Taxis), GroundSource.Movement)
                 // Without the handling nothing says when it ends: it lasts until the taxi.

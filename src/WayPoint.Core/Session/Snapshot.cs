@@ -283,6 +283,9 @@ public sealed record FlightView(
     /// <summary>A critical phase of an active flight: no ask is raised or shown, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
+    /// <summary>It is quiet as the minutes after a rejected take-off still run.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AfterRejected { get; init; }
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }
@@ -391,7 +394,15 @@ public sealed record DebriefView(
     /// <summary>The real flight of the booked route and how this one differed; null when none was looked for or found.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RealDebriefView? Real { get; init; }
+    /// <summary>The take-offs that were rejected, oldest first; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<RejectedView>? Rejected { get; init; }
 }
+
+/// <param name="At">When the aircraft was slow again.</param>
+/// <param name="TopKt">Null unless the whole roll was read.</param>
+/// <param name="Runway">As the sim names it; null where it was not read.</param>
+public sealed record RejectedView(DateTimeOffset At, double? TopKt, string? Runway);
 
 /// <summary>The end of a flight that did not go as planned.</summary>
 /// <param name="Airport">Null: away from any airport, in the air, or not known.</param>

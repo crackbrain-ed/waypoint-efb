@@ -1,5 +1,7 @@
 [
   "Your first flight",
+  "Take-off rejected at {}{}.",
+  "top speed {} kt",
   "Slew was on {}.",
   "The sim ran at {}{} {}.",
   "up to",
