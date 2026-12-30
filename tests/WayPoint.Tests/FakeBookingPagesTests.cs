@@ -383,7 +383,7 @@ public sealed class BookingWholeWayTests
             await host.Until(s => Line(s).Contains("may already be booked"), 100);
             for (var i = 0; i < 3; i++)
             {
-                Assert.Contains("looks for the booking", Line(await host.Ok($"/api/flights/{id}/booking/retry")));
+                Assert.Equal("Looking in vAMSYS.", Line(await host.Ok($"/api/flights/{id}/booking/retry")));
                 await host.Until(s => Line(s).StartsWith("vAMSYS shows no booking yet,"), 60);
             }
             Assert.Single(host.FakeBooking.Presses, p => p == "Create Booking");
@@ -423,7 +423,7 @@ public sealed class BookingWholeWayTests
                 {
                     scenario = "vamsysOffline", from, to, registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
                 })).GetProperty("flight").GetProperty("id").GetString()!;
-                await host.Until(s => Line(s).StartsWith("Not in vAMSYS yet: XEXA to XEXB, "), 60);
+                await host.Until(s => Line(s).StartsWith("XEXA to XEXB may already be booked. vAMSYS shows none yet, so wayPoint books nothing."), 60);
                 await host.Ok($"/api/flights/{id}/cancel");
             }
             await using (var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "silent", booksForMe: true))
