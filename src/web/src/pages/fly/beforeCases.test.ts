@@ -254,6 +254,32 @@ test('an unsent report: looking in its tracker is the filled button, Dispatch th
   s.end();
 });
 
+test('several unsent reports: one line with their count and the newest, "It\'s sent" answers that one, and a double click no other', async () => {
+  const view = caseViews.unsentSeveral(), b = await openBefore(view), now = (more: Partial<Snapshot>) => ({ ...view.snapshot, lists: { version: 'v1', at: 'ready' } as never, ...more });
+  assert.deepEqual([words(b), kinds(b)], ['Report 1 of 5 was not seen as sent: XAMPLE9, 9 Jun. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link']]]);
+  const answers = () => b.sent.filter((x) => /report\/sent/.test(x.url)), clock = Date.now;
+  try {
+    let at = 1000;
+    Date.now = () => at;
+    await press(b, "It's sent");
+    const next = now({ unsentReportFlight: 'example-8', unsentReportCount: 2, unsentReportAt: undefined });
+    await answers()[0].answer(next);
+    b.page.update(next);
+    await tick();
+    assert.match(words(b), /^Report 1 of 2 was not seen as sent: XAMPLE9\. /);
+    at += 200;
+    await press(b, "It's sent");
+    assert.deepEqual(answers().map((x) => x.url), ['/api/flights/example-9/report/sent']);
+    at += 800;
+    await press(b, "It's sent");
+    assert.deepEqual(answers().map((x) => x.url), ['/api/flights/example-9/report/sent', '/api/flights/example-8/report/sent']);
+  } finally { Date.now = clock; }
+  b.page.update(now({ unsentReport: '', unsentReportCount: 2, unsentReportAt: undefined }));
+  await tick();
+  assert.match(words(b), /^Report 1 of 2 was not seen as sent\. /);
+  b.end();
+});
+
 test('the report of a flight that ended elsewhere: the pilot sends it, and why', async () => {
   const b = await openBefore(caseViews.unsentElsewhere());
   assert.deepEqual([words(b), labels(b)], ['The report for XAMPLE9 was not seen as sent. That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.', ['Open Pegasus', 'Dispatch', "It's sent"]]);

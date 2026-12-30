@@ -202,6 +202,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     else if (box.id === 'craft') { if (fly.row) fly.lists.aircraft(fly.row); }
     else fly.lists.again();
   };
+  const reported = useRef<{ flight: string; at: number } | null>(null);
   const presses: Record<string, (args: NonNullable<FormLink['args']>) => void> = {
     'fly.signIn': ({ airline }) => fly.sign(airline ? SITE.airline : fly.signedOut ?? SITE.airline), 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose,
     'fly.checkPlan': fly.checkPlan, 'fly.plan.use': ({ use }) => fly.usePlan(!!use), 'fly.swap': fly.swap,
@@ -213,7 +214,12 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.recent.all': () => go('logbook'),
     'fly.jumpseat': ({ icao, notThrough }) => { if (icao) fly.lists.jumpseat(icao, !!notThrough); }, 'fly.jumpseat.other': () => setJumpseat(jumpseat.opened ? SHUT : { opened: true, to: '' }),
     'fly.openTracker': ({ flight }) => { if (flight) fly.tell(done(press('fly.openTracker', { flight }))); },
-    'fly.reportSent': ({ flight }) => { if (flight) fly.tell(done(press('fly.reportSent', { flight }))); },
+    'fly.reportSent': ({ flight }) => {
+      // The next reminder comes to the same place: the second click of a double click is not an answer for it.
+      if (!flight || (reported.current && reported.current.flight !== flight && Math.abs(Date.now() - reported.current.at) < 700)) return;
+      reported.current = { flight, at: Date.now() };
+      fly.tell(done(press('fly.reportSent', { flight })));
+    },
     'fly.lists.all': () => fly.setEventAirport(null), 'evt.site': ({ page }) => { if (page) void outside('evt.site', { page }); },
     // An own route begins where the aircraft stands, unless the airport was typed for the airline's own.
     'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ ...(asked && { to: asked, toBy: 'typed' as const }), planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao || (!asked && fly.simElsewhere(fly.leaves)) ? null : fly.leaves, fromBy: 'typed' as const }) }); },
