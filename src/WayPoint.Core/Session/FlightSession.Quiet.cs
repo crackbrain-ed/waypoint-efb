@@ -53,10 +53,12 @@ public sealed partial class FlightSession
         if (IsCritical(now)) return true;
         // On the ground again the go-around is over, and what comes at the stand has its time.
         if (_runwayLeft || _detector?.Stage == FlightStage.OnStand) return false;
-        return _flight is { } flight && (Lately(flight.State.Detector.RejectedAt) || Lately(WentAroundAt(flight)));
-
-        bool Lately(DateTimeOffset? at) => now >= at && now - at < CriticalPhase.After;
+        return AfterRejected(now) || (_flight is { } flight && Lately(WentAroundAt(flight), now));
     }
+
+    private bool AfterRejected(DateTimeOffset now) => Lately(_flight?.State.Detector.RejectedAt, now);
+
+    private static bool Lately(DateTimeOffset? at, DateTimeOffset now) => now >= at && now - at < CriticalPhase.After;
 
     /// <summary>Of the airport the aircraft climbs from or comes down to. After a go-around that is the destination.</summary>
     private double? FieldFt() => _detector?.Stage == FlightStage.Descent || (_flight is { } flight && WentAroundAt(flight) is not null)

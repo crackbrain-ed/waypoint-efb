@@ -286,6 +286,9 @@ public sealed record FlightView(
     /// <summary>A critical phase of an active flight: no ask is raised or shown but a sign-in or a security check, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
+    /// <summary>It is quiet as the minutes after a rejected take-off still run.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AfterRejected { get; init; }
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }

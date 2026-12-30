@@ -55,12 +55,12 @@ function wentAround(s: Snapshot): boolean {
   const rows = live.stages(s) ?? [], climb = rows.findIndex((r) => r.id === 'climb'), at = rows[climb]?.at;
   return rows[climb - 1]?.id === 'approach' && !!at && Date.parse(live.now(s)) - Date.parse(at) < AFTER_MS;
 }
-/** Which quiet it is. At the stand it can only be the one after a rejected take-off; null where the stage is not known. */
+/** Which quiet it is; null where the stage is not known. */
 function quietWhy(s: Snapshot, stage: ReturnType<typeof live.stage>): string | null {
+  if (live.afterRejected(s)) return 'Asks wait for 5 minutes after a rejected take-off.';
   if (!stage) return null;
-  if (stage === 'prepare' || (stage === 'taxiOut' && live.rejected(s) && live.ground(s)?.part !== 'takeOffRoll')) return 'Asks wait for 5 minutes after a rejected take-off.';
   if ((stage === 'climb' || stage === 'cruise') && wentAround(s)) return 'Asks wait for 5 minutes after a go-around.';
-  return stage === 'taxiOut' || stage === 'climb' ? 'Asks wait from lining up to 10,000 ft.' : stage === 'cruise' ? 'Asks wait below 3,000 ft.' : 'Asks wait from 10,000 ft until off the runway.';
+  return stage === 'prepare' || stage === 'taxiOut' || stage === 'climb' ? 'Asks wait from lining up to 10,000 ft.' : stage === 'cruise' ? 'Asks wait below 3,000 ft.' : 'Asks wait from 10,000 ft until off the runway.';
 }
 
 function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' | 'count'> {

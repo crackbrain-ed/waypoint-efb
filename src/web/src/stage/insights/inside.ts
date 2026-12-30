@@ -50,6 +50,8 @@ function airOf(part: AccountPart, usual: UsualOfFlight, page: FlightPage | null)
 }
 function sumOf(account: Account): Inside {
   const parts = partsOf(account);
+  // Its sentence says why.
+  if (account.parts.every((p) => p.shown === null)) return { steps: null, rows: [], notes: [] };
   return { steps: null, notes: [], rows: [
     ...(Object.keys(parts) as PartId[]).map((id) => ({ id, name: NAMES[id], text: parts[id].shown === null ? unknown : `${signed(parts[id].shown!)} min` })),
     { id: 'sum', name: 'On stand', text: account.atStand === null ? unknown : lateBy(account.atStand, 'on time') },

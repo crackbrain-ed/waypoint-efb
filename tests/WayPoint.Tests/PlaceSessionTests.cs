@@ -184,6 +184,7 @@ public sealed class PlaceSessionTests : IDisposable
             _rig.T = 462;
             _rig.Connect();
             Fly(_rig, 462, 464, false);
+            Assert.NotNull(_rig.Now.Flight!.Interruption!.HeldUntil);
             Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
         }
         _rig.Session.Alerts.Raise(Alert("waits"));
@@ -193,12 +194,14 @@ public sealed class PlaceSessionTests : IDisposable
         _rig.T = 641;
         _rig.Run(447 + 300 - 641, _ => Way[640].Sample with { EnginesRunning = [true, false, null, null] });
         _rig.T--;
-        Assert.Equal((id, true), (_rig.Id, _rig.Now.Flight!.Quiet));
+        Assert.Equal((id, true, true), (_rig.Id, _rig.Now.Flight!.Quiet, _rig.Now.Flight.AfterRejected));
         Assert.Equal(["needed"], Told());
         _rig.T++;
         _rig.Run(1, _ => Way[640].Sample with { EnginesRunning = [true, false, null, null] });
-        Assert.False(_rig.Now.Flight!.Quiet);
+        Assert.Equal((false, false), (_rig.Now.Flight!.Quiet, _rig.Now.Flight.AfterRejected));
         Assert.Equal(["needed", "waits"], Told()!.Order());
+        _rig.Run(1, _ => Way[640].Sample with { GroundSpeedKt = 60 });
+        Assert.Equal((true, false), (_rig.Now.Flight!.Quiet, _rig.Now.Flight.AfterRejected));
         Stored(id);
         var told = RejectedRoll.Of(Assert.Single(_rig.Store.LoadEvents(id), e => e.Kind == EventKind.TakeOffRejected))!;
         Assert.Equal((read ? "Runway 09" : null, true), (told.Runway, told is { Began: not null, TopKt: > 100 }));

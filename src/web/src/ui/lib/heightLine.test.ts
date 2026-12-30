@@ -42,7 +42,14 @@ test('risk 4: whichever minute the line ends at, it has the same soft corners an
     assert.ok(stops.length < 130, `${by}: ${stops.length}`);
     for (const minute of [90, 99.5, 101, 149, 152, 170]) assert.ok(Math.abs(at(minute + by)! - lines[0].at(minute)!) < 1e-3, `${by}, ${minute}: ${at(minute + by)}`);
   }
-  for (const long of [1e-9, 1e6]) assert.ok(heightLine([{ at: 0, height: 0 }, { at: long, height: 9 }]).stops.length < 130, `${long}`);
+  for (const [long, most] of [[1e-9, 130], [1e6, 410]]) assert.ok(heightLine([{ at: 0, height: 0 }, { at: long, height: 9 }]).stops.length < most, `${long}`);
+});
+
+test('a climb of 20 min is as straight on a flight of 9 h as on a short one', () => {
+  for (const down of [80, 540]) {
+    const { at } = heightLine([{ at: 0, height: 0 }, { at: 20, height: 36000 }, { at: down - 22, height: 36000 }, { at: down, height: 0 }]);
+    for (const minute of each(9, 11)) assert.ok(Math.abs(at(minute)! - minute * 1800) < 1e-6, `${down}, ${minute}: ${at(minute)}`);
+  }
 });
 
 test('risk 4: eight times the readings cost no more than about eight times the looks at them', () => {

@@ -21,7 +21,7 @@ public sealed class DebriefSessionTests : IDisposable
 
     /// <summary>A completed flight of the approach fixture, copied into <paramref name="store"/> under another id.</summary>
     internal static void Store(IFlightStore store, string id, int daysEarlier, string source = "real",
-        FlightStatus status = FlightStatus.Completed, string? title = null, string? type = null, Func<SimSample, SimSample>? change = null, IReadOnlyList<EventRow>? events = null)
+        FlightStatus status = FlightStatus.Completed, string? title = null, string? type = null, Func<SimSample, SimSample>? change = null, IReadOnlyList<EventRow>? events = null, Func<int, bool>? keeps = null)
     {
         var flown = Flown.From(Approach);
         var shift = TimeSpan.FromDays(-daysEarlier);
@@ -37,7 +37,7 @@ public sealed class DebriefSessionTests : IDisposable
             },
         };
         store.Save(new(flight,
-            flown.Rows.Select(r => r with { At = r.At + shift, Sample = change?.Invoke(r.Sample) ?? r.Sample }).ToList(),
+            flown.Rows.Where((_, i) => keeps?.Invoke(i) != false).Select(r => r with { At = r.At + shift, Sample = change?.Invoke(r.Sample) ?? r.Sample }).ToList(),
             flown.Flight.Stages.Select(s => s with { At = s.At + shift, NoticedAt = s.NoticedAt + shift }).ToList(), events ?? []));
     }
 
@@ -218,12 +218,12 @@ public sealed class DebriefSessionTests : IDisposable
         EventRow Event(int seq, RejectedRoll roll, int segment = 0) => new(seq, ended.AddSeconds(seq), EventKind.TakeOffRejected, roll.ToDetail(), segment);
         IReadOnlyList<EventRow> events = [Event(0, new(began, 143.4, "Runway 27", "XEXA")), Event(1, new(null, 90, null, null)), Event(2, new(began, 80, null, null), 1)];
 
-        (DebriefView Debrief, string Home) Told(IReadOnlyList<EventRow>? kept, Func<SimSample, SimSample>? change = null)
+        (DebriefView Debrief, string Home) Told(IReadOnlyList<EventRow>? kept, Func<SimSample, SimSample>? change = null, Func<int, bool>? keeps = null)
         {
             using var folder = new TempFolder();
             using var store = QuickStore.Open(folder.Db);
             for (var day = 9; day >= 1; day--) Store(store, "f" + day, day);
-            Store(store, "a", 0, events: kept, change: change);
+            Store(store, "a", 0, events: kept, change: change, keeps: keeps);
             var session = Session(store);
             Assert.Equal(CommandResult.Ok, session.SaveGoals([new("stable")], "", At(3000), TimeZoneInfo.Utc).Result);
             return (Debrief(session, "a"), Json(session.Insights(At(3000), TimeZoneInfo.Utc).View));
@@ -236,6 +236,8 @@ public sealed class DebriefSessionTests : IDisposable
         // One second of the roll was not read: it may have been faster then.
         var second = 0;
         Assert.Null(Told(events, s => second++ == 120 ? s with { GroundSpeedKt = null } : s).Debrief.Rejected![0].TopKt);
+        Assert.Null(Told(events, keeps: i => i is < 118 or > 121).Debrief.Rejected![0].TopKt);
+        Assert.Null(Told(events, keeps: i => i is < 137 or > 140).Debrief.Rejected![0].TopKt);
     }
 
     [Theory]

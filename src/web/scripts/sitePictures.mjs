@@ -29,7 +29,7 @@ const SIZES = { wide: [1280, 800] };
 const real = (held, more = {}) => ({ ...held, flat: undefined, hides: undefined, tiles: undefined, says: undefined, ...more });
 const PICTURES = {
   cruise: () => real(cruising(before('RDG'), pageViews.cruise.flying(), true)),
-  insights: () => real(pageViews.insights.last(), { hides: '.wl-evening-slip__now, .wl-evening-slip__now ~ *', to: { at: '#last-flight', gap: 6 } }),
+  insights: () => real(pageViews.insights.last(), { hides: '.wl-evening-slip__now, .wl-evening-slip__now ~ *, [data-v="ins.last.profile"] .wl-chart__key', to: { at: '#last-flight', gap: 6 } }),
   winds: () => real(pageViews['insights-landings'].wind(), { hides: '.wl-page-insights__landings > :not(:has(#winds))', to: { at: '#answer', gap: 28 } }),
 };
 

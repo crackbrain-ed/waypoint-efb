@@ -67,13 +67,15 @@ test('the record has each stage ahead when the line expects it: the plan\'s at t
 });
 
 test('the list of asks says which quiet it is', () => {
-  const why = (part: 'taxiOut' | 'takeOffRoll', rejected: boolean, name: 'vatsim-taxi-out' | 'vatsim-ready' = 'vatsim-taxi-out') => {
+  const why = (name: 'vatsim-taxi-out' | 'vatsim-ready' | 'vatsim-cruise', running: boolean, rejected = running) => {
     const s = load(name);
-    Object.assign(s.flight!, { quiet: true, ground: { part, since: null, from: 'movement' }, ...(rejected && { rejected: { began: null, ended: s.now } }) });
+    Object.assign(s.flight!, { quiet: true, ...(running && { afterRejected: true }), ...(rejected && { rejected: { began: null, ended: new Date(Date.parse(s.now) - (running ? 1 : 60) * 60000).toISOString() } }) });
     return moreOf(s, false).asks!.why;
   };
   const roll = 'Asks wait from lining up to 10,000 ft.', after = 'Asks wait for 5 minutes after a rejected take-off.';
-  assert.deepEqual([why('taxiOut', true), why('taxiOut', true, 'vatsim-ready'), why('takeOffRoll', true), why('takeOffRoll', false)], [after, after, roll, roll]);
+  assert.deepEqual([why('vatsim-taxi-out', true), why('vatsim-ready', true), why('vatsim-cruise', true, false)], [after, after, after]);
+  // The rejection stays told in the taxi out, its minutes do not.
+  assert.deepEqual([why('vatsim-taxi-out', false, true), why('vatsim-taxi-out', false), why('vatsim-ready', false)], [roll, roll, roll]);
   const air = (id: StageId | null, before: StageId, minutes = 1) => {
     const s = load('vatsim-climb');
     s.stage.id = id;

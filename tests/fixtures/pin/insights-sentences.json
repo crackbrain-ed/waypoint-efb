@@ -332,6 +332,7 @@
   {"in":"stage/insights/slip.ts","at":"ORDER","value":"ins.last.profile","says":["not known"]},
   {"in":"stage/insights/slip.ts","at":"long","value":"ins.last.profile","says":["{} min"]},
   {"in":"stage/insights/slip.ts","at":"MORE","value":"ins.last.profile","says":["The end was not seen.","The plan was read after off blocks.","The plan's off blocks is of another day.","The flight didn't end where it was going.","Where the flight was going is not known."]},
+  {"in":"stage/insights/slip.ts","at":"standUnknown","value":"ins.last.profile","says":["wayPoint doesn't know how late you were on stand.{}"]},
   {"in":"stage/insights/slip.ts","at":"againstPlan","value":"ins.last.profile","says":["Off blocks was {}.","on time","{} {} {} min {} than planned.","{} was as planned.","wayPoint doesn't know how {} compares with the plan.{}","off blocks"]},
   {"in":"stage/insights/slip.ts","at":"STEPS","value":"ins.last.profile","says":["wayPoint's own steps"]},
   {"in":"stage/insights/slip.ts","at":"largestSay","value":"ins.last.say","says":["{} took {} of the {} min.","{} of the {} min are not told apart."]},
