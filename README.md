@@ -23,7 +23,7 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 ## What you get
 
 - **Runs your apps.** Active Sky first, then MSFS, then what needs the sim. Any app on your PC can join, and you set when it starts and whether it closes after the flight. wayPoint asks them to close after MSFS closes, unless you press **Keep them open**.
-- **Handles Pegasus.** On an airline flight it presses Pegasus's buttons in your name and submits your flight report. Both are on at first; switch them off in **Flows**.
+- **Handles Pegasus.** On an airline flight it presses Pegasus's buttons in your name and submits your flight report. If the flight did not go as planned, it leaves the report to you and says why. Both are on at first; switch them off in **Flows**.
 - **Shows the ATC ahead.** Who is likely online where you are and next on your route, with the frequency.
 - **Warns about weather.** Thunderstorms and turbulence on your route, and the forecast for your destination.
 - **Reconnects you.** If VATSIM drops you, it asks, connects vPilot again, and files again if the plan is gone.
@@ -68,7 +68,7 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 - **Notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. On stand it tells you when GSX has finished boarding and fuelling. In flight, with a SimBrief plan, it tells you 5 minutes before top of descent. On VATSIM it tells you when a new ATIS at your destination has another runway or QNH. Once you taxi in it tells you your landing rate and G. Each can be switched off in **Settings › Notifications**, and so can their sound.
 - **In Windows or in the sim.** With wayPoint in the sim's tablet, a notification can also come as a card in MSFS. **Where** in **Settings › Notifications** is Automatic at first: in the sim while MSFS is in front, else in Windows. Or choose Windows, MSFS or both. What needs a press from you always comes in Windows too. **Send a test** says where it went.
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
-- **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
+- **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. In the air it is kept as incomplete, without a score; parked, with its landing and debrief. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Honest values.** A value it cannot read says what is missing and why, or shows the plan value marked "plan". It never guesses.
 - **Read-only towards the sim.** It never writes into the aircraft and never unpauses the sim.
 
