@@ -158,7 +158,8 @@ test('risk 4: at every minute the aircraft and the marks stand on the line as it
   const on = (left: number) => { const way = drawn.find((w) => w[0][0] <= left + 0.1 && w.at(-1)![0] >= left - 0.1); if (!way) return null; const i = Math.max(1, way.findIndex((p) => p[0] >= left - 0.1)), [a, b] = [way[i - 1], way[i]]; return a[1] + ((left - a[0]) / (b[0] - a[0])) * (b[1] - a[1]); };
   const aircraft = () => { const at = /translate\(([\d.]+) ([\d.]+)/.exec(place.querySelector('.wl-evening-slip__aircraft')?.getAttribute('transform') ?? ''); return at && [Number(at[1]), Number(at[2])]; };
   const stand = (now: number, high?: number | null) => { again(h(EveningSlip, { ...one, flown, mark, ...along(now), high, value: null, press: 'example', onPick: () => {} })); return aircraft(); };
-  for (let minute = 78; minute <= 179; minute++) { const at = stand(minute), wanted = on(x(minute)); assert.ok(at ? wanted !== null && Math.abs(at[1] - wanted) < 0.4 : minute > 153 && minute < 156, `${minute}: ${at}, ${wanted}`); }
+  // Its own height is never the one it is drawn at, where there is a line.
+  for (const high of [undefined, 20000]) for (let minute = 78; minute <= 179; minute++) { if (high && minute > 153 && minute < 156) continue; const at = stand(minute, high), wanted = on(x(minute)); assert.ok(at ? wanted !== null && Math.abs(at[1] - wanted) < 0.4 : minute > 153 && minute < 156, `${minute}: ${at}, ${wanted}`); }
   const stretch = numbers(place.querySelector(`${svg}[data-kind="stretch"]`)!);
   for (let i = 0; i < stretch.length; i += 2) assert.ok(Math.abs(stretch[i + 1] - on(stretch[i])!) < 0.4, `the mark at ${stretch[i]}`);
   const ground = numbers(place.querySelector(`${svg}.wl-evening-slip__thin`)!)[1];

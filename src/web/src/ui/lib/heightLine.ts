@@ -2,8 +2,8 @@
 import type { HeightAt } from '../data/ProfileChart.tsx';
 import { firstOf } from './chart.ts';
 
-/** A corner is softened over this share of the evening to each side, and over no more than this part of the way. */
-const SOFT = 0.032, PART = 12;
+/** A corner is softened over this share of the way to each side. */
+const SOFT = 0.042;
 /** So many places on each side of a corner are drawn. */
 const FINE = 4;
 /** The minutes on both sides whose heights tell which way it goes. */
@@ -19,7 +19,7 @@ export interface HeightLine {
 }
 
 export function heightLine(points: readonly HeightAt[]): HeightLine {
-  const n = points.length, whole = n ? points[n - 1].at - points[0].at : 0, soft = n ? Math.max(0, Math.min(SOFT * points[n - 1].at, whole / PART)) : 0;
+  const n = points.length, whole = n ? points[n - 1].at - points[0].at : 0, soft = SOFT * whole;
   const joined = (i: number) => i > 0 && i < n && points[i - 1].height !== null && points[i].height !== null;
   // Up to each reading: the sum of height times minutes, and the end of its piece before and after it.
   const sum: number[] = [], begins: number[] = [], ends: number[] = [];

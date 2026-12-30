@@ -67,6 +67,11 @@ test('risk 3: without a landing the line stays over the field it left, goes to t
   assert.deepEqual([UP + 1, 177].map((minute) => height(at(minute)).under), ['above sea level, 1,700 ft above the field', 'above sea level']);
 });
 
+test('a start of descent after the last reading is not marked', () => {
+  const mark = (until: number) => flight({ left: 500, met: 500, until }).slip.mark?.kind;
+  assert.deepEqual([mark(177), mark(150)], ['stretch', undefined]);
+});
+
 test('the altitude is said not to be recorded only where none was, and back at the stand the aircraft is on the ground', () => {
   const back = flight({ left: 500, met: 500, until: 70, change: (d) => { d.figures.takeOffAt = null; } });
   assert.deepEqual([back.slip.flown, back.slip.notes], [[], []]);

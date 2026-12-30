@@ -9,7 +9,7 @@ const each = (from: number, to: number) => Array.from({ length: Math.round((to -
 const sharp = (points: readonly HeightAt[], at: number) => { const i = points.findIndex((p) => p.at >= at), a = points[i - 1], b = points[i]; return b.at === at ? b.height : a?.height == null || b.height === null ? null : a.height + ((at - a.at) / (b.at - a.at)) * (b.height - a.height); };
 
 test('risk 4: the line is nowhere outside of the heights around it, has no bulge over the cruise and is on the ground at both ends', () => {
-  const { at } = heightLine(WAY), wide = 0.032 * 179;
+  const { at } = heightLine(WAY), wide = 0.042 * 101;
   assert.deepEqual([at(78), at(179), at(77.9), at(179.1)], [0, 0, null, null]);
   for (const minute of each(78, 179)) {
     const height = at(minute), near = [0, ...each(-wide, wide)].map((by) => minute + by).filter((m) => m >= 78 && m <= 179).flatMap((m) => sharp(WAY, m) ?? []);
@@ -34,6 +34,15 @@ test('the line is drawn through every reading and is broken in each gap, also in
   assert.ok(stops.some((stop) => stop > 120 && stop < 132 && at(stop) === null) && stops.some((stop) => stop > 140 && stop < 140.02 && at(stop) === null));
   for (const none of [[], [{ at: 3, height: null }]]) { const line = heightLine(none); assert.deepEqual([line.at(3), line.around(3)], [null, null]); }
   assert.deepEqual([heightLine([{ at: 3, height: 9 }]).at(3), heightLine([{ at: 0, height: 0 }, { at: 0, height: 0 }]).at(0)], [9, 0]);
+});
+
+test('risk 4: whichever minute the line ends at, it has the same soft corners and no more places to draw', () => {
+  const lines = [179, 0, 0.02, 0.5].map((end) => { const by = end - 179, line = heightLine(WAY.map((p) => ({ ...p, at: p.at + by }))); return { ...line, by }; });
+  for (const { at, stops, by } of lines) {
+    assert.ok(stops.length < 130, `${by}: ${stops.length}`);
+    for (const minute of [90, 99.5, 101, 149, 152, 170]) assert.ok(Math.abs(at(minute + by)! - lines[0].at(minute)!) < 1e-3, `${by}, ${minute}: ${at(minute + by)}`);
+  }
+  for (const long of [1e-9, 1e6]) assert.ok(heightLine([{ at: 0, height: 0 }, { at: long, height: 9 }]).stops.length < 130, `${long}`);
 });
 
 test('risk 4: eight times the readings cost no more than about eight times the looks at them', () => {
