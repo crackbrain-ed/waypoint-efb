@@ -21,6 +21,7 @@ export const appsOut = (many: number, flow = 'justFly'): Partial<Snapshot> => {
     .map(([name, installed, newest], n) => ({ id: `own.${n + 1}`, name: `Example ${name}`, installed, newest, told: false }));
   return { appUpdates: { apps, flows: { [flow]: apps.map((a) => a.id) } } };
 };
+export const otherHasHand = { hand: 'other' } as Partial<Snapshot>;
 export const crashed = { crashedLastTime: true } as unknown as Partial<Snapshot>;
 
 type Where = 'pc' | 'device';
