@@ -163,9 +163,13 @@ public sealed partial class FlightSession
     /// <summary>The first readings after that. Another flight begins as after a finished one, and this one goes to the logbook as it was judged.</summary>
     private void ReadAnew(DateTimeOffset at, SimSample sample, bool wasParked)
     {
-        if (_flight!.State.Detector is { Latitude: { } lat, Longitude: { } lon } && Geo.DistanceNm(lat, lon, sample.Latitude!.Value, sample.Longitude!.Value) <= SameStandNm)
+        var (was, now) = (_flight!.AircraftTitle, sample.AircraftTitle);
+        var moves = FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample);
+        // Its name may come after the first readings.
+        if (was is not null && now is null && !moves) return;
+        if ((was is null || now is null || was == now) && _flight.State.Detector is { Latitude: { } lat, Longitude: { } lon } && Geo.DistanceNm(lat, lon, sample.Latitude!.Value, sample.Longitude!.Value) <= SameStandNm)
             _elsewhereNow = false;
-        else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample))
+        else if (moves)
         {
             PutAway(at);
             Begin(at, sample, wasParked && sample.OnGround == true ? FlightStage.Prepare : null);
@@ -185,6 +189,7 @@ public sealed partial class FlightSession
             Measure(flight, now);
             _recorder.Release();
         }
+        LeaveHeldReport(flight);
         LetGo();
         _generation++;
     }

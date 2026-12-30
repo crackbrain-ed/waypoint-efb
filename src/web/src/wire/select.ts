@@ -52,6 +52,7 @@ export const live = {
   unsentReport: (s: Snapshot) => s.unsentReport,
   unsentReportFlight: (s: Snapshot) => s.unsentReportFlight,
   unsentReportTracker: (s: Snapshot) => s.unsentReportTracker,
+  unsentReportElsewhere: (s: Snapshot) => s.unsentReportElsewhere,
   stillConnected: (s: Snapshot) => s.stillConnected,
   found: (s: Snapshot) => s.found,
   airlineAirport: (s: Snapshot) => s.airlineAirport,

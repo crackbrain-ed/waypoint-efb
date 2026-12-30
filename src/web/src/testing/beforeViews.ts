@@ -137,6 +137,7 @@ export const caseViews = {
   signedOut: () => signedOut(before('vamsysVatsim', flown)),
   asks: () => ({ ...before('vamsysVatsim', flown), lists: airlineLists({ at: 'robotCheck' }) }),
   unsent: () => told(before('vamsysVatsim', flown), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }),
+  unsentElsewhere: () => told(before('vamsysVatsim', flown), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus', unsentReportElsewhere: true }),
   // Its tracker is unknown, or its plugin is off.
   unsentOff: () => told(before('vamsysVatsim', flown), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9' }),
   unsentOwn: () => told(before('simbriefVatsim', own), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }),

@@ -1689,8 +1689,9 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         _session = Open();
     }
 
-    private FlightSession Open(Core.Airports.AirportDirectory? directory = null, string? runwayOf = null) =>
-        new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.QuietWithTracker)
+    private FlightSession Open(Core.Airports.AirportDirectory? directory = null, string? runwayOf = null, bool kept = false) =>
+        new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, null,
+            kept ? ReportKeeperFile.For(SimBriefPlugged.QuietWithTracker, _folder.Path, _ => { }) : null, plugins: SimBriefPlugged.QuietWithTracker)
             { Directory = directory, Runways = runwayOf is null ? Core.Airports.RunwayDirectory.Empty : RunwayDirectoryTests.Read(RunwayLandedOn(runwayOf)) };
 
     /// <summary>The example flight's runway, listed as this airport's.</summary>
@@ -2330,7 +2331,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         if (ends == "at a neighbour of the destination" || runwayOf is not null)
         {
             _session.Shutdown(Support.At(0));
-            _session = Open(runwayOf: runwayOf, directory: AirportDirectoryTests.Read("# example\n# countries\nXA\tExampleland\n# airports\nXEXC\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n"));
+            _session = Open(runwayOf: runwayOf, directory: AirportDirectoryTests.Read(AtTheStand), kept: true);
         }
         // It leaves from the planned departure, however near that lies: only the end is judged here.
         var ground = Support.Example().Signals().OfType<SimSampled>().Where(s => s.At <= Support.Example().StartUtc.AddSeconds(2880)).ToList();
@@ -2358,11 +2359,54 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal((stays, stays), (Flight().Status == FlightStatus.Open, Flight().StaysOpen is not null));
         if (why is not null && !stays) Assert.Equal(why, _why);
         Assert.Equal(why is not null && !stays, Flight().Report?.Held is not null);
-        var end = End();
-        Assert.Equal((kind, why is null, runwayOf), (end.Kind, end.Final, end.LandedOn));
+        var id = _session.FlightId!;
+        if (stays)
+        {
+            var starts = _store.Load(id)!.State.Starts!.Tools;
+            Assert.NotEmpty(starts);
+            Assert.DoesNotContain(starts, t => t.State == "waiting");
+            var callsign = Flight().Plan!.Callsign;
+            Assert.Equal(CommandResult.Ok, _session.End(id, _now));
+            void Named()
+            {
+                var told = _session.Snapshot(_now);
+                Assert.Equal((id, callsign, true), (told.UnsentReportFlight, told.UnsentReport, told.UnsentReportElsewhere));
+            }
+            Named();
+            if (kind == EndKind.Diverted)
+            {
+                OpenAgain();
+                Named();
+            }
+        }
+        var end = stays ? _store.Load(id)!.State.End! : End();
+        Assert.Equal((kind, why is null || stays, runwayOf), (end.Kind, end.Final, end.LandedOn));
     }
 
+    /// <summary>An airport where the example flight parks.</summary>
+    private const string AtTheStand = "# example\n# countries\nXA\tExampleland\n# airports\nXEXC\t\tExample Field\tExampleton\tXA\t-35\t-20.965\tM\n";
+
     private const string Unknown = "wayPoint doesn't know where the flight ended";
+
+    [Fact]
+    public void Flown_on_to_the_destination_after_a_landing_elsewhere_the_report_is_the_pilots()
+    {
+        const double on = 0.2;
+        _setup = _setup with { SubmitReport = true };
+        _session.Shutdown(Support.At(0));
+        _session = Open(directory: AirportDirectoryTests.Read(AtTheStand));
+        var last = Stand(on);
+        Assert.NotNull(Flight().StaysOpen);
+        for (var i = 0; i < 10; i++) Feed(last, s => s with { GroundSpeedKt = 10, EnginesRunning = [true, true, null, null] });
+        for (var i = 1; i <= 120; i++)
+            Feed(last, s => s with { OnGround = false, AltitudeFt = 5000, PressureAltitudeFt = 5000, HeightAboveGroundFt = 4500, GroundSpeedKt = 290, EnginesRunning = [true, true, null, null], Longitude = s.Longitude + on * i / 120 });
+        for (var i = 0; i < 10; i++) Feed(last, s => s with { GroundSpeedKt = 30, EnginesRunning = [true, true, null, null], Longitude = s.Longitude + on });
+        for (var i = 0; i < 10; i++) Feed(last, s => s with { Longitude = s.Longitude + on });
+        Assert.Equal(FlightStatus.Completed, Flight().Status);
+        _session.TrackerArrived(_session.TrackerWatch()!, new(true, [TrackerSign.Completed]), _now);
+        Assert.False(Turns(15));
+        Assert.Equal("This flight landed elsewhere first, so wayPoint sends no report. Send it in Pegasus yourself.", Flight().Report!.Held);
+    }
 
     [Fact]
     public void An_airport_of_the_plans_read_after_the_first_look_still_holds_the_report_back()

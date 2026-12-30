@@ -141,7 +141,9 @@ public sealed record SavedState
 }
 
 /// <param name="Airport">Null: away from any airport, or not known.</param>
-public sealed record LandedBefore(string? Airport, DateTimeOffset? At);
+/// <param name="FlownOn">It was in the air again after that. A taxi to another stand is no other landing.</param>
+public sealed record LandedBefore(string? Airport, DateTimeOffset? At,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool FlownOn = false);
 
 public sealed record BlocksPlace(double Lat, double Lon);
 

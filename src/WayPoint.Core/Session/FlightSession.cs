@@ -617,6 +617,7 @@ public sealed partial class FlightSession
             {
                 FlightCompleted(flight);
                 Measure(flight, now);
+                LeaveHeldReport(flight);
             }
             LogbookChanged(flight.Id);
             _recorder.Release();
@@ -1125,6 +1126,7 @@ public sealed partial class FlightSession
         }
         if (StaysOpen(flight) && changes.Any(c => c.Stage is not (null or FlightStage.TaxiIn or FlightStage.OnStand))) GoesOn(flight);
         flight.State.Detector = _detector.Save();
+        if (flight.State is { FirstLanding: { FlownOn: false } first, Detector.Grounded: false }) flight.State.FirstLanding = first with { FlownOn = true };
         (flight.State.SilentInAir, flight.State.SimStartedAt) = (false, _simStartedAt);
         if (_afterSilence || AnotherSim(sample)) flight.State.OnlyRestartHid = false;
         if (flight.State.Detector.Grounded == false) flight.State.LandingUnknown = false;
@@ -1680,7 +1682,7 @@ public sealed partial class FlightSession
             AircraftLoaded = LoadedSample(now) is not null,
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
-            Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, UnsentReportTracker = UnsentTracker?.Id, StillConnected = _stillConnected,
+            Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, UnsentReportTracker = UnsentTracker?.Id, UnsentReportElsewhere = _unsentReport?.Elsewhere == true, StillConnected = _stillConnected,
             Steps = StepsNow(state, now), Found = FoundNow(now), Hand = _hand,
         };
     }

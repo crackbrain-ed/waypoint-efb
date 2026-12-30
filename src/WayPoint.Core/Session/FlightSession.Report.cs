@@ -14,7 +14,7 @@ public sealed partial class FlightSession
 {
     private readonly IReportKeeper? _reports;
     /// <summary>The flight finished without its report seen as sent, until the next Start or "It's sent".</summary>
-    private (string FlightId, string Callsign)? _unsentReport;
+    private (string FlightId, string Callsign, bool Elsewhere)? _unsentReport;
     /// <summary>The tracker of that flight.</summary>
     private string? _unsentTo;
     /// <summary>The tracker of the reminder's flight, while it can be opened: here and in use. No other is given for it.</summary>
@@ -89,7 +89,15 @@ public sealed partial class FlightSession
     /// <summary>The flight is put away: its open report becomes Fly's reminder.</summary>
     private void LeaveReport()
     {
-        if (OpenReport() is { } open) (_unsentReport, _unsentTo) = (open, On.Tracker);
+        if (OpenReport() is { } open) (_unsentReport, _unsentTo) = ((open.FlightId, open.Callsign, false), On.Tracker);
+    }
+
+    /// <summary>A flight that stayed open was never asked about its report. It is the pilot's, unless the tracker's log has it as sent.</summary>
+    private void LeaveHeldReport(StoredFlight flight)
+    {
+        if (On.Tracker is not { } tracker || Plan is { ReportSending: true }) return;
+        (_unsentReport, _unsentTo) = ((flight.Id, Plan?.Picked?.Callsign ?? "", true), tracker);
+        KeepReport();
     }
 
     /// <summary>The small file says what is still to be remembered. One that can't be written is tried again on the tick.</summary>
@@ -97,7 +105,7 @@ public sealed partial class FlightSession
     {
         if (_reports is null or { Away: true } || _reportUnread) return;
         var kept = OpenReport() is { } open ? new ReportKept(open.FlightId, open.Callsign, false)
-            : _unsentReport is { } left ? new ReportKept(left.FlightId, left.Callsign, true) : null;
+            : _unsentReport is { } left ? new ReportKept(left.FlightId, left.Callsign, true, left.Elsewhere) : null;
         if (kept != _reportWritten && _reports.Save(kept, kept is { Left: false } ? On.Tracker : _unsentTo)) _reportWritten = kept;
     }
 
@@ -116,14 +124,14 @@ public sealed partial class FlightSession
         if (_reports.Away)
         {
             // Without its tracker there is no question to ask and nothing to press: Fly's line alone is true.
-            _unsentReport ??= (kept.FlightId, kept.Callsign);
+            _unsentReport ??= (kept.FlightId, kept.Callsign, kept.Elsewhere);
             return;
         }
         // An aircraft that only stands in the sim is no flight yet.
         if (kept.Left || _flight is not (null or { Status: FlightStatus.Open, Active: false, Start: null }) || Newest(kept.FlightId) is not { } flight
             || now - (flight.EndedAt ?? flight.LastSavedAt ?? flight.StartedAt) > ReportAskedFor)
         {
-            _unsentReport ??= (kept.FlightId, kept.Callsign);
+            _unsentReport ??= (kept.FlightId, kept.Callsign, kept.Elsewhere);
             return;
         }
         var saved = flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt;

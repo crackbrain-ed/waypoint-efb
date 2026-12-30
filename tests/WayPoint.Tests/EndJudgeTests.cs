@@ -262,7 +262,12 @@ public sealed class EndJudgeTests : IDisposable
         Assert.False(KeepAwakeRule.Wanted(rig.Now, true, Support.At(rig.T)));
         Assert.Equal(CommandResult.FlightOpen, rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(rig.T)));
 
+        Assert.Null(rig.Session.TakeCompleted());
+
         Assert.Equal(CommandResult.Ok, rig.Session.End(id, Support.At(rig.T)));
+        Assert.Equal((id, true), (rig.Now.UnsentReportFlight, rig.Now.UnsentReportElsewhere));
+        Assert.NotNull(rig.Session.TakeCompleted());
+        Assert.NotEmpty(rig.Store.LoadMetrics(id));
         var stored = rig.Store.Load(id)!;
         Assert.Equal((FlightStatus.Completed, parked), (stored.Status, stored.EndedAt));
         Assert.Equal((kind, airport, true, SaidBy.WayPoint, SaidBy.Pilot), (stored.State.End!.Kind, stored.State.End.Airport, stored.State.End.Final, stored.State.End.KindBy, stored.State.End.FinalBy));
@@ -293,18 +298,20 @@ public sealed class EndJudgeTests : IDisposable
         rig.Run(15, _ => Ground(10, true, -35.1, -24.9));
         Assert.Equal((id, FlightStage.TaxiOut, null), (rig.Id, rig.Now.Stage.Id, rig.Now.Flight!.StaysOpen));
         var on = then.StartsWith("flies", StringComparison.Ordinal);
-        if (on) rig.Run(60, _ => Air(5000, 0) with { Latitude = -35.05, Longitude = -24.9 }).Run(10, _ => Ground(30, true, lon: -24.9));
+        var off = rig.T;
+        if (on) rig.Run(60, t => Air(5000, 0) with { Latitude = -35.1 + (t - off) * 0.1 / 60, Longitude = -24.9 }).Run(10, _ => Ground(30, true, lon: -24.9));
         Stands(rig, on ? -35 : -35.1, 100);
         var stored = rig.Store.Load(id)!;
         rig.Dispose();
         Assert.Equal((on ? FlightStatus.Completed : FlightStatus.Open, on ? EndKind.Arrived : EndKind.Diverted), (stored.Status, stored.State.End!.Kind));
-        Assert.Equal(new LandedBefore("XEXC", landed), stored.State.FirstLanding);
+        Assert.Equal(new LandedBefore("XEXC", landed, FlownOn: on), stored.State.FirstLanding);
     }
 
     [Theory]
     [InlineData("another aircraft moves elsewhere", false)]
     [InlineData("another aircraft moves elsewhere", true)]
-    public void Flown_on_another_day_it_is_in_the_logbook_as_judged_and_the_new_flight_is_its_own(string _, bool restarted)
+    [InlineData("another aircraft moves on the same stand", false)]
+    public void Flown_on_another_day_it_is_in_the_logbook_as_judged_and_the_new_flight_is_its_own(string then, bool restarted)
     {
         using var folder = new TempFolder();
         var rig = Booked(folder);
@@ -320,10 +327,13 @@ public sealed class EndJudgeTests : IDisposable
             rig = Booked(folder);
             rig.T = t;
         }
-        rig.Connect().Parked();
+        var (lat, lon) = then.EndsWith("same stand", StringComparison.Ordinal) ? (-35.1, -24.9) : (-35, -25);
+        SimSample Other(double speed) => Ground(speed, speed > 0, lat, lon) with { AircraftTitle = "Example Propliner" };
+        rig.Connect().Run(6, _ => Other(0));
         Assert.Equal((id, FlightStatus.Open), (rig.Id, rig.Now.Flight!.Status));
-        rig.Taxi();
+        rig.Run(10, _ => Other(10));
         var next = rig.Id;
+        Assert.Equal((id, true), (rig.Now.UnsentReportFlight, rig.Now.UnsentReportElsewhere));
         var stored = rig.Store.Load(id)!;
         rig.Dispose();
         Assert.NotEqual(id, next);
@@ -377,6 +387,11 @@ public sealed class EndJudgeTests : IDisposable
         using var folder = new TempFolder();
         var rig = Booked(folder);
         var id = Landed(rig, -35);
+        // Its plan is its own: the next flight is not judged by it.
+        var got = Plans.Read("vamsys.json", SimBriefAddress.StaticId(id));
+        rig.Session.PlanArrived(rig.Session.PlanRead(id, ReadReason.MadeThePlan).Ticket!,
+            got with { Plan = got.Plan with { Origin = got.Plan.Origin with { Icao = "XEXA", Lat = -35, Lon = -25 }, Destination = got.Plan.Destination with { Icao = "XEXB", Lat = -35, Lon = -24.9 } } }, Support.At(rig.T));
+        Assert.NotNull(rig.Now.Flight!.Plan);
         rig.Climb().Load();
         // Another one, flown and parked at XEXC under the question, and a third on its way.
         rig.Parked().Taxi().Climb().Run(10, _ => Ground(30, true, -35.1, -24.9));

@@ -7,7 +7,9 @@ namespace WayPoint.Core.Tracking;
 /// <summary>A finished flight whose report was not seen as sent.</summary>
 /// <param name="Callsign">Empty when unknown.</param>
 /// <param name="Left">The pilot finished the flight without the report: only the reminder on Fly is left of it.</param>
-public sealed record ReportKept(string FlightId, string Callsign, bool Left);
+/// <param name="Elsewhere">It did not end at its planned airport.</param>
+public sealed record ReportKept(string FlightId, string Callsign, bool Left,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Elsewhere = false);
 
 /// <summary>Neither method throws.</summary>
 public interface IReportKeeper
