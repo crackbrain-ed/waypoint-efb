@@ -211,7 +211,12 @@ public sealed class ResumePlaceTests : IDisposable
         {
             _rig.Run(120, t => Air(1900 + (t % 1000) * 15, t, 5000));
             Assert.NotNull(Held);
-            _rig.Run(how == "it is level" ? 200 : 1, t => Air(19000, t, how == "it is level" ? 6000 : 10100));
+            if (how == "it is level")
+            {
+                _rig.Run(100, t => Air(19000, t, 6000));
+                Assert.NotNull(Held);
+            }
+            _rig.Run(how == "it is level" ? 40 : 1, t => Air(19000, t, how == "it is level" ? 6000 : 10100));
         }
         else if (how == "the limit")
         {

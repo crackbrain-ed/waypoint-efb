@@ -162,6 +162,8 @@ public sealed class SessionTests : IDisposable
         CompleteHere();
         var first = _rig.Id;
         _rig.Run(60, _ => OnStandSample);
+        // Slew moves it, and is no next flight.
+        _rig.Run(5, _ => Ground(what == "engine" ? 0 : 3, what == "engine", lon: _lon) with { Slew = true });
         Assert.Equal((first, S.OnStand), (_rig.Id, _rig.Now.Stage.Id));
 
         _rig.Run(1, _ => what == "engine" ? Ground(0, true, lon: _lon) : Ground(3, false, lon: _lon));

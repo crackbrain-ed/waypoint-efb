@@ -1617,6 +1617,7 @@ public sealed partial class FlightSession
             LeaveElsewhere(flight, at);
             var own = Own(flight);
             var taxiingIn = TaxiingIn(own.Stages, FlownFrom(own), sample);
+            if (flight.State.Detector.Slewed) _slewedBefore = (flight.Id, flight.State.Detector);
             _detector = new StageDetector(_stageRules, taxiingIn ? FlightStage.TaxiIn : null);
             if (HasFlown(own)) _detector.MarkAirborne();
             (_pickingUp, _pickUpFailedAt) = (true, null);

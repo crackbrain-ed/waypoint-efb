@@ -2478,6 +2478,53 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal(sends, End() is { Kind: EndKind.Arrived, Final: true });
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Slewed_down_over_a_restart_the_report_is_the_pilots(bool slewed)
+    {
+        _setup = _setup with { SubmitReport = true };
+        var example = Support.Example();
+        var parked = example.Signals().OfType<SimSampled>().Last(s => s.At <= example.StartUtc.AddSeconds(2880));
+        _now = example.StartUtc.AddSeconds(-90);
+        OpenAgain();
+        var last = Stand(p => p, seconds: 2600);
+        for (var i = 0; i < 5; i++) Feed(last, s => s with { Slew = slewed, Latitude = s.Latitude + i * 1e-4 });
+        OpenAgain();
+        Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, _now));
+        SimThere();
+        Seconds(parked, 15);
+        Log(TrackerSign.Completed);
+        Assert.Equal(slewed ? null : TrackerStep.Complete, PressOn(parked, TheEnd));
+        if (slewed) StillYours("Slew was on at the touchdown, so wayPoint sends no report. Send it in Pegasus yourself.");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Found_at_the_destination_with_slew_on_the_report_is_the_pilots(bool restarted)
+    {
+        _setup = _setup with { SubmitReport = true };
+        var example = Support.Example();
+        var parked = example.Signals().OfType<SimSampled>().Last(s => s.At <= example.StartUtc.AddSeconds(2880));
+        _now = example.StartUtc.AddSeconds(-90);
+        OpenAgain();
+        Stand(p => p, seconds: 30);
+        if (restarted)
+        {
+            OpenAgain();
+            _now = _now.AddSeconds(900);
+            if (Flight().Status == FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, _now));
+            SimThere();
+        }
+        else _now = _now.AddSeconds(900);
+        for (var i = 0; i < 3; i++) Feed(parked, s => s with { Slew = true });
+        Seconds(parked, 30);
+        Log(TrackerSign.Completed);
+        Assert.Null(PressOn(parked, TheEnd));
+        Assert.Null(PressOn(parked, Summary));
+    }
+
     [Fact]
     public void An_airport_of_the_plans_read_after_the_first_look_still_holds_the_report_back()
     {

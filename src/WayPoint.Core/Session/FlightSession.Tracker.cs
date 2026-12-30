@@ -159,12 +159,18 @@ public sealed partial class FlightSession
     {
         var before = flight.State.Detector;
         var marked = false;
-        if (!OffBlocks(flight) && changes.Any(c => c.Stage is not (null or FlightStage.Prepare)) && before is { Grounded: true, Latitude: { } lat, Longitude: { } lon })
+        if (!OffBlocks(flight) && changes.Any(c => c.Stage is not (null or FlightStage.Prepare)) && before.Grounded == true && (before.GapLatitude ?? before.Latitude) is { } lat && (before.GapLongitude ?? before.Longitude) is { } lon)
             flight.State.LeftFrom = new(lat, lon);
+        // The pick-up began a new detector: the last reading before it is the one kept.
+        if (_slewedBefore is { } kept && FlightPresence.Grounded(sample) is not null)
+        {
+            if (kept.Flight == flight.Id && before.Grounded is null) before = kept.Last;
+            _slewedBefore = null;
+        }
         if (before.Grounded == false && FlightPresence.Grounded(sample) is { } down)
         {
             var slews = sample.Slew == true;
-            marked |= Mark(flight, m => m with { SlewedDown = down && (m.SlewedDown || slews || _slewedInAir) });
+            marked |= Mark(flight, m => m with { SlewedDown = down && (m.SlewedDown || slews || _slewedInAir || before.Slewed) });
             _slewedInAir = !down && slews;
         }
         // Moved there by slew, it was not flown to its destination: it landed elsewhere.
@@ -190,6 +196,8 @@ public sealed partial class FlightSession
     }
 
     private bool _slewedInAir;
+    /// <summary>The last reading before a pick-up, where slew was on in it.</summary>
+    private (string Flight, DetectorState Last)? _slewedBefore;
     /// <summary>The last reading in the air, where wayPoint was started or connected anew in a silence and nothing was recorded since.</summary>
     private (string Flight, (double Lat, double Lon, DateTimeOffset At) Last)? _silentFrom;
 
