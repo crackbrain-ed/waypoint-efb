@@ -60,7 +60,7 @@
   "The position of the flap lever, read from the sim. Not the flaps themselves.",
   "Autopilot",
   "The sim's autopilot switch reads 0. That can mean off, or that this aircraft doesn't report it.",
-  "Not seen on yet, so wayPoint can't tell.",
+  "Not seen on yet in this flight.",
   "On",
   "Off",
   "The sim's autopilot switch. Off is said only once it was on in this flight.",

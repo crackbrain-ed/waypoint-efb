@@ -6,6 +6,7 @@ import { load, loadDebrief, type Name } from '../testing/snapshots.ts';
 import type { Debrief, PlanAsk, Reason, Snapshot } from '../state.ts';
 import { activities as maps } from '../wire/activities.ts';
 import { live } from '../wire/select.ts';
+import { askRows } from './asks.ts';
 import { belowOf } from './debrief/below.ts';
 import { debriefTop, type Asked } from './debrief/debrief.ts';
 import { trouble } from './trouble.ts';
@@ -128,6 +129,10 @@ test('the disconnect counts with Stop, and says so when it is done', () => {
   const counts = debriefViews.disconnecting(), t = top(counts.told), at = t.questions![0], stop = at.presses[0];
   assert.match(at.sentence.text, /^Disconnecting XAMPLE1 in 8 s\.$/);
   assert.deepEqual([t.act, t.questions!.length, stop.press, stop.name, (stop.args as { round: number }).round, t.buttons.link], ['act.disconnect', 1, 'dis.stop', 'Stop: disconnecting', 3, null]);
+  // Before the debrief is there the ask stands by itself.
+  const alone = askRows.disconnect.presses({ s: counts.told, ask: asks(counts.told, 'disconnect'), flight: 'f', lost: false, works: true }).ways[0];
+  assert.ok(alone);
+  assert.deepEqual([alone.press, alone.label, alone.name], ['dis.stop', 'Stop', 'Stop: disconnecting']);
   assert.deepEqual(steps(t), ['Report sent: done', 'Disconnecting XAMPLE1: work', 'Off VATSIM: toCome']);
   const done = top(debriefViews.done().told);
   assert.deepEqual(steps(done), ['Report sent: done', 'Off VATSIM: done']);

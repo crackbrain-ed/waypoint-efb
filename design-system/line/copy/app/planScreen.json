@@ -3,7 +3,7 @@
   "Open SimBrief",
   "Read the plan again",
   "Plan goes {fromDiffers} {theirs}. You typed {mine}.",
-  "The plan in SimBrief, made {madeAt}",
+  "The plan in SimBrief, from {madeAt}",
   "You typed at Dispatch, {at}",
   "Use the plan's airport makes this flight {from} to {to}. {site}.",
   "Open vAMSYS takes you back to your airline's site",

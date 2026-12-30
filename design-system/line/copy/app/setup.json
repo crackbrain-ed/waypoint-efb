@@ -9,7 +9,7 @@
   "Needs your SimBrief name",
   "Nothing planned. wayPoint tracks the flight.",
   "Needs nothing",
-  "Latest plan there: {from} to {to}, made {madeAt}.",
+  "Latest plan there: {from} to {to}, from {madeAt}.",
   "Your scenarios",
   "None chosen",
   "Found on this PC ({length})",

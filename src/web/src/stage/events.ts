@@ -197,7 +197,7 @@ const airlineWords = (): EventsWords => ({
     notInUse: says("Your airline's plugin is not working.", { presses: ['open'] }),
   } satisfies Record<EventsAt, (name: string | null) => EventsState>,
   connect: say("Connect {airline} to see your airline's events."), flows: say("wayPoint reads your airline's events once Book for me in {airline} is on."), after: say('{airline} is read again after this flight.'),
-  before: (text) => `Not read again: ${text}`,
+  before: (text) => `No newer list: ${text}`,
 });
 
 /** Its plugin is switched off: nothing is read for it, and it is switched on in Settings. */
@@ -281,7 +281,7 @@ function networkPart(told: EventsTold): EventsPart {
   if (networkOff(told)) return { ...base, rows: [], read: null, again: null, beside: null, state: off('network') };
   const listed = theirs(told), shown = new Set(listed.map((e) => e.id)), rows = listed.map((e) => rowOf(e, told)), hidden = networkFor(view, new Set(), true).filter((e) => !shown.has(ofNetwork(e).id)).length;
   const reading = say("Reading {network}'s events"), press = (text: string): EventsLink => ({ does: 'network', text, press: 'fly.events.read.network' });
-  const text = at && (networkReading || waits.network) ? null : networkReading ? reading : waits.network ?? told.refused.network ?? (stand === 'noAnswer' ? say("{network}'s events were not read.") : stand === 'none' ? 'Not read yet.' : null);
+  const text = at && (networkReading || waits.network) ? null : networkReading ? reading : waits.network ?? told.refused.network ?? (stand === 'noAnswer' ? say(at ? "No newer list: {network}'s events were not read." : "{network}'s events were not read.") : stand === 'none' ? 'Not read yet.' : null);
   const state: EventsSay | null = text === null ? null : { text, reads: networkReading, links: networkReading || waits.network ? [] : [press(stand === 'none' && !told.refused.network ? 'Read now' : words.again)] };
   return {
     ...base, rows, read: readAt(at, view.now), again: at && !networkReading && !waits.network && !state ? press(words.again) : null,

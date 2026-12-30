@@ -40,6 +40,5 @@
   "vAMSYS is read again after this flight.",
   "Connect vAMSYS to see your airline's events.",
   "wayPoint reads your airline's events once Book for me in vAMSYS is on.",
-  "Not read again: {says}",
-  "again."
+  "No newer list: {says}"
 ]

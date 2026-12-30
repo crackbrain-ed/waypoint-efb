@@ -22,7 +22,7 @@ export const madeText = (at: string) => `${shortDate(at)} ${formatTime(at)}`;
 export function proofLine(view: SetupView): { ok: boolean; text: string } | null {
   if (view.proofProblem) return { ok: false, text: view.proofProblem };
   const p = view.proof;
-  return p ? { ok: true, text: `Latest plan there: ${p.from} to ${p.to}, made ${madeText(p.madeAt)}.` } : null;
+  return p ? { ok: true, text: `Latest plan there: ${p.from} to ${p.to}, from ${madeText(p.madeAt)}.` } : null;
 }
 
 export const found = (view: SetupView) => view.detected.filter((d) => d.found);

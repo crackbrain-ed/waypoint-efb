@@ -179,14 +179,14 @@ export function closingBanner(s: Snapshot | null, socketLost: boolean, keep: (ro
     case 'countdown':
       return { ...needsYou('MSFS closed. Closing your apps', ''), id: 'closing', count: ` in ${c.secondsLeft} s`, action };
     case 'held':
-      return { ...needsYou("MSFS closed. wayPoint can't tell if it is back, so it waits before closing your apps.", ''), id: 'closing', action };
+      return { ...needsYou("MSFS closed. wayPoint doesn't know if it is back, so it waits before closing your apps.", ''), id: 'closing', action };
     case 'closing':
       return info('MSFS closed. Closing your apps.');
     case 'left':
       return info(`Still open: ${c.tools.map(name).join(', ')}`,
         c.tools.map((t) => `${name(t)}: ${leftOpenReason(t.why)}.`).join(' '));
     case 'flightCantTell':
-      return info("MSFS closed. Your apps stay open: wayPoint can't tell if a flight is under way.");
+      return info("MSFS closed. Your apps stay open: wayPoint doesn't know if a flight is under way.");
     default:
       return null;
   }
