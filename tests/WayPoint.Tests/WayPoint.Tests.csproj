@@ -51,6 +51,7 @@
     <None Include="..\fixtures\insights\*.json" Link="fixtures\insights\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\insights-pages\*.json" Link="fixtures\insights-pages\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\insights-sets\*.json" Link="fixtures\insights-sets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\place\*.json" Link="fixtures\place\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\scores\*.json" Link="fixtures\scores\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\debriefs\*.json" Link="fixtures\debriefs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\fixtures\fr24\**\*.json" Link="fixtures\fr24\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
