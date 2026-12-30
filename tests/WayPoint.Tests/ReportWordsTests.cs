@@ -80,6 +80,9 @@ public class ReportWordsTests
     [InlineData("WayPoint.App.Program.Main(QZKF,1234567)")]
     [InlineData("WayPoint.App.Program.Main(QZKF)")]
     [InlineData("WayPoint.App.QZK482V")]
+    [InlineData("WayPoint.App.Program.<Main>b__4821_0")]
+    [InlineData("WayPoint.App.Program.<Main>b__19876_0")]
+    [InlineData("WayPoint.App.Program.b__1482")]
     [InlineData("QZK482VError")]
     [InlineData("QZK482Exception")]
     public void A_name_of_code_carries_nothing_else(string name) => Assert.Equal("…", ReportWords.Clean(name).TrimEnd(')'));
