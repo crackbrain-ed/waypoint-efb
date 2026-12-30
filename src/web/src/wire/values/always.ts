@@ -44,7 +44,7 @@ export const always = {
     missing: 'hide', pace: 'step',
   },
   'line.places': {
-    shows: 'The names of the stands and of the taxiway, as the sim gives them', reads: ['live.airportPlace', 'live.keptPlaces', 'live.planFrom', 'live.planTo', 'live.start'], shape: ['stage/linePlace.ts'],
+    shows: 'The names of the stands and of the taxiway, as the sim gives them', reads: ['live.airportPlace', 'live.keptPlaces', 'live.planFrom', 'live.planTo', 'live.start', 'live.staysOpen'], shape: ['stage/linePlace.ts'],
     missing: { says: 'Parked, and no name elsewhere' }, stale: { says: 'the stands stay, and no taxiway' }, pace: 'step',
   },
   'line.aircraft': { shows: 'The drawing of the type', reads: ['live.aircraftType', 'live.planType'], shape: ['ui/lib/plane.ts'], missing: { says: 'the plain drawing' }, pace: 'once' },

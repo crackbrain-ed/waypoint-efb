@@ -101,6 +101,6 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   return drawingOf(s, page, {
     says: [stays ? { tone: 'turn', icon: 'stage-on-stand', text: stays.slice(0, first), second: stays.slice(first + 1) } : rolls ? null : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.' }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
     values: [onBlocks(s, page, { title: 'On blocks', rows: [...ofPlan(s), aboutTime("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
-    place, shape: { camera: IN, own: rolls ? 'ld' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
+    place, shape: { camera: IN, own: rolls ? 'ld' : place.at === gateAt.on ? 'on' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
   });
 }

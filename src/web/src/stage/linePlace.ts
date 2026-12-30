@@ -6,7 +6,7 @@ import { screenStage } from '../flightScreen.ts';
 import { level as levelOf } from '../openLeg.ts';
 import { delayText } from '../plan.ts';
 import { outline } from '../planProfile.ts';
-import type { KeptPlace, Snapshot } from '../state.ts';
+import type { Debrief, KeptPlace, Snapshot } from '../state.ts';
 import { formatNumber } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { pointsAhead, runsUntil } from './more.ts';
@@ -152,12 +152,21 @@ const kept = (s: Snapshot, stage: KeptPlace['stage']) => live.keptPlaces(s)?.fil
 /** The stand it is on before the flight, then the one it left last. Without a name of its own it is only parked. */
 function firstStand(s: Snapshot): string {
   if (screenStage(s) === 'prepare') return placeName(s, 'stand', 'from') ?? 'Parked';
-  const left = kept(s, 'taxiOut'), { from } = endsOf(s), airport = kept(s, 'climb')?.airport ?? (screenStage(s) === 'taxiOut' ? live.airportPlace(s)?.airport : null);
-  return left && left.at === live.figures(s)?.offBlocksAt && (!from || !airport || airport === from) ? left.name : 'Parked';
+  const left = kept(s, 'taxiOut'), { from } = endsOf(s), airport = left?.airport ?? kept(s, 'climb')?.airport ?? (screenStage(s) === 'taxiOut' ? live.airportPlace(s)?.airport : null);
+  return left && left.at === live.figures(s)?.offBlocksAt && (!from || airport === from) ? left.name : 'Parked';
+}
+/** The stand it came to at that time, where it is of the airport the page tells: the one it ended at, the one it is parked at while it stays open, else the planned one. */
+function lastStand(s: Snapshot, at: string, d: Debrief | null): string | null {
+  const stand = kept(s, 'onStand'), { to } = endsOf(s), stays = live.staysOpen(s);
+  if (!stand || stand.at !== at) return null;
+  const { airport, name } = stand;
+  // Without its airport a stand is the planned one's only where the recording says that it ended as planned.
+  if (!airport) return d && !d.ended ? name : null;
+  return (d?.ended ? airport === d.ended.airport : stays ? airport !== to && stays.includes(airport) : !to || airport === to) ? name : null;
 }
 
-/** The stand, the gates and the two taxis; a taxi is done with the gate after it. `stands`: only then is it said to be at a stop. Without a plan nothing is ahead: only what is behind stands there. */
-export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true): LineNode[] {
+/** The stand, the gates and the two taxis; a taxi is done with the gate after it. `stands`: only then is it said to be at a stop. Without a plan nothing is ahead: only what is behind stands there. `d`: the debrief once it is read. */
+export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true, d: Debrief | null = null): LineNode[] {
   const gates = gatesOf(s, lost, here), planned = !!live.plan(s);
   let passed = false;
   const nodes = gates.map((g): LineNode => {
@@ -175,8 +184,7 @@ export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true)
   const stop = nodes.find((n) => (n.id === 'off' || n.id === 'ld' || (n.id === 'on' && n.time)) && n.at === here && n.state === 'done'), ground = live.ground(s);
   if (stop && stands) stop.state = 'at';
   const end = nodes.find((n) => n.id === 'on')!;
-  const parked = kept(s, 'onStand');
-  if (parked && end.time?.kind === 'seen' && parked.at === end.time.at) end.note = parked.name;
+  if (end.time?.kind === 'seen') end.note = lastStand(s, end.time.at, d);
   const taxi = (at: number, until: GateId): LineNode['state'] => {
     const { state } = nodes.find((n) => n.id === until)!;
     return state === 'at' ? 'done' : state !== 'ahead' || here < at ? state : here > at ? 'done' : stands ? 'at' : state;
@@ -235,6 +243,8 @@ function taxied(s: Snapshot, left: string | null | undefined, from: string | nul
  * A silent sim tells no part and no rejection, so without such a place it stands at the taxi.
  */
 export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
+  // Parked elsewhere, whatever its movement is told to be.
+  if (leg === 'in' && live.staysOpen(s)) return { at: gateAt.on, placed: true };
   const out = leg === 'out', [gate, taxi, next] = out ? [gateAt.off, TAXI_OUT, gateAt.to] : [gateAt.ld, TAXI_IN, gateAt.on], f = live.figures(s), part = live.ground(s)?.part;
   const was = page.last && page.last.flight === live.flightId(s) ? page.last.at : null, last = was !== null && was >= gate && was < next ? was : out && was === next ? (part || live.rejected(s) ? taxi : next) : null;
   const waits = part === (out ? 'pushback' : 'rollOut') || (!part && !!(out ? f?.offBlocksAt : f?.landedAt) && !unheard(s));

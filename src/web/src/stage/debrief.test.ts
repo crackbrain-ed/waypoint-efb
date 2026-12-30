@@ -324,16 +324,19 @@ test('the touchdown point says about until the sim gave the place, and why where
   assert.equal(point(null, 0, 'noRunwayData').note, 'wayPoint has no runway data.');
 });
 
-test('a flight ends at On blocks, with its stand where that was read, at the planned airport and seen', () => {
+test('a flight ends at On blocks, with its stand where that was read and seen, and only of the airport the page tells', () => {
   const s = debriefViews.done().told, d = whole(), end = (t: ReturnType<typeof top>) => { const { id, state, note } = t.line.nodes.at(-1)!; return [t.line.aircraft.at, id, state, note]; };
   assert.deepEqual(end(top(s)), [15.5, 'on', 'at', 'Stand 4']);
   assert.equal(top(s).line.nodes[0].label, 'Parking 25');
-  const other = whole((x) => { x.ended = { kind: 'diverted', airport: 'XEXC' }; }), moved = structuredClone(s), stored = (keptPlaces?: Debrief['keptPlaces']) => { const { nodes } = top(s, {}, whole((x) => { x.keptPlaces = keptPlaces; }), false).line; return [nodes[0].label, nodes.at(-1)!.note]; };
-  assert.deepEqual([end(top(s, {}, other))[3], end(top(s, {}, null))[3]], [null, null], 'elsewhere, and while nobody knows');
+  const told = (ended: Debrief['ended'], airport: string | null, read = true) => { const t = structuredClone(s); t.flight!.keptPlaces![1].airport = airport; return end(top(t, {}, read ? whole((x) => { x.ended = ended; }) : null))[3]; }, moved = structuredClone(s), stored = (keptPlaces?: Debrief['keptPlaces']) => { const { nodes } = top(s, {}, whole((x) => { x.keptPlaces = keptPlaces; }), false).line; return [nodes[0].label, nodes.at(-1)!.note]; };
+  const [there, back, away] = [{ kind: 'diverted', airport: 'XEXC' }, { kind: 'returned', airport: 'XEXA' }, { kind: 'awayFromAirport', airport: null }] as const;
+  assert.deepEqual([told(there, 'XEXC'), told(back, 'XEXA')], ['Stand 4', 'Stand 4'], 'ended elsewhere and come back');
+  assert.deepEqual([told(there, 'XEXB'), told(there, null), told(back, 'XEXC'), told(away, 'XEXC'), told(undefined, 'XEXC')], Array(5).fill(null), 'a stand of another airport than the one it tells');
+  assert.deepEqual([told(undefined, null), told(undefined, 'XEXB', false), told(undefined, 'XEXC', false), told(undefined, null, false)], ['Stand 4', 'Stand 4', null, null], 'kept without its airport, and before the recording is read');
   moved.flight!.keptPlaces![1].at = d.startedAt;
   assert.equal(end(top(moved))[3], null, 'the stand it left again');
-  const { offBlocksAt, onBlocksAt } = d.figures, at = (stage: 'taxiOut' | 'onStand', time: string | null, name: string) => ({ stage, at: time, name, airport: null, rollBegan: null });
-  assert.deepEqual([stored(), stored([at('taxiOut', offBlocksAt, 'Gate B12'), at('onStand', onBlocksAt, 'Stand 7')])], [['Parked', null], ['Gate B12', 'Stand 7']], 'from the Logbook');
+  const { offBlocksAt, onBlocksAt } = d.figures, at = (stage: 'taxiOut' | 'onStand', time: string | null, name: string, airport: string | null) => ({ stage, at: time, name, airport, rollBegan: null });
+  assert.deepEqual([stored(), ...[['XEXA', 'XEXB'], [null, null]].map(([from, to]) => stored([at('taxiOut', offBlocksAt, 'Gate B12', from), at('onStand', onBlocksAt, 'Stand 7', to)]))], [['Parked', null], ['Gate B12', 'Stand 7'], ['Parked', 'Stand 7']], 'from the Logbook');
   d.figures.onBlocksAt = s.flight!.figures.onBlocksAt = null;
   assert.deepEqual(end(top(s, {}, d)), [15.5, 'on', 'done', 'not seen']);
 });

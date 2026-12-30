@@ -30,8 +30,8 @@ const gates = { topOfClimb: 'toc', topOfDescent: 'tod', landing: 'ld' } as const
 
 export function lineOf(s: Snapshot, page: Page, { at, placed, stands = placed }: Place, { camera: [from, to], own = null, ground, points, along, before }: Shape): LineModel {
   const nodes = [...(before?.nodes ?? []), ...nodesOf(s, page.lost, at, stands)], start = before?.start ?? (at < gateAt.off ? BEFORE : nodes[0]?.at ?? gateAt.off);
-  // Without a plan nothing is ahead but the stops before the flight.
-  const atc = live.plan(s) && placed && !unheard(s) ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = atc?.stretches ?? (live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : before && at < gateAt.off ? [{ from: at, to: gateAt.off, kind: 'aheadUnknown', label: null }] : []);
+  // Without a plan nothing is ahead but the stops before the flight, and at the end nothing at all.
+  const atc = live.plan(s) && placed && !unheard(s) ? sectorsOf(s, page, at) : null, ahead: LineStretch[] = at >= gateAt.on ? [] : atc?.stretches ?? (live.plan(s) ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown', label: null }] : before && at < gateAt.off ? [{ from: at, to: gateAt.off, kind: 'aheadUnknown', label: null }] : []);
   return {
     nodes, start, own, heights: heightsOf(s), marks: [...(atc?.marks ?? []), ...(points && placed ? pointsOf(s, at, points === 'level') : [])], winds: windsOf(s, page, at, along), away: placed ? awayMark(s, page, at) : null,
     stretches: [{ from: Math.min(start, gateAt.off), to: at, kind: 'flown', label: null }, ...offlineOf(s, page, at, placed), ...ahead, ...(page.lost || unheard(s) || !placed ? [] : [...warningStretch(s, at), ...untoldStretch(s, at, gateAt[gates[live.sectorGate(s) ?? 'landing']])])],

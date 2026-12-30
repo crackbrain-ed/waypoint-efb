@@ -206,12 +206,17 @@ const stays = (): Snapshot => {
   return s;
 };
 
-test('parked elsewhere On blocks has the stand, and the sentence the airport it is at', () => {
-  const s = stays(), at = s.flight!.figures.onBlocksAt = s.now;
-  s.flight!.keptPlaces = [{ stage: 'onStand', at, name: 'Stand 4', airport: null, rollBegan: null }];
-  const m = stageModel(s, here);
-  assert.ok(m.built);
-  assert.deepEqual([m.line.nodes.at(-1)!.note, m.sentence!.text], ['Stand 4', 'Parked at XEXC, not XEXB.']);
+test('parked elsewhere the aircraft stands at the end, On blocks has the stand of the airport in the sentence, and nothing is ahead', () => {
+  for (const [part, airport, note] of [[undefined, 'XEXC', 'Stand 4'], ['taxiIn', 'XEXC', 'Stand 4'], ['rollOut', 'XEXC', 'Stand 4'], [undefined, 'XEXB', null], [undefined, 'XEXD', null], [undefined, null, null]] as const) {
+    const s = stays(), at = s.flight!.figures.onBlocksAt = s.now;
+    s.flight!.keptPlaces = [{ stage: 'onStand', at, name: 'Stand 4', airport, rollBegan: null }];
+    s.flight!.ground = part && { part, since: at, from: 'movement' };
+    const m = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: 13.5 } });
+    assert.ok(m.built);
+    const { aircraft, nodes, own, stretches } = m.line, end = nodes.at(-1)!;
+    assert.deepEqual([aircraft.at, own, end.id, end.state, end.note, m.sentence!.text], [15.5, 'on', 'on', 'at', note, 'Parked at XEXC, not XEXB.'], `${part}, ${airport}`);
+    assert.ok(nodes.every((n) => n.state !== 'ahead') && stretches.every((x) => x.kind === 'flown' || x.to <= x.from), `${part}, ${airport}`);
+  }
 });
 
 test('parked elsewhere the page of the flight stays, with the line that says so, also without the sim', () => {

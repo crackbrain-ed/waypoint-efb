@@ -108,7 +108,7 @@ function pushed(s: Snapshot): Snapshot {
 }
 /** Off blocks from Parking 25, and on that place now. */
 function left(s: Snapshot, kind: AirportPlace['kind'], name: string | null, part: GroundPart['part'], airport = 'XEXA'): Snapshot {
-  s.flight!.keptPlaces = [{ stage: 'taxiOut', at: s.flight!.figures.offBlocksAt, name: 'Parking 25', airport: null, rollBegan: null }];
+  s.flight!.keptPlaces = [{ stage: 'taxiOut', at: s.flight!.figures.offBlocksAt, name: 'Parking 25', airport: 'XEXA', rollBegan: null }];
   s.flight!.airportPlace = { kind, name, airport };
   s.flight!.ground = { ...(s.flight!.ground ?? { since: null, from: 'movement' }), part };
   return s;

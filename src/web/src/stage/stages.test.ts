@@ -279,10 +279,12 @@ test('risk 5: a stand and a taxiway have their name only as it was read, and nev
   assert.equal(first('stand', (s) => { noPlan(s); s.flight!.start!.from = null; there(s, { airport: 'XEXC' }); }), 'Parking 25', 'no airport is planned');
 
   // What it left is told by the stage that began then: an earlier one is no longer the stand it left.
-  const climbs = (s: Snapshot, airport: string) => { s.flight!.keptPlaces = [...stageViews.stages.taxiOut()[0].flight!.keptPlaces!, { stage: 'climb', at: s.now, name: 'Runway 16', airport, rollBegan: null }]; s.flight!.keptPlaces[0].at = s.flight!.figures.offBlocksAt; };
+  const climbs = (s: Snapshot, airport: string, stand: string | null = null) => { s.flight!.keptPlaces = [...stageViews.stages.taxiOut()[0].flight!.keptPlaces!, { stage: 'climb', at: s.now, name: 'Runway 16', airport, rollBegan: null }]; Object.assign(s.flight!.keptPlaces[0], { at: s.flight!.figures.offBlocksAt, airport: stand }); };
   assert.deepEqual([first('taxiOut'), first('climb'), first('climb', (s) => climbs(s, 'XEXA')), first('climb', (s) => climbs(s, 'XEXC'))], ['Parking 25', 'Parked', 'Parking 25', 'Parked']);
   assert.equal(first('taxiOut', (s) => { s.flight!.keptPlaces![0].at = later(s.flight!.figures.offBlocksAt!, -20); }), 'Parked', 'returned, and left again unread');
-  assert.equal(first('taxiOut', (s) => there(s, { airport: 'XEXC' })), 'Parked');
+  const whose = (airport: string | null, now?: string) => first('taxiOut', (s) => { s.flight!.keptPlaces![0].airport = airport; if (now) there(s, { airport: now }); else delete s.flight!.airportPlace; });
+  assert.deepEqual([whose('XEXA'), whose('XEXC'), whose('XEXC', 'XEXA'), whose(null), whose(null, 'XEXA'), whose(null, 'XEXC')], ['Parking 25', 'Parked', 'Parked', 'Parked', 'Parking 25', 'Parked']);
+  assert.deepEqual([first('climb', (s) => climbs(s, 'XEXA', 'XEXC')), first('climb', (s) => { climbs(s, 'XEXA', 'XEXC'); noPlan(s); s.flight!.start!.from = null; })], ['Parked', 'Parking 25'], 'its own airport first');
 
   for (const [view, stop, name] of [['taxiOut', 'taxiOut', 'Taxiway J'], ['taxiIn', 'taxiIn', 'Taxiway H']] as const) {
     const note = (change?: (s: Snapshot) => void) => node(at(view, change), stop).note;

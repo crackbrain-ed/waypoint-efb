@@ -31,8 +31,7 @@ export function pathOf(s: Snapshot, d: Debrief | null, lost: boolean, offline: r
   const seen = !!(d?.figures ?? live.figures(s))?.onBlocksAt, times = d ? seenTimes(d) : [];
   // One that was stopped in the air ends at the last place that was seen of it.
   const at = !seen && d?.ended?.kind === 'stoppedInFlight' ? times.at(-1)?.[1] ?? gateAt.to : gateAt.on,
-    // The stand is told of the planned airport only: until the recording says how the flight ended nobody knows whose it is.
-    nodes = nodesOf(s, lost, at).map((n) => (n.id === 'on' && seen && (!d || d.ended) ? { ...n, note: null } : n)), start = nodes[0]?.at ?? gateAt.off;
+    nodes = nodesOf(s, lost, at, true, d), start = nodes[0]?.at ?? gateAt.off;
   // Without one point there is no gap to be told either: none of it was recorded.
   const missed: LineStretch[] = !d ? [] : d.profile.points.length === 0 ? [{ from: start, to: at, kind: 'aheadUnknown', label: 'not recorded' }] : missedAt(d, times);
   // The line is solid only where the flight was recorded.
