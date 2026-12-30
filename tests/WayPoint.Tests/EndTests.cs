@@ -97,9 +97,19 @@ public sealed class EndTests
         using var windows = new Windows();
         windows.Way.Post(_ => throw new InvalidOperationException("example fault"), null);
         Assert.Equal("example answer", Assert.Throws<InvalidOperationException>(() => windows.Way.Send(_ => throw new InvalidOperationException("example answer"), null)).Message);
+        var read = new TaskCompletionSource();
+        async void Waits()
+        {
+            await read.Task;
+            throw new InvalidOperationException("example late fault");
+        }
+        windows.Way.Send(_ => Waits(), null);
         await windows.Leave();
+        await windows.End();
         Assert.Equal("example fault", Assert.Single(windows.Faults).Message);
         Assert.Empty(windows.Log);
+        read.SetResult();
+        Assert.Contains(windows.Log, l => l.Contains("example late fault", StringComparison.Ordinal));
     }
 
     [Fact]

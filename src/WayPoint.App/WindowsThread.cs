@@ -1,3 +1,5 @@
+using System.Runtime.ExceptionServices;
+
 namespace WayPoint.App;
 
 /// <summary>
@@ -44,7 +46,9 @@ internal sealed class WindowsThread : SynchronizationContext
             // The loop's window has gone a moment before End.
             catch (InvalidOperationException) { End(); }
         }
-        if (Interlocked.Exchange(ref _told, 1) == 0) _log?.Invoke("Work for a window came after the windows had closed. It was dropped.");
+        // What an async void threw comes as a post too, and nobody else tells it.
+        if (state is ExceptionDispatchInfo { SourceException: var fault }) _log?.Invoke($"Failed after the windows had closed: {fault}");
+        else if (Interlocked.Exchange(ref _told, 1) == 0) _log?.Invoke("Work for a window came after the windows had closed. It was dropped.");
     }
 
     public override void Send(SendOrPostCallback work, object? state)
