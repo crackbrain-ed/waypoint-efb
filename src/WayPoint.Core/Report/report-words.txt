@@ -413,6 +413,7 @@ exe
 exists
 exit
 expected
+expired
 extra
 eye
 facility
@@ -516,6 +517,7 @@ ground
 gspeed
 gust
 gusts
+had
 hail
 hand
 handle

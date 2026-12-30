@@ -67,7 +67,7 @@ public sealed partial class PlanFlow
 
     /// <summary>The one filled button, by what it does; null while wayPoint works and nothing is to be pressed.</summary>
     private string? FilingOpenWords => FiledUnseen || Filing is not { } step || step.Works || FilingUntil is not null || step.At == FilingAt.StillConnected ? null
-        : FilingPressed || step.At is FilingAt.CantTell or FilingAt.NotRecorded ? FilingLookWords
+        : FilingPressed && step.At != FilingAt.SignedOut || step.At is FilingAt.CantTell or FilingAt.NotRecorded ? FilingLookWords
         : step.At switch
         {
             FilingAt.SignedOut => FilingSignInWords,
@@ -106,6 +106,7 @@ public sealed partial class PlanFlow
             FilingAt.Pressed => "Sent. If your plan doesn't show, wayPoint says so here.",
             FilingAt.CantTell => cantTell,
             FilingAt.NotRecorded => $"wayPoint can't save the flight, so it did not press. File your plan on {FilingSite} yourself.",
+            FilingAt.SignedOut when FilingPressed => $"You're signed out of {network}, and your plan may already be filed. Sign in, then look on {FilingSite} before you file it.",
             _ when FilingPressed => cantTell,
             FilingAt.SignedOut => Core.Words.SignedOut(network),
             FilingAt.RobotCheck => Core.Words.SecurityCheck(first),

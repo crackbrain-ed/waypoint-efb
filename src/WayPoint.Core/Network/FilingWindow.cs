@@ -49,8 +49,13 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         public SessionState? Session;
         /// <summary>The press is asked for and not handed to the page yet; and the pilot took it back before it was.</summary>
         public bool Asking, TakenBack;
-        public bool Sent;
+        public volatile bool Sent;
+        /// <summary>How often the site answered since the press that its page has expired.</summary>
+        public int Expired;
     }
+
+    // A form whose token has expired.
+    private const int PageExpired = 419;
 
     private const string Look = """{"do":"look"}""";
 
@@ -93,7 +98,8 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 // While wayPoint works there is nothing to look at.
                 if (open.Steps is not null && (open.Told ?? open.Steps.Step).Works) return;
                 // The page after a press may be an error, and that window opens nothing again: the pilot looks in one that can't press.
-                if (!(open.Sent && job.LookOnly && mayOpen))
+                // The sign-in it waits for is done in this one, which sees when it is done.
+                if (!(open.Sent && job.LookOnly && mayOpen) || open.Told is { Waits: true })
                 {
                     open.Shown = true;
                     // Its address may hold an older plan: opened afresh for a job at another one only when nothing is pressed there any more.
@@ -104,7 +110,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 // The filled form again would invite a second filing.
                 if (open.Start == start)
                 {
-                    start = new UriBuilder(start) { Query = "" }.Uri;
+                    start = Unfilled(start);
                     to = to with { Start = start };
                 }
             }
@@ -118,25 +124,53 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
             return;
         }
         lock (_gate) running = _running = new(job, to);
+        if (!Open(running, start, end => Ended(running, end)) || running.Steps is null) return;
+        Tell(running);
+        _ = Watch(running);
+    }
+
+    private static Uri Unfilled(Uri start) => new UriBuilder(start) { Query = "" }.Uri;
+
+    /// <summary>False when the job was over before its window was there.</summary>
+    private bool Open(Running running, Uri start, Action<PageEnd> ended)
+    {
+        var to = running.To;
         // No script runs in a window that only looks.
         var script = running.Steps is null ? "function () { return null; }" : to.Script;
         var window = host.Open(new(running.Steps is null ? to.LookTitle : to.Title, start, to.Rules, script, () =>
         {
             lock (_gate) running.Shown = false;
-        }) { Plugin = job.On.Plugin, Account = to.Account }, end => Ended(running, end));
+        })
+        {
+            Plugin = running.Job.On.Plugin, Account = to.Account,
+            Answered = status => { if (status == PageExpired && running.Sent) Interlocked.Increment(ref running.Expired); },
+        }, ended);
         lock (_gate)
         {
             if (_running != running)
             {
                 window.Close();
-                return;
+                return false;
             }
             running.Window = window;
             if (running.Shown) window.Front();
+            return true;
         }
-        if (running.Steps is null) return;
-        Tell(running);
-        _ = Watch(running);
+    }
+
+    /// <summary>The page after the press has expired: a new window, as the one that pressed opens nothing again.</summary>
+    private void OpenAfterPress(Running running)
+    {
+        var start = Unfilled(running.Start);
+        if (host.Until(start) is not null) return;
+        lock (_gate)
+        {
+            if (_running != running) return;
+            running.Window?.Close();
+        }
+        Note(running, "the page has expired, opened again");
+        // Told as a crash: without a window the pilot's browser would open the filled form.
+        Open(running, start, end => Ended(running, end == PageEnd.NotAvailable ? PageEnd.Crashed : end));
     }
 
     public void Stop()
@@ -223,12 +257,15 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 running.Session = state;
                 session?.Invoke(running.Job.On.Plugin, state);
             }
-            var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, shown);
+            var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, shown, Volatile.Read(ref running.Expired));
             if (next is FilingNext.Press or FilingNext.Reopen && !Begins(running)) return;
             switch (next)
             {
                 case FilingNext.Press press:
                     await Press(running, steps, window, press);
+                    break;
+                case FilingNext.Reopen when running.Sent:
+                    OpenAfterPress(running);
                     break;
                 case FilingNext.Reopen:
                     window.Go(running.Start);

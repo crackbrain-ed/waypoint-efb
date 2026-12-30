@@ -957,6 +957,28 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         catch (OperationCanceledException) { }
     }
 
+    /// <summary>The most each part of the end is waited for. A call into Windows or the sim can't be cancelled and may never return.</summary>
+    private static readonly TimeSpan EndWaitedFor = TimeSpan.FromSeconds(3);
+
+    /// <summary>Saves all that came in before it, and blocks until that is done. The session goes on.</summary>
+    public void SaveNow()
+    {
+        var saved = Command((s, now) =>
+        {
+            s.Shutdown(now);
+            return true;
+        });
+        if (Task.WaitAny([saved], EndWaitedFor) != 0) _log?.Invoke("The save before closing takes longer.");
+    }
+
+    /// <summary>One that failed is told, one that hangs is left behind: neither keeps the last save from being made.</summary>
+    private async Task Ended(params Task[] parts)
+    {
+        var all = Task.WhenAll(parts);
+        if (await Task.WhenAny(all, Task.Delay(EndWaitedFor)) != all) _log?.Invoke("wayPoint closes without waiting longer for work that is still running.");
+        else if (all.Exception is { } failed) _log?.Invoke($"Session error: {failed}");
+    }
+
     /// <summary>Stops the source and the reads, then saves. The flight stays unfinished.</summary>
     public async ValueTask DisposeAsync()
     {
@@ -968,16 +990,14 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.Lists?.Stop();
         _plans?.Jumpseat?.Stop();
         foreach (var (_, site) in SignIns) _plans?.Sessions?.Stop(site);
-        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _clientLoop, _appsLoop, _handLoop);
+        await Ended(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _clientLoop, _appsLoop, _handLoop);
         // The pipe closes and nothing is sent: the client stays as it is.
         _plans?.Client?.Link.Listen(false);
-        await ClosingAnswered();
-        // A Windows call can't be cancelled and must never hold the last save or the exit.
-        await Task.WhenAny(Task.WhenAll(StartsAnswered(), AppsAnswered()), Task.Delay(StartsWaitedFor));
+        await Ended(ClosingAnswered(), StartsAnswered(), AppsAnswered());
         _work.Writer.TryWrite((s, now) => s.Shutdown(now));
         _work.Writer.TryComplete();
         await _loop;
         _plans?.Hand?.Mark.Dispose();
-        await Task.WhenAll(_reads);
+        await Ended([.. _reads]);
     }
 }
