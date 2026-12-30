@@ -142,7 +142,7 @@ public partial class StageDetectorTests
     [Fact]
     public void Low_level_off_then_climb_returns_to_climb()
     {
-        var f = new Flyer().TakeOff(5000).Level(150, 5000);
+        var f = new Flyer().TakeOff(5000).Level(310, 5000);
         Assert.Equal(S.Cruise, f.Stage);
         f.Change(5000, 12000);
         Assert.Equal(S.Climb, f.Stage);

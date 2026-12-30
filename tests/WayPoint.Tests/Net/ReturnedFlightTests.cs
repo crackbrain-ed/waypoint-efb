@@ -64,6 +64,8 @@ public sealed class ReturnedFlightTests
         // Two minutes within 300 ft: what looks like a cruise and is none.
         var level = Between(all, "10:30:19", "10:32:19").Select(r => r.Sample.AltitudeFt!.Value).ToList();
         Assert.InRange(level.Max() - level.Min(), 0, 300);
+        var detector = new WayPoint.Core.Stages.StageDetector(new());
+        Assert.DoesNotContain(WayPoint.Core.Stages.FlightStage.Cruise, all.SelectMany(r => detector.Process(r.At, r.Sample, false)).Select(c => c.Stage));
         var down = Between(all, "10:32:17", "10:34:11").Select(r => r.Sample.AltitudeFt!.Value).ToList();
         Assert.All(down.Zip(down.Skip(1)), p => Assert.True(p.Second < p.First));
     }

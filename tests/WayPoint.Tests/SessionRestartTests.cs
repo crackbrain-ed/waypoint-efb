@@ -24,7 +24,7 @@ public sealed class SessionRestartTests : IDisposable
     private Rig StopInCruise()
     {
         var first = new Rig(_folder);
-        first.Connect().Parked().Taxi().Climb(200).Level(200, 7500);
+        first.Connect().Parked().Taxi().Climb(90).Level(310, 7500);
         Assert.Equal(S.Cruise, first.Now.Stage.Id);
         first.Session.Shutdown(At(first.T));
         first.Dispose();
@@ -199,7 +199,7 @@ public sealed class SessionRestartTests : IDisposable
     public void A_flight_ended_as_incomplete_is_in_the_logbook_as_one_that_was_stopped(bool landed)
     {
         var first = new Rig(_folder);
-        first.Connect().Parked().Taxi().Climb(200).Level(200, 7500);
+        first.Connect().Parked().Taxi().Climb(90).Level(310, 7500);
         if (landed) first.Run(10, _ => Ground(30, true, lon: first.T * 0.001 - 25));
         first.Session.Shutdown(At(first.T));
         first.Dispose();
@@ -390,7 +390,7 @@ public sealed class SessionRestartTests : IDisposable
             return rig.Connect().Run(1, then);
         }
         _rig = new Rig(_folder);
-        _rig.Connect().Parked().Taxi().Climb(200).Level(200, 7500).Load().Run(10, then);
+        _rig.Connect().Parked().Taxi().Climb(90).Level(310, 7500).Load().Run(10, then);
         Assert.Equal(CommandResult.Ok, _rig.Session.Resume(_rig.Id, At(_rig.T)));
         return _rig;
     }
@@ -1136,7 +1136,7 @@ public sealed class SessionRestartTests : IDisposable
     public void Figures_after_a_restart_equal_those_before_it_with_the_gap_between()
     {
         var first = new Rig(_folder);
-        first.Connect().Parked().Taxi().Climb(200).Level(200, 7500);
+        first.Connect().Parked().Taxi().Climb(90).Level(310, 7500);
         var before = first.Now.Flight!;
         first.Session.Shutdown(At(first.T));
         first.Dispose();

@@ -22,6 +22,13 @@ public sealed record StageRules
     public double LevelSeconds { get; init; } = 120;
     public double LevelRangeFt { get; init; } = 300;
     public double InferCruiseHeightFt { get; init; } = 10_000;
+    /// <summary>From the climb the first level is the cruise this near to the planned one.</summary>
+    public double PlannedLevelFt { get; init; } = 2_000;
+    /// <summary>Without a plan: after so long in the air and so high above the departure.</summary>
+    public double UnplannedCruiseSeconds { get; init; } = 10 * 60;
+    public double UnplannedCruiseFt { get; init; } = 10_000;
+    /// <summary>Held for so long, any level is the cruise of a short flight.</summary>
+    public double LongLevelSeconds { get; init; } = 5 * 60;
     public double CruiseToClimbFt { get; init; } = 4_000;
     public double DescentDropFt { get; init; } = 1_000;
     /// <summary>How far under the highest level held a level still counts as cruise.</summary>

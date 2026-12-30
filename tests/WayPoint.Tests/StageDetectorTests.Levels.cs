@@ -13,13 +13,14 @@ public partial class StageDetectorTests
 {
     /// <summary>
     /// A flight from the stand, told in words. A number is the flight level it goes to, "=150" holds it for 150 seconds.
-    /// "loss5" are 5 seconds without a pressure altitude, on the way to the next word or in it. The place: "far" 610 NM to go, "nm150" that many, "tod" past the top of descent, "off" not on the route.
+    /// "loss5" are 5 seconds without a pressure altitude, on the way to the next word or in it. The place: "far" 610 NM to go, "nm150" that many, "tod" past the top of descent, "off" not on the route. "plan340" has that level planned.
     /// </summary>
     private sealed class Evening
     {
         private readonly List<(int T, double Feet)> _flown = [];
         private readonly List<string> _rows = [];
         private RouteAhead? _ahead;
+        private double? _planned;
         private double _feet = 500, _fpm = 2000, _ground;
         private bool _slew, _unread, _indicated;
         private int _t, _loss;
@@ -49,6 +50,7 @@ public partial class StageDetectorTests
             if (word is "far" or "tod") _ahead = new(610, word == "far", true);
             else if (word.StartsWith("nm")) _ahead = new(Number(word, 2), true, true);
             else if (word == "off") _ahead = null;
+            else if (word.StartsWith("plan")) _planned = Number(word, 4) * 100;
             else if (word.StartsWith("ground")) _ground = Number(word, 6);
             else if (word is "unread" or "read") _unread = word == "unread";
             else if (word is "slew" or "noslew") _slew = word == "slew";
@@ -88,7 +90,7 @@ public partial class StageDetectorTests
         private void Give(SimSample sample, bool paused)
         {
             _flown.Add((_t, _feet));
-            foreach (var change in Detector.Process(At(_t), sample, paused, ahead: _ahead))
+            foreach (var change in Detector.Process(At(_t), sample, paused, ahead: _ahead, plannedFt: _planned))
             {
                 Changes.Add(change);
                 _rows.Add(change.Stage != S.Descent ? change.Stage?.ToString() ?? "-" : $"Descent:{(change.At is { } at ? Level(_flown.Last(f => At(f.T) <= at).Feet) : "?")}>{Level(_feet)}");
@@ -159,9 +161,9 @@ public partial class StageDetectorTests
     [InlineData("far 360 =150 340 =150 nm100 =600", "Climb Cruise")]
     [InlineData("far 360 =150 340 =150 nm100 =600 320", "Climb Cruise Descent:327>327")]
     // Low cruises.
-    [InlineData("far 140 =150 100 =150", "Climb Cruise")]
-    [InlineData("far ground1000 140 =150 100 =150", "Climb Cruise Descent:127>110")]
-    [InlineData("far ground500 100 =150 70 =300", "Climb Cruise Descent:87>87")]
+    [InlineData("plan140 far 140 =150 100 =150", "Climb Cruise")]
+    [InlineData("plan140 far ground1000 140 =150 100 =150", "Climb Cruise Descent:127>110")]
+    [InlineData("plan100 far ground500 100 =150 70 =300", "Climb Cruise Descent:87>87")]
     // The way back needs the full time at a level.
     [InlineData("far 360 =150 unread 340 read =100", "Climb Cruise Descent:347>347")]
     [InlineData("far 360 =150 unread 340 read =150", "Climb Cruise Descent:347>347 Cruise")]
@@ -172,6 +174,31 @@ public partial class StageDetectorTests
     [InlineData("far 360 =150 343 gap1900 300 =300", "Climb Cruise - Descent:?>334")]
     [InlineData("far slew 360 =150 340 =300", "Climb Cruise Descent:347>347")]
     public void A_way_down_is_the_descent_when_it_leaves_the_cruise_levels_or_can_be_nothing_else(string flown, string rows) => Gives(rows, new(flown));
+
+    [Theory]
+    // A level-off on the way up.
+    [InlineData("41 =290", "Climb")]
+    [InlineData("41 =290 360 =150", "Climb Cruise")]
+    [InlineData("plan360 200 =290", "Climb")]
+    [InlineData("plan360 338 =290", "Climb")]
+    [InlineData("fpm9000 360 =290", "Climb")]
+    [InlineData("99 =270 95 =200", "Climb")]
+    // A cruise, also of a short or low flight, and one the plan has at another level.
+    [InlineData("plan360 342 =150", "Climb Cruise")]
+    [InlineData("plan360 378 =150", "Climb Cruise")]
+    [InlineData("plan60 60 =150", "Climb Cruise")]
+    [InlineData("41 =310", "Climb Cruise")]
+    [InlineData("plan360 60 =310", "Climb Cruise")]
+    [InlineData("fpm1000 120 =150", "Climb Cruise")]
+    public void The_first_level_is_the_cruise_near_the_planned_one_or_high_and_late_or_held_long(string flown, string rows) => Gives(rows, new(flown));
+
+    [Fact]
+    public void A_cruise_told_late_began_with_its_level()
+    {
+        var cruise = new Evening("41 =310").Changes[^1];
+        Assert.Equal((S.Cruise, StageBasis.Observed), (cruise.Stage, cruise.Basis));
+        Assert.InRange((cruise.At!.Value - At(0)).TotalSeconds, 100, 125);
+    }
 
     [Theory]
     [InlineData(1)]
