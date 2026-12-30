@@ -140,6 +140,66 @@ public sealed class PlaceSessionTests : IDisposable
         Assert.Null(RejectedRoll.Of(told with { Detail = "{" }));
     }
 
+    private static FlightAlert Alert(string id, bool loud = false) => new(id, WayPoint.Core.Notifications.ToastKind.AtcAhead, id, id, Support.At(0), loud);
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void For_five_minutes_after_a_rejected_take_off_only_what_a_critical_phase_holds_waits(bool read, bool restarted)
+    {
+        string[]? Told() => _rig.Now.Flight!.Alerts?.Select(a => a.Id).ToArray();
+        _rig.Connect();
+        if (read) Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 460, false);
+        var id = _rig.Id;
+        Assert.Equal((Support.At(447), S.TaxiOut, null), (_rig.Now.Flight!.Rejected!.Ended, _rig.Now.Stage.Id, _rig.Now.Flight.Figures.TakeOffAt));
+        if (restarted)
+        {
+            _rig.Session.Shutdown(Support.At(_rig.T));
+            _rig.Dispose();
+            _rig = Open();
+            _rig.T = 462;
+            _rig.Connect();
+            Fly(_rig, 462, 464, false);
+            Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
+        }
+        _rig.Session.Alerts.Raise(Alert("waits"));
+        _rig.Session.Alerts.Raise(Alert("needed", loud: true));
+        // Back on a stand with the engines off too.
+        Fly(_rig, 465, 640, false);
+        _rig.T = 641;
+        _rig.Run(447 + 300 - 641, _ => Way[640].Sample with { EnginesRunning = [true, false, null, null] });
+        _rig.T--;
+        Assert.Equal((id, true), (_rig.Id, _rig.Now.Flight!.Quiet));
+        Assert.Equal(["needed"], Told());
+        _rig.T++;
+        _rig.Run(1, _ => Way[640].Sample with { EnginesRunning = [true, false, null, null] });
+        Assert.False(_rig.Now.Flight!.Quiet);
+        Assert.Equal(["needed", "waits"], Told()!.Order());
+        Stored(id);
+        var told = RejectedRoll.Of(Assert.Single(_rig.Store.LoadEvents(id), e => e.Kind == EventKind.TakeOffRejected))!;
+        Assert.Equal((read ? "Runway 09" : null, true), (told.Runway, told is { Began: not null, TopKt: > 100 }));
+    }
+
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(40, false)]
+    public void Without_a_place_a_roll_follows_a_runway_of_the_app_s_own_list(double off, bool told)
+    {
+        var at = Way[395].Sample;
+        var (heading, along) = (at.HeadingTrueDeg!.Value + off, 1.4812 / 60);
+        string N(double v) => v.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
+        var (lat, lon, turn) = (at.Latitude!.Value, at.Longitude!.Value, heading * Math.PI / 180);
+        var runways = RunwayDirectoryTests.Read(string.Join('\t', "XEXA", "9000", "150", "ASP", "09", N(lat), N(lon), N(heading), "", "27",
+            N(lat + along * Math.Cos(turn)), N(lon + along * Math.Sin(turn) / Math.Cos(lat * Math.PI / 180)), N(heading + 180), ""));
+        Assert.Equal(1, runways.Count);
+        using var rig = new Rig(runways: runways);
+        rig.Connect();
+        Fly(rig, 0, 460, false);
+        Assert.Equal(told, rig.Now.Flight!.Rejected is not null);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

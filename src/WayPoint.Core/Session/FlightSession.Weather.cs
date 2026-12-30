@@ -116,7 +116,7 @@ public sealed partial class FlightSession
             : _atisStations.FirstOrDefault(a => a.For != AtisFor.Departure && a.Text == text && a.Airport.Equals(to, StringComparison.OrdinalIgnoreCase))?.Station;
         (_arrivalWatch ??= new(Alerts)).Look(to, station, found,
             station is not null && WeatherOf(flight, now)?.Arrival is { Source: "atis" } arrival ? arrival.Report : null,
-            _detector?.Stage, CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules), network.FreshFor, now);
+            _detector?.Stage, RaisesNothing(now), network.FreshFor, now);
     }
 
     private WeatherView? WeatherOf(StoredFlight flight, DateTimeOffset now)

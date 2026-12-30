@@ -66,6 +66,16 @@ test('the record has each stage ahead when the line expects it: the plan\'s at t
   assert.deepEqual(ahead('vatsim-cruise', '10:24'), ['Top of descent, about 10:28Z', 'Landing, about 10:39Z', 'On blocks, about 10:43Z']);
 });
 
+test('the list of asks says which quiet it is', () => {
+  const why = (part: 'taxiOut' | 'takeOffRoll', rejected: boolean, name: 'vatsim-taxi-out' | 'vatsim-ready' = 'vatsim-taxi-out') => {
+    const s = load(name);
+    Object.assign(s.flight!, { quiet: true, ground: { part, since: null, from: 'movement' }, ...(rejected && { rejected: { began: null, ended: s.now } }) });
+    return moreOf(s, false).asks!.why;
+  };
+  const roll = 'From the take-off roll to 3,000 ft wayPoint raises nothing.', after = 'For 5 minutes after a rejected take-off wayPoint raises nothing.';
+  assert.deepEqual([why('taxiOut', true), why('taxiOut', true, 'vatsim-ready'), why('takeOffRoll', true), why('takeOffRoll', false)], [after, after, roll, roll]);
+});
+
 test('the countdown names its press and what it is sent with', () => {
   const s = load('closing-countdown'), count = countdownOf(s, false)!;
   assert.equal(count.press, 'close.keep');

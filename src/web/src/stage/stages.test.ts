@@ -251,6 +251,20 @@ test('on the ground the aircraft goes only forward, and a silent sim leaves it w
   assert.deepEqual([placed(null), placed(-1), placed(0), placed(1)], [1, 1, 0, 1]);
 });
 
+test('in the take-off roll the speed leads and the aircraft is at Take-off with no time seen; rejected, it is back at the taxi', () => {
+  const d = at('taxiOut', (s) => part(s, 'takeOffRoll'));
+  assert.deepEqual([d.sentence!.text, lead(d)!.wire, d.line.own, d.line.aircraft.at, d.line.aircraft.pitch], ['Take-off roll.', 'txo.gs', 'to', gateAt.to, 0]);
+  assert.deepEqual([node(d, 'taxiOut').state, node(d, 'to').state, node(d, 'to').time?.kind === 'seen'], ['done', 'at', false]);
+  for (const now of ['taxiOut', undefined] as const) {
+    const s = stageViews.stages.taxiOut()[0];
+    part(s, now);
+    s.flight!.rejected = { began: null, ended: s.now };
+    const m = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: gateAt.to } });
+    assert.ok(m.built);
+    assert.deepEqual([m.line.aircraft.at, m.sentence!.text, node(m, 'to').state], [1, 'Taxi to the runway.', 'ahead']);
+  }
+});
+
 test('from the taxi the aircraft moves on by the planned taxi less the pushback, and never past four fifths of the way', () => {
   for (const [view, now, from, next, key, a, b] of [['taxiOut', 'taxiOut', 1, 2, 'offBlocksAt', 'offBlocks', 'takeOff'], ['taxiIn', 'taxiIn', 13.5, 14.5, 'landedAt', 'landing', 'onBlocks']] as const) for (const late of [30, 0, -10]) {
     const drawn = (minutes: number, before = 2, planned = 12, change: (s: Snapshot) => void = () => {}) => at(view, (s) => {

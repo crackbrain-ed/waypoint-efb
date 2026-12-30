@@ -78,6 +78,7 @@ public sealed partial class FlightSession
                 First = all.Count == 0 && !stopped ? FirstOf(flight, rows, plan) : null,
                 Approach = ApproachOf(debrief.Figures, rows),
                 Real = RealOf(flight, rows, kept, metrics),
+                Rejected = RejectedOf(store.LoadEvents(id), rows),
             });
         }
         catch (StoreException)

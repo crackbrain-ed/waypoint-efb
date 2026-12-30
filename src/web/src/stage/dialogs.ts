@@ -49,6 +49,11 @@ const LATER = 'Later';
 /** What the pilot changed of it: the ask in front, and the flight whose ask for the sim they put away. */
 type Shown = Pick<Page, 'front' | 'later'>;
 
+/** Which quiet it is. At the stand it can only be the one after a rejected take-off. */
+const quietWhy = (s: Snapshot, stage: ReturnType<typeof live.stage>): string =>
+  stage === 'prepare' || (stage === 'taxiOut' && live.rejected(s) && live.ground(s)?.part !== 'takeOffRoll') ? 'For 5 minutes after a rejected take-off wayPoint raises nothing.'
+    : stage === 'taxiOut' || stage === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.' : 'On the approach, until off the runway, wayPoint raises nothing.';
+
 function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' | 'count'> {
   if (live.interruption(s)) return { asks: null, count: null };
   const queue = askQueue(s, putAway === live.flightId(s) ? null : simAsk(s), front ?? null), bar = awayBar(s), away = bar && (bar.main || bar.others) ? bar : null;
@@ -69,7 +74,7 @@ function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' 
   return {
     asks: rows.length ? {
       title: 'Asks and steps in this flight', rows,
-      ...(live.raisesNothing(s) ? { why: stage === 'taxiOut' || stage === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.' : 'On the approach, until off the runway, wayPoint raises nothing.' } : {}),
+      ...(live.raisesNothing(s) ? { why: quietWhy(s, stage) } : {}),
     } : null,
     count: n ? { n, words: mine ? 'more for you' : 'more by wayPoint' } : null,
   };

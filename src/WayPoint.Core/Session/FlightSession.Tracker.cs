@@ -264,7 +264,7 @@ public sealed partial class FlightSession
         var given = handling.Step(Facts(plan, now, screenSeen, running, look, logAtLook), at);
         // Nothing new is asked in a critical phase: it is asked at the first look after it.
         if (plan.LooksAgain && _flight is { Status: FlightStatus.Open } flight && (handling.Still == StillTracks.Yes
-            || !(flight.Active && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules))))
+            || !(flight.Active && RaisesNothing(now))))
             Apply(plan.LookedAgain(handling.Still, now), now);
         if (handling.Runs) Apply(plan.TrackerRuns(now), now);
         // The log's line closes it too, where the line is applied.

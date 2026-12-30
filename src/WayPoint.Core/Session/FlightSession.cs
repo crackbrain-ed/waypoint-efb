@@ -1170,7 +1170,7 @@ public sealed partial class FlightSession
         var was = _detector!.Stage;
         var changes = _detector.Process(at, sample, _pause != 0, open && (AwayFromDeparture(sample) || (_cameBack == flight.Id && _presence.IsUsable(sample))), open ? Plan?.Pushing : null,
             open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null,
-            open ? Plan?.Picked?.InitialAltitudeFt : null, _placeNow);
+            open ? Plan?.Picked?.InitialAltitudeFt : null, _placeNow, AlongRunway(sample));
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
         if (!elsewhere) saveNow |= MarkMoves(flight, at, sample, changes);
@@ -1898,7 +1898,7 @@ public sealed partial class FlightSession
         }
         var figures = _figures ?? FlightFigures.Unreadable;
         var interruption = flight.Status == FlightStatus.Interrupted ? Interrupted(flight, now) : null;
-        var quiet = flight is { Status: FlightStatus.Open, Active: true } && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules);
+        var quiet = flight is { Status: FlightStatus.Open, Active: true } && RaisesNothing(now);
         var view = new FlightView(flight.Id, flight.Status, flight.StartedAt, flight.EndedAt, entries, interruption,
             Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
@@ -1916,7 +1916,7 @@ public sealed partial class FlightSession
             AirportPlace = PlaceView(flight, now), KeptPlaces = KeptPlaces(flight),
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
-            Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
+            Away = AwayViewOf(flight, quiet && HoldsAsk(now), now),
             SteppedAway = AwayOf(flight) is { Unasked: false, BackAt: null },
             Aways = flight.State.Aways is { Count: > 0 } aways ? aways : null,
             Twin = TwinOf(flight.Id),

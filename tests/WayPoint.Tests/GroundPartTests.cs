@@ -19,6 +19,7 @@ public sealed partial class GroundPartTests
         public double Heading { get; set; } = 90;
         public bool Engines { get; set; } = true;
         public Place? Place { get; set; }
+        public bool? Along { get; set; }
         public bool Tug { get; set; }
         public bool FlewHere { get; set; }
         public int T { get; set; }
@@ -39,7 +40,7 @@ public sealed partial class GroundPartTests
                 {
                     HeadingMagneticDeg = Heading, HeadingTrueDeg = Heading, PushbackAttached = Tug, PushbackState = 3, ForwardSpeedKt = speed * Math.Cos(turned * Math.PI / 180),
                 };
-                Changes.AddRange(Detector.Process(At(T), read?.Invoke(sample) ?? sample, paused, FlewHere, pushing, place: Place));
+                Changes.AddRange(Detector.Process(At(T), read?.Invoke(sample) ?? sample, paused, FlewHere, pushing, place: Place, along: Along));
                 if (Told.LastOrDefault().Part != Now?.Part) Told.Add((T, Now?.Part));
             }
             return this;
@@ -51,6 +52,13 @@ public sealed partial class GroundPartTests
             (_lat, Engines) = (lat, false);
             Go(5, 0, pushing: pushing);
             Engines = true;
+            return this;
+        }
+
+        /// <summary>Each second so much faster than the one before.</summary>
+        public Mover Gain(int seconds, double from, double each, bool paused = false, Func<SimSample, SimSample>? read = null)
+        {
+            for (var i = 0; i < seconds; i++) Go(1, from + i * each, paused: paused, read: read);
             return this;
         }
 

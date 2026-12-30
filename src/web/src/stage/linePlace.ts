@@ -176,6 +176,8 @@ export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true)
     { id: 'taxiOut', at: TAXI_OUT, icon: 'stage-taxi-out', label: 'Taxi out', above: false, note: null, time: null, state: taxi(TAXI_OUT, 'to') },
     { id: 'taxiIn', at: TAXI_IN, icon: 'stage-taxi-in', label: 'Taxi in', above: false, note: null, time: null, state: taxi(TAXI_IN, 'on') },
   );
+  // The band has the take-off ahead until the aircraft is in the air.
+  if (ground?.part === 'takeOffRoll' && here === gateAt.to && stands) nodes.find((n) => n.id === 'to')!.state = 'at';
   return nodes.filter((n) => planned || n.state === 'done' || n.state === 'at').sort((a, b) => a.at - b.at);
 }
 
@@ -217,15 +219,15 @@ function taxied(s: Snapshot, left: string | null | undefined, from: string | nul
 }
 
 /**
- * On the ground: at the gate that was seen until the taxi is told, then at the taxi, and on from there by the clock. Never back: a place this page has shown stays behind it.
+ * On the ground: at the gate that was seen until the taxi is told, then at the taxi, and on from there by the clock. Never back, but from a take-off that was not flown: a place this page has shown stays behind it.
  * A silent sim tells no part, so without such a place it stands at the taxi.
  */
 export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
   const out = leg === 'out', [gate, taxi, next] = out ? [gateAt.off, TAXI_OUT, gateAt.to] : [gateAt.ld, TAXI_IN, gateAt.on], f = live.figures(s), part = live.ground(s)?.part;
-  const was = page.last && page.last.flight === live.flightId(s) ? page.last.at : null, last = was !== null && was >= gate && was < next ? was : null;
+  const was = page.last && page.last.flight === live.flightId(s) ? page.last.at : null, last = was !== null && was >= gate && was < next ? was : out && was === next ? taxi : null;
   const waits = part === (out ? 'pushback' : 'rollOut') || (!part && !!(out ? f?.offBlocksAt : f?.landedAt) && !unheard(s));
   const times = live.plan(s)?.times, share = out ? taxied(s, f?.offBlocksAt, times?.offBlocks, times?.takeOff) : taxied(s, f?.landedAt, times?.landing, times?.onBlocks);
-  const at = waits ? gate : part ? taxi + share * (next - taxi) : last ?? taxi;
+  const at = out && part === 'takeOffRoll' ? next : waits ? gate : part ? taxi + share * (next - taxi) : last ?? taxi;
   return { at: Math.max(at, last ?? at), placed: true };
 }
 

@@ -19,6 +19,6 @@ public sealed partial class FlightSession
         // Nobody went away when the connection ended by itself.
         (_descentWatch ??= new(Alerts)).Look(Plan?.Picked?.RequestId, minutes, minutes is { } left ? now.AddMinutes(left) : null, _detector?.Stage,
             OffNetworkAway && AwayOf(flight) is { Unasked: false },
-            CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules), now);
+            RaisesNothing(now), now);
     }
 }

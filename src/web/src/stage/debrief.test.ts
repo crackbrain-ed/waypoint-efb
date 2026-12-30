@@ -56,6 +56,13 @@ test('slew between the take-off and the landing is said above the countdown of t
   assert.ok(!JSON.stringify(belowOf(both, false, true).summary).includes('Slew'), 'once on the page');
 });
 
+test('each rejected take-off is one line of the debrief, with what was read of it and no verdict', () => {
+  const d = whole(), at = '2026-01-01T10:26:41Z';
+  d.rejected = [{ at, topKt: 143.4, runway: 'Runway 27' }, { at, topKt: null, runway: 'Runway 09' }, { at, topKt: null, runway: null }];
+  assert.deepEqual(belowOf(d, false).summary!.lines.slice(0, 3).map((l) => l.text),
+    ['Take-off rejected at 10:26Z, runway 27, top speed 143 kt.', 'Take-off rejected at 10:26Z, runway 09.', 'Take-off rejected at 10:26Z.']);
+});
+
 test('a sim that ran at another rate is one line of the debrief', () => {
   const line = (rate: number, varied = false, broken = false) => { const d = whole(); d.figures.simRate = { from: '2026-01-01T10:41:00Z', to: '2026-01-01T10:55:00Z', broken, rate, varied }; return belowOf(d, false).summary!.lines[0].text; };
   assert.deepEqual([line(4), line(0.5), line(8, true), line(4, false, true)], ['The sim ran at x4 from 10:41Z to 10:55Z.', 'The sim ran at x0.5 from 10:41Z to 10:55Z.', 'The sim ran at up to x8 from 10:41Z to 10:55Z.', 'The sim ran at x4 at times from 10:41Z to 10:55Z.']);

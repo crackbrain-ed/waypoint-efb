@@ -11,7 +11,7 @@ import type { Debrief, MuteTopic, Score } from '../../state.ts';
 import { cleared, known, NOT_IN_DATA, NOT_KEPT } from '../../twin.ts';
 import { altitudeText, formatNumber, formatTime, windText } from '../../wire/format.ts';
 import { say } from '../../wire/names.ts';
-import { simLines } from './sim.ts';
+import { rejectedLines, simLines } from './sim.ts';
 import type { Below, Fact, NoteView, PathView, RealView, ScoreView } from './rows.ts';
 
 /** The headings and the words around them. */
@@ -115,7 +115,7 @@ const ends = (d: Debrief) => (!d.start ? null : d.plan ? say('The airports are f
 /** `figures`: the pilot reads the brief as figures, so only what stands nowhere else on this page is told of the summary. */
 export function belowOf(d: Debrief, figures: boolean, slewAbove = false): Below {
   const text = debriefText(d), first = firstFlight(d), none = d.figures.readable ? NOT_RECORDED : NOT_KNOWN, { measure } = text.profile;
-  const lines = [...simLines(d.figures, slewAbove), ...(d.summary?.lines.filter((l) => (figures ? l.id === 'turbulence' || l.id === 'storms' : l.id !== 'landing')).map((l) => ({ id: `${l.id} ${l.text}`, text: `${l.before ?? ''}${l.strong ?? ''}${l.text}` })) ?? [])];
+  const lines = [...rejectedLines(d), ...simLines(d.figures, slewAbove), ...(d.summary?.lines.filter((l) => (figures ? l.id === 'turbulence' || l.id === 'storms' : l.id !== 'landing')).map((l) => ({ id: `${l.id} ${l.text}`, text: `${l.before ?? ''}${l.strong ?? ''}${l.text}` })) ?? [])];
   return {
     first: first && { sub: first.sub, rows: first.lines.map((l) => ({ icon: l.icon, name: l.name, when: l.when, next: !!l.next })) },
     scores: [d.landing, d.flight].flatMap((s) => (s ? [score(d, s)] : [])),
