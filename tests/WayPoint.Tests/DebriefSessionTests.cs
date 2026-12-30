@@ -31,6 +31,8 @@ public sealed class DebriefSessionTests : IDisposable
             AircraftTitle = title ?? flown.Flight.AircraftTitle,
             State = flown.Flight.State with
             {
+                // As an older version left it: nobody judged how it ended.
+                End = null,
                 Values = null, Pick = type is null ? null : new("X-EXMP", type, null, At(0)),
             },
         };
