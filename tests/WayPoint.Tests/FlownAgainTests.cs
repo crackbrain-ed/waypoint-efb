@@ -134,6 +134,15 @@ public sealed class FlownAgainTests : ReportKeptSetUp
         Holds(id, said == FoundCase.PlanProven);
     }
 
+    [Fact]
+    public void Another_booking_seen_while_the_look_stands_does_not_get_the_plan()
+    {
+        NoReport(Number);
+        Assert.Equal(FoundCase.PlanProven, Asked());
+        _session.AirlineSeen(new(ListsAt.Ready, false, false, At(_now), new("XEXA", "XEXB", null, null), new(Other, Request)));
+        Assert.Equal(FoundCase.PlanMissing, Snap().Found!.Rows[0].Case);
+    }
+
     /// <summary>Whose plan it was is not known before its planner has read it again.</summary>
     [Fact]
     public async Task A_plan_that_is_still_to_be_read_is_offered_once_it_is()
