@@ -2054,7 +2054,6 @@ public sealed class BookingRestartTests : IDisposable
         _session.Tick(At(120));
         Assert.Equal((id, FlightStatus.Interrupted), (Flight()!.Id, Flight()!.Status));
         Assert.False(late.Load(id)!.State.Starts!.Held);
-        Run(120, 1, _ => Ground(engines: true));
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(121)));
         Run(121, 1, _ => Ground(engines: true));
         _session.ReleaseStarts(At(122), TimeSpan.FromSeconds(122));
