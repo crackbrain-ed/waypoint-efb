@@ -267,6 +267,28 @@ public sealed partial class GroundPartTests
         Assert.Equal((S.Climb, null), (m.Fly(5).Detector.Stage, m.Now));
     }
 
+    [Theory]
+    [InlineData("taxiway", 4)]
+    [InlineData("taxiway", 0)]
+    [InlineData("none", 4)]
+    [InlineData("none", 0)]
+    public void Off_the_runway_it_is_lined_up_no_more_and_a_moment_without_a_place_changes_nothing(string at, double speed)
+    {
+        var m = Taxiing();
+        m.Place = Strip;
+        var stands = m.T;
+        m.Go(10, 0);
+        m.Place = null;
+        Assert.Equal(Of(P.LinedUp, stands), m.Go(4, speed).Now);
+        m.Place = Strip;
+        Assert.Equal(Of(P.LinedUp, stands), m.Go(10, speed).Now);
+        m.Place = Of(at);
+        var left = m.T;
+        Assert.Equal(Of(P.LinedUp, stands), m.Go(3, speed).Now);
+        Assert.Equal(Of(P.TaxiOut, left), m.Go(1, speed).Now);
+        Assert.Equal(Of(P.TaxiOut, left), m.Go(60, 0).Now);
+    }
+
     [Fact]
     public void A_pause_holds_the_count_and_slew_and_silence_begin_it_again()
     {

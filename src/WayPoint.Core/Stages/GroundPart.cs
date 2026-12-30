@@ -121,6 +121,8 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
     private (bool Told, GroundPart? Part) Show(SimSample sample, double speed, double? off, bool? engines, Place place, StageRules rules)
     {
         var lined = Lined(sample, place, rules);
+        // Off the runway or out of its line it is lined up no more, also while it stands or creeps.
+        if (Now?.Part == GroundPart.LinedUp && lined == false) return (true, GroundPart.TaxiOut);
         if (place.Kind == PlaceKind.Runway && speed >= rules.TakeOffRollKt) return (lined is not null, lined == true ? GroundPart.TakeOffRoll : null);
 
         var moves = speed >= rules.ParkedMaxKt;
