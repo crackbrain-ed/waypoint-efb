@@ -49,15 +49,17 @@ public sealed partial class FlightSession
         if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId) return null;
         var ask = _rowsUnread ? null : Plan?.StateOf(AskIds.Of(TrackerStep.Complete));
         // Taken up from the file it is open until something says otherwise: its rows may not be readable yet.
-        return ask == "open" || (ask is null && ReportOnly)
+        return flight.State.Report?.Open ?? (ask == "open" || (ask is null && ReportOnly))
             ? (flight.Id, Plan?.Picked?.Callsign ?? (ReportOnly ? _takenForReport!.Callsign : "")) : null;
     }
 
     private ReportView? ReportViewOf(DateTimeOffset now)
     {
-        if (OpenReport() is null) return null;
+        var value = _flight?.State.Report;
+        if (OpenReport() is null) return _unsentReport?.FlightId is { } left && left == _flight?.Id ? new(false, value?.Is == ReportIs.MayBeSent, false) : null;
         var handling = Handled();
-        var maybe = _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly);
+        var maybe = _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly)
+            || (value?.Is == ReportIs.MayBeSent && handling?.Sends != true);
         return new(MaySendReport(now), maybe, ReportOnly,
             _rowsUnread || Plan is not { } plan ? null : handling?.ReportHeld(Facts(plan, now, false, null, null, null), maybe));
     }
@@ -74,11 +76,71 @@ public sealed partial class FlightSession
             ? CommandResult.Ok : CommandResult.ReportYours;
     }
 
-    /// <summary>"It's sent", on Fly's reminder.</summary>
-    public CommandResult ReportSent(string id)
+    /// <summary>The one place that sets the value of the flight held.</summary>
+    /// <returns>False when it says nothing new.</returns>
+    private bool Say(StoredFlight flight, ReportIs said, SaidBy by, DateTimeOffset now)
     {
-        if (_unsentReport?.FlightId != id) return CommandResult.AskClosed;
-        if (!KeepSaidSent(id)) return CommandResult.StoreUnavailable;
+        var next = FlightReport.Next(flight.State.Report, said, by, now);
+        if (next == flight.State.Report) return false;
+        flight.State.Report = next;
+        ForgetFlown();
+        _recorder.Touch();
+        return true;
+    }
+
+    /// <summary>What the log and the tracker's window show of the report of a flight that is parked and not put away.</summary>
+    private bool SeeReport(StoredFlight flight, PlanFlow plan, DateTimeOffset now)
+    {
+        if (_rowsUnread || flight.Id == _doneId) return false;
+        var ask = plan.StateOf(AskIds.Of(TrackerStep.Complete));
+        if (On.Tracker is null || !(StaysOpen(flight) || (flight.Status == FlightStatus.Completed && ask is not null))) return false;
+        var changed = false;
+        // Closed as seen by a line of this run it proves nothing yet.
+        if (flight.State.Report is null && FlightReport.OfAsk(ask == "seen" && plan.ReportSending ? null : ask, now) is var first) changed = Say(flight, first.Is, first.By, now);
+        var handling = _handling?.FlightId == flight.Id ? _handling : null;
+        if (handling is { ReportProven: true }) return Say(flight, ReportIs.Sent, SaidBy.TrackerLog, now) || changed;
+        if (plan.ReportSending) return Say(flight, ReportIs.MayBeSent, SaidBy.TrackerLog, now) || changed;
+        if (handling?.MayBeMade(TrackerStep.Submit) ?? plan.TrackerPressed(TrackerStep.Submit)) return Say(flight, ReportIs.MayBeSent, SaidBy.WayPoint, now) || changed;
+        return (handling is { LeftUnsent: true } && Say(flight, ReportIs.None, SaidBy.WayPoint, now)) || changed;
+    }
+
+    /// <summary>The flight goes on, so its report is still to come. One that may be out stays.</summary>
+    private static void ReportToCome(StoredFlight flight)
+    {
+        if (flight.State.Report is { MayBeOut: false }) flight.State.Report = null;
+    }
+
+    /// <summary>wayPoint's own Submit is known not to have been made.</summary>
+    private void SubmitNotMade()
+    {
+        if (_flight is not { State.Report: { Is: ReportIs.MayBeSent, By: SaidBy.WayPoint } report } flight) return;
+        flight.State.Report = new(ReportIs.NotSent, SaidBy.WayPoint, report.At);
+        _recorder.Touch();
+    }
+
+    /// <summary>The pilot's word on the report of the flight on screen: "It's sent", or that there is none. An ask still open closes with it.</summary>
+    private CommandResult AnswerReport(string id, ReportIs said, DateTimeOffset now)
+    {
+        if (_flight is not { } flight || flight.Id != id || Plan is not { } plan) return CommandResult.NoAsk;
+        if (OpenReport() is null) return CommandResult.AskClosed;
+        Say(flight, said, SaidBy.Pilot, now);
+        const AskId ask = AskId.TrackerComplete;
+        if (!_rowsUnread && plan.StateOf(ask) == "open")
+        {
+            var effects = (said == ReportIs.Sent ? plan.Done(ask, now) : plan.Skip(ask, now)).Effects;
+            TrackerAskAnswered(id, ask);
+            Apply(effects, now);
+        }
+        else _recorder.Flush(now, stamp: false);
+        KeepReport();
+        return CommandResult.Ok;
+    }
+
+    /// <summary>"It's sent", on Fly's reminder or where the finished flight asks.</summary>
+    public CommandResult ReportSent(string id, DateTimeOffset now)
+    {
+        if (_unsentReport?.FlightId != id) return AnswerReport(id, ReportIs.Sent, now) is CommandResult.Ok ? CommandResult.Ok : CommandResult.AskClosed;
+        if (!KeepSaidSent(id, now)) return CommandResult.StoreUnavailable;
         _unsentReport = null;
         // The pilot's own word: the one thing that ends a reminder whose tracker is not here, and only the one of this flight.
         if (_reports is { Away: true } && _reportWritten?.FlightId == id && _reports.Save(null)) _reportWritten = null;
@@ -86,17 +148,19 @@ public sealed partial class FlightSession
         return CommandResult.Ok;
     }
 
-    /// <summary>The flight is put away: its open report becomes Fly's reminder.</summary>
-    private void LeaveReport()
+    /// <summary>The flight is put away: its open report becomes Fly's reminder. A doubt that nobody looks at any more is kept with it.</summary>
+    private void LeaveReport(DateTimeOffset now)
     {
-        if (OpenReport() is { } open) (_unsentReport, _unsentTo) = ((open.FlightId, open.Callsign, false), On.Tracker);
+        if (OpenReport() is not { } open) return;
+        if (!_rowsUnread && ReportViewOf(now) is { MayBeSent: true } && Say(_flight!, ReportIs.MayBeSent, SaidBy.WayPoint, now)) _recorder.Flush(now, stamp: false);
+        (_unsentReport, _unsentTo) = ((open.FlightId, open.Callsign, false), On.Tracker);
     }
 
-    /// <summary>A flight that stayed open was never asked about its report. It is the pilot's, unless the tracker's log has it as sent.</summary>
+    /// <summary>A flight that stayed open was never asked about its report. It is the pilot's, unless it was seen sent, or gone from the tracker.</summary>
     private void LeaveHeldReport(StoredFlight flight)
     {
-        if (On.Tracker is not { } tracker || Plan is { ReportSending: true }) return;
-        (_unsentReport, _unsentTo) = ((flight.Id, Plan?.Picked?.Callsign ?? "", true), tracker);
+        if (On.Tracker is not { } tracker || flight.State.Report is { Open: false }) return;
+        (_unsentReport, _unsentTo) = ((flight.Id, Plan?.Picked?.Callsign ?? "", flight.State.Report?.Is != ReportIs.MayBeSent), tracker);
         KeepReport();
     }
 
@@ -159,6 +223,27 @@ public sealed partial class FlightSession
         LetGo();
         _takenForReport = null;
         return true;
+    }
+
+    /// <summary>"It's sent" of a flight that is put away.</summary>
+    /// <returns>False when it could not be saved: it is still to be said.</returns>
+    private bool KeepSaidSent(string id, DateTimeOffset now)
+    {
+        ForgetFlown();
+        try
+        {
+            // The flight just finished is still held, and saved from here: what is written beside it would be lost.
+            if (_flight is { } held && held.Id == id)
+            {
+                Say(held, ReportIs.Sent, SaidBy.Pilot, now);
+                return _recorder.Flush(now, stamp: false);
+            }
+            if (_recorder.Store.Load(id) is not { } flight) return true;
+            flight.State.Report = FlightReport.Next(flight.State.Report, ReportIs.Sent, SaidBy.Pilot, now);
+            _recorder.Store.Save(new(flight, [], [], []));
+            return true;
+        }
+        catch (StoreException) { return false; }
     }
 
     private StoredFlight? Newest(string id)

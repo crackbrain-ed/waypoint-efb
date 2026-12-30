@@ -1,0 +1,156 @@
+using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>What became of a flight's report is one stored value.</summary>
+public sealed class FlightReportTests : ReportKeptSetUp
+{
+    private FlightReport Value(string id) => _store.Load(id)!.State.Report!;
+    private void Shows(PegasusLook look) => Turns(look, 5);
+
+    [Theory]
+    [InlineData("the line alone", ReportIs.MayBeSent)]
+    [InlineData("the flight still in the window", ReportIs.MayBeSent)]
+    [InlineData("the window can't be read", ReportIs.MayBeSent)]
+    [InlineData("another window, empty", ReportIs.MayBeSent)]
+    [InlineData("the window, empty, and no line", ReportIs.NotSent)]
+    [InlineData("the line, then the window, empty", ReportIs.Sent)]
+    public void Sent_needs_the_logs_line_and_its_window_with_no_flight_left(string shown, ReportIs value)
+    {
+        // The pilot presses Submit.
+        _setup = _setup with { SubmitReport = false };
+        var id = Fly();
+        Shows(End());
+        Assert.Equal(ReportIs.NotSent, Value(id).Is);
+        if (!shown.EndsWith("no line", StringComparison.Ordinal)) Log(TrackerSign.ReportSending);
+        if (shown != "the line alone") Shows(shown switch
+        {
+            "the flight still in the window" => End(), "another window, empty" => Looks.Empty with { Window = "w2" },
+            "the window can't be read" => new PegasusLook(WindowReach.CantRead), _ => Looks.Empty,
+        });
+        void Holds()
+        {
+            Assert.Equal(value, Value(id).Is);
+            var sent = value == ReportIs.Sent;
+            Assert.Equal((sent, !sent), (Snap().Flight?.Report is null, File.Exists(Kept)));
+            if (!sent) Assert.Equal(CommandResult.ReportOpen, _session.Done(id, At(_now)));
+        }
+        Holds();
+        Restart();
+        Holds();
+        if (value != ReportIs.Sent) Assert.Equal((id, true), (Snap().Flight!.Id, Snap().Flight!.Report!.MayBeSent));
+        else Assert.Null(Snap().Flight);
+    }
+
+    /// <summary>It is neither sent nor still to be sent, wherever that is told; and only the log says otherwise after it.</summary>
+    [Theory]
+    [InlineData("Finish without it")]
+    [InlineData("Not this time")]
+    public void No_report_leaves_nothing_to_remember_or_to_send(string press)
+    {
+        var id = Fly();
+        Assert.Equal(CommandResult.Ok, press == "Not this time" ? _session.SkipAsk(id, AskId.TrackerComplete, At(_now)) : _session.Done(id, At(_now), without: true));
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Equal((ReportIs.None, SaidBy.Pilot, false), (Value(id).Is, Value(id).By, Value(id).MayBeOut));
+            Assert.Null(Snap().UnsentReport);
+            Assert.Null(Snap().Flight?.Report);
+            Assert.Equal(i == 0 ? "skipped" : null, Snap().Flight?.Asks.SingleOrDefault(a => a.Id == "completePegasus")?.State);
+            Assert.False(File.Exists(Kept));
+            Assert.Equal(CommandResult.AskClosed, _session.ReportSent(id, At(_now)));
+            if (i == 0) Restart();
+        }
+    }
+
+    [Fact]
+    public void After_No_report_only_the_log_says_that_one_was_sent()
+    {
+        _setup = _setup with { SubmitReport = false };
+        var id = Fly();
+        Shows(End());
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.TrackerComplete, At(_now)));
+        Shows(Looks.Empty);
+        Assert.Equal(ReportIs.None, Value(id).Is);
+        Log(TrackerSign.ReportSending);
+        Assert.Equal((ReportIs.MayBeSent, true), (Value(id).Is, Snap().Flight!.Report!.MayBeSent));
+        Shows(Looks.Empty);
+        Assert.Equal((ReportIs.Sent, SaidBy.TrackerLog), (Value(id).Is, Value(id).By));
+    }
+
+    [Theory]
+    [InlineData(ReportIs.None, false, ReportIs.Sent, SaidBy.Pilot, ReportIs.None)]
+    [InlineData(ReportIs.None, false, ReportIs.MayBeSent, SaidBy.TrackerLog, ReportIs.MayBeSent)]
+    [InlineData(ReportIs.None, true, ReportIs.MayBeSent, SaidBy.TrackerLog, ReportIs.None)]
+    [InlineData(ReportIs.None, true, ReportIs.Sent, SaidBy.TrackerLog, ReportIs.Sent)]
+    [InlineData(ReportIs.Sent, false, ReportIs.None, SaidBy.Pilot, ReportIs.Sent)]
+    [InlineData(ReportIs.Sent, false, ReportIs.MayBeSent, SaidBy.TrackerLog, ReportIs.Sent)]
+    [InlineData(ReportIs.MayBeSent, true, ReportIs.None, SaidBy.WayPoint, ReportIs.MayBeSent)]
+    [InlineData(ReportIs.MayBeSent, true, ReportIs.None, SaidBy.Pilot, ReportIs.None)]
+    [InlineData(ReportIs.MayBeSent, true, ReportIs.NotSent, SaidBy.WayPoint, ReportIs.MayBeSent)]
+    public void What_says_less_than_is_known_changes_nothing(ReportIs was, bool tried, ReportIs said, SaidBy by, ReportIs value)
+    {
+        var next = FlightReport.Next(new(was, SaidBy.Pilot, At(1), tried), said, by, At(2));
+        Assert.Equal((value, value != was), (next.Is, next.At == At(2)));
+        // That it was tried is kept through whatever is said after.
+        Assert.Equal(was != ReportIs.None || tried || value != ReportIs.None, next.MayBeOut);
+    }
+
+    /// <summary>The file has wayPoint's own Submit before it is pressed, also when nothing comes of it.</summary>
+    [Theory]
+    [InlineData(null, ReportIs.MayBeSent)]
+    [InlineData(PressResult.CantTell, ReportIs.MayBeSent)]
+    [InlineData(PressResult.NotPressed, ReportIs.NotSent)]
+    public void A_Submit_that_a_restart_cuts_off_may_have_sent_the_report(PressResult? answer, ReportIs value)
+    {
+        var id = Fly();
+        Log(TrackerSign.Completed);
+        Assert.Equal(TrackerStep.Complete, Turns(End()));
+        (string, TrackerStep Step, TrackerLook)? press = null;
+        for (var i = 0; i < 30 && press is null; i++)
+        {
+            Second();
+            press = _session.TrackerTurn(At(_now), TimeSpan.FromSeconds(_now), true, true, Looks.Summary.Told(), _session.TrackerLogNow());
+        }
+        Assert.Equal(TrackerStep.Submit, press!.Value.Step);
+        Assert.Equal(ReportIs.MayBeSent, Value(id).Is);
+        Assert.False(Snap().Flight!.Report!.MayBeSent);
+        if (answer is { } given) _session.TrackerAnswered(id, TrackerStep.Submit, new(given), TimeSpan.FromSeconds(_now));
+        // The file is written every few seconds.
+        for (var i = 0; i < 15; i++) Second();
+        Assert.Equal(value, Value(id).Is);
+        // The file has no answer to a press, so after a restart it may have been made.
+        Restart();
+        Assert.Equal(ReportIs.MayBeSent, Value(id).Is);
+        Assert.Equal((id, true), (Snap().Flight!.Id, Snap().Flight!.Report!.MayBeSent));
+        // Without the handling nobody looks at the window: the value alone tells.
+        _setup = _setup with { HandleTracker = false };
+        Log();
+        Assert.True(Snap().Flight!.Report!.MayBeSent);
+    }
+
+    [Theory]
+    [InlineData("seen", false, ReportIs.Sent, SaidBy.TrackerLog)]
+    [InlineData("done", false, ReportIs.Sent, SaidBy.Pilot)]
+    [InlineData("skipped", false, ReportIs.None, SaidBy.Pilot)]
+    [InlineData(null, false, ReportIs.NotSent, SaidBy.WayPoint)]
+    [InlineData(null, true, ReportIs.Sent, SaidBy.Pilot)]
+    public void An_older_flight_reads_as_it_did(string? closed, bool said, ReportIs value, SaidBy by)
+    {
+        var flight = new StoredFlight { Id = "example-1", Status = FlightStatus.Completed, Source = "real", StartedAt = At(0), EndedAt = At(90) };
+        var ask = new AskRow("completePegasus", "seen", At(80), closed is null ? null : At(85), closed, null);
+        Assert.Null(FlightReport.Of(flight, _ => []));
+        if (said) flight.State.Booking = System.Text.Json.JsonSerializer.Deserialize<BookingRecord>("""{"Number":"900001","ReportSaid":true}""");
+        var read = FlightReport.Of(flight, _ => [ask])!;
+        Assert.Equal((value, by), (read.Is, read.By));
+        Assert.DoesNotContain("\"Report\"", System.Text.Json.JsonSerializer.Serialize(new SavedState()));
+        // What the flight itself says comes before its rows.
+        flight.State.Report = new(ReportIs.None, SaidBy.Pilot, At(95));
+        Assert.Equal(ReportIs.None, FlightReport.Of(flight, _ => [ask])!.Is);
+    }
+}

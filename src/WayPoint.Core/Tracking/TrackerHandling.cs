@@ -35,8 +35,10 @@ public sealed record TrackerFacts(
     public bool? EndedAsPlanned { get; init; }
     /// <summary>Why that can't be told, where it is known.</summary>
     public ReportYours? Yours { get; init; }
-    /// <summary>The ask is closed and the log has its line of a report, whoever sent it.</summary>
+    /// <summary>The ask is closed or was never there, and the log has its line of a report, whoever sent it.</summary>
     public bool ReportSent { get; init; }
+    /// <summary>Parked, and not finished: the report is the pilot's, and the window is only looked at for what becomes of it.</summary>
+    public bool ParkedElsewhere { get; init; }
 
     /// <summary>The start is of before wayPoint was closed: whether the tracker still records this flight is looked at anew.</summary>
     public bool LooksAgain { get; init; }
@@ -222,6 +224,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     /// <summary>The step ended with a press that was made, or may have been, and nothing says what came of it.</summary>
     public bool MayBeMade(TrackerStep step) => Of(step) is { State: State.Stopped, Made: true };
+
+    /// <summary>Submit is pressed, and its time to show in the log and the window is not over.</summary>
+    public bool Sends => Of(TrackerStep.Submit).State == State.Pressed;
 
     public bool Awaiting(TrackerStep step) => Of(step) is { State: State.Pressed, Out: true };
 
@@ -562,6 +567,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     {
         if (facts.LooksAgain) return facts.Booked;
         if (AwaitsProof(facts)) return true;
+        if (facts.ParkedElsewhere) return !facts.ReportSent && !LeftUnsent;
         if (facts.OnStand)
             // A Complete that is the pilot's is looked at too: the words follow the summary he opens.
             return facts.CompleteAsk && (Of(TrackerStep.Complete).Open
@@ -574,20 +580,31 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     /// <summary>The pilot sent the report: for a while the window is looked at for what proves that it went through.</summary>
-    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true, ReportSent: true } && !Of(TrackerStep.Submit).Made && ProvenLog is null && _shownIn is not null
+    private bool AwaitsProof(TrackerFacts facts) => facts is { ReportSent: true } and ({ OnStand: true } or { ParkedElsewhere: true }) && !Of(TrackerStep.Submit).Made && ProvenLog is null && _shownIn is not null
         && !(_at - _sentSince >= TrackerRules.SendWait);
 
     /// <summary>The window that showed this flight on stand, before its report was sent.</summary>
     private string? _shownIn;
     private TimeSpan? _sentSince;
+    /// <summary>Since when that window has no flight open, with no line of a report in the log.</summary>
+    private TimeSpan? _goneSince;
+    /// <summary>The flight went from the tracker's window and no report of it was sent: there is none to send any more.</summary>
+    public bool LeftUnsent { get; private set; }
+
+    /// <summary>The list of flights with none open: it is empty, or holds this flight's booking alone.</summary>
+    private static bool NoneOpen(TrackerLook look) =>
+        look is { Reach: WindowReach.Open, Page: TrackerPage.Flights, Step: TrackerStep.Refresh, NoFlight: true, Question: false, SignedOut: false };
 
     /// <summary>The same proof as of wayPoint's own Submit: the log's line, then no flight left in that window.</summary>
     private void PilotsReport(TrackerFacts facts, TimeSpan at)
     {
-        if (!facts.OnStand || Of(TrackerStep.Submit).Made) return;
+        if (!(facts.OnStand || facts.ParkedElsewhere) || Of(TrackerStep.Submit).Made) return;
         if (!facts.ReportSent)
         {
             if (facts.Look is { Reach: WindowReach.Open, Line: FlightMatch.Same, NoFlight: false } its) _shownIn = its.Window;
+            _goneSince = facts is { ParkedElsewhere: true, Log.Readable: true, Look: { } list } && _shownIn is not null && list.Window == _shownIn && NoneOpen(list) ? _goneSince ?? at : null;
+            // The log is read apart from the window: its line may still come.
+            LeftUnsent |= at - _goneSince >= TrackerRules.SendWait;
             return;
         }
         _sentSince ??= at;

@@ -176,7 +176,7 @@ public sealed class ToastRules
                     NeedsBody(ask), [new("Open wayPoint", ToastPress.OpenAction)]);
             }
         }
-        if (flight.Asks.Any(a => a.Id == OldNames.TrackerComplete && a.State == "seen"))
+        if (flight.Report is null && flight.Asks.Any(a => a.Id == OldNames.TrackerComplete && a.State == "seen"))
         {
             yield return new($"done-{flight.Id}", ToastKind.FlightDone, Clip(callsign is null ? "Flight done" : $"Flight done · {callsign}", TitleLength),
                 Clip($"Report sent through {flight.TrackedIn ?? "your tracker"}. Landing {Landing(flight)}, air time {FlightTime(flight)}.", BodyLength),

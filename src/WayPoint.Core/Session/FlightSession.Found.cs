@@ -227,46 +227,24 @@ public sealed partial class FlightSession
     private PlanOfBooking Proof(PlanSummary plan) => Open is { From: { } from, To: { } to }
         ? BookingProof.Of(plan, new(from, to, _airlineSeen?.Mark?.Number, _airlineSeen?.Mark?.PlanId), Site.PlanTag, _flownPlans ??= FlownPlans()) : PlanOfBooking.Other;
 
-    /// <summary>When the open booking was flown: a completed flight has its number, and its report was sent or said to be. Null otherwise.</summary>
+    /// <summary>When the open booking was flown: a completed flight has its number, and its report is out, or may be. Null otherwise.</summary>
     private DateTimeOffset? FlownBooking()
     {
         if (_airlineSeen?.Mark?.Number is not { } number) return null;
         // The flight on screen: its report may have gone out a moment ago.
-        if (_flight is { Status: FlightStatus.Completed } ended && ended.State.Booking?.Number == number && !_rowsUnread && Plan?.StateOf(AskId.TrackerComplete) is "seen" or "done")
+        if (_flight is { Status: FlightStatus.Completed } ended && ended.State.Booking?.Number == number && ended.State.Report is { MayBeOut: true })
             return ended.EndedAt ?? ended.StartedAt;
         if (_flownBooking is { } held && held.Number == number) return held.At;
         DateTimeOffset? at = null;
         try
         {
             foreach (var flight in _recorder.Store.LoadNewest(_source, 20, completedOnly: true).Where(f => f.State.Booking?.Number == number))
-                if (flight.State.Booking!.ReportSaid || _recorder.Store.LoadNetwork(flight.Id).Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.ClosedHow is "seen" or "done"))
+                if (FlightReport.Of(flight, id => _recorder.Store.LoadNetwork(id).Asks) is { MayBeOut: true })
                     at = flight.EndedAt ?? flight.StartedAt;
         }
         catch (StoreException) { return null; }
         _flownBooking = (number, at);
         return at;
-    }
-
-    /// <summary>"It's sent" of a flight that is put away: kept with it, so that its booking is not offered again.</summary>
-    /// <returns>False when it could not be saved: it is still to be said.</returns>
-    private bool KeepSaidSent(string id)
-    {
-        ForgetFlown();
-        try
-        {
-            // The flight just finished is still held, and saved from here: what is written beside it would be lost.
-            var held = _flight?.Id == id ? _flight : null;
-            if ((held ?? _recorder.Store.Load(id)) is not { State.Booking: { Number: not null } booking } flight) return true;
-            flight.State.Booking = booking with { ReportSaid = true };
-            if (held is null) _recorder.Store.Save(new(flight, [], [], []));
-            else
-            {
-                _recorder.Touch();
-                if (!_recorder.Flush(_clockNow, stamp: false)) return false;
-            }
-            return true;
-        }
-        catch (StoreException) { return false; }
     }
 
     /// <summary>What was found, the question first; null while there is nothing to say.</summary>

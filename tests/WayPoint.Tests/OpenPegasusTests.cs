@@ -139,7 +139,7 @@ public sealed class OpenPegasusTests
         // The session is held, so the three wait in this order: the first look, what ends the reminder, and then the second look.
         var held = host.Command((_, _) => gate.Wait(TimeSpan.FromSeconds(20)));
         var open = host.Worker.OpenTrackerAsync(Left);
-        var ends = host.Command((s, now) => how == "sent" ? s.ReportSent(Left) : s.Start(Plans.Start(Tools.SimBriefOffline), now));
+        var ends = host.Command((s, now) => how == "sent" ? s.ReportSent(Left, now) : s.Start(Plans.Start(Tools.SimBriefOffline), now));
         gate.Set();
         Assert.True(await held);
         Assert.Equal(CommandResult.Ok, await ends);
@@ -153,7 +153,7 @@ public sealed class OpenPegasusTests
     {
         await using var run = await HandledRun.Start("flight-end", page: false);
         var flown = await run.Fly(() => run.Host.Latest.Flight?.Report is not null);
-        await run.Host.Ok($"/api/flights/{flown.Id}/done", new { without = true });
+        await run.Host.Ok($"/api/flights/{flown.Id}/next", new { disconnect = false });
         run.OpenAPage();
         Assert.Equal(HttpStatusCode.OK, (await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open")).Status);
         await run.Run(60);

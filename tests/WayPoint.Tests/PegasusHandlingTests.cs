@@ -1842,6 +1842,8 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Null(Press(end));
         // The pilot's own press in the tracker is still seen.
         Log(TrackerSign.ReportSending);
+        Assert.True(Flight().Report!.MayBeSent);
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, _now));
         Assert.Null(Flight().Report);
     }
 
@@ -2228,7 +2230,9 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Null(PressOn(parked, shown ? TheEnd : Looks.Empty));
         if (then.StartsWith("said", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerComplete, _now));
         if (then != "no line in the log") Log(TrackerSign.ReportSending);
-        Assert.Equal(then == "no line in the log", Flight().Report is not null);
+        // Until then the log's line says no more than that it may be sent. The pilot's own word ends it.
+        Assert.Equal(then.StartsWith("said", StringComparison.Ordinal), Flight().Report is null);
+        if (then != "no line in the log" && Flight().Report is { } still) Assert.True(still.MayBeSent);
         Assert.False(_session.TrackerReportProven);
         Assert.Equal(shown, _session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 60)));
         Assert.Null(PressOn(parked, then switch { "the summary still" => Summary, "the same window, signed out" => Looks.Empty with { NotLoggedIn = true }, "another window, empty" => Looks.Empty with { Window = "w2" }, _ => Looks.Empty }));

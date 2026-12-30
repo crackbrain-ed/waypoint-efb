@@ -121,6 +121,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightEnd? End { get; set; }
 
+    /// <summary>What became of its report. Null while it flies, for a flight without a tracker and in older files: read it through <see cref="Session.FlightReport.Of"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.FlightReport? Report { get; set; }
+
     /// <summary>Where it had landed and parked before it flew on. Null in older files and for a flight with one landing.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public LandedBefore? FirstLanding { get; set; }
@@ -214,7 +218,7 @@ public sealed record BookingRecord(DateTimeOffset? PressedAt, string? Number, Da
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Unseen { get; init; }
 
-    /// <summary>The pilot said that the report of the flight is sent.</summary>
+    /// <summary>Written by older versions: the pilot said that the report of the flight is sent.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ReportSaid { get; init; }
 

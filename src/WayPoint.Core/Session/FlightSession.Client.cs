@@ -226,7 +226,9 @@ public sealed partial class FlightSession
             }
             else _flownOff = (id, callsign!, OnNetwork.Roles);
         }
-        return (Done(id, now, without: true), command);
+        JudgeOnStand(now);
+        PutDown(flight, now);
+        return (CommandResult.Ok, command);
     }
 
     public void ClientAnswered(string flightId, bool connect, ClientAnswer answer)
