@@ -183,6 +183,19 @@ public sealed partial class PlanFlowTests
     }
 
     [Fact]
+    public void A_connect_that_came_and_closed_before_loading_was_done_leaves_the_briefing_a_minute_from_there()
+    {
+        var flow = Held();
+        flow.RaiseClient(true, At(42));
+        flow.Network(null, true, "XAMPLE1", At(44));
+        Assert.Equal("seen", flow.StateOf(AskId.Connect));
+        Assert.False(flow.Briefing(false, At(45)));
+        flow.Sample(Loaded(), true, At(100));
+        Assert.True(flow.Briefing(false, At(159)));
+        Assert.False(flow.Briefing(false, At(160)));
+    }
+
+    [Fact]
     public void Disconnect_is_asked_after_ten_minutes_parked_still_connected_and_closed_by_leaving()
     {
         // No plan is needed: ask 8 is judged apart.
