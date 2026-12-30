@@ -27,6 +27,8 @@ export interface Interruption {
   offBlocksAt: string | null;
   landedAt: string | null;
   firstStage: StageId | null;
+  /** While the aircraft in the sim is too far from the flight to be its own. */
+  elsewhere?: { airport: string | null; nm: number; seenInAir: boolean };
 }
 
 export interface LastSeen {

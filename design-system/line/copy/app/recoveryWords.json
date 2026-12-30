@@ -4,7 +4,7 @@
   "What happened while wayPoint was closed",
   "Nothing was recorded then",
   "Whether it is the same flight",
-  "wayPoint doesn't match aircraft or positions",
+  "wayPoint goes by the aircraft's position alone",
   "The time without the sim is marked on the flight line as not recorded.",
   "The time wayPoint was closed is marked on the flight line as not recorded.",
   "The time in between is marked on the flight line as not recorded.",

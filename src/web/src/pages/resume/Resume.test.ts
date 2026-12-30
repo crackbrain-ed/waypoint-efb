@@ -113,6 +113,22 @@ test('while Resume waits the next step leads: load the aircraft, with the positi
   end();
 });
 
+test('an aircraft elsewhere: where it is, how far the flight is, and a press that waits for it', async () => {
+  const s = load('interrupted-sim-closed'), i = s.flight!.interruption!;
+  Object.assign(i, { elsewhere: { airport: 'XEXA', nm: 300, seenInAir: true }, resumeWaits: true });
+  s.sim.state = 'running';
+  const { sent, end } = await openLine(s);
+  assert.match(words(), /^Your aircraft is at XEXA\.\s*This flight was last seen in the air, 300 NM from there\. Resume waits for your aircraft\./);
+  assert.equal([...document.querySelectorAll('[data-press="int.resume"]')].at(-1)!.textContent, "I'll load it there");
+  await press('int.resume');
+  assert.equal(sent.length, 1);
+  end();
+  i.resumeWaiting = true;
+  assert.match(interruptedOf(s, now)!.sentence.second!, /^Your aircraft is at XEXA\. Use the World Map in MSFS\./);
+  i.elsewhere!.airport = null;
+  assert.match(interruptedOf(s, now)!.sentence.second!, /^Your aircraft is 300 NM from the last position\./);
+});
+
 test('a lost core: it is said, and neither answer can be given', async () => {
   const { page, end } = await openLine(load('interrupted-sim-closed'));
   page.update(load('interrupted-sim-closed'), true);
