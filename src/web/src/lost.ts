@@ -2,7 +2,7 @@
 import type { Snapshot } from './state.ts';
 
 /** Said where a read was under way. */
-export const SILENT = "Can't tell: wayPoint isn't answering.";
+export const SILENT = "Not known: wayPoint isn't answering.";
 
 /** The last snapshot without the reads it told of. */
 export function withoutReads(s: Snapshot): Snapshot {

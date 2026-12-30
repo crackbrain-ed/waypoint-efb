@@ -330,7 +330,7 @@ test('V8, risk 1: an autopilot the aircraft has not shown is "not reported", nev
     assert.deepEqual([none.measure.source, none.measure.age], ['None', 'no reading'], name);
     const unseen = reads(name, { autopilot: null }, 'notDriven');
     const zero = tile(unseen, 'autopilot')!;
-    assert.deepEqual([zero.value, zero.state, zero.flag, zero.plan], [null, 'unknown', 'Not known', "Not seen on yet, so wayPoint can't tell."], name);
+    assert.deepEqual([zero.value, zero.state, zero.flag, zero.plan], [null, 'unknown', 'Not known', 'Not seen on yet in this flight.'], name);
     assert.deepEqual([zero.measure.source, zero.measure.age, zero.measure.stale], ['MSFS', tile(unseen, 'altitude')!.measure.age, false], name);
     assert.match(zero.measure.method, /reads 0\. That can mean off, or that this aircraft doesn't report it\./);
     const old = tile(unseen, 'autopilot', true)!;

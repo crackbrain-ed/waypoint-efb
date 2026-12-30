@@ -5,7 +5,7 @@ import { State } from '../State.tsx';
 const press = { press: 'example', onPress: () => {} };
 /** The panel it stands in, without its place over the page. */
 const Panel = ({ height, children }: { height?: number; children: React.ReactNode }) => <div className="wl-popover" style={{ position: 'static', width: '100%', maxWidth: 430, height }}>{children}</div>;
-const STEPS = ['Open the page', 'Sign in', 'XEXA to XEXB', 'Aircraft XX-AAA', 'Off blocks 10:03Z', 'Alternate XEXC', 'Make the plan', 'Read the plan'];
+const STEPS = ['Open the page', 'Sign in', 'XEXA to XEXB', 'Aircraft XX-AAA', 'Off blocks 10:03Z', 'Alternate XEXC', 'Generate the plan', 'Read the plan'];
 
 export const views = ['states', 'long'];
 

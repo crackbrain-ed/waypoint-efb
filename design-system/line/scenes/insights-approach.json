@@ -2934,7 +2934,7 @@
     }
    }
   },
-  "can't tell": {
+  "not known": {
    "frame": {
     "question": "Am I stable at 1,000 ft?",
     "title": "Not known. Your last flight has no reading of it.",

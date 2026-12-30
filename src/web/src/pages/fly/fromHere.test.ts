@@ -155,5 +155,5 @@ test('the list of the airline could not be read: the page says that, why, and ne
 });
 
 test('wayPoint stopped answering while the list was read: the box says that nobody can tell', async () => {
-  assert.equal(await flightsSay({ at: 'reading', readAt: null, from: null }, true), "Can't tell: wayPoint isn't answering.");
+  assert.equal(await flightsSay({ at: 'reading', readAt: null, from: null }, true), "Not known: wayPoint isn't answering.");
 });

@@ -82,7 +82,7 @@ export interface PinFields {
 export interface OutLink { url: string; words: string; press: string; page?: PcPage }
 
 export const ON_THE_PC = 'Change this on the PC.', PC_ONLY = 'Changed on the PC only.';
-export const NOT_READ = 'Not known: not read again';
+export const NOT_READ = 'Not known';
 
 /** Where the page stands. The tablet is a screen of this PC, but what a phone leaves to the PC it leaves too. */
 export type Where = 'pc' | 'device' | 'tablet';

@@ -40,7 +40,7 @@ export interface StepListProps {
   onSwitch: (id: string, on: boolean) => void;
   /** The presses' ids, for the wiring. */
   press: { open: string; on: string };
-  /** What a screen reader calls the control of a step: "Let wayPoint do it: Make the plan". */
+  /** What a screen reader calls the control of a step: "Let wayPoint do it: Generate the plan". */
   controlName: (step: string) => string;
   /** On a device: a word in place of each control, also where a link would stand. */
   readOnly?: { on: string; off: string };

@@ -232,7 +232,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       return tile('autopilot', 'Autopilot', 'autopilot', null, {
         source: 'MSFS', age: !at ? undefined : stale ? `Stale: last read ${formatTime(at)}` : formatAge(at, s.now), stale,
         method: "The sim's autopilot switch reads 0. That can mean off, or that this aircraft doesn't report it.",
-      }, { plan: "Not seen on yet, so wayPoint can't tell." });
+      }, { plan: 'Not seen on yet in this flight.' });
     }
     return live('autopilot', 'Autopilot', 'autopilot', typeof on === 'boolean' ? [{ text: on ? 'On' : 'Off' }] : null, 'autopilot',
       "The sim's autopilot switch. Off is said only once it was on in this flight.", { words: true }, "This aircraft doesn't report its autopilot.");

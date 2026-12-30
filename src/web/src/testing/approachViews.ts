@@ -99,7 +99,7 @@ export const approachViews = {
   nothing: at('nothing', 0, { flapsReason: 'gap', gearReason: 'gap' }, 'not recorded', pairOf([0, 0], [0, 0], { waits: true, enough: false })),
   none: at('none', 2, {}, 'three', FEW(1, 2)),
   waits: without({ state: 'waiting', toGo: 12 }, halfKnown),
-  "can't tell": without({ state: 'cantTell', reason: 'notRecorded' }, lastUnjudged),
+  'not known': without({ state: 'cantTell', reason: 'notRecorded' }, lastUnjudged),
   reading: instead('reading'),
   unread: instead({ refused: "Your flights file was not read." }),
 } satisfies Record<string, () => ApproachCase>;

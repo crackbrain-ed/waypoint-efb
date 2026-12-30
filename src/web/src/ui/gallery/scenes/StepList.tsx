@@ -11,15 +11,15 @@ const step = (id: string, icon: string, name: string, by: string, on = true, mor
 const rows = (
   <ul>
     <Row label="Account"><Button kind="link" press="example" onPress={none}>Example pilot</Button></Row>
-    <Row label="Make the plan for me"><Switch on press="example" onPress={none} /></Row>
+    <Row label="Generate the plan for me"><Switch on press="example" onPress={none} /></Row>
     <Row label="Use my browser instead"><Switch on={false} press="example" onPress={none} /></Row>
   </ul>
 );
-const FLOW = [step('book', 'ticket', 'Book the flight', 'Example Air'), step('plan', 'route-plane', 'Make the plan', 'the planner', true, { children: rows }), step('file', 'globe', 'File the plan', 'you, on the network page', false), step('start', 'power', 'Start your apps', '4 of 12 found'),
+const FLOW = [step('book', 'ticket', 'Book the flight', 'Example Air'), step('plan', 'route-plane', 'Generate the plan', 'the planner', true, { children: rows }), step('file', 'globe', 'File the plan', 'you, on the network page', false), step('start', 'power', 'Start your apps', '4 of 12 found'),
   step('connect', 'headset', 'Connect to the network', 'the client, plugin off', false, { link: { text: 'Plugins', press: 'example', onPress: none } }), step('report', 'file', 'Send the report', 'the tracker', false)];
 const LONG = 'Example Extended Ground Service Tracker and Loader';
 
-const STATES = [step('a', 'ticket', 'Book the flight', 'Example Air', false, { notes: ['What it brings is read here, before it is switched on.'] }), step('b', 'route-plane', 'Make the plan', 'the planner', true, { word: 'By itself' }),
+const STATES = [step('a', 'ticket', 'Book the flight', 'Example Air', false, { notes: ['What it brings is read here, before it is switched on.'] }), step('b', 'route-plane', 'Generate the plan', 'the planner', true, { word: 'By itself' }),
   step('c', 'globe', 'File the plan', 'the network', false, { state: { text: 'Not set up', tone: 'caution' }, link: { text: 'Set up', press: 'example', onPress: none } }), step('d', 'headset', 'Connect to the network', 'the client', true, { state: { text: 'Checking the sign-in' } }),
   step('e', 'file', 'Send the report', 'you', false, { still: true })];
 
