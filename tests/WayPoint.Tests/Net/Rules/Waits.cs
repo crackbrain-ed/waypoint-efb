@@ -25,6 +25,8 @@ internal sealed record Waiting(string At, string? On, bool Until, params string[
     public bool First { get; init; }
     /// <summary>Something is done by itself when it runs out: which one of its place it is.</summary>
     public int? Counts { get; init; }
+    /// <summary>The pilot can end it meanwhile, where that is to be so.</summary>
+    public bool Beside { get; init; } = true;
     /// <summary>The time the state gives for its end.</summary>
     public DateTimeOffset? End { get; init; }
 }
@@ -132,7 +134,8 @@ internal static class Waits
             if (flight.Away is { } away && !(Away.TryGetValue(Word(away.Step), out var waits) && waits is [] or ["still"])) all.Add(new("away", away.Step, false, waits ?? []));
             foreach (var (site, _) in s.Sessions?.Where(x => x.Value == "checking") ?? []) all.Add(new($"session {site}", site, false, "signed in or not"));
         }
-        if (flight is { Status: FlightStatus.Interrupted, Interruption.HeldUntil: { } held }) all.Add(new("interruption", "a calmer moment of the pilot", true, "interrupted, the pilot busy") { End = held });
+        if (flight is { Status: FlightStatus.Interrupted, Interruption.HeldUntil: { } held }) all.Add(new("interruption", "a calmer moment of the pilot", true, "interrupted, the pilot busy")
+            { End = held, Beside = s.Steps?.Any(x => x.Step == StepId.Recording && x.Outs.Contains(StepOut.EndFlight)) != false });
         if (flight is { Status: FlightStatus.Interrupted, Interruption.ResumeWaiting: true }) all.Add(new("interruption", "the same flight in the sim", false, "interrupted, the sim to come back"));
         if (s.Jumpseat?.At is JumpseatAt.Working or JumpseatAt.Reading) all.Add(new("jumpseat", "the airline's page", false, "jumpseat, the airline's page"));
         if (s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck) all.Add(new("jumpseat", "the pilot at the airline's page", false, Books) { Pilot = true });

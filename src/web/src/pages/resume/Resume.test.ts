@@ -94,12 +94,12 @@ test('the list has how long and how far it had flown, its track and the autopilo
   assert.deepEqual(rows(s), [], 'on the ground there is none of it');
 });
 
-test('in a critical phase nothing is asked, and when it is asked at the latest is said', async () => {
+test('in a critical phase nothing is asked, the flight can be ended, and when it is asked at the latest is said', async () => {
   const s = load('interrupted-restart');
   s.flight!.interruption!.heldUntil = '2026-01-10T10:46:00Z';
   const { page, end } = await openLine(s), press = () => [...document.querySelectorAll('[data-press^="int."]')].map((e) => e.getAttribute('data-press'));
-  assert.match(words(), /^This flight was interrupted at .* It asks how to go on after the critical phase, by 10:46Z at the latest\.$/);
-  assert.deepEqual(press(), []);
+  assert.match(words(), /^This flight was interrupted at .* It asks what to do after the critical phase, by 10:46Z at the latest\.$/);
+  assert.deepEqual(press(), ['int.ask']);
   const over = structuredClone(s) as Snapshot;
   delete over.flight!.interruption!.heldUntil;
   page.update(over);

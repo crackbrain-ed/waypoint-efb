@@ -418,6 +418,7 @@ public sealed class RulesTests
         ["4d interrupted"] = ("4d interruption", t => t.Dispatched().Shows(f => Tale.Interrupted(f, true)).Wait().Asks(null), t => t.Dispatched().Shows(f => Tale.Interrupted(f)).Wait()),
         ["4d the sim hangs"] = ("4d sim, 5a sim", t => t.Dispatched().Asks(null).Reads(Tale.Ground()).Wait(13).Reads(Tale.Ground()), t => t.Dispatched().Asks(null).Reads(Tale.Ground()).Wait(10).Reads(Tale.Ground())),
         ["4d a program that closes"] = ("4d closing pegasus", t => { t.Flown().Sent().Closing = new("closing", 1, null, [new("pegasus", "closing", null)]); t.Wait().Closing = null; }, t => { t.Flown().Sent().Closing = new("left", 1, null, [new("pegasus", "leftOpen", "asking")]); t.Wait(); }),
+        ["4e a question held back"] = ("4e interruption", t => HeldBack(t), t => HeldBack(t, StepOut.EndFlight)),
         ["4e"] = ("4e ask example", t => t.Dispatched().Asks(AskId.Connect, a => a with { Id = "example" }).Wait(), t => t.Dispatched().Asks(AskId.Connect).Wait()),
 
         ["5a"] = ("5a ask makePlan", t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a)).Wait(63).Asks(null), t => t.Dispatched().Asks(AskId.MakePlan, a => Tale.Works(a)).Wait(62).Asks(null)),
@@ -668,6 +669,13 @@ public sealed class RulesTests
         (t.Gone, t.Run) = (false, 2);
         var all = t.Reads(Tale.Ground(-24.7)).Recorded();
         t.Wait(10).Keeps(With(all, f => f.Gaps = [new(GapKind.NoContact, all.Track![4].At, all.Track[^1].At, null, 0)]) with { Track = [.. all.Track!.Where((_, i) => i < 5 || i == all.Track!.Count - 1)] });
+    }
+
+    private static void HeldBack(Tale t, params StepOut[] outs)
+    {
+        t.Dispatched().Shows(f => Tale.Interrupted(f) is var cut ? cut with { Interruption = cut.Interruption! with { HeldUntil = Support.At(20) } } : f)
+            .Tells = s => s with { Steps = [new(StepId.Recording, StepAt.NeedsYou, Support.At(1), outs, false)] };
+        t.Wait().Asks(null).Tells = s => s;
     }
 
     private static Tale Again(Tale t, string next)

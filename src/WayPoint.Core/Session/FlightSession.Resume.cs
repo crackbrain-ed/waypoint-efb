@@ -145,7 +145,7 @@ public sealed partial class FlightSession
     private (double Lat, double Lon)? Destination(StoredFlight flight) => Plan?.Picked?.Destination is { Lat: { } lat, Lon: { } lon } ? (lat, lon)
         : (Plan?.Picked?.Destination.Icao ?? flight.Start?.To) is { Length: > 0 } code ? PlaceOf(code) : null;
 
-    /// <summary>The longest the question waits for a calmer moment.</summary>
+    /// <summary>The longest the question waits for a calmer moment, counted from the interruption: a restart begins no new wait.</summary>
     public static readonly TimeSpan QuestionHeld = TimeSpan.FromMinutes(30);
     private (string Flight, DateTimeOffset? Cut, DateTimeOffset Since, bool Asked)? _question;
     /// <summary>False from a load, a jump or a close until the next reading.</summary>
@@ -156,7 +156,7 @@ public sealed partial class FlightSession
     private DateTimeOffset? HeldUntil(StoredFlight flight, DateTimeOffset now)
     {
         if (flight.ResumeRequestedAt is not null) return null;
-        if (_question is not { } q || q.Flight != flight.Id || q.Cut != flight.InterruptedAt) q = (flight.Id, flight.InterruptedAt, now, false);
+        if (_question is not { } q || q.Flight != flight.Id || q.Cut != flight.InterruptedAt) q = (flight.Id, flight.InterruptedAt, flight.InterruptedAt is { } cut && cut < now ? cut : now, false);
         var until = q.Since + QuestionHeld;
         _question = q with { Asked = q.Asked || now >= until || !PilotBusy(flight, now) };
         return _question.Value.Asked ? null : until;

@@ -216,10 +216,18 @@ public sealed class GapsTests : IDisposable
     [InlineData(1, false)]
     [InlineData(1, true)]
     [InlineData(2, false)]
-    public void What_a_crash_took_is_marked_however_short_it_was_and_a_stutter_after_it_is_not(int crashes, bool simClosed)
+    [InlineData(1, false, true)]
+    public void What_a_crash_took_is_marked_however_short_it_was_and_a_stutter_after_it_is_not(int crashes, bool simClosed, bool savedLater = false)
     {
         var rig = Airborne();
         var id = rig.Id;
+        if (savedLater)
+        {
+            while (rig.Recorder.LastSavedAt == At(rig.T - 1)) rig.Climb(1, 2600);
+            rig.T += 4;
+            rig.Session.Tick(At(rig.T - 1));
+            Assert.Equal(At(rig.T - 1), rig.Recorder.LastSavedAt);
+        }
         var lost = rig.Store.LoadTrack(id)[^1].At;
         for (var i = 0; i < crashes; i++) rig = Start(rig.T + 3);
         var back = rig.T;

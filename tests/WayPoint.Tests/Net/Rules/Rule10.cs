@@ -80,7 +80,7 @@ internal static class Rule10
 
     /// <summary>
     /// A gap the store marks is a row "no contact" of the flight, or the events of a silence, each from the last reading before it. A
-    /// restart writes the row; a wait of ten seconds or less takes it away again and leaves nothing.
+    /// row of ten seconds or less stays only over a restart of wayPoint.
     /// </summary>
     private static List<(DateTimeOffset From, DateTimeOffset To)> Gaps(Evening evening, IReadOnlyList<Moment> moments, KeptFlight f)
     {

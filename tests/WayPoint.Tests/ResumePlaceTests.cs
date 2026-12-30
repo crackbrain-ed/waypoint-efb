@@ -167,14 +167,21 @@ public sealed class ResumePlaceTests : IDisposable
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Put_on_the_ground_from_the_air_the_question_waits_for_the_next_reading_and_at_the_flights_place_for_the_stand(bool near)
+    [InlineData(true, true)]
+    public void Put_on_the_ground_from_the_air_the_question_waits_for_the_next_reading_and_at_the_flights_place_for_the_stand(bool near, bool high = false)
     {
-        Approach();
+        if (high) Cruise();
+        else Approach();
         var lon = near ? LastLon : LastLon + 60 * Nm;
         _rig.Load();
         Assert.NotNull(Held);
         _rig.Run(5, _ => Ground(0, true, lon: lon));
         Assert.Equal(near, Held is not null);
+        if (high)
+        {
+            Assert.Equal(CommandResult.Ok, _rig.Session.EndAsIncomplete(_rig.Id, At(_rig.T)));
+            return;
+        }
         _rig.Run(1, _ => Ground(lon: lon));
         Assert.Null(Held);
     }
@@ -206,7 +213,13 @@ public sealed class ResumePlaceTests : IDisposable
             Assert.NotNull(Held);
             _rig.Run(how == "it is level" ? 200 : 1, t => Air(19000, t, how == "it is level" ? 6000 : 10100));
         }
-        else if (how == "the limit") _rig.Run(1800, t => Air(1900 + t % 2, t, 900));
+        else if (how == "the limit")
+        {
+            var until = Held;
+            Restart(600).Connect().Run(5, t => Air(1900, t, 900));
+            Assert.Equal(until, Held);
+            _rig.Run(1200, t => Air(1900 + t % 2, t, 900));
+        }
         else if (how == "the sim is silent") _rig.T += 125;
         else _rig.Close();
         Assert.Null(Held);
