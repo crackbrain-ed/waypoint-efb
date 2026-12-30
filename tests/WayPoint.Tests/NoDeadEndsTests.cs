@@ -248,7 +248,7 @@ public sealed class NoDeadEndsTests
             _ => Prepare,
         };
         for (var i = 1; i < 4; i++) handling.Step(facts with { Look = global::WayPoint.Tests.Looks.Empty.Told(), LogAtLook = facts.Log }, TimeSpan.FromSeconds(i));
-        Assert.Equal(new TrackerOwnWords(what == "unseen" ? null : "wayPoint refreshes Pegasus", said) { Works = what is "simGone" or "ready" }, handling.Words.Refresh);
+        Assert.Equal(new TrackerOwnWords(what == "unseen" ? null : "wayPoint refreshes Pegasus", said, what == "unseen" ? LeftTo.Pilot : LeftTo.WayPoint) { Works = what is "simGone" or "ready" }, handling.Words.Refresh);
         // A look that only asks whether it is due keeps what the last one saw.
         handling.Wants(facts with { Running = null, ScreenSeen = false }, TimeSpan.FromSeconds(60));
         Assert.Equal(said, handling.Words.Refresh!.Line);

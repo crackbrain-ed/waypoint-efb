@@ -165,7 +165,7 @@ public sealed class EndRunsTests : IDisposable
     {
         Fly("returned-flight-second");
         var parked = Now.Flight!;
-        Assert.Equal(FlightStatus.Completed, parked.Status);
+        Assert.Equal((FlightStatus.Completed, true), (parked.Status, parked.EndOpen));
         Assert.NotNull(_session.TakeCompleted());
         Assert.False(_session.EndWaits);
         Stand(60, AtItsEnd);
@@ -177,6 +177,7 @@ public sealed class EndRunsTests : IDisposable
         Stand(10, Looks.Empty.Told());
         Assert.Equal((ReportIs.Sent, true), (_store.Load(Id)!.State.Report!.Is, _session.TrackerReportProven));
         Assert.Equal((false, false, true), (_session.EndWaits, _session.OffBlocksUnfinished(), _session.NothingRecorded));
+        Assert.False(Now.Flight!.EndOpen);
         Assert.Equal(CommandResult.Ok, _session.Done(Id, _now));
         Assert.False(_session.FlightUnderWay);
     }
@@ -195,6 +196,17 @@ public sealed class EndRunsTests : IDisposable
         Assert.Equal((ReportIs.NotSent, false, false), (_store.Load(Id)!.State.Report!.Is, _session.EndWaits, _session.OffBlocksUnfinished()));
         Assert.Null(_session.ReportSettled);
         Assert.DoesNotContain("Complete", _acts);
+    }
+
+    [Fact]
+    public void The_pilots_own_Stop_is_known_on_the_ask_and_another_end_is_not_taken_for_it()
+    {
+        Fly("returned-flight-second");
+        Stand(5, AtItsEnd);
+        AskView Disconnect() => Now.Flight!.Asks.Single(a => a.Id == AskIds.Shown(AskId.Disconnect));
+        Assert.False(Disconnect().StoppedByPilot);
+        Assert.Equal(CommandResult.Ok, _session.StopClient(Id, Disconnect().Countdown!.Round, _now));
+        Assert.Equal(("stopped", true), (Disconnect().Activity!.At, Disconnect().StoppedByPilot));
     }
 
     [Theory]
@@ -256,7 +268,7 @@ public sealed class EndRunsTests : IDisposable
     [
         "ClientHandling.cs Ready", "FlightSession.Airline.cs JudgeOnStand", "FlightSession.Client.cs ToDisconnect", "FlightSession.EndRuns.cs EndRuns", "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished",
         "FlightSession.EndRuns.cs OnStand", "FlightSession.EndRuns.cs ReportSettled", "FlightSession.Network.cs JudgeDisconnect", "FlightSession.Network.cs NetworkRequest", "FlightSession.Plan.cs Answer", "FlightSession.Report.cs OpenReport",
-        "FlightSession.Report.cs SeeReport", "FlightSession.Tracker.cs Facts", "FlightSession.Tracker.cs MarkTracked", "FlightSession.cs FlightUnderWay", "FlightSession.cs Sampled", "OpenAsks.cs OfFlight",
+        "FlightSession.Report.cs SeeReport", "FlightSession.Tracker.cs Facts", "FlightSession.Tracker.cs MarkTracked", "FlightSession.cs FlightUnderWay", "FlightSession.cs Sampled", "FlightSession.cs View", "OpenAsks.cs ForPilot", "OpenAsks.cs OfFlight",
         "TrackerHandling.cs LeftToDo", "TrackerHandling.cs OnStandStillFits", "TrackerHandling.cs PilotsReport", "TrackerHandling.cs ReportHeld", "TrackerHandling.cs Step", "TrackerHandling.cs Wants",
     ];
 

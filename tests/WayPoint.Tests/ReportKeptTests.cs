@@ -4,6 +4,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Notifications;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -374,7 +375,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Restart();
         SimAgain();
         var flight = Snap().Flight!;
-        Assert.Equal((id, FlightStatus.Completed, false), (flight.Id, flight.Status, flight.Closed));
+        Assert.Equal((id, FlightStatus.Completed, false, true), (flight.Id, flight.Status, flight.Closed, flight.EndOpen));
         Assert.True(_session.FlightUnderWay);
         Assert.Equal(new ReportView(false, true, true), flight.Report);
         Assert.Null(_session.NetworkRequest());
@@ -398,6 +399,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         _plugins = TrackerAnd();
         Restart();
         Assert.Equal((id, false), (Snap().Flight!.Id, Snap().Flight!.Report!.CanSend));
+        Assert.True(Snap().Flight!.EndOpen);
         Assert.Null(Snap().Flight!.Plan);
         Assert.True(File.Exists(Kept));
         // With a plan that can't be read nothing is pressed, whatever the window shows and the pilot presses.
@@ -449,15 +451,29 @@ public sealed class ReportKeptTests : ReportKeptSetUp
     {
         var id = Fly();
         Restart();
+        ToastRules rules = new();
+        List<string> told = [];
+        TrackerStep? Told(PegasusLook page, int seconds)
+        {
+            for (var i = 0; i < seconds; i++)
+            {
+                var press = Turns(page, 1);
+                told.AddRange(rules.Look(Snap(), new(), inFront: false).OfType<ToastChange.Show>().Select(t => t.Toast.Tag));
+                if (press is not null) return press;
+            }
+            return null;
+        }
+        rules.Look(Snap(), new(), inFront: false);
         SimAgain();
         Log();
-        Assert.Null(Turns(End(), 90));
+        Assert.Null(Told(End(), 90));
         // Pegasus's log was not read while wayPoint was closed: it does not say completed.
         Assert.Equal(new ReportView(false, false, true), Snap().Flight!.Report);
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
         Log(TrackerSign.Completed);
-        Assert.Null(Turns(End(), 90));
+        Assert.Null(Told(End(), 90));
         Assert.Equal(new ReportView(true, false, true), Snap().Flight!.Report);
+        Assert.Empty(told);
 
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
         Assert.Equal(0, _presses);

@@ -23,6 +23,16 @@ public sealed partial class PlanFlow
         _ => Handling is { On: true } words && words.StandsAt(id) is { } stands ? AskActivity.Of(stands.At, stands.Longest) : null,
     };
 
+    /// <summary>Only what the activity alone would tell wrong, or not at all.</summary>
+    private LeftTo? LeftToOf(AskId id, bool amber, bool reads) => id switch
+    {
+        AskId.MakePlan when reads => LeftTo.WayPoint,
+        AskId.MakePlan when (_airline ? BookedNoPlan || FoundBooking is not null : MakingOver) => LeftTo.Pilot,
+        AskId.SubmitFiling when FiledUnseen || (FilingPressed && Filing is { At: FilingAt.Unread or FilingAt.StillConnected or FilingAt.Limited }) => LeftTo.Pilot,
+        _ when AskIds.Tracker(id) => Handling is { On: true } words && words.Of(id) is { } own ? own.LeftTo : amber ? LeftTo.Pilot : null,
+        _ => null,
+    };
+
     // The longest the steps wait at one state before they stop there. None where the pilot is waited for, or nothing is.
     private static TimeSpan? Longest(BookingAt at) => at switch
     {

@@ -93,7 +93,7 @@ internal static class Waits
         if (s.Flight is not { } flight) return all;
         // Going on with it and ending it are one beside the other.
         if (flight is { Status: FlightStatus.Interrupted, Interruption: null or { ResumeWaiting: false, HeldUntil: null } }) all.Add(new("interruption", true, true, true));
-        foreach (var ask in Open(flight).Where(a => Of(s, flight, a) is null))
+        foreach (var ask in Open(flight).Where(a => Of(s, flight, a) is null && a.LeftTo != LeftTo.WayPoint))
             all.Add(new($"ask {ask.Id}", ask.State == "current", !string.IsNullOrWhiteSpace(ask.Title), Skips.Contains(ask.Id), Begins(s, ask)));
         // The page asks for the sim itself, by these same fields.
         if (AsksForSim(s, flight)) all.Add(new("ask sim", false, true, true));
@@ -111,7 +111,7 @@ internal static class Waits
 
     /// <summary>The asks a flight has open now. What was left open before it was over is asked no more.</summary>
     public static IEnumerable<AskView> Open(FlightView flight) => flight.Asks.Where(a => a is { State: "current" or "waiting", InRest: false }
-        && (flight.Status == FlightStatus.Open || (flight is { Status: FlightStatus.Completed, Closed: false } && AskIds.OnStand(a.Id))));
+        && (flight.Status == FlightStatus.Open || (flight is { OnStand: true } && AskIds.OnStand(a.Id))));
 
     private static bool AsksForSim(Snapshot s, FlightView flight) =>
         flight is { Status: FlightStatus.Open, Start: not null, Active: false } && s.Sim.State == SimState.Off && flight.Starting?.CoversSim != true;
@@ -148,24 +148,24 @@ internal static class Waits
         var (at, word) = ($"ask {ask.Id}", ask.Activity?.At);
         if (ask.Countdown is { } count) return new(at, "the countdown", true, "client, the countdown") { Counts = count.Round };
         if (ask is { Id: "connect", Anyway: false }) return new(at, "the callsign to be free", false, "client, the callsign to be free");
+        if (ask.LeftTo == LeftTo.Pilot) return null;
         // What the client waits on stands in the line alone, as with the tracker.
         const string waits = "Waiting for ";
         if (word is null) return ask.Window is null or "stopped" ? null : new(at, ask.Id == "connect" && ask.Line.StartsWith(waits, StringComparison.Ordinal) && ask.Line.Skip(waits.Length).Take(1).Any(char.IsLetter) ? ask.Line : null, false);
         var known = Words(flight, ask);
         var limit = known?.GetValueOrDefault(word);
         // The word alone does not tell a try that comes again from the last one.
-        if (limit == Asks || Step(s, ask)?.State == StepAt.NeedsYou) return null;
+        if (ask.LeftTo is null && (limit == Asks || Step(s, ask)?.State == StepAt.NeedsYou)) return null;
         // With no end it is the pilot who goes on.
         if (word == "limited" && ask.Until is null) return null;
-        // It says in its line alone that the pilot is needed.
-        if (known == Tracker && word == "waiting" && ask.Line.StartsWith("wayPoint needs you: ", StringComparison.Ordinal)) return null;
+        if (limit == Asks) limit = known == Tracker ? Tracker["waiting"] : null;
         if (known == Tracker && word == "pressed") limit = ask.Id == AskIds.Shown(AskId.TrackerRefresh) ? "tracker, its flight" : ask.Id == AskIds.Shown(AskId.TrackerComplete) ? "tracker, the sent report" : limit;
         var counts = known == Tracker && word == "counting" && s.Tracker is { } t && t.FlightId == flight.Id ? s.Tracker : null;
         // What the tracker waits on stands in its line alone.
         var on = known == Tracker && word == "waiting" ? string.IsNullOrWhiteSpace(ask.Line) ? ask.Title is "" ? null : ask.Title : ask.Line : word;
         return new(at, on, counts is not null || ask.Until is not null || ask.Activity is { Since: not null, SlowAfter: > 0 }, limit is null ? [] : [limit])
         {
-            Pilot = limit is Books or Makes or Files, First = ask.State == "current", Counts = counts?.Round, End = ask.Until,
+            Pilot = limit is Books or Makes or Files || word == "stillConnected", First = ask.State == "current", Counts = counts?.Round, End = ask.Until,
         };
     }
 

@@ -1189,6 +1189,8 @@ export interface Snapshot {
     quiet?: boolean;
     /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
     staysOpen?: string;
+    /** The flight is over, and its report is still open. */
+    endOpen?: boolean;
     /** What is to be told now, the first first. */
     alerts?: FlightAlert[];
     /** What controllers sent the pilot, the newest first. */

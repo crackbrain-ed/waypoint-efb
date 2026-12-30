@@ -1253,6 +1253,7 @@
             "rows": [{"id":"storms","name":"Thunderstorms in the last ATIS","value":"None","plan":false,"warn":false}],
             "foot": "Recorded flight, plan, last ATIS"
           },
+          "endOpen": true,
           "alerts": [
             {
               "id": "atc:on:SUEO_FSS:1768039308",

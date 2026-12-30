@@ -84,7 +84,8 @@ public sealed record TrackerStands(TrackerHandling.State At, TimeSpan? Longest);
 
 /// <param name="Title">Null leaves the ask's own.</param>
 /// <param name="Line">Empty where the title says all.</param>
-public sealed record TrackerOwnWords(string? Title, string Line)
+/// <param name="LeftTo">Never left out: it decides whether the pilot is told.</param>
+public sealed record TrackerOwnWords(string? Title, string Line, LeftTo LeftTo)
 {
     /// <summary>It ends without the pilot: there is nothing to press.</summary>
     public bool Works { get; init; }
@@ -294,11 +295,12 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         var made = Of(TrackerStep.Start).Made;
         return Still switch
         {
-            StillTracks.Nothing => made ? new(null, NoTracking) { LookFirst = true } : new(null, $"{Needs}start the flight in {name}."),
-            StillTracks.OtherFlight => new(null, OtherFlight + LoadIt) { LookFirst = true },
-            StillTracks.Asks => new(null, AsksLine),
-            StillTracks.NotRunning => new(null, $"Waiting for {name} to run."),
-            _ => new(null, made ? MayBeStarted : LookThere) { LookFirst = true },
+            StillTracks.Nothing => made ? new(null, NoTracking, LeftTo.Pilot) { LookFirst = true } : new(null, $"{Needs}start the flight in {name}.", LeftTo.Pilot),
+            StillTracks.OtherFlight => new(null, OtherFlight + LoadIt, LeftTo.Pilot) { LookFirst = true },
+            StillTracks.Asks => new(null, AsksLine, LeftTo.Pilot),
+            // wayPoint may have started the flight before, so it does nothing more here.
+            StillTracks.NotRunning => new(null, $"Waiting for {name} to run.", LeftTo.Pilot),
+            _ => new(null, made ? MayBeStarted : LookThere, LeftTo.Pilot) { LookFirst = true },
         };
     }
 
@@ -308,24 +310,24 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (_facts is { Booked: true, LooksAgain: true }) return StillWords();
         if (_facts is not { Booked: true, Log.Tracked: 0 } f || !Asked(step, f)) return null;
         // Before all else, and on both asks: nothing may send the pilot to a second start.
-        if (LookFirst(f) is { } warns) return new(null, warns) { LookFirst = true };
+        if (LookFirst(f) is { } warns) return new(null, warns, LeftTo.Pilot) { LookFirst = true };
         if (!f.Unmoved || _runs) return null;
-        if (first && f.Look is { AsksPilot: true }) return new(null, AsksLine);
+        if (first && f.Look is { AsksPilot: true }) return new(null, AsksLine, LeftTo.Pilot);
         var refresh = step == TrackerStep.Refresh;
         var title = refresh ? $"wayPoint refreshes {name}" : $"wayPoint starts the flight in {name}";
         var needs = PressedNote(Prepares) is null ? NeedsYou(first ? step : TrackerStep.Refresh, f) : null;
-        if (first && PressedNote(Prepares) is { } at) return new(title, at) { Works = true };
+        if (first && PressedNote(Prepares) is { } at) return new(title, at, LeftTo.WayPoint) { Works = true };
         // Said at once: nothing can be pressed in a window that is hidden, and only the pilot opens it.
-        if (first && f.Look is { Reach: WindowReach.TrayOnly }) return new(null, HiddenLine) { Hidden = true };
-        if (first && needs is not null) return new(null, needs);
+        if (first && f.Look is { Reach: WindowReach.TrayOnly }) return new(null, HiddenLine, LeftTo.Pilot) { Hidden = true };
+        if (first && needs is not null) return new(null, needs, LeftTo.Pilot);
         if (Over(step)) return null;
         var (wait, byItself) = Waits(step, f);
         if (wait is null && !refresh && WaitsForSim(f))
-            return new(title, $"Waiting for {name} to find the sim. Then wayPoint starts the flight in {name}.") { Works = !Overdue };
+            return new(title, $"Waiting for {name} to find the sim. Then wayPoint starts the flight in {name}.", LeftTo.WayPoint) { Works = !Overdue };
         byItself &= needs is null;
         return new(title, (wait is not null ? $"{wait} Then wayPoint {(refresh ? "refreshes" : "starts the flight in")} {name}."
             : refresh || BookingShows ? ""
-            : $"wayPoint starts the flight in {name} once your booking shows there.")) { Works = byItself };
+            : $"wayPoint starts the flight in {name} once your booking shows there."), LeftTo.WayPoint) { Works = byItself };
     }
 
     private bool Over(TrackerStep step) => Of(step).State is State.Done or State.Stopped;
@@ -411,33 +413,34 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         var (complete, submit) = (Of(TrackerStep.Complete), Of(TrackerStep.Submit));
         if (submit is { State: State.Stopped, Made: true })
             return Sent;
-        if (f.Look is { AsksPilot: true }) return new(null, AsksLine);
-        if (PressedNote([TrackerStep.Complete, TrackerStep.Submit]) is { } at) return new(null, at) { Works = true };
+        if (f.Look is { AsksPilot: true }) return new(null, AsksLine, LeftTo.Pilot);
+        if (PressedNote([TrackerStep.Complete, TrackerStep.Submit]) is { } at) return new(null, at, LeftTo.WayPoint) { Works = true };
         if (AwaitsSend && complete.Open)
-            return f.Look is { Line: FlightMatch.Differs } ? new(null, OtherFlight) { LookFirst = true }
-                : ShowsThisFlight ? new(null, HeldFor(f) ?? PressComplete) : Sent;
+            return f.Look is { Line: FlightMatch.Differs } ? new(null, OtherFlight, LeftTo.Pilot) { LookFirst = true }
+                : ShowsThisFlight ? new(null, HeldFor(f) ?? PressComplete, LeftTo.Pilot) : Sent;
         if ((!complete.Made || complete.State == State.Done) && f.Look is not { Line: FlightMatch.Differs } && HeldFor(f) is { } held)
-            return ReportMayBeSent ? Sent : new(null, held);
+            return ReportMayBeSent ? Sent : new(null, held, LeftTo.Pilot);
         // The pilot opened the summary.
         if (complete is { State: State.Waiting or State.Held or State.Stopped, Made: false } && f.Look is { ReportOpen: true })
-            return new(null, PressSubmit);
-        if (complete.State == State.Held) return new(null, HeldWords(TrackerStep.Complete));
+            return new(null, PressSubmit, LeftTo.Pilot);
+        if (complete.State == State.Held) return new(null, HeldWords(TrackerStep.Complete), LeftTo.Pilot);
         if (!complete.Made && (complete.Why == Differs || (complete.State != State.Done && f.Look is { Line: FlightMatch.Differs })))
-            return new(null, OtherFlight) { LookFirst = true };
-        if (complete is { State: State.Stopped, Made: false }) return new(null, PressComplete);
+            return new(null, OtherFlight, LeftTo.Pilot) { LookFirst = true };
+        if (complete is { State: State.Stopped, Made: false }) return new(null, PressComplete, LeftTo.Pilot);
         if (complete.State == State.Done)
         {
-            if (submit.State == State.Held) return new(null, HeldWords(TrackerStep.Submit));
+            if (submit.State == State.Held) return new(null, HeldWords(TrackerStep.Submit), LeftTo.Pilot);
             // Only while the summary was last seen open, and wayPoint does not send it.
             if (f.Look is { ReportOpen: true } && (!f.Submits || submit.State == State.Stopped))
-                return new(null, submit.Why == Comment ? $"{Needs}finish your comment, then press Submit in {name}." : PressSubmit);
+                return new(null, submit.Why == Comment ? $"{Needs}finish your comment, then press Submit in {name}." : PressSubmit, LeftTo.Pilot);
         }
-        return complete.State == State.Stopped || submit.State == State.Stopped
-            ? complete.State == State.Done ? new("Report not confirmed", complete.Made ? CompletePressed : Completed) : new("Flight end not confirmed", complete.Known ? CompletePressed : MayBeCompleted) : null;
+        // Submit is not wayPoint's, and the summary does not show: nothing comes of waiting.
+        return complete.State == State.Stopped || submit.State == State.Stopped || (complete.State == State.Done && !f.Submits)
+            ? complete.State == State.Done ? new("Report not confirmed", complete.Made ? CompletePressed : Completed, LeftTo.Pilot) : new("Flight end not confirmed", complete.Known ? CompletePressed : MayBeCompleted, LeftTo.Pilot) : null;
     }
 
     /// <summary>The ask's own title tells the pilot to complete the flight, which is wrong over a report that may be out.</summary>
-    private readonly TrackerOwnWords Sent = new("Report not confirmed", $"Your report may already be sent. Look in {name} before you press anything.");
+    private readonly TrackerOwnWords Sent = new("Report not confirmed", $"Your report may already be sent. Look in {name} before you press anything.", LeftTo.Pilot);
     private readonly string CompletePressed = $"wayPoint pressed Complete Flight in {name}. Look there before you press anything.";
     private readonly string Completed = $"The flight is completed in {name}. Look there before you press anything.";
     private readonly string MayBeCompleted = $"The flight may already be completed in {name}. Look there before you press anything.";

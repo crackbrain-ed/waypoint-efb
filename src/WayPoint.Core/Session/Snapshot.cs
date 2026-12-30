@@ -240,6 +240,8 @@ public sealed record FlightView(
     /// <summary>The tracker's report of a finished flight, while it was not seen as sent; null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ReportView? Report { get; init; }
+    /// <summary>What became of the report, for the notifications.</summary>
+    [JsonIgnore] public FlightReport? ReportValue { get; init; }
     /// <summary>What opening the planner passes on, slot by slot.</summary>
     public FlightValues Values { get; init; } = null!;
     public PlanView? Plan { get; init; }
@@ -286,6 +288,9 @@ public sealed record FlightView(
     public string? StaysOpen { get; init; }
     /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
     [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
+    /// <summary>The flight is over, and its report is still open. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EndOpen { get; init; }
     /// <summary>What is to be told now, in the order it is told; null without any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<FlightAlert>? Alerts { get; init; }

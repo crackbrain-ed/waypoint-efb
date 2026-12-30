@@ -1887,7 +1887,7 @@ public sealed partial class FlightSession
             Flow = flight.Start is { } s ? Flow(s) : [],
             CanCancel = CanCancel(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
-            Report = ReportViewOf(now),
+            Report = ReportViewOf(now), ReportValue = flight.State.Report,
             Quiet = quiet, StaysOpen = StaysOpenLine(flight),
             Alerts = Alerts.View(quiet),
             Messages = _messages.View(quiet),
@@ -1904,6 +1904,7 @@ public sealed partial class FlightSession
         };
         view = view with { Weather = WeatherOf(flight, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
+        view = view with { EndOpen = RecordingOver(flight) && (view.Report is not null || view.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State is "current" or "waiting")) };
         view = view with { Weather = Fuller(view, flight, now) };
         var (brief, warning) = BriefView(view, flight, Plan, now);
         return WithStarts(view with { Brief = brief, Warning = warning, Sector = SectorOf(flight, now) }, flight);

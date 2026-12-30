@@ -840,6 +840,7 @@
             "rows": [{"id":"storms","name":"Thunderstorms in Active Sky","value":"None","plan":false,"warn":false}],
             "foot": "Recorded flight, plan, Active Sky"
           },
+          "endOpen": true,
           "alerts": [
             {
               "id": "landing:1768041860000",
