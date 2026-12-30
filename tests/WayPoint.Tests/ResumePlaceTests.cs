@@ -145,6 +145,89 @@ public sealed class ResumePlaceTests : IDisposable
         return _rig.Id;
     }
 
+    private DateTimeOffset? Held => Question!.HeldUntil;
+
+    [Fact]
+    public void Low_the_question_waits_until_the_aircraft_stands_and_a_restart_says_nothing_of_a_silent_sim()
+    {
+        Approach();
+        Restart(5);
+        Assert.NotNull(Held);
+        _rig.Connect();
+        Assert.Equal((SimState.Off, true), (_rig.Now.Sim.State, Held is not null));
+        _rig.Run(5, t => Air(1900, t, 900));
+        Assert.Equal((SimState.Running, 0), (_rig.Now.Sim.State, WayPoint.Core.Lock.OpenAsks.Count(_rig.Now)));
+        var until = Held;
+        _rig.Run(20, t => Ground(15, true, lon: LastLon));
+        Assert.Equal(until, Held);
+        _rig.Run(1, _ => Ground(0, false, lon: LastLon));
+        Assert.Equal((null, 1), (Held, WayPoint.Core.Lock.OpenAsks.Count(_rig.Now)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true, true)]
+    public void Put_on_the_ground_from_the_air_the_question_waits_for_the_next_reading_and_at_the_flights_place_for_the_stand(bool near, bool high = false)
+    {
+        if (high) Cruise();
+        else Approach();
+        var lon = near ? LastLon : LastLon + 60 * Nm;
+        _rig.Load();
+        Assert.NotNull(Held);
+        _rig.Run(5, _ => Ground(0, true, lon: lon));
+        Assert.Equal(near, Held is not null);
+        if (high)
+        {
+            Assert.Equal(CommandResult.Ok, _rig.Session.EndAsIncomplete(_rig.Id, At(_rig.T)));
+            return;
+        }
+        _rig.Run(1, _ => Ground(lon: lon));
+        Assert.Null(Held);
+    }
+
+    [Theory]
+    [InlineData("it climbs above 10,000 ft")]
+    [InlineData("it is level")]
+    [InlineData("the limit")]
+    [InlineData("the sim is silent")]
+    [InlineData("the sim closes")]
+    [InlineData("the sim never comes")]
+    public void The_question_is_never_held_for_good_and_once_asked_it_stays(string how)
+    {
+        Approach();
+        Restart(5);
+        if (how == "the sim never comes")
+        {
+            _rig.Run(0, t => Ground());
+            Assert.NotNull(Held);
+            _rig.T += 125;
+            Assert.Null(Held);
+            return;
+        }
+        _rig.Connect().Run(5, t => Air(1900, t, 900));
+        Assert.NotNull(Held);
+        if (how.StartsWith("it ", StringComparison.Ordinal))
+        {
+            _rig.Run(120, t => Air(1900 + (t % 1000) * 15, t, 5000));
+            Assert.NotNull(Held);
+            _rig.Run(how == "it is level" ? 200 : 1, t => Air(19000, t, how == "it is level" ? 6000 : 10100));
+        }
+        else if (how == "the limit")
+        {
+            var until = Held;
+            Restart(600).Connect().Run(5, t => Air(1900, t, 900));
+            Assert.Equal(until, Held);
+            _rig.Run(1200, t => Air(1900 + t % 2, t, 900));
+        }
+        else if (how == "the sim is silent") _rig.T += 125;
+        else _rig.Close();
+        Assert.Null(Held);
+        if (how == "the sim closes") _rig.Connect();
+        _rig.Run(5, t => Air(1900, t, 900));
+        Assert.Null(Held);
+    }
+
     [Theory]
     [InlineData("cruise", 60, 0, true)]
     [InlineData("cruise", 60, 0, true, true)]

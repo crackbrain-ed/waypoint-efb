@@ -1,8 +1,10 @@
 using WayPoint.Core.Insights;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
+using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Session;
 
@@ -142,6 +144,36 @@ public sealed partial class FlightSession
 
     private (double Lat, double Lon)? Destination(StoredFlight flight) => Plan?.Picked?.Destination is { Lat: { } lat, Lon: { } lon } ? (lat, lon)
         : (Plan?.Picked?.Destination.Icao ?? flight.Start?.To) is { Length: > 0 } code ? PlaceOf(code) : null;
+
+    /// <summary>The longest the question waits for a calmer moment, counted from the interruption: a restart begins no new wait.</summary>
+    public static readonly TimeSpan QuestionHeld = TimeSpan.FromMinutes(30);
+    private (string Flight, DateTimeOffset? Cut, DateTimeOffset Since, bool Asked)? _question;
+    /// <summary>False from a load, a jump or a close until the next reading.</summary>
+    private bool _readSinceLoad = true;
+    private bool _replacedInAir;
+
+    /// <summary>Until when the question waits at the latest, while the pilot is busy; null once it is asked. Asked, it stays.</summary>
+    private DateTimeOffset? HeldUntil(StoredFlight flight, DateTimeOffset now)
+    {
+        if (flight.ResumeRequestedAt is not null) return null;
+        if (_question is not { } q || q.Flight != flight.Id || q.Cut != flight.InterruptedAt) q = (flight.Id, flight.InterruptedAt, flight.InterruptedAt is { } cut && cut < now ? cut : now, false);
+        var until = q.Since + QuestionHeld;
+        _question = q with { Asked = q.Asked || now >= until || !PilotBusy(flight, now) };
+        return _question.Value.Asked ? null : until;
+    }
+
+    /// <summary>In a critical phase, below 10,000 ft other than level, or not known yet as the next reading is on its way. A sim that stays silent holds nothing back.</summary>
+    private bool PilotBusy(StoredFlight flight, DateTimeOffset now)
+    {
+        if (now - (_lastSampleAt ?? _since) >= TrackerRules.FreezeLimit) return false;
+        if (!_connected) return flight.InterruptionCause == InterruptionCause.CoreRestart && _unread && !_simLeft && Known(ProgramList.Sim) != false;
+        if (_sample is not { } sample || !_readSinceLoad) return true;
+        if (!_presence.IsUsable(sample) || (sample is { OnGround: true, GroundSpeedKt: < 1 } && !FlightPresence.EngineRuns(sample))) return false;
+        // Put on the ground at its destination, it is taxiing in.
+        if (sample.OnGround == true && _fits == true && _replacedInAir) return true;
+        return CriticalPhase.Holds(_detector?.Stage, sample, _departureAltitudeFt, _stageRules)
+            || (FlightPresence.InAir(sample) && _detector?.Stage != FlightStage.Cruise && sample.HeightAboveGroundFt < _stageRules.InferCruiseHeightFt);
+    }
 
     private ElsewhereView? ElsewhereNow(StoredFlight flight)
     {

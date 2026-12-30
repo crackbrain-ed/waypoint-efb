@@ -1182,6 +1182,7 @@
     "the sim, hung": { "on": "a sim that runs and gives no readings any more", "seconds": null, "limit": "SimState.NoData" },
     "jumpseat, the airline's page": { "on": "the page and what came of the press", "seconds": null, "limit": "JumpseatAt.Working" },
     "interrupted, the sim to come back": { "on": "the same flight in the sim", "seconds": null, "limit": "InterruptionView.ResumeWaiting" },
+    "interrupted, the pilot busy": { "on": "the end of the critical phase, before the question of the interrupted flight", "seconds": 1800, "limit": "FlightSession.QuestionHeld" },
     "update, a flight open": { "on": "the flight's end", "seconds": null, "limit": "Updater.FlightOpenReason" },
     "store, to be opened again": { "on": "the next try to open the file", "seconds": 10, "limit": "ReopeningStore.RetryEvery" },
     "the report, no longer asked for": { "on": "a word of the pilot on a report that was not proven", "seconds": 604800, "limit": "FlightSession.ReportAskedFor" }

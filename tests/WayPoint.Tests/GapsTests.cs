@@ -63,6 +63,8 @@ public sealed class GapsTests : IDisposable
         var gaps = Gaps.Of(Flight(new GapRow(GapKind.NoContact, At(299), At(401), S.Climb, 0)), Track((299, 401)),
             Events((300, EventKind.PauseOn), (400, EventKind.PauseOff)), Before);
         Assert.Equal([Told(GapKind.Paused, S.Climb, 300, 400)], gaps.All);
+        // Short ones are kept of a restart alone.
+        Assert.Equal([Told(GapKind.NoContact, S.Climb, 200, 205)], Gaps.Of(Flight(NoContact(200, 205, S.Climb)), Track((200, 205)), [], Before).All);
     }
 
     [Fact]
@@ -208,6 +210,44 @@ public sealed class GapsTests : IDisposable
         rig.Connect().Climb(5, 3000);
         Assert.Equal(CommandResult.Ok, rig.Session.Resume(id, At(rig.T)));
         Assert.Equal([NoContact(lost, back, S.Climb)], Kept(id));
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    [InlineData(1, false, true)]
+    public void What_a_crash_took_is_marked_however_short_it_was_and_a_stutter_after_it_is_not(int crashes, bool simClosed, bool savedLater = false)
+    {
+        var rig = Airborne();
+        var id = rig.Id;
+        if (savedLater)
+        {
+            while (rig.Recorder.LastSavedAt == At(rig.T - 1)) rig.Climb(1, 2600);
+            rig.T += 4;
+            rig.Session.Tick(At(rig.T - 1));
+            Assert.Equal(At(rig.T - 1), rig.Recorder.LastSavedAt);
+        }
+        var lost = rig.Store.LoadTrack(id)[^1].At;
+        for (var i = 0; i < crashes; i++) rig = Start(rig.T + 3);
+        var back = rig.T;
+        rig.Connect().Climb(5, 3000);
+        Assert.Equal(CommandResult.Ok, rig.Session.Resume(id, At(rig.T)));
+        rig.T += 6;
+        rig.Climb(20, 3500);
+        if (simClosed)
+        {
+            rig.Close().T += 4;
+            rig.Connect().Climb(5, 4300);
+            Assert.Equal(CommandResult.Ok, rig.Session.Resume(id, At(rig.T)));
+        }
+        Assert.Null(rig.Store.Load(id)!.State.ReportMarks is { } marks && !simClosed ? marks : null);
+        var gap = Assert.Single(Kept(id));
+        Assert.Equal((lost, (DateTimeOffset?)At(back), 0), (gap.From, gap.To, gap.Segment));
+        Assert.InRange((back - (int)(lost - At(0)).TotalSeconds), 3, 10);
+        var told = Gaps.Of(rig.Store.Load(id)!, rig.Store.LoadTrack(id), rig.Store.LoadEvents(id), Before);
+        Assert.Equal((gap.From, gap.To!.Value), (told.All[0].From, told.All[0].To));
+        Assert.Single(told.All);
     }
 
     [Theory]
