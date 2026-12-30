@@ -151,8 +151,13 @@ public sealed partial class FlightSession
     /// <summary>"It's sent", on Fly's reminder or where the finished flight asks.</summary>
     public CommandResult ReportSent(string id, DateTimeOffset now)
     {
-        if (Reminder(id) is not { } reminder) return AnswerReport(id, ReportIs.Sent, now) is CommandResult.Ok ? CommandResult.Ok : CommandResult.AskClosed;
-        if (!KeepSaidSent(id, now)) return CommandResult.StoreUnavailable;
+        if (Reminder(id) is { } reminder) return AnswerReminder(reminder, ReportIs.Sent, now);
+        return AnswerReport(id, ReportIs.Sent, now) is CommandResult.Ok ? CommandResult.Ok : CommandResult.AskClosed;
+    }
+
+    private CommandResult AnswerReminder(ReportKept reminder, ReportIs said, DateTimeOffset now)
+    {
+        if (!KeepSaid(reminder.FlightId, said, now)) return CommandResult.StoreUnavailable;
         _unsent.Remove(reminder);
         KeepReport();
         return CommandResult.Ok;
@@ -257,9 +262,9 @@ public sealed partial class FlightSession
         return true;
     }
 
-    /// <summary>"It's sent" of a flight that is put away.</summary>
+    /// <summary>The pilot's word on the report of a flight that is put away.</summary>
     /// <returns>False when it could not be saved: it is still to be said.</returns>
-    private bool KeepSaidSent(string id, DateTimeOffset now)
+    private bool KeepSaid(string id, ReportIs said, DateTimeOffset now)
     {
         ForgetFlown();
         try
@@ -267,11 +272,11 @@ public sealed partial class FlightSession
             // The flight just finished is still held, and saved from here: what is written beside it would be lost.
             if (_flight is { } held && held.Id == id)
             {
-                Say(held, ReportIs.Sent, SaidBy.Pilot, now);
+                Say(held, said, SaidBy.Pilot, now);
                 return _recorder.Flush(now, stamp: false);
             }
             if (_recorder.Store.Load(id) is not { } flight) return true;
-            Put(flight, FlightReport.Next(flight.State.Report, ReportIs.Sent, SaidBy.Pilot, now));
+            Put(flight, FlightReport.Next(flight.State.Report, said, SaidBy.Pilot, now));
             _recorder.Store.Save(new(flight, [], [], []));
             return true;
         }

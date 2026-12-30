@@ -433,6 +433,7 @@ public sealed partial class FlightSession
         var start = new StartInfo(scenario, from, to, DateTimeOffset.FromUnixTimeMilliseconds(now.ToUnixTimeMilliseconds())) { Plugins = Scenarios.Kept(scenario) };
         if (_flight is null || Finished)
         {
+            LeaveReport(now);
             var prepared = _preparedBefore && StateAt(now) is SimState.Running or SimState.Paused;
             Hold(new StoredFlight { Id = Guid.NewGuid().ToString(), Status = FlightStatus.Open, Source = _source, StartedAt = now, Start = start,
                 State = new SavedState { Pick = pick, Booking = booking } }, now, prepared ? FlightStage.Prepare : null);
@@ -518,9 +519,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The way back from a completed flight. Nothing stored changes, and nothing is sent.</summary>
-    /// <param name="without">"Finish without it": there is no report for this flight, and nothing reminds of one.</param>
+    /// <param name="without">"Finish without it", also at Fly's reminder: there is no report for this flight, and nothing reminds of one.</param>
     public CommandResult Done(string id, DateTimeOffset now, bool without = false)
     {
+        if (without && Reminder(id) is { } reminder) return AnswerReminder(reminder, ReportIs.None, now);
         if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id != id) return CommandResult.NotCompleted;
         // A flight completed a moment ago may not have been judged yet.
         JudgeOnStand(now);
@@ -1284,6 +1286,7 @@ public sealed partial class FlightSession
             return;
         }
         var replaced = _replacedUnsaved || _flight is { Status: FlightStatus.Completed };
+        LeaveReport(now);
         var detector = _detector;
         var figures = _figures;
         var held = _flight is { Status: FlightStatus.Open or FlightStatus.Interrupted } ? _recorder.Release() : null;

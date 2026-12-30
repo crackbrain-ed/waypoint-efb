@@ -81,7 +81,7 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LookView? Look { get; init; }
 
-    /// <summary>Until "It's sent": the callsign of the newest flight finished without its report seen as sent; empty when unknown.</summary>
+    /// <summary>Until "It's sent" or "Finish without it": the callsign of the newest flight finished without its report seen as sent; empty when unknown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? UnsentReport { get; init; }
     /// <summary>That flight, for "It's sent".</summary>
