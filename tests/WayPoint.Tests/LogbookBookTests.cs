@@ -351,7 +351,7 @@ public sealed class LogbookBookTests : IDisposable
         Assert.Equal((new EndedView(kind, airport), "none", "none"), (row.Ended, row.Landing.State, row.Flight.State));
         Assert.Equal((other.BlockMinutes, other.Rate, other.G, airport), (row.BlockMinutes, row.Rate, row.G, row.LandedAt));
         Assert.Equal((5, 5, 5), (view.You.BlockMinutes.Of, view.Types.Single().BlockMinutes.Of, view.Types.Single().Airframes.Single().BlockMinutes.Of));
-        Assert.Equal(before.You.BlockMinutes.Value / 3 * 5, view.You.BlockMinutes.Value);
+        Assert.Equal(before.You.BlockMinutes.Value!.Value / 3 * 5, view.You.BlockMinutes.Value!.Value, 6);
         Assert.Equal((5, 5), (view.Chapters.Years.Sum(y => y.Year.Flights), view.Chapters.Years.Sum(y => y.Year.AirMinutes.Of)));
 
         var (debrief, its) = (session.Debrief("newest", At(3000)).Debrief!, session.Debrief("f2", At(3000)).Debrief!);
