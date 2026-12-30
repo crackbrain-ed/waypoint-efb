@@ -76,12 +76,14 @@ public class ToastTests
     [Fact]
     public void The_body_is_the_asks_line_and_never_its_title_again()
     {
-        AskView ask = new("refreshPegasus", "current", "done", "Refresh Pegasus, your booking is ready", "wayPoint needs you: press Continue in Pegasus.", Support.At(0), null, null);
+        AskView ask = new("refreshPegasus", "current", "done", "Refresh Pegasus", "wayPoint needs you: press Continue in Pegasus.", Support.At(0), null, null);
         Assert.Equal("Press Continue in Pegasus.", ToastRules.NeedsBody(ask));
-        Assert.Equal("In Pegasus press refresh, so your booking shows.", ToastRules.NeedsBody(ask with { Line = "In Pegasus press refresh, so your booking shows." }));
+        Assert.Equal("Your booking is ready.", ToastRules.NeedsBody(ask with { Line = "Your booking is ready." }));
         var start = ask with { Title = "Start the flight in Pegasus" };
         Assert.Equal("Start the flight in Pegasus now, or press Done if it is tracking.", ToastRules.NeedsBody(start with { Line = "wayPoint needs you: start the flight in Pegasus now, or press Done if it is tracking." }));
-        Assert.Equal("Start the flight in Pegasus now, or tap Done if it already tracks.", ToastRules.NeedsBody(start with { Line = "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks." }));
+        // Of a start that may be made the whole of it is told: to look first, and why.
+        foreach (var line in new[] { "The flight may already be started. Look in vAMSYS Pegasus first.", "Look in vAMSYS Pegasus first. It may already be tracking." })
+            Assert.Equal(line, ToastRules.NeedsBody(start with { Line = line }));
         foreach (var line in new[] { "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", "wayPoint did not file: the flight or its plan changed. Look on myVATSIM first." })
             Assert.Equal(line, ToastRules.NeedsBody(ask with { Line = line + " File your plan on the form only if none is there." }));
         Assert.Equal("Press Next there.", ToastRules.NeedsBody(start with { Line = "Start the flight in Pegasus. Press Next there." }));
@@ -143,7 +145,7 @@ public class ToastTests
                 string Text(string field) => longest ? ((string)node[field]!).Replace("Pegasus", "vAMSYS-Pegasus").Replace("Active Sky", "REX-Atmos-Core") : (string)node[field]!;
                 var shown = Connect(a => { a["title"] = Text("title"); a["line"] = Text("line"); });
                 var toast = Assert.Single(ToastRules.Wanted(shown), t => t.Kind == ToastKind.NeedsYou);
-                // The refresh of a tracker with a long name is cut at a word, and its body says it whole.
+                // A title with a long name in it is cut at a word.
                 if (Text("title").Length <= ToastRules.TitleLength) Assert.Equal(Text("title"), toast.Title);
                 else Assert.StartsWith(toast.Title[..^1] + " ", Text("title"));
                 Assert.InRange(toast.Title.Length, 1, ToastRules.TitleLength);

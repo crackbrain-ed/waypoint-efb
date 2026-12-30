@@ -150,7 +150,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     internal const string Needs = "wayPoint needs you: ";
     private readonly string UnknownPage = $"wayPoint doesn't know this page of {name}. ";
     private readonly string AsksLine = $"{name} asks you something. Answer it there: wayPoint presses nothing until then.";
-    private readonly string HiddenLine = $"{name} runs but its window is hidden.";
+    private readonly string HiddenLine = $"{name} is running, but its window is hidden.";
 
     private static readonly TrackerStep[] Prepares = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start, TrackerStep.Forward];
 
@@ -355,8 +355,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     private readonly string NoTracking = $"wayPoint pressed Start Flight but sees no tracking. Look in {name} first.";
-    private readonly string LookThere = $"Look in {name} first.";
-    private readonly string MayBeStarted = $"wayPoint may have pressed Start Flight. Look in {name} first.";
+    private readonly string LookThere = $"Look in {name} first. It may already be tracking.";
+    private readonly string MayBeStarted = $"The flight may already be started. Look in {name} first.";
 
     /// <summary>The one thing the pilot has to do before the flight moves; null while wayPoint goes on by itself.</summary>
     private string? NeedsYou(TrackerStep step, TrackerFacts f)
@@ -372,9 +372,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         return Needs + (f.Look switch
         {
             { Reach: WindowReach.TrayOnly } => $"open {name}'s window.",
-            // wayPoint's refresh did not open it, or it is not known as this flight's: an empty list has nothing to click.
+            // wayPoint's refresh did not open it, or it is not known as this flight's: an empty list has nothing to open.
             { Reach: WindowReach.Open, Page: TrackerPage.Flights, NoneListed: false, Question: false } when page is null || refresh.Made || refresh.State == State.Done
-                => $"click this flight's booking in {name}.",
+                => $"open this flight's booking in {name}.",
             { SignedOut: true } l when page is null && l.Button(TrackerStep.Continue) == ControlState.Missing
                 => $"sign in to {name} (this signs out your other PCs).",
             _ => page switch
@@ -495,12 +495,12 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>What the one press that is made waits for; null without one.</summary>
     private string? PressedNote(TrackerStep[] steps) => steps.Where(s => Of(s).State == State.Pressed).Select(s => s switch
     {
-        TrackerStep.Continue => $"wayPoint pressed Continue and waits for {name}'s main page.",
-        TrackerStep.Next => "wayPoint pressed Next and waits for the booking page.",
-        TrackerStep.Refresh => "wayPoint pressed refresh and waits for your booking to show.",
-        TrackerStep.Start => "wayPoint pressed start and waits for tracking.",
-        TrackerStep.Forward => "wayPoint pressed the one button of an extra page and waits for the next page.",
-        _ => $"wayPoint waits for {name} to finish the flight.",
+        TrackerStep.Continue => $"wayPoint pressed Continue. Waiting for {name}'s main page.",
+        TrackerStep.Next => "wayPoint pressed Next. Waiting for the booking page.",
+        TrackerStep.Refresh => "wayPoint pressed refresh. Waiting for your booking to show.",
+        TrackerStep.Start => $"wayPoint pressed Start Flight. Waiting for {name} to start tracking.",
+        TrackerStep.Forward => "wayPoint pressed the one button of an extra page. Waiting for the next page.",
+        _ => $"Waiting for {name} to finish the flight.",
     }).FirstOrDefault();
 
     /// <summary>Whether a look is due. False ends the turn with no process, log or window call.</summary>

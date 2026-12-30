@@ -121,18 +121,18 @@ public sealed class PegasusHandlingTests
     private const string PressRefresh = "wayPoint needs you: press refresh in Pegasus.";
     private const string PressNext = "wayPoint needs you: press Next, then Start Flight in Pegasus.";
     private const string PressStart = "wayPoint needs you: press Start Flight in Pegasus.";
-    private const string Click = "wayPoint needs you: click this flight's booking in Pegasus.";
+    private const string Click = "wayPoint needs you: open this flight's booking in Pegasus.";
     private const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
     private const string PressSubmit = "wayPoint needs you: press Submit in Pegasus.";
     private const string LandedElsewhere = "This flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.";
     private const string EndNotTold = "wayPoint can't tell whether this flight ended at its planned airport, so it sends no report. Finish it in Pegasus yourself.";
     private const string NoTracking = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
-    private const string MayBeStarted = "wayPoint may have pressed Start Flight. Look in Pegasus first.";
+    private const string MayBeStarted = "The flight may already be started. Look in Pegasus first.";
     private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
     private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
     private const string UnknownBooking = "wayPoint doesn't know this page of Pegasus. Press Start Flight there.";
-    private const string Hidden = "Pegasus runs but its window is hidden.";
-    private const string RefreshOut = "wayPoint pressed refresh and waits for your booking to show.";
+    private const string Hidden = "Pegasus is running, but its window is hidden.";
+    private const string RefreshOut = "wayPoint pressed refresh. Waiting for your booking to show.";
 
     [Fact]
     public void Unproven_names_are_never_pressed()
@@ -182,9 +182,11 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare);
         var round = 0;
-        foreach (var (step, look) in new[]
+        foreach (var (step, look, said) in new[]
         {
-            (TrackerStep.Continue, Notice), (TrackerStep.Refresh, Empty), (TrackerStep.Next, Pilot()), (TrackerStep.Start, Booking),
+            (TrackerStep.Continue, Notice, "wayPoint pressed Continue. Waiting for Pegasus's main page."), (TrackerStep.Refresh, Empty, RefreshOut),
+            (TrackerStep.Next, Pilot(), "wayPoint pressed Next. Waiting for the booking page."),
+            (TrackerStep.Start, Booking, "wayPoint pressed Start Flight. Waiting for Pegasus to start tracking."),
         })
         {
             run.Turn(look);
@@ -195,10 +197,10 @@ public sealed class PegasusHandlingTests
             run.Turn(look);
             Assert.Equal(step, run.Presses[^1]);
             Assert.Null(run.Handling.View);
+            Assert.Equal((said, true), (run.Line, (run.Handling.Words.Refresh ?? run.Handling.Words.Start)!.Works));
         }
         Assert.Equal([TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Presses);
         Assert.True(run.Handling.BookingShows);
-        Assert.Equal("wayPoint pressed start and waits for tracking.", run.Line);
         run.Facts = run.Facts with { Log = Log with { Tracked = 1 } };
         run.Turns(Booking, 3);
         Assert.Equal(4, run.Presses.Count);
@@ -673,7 +675,7 @@ public sealed class PegasusHandlingTests
         Assert.True(run.Until(TrackerStep.Refresh, Empty));
         Assert.True(run.Until(TrackerStep.Next, Pilot()));
         run.Turns(Loading, 10);
-        Assert.Equal("wayPoint pressed Next and waits for the booking page.", run.Line);
+        Assert.Equal("wayPoint pressed Next. Waiting for the booking page.", run.Line);
     }
 
     [Fact]

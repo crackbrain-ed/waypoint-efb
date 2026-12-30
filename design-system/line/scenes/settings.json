@@ -6090,13 +6090,13 @@
        "samples": [
         {
          "app": "wayPoint",
-         "title": "Refresh Example Tracker, your booking is ready",
-         "body": "In Example Tracker press refresh, so your booking shows.",
+         "title": "Refresh Example Tracker",
+         "body": "Your booking is ready.",
          "when": "19:21",
          "buttons": [
           "Open wayPoint"
          ],
-         "label": "Windows notification: Refresh Example Tracker, your booking is ready. In Example Tracker press refresh, so your booking shows."
+         "label": "Windows notification: Refresh Example Tracker. Your booking is ready."
         },
         {
          "app": "wayPoint",
