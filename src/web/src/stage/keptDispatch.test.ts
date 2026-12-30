@@ -1,6 +1,7 @@
 // What the page of today told before a flight and while Dispatch runs, on the line: how each ask ends, what is pressed at the airline, whose a
 // value is, what comes next, and which off blocks is shown. Only what is true: wayPoint "sees" where the core really looks.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { PlanAsk, Snapshot } from '../state.ts';
 import { dispatchViews } from '../testing/dispatchViews.ts';
@@ -38,8 +39,9 @@ test('F3: each ask says how it ends', () => {
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
     ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /Press I've booked it here after that: wayPoint then reads the plan\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Choose your flight in your browser.' }), /Nothing is read until you press\.$/],
     ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint will see a booking you make\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
-    ['the tracker', asks('vamsys-refresh'), /wayPoint can't check this\. Press Done when it is done\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
-    ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /wayPoint can't check this\.$/],
+    ['the tracker', asks('vamsys-refresh'), /^Your booking is ready\. wayPoint can't check this\. Press Done when it shows\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
+    ['at the brake, seen', asks('vamsys-pegasus-amber'), /or press Done if it is tracking\. wayPoint will see it\.$/], ['the start said done', asks('vamsys-pegasus-start', { line: "Pegasus hasn't started the flight. Start it there, or press Done again to close this." }), /to close this\. wayPoint will see it\.$/],
+    ['at the brake', asks('vamsys-pegasus-amber', { kind: 'done' }), /or press Done if it is tracking\. wayPoint can't check this\.$/],
   ];
   for (const [name, s, says] of cases) assert.match(second(s), says, name);
 });
@@ -51,6 +53,28 @@ test('a filing is looked for only until the aircraft moves', () => {
 });
 
 const NOT_PRESSED = { line: 'Example line.', activity: { at: 'pageChanged', since: '2026-01-10T10:00:00+00:00' } };
+test("the tracker's asks in the core's own words keep their title, also where a job stands beside them", () => {
+  const flow = readFileSync(new URL('../../../WayPoint.Core/Plans/PlanFlow.cs', import.meta.url), 'utf8');
+  const activity = { at: 'stopped', since: '2026-01-10T10:00:00+00:00' }, says = (s: Snapshot) => { const { text, second } = now(s).sentence!; return [text, second]; };
+  for (const [name, title, line, ends] of [
+    ['vamsys-refresh', 'Refresh Pegasus.', 'Your booking is ready.', "wayPoint can't check this. Press Done when it shows."], ['vamsys-pegasus-start', 'Start the flight in Pegasus.', 'Press Next, then Start Flight there.', 'wayPoint will see it.'],
+  ] as const) {
+    assert.ok(flow.includes(`"${line}"`), line);
+    for (const change of [{}, { activity }]) assert.deepEqual(says(asks(name, change)), [title, `${line} ${ends}`], name);
+  }
+  // What it says of the handling stands alone, and then the booking is named.
+  assert.deepEqual(says(asks('vamsys-refresh', { activity, line: 'wayPoint needs you: press refresh in Pegasus.' })), ['Press refresh in Pegasus.', 'Press Done when your booking shows.']);
+  assert.equal(second(asks('vamsys-refresh', { activity, line: 'wayPoint needs you: open wayPoint, or press refresh in Pegasus yourself.' })), 'Press Done when your booking shows.');
+  assert.equal(second(asks('vamsys-refresh', { activity, line: 'wayPoint needs you: refresh Pegasus so your booking shows.' })), 'Press Done when it shows.');
+  for (const line of ['The flight may already be started. Look in Pegasus first.', 'Look in Pegasus first. It may already be tracking.', 'Pegasus has another flight loaded, not this one. wayPoint presses nothing there.',
+    'Pegasus asks you something. Answer it there: wayPoint presses nothing until then.', "wayPoint needs you: open this flight's booking in Pegasus."]) {
+    const said = says(asks('vamsys-refresh', { activity, line })).join(' ');
+    assert.ok(said.endsWith("wayPoint can't check this.") && !/press Done/i.test(said), said);
+  }
+  // Only the refresh ends with a booking that shows.
+  for (const name of ['vatsim-submit', 'vatsim-connect'] as const) assert.doesNotMatch(second(asks(name, { kind: 'done', canDone: true })), /shows/, name);
+});
+
 test('risk 1: no line says that wayPoint sees what it can\'t', () => {
   const sees = /wayPoint will see (it|a booking)/;
   // The plugin of the network is off: the pilot says that it is done.

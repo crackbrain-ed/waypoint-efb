@@ -24041,8 +24041,8 @@
   "sentence": {
    "tone": "turn",
    "icon": "hand",
-   "words": "Refresh Pegasus, your booking is ready.",
-   "second": "In Pegasus press refresh, so your booking shows. wayPoint can't check this. Press Done when it is done.",
+   "words": "Refresh Pegasus.",
+   "second": "Your booking is ready. wayPoint can't check this. Press Done when it shows.",
    "tag": "Your turn",
    "work": true
   },
@@ -25017,7 +25017,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Start the flight in Pegasus.",
-   "second": "In Pegasus press Next, then Start Flight. wayPoint will see it.",
+   "second": "Press Next, then Start Flight there. wayPoint will see it.",
    "tag": "Your turn",
    "work": true
   },

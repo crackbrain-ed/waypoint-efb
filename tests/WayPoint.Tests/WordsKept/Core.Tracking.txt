@@ -1,12 +1,4 @@
-TrackerHandling.cs: "and waits for": wayPoint pressed Continue and waits for {}'s main page.
-TrackerHandling.cs: "and waits for": wayPoint pressed Next and waits for the booking page.
-TrackerHandling.cs: "and waits for": wayPoint pressed refresh and waits for your booking to show.
-TrackerHandling.cs: "and waits for": wayPoint pressed start and waits for tracking.
-TrackerHandling.cs: "and waits for": wayPoint pressed the one button of an extra page and waits for the next page.
-TrackerHandling.cs: "click": click this flight's booking in {}.
 TrackerHandling.cs: "may have pressed": wayPoint may have pressed Complete Flight.
-TrackerHandling.cs: "may have pressed": wayPoint may have pressed Start Flight.
 TrackerHandling.cs: "needs you": wayPoint needs you:
 TrackerHandling.cs: over 14 words: wayPoint can't tell whether this flight ended at its planned airport, so it sends no report.
-TrackerHandling.cs: over 14 words: wayPoint pressed the one button of an extra page and waits for the next page.
 TrackerHandling.cs: over 14 words: wayPoint presses nothing, as it can't tell whether this flight ended at its planned airport.

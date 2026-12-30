@@ -333,7 +333,7 @@ public sealed class PegasusHandlingHostTests
 
         var complete = await run.Ask("completePegasus");
         Assert.Equal(("seen", "Pegasus sent your report"), (complete.GetProperty("state").GetString(), complete.GetProperty("fact").GetString()));
-        Assert.Contains("wayPoint waits for Pegasus to finish the flight.", run.Lines);
+        Assert.Contains("Waiting for Pegasus to finish the flight.", run.Lines);
         Assert.Contains(run.Host.Log, l => l == "Pressing complete in Pegasus.");
         Assert.Contains(run.Host.Log, l => l == "Pressing submit in Pegasus.");
         Assert.DoesNotContain(run.Host.Log, l => l.Contains("No bookings", StringComparison.Ordinal) || l.Contains("No Flight", StringComparison.Ordinal));
@@ -377,7 +377,7 @@ public sealed class PegasusHandlingAskHostTests
     public async Task A_tray_only_pegasus_ends_in_the_ask_with_one_line_and_presses_nothing()
     {
         await using var run = await HandledRun.Start("tray");
-        const string line = "Pegasus runs but its window is hidden.";
+        const string line = "Pegasus is running, but its window is hidden.";
         await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
         var ask = await run.Ask("refreshPegasus");

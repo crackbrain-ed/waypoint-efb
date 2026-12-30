@@ -390,7 +390,7 @@ public class LockHostTests
 
     private static readonly string[] AirlineSecrets =
     [
-        "Book your flight in vAMSYS", "XEXA", "XEXB", "X-EXMP", "XTWN", "refreshPegasus", "Refresh Pegasus, your booking is ready",
+        "Book your flight in vAMSYS", "XEXA", "XEXB", "X-EXMP", "XTWN", "refreshPegasus", "Refresh Pegasus", "Your booking is ready.",
         "Start the flight in Pegasus", "Tracking started in Pegasus", "XAMPLE1", "Plan made",
     ];
 

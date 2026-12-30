@@ -855,7 +855,7 @@ public sealed partial class PlanFlow
             var (title, line) = Words(id, amber);
             if (Handling is { On: true } handled && AskIds.Tracker(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
             if (id == AskId.TrackerStart && ask is { Open: true, Doubted: true } && _readable
-                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or tap Done again to close this.";
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or press Done again to close this.";
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = ask.Open && FiledUnseen ? FiledUnseenWords : FilingLine(ask.Open, line);
             AskView view = new(AskIds.Shown(id), state, ask.Open && Unseen(id) ? "done" : ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
@@ -930,6 +930,8 @@ public sealed partial class PlanFlow
             + $"If it is {(_airline ? "your booking's" : "this flight's")}, press Use this plan.");
     }
 
+    private const string BookingReady = "Your booking is ready.";
+
     private (string Title, string Line) Words(AskId id, bool amber)
     {
         var origin = _picked?.Origin.Icao ?? (_start.From == "" ? "your departure airport" : _start.From);
@@ -950,10 +952,10 @@ public sealed partial class PlanFlow
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
             AskId.SubmitFiling => ("File your flight plan", FileYourself),
-            AskId.TrackerRefresh => ($"Refresh {TheTracker}, your booking is ready", $"In {TheTracker} press refresh, so your booking shows."),
+            AskId.TrackerRefresh => ($"Refresh {TheTracker}", BookingReady),
             AskId.TrackerStart => ($"Start the flight in {TheTracker}", amber
-                ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."
-                : $"In {TheTracker} press Next, then Start Flight."),
+                ? $"wayPoint needs you: start the flight in {TheTracker} now, or press Done if it is tracking."
+                : "Press Next, then Start Flight there."),
             AskId.TrackerComplete when Handling is null && TrackerPressed(TrackerStep.Submit) => ($"Look at your report in {TheTracker}",
                 $"wayPoint pressed Submit in {TheTracker} for this flight. Look there before you press anything."),
             AskId.TrackerComplete => ($"Complete the flight in {TheTracker}", $"In {TheTracker} press Complete Flight, then Submit. wayPoint never files it for you."),
