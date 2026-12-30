@@ -6,6 +6,7 @@ import type { Slip } from './slip.ts';
 
 export const streamWords = { wind: 'the wind on the way: wider and quicker is stronger', atc: 'ATC online' };
 interface Span { from: number; to: number }
+type On = Pick<Slip, 'moments' | 'base' | 'end' | 'fields'>;
 export interface Stream {
   wind: { at: number; kt: number | null }[];
   most: { at: number; text: string; short: string } | null;
@@ -19,7 +20,7 @@ export interface Stream {
 }
 
 /** The wind of every minute in the air, and that of the touchdown. A value between two like itself adds nothing. */
-function windOf(moments: FlightMoments, slip: Pick<Slip, 'moments' | 'base' | 'end'>): Stream['wind'] {
+function windOf(moments: FlightMoments, slip: On): Stream['wind'] {
   const { touchdown, marks } = moments, [, , { flown: up }, { flown: down }] = slip.moments, shift = (Date.parse(moments.from) - slip.base) / 60_000;
   if (up === null || down === null) return [];
   const end = marks.touchdown === null || touchdown.along === null ? null : Math.min(down, marks.touchdown + shift);
@@ -36,7 +37,7 @@ function mostOf(wind: Stream['wind']): Stream['most'] {
 }
 const missing = (what: string, ...sides: ToldSide[]) => ({ what, kept: !sides.every((s) => s.reason === 'notKept') });
 
-export function streamOf(moments: FlightMoments, slip: Pick<Slip, 'moments' | 'base' | 'end'>): Stream {
+export function streamOf(moments: FlightMoments, slip: On): Stream {
   const { rough: { stretch, told, came, met }, rows, atc, from, reason } = moments, shift = (Date.parse(from) - slip.base) / 60_000, [, , { flown: up }, { flown: down }] = slip.moments;
   const wind = windOf(moments, slip), most = mostOf(wind), places = placesOf(moments, slip), end = slip.end ?? places.at(-1)?.at ?? 0;
   const span = (s: Span): Span => ({ from: Math.max(0, s.from + shift), to: Math.min(end, s.to + shift) });

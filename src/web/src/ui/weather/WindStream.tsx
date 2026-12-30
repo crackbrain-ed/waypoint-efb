@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useMoves } from '../lib/moves.ts';
-import type { Point } from '../lib/chart.ts';
+import { firstOf, type Point } from '../lib/chart.ts';
 
 /** A place along something flown with the wind along the way there, in knots: above 0 from behind. */
 export interface StreamPoint extends Point { kt: number }
@@ -83,7 +83,7 @@ export function Streaks({ layers, few }: { layers: readonly Layer[]; few?: boole
 export function lay(points: readonly StreamPoint[]) {
   const ends = points.reduce<number[]>((all, p, i) => [...all, i ? all[i - 1] + Math.hypot(p.x - points[i - 1].x, p.y - points[i - 1].y) : 0], []), long = ends.at(-1) ?? 0;
   const at = (s: number): StreamPoint => {
-    const found = ends.findIndex((end) => end >= s), i = found < 0 ? points.length - 1 : Math.max(1, found), [a, b] = [points[i - 1], points[i]], share = (s - ends[i - 1]) / (ends[i] - ends[i - 1] || 1), to = (from: number, end: number) => from + (end - from) * share;
+    const i = Math.max(1, Math.min(points.length - 1, firstOf(ends.length, (n) => ends[n] >= s))), [a, b] = [points[i - 1], points[i]], share = (s - ends[i - 1]) / (ends[i] - ends[i - 1] || 1), to = (from: number, end: number) => from + (end - from) * share;
     return { x: to(a.x, b.x), y: to(a.y, b.y), kt: to(a.kt, b.kt) };
   };
   const turn = (s: number) => { const [a, b] = [at(Math.max(0, s - 5)), at(Math.min(long, s + 5))]; return Math.atan2(b.y - a.y, b.x - a.x); };

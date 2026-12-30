@@ -23,7 +23,7 @@ export function drawnTop(of: (pressed: MeasureId | null) => LastFlight, from: Pa
   return {
     ...last, id, strip: strip && { ...stripWords, ...strip, value: chosen?.id ?? null },
     ...(chosen && { chosen: { last: chosen.last && { ...chosen.last, label: dotsSay(chosen.last.title)(chosen.last.points.length), signs: chosenWords.signs }, open: chosenWords.open, ask: chosen.ask?.text ?? null, back: first.lead.landing || !from?.usual.stoodOut ? chosenWords.first : chosenWords.back } }),
-    slip: slip && { ...slipWords, ...slip, ...(stream && { stream: { ...stream, notes: undefined } }), notes: [...slip.notes, ...stream?.notes ?? []], cities: { from: city(ends.from), to: city(ends.to) } }, ...(part && { part }), stands: place?.at ?? null, here: place?.part ?? null,
+    slip: slip && { ...slipWords, ...slip, ...(stream && { stream: { ...stream, notes: undefined } }), notes: [...slip.notes, ...stream?.notes ?? []], cities: { from: city(ends.from), to: city(ends.to) } }, ...(part && { part }), stands: place?.at ?? null, high: here ? here.over : place?.ground ? 0 : undefined, here: place?.part ?? null,
     ...(slip && { now: {
       wind: says?.wind ?? null,      values: says?.values ?? (place ? [timeAt(slip.base, place.at)] : []), ground: place?.ground === true, says: says?.says ?? [],
       ...(says && { moves: { from: places[0].at, to: places.at(-1)!.at, now, name: minuteWords.control, words: says.words } }),

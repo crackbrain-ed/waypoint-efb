@@ -738,6 +738,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "mark": {
      "kind": "stretch",
      "plan": 153,
@@ -990,6 +1000,7 @@
     }
    },
    "stands": 159,
+   "high": 36000,
    "here": "air",
    "now": {
     "wind": {
@@ -2174,6 +2185,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "mark": {
      "kind": "part",
      "part": "before"
@@ -2422,6 +2443,7 @@
     }
    },
    "stands": 32,
+   "high": 0,
    "here": "before",
    "now": {
     "wind": null,
@@ -3601,6 +3623,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 59,
+      "feet": 500
+     },
+     {
+      "at": 160,
+      "feet": 500
+     }
+    ],
     "farthest": "air",
     "parts": {
      "before": {
@@ -3845,6 +3877,7 @@
     }
    },
    "stands": 160,
+   "high": 0,
    "here": "in",
    "now": {
     "wind": {
@@ -4860,6 +4893,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "farthest": "before",
     "parts": {
      "before": {
@@ -5104,6 +5147,7 @@
     }
    },
    "stands": 32,
+   "high": 0,
    "here": "before",
    "now": {
     "wind": null,
@@ -5885,6 +5929,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "farthest": "before",
     "parts": {
      "before": {
@@ -6129,6 +6183,7 @@
     }
    },
    "stands": 32,
+   "high": 0,
    "here": "before",
    "now": {
     "wind": null,
@@ -6952,6 +7007,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "farthest": "before",
     "parts": {
      "before": {
@@ -7196,6 +7261,7 @@
     }
    },
    "stands": 32,
+   "high": 0,
    "here": "before",
    "now": {
     "wind": null,
@@ -8374,6 +8440,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "mark": {
      "kind": "stretch",
      "plan": 153,
@@ -8626,6 +8702,7 @@
     }
    },
    "stands": 159,
+   "high": 36000,
    "here": "air",
    "now": {
     "wind": {
@@ -9833,6 +9910,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 59,
+      "feet": 500
+     },
+     {
+      "at": 160,
+      "feet": 500
+     }
+    ],
     "mark": {
      "kind": "point",
      "at": 157.65196662693683,
@@ -10083,6 +10170,7 @@
     }
    },
    "stands": 158,
+   "high": 710,
    "here": "air",
    "now": {
     "wind": {
@@ -10105,7 +10193,7 @@
       "name": "Height",
       "air": true,
       "text": "about 1,200 ft",
-      "under": "above sea level"
+      "under": "above sea level, 700 ft above the field"
      },
      {
       "id": "speed",
@@ -10132,7 +10220,7 @@
      "to": 166,
      "now": 158,
      "name": "The minutes of this flight",
-     "words": "Time 08:38Z. Stage Approach. Height about 1,200 ft, above sea level. Over the ground 168 kt. Wind 8 kt ahead, 8 kt from the right, told 18 kt ahead. ATC where you were XEXA_TWR"
+     "words": "Time 08:38Z. Stage Approach. Height about 1,200 ft, above sea level, 700 ft above the field. Over the ground 168 kt. Wind 8 kt ahead, 8 kt from the right, told 18 kt ahead. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -11262,6 +11350,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 59,
+      "feet": 500
+     },
+     {
+      "at": 160,
+      "feet": 500
+     }
+    ],
     "mark": {
      "kind": "point",
      "at": 160,
@@ -11512,6 +11610,7 @@
     }
    },
    "stands": 160,
+   "high": 0,
    "here": "in",
    "now": {
     "wind": {
@@ -12695,6 +12794,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 59,
+      "feet": 500
+     },
+     {
+      "at": 160,
+      "feet": 500
+     }
+    ],
     "farthest": "air",
     "parts": {
      "before": {
@@ -12939,6 +13048,7 @@
     }
    },
    "stands": 160,
+   "high": 0,
    "here": "in",
    "now": {
     "wind": {
@@ -13755,6 +13865,16 @@
      }
     ],
     "plan": [],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "farthest": null,
     "parts": {
      "before": {
@@ -13991,6 +14111,7 @@
     }
    },
    "stands": 179,
+   "high": 0,
    "here": "in",
    "now": {
     "wind": {
@@ -14925,6 +15046,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 59,
+      "feet": 500
+     },
+     {
+      "at": 160,
+      "feet": 500
+     }
+    ],
     "farthest": "air",
     "parts": {
      "before": {
@@ -15171,6 +15302,7 @@
     }
    },
    "stands": 160,
+   "high": 0,
    "here": "in",
    "now": {
     "wind": {
@@ -16353,6 +16485,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "farthest": "before",
     "parts": {
      "before": {
@@ -16597,6 +16739,7 @@
     }
    },
    "stands": 179,
+   "high": 0,
    "here": "in",
    "now": {
     "wind": {
@@ -17544,6 +17687,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "mark": {
      "kind": "stretch",
      "plan": 153,
@@ -17790,6 +17943,7 @@
     }
    },
    "stands": 159,
+   "high": 36000,
    "here": "air",
    "now": {
     "wind": {
@@ -19874,6 +20028,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "mark": {
      "kind": "point",
      "at": 179,
@@ -20125,6 +20289,7 @@
    },
    "part": "out",
    "stands": 71,
+   "high": 0,
    "here": "out",
    "now": {
     "wind": null,
@@ -21342,6 +21507,16 @@
       "height": 0
      }
     ],
+    "fields": [
+     {
+      "at": 78,
+      "feet": 500
+     },
+     {
+      "at": 179,
+      "feet": 500
+     }
+    ],
     "mark": {
      "kind": "stretch",
      "plan": 153,
@@ -21595,6 +21770,7 @@
    },
    "part": "before",
    "stands": 32,
+   "high": 0,
    "here": "before",
    "now": {
     "wind": null,

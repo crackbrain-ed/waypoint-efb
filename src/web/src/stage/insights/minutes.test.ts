@@ -48,6 +48,7 @@ test('risks 1 and 2: at every row, in every part and at each of its edges the pl
       assert.equal(place.part, OF_STAGE[text('stage')] ?? 'before', of);
       const down = row.name ? true : row.ground ?? place.part !== 'air';
       assert.equal(place.ground, down, of);
+      assert.ok(down ? place.over === 0 : (place.over === null) === (row.height === null), of);
       assert.equal(text('height'), down ? 'on the ground' : row.height === null ? 'not known' : `about ${formatNumber(Math.round(row.height / 100) * 100)} ft`, of);
     });
     assert.deepEqual(PARTS.filter((part) => spanOf(slip.moments, part)), moves, name);

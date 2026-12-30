@@ -47,7 +47,7 @@ interface HeroProps extends Pick<TabProps, 'down' | 'lost' | 'flightPage' | 'mom
 }
 export function Hero({ id, of, from, page, newest, head, wire, headId, own, down, lost, flightPage, moments, children }: HeroProps) {
   const [value, setValue] = useOwn('last.value', id), [picked, setPart] = useOwn('last.part', id), [moved, move] = useOwn('last.at', id), phone = usePhone();
-  const place = useRef<HTMLElement>(null), hold = useSteady(place), last = of(value as MeasureId | null), slip = last?.slip, base = slip?.base, end = slip?.end ?? null, times = slip?.moments.map((m) => m.flown).join();
+  const place = useRef<HTMLElement>(null), hold = useSteady(place), last = of(value as MeasureId | null), slip = last?.slip, base = slip?.base, end = slip?.end ?? null, times = slip && [...slip.moments.map((m) => m.flown), ...slip.fields.map((f) => f.feet)].join();
   const part = slip && picked !== null && (picked === 'stand' ? slip.parts.stand : picked in slip.parts) ? picked as Part : null;
   // The larger answer, asked for once there is a drawing for it.
   const drawn = !!slip, { told, failed, again } = useRead(useCallback(() => (drawn ? moments(id) : never()), [drawn, moments, id]), newest);
@@ -80,7 +80,7 @@ export function Hero({ id, of, from, page, newest, head, wire, headId, own, down
           {slip ? (
             <EveningSlip {...slipWords} {...slip} stream={stream ?? undefined} cities={{ from: drawing(last.ends.from), to: drawing(last.ends.to) }} value={part} here={here?.part ?? null} press={`${wire}.part`}
               onPick={(one) => { const close = one === part; setPart(close ? null : one); if (!close && spanOf(slip.moments, one)) move(one); }}
-              aircraft={here?.at ?? null} moves={now ? { at: places.map((p) => p.at), now: at, name: minuteWords.control, words: now.words, press: `${wire}.move`, onPick: (to) => go(`${to}`) } : undefined}
+              aircraft={here?.at ?? null} high={row ? row.over : here?.ground ? 0 : undefined} moves={now ? { at: places.map((p) => p.at), now: at, name: minuteWords.control, words: now.words, press: `${wire}.move`, onPick: (to) => go(`${to}`) } : undefined}
               now={{ wire: `${wire}.now`, wind: now?.wind ?? null, values: now ? now.values : here ? [timeAt(base!, here.at)] : [], ground: here?.ground === true, children: (
                 <>
                   {now?.says.map((text) => <p className="wl-page-logbook__quiet" key={text}>{text}</p>)}
