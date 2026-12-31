@@ -237,6 +237,7 @@
     "MsfsLoadingTests": ["flight", "network"],
     "Net.NothingRealTests": ["net", "flight", "plan", "pegasus", "network", "start"],
     "Net.RunnerTests": ["net", "flight", "plan", "pegasus", "network", "start"],
+    "NextMovementTests": ["flight", "pegasus"],
     "NotifyTestTests": ["start", "answers"],
     "OpenPegasusTests": "pegasus",
     "PegasusHandlingAskHostTests": "pegasus",

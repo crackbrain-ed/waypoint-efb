@@ -88,7 +88,7 @@ public sealed partial class SessionWorker
         await _trackerLog.WaitAsync(_stop.Token);
         try
         {
-            var (awaited, offBlocks, held) = await Command((s, _) => s.HoldsFlight(watch) ? (s.ReportAwaited, s.OffBlocksAt, s.AsksHeld) : default);
+            var (awaited, offBlocks, held) = await Command((s, _) => s.HoldsFlight(watch) ? (s.ReportAwaited, s.OffBlocksAt, s.AsksHeld) : (s.OvertakenLog(watch) is not null, null, false));
             var seen = await tracking.ReadAsync(watch, _stop.Token, awaited, offBlocks);
             if (held && seen.Readable) seen = seen with { NothingHeld = await tracking.NothingHeldAsync(_stop.Token) };
             await Command((s, now) => { s.TrackerArrived(watch, seen, now); return true; });
@@ -100,11 +100,13 @@ public sealed partial class SessionWorker
     {
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_handlingFrom);
         var taken = _trackerTaken;
-        var (watch, id, called, roles, flight) = await Command((s, now) =>
+        var (watch, id, called, roles, flight, overtaken) = await Command((s, now) =>
         {
             var watch = Acts && s.TrackerWants(now, Elapsed()) ? s.TrackerWatch() : null;
-            return (watch, s.TrackerId, s.TrackerName, watch is null ? null : s.TrackerOf(watch), s.TrackedFlight());
+            return (watch, s.TrackerId, s.TrackerName, watch is null ? null : s.TrackerOf(watch), s.TrackedFlight(),
+                Acts && watch is null ? s.OvertakenWants(now, Elapsed()) : null);
         });
+        if (overtaken is not null) await FollowOvertaken(plans, parts, overtaken, Elapsed);
         // No setting, no flight, nothing left to do: no process, log or window call.
         if (watch is null || id is null) return;
         var leaving = await Command((_, _) => _busy.Contains(id));
@@ -159,6 +161,16 @@ public sealed partial class SessionWorker
             _pressing = null;
             return true;
         });
+    }
+
+    /// <summary>The report of the flight before is on its way out, and another flight began: it is only looked at.</summary>
+    private async Task FollowOvertaken(WorkerPlans plans, HandlingParts parts, OvertakenLook old, Func<TimeSpan> elapsed)
+    {
+        if (plans.Tracking.FirstOrDefault(t => t.Program == old.Tracker) is { } tracking) await ReadTrackerAsync(tracking, old.FlightId);
+        var (log, leaving) = await Command((s, _) => (s.OvertakenLog(old.FlightId), _busy.Contains(old.Tracker)));
+        var running = leaving ? false : (await Task.Run(() => plans.Watch.Running([old.Tracker]), _stop.Token)).GetValueOrDefault(old.Tracker);
+        var look = running == false ? new(WindowReach.NotRunning) : await Look(parts, old.Called, old.Roles, old.Flight);
+        await Command((s, now) => { s.OvertakenSeen(old.FlightId, running, look, log, now, elapsed()); return true; });
     }
 
     /// <summary>The pilot's switches as they are saved now. The report has one of its own beside the first.</summary>

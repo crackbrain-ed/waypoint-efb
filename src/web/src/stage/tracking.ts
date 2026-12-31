@@ -1,11 +1,14 @@
 // The recorder of the flight, beside the apps: what it does, since when, and what begins and ends it. That it fails has its own line over
 // every page.
 import { endOf } from '../flightEnd.ts';
+import { screenStage } from '../flightScreen.ts';
 import type { Snapshot } from '../state.ts';
 import { formatAge, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { ofLast } from './beforeCases.ts';
 import { withCall } from './dispatch.ts';
+import type { StageButton } from './buttons.ts';
 import { question } from './drawing.ts';
 import type { StageDrawing } from './model.ts';
 import { row, type StageRow } from './more.ts';
@@ -33,6 +36,14 @@ function noteOf(s: Snapshot): string | null {
 export function trackingRow(s: Snapshot, lost: boolean): StageRow {
   const note = noteOf(s);
   return row('more.tracking', 'Flight tracking', `${asRead(s, lost, stateOf(s, lost))}.${note ? ` ${note}` : ''}`);
+}
+
+/** A flight that began by itself over the end of the one before: until it leaves the stand, that one's report keeps its presses here. */
+export function withLastReport(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
+  const last = page.lost || !live.flightId(s) || live.start(s) || screenStage(s) !== 'prepare' ? undefined : ofLast(s).find((x) => x.id === 'unsent');
+  if (!last || !d.sentence) return d;
+  const [open, sent, without] = ([[last.press, 'external'], [last.links[0], 'check'], [last.links[1], 'skipped']] as const).map(([l, icon]) => (l ? { press: l.press as StageButton['press'], label: l.text, icon, args: l.args ?? {}, disabled: false } : null));
+  return withCall({ ...d, over: [...(d.over ?? []), { ...question('lastReport', last.sentence, [sent, without].filter((x) => x !== null)), filled: open }] });
 }
 
 /** The app that follows the flight for the airline stopped. The question whether it goes back or elsewhere is answered in one glance, so it comes first. */

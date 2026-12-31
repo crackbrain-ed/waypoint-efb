@@ -160,7 +160,7 @@ function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | n
 }
 
 /** What is left of the last flight. While its report was not seen as sent, looking in its tracker is the button and Dispatch the quiet one beside it. It stands whatever is chosen for the next one. */
-function ofLast(s: Snapshot): BeforeCase[] {
+export function ofLast(s: Snapshot): BeforeCase[] {
   const out: BeforeCase[] = [], unsent = live.unsentReport(s), flight = live.unsentReportFlight(s), still = live.stillConnected(s), tracker = live.unsentReportTracker(s);
   // The tracker of that flight, which may be another one than today's.
   const its = (text: string) => (tracker && knownTool(tracker) && roleOf(tracker) === 'tracker' ? text.replace('{tracker}', () => calledOf(tracker)) : say(text));

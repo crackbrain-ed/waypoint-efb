@@ -1,4 +1,5 @@
 using WayPoint.App;
+using WayPoint.Core.Session;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -56,4 +57,13 @@ public sealed class ExitQuestionTests
         Assert.StartsWith("Your flight was last saved at 27 Sep, 23:50Z,", ExitQuestion.NotSaved(now.AddHours(-10).AddMinutes(-55), now));
         Assert.Equal("Your flight is not saved yet, and wayPoint keeps trying to save it. It is lost when you exit. That can't be taken back.", ExitQuestion.NotSaved(null, now));
     }
+
+    [Theory]
+    [InlineData(false, true, false, "XAMPLE1", "The report for XAMPLE1 was not seen as sent. wayPoint doesn't send it once you exit.")]
+    [InlineData(false, true, true, "XAMPLE1", "The report for XAMPLE1 may already be sent. Look in Pegasus before you exit.")]
+    [InlineData(true, true, true, "", "Your report may already be sent. Look in Pegasus before you exit.")]
+    [InlineData(true, true, false, "XAMPLE1", "The report for XAMPLE1 waits for your answer. wayPoint asks again when you start it.")]
+    [InlineData(true, false, false, "", "How your flight ended waits for your answer. wayPoint asks again when you start it.")]
+    public void It_says_what_of_the_end_is_open(bool asks, bool report, bool mayBeSent, string callsign, string says) =>
+        Assert.Equal(says, ExitQuestion.EndOpen(new(asks, report, mayBeSent, callsign, "Pegasus")));
 }
