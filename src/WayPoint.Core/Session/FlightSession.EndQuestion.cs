@@ -118,7 +118,7 @@ public sealed partial class FlightSession
         return CommandResult.Ok;
     }
 
-    private ClientHandling? ToDisconnectAtEnd(ClientState link) => EndHeld() is not null && Connecting() is { } handling
+    private ClientHandling? ToDisconnectAtEnd(ClientState link) => EndHeld() is not null && Connecting(onPress: true) is { } handling
         && handling.At(false) != ClientAt.Sent && ClientHandling.Ours(link, Plan?.Picked?.Callsign) ? handling : null;
 
     /// <summary>"Disconnect now" beside the question, which stays. Saved before it goes out.</summary>
