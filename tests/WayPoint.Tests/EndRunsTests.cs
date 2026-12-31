@@ -371,6 +371,6 @@ public sealed class EndRunsTests : EndRunsSetUp
     [
         "EndJudge.cs 2", "FlightSession.Airline.cs 2", "FlightSession.Away.cs 4", "FlightSession.Backup.cs 1", "FlightSession.Book.cs 1", "FlightSession.Brief.cs 2", "FlightSession.Client.cs 1",
         "FlightSession.End.cs 7", "FlightSession.EndQuestion.cs 1", "FlightSession.EndRuns.cs 3", "FlightSession.Found.cs 1", "FlightSession.Network.cs 2", "FlightSession.RealWorld.cs 1", "FlightSession.Steps.cs 1",
-        "FlightSession.Weather.cs 1", "FlightSession.cs 20", "FlightStore.cs 1", "HistoryFlights.cs 1", "KeepAwakeRule.cs 1", "Snapshot.cs 1",
+        "FlightSession.Weather.cs 1", "FlightSession.cs 21", "FlightStore.cs 1", "HistoryFlights.cs 1", "KeepAwakeRule.cs 1", "Snapshot.cs 1",
     ];
 }

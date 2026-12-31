@@ -36,6 +36,8 @@
   "POST /api/flights/{id}/done",
   "POST /api/flights/{id}/emergency/{turn}",
   "POST /api/flights/{id}/end",
+  "POST /api/flights/{id}/end-correction",
+  "POST /api/flights/{id}/end-correction/undo",
   "POST /api/flights/{id}/end-now",
   "POST /api/flights/{id}/end-question/disconnect",
   "POST /api/flights/{id}/end-question/later",

@@ -32,7 +32,7 @@ public sealed partial class FlightSession
                 if (flight is not { Status: FlightStatus.Incomplete, Active: false }
                     || (flight.State.Booking is null && flight.State.Filing?.PressedAt is null && flight.State.Client is null)) break;
             }
-            if (newest is null || flight is null || flight.Source != _source || !EndJudge.InLogbook(flight) || EndJudge.NotAsPlanned(flight.State.End) is not null) return null;
+            if (newest is null || flight is null || flight.Source != _source || !EndJudge.InLogbook(flight) || EndJudge.NotAsPlanned(EndJudge.Told(flight)) is not null) return null;
             var held = PlanOf(flight, _recorder.Store.LoadPlan(newest.Id));
             unread = held.Unread;
             _arrivalReader = ReaderOf(Scenarios.Of(flight.Start));

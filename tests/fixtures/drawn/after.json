@@ -18,6 +18,7 @@
   "deb.air",
   "deb.approach",
   "deb.block",
+  "deb.end",
   "deb.evening",
   "deb.first",
   "deb.fuel",
@@ -139,6 +140,13 @@
   "evt.site",
   "evt.smaller",
   "evt.turn",
+  "fix.airport",
+  "fix.close",
+  "fix.end",
+  "fix.open",
+  "fix.report",
+  "fix.save",
+  "fix.undo",
   "flows.add.browse",
   "flows.add.close",
   "flows.add.list",
@@ -212,8 +220,8 @@
   "Running now": []
  },
  "scenes": {
-  "pc": 236,
-  "device": 253,
+  "pc": 264,
+  "device": 281,
   "book": 3
  }
 }

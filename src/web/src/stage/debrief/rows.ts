@@ -30,3 +30,13 @@ export interface Below {
   evening: { text: string; how: How } | null;
   summary: { lines: { id: string; text: string }[]; foot: string | null } | null;
 }
+/** How it ended, as ui/lib/endSaid.tsx draws it. */
+export interface EndLines { title: string; rows: { id: string; name: string | null; seen: string | null }[]; said: string | null; fix: string }
+interface Named { id: string; text: string }
+export interface EndAskView {
+  title: string; note: string;
+  end: { label: string; value: string | null; options: Named[]; words: { close: string; reading: string; none: string; most: string; count: (rows: number) => string }; placeholder: string };
+  airport: { label: string; hint: string; value: string } | null;
+  report: { label: string; value: string | null; options: [Named, Named] } | null;
+  save: string; undo: string | null; close: string;
+}

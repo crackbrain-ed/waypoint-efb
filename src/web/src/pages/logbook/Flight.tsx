@@ -8,6 +8,8 @@ import { Icon } from '../../ui/base/Icon.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { RunwayView } from '../../ui/data/RunwayView.tsx';
 import { ScoreBar } from '../../ui/data/ScoreBar.tsx';
+import { EndSaid } from '../../ui/lib/endSaid.tsx';
+import { useEndFix } from '../debrief/useEndFix.tsx';
 import { Safe } from '../Safe.tsx';
 import { Beside } from './Beside.tsx';
 import { Hero } from './Hero.tsx';
@@ -85,7 +87,7 @@ function Real({ page }: Below) {
 const BELOW = { told: Met, score: Score, runway: Runway, gaps: Gaps, real: Real };
 const Part = ({ id, ...told }: Below & { id: keyof typeof BELOW }) => { const Draw = BELOW[id]; return <Safe part={`flight.${id}`} on={told.page}><Draw {...told} /></Safe>; };
 
-export default function Flight({ view, sub, from, up, open, beside, down, lost, flightPage, moments, debrief }: TabProps) {
+export default function Flight({ view, sub, from, up, open, beside, down, lost, flightPage, moments, debrief, actions, again: anew }: TabProps) {
   const id = sub.flight!;
   const read = useCallback(async (): Promise<Told | { none: string }> => {
     try {
@@ -102,6 +104,8 @@ export default function Flight({ view, sub, from, up, open, beside, down, lost, 
   const newest = `${view.logbook[0]?.id} ${view.waiting}`, { told, failed, again } = useRead(read, newest), there = told && 'page' in told ? told : null, none = told && 'none' in told ? told.none : null;
   useReading(!told && !failed);
   const last = there && flightHero(there.page, there.d, view), turn = (to: string) => beside({ tab: 'logbook', flight: to });
+  // Every figure counts it: the book is read again too.
+  const fix = useEndFix(id, there?.d?.end ?? null, { actions, lost, again: () => { again(); anew(); } });
   return (
     <>
       <div className="wl-page-insights-flight">
@@ -121,6 +125,7 @@ export default function Flight({ view, sub, from, up, open, beside, down, lost, 
               </div>
             )}
             {there && <div className="wl-page-insights__presses"><Button kind="quiet" press="fl.open" onPress={() => open(id)}>{words.open}</Button></div>}
+            {fix.end && <div data-v="fl.end"><EndSaid {...fix.end} /></div>}
           </Hero></Safe>
           {there && (
             <>
@@ -132,6 +137,7 @@ export default function Flight({ view, sub, from, up, open, beside, down, lost, 
         </div>
       </div>
       {there && <div data-v="fl.how"><Measured {...howFlight(there.page, view)} /></div>}
+      {fix.ask}
     </>
   );
 }
