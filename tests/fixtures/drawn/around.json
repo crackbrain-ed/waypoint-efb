@@ -71,6 +71,7 @@
   "foot.vis",
   "foot.wind",
   "foot.zulu",
+  "gate.kept",
   "going.said",
   "going.sign",
   "hand.line",
@@ -201,6 +202,7 @@
   "away.now",
   "away.stay",
   "close.keep",
+  "close.now",
   "close.setting",
   "dis.again",
   "dis.copy",
@@ -316,6 +318,7 @@
   "more.open",
   "more.record",
   "more.stop",
+  "more.tonight",
   "more.value",
   "nav.place",
   "net.menu",
@@ -358,8 +361,8 @@
   ]
  },
  "scenes": {
-  "pc": 505,
-  "device": 526,
+  "pc": 507,
+  "device": 528,
   "book": 0
  }
 }

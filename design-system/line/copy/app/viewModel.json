@@ -70,6 +70,7 @@
   "in {secondsLeft} s",
   "MSFS closed. wayPoint doesn't know if it is back, so it waits before closing your apps.",
   "MSFS closed. Closing your apps.",
+  "Closing your apps.",
   "Still open: {name}",
   "MSFS closed. Your apps stay open: wayPoint doesn't know if a flight is under way.",
   "Passing Pegasus's notice",

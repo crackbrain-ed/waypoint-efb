@@ -184,21 +184,24 @@ export function listed(names: readonly string[]): string {
   return rest > 0 ? `${first} and ${rest} more` : first ? `${first} and ${last}` : last;
 }
 
+/** What Windows will ask about before the apps close. With the setting off it asks nothing. */
+export function windowsAsks({ setup, closing }: Snapshot): string {
+  const asked = setup.closeAdministrators ? closing?.administrator ?? [] : [];
+  return asked.length ? `Windows will ask once for administrator rights, to close ${listed(asked.map(name))}.` : '';
+}
+
 /** The line about closing the tools. None with the socket lost: the number would be old and the button could not reach wayPoint. */
 export function closingBanner(s: Snapshot | null, socketLost: boolean, keep: (round: number) => void): BannerText | null {
   const c = s?.closing;
   if (!c || socketLost) return null;
   const action = { label: 'Keep them open', run: () => keep(c.round) };
   switch (c.state) {
-    case 'countdown': {
-      // With the setting off Windows asks nothing.
-      const asked = s.setup.closeAdministrators ? c.administrator ?? [] : [];
-      return { ...needsYou('MSFS closed. Closing your apps', asked.length ? `Windows will ask once for administrator rights, to close ${listed(asked.map(name))}.` : ''), id: 'closing', count: ` in ${c.secondsLeft} s`, action };
-    }
+    case 'countdown':
+      return { ...needsYou('MSFS closed. Closing your apps', windowsAsks(s)), id: 'closing', count: ` in ${c.secondsLeft} s`, action };
     case 'held':
       return { ...needsYou("MSFS closed. wayPoint doesn't know if it is back, so it waits before closing your apps.", ''), id: 'closing', action };
     case 'closing':
-      return info('MSFS closed. Closing your apps.');
+      return info(s.sim.state === 'off' ? 'MSFS closed. Closing your apps.' : 'Closing your apps.');
     case 'left':
       return info(`Still open: ${c.tools.map(name).join(', ')}`,
         c.tools.map((t) => `${name(t)}: ${leftOpenReason(t, s.setup.closeAdministrators === true)}.`).join(' '));

@@ -5,11 +5,12 @@ import { appsOut, asksWindows, refused, crashed, changed, otherHasHand, closing,
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
-import type { PluginCatalogue, Snapshot } from '../state.ts';
+import type { ClosingView, PluginCatalogue, Snapshot } from '../state.ts';
 import { learn } from '../tools.ts';
 import { closingBanner } from '../viewModel.ts';
 import { close } from '../testing/dom.ts';
 import { after } from 'node:test';
+import { moreOf } from './dialogs.ts';
 import { lineText, linesOf, type AroundPage, type LinePress } from './around.ts';
 
 after(close);
@@ -160,6 +161,10 @@ test('the countdown names what Windows will ask about, and only with the setting
   assert.equal(at(asksWindows(false))[2], undefined);
   const none = asksWindows(); delete none.closing!.administrator;
   assert.equal(at(none)[2], undefined);
+  // The press after "Stop for tonight" brings the same question.
+  const asks = (on: boolean) => { const s = asksWindows(on); s.closing = { ...s.closing!, state: 'asks', secondsLeft: null, stays: { booking: true, flightPlan: false, disconnects: false } }; return at(s); };
+  assert.deepEqual(asks(true), ['Stopped for tonight.', undefined, 'Your booking stays. Windows will ask once for administrator rights, to close Example Tracker and Example Weather.']);
+  assert.equal(asks(false)[2], 'Your booking stays.');
 });
 
 test('the setting is offered on the PC while it is off, and only for an app it would close', () => {
@@ -181,6 +186,33 @@ test('with the setting on, an app left open says why and what to do, and what is
   assert.deepEqual(at('stillOpen'), [undefined, "Left open: didn't close; close it yourself"]);
   assert.deepEqual(at('noHelper'), ["wayPoint's helper for closing apps is missing or was changed. Install wayPoint again.", "Left open: wayPoint's helper didn't start"]);
   assert.equal(at('refused', false)[1], 'Left open: runs as administrator');
+});
+
+test('at the gate: the flight is kept, one press stops it, and on its own page nothing stands twice', () => {
+  const gate = (name: Parameters<typeof load>[0], page: AroundPage['page'], at: 'simGone' | 'allGone' = 'simGone') => { const s = load(name); s.flight!.atGate = at; return linesOf(s, { ...pc, page }).find((l) => l.id === 'gate')!; };
+  for (const name of ['starting-tools', 'starting-sim-closed'] as const) {
+    const start = gate(name, 'settings');
+    assert.deepEqual([lineText(start), start.actions.map((a) => a.press)], ['MSFS closed. Your flight and your apps are kept.', ['more.tonight']]);
+  }
+  const own = gate('starting-sim-closed', 'flight'), cut = gate('interrupted-sim-closed', 'flight');
+  assert.deepEqual([lineText(own), own.actions], ['Your flight and your apps are kept.', []]);
+  assert.deepEqual([lineText(cut), cut.actions.map((a) => a.label)], ['Your flight and your apps are kept.', []]);
+  // An interrupted flight has one way out, wherever it is said.
+  assert.deepEqual(gate('interrupted-sim-closed', 'settings').actions, []);
+  const ended = load('interrupted-sim-closed');
+  ended.flight!.atGate = 'simGone';
+  assert.equal(moreOf(ended, false).ending, null);
+  // After a restart without MSFS nobody saw it close.
+  assert.deepEqual([lineText(gate('starting-gone', 'settings', 'allGone')), gate('starting-gone', 'flight', 'allGone')], ['Your flight is kept.', undefined]);
+});
+
+test('risks 3 and 4: after "Stop for tonight" only what is known to stay is named, and that closing disconnects', () => {
+  const asks = (stays: ClosingView['stays']) => told({ closing: { state: 'asks', round: 3, secondsLeft: null, tools: [], stays } as ClosingView })[0];
+  const none = asks({ booking: false, flightPlan: false, disconnects: false });
+  assert.deepEqual([none.title, none.body, none.actions.map((a) => [a.label, a.press, a.args])], ['Stopped for tonight.', undefined, [['Close the apps', 'close.now', { round: 3 }], ['Keep them open', 'close.keep', { round: 3 }]]]);
+  assert.equal(asks({ booking: true, flightPlan: false, disconnects: false }).body, 'Your booking stays.');
+  assert.equal(asks({ booking: false, flightPlan: true, disconnects: true }).body, 'Your flight plan on VATSIM stays. Closing the apps also disconnects vPilot.');
+  assert.equal(asks({ booking: true, flightPlan: true, disconnects: false }).body, 'Your booking and your flight plan on VATSIM stay.');
 });
 
 test('risk 4: names come from the catalogue, else a plain word stands there, and a name is text', () => {
@@ -212,7 +244,9 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
   const a = args as { key?: string; start?: boolean; round?: number; press?: string; at?: string }, app = s.appNotices?.[0], u = s.update, b = s.backup;
   switch (press) {
     case 'app.answer': return a.key === app?.key && (!a.start || app?.kind === 'changed' || app?.why === 'needsAdmin');
-    case 'close.keep': return ['countdown', 'held'].includes(s.closing?.state ?? '') && a.round === s.closing?.round;
+    case 'close.keep': return ['countdown', 'held', 'asks'].includes(s.closing?.state ?? '') && a.round === s.closing?.round;
+    case 'close.now': return s.closing?.state === 'asks' && a.round === s.closing.round;
+    case 'more.tonight': return !!s.flight?.atGate;
     case 'update.press': return a.press === 'later' ? u?.state === 'newer' : a.press === 'install' && (u?.state === 'ready' || (u?.state === 'newer' && !!u.inApp));
     case 'update.page': return u?.state === 'newer' && !!href;
     case 'set.backup.again': return b?.state === 'failed';

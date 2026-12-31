@@ -66,7 +66,7 @@ const button = (press: PressId, label: string, icon: string, disabled = false): 
 export const VALUES = button('dis.values', 'Values to copy', 'copy');
 const report = (lost: boolean) => button('report.open', 'Report a problem', 'external', lost);
 /** Today's "Stop": the same question as in More, which says what goes and what stays. */
-export const haltOf = (stop: StageDrawing['stop']): StageButton | null => (stop ? button(stop.kind === 'cancel' ? 'more.cancel' : 'more.end', 'Stop Dispatch', 'x') : null);
+export const haltOf = (stop: StageDrawing['stop']): StageButton | null => (stop?.kind === 'tonight' ? button('more.tonight', 'Stop for tonight', 'x') : stop ? button(stop.kind === 'cancel' ? 'more.cancel' : 'more.end', 'Stop Dispatch', 'x') : null);
 
 export interface Asked { key: string; text: string; filled: StageButton | null; quiet: StageButton | null; ways: StageButton[]; copies: StageQuestion['copies']; wrong: boolean }
 export const ONE = 'one';

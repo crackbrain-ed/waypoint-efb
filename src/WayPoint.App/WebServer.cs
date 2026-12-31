@@ -338,6 +338,7 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
+        app.MapPost("/api/flights/{id}/tonight", async (string id) => Answer(await worker.StopForTonightAsync(id)));
         app.MapPost("/api/flights/{id}/end-now", async (string id) => Answer(await worker.EndAsync(id)));
         app.MapGet("/api/flights/{id}/debrief", async (string id) =>
         {
@@ -439,6 +440,9 @@ public static class WebServer
         app.MapPost("/api/closing/keep", async (HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.KeepToolsOpenAsync(round)) : Refusal(CommandResult.ClosingOver));
+        app.MapPost("/api/closing/now", async (HttpRequest request) =>
+            (await Body<KeepBody>(request))?.Round is { } round
+                ? Answer(await worker.CloseToolsNowAsync(round)) : Refusal(CommandResult.ClosingOver));
         app.MapPost("/api/flights/{id}/away/{press}", async (string id, string press) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<AwayPress>(press, true, out var named)
                 ? Answer(await worker.AwayAsync(id, named)) : Refusal(CommandResult.AwayOver));

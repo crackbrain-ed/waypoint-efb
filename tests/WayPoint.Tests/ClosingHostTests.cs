@@ -204,6 +204,34 @@ public sealed class ClosingHostTests
     }
 
     [Fact]
+    public async Task A_flight_at_the_gate_keeps_the_tools_until_the_pilot_stops_for_tonight_and_closes_them()
+    {
+        var tools = new Tooling { Closer = { Rights = t => t == ProgramId.VPilot } };
+        var source = new GatedSource(40, stands: [60]);
+        await using var host = await Host.Start(source, closing: tools.Parts);
+        await On(host);
+        await host.Ok("/api/flights", new { scenario = "justFly", from = "XEXA", to = "XEXB" });
+        source.Release();
+        var state = await host.Until(s => s.GetProperty("flight").TryGetProperty("atGate", out _));
+        await Gone(host, tools);
+        await Countdown(host, tools, 120);
+        Assert.Null(await Closing(host));
+        Assert.Empty(tools.Closer.Asked);
+
+        await host.Ok($"/api/flights/{state.GetProperty("flight").GetProperty("id").GetString()}/tonight");
+        await host.PollClosing();
+        Assert.Equal("asks", await State(host));
+        Assert.Equal(ProgramId.VPilot, Assert.Single((await Closing(host))!.Value.GetProperty("administrator").EnumerateArray()).GetProperty("id").GetString());
+        await Countdown(host, tools, 60);
+        Assert.Empty(tools.Closer.Asked);
+        var round = (await Closing(host))!.Value.GetProperty("round").GetInt32();
+        Assert.Equal(HttpStatusCode.Conflict, (await host.Post("/api/closing/now", new { round = round + 1 })).Status);
+        await host.Ok("/api/closing/now", new { round });
+        await Countdown(host, tools, 2);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.VPilot], tools.Closer.Asked.Select(a => a.Tool).Order());
+    }
+
+    [Fact]
     public async Task A_slow_closer_does_not_hold_the_loop_or_the_session()
     {
         var tools = new Tooling();

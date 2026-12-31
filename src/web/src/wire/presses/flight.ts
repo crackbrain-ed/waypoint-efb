@@ -1,6 +1,6 @@
 // The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
 import {
-  postAnswer, postAppNotice, postCancel, postCompare, postDone, postEmergency, postGoing, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postGoing, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
   reportCalls, type UpdatePress,
 } from '../../answer.ts';
 import type { ReportKind } from '../../report.ts';
@@ -16,7 +16,7 @@ interface Ask extends Flight { ask: AskId }
 const ofRound = ({ flight, round }: Round) => `${flight} ${round}`;
 const another = (s: Snapshot, { flight }: Flight) => live.flightId(s) !== flight;
 /** The countdown shows that a closing is still asked about: only then does a refused "Keep them open" stand. */
-const asked = ['countdown', 'held', 'closing'];
+const asked = ['countdown', 'held', 'asks', 'closing'];
 
 interface Going extends Flight { airport: string; at: string | null; /** When it was pressed. */ now: string }
 /** A press of the flight that is open: one at a time, and its answer is the next snapshot. */
@@ -102,6 +102,7 @@ export const flight = {
 
   'more.cancel': { ...ofFlight, on: '"Cancel this flight", then its dialog', does: 'drop the flight; never a booking', send: ({ flight }: Flight) => postCancel(flight) },
   'more.end': { ...ofFlight, on: '"End this flight", then its dialog', does: 'keep it as incomplete', send: ({ flight }: Flight) => postPlan(flight, { type: 'endNow' }) },
+  'more.tonight': { ...ofFlight, on: '"Stop for tonight", at the gate', does: 'drop the flight, then ask about the apps; never a booking', send: ({ flight }: Flight) => postPlan(flight, { type: 'tonight' }) },
   // Free of the others, like a countdown's own: it can't wait.
   'emg.turn': { on: '"Emergency" under "More"; button "End emergency" behind the sign', does: 'hold all that asks, sends or closes, or go on', who: 'all', snapshot: true, each: ({ flight, on }: Flight & { on: boolean }) => `${flight} ${on}`, send: ({ flight, on }: Flight & { on: boolean }) => postEmergency(flight, on) },
   'emg.sign': { on: '"Emergency", before "More"', does: 'open who said it and when', who: 'all' },
@@ -130,6 +131,11 @@ export const flight = {
     on: 'Link "Keep them open"', does: 'stop closing the apps', who: 'all', snapshot: true, newest: true, each: ({ round }: { round: number }) => String(round),
     over: (s: Snapshot, { round }: { round: number }) => !asked.includes(live.closingState(s) ?? '') || live.closingRound(s) !== round,
     send: ({ round }: { round: number }) => postKeepOpen(round),
+  },
+  'close.now': {
+    on: 'Button "Close the apps", after "Stop for tonight"', does: 'disconnect and close the apps', who: 'all', snapshot: true, newest: true, each: ({ round }: { round: number }) => String(round),
+    over: (s: Snapshot, { round }: { round: number }) => !asked.includes(live.closingState(s) ?? '') || live.closingRound(s) !== round,
+    send: ({ round }: { round: number }) => postCloseNow(round),
   },
   'app.answer': {
     on: 'Buttons on an app notice', does: 'start it, or not', who: 'pc', snapshot: true, each: ({ key }: { key: string; start: boolean }) => key,

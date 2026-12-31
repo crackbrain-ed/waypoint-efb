@@ -1000,12 +1000,13 @@
     "appNotices[].why": ["AppStartResult.*"],
     "backup.state": ["failed", "damaged", "replacing", "stuck", "beside"],
     "backup.why": ["noRoom", "notWhole", "cantWrite"],
-    "closing.state": ["countdown", "held", "closing", "left", "flightCantTell"],
+    "closing.state": ["countdown", "held", "asks", "closing", "left", "flightCantTell"],
     "closing.tools[].state": ["closing", "waiting", "leftOpen"],
     "flight.asks[].kind": ["seen", "done"],
     "flight.asks[].state": ["current", "waiting", "seen", "done", "skipped"],
     "flight.asks[].openPress.of": ["flight", "earlier", "note"],
     "flight.asks[].activity.at": ["BookingAt.*", "MakingAt.*", "FilingAt.*", "ClientAt.*", "TrackerHandling.State.*"],
+    "flight.atGate": ["stands", "simGone", "allGone"],
     "flight.atc.spans[].kind": ["station", "noneSeen", "unknown"],
     "flight.atc.state": ["ok", "none", "cantTell"],
     "flight.away.step": ["AwayStep.*"],
@@ -1049,6 +1050,8 @@
     "flight.away.ifGone": ["files", "asks", "filed", "byHand"]
   },
   "senders": {
+    "FlightSession.View": { "sends": ["flight.atGate"], "besides": ["current", "waiting"] },
+    "FlightSession.AtGateNow": { "sends": ["flight.atGate"], "besides": [] },
     "FlightSession.StageOf": { "sends": ["stage.reason"], "besides": [] },
     "SessionWorker.SeeApps": { "sends": ["appNotices[].kind", "appNotices[].why"], "besides": [] },
     "AppStarts.Answered": { "sends": ["appNotices[].kind", "appNotices[].why"], "besides": [] },

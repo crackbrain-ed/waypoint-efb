@@ -1232,6 +1232,8 @@ export interface Snapshot {
     active: boolean;
     /** The pilot may cancel it: it has not left the blocks. */
     canCancel?: boolean;
+    /** Dispatched and not off blocks: at the stand, MSFS went, or a restart found it gone. "Stop for tonight" is offered. */
+    atGate?: 'stands' | 'simGone' | 'allGone';
     /** A critical phase of an active flight: the core raises nothing that can wait. */
     quiet?: boolean;
     /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
@@ -1356,13 +1358,15 @@ export type LeftOpen = 'notReported' | 'reportUnproven' | 'pegasusCantTell' | 's
   | 'cantRead' | 'refused' | 'cantTell' | 'declined' | 'noHelper';
 
 export interface ClosingView {
-  state: 'countdown' | 'held' | 'closing' | 'left' | 'flightCantTell';
+  state: 'countdown' | 'held' | 'asks' | 'closing' | 'left' | 'flightCantTell';
+  /** Beside `asks`: what "Stop for tonight" left, as far as it is known. */
+  stays?: { booking: boolean; flightPlan: boolean; disconnects: boolean };
   /** Which exit of the sim: "Keep them open" sends it back. */
   round: number;
   secondsLeft: number | null;
   /** `name` is set for an app of the pilot's: the page has no table of those. */
   tools: { id: string; name?: string; state: 'closing' | 'waiting' | 'leftOpen'; why: LeftOpen | null; /** Left open, and seen to run as administrator. */ administrator?: true }[];
-  /** In the countdown: the apps last seen to run as administrator. One that is not known is not in it. */
+  /** In the countdown, and beside `asks`: the apps last seen to run as administrator. One that is not known is not in it. */
   administrator?: { id: string; name?: string }[];
 }
 

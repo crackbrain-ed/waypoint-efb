@@ -5,8 +5,8 @@ import type { PageId } from '../page.ts';
 import { TRY_AGAIN } from '../phrases.ts';
 import type { ClosingView, Snapshot } from '../state.ts';
 import { DOWNLOAD, updateLine, updateWords } from '../update.ts';
-import { appBanner, banners, closingBanner, countdownBanner, leftOpenReason, listed, type BannerText } from '../viewModel.ts';
-import { nameOf } from '../wire/names.ts';
+import { appBanner, banners, closingBanner, countdownBanner, leftOpenReason, listed, windowsAsks, type BannerText } from '../viewModel.ts';
+import { nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { countdownOf } from './dialogs.ts';
 import { interrupted } from './interrupted.ts';
@@ -19,7 +19,7 @@ export interface LinePress { label: string; press: string; args?: object; href?:
 /** An app that is being closed, or was left open with why. One that has closed is not told any more. */
 export interface LineApp { label: string; text: string }
 export interface AroundLine {
-  id: 'lost' | 'count' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update' | 'apps' | 'hand';
+  id: 'lost' | 'count' | 'gate' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update' | 'apps' | 'hand';
   /** Its rows in the maps. */
   wire?: string; act?: 'act.closing' | 'act.update';
   tone: 'plain' | 'caution'; icon: string;
@@ -70,9 +70,33 @@ function offered(s: Snapshot, { tools }: ClosingView, here: boolean): Pick<Aroun
   return here ? { body: `${run} ${one ? 'wayPoint can close it too.' : 'wayPoint can close them too.'}`, actions: [{ label: 'Show the setting', press: 'close.setting' }] } : { body: run, actions: [] };
 }
 
+/** After "Stop for tonight": only what is known to stay is named, and what the press ends. */
+function stopped(s: Snapshot, { round, stays }: ClosingView): AroundLine {
+  const { booking, flightPlan, disconnects } = stays ?? {};
+  const left = booking && flightPlan ? 'Your booking and your flight plan on {network} stay.' : booking ? 'Your booking stays.' : flightPlan ? 'Your flight plan on {network} stays.' : null;
+  return {
+    id: 'closing', wire: 'close.count', act: 'act.closing', ...caution, title: 'Stopped for tonight.',
+    body: [say([left, disconnects && 'Closing the apps also disconnects {client}.'].filter(Boolean).join(' ')), windowsAsks(s)].filter(Boolean).join(' ') || undefined,
+    actions: [{ label: 'Close the apps', press: 'close.now', args: { round } }, { label: 'Keep them open', press: 'close.keep', args: { round } }],
+  };
+}
+
+/** MSFS went before off blocks. The page of the flight has the press at its step, and an interrupted one has "End as incomplete". */
+function gate(s: Snapshot, { page }: AroundPage): AroundLine | null {
+  const at = live.atGate(s), here = page === 'flight', cut = interrupted(s), said = here && (cut || live.startingSim(s) === 'closed');
+  // What of it a restart found gone stands at its step.
+  if (!at || at === 'stands' || (at === 'allGone' && here)) return null;
+  return {
+    id: 'gate', wire: 'gate.kept', tone: 'plain', icon: 'info',
+    title: at === 'allGone' ? 'Your flight is kept.' : said ? 'Your flight and your apps are kept.' : 'MSFS closed. Your flight and your apps are kept.',
+    actions: here || cut ? [] : [{ label: 'Stop for tonight', press: 'more.tonight', args: { flight: live.flightId(s) } }],
+  };
+}
+
 function closing(s: Snapshot, { place, tablet }: AroundPage): AroundLine | null {
   const c = live.closing(s);
   if (!c || COUNTING.includes(c.state)) return null;
+  if (c.state === 'asks') return stopped(s, c);
   const said = closingBanner(s, false, () => {}), at = { id: 'closing', wire: 'close.count', act: 'act.closing', tone: 'plain' } as const, actions: LinePress[] = [], apps = appsOf(c, live.closesAdministrators(s) === true);
   if (!said) return null;
   if (c.state === 'left') return { ...at, actions, icon: 'info', title: `Still open: ${c.tools.map(called).join(', ')}.`, apps, ...offered(s, c, place === 'pc' && !tablet) };
@@ -184,6 +208,6 @@ export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
   // One of the two: a newer wayPoint goes first. The tablet does not show that one, so there it does not stand in the way either.
   const news = () => (at.tablet ? null : update(s, at.place) ?? (at.place === 'pc' ? null : named(s))) ?? apps(s, at);
   return [
-    ...unread(s, at), countdown(s, at), hand(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, at), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
+    ...unread(s, at), countdown(s, at), hand(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, at), gate(s, at), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
   ].filter((l) => l !== null);
 }

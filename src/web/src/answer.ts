@@ -150,6 +150,7 @@ export const postTakeHand = () => post<Snapshot>('/api/hand');
 
 /** "Keep them open", for the countdown that was shown. */
 export const postKeepOpen = (round: number) => post<Snapshot>('/api/closing/keep', { round });
+export const postCloseNow = (round: number) => post<Snapshot>('/api/closing/now', { round });
 
 /** "Leave it to me", for the countdown that was shown. */
 export const postLeave = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/pegasus/leave`, { round });
@@ -298,6 +299,7 @@ export type PlanPost =
   | { type: 'clearMessages' }
   // "End this flight", wherever it is: it is kept as incomplete.
   | { type: 'endNow' }
+  | { type: 'tonight' }
   // "Step away" and each press in its bar.
   | { type: 'away'; press: 'leave' | 'now' | 'stay' | 'back' | 'connect' | 'file' | 'keep' | 'cancel' | 'end' }
   // Brings Pegasus's window forward, or starts it; nothing is written into it.
@@ -328,6 +330,7 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'connectAgain') return post<Snapshot>(`${flight}/vpilot/again`);
   if (what.type === 'connectAnyway') return post<Snapshot>(`${flight}/vpilot/anyway`);
   if (what.type === 'endNow') return post<Snapshot>(`${flight}/end-now`);
+  if (what.type === 'tonight') return post<Snapshot>(`${flight}/tonight`);
   if (what.type === 'clearMessages') return post<Snapshot>(`${flight}/messages/clear`);
   if (what.type === 'away') return post<Snapshot>(`${flight}/away/${what.press}`);
   if (what.type === 'track') return post<Snapshot>(`${flight}/network/track`);

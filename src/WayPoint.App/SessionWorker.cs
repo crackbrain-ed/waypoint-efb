@@ -266,7 +266,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         // Lines of the tracker that nobody understood may say that another report is open.
         bool Proven(FlightSession s) => s.TrackerReportProven && _plans?.Tracking.Any(t => t.Behind) != true;
         bool On(FlightSession s, int apps) => _hasHand && !NotDispatchedHere(s) && (setup.Settings.CloseTools || apps > 0);
-        var (needs, look, apps, counting, proven) = await Command((s, _) =>
+        var (needs, look, apps, names, proven) = await Command((s, _) =>
         {
             var apps = AppsToClose();
             var needs = _closing.Needs(On(s, apps.Count), Elapsed());
@@ -275,7 +275,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             // The ticked tools, and those still named on the page.
             var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
                 .Concat(view?.Tools.Where(t => !t.App).Select(t => t.Id) ?? []).Distinct().ToList();
-            return (needs, tools, apps, view?.State is "countdown" or "held", Proven(s));
+            return (needs, tools, apps, _closing.Names, Proven(s));
         });
         // Off, or not yet time: no process and no log is read.
         if (needs == ClosingNeeds.Nothing) return;
@@ -284,8 +284,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         var guards = await AskGuards(parts, needs == ClosingNeeds.MsfsToolsAndGuards ? look : [], proven);
         var alive = apps.Count == 0 ? [] : await Task.Run(
             () => apps.ToDictionary(a => a.Id, a => _plans!.Apps!.Parts.Watch.Alive(a.Run)), _stop.Token);
-        // Only while the pilot reads the countdown, and only at what still runs.
-        var (administrators, administratorApps) = !counting ? ([], []) : await Task.Run(() => (
+        // Only while the page names them, and only at what still runs.
+        var (administrators, administratorApps) = !names ? ([], []) : await Task.Run(() => (
             look.Where(t => running.GetValueOrDefault(t) == true && parts.Closer.NeedsRights(t, parts.Executable(t)) == true).ToList(),
             apps.Where(a => alive.GetValueOrDefault(a.Id) == true && _plans!.Apps!.Parts.Closer.NeedsRights(a.Run) == true).Select(a => a.Id).ToList()), _stop.Token);
         var (ask, askApps, round) = await Command((s, _) =>
@@ -298,7 +298,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var facts = new ClosingFacts(setup.ToClose, On(s, apps.Count), running.GetValueOrDefault(ProgramList.Sim),
                 s.OffBlocksUnfinished(), running, guards)
             {
-                SimLinked = s.SimLinked, EndWaits = s.EndWaits,
+                SimLinked = s.SimLinked, EndWaits = s.EndWaits, AtGate = s.KeptAtGate, Disconnecting = s.Disconnecting,
                 AppsToClose = apps.Select(a => a.Id).ToList(), AppsRunning = alive,
                 Administrators = administrators, AdministratorApps = administratorApps,
             };
@@ -374,6 +374,32 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         SeeClosing(s);
         return CommandResult.Ok;
     });
+
+    /// <summary>"Stop for tonight". What closes after it is a question of its own.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> StopForTonightAsync(string id) => Command((s, now) =>
+    {
+        var result = s.StopForTonight(id, now);
+        if (result != CommandResult.Ok) return result;
+        _closing.Stopped();
+        SeeClosing(s);
+        return result;
+    });
+
+    /// <summary>"Close the apps" after it, which also disconnects.</summary>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> CloseToolsNowAsync(int round)
+    {
+        (string FlightId, Core.NetworkClient.ClientCommand Command)? off = null;
+        var answer = await HandCommand((s, _) =>
+        {
+            // The next turn's look at the flight comes too late for the disconnect.
+            if (s.OffBlocksUnfinished() != false || !_closing.CloseNow(round)) return CommandResult.ClosingOver;
+            if (_plans?.Client is not null) off = s.DisconnectTonight();
+            SeeClosing(s);
+            return CommandResult.Ok;
+        });
+        if (off is { } its) _ = DisconnectNow(_plans!.Client!, its.FlightId, its.Command);
+        return answer;
+    }
 
     /// <summary>One scan of the installed aircraft, capped. It never delays Start or stopping.</summary>
     private async Task ScanInstalled()
