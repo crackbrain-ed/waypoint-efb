@@ -1263,6 +1263,8 @@ export interface Snapshot {
     staysOpen?: string;
     /** The question at the end of a flight. While it is there nothing is sent, closed or disconnected by wayPoint itself. */
     endQuestion?: EndQuestion;
+    /** When wayPoint started again in the middle of this flight's end, which goes on. */
+    startedAgainAt?: string;
     /** The flight is over, and its report is still open. */
     endOpen?: boolean;
     /** What is to be told now, the first first. */

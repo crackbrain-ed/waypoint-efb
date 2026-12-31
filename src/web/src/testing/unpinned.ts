@@ -25,7 +25,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],
   // The example is flown without a G, so its answers hold the reason alone.
   'live.touchdownG': [S, 'TouchdownView.G'], 'live.touchdownWord': [S, 'TouchdownView.Word'], 'live.touchdownLimit': [S, 'TouchdownView.Limit'],
-  'live.staysOpen': [S, 'FlightView.StaysOpen'], 'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
+  'live.staysOpen': [S, 'FlightView.StaysOpen'], 'live.startedAgainAt': [S, 'FlightView.StartedAgainAt'], 'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],
   'live.awayOnline': [AWAY, 'AwayView.Online'], 'live.awaySquawk': [AWAY, 'AwayView.Squawk'],

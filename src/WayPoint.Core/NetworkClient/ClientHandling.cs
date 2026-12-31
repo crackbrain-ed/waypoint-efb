@@ -91,7 +91,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     public ClientAt? At(bool connect) => _counting is { } c && c.Connect == connect ? ClientAt.Counting
         : (connect ? _connect : _disconnect).End switch
         {
-            End.None => !connect && Disconnected ? ClientAt.Disconnected : null,
+            End.None => connect ? null : Disconnected ? ClientAt.Disconnected : _facts is { } f && StillOn(f) ? ClientAt.NoEvent : null,
             End.Sent => ClientAt.Sent,
             End.Connected => ClientAt.Connected,
             End.Stopped => ClientAt.Stopped,
@@ -139,6 +139,11 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
 
     /// <summary>It was asked before a restart, and this run does not know what came of it.</summary>
     private bool AskedBefore => connectUsed && _asks == 0 && _connect.End == End.None;
+
+    /// <summary>The disconnect was asked before a restart, and nobody saw what came of it.</summary>
+    public bool AskedOffBefore { private get; init; }
+
+    private bool StillOn(ClientFacts f) => AskedOffBefore && _disconnect.End == End.None && !Disconnected && Ours(f.Link, f.Callsign);
 
     /// <summary>"Try again", or after a restart "Connect now", would ask the client once more.</summary>
     public bool CanAgain => (Refused || AskedBefore) && !AsksAgain && _counting is null && _facts is { } f && MayConnect(f);
@@ -230,7 +235,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
             else if (f.Link is ClientState.Connected || f.OnlineInFeed || f.ConnectSkipped || !f.BeforeOffBlocks) (_connect.End, _again) = (End.None, false);
         }
         else if (f.Link is ClientState.Connected || f.OnlineInFeed || f.ConnectSkipped || !f.BeforeOffBlocks) _again = false;
-        if (_disconnect.Used && _disconnect.End is End.Sent or End.NoEvent or End.NoAnswer && f.Link is ClientState.Disconnected)
+        if (_disconnect.Used && (_disconnect.End is End.Sent or End.NoEvent or End.NoAnswer || (AskedOffBefore && _disconnect.End == End.None)) && f.Link is ClientState.Disconnected)
         {
             _disconnect.End = End.None;
             Disconnected = true;
@@ -356,6 +361,8 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         };
     }
 
+    private (string, LeftTo) NotSeenOff => ($"Not known if {Client} disconnected. Look there.", LeftTo.Pilot);
+
     private (string Line, LeftTo LeftTo)? DisconnectLine(ClientFacts f)
     {
         if (_counting is { Connect: false }) return ("You are parked with the engines off. Press Stop to stay connected.", LeftTo.WayPoint);
@@ -366,7 +373,8 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
             End.SimNotReady or End.Failed or End.AlreadyConnected => ($"{Client} did not disconnect. Disconnect there.", LeftTo.Pilot),
             End.NotRecorded => ($"wayPoint can't save the flight, so it did not disconnect. Disconnect in {Client}.", LeftTo.Pilot),
             End.NoAnswer => ($"{Client} didn't answer. Look there.", LeftTo.Pilot),
-            End.NoEvent => ($"Not known if {Client} disconnected. Look there.", LeftTo.Pilot),
+            End.NoEvent => NotSeenOff,
+            End.None when StillOn(f) => NotSeenOff,
             _ => null,
         };
     }

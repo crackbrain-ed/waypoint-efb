@@ -179,7 +179,8 @@ public sealed class EndQuestionTests : EndRunsSetUp
         Assert.Equal(CommandResult.AskClosed, _session.AnswerEnd(id, EndSaid.NoReport, _now));
         Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.TrackerComplete, _now));
         Restart();
-        Assert.Equal((null, null), (_session.FlightId, Now.UnsentReport));
+        // The client is still connected, so the flight is there for that alone.
+        Assert.Equal((id, null, null, _now), (Id, Asked, Now.UnsentReport, Now.Flight!.StartedAgainAt));
     }
 
     [Fact]

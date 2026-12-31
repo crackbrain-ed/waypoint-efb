@@ -40,6 +40,15 @@ test('risk 1: every state of the report has its own words and steps', () => {
   assert.match(top('pegasus-submit-countdown').questions![0].sentence.text, /^Sending your report in Pegasus in \d+ s\.$/);
 });
 
+test('after a restart in the middle of the end the plain line says so, and every step still comes before it', () => {
+  const again = (s: Snapshot) => { s.flight!.startedAgainAt = '2026-01-01T21:52:10Z'; };
+  const { sentence } = top(with_('on-stand', again));
+  assert.deepEqual([sentence!.tone, sentence!.icon, sentence!.text, sentence!.second], ['plain', 'info', 'wayPoint started again at 21:52Z.', 'Nothing is sent or pressed twice.']);
+  for (const name of ['pegasus-send', 'pegasus-cant-tell', 'pegasus-submit-countdown'] as const)
+    assert.ok(!JSON.stringify(top(with_(name, again)).rows.questions).includes('started again'), name);
+  assert.ok(!JSON.stringify(top(with_('on-stand', again), {}, whole(), false).sentence).includes('started again'), 'a flight of the Logbook');
+});
+
 test('slew between the take-off and the landing is said above the countdown of the report, and in the debrief', () => {
   const at = (from: string, to: string, broken = false) => ({ from: `2026-01-01T${from}Z`, to: `2026-01-01T${to}Z`, broken }), slew = at('10:41:10', '10:44:50');
   const said = (name: Name, on = slew) => top(with_(name, (s) => { s.flight!.figures.slew = on; })).questions?.map((q) => q.sentence.text) ?? [];

@@ -209,6 +209,7 @@
     "DebriefSessionTests": "logbook",
     "DispatchGateTests": ["start", "plan"],
     "DispatchOrderTests": ["start", "plan"],
+    "EndKeptTests": ["flight", "pegasus"],
     "EndQuestionTests": ["flight", "pegasus"],
     "ExampleLogbookTests": "logbook",
     "FailedRouteLogTests": "start",
