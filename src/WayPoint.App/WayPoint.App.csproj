@@ -2,6 +2,8 @@
 
   <!-- The network client's own plugin: built with the program and put beside it. -->
   <Import Project="..\WayPoint.VPilotPlugin\VPilot.targets" />
+  <!-- The helper that closes apps that run as administrator: built with the program and put beside it. -->
+  <Import Project="..\WayPoint.CloseHelper\CloseHelper.targets" />
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>

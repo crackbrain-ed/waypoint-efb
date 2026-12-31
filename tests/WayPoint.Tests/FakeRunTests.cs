@@ -706,8 +706,9 @@ public sealed class WiringTests : IDisposable
         Assert.DoesNotMatch(@"\.Rules\.(Add|Remove)|Process\.Start|\.Rules\b.*=|FirewallEnabled\[[^\]]*\]\s*=",
             Sources().Single(f => f.Name == "WindowsFirewallCheck.cs").Text);
         Only(@"TerminateProcess|SendKeys|SendInput|SendMessage|keybd_event|EnumWindows");
-        // Windows' own close, for a tool that runs as administrator, in one file: taskkill asks, never forces.
-        Only(@"taskkill|runas", "WindowsElevatedClose.cs");
+        // Administrator rights are asked for in one file, for wayPoint's own helper, which asks a program to close and never forces it.
+        Only(@"runas", "WindowsElevatedClose.cs");
+        Only(@"taskkill");
         Only(@"/v1/(?!status)");
         Assert.Contains("class Any2GsxPlugin", Assert.Single(Sources(), s => s.Text.Contains("/v1/status")).Text);
         Only(@"(status|data|api)\.vatsim\.net", "Reading.cs");

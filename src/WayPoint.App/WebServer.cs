@@ -733,6 +733,9 @@ public static class WebServer
         app.MapPost("/api/setup/closing", async (HttpRequest request) =>
             await Body<ClosingBody>(request) is { On: { } on } body
                 ? Told(await setup.ClosingAsync(on, body.Version)) : BadRequest());
+        PcOnlyRoute(app.MapPost("/api/setup/closing/administrator", async (HttpRequest request) =>
+            await Body<ClosingBody>(request) is { On: { } on } body
+                ? Told(await setup.CloseAdministratorsAsync(on, body.Version)) : BadRequest()), "Whether wayPoint closes apps that run as administrator is changed on the PC.");
         app.MapPost("/api/setup/closing/tool", async (HttpRequest request) =>
             await Body<ClosingToolBody>(request) is { Close: { } close } body
                 ? Told(await setup.ClosingToolAsync(body.Id!, close, body.Version)) : BadRequest());

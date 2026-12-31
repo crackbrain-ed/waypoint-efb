@@ -362,6 +362,7 @@ public class PhoneHostTests
             ["/api/settings/phone/sign-out"] = "Phone and tablet access is switched on and off on the PC.",
             ["/api/setup/window"] = "Window settings are changed on the PC.",
             ["/api/setup/app-versions"] = "Whether wayPoint tells you about newer versions is changed on the PC.",
+            ["/api/setup/closing/administrator"] = "Whether wayPoint closes apps that run as administrator is changed on the PC.",
             ["/api/setup/notifications/sound"] = "The sound of the notifications is changed on the PC.",
             ["/api/setup/notifications/where"] = "Where the notifications appear is changed on the PC.",
             ["/api/setup/notifications/test"] = "A test of the notifications is sent on the PC.",
@@ -384,6 +385,9 @@ public class PhoneHostTests
         using (var on = await Send(phone, HttpMethod.Post, "/api/setup/app-versions", device, new { on = true, version = host.Setup.Version }))
             Assert.Equal(HttpStatusCode.Forbidden, on.StatusCode);
         Assert.False(host.Setup.Settings.AppVersions);
+        using (var on = await Send(phone, HttpMethod.Post, "/api/setup/closing/administrator", device, new { on = true, version = host.Setup.Version }))
+            Assert.Equal(HttpStatusCode.Forbidden, on.StatusCode);
+        Assert.False(host.Setup.Settings.CloseAdministrators);
         var view = await Json(await Send(phone, HttpMethod.Get, "/api/settings/phone", device));
         Assert.Equal("device", view.GetProperty("here").GetString());
         Assert.NotEmpty(pc);

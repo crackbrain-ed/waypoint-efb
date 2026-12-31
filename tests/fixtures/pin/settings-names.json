@@ -15,6 +15,7 @@
   "bookForMe: yes or no",
   "briefFigures: yes or no",
   "chartsButton: yes or no",
+  "closeAdministrators: yes or no",
   "closeToTray: yes or no",
   "closeTools: yes or no",
   "communityFolder: string",

@@ -415,6 +415,18 @@
        }
       },
       {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
+       }
+      },
+      {
        "key": "flow-order",
        "label": "This is the order wayPoint suggests",
        "note": "It is the same in every flow."
@@ -897,6 +909,18 @@
         "args": {},
         "name": "Close my apps when MSFS closes",
         "on": true
+       }
+      },
+      {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
        }
       },
       {
@@ -1384,6 +1408,18 @@
        }
       },
       {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
+       }
+      },
+      {
        "key": "flow-order",
        "label": "This is the order wayPoint suggests",
        "note": "It is the same in every flow."
@@ -1656,7 +1692,9 @@
         "earlier": "Example Moving Map earlier",
         "later": "Example Moving Map after MSFS"
        },
-       "says": [],
+       "says": [
+        "It runs as administrator."
+       ],
        "rows": [
         {
          "key": "app-x-1-moment",
@@ -1866,6 +1904,18 @@
         "args": {},
         "name": "Close my apps when MSFS closes",
         "on": true
+       }
+      },
+      {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
        }
       },
       {
@@ -2361,6 +2411,18 @@
        }
       },
       {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
+       }
+      },
+      {
        "key": "flow-order",
        "label": "This is the order wayPoint suggests",
        "note": "It is the same in every flow."
@@ -2853,6 +2915,18 @@
         "args": {},
         "name": "Close my apps when MSFS closes",
         "on": true
+       }
+      },
+      {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
        }
       },
       {
@@ -3358,6 +3432,18 @@
        }
       },
       {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
+       }
+      },
+      {
        "key": "flow-order",
        "label": "This is the order wayPoint suggests",
        "note": "It is the same in every flow."
@@ -3840,6 +3926,18 @@
        }
       },
       {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
+       }
+      },
+      {
        "key": "flow-order",
        "label": "This is the order wayPoint suggests",
        "note": "It is the same in every flow."
@@ -4163,6 +4261,18 @@
         "args": {},
         "name": "Close my apps when MSFS closes",
         "on": true
+       }
+      },
+      {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
        }
       },
       {
@@ -5070,6 +5180,18 @@
        }
       },
       {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
+       }
+      },
+      {
        "key": "flow-order",
        "label": "This is the order wayPoint suggests",
        "note": "It is the same in every flow."
@@ -5632,6 +5754,18 @@
        }
       },
       {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
+       }
+      },
+      {
        "key": "flow-order",
        "label": "This is the order wayPoint suggests",
        "note": "It is the same in every flow."
@@ -6147,6 +6281,18 @@
        }
       },
       {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
+       }
+      },
+      {
        "key": "flow-order",
        "label": "This is the order wayPoint suggests",
        "note": "It is the same in every flow."
@@ -6633,6 +6779,18 @@
         "args": {},
         "name": "Close my apps when MSFS closes",
         "on": true
+       }
+      },
+      {
+       "key": "flow-closing-administrator",
+       "label": "Also close apps that run as administrator",
+       "note": "Windows asks you once each time.",
+       "control": {
+        "kind": "switch",
+        "press": "flows.closing.administrator",
+        "args": {},
+        "name": "Also close apps that run as administrator",
+        "on": false
        }
       },
       {

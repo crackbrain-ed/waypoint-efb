@@ -12,6 +12,8 @@ export interface OpenOnArrival {
   line?: string; back?: boolean;
   /** In Flows: the app whose row opens in "Start your apps". */
   app?: string;
+  /** In Flows: this row under the apps. */
+  row?: string;
 }
 /** Goes to one of the four places from any page's nav rail; null is Fly. */
 export const PlacesContext = createContext<(page: OwnPage | null, then?: OpenOnArrival) => void>(() => {});
