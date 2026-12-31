@@ -344,6 +344,7 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
 
 /** What the pilot says of the way. A yes and a no name the question they answer by its airport and time. */
 export const postGoing = (flightId: string, press: GoingPress, airport: string, at: string | null) => post<Snapshot>(`/api/flights/${flightId}/going/${press}`, { airport, at });
+export const postHung = (flightId: string, press: 'wait' | 'crashed', since: string) => post<Snapshot>(`/api/flights/${flightId}/hung/${press}`, { since });
 
 export interface AppChoice { id: string; name: string }
 

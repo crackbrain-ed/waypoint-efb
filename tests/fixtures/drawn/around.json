@@ -292,6 +292,8 @@
   "hist.question.change",
   "hist.question.leave",
   "hist.question.skip",
+  "hung.crashed",
+  "hung.wait",
   "int.ask",
   "int.copy",
   "int.end",
@@ -361,7 +363,7 @@
   ]
  },
  "scenes": {
-  "pc": 507,
+  "pc": 508,
   "device": 528,
   "book": 0
  }
