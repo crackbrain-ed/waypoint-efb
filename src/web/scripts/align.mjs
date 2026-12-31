@@ -21,9 +21,9 @@ const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'draw
 /** The stages of a flight on the way, and the windows they are held in. */
 const FLIGHT = ['pushback', 'tug', 'taxiOut', 'along', 'linedUp', 'rejected', 'climb', 'altimeter', 'inches', 'warned', 'descent', 'approach', 'around', 'taxiIn'].map((view) => ['stages', view]).concat([['cruise', 'flying'], ['cruise', 'offroute'], ['cruise', 'lost'], ['atc', 'offroute'], ['atc', 'unplaced'], ['going', 'back'], ['going', 'elsewhere']]);
 const HELD = [[1440, 850], [1280, 800], [1024, 768], [800, 1280], [390, 844], [375, 812]];
-const PLACES = { 'the sentence': '.wl-app-shell__said', 'the frequency': '.wl-app-shell__call .wl-digits', 'the press': '.wl-app-shell__side .wl-button', 'the line': '.wl-app-shell__line', 'the foot': '.wl-app-shell__foot' };
+const PLACES = `{ 'the sentence': '.wl-app-shell__said', 'the frequency': '.wl-app-shell__call .wl-digits', 'the press': '.wl-app-shell__side .wl-button', 'the line': '.wl-app-shell__line', 'the foot': '.wl-app-shell__foot' }`;
 /** Their left and upper edges, and how far the page scrolls. Not there: nothing to hold. */
-const placesNow = `(() => { const at = {}; for (const [name, part] of Object.entries(${JSON.stringify(PLACES)})) { const box = document.querySelector(part)?.getBoundingClientRect(); if (box) at[name] = [box.left, box.top].map(Math.round).join(', '); } const s = document.querySelector('.wl-app-shell__stage'); return { at, down: s.scrollHeight - s.clientHeight }; })()`;
+const placesNow = `(() => { const at = {}; for (const [name, part] of Object.entries(${PLACES})) { const box = document.querySelector(part)?.getBoundingClientRect(); if (box) at[name] = [box.left, box.top].map(Math.round).join(', '); } const s = document.querySelector('.wl-app-shell__stage'); return { at, down: s.scrollHeight - s.clientHeight }; })()`;
 /** What moves between these views, by window. */
 async function moving(page, address, views, sizes, errors, css = '') {
   const first = new Map(), moves = [];
