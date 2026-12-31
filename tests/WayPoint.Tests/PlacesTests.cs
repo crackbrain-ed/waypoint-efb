@@ -257,7 +257,7 @@ public sealed class PlacesTests
     public void A_card_has_the_notifications_words_and_says_where_to_press()
     {
         static (string, string) Card(ToastKind kind, string title, string body) => Cards.Of(new("t", kind, title, body, [])) is var c ? (c.Title, c.Text) : default;
-        Assert.Equal(("ATC ahead in 5 min", "XEXA_CTR 124.000"), Card(ToastKind.AtcAhead, "ATC ahead in 5 min", "XEXA_CTR 124.000"));
+        Assert.Equal(("ATC ahead in about 5 min", "XEXA_CTR 124.000"), Card(ToastKind.AtcAhead, "ATC ahead in about 5 min", "XEXA_CTR 124.000"));
         Assert.Equal(("Book your flight", "Sign in. Open wayPoint."), Card(ToastKind.NeedsYou, "Book your flight", "Sign in."));
         Assert.Equal(("Book your flight", "Sign in. Open wayPoint."), Card(ToastKind.NeedsYou, "Book your flight", "Sign in"));
         // Its own words name wayPoint: not said again.

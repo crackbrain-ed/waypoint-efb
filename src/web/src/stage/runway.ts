@@ -22,10 +22,10 @@ export function usedAt(s: Snapshot, end: End): { runway: string; plan: string | 
   const runway = read?.name?.replace(/^Runway /, ''), planned = !airport || read?.airport === airport;
   return runway ? { runway, plan: planned && plan !== runway ? plan : null, planned } : null;
 }
-/** The runway used of a gate that is behind, with the plan's beside it only where that is another one or nothing was read. */
+/** The runway used of a gate that is behind, with the plan's beside it only where that is another one or nothing was read. A flight that kept no place at all says nothing of it: its landing runway may stand in its debrief. */
 export function usedRows(s: Snapshot, wire: string, end: End): StageRow[] {
   const used = usedAt(s, end);
-  return [row(wire, 'Runway', used?.runway ?? 'not known'), ...(used ? planRow(wire, 'Runway', used.plan) : planRow(wire, 'Runway', ofPlanAt(s, end)))];
+  return !live.keptPlaces(s) ? [] : [row(wire, 'Runway', used?.runway ?? 'not known'), ...(used ? planRow(wire, 'Runway', used.plan) : planRow(wire, 'Runway', ofPlanAt(s, end)))];
 }
 /** Said in the first climb and in the taxi in, and only of a runway that is not the plan's. A fact, in the words of no fault. */
 export function anotherRunway(s: Snapshot, end: End): string | null {

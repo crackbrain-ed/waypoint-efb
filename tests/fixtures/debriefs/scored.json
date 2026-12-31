@@ -1464,7 +1464,9 @@
         "altitudeFt": 3500,
         "minutesFromTakeOff": 32.5
       }
-    ]
+    ],
+    "originRunway": "16",
+    "destinationRunway": "34"
   },
   "flownLevelFt": 25000,
   "aways": [],

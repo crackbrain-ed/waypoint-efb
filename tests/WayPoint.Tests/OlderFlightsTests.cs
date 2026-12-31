@@ -144,6 +144,14 @@ public sealed class OlderFlightsTests : ReportKeptSetUp
         Assert.Equal(asks == "nothing" ? "a flight" : name == "report-open" ? "report" : asks, Asks());
     }
 
+    [Fact]
+    public void A_stand_kept_without_its_airport_opens_as_it_is()
+    {
+        Update("1.0.18", "air", state => state["Places"] = new JsonArray(new JsonObject { ["Seq"] = 1, ["Name"] = "Parking 25" }));
+        var stand = Assert.Single(Snap().Flight!.KeptPlaces!);
+        Assert.Equal((S.TaxiOut, "Parking 25", null), (stand.Stage, stand.Name, stand.Airport));
+    }
+
     /// <summary>Set back by MSFS, read by the older version there or not: it landed nowhere, and Resume waits for the flight's own place.</summary>
     [Theory]
     [InlineData("1.0.17", "air")]

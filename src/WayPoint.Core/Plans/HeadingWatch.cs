@@ -7,7 +7,8 @@ namespace WayPoint.Core.Plans;
 /// <summary>Whether the aircraft can still be taken to fly to the booked destination. A time of arrival there is told only while it can.</summary>
 public sealed class HeadingWatch
 {
-    private const double FarNm = 100, ShortFlightNm = 200, LowFt = 10_000, GrownNm = 50;
+    /// <summary>A flight back to where it began is never shorter than <see cref="NearNm"/> to this rule, and flies away from there first.</summary>
+    private const double FarNm = 100, ShortFlightNm = 200, NearNm = 20, LowFt = 10_000, GrownNm = 50;
     private static readonly TimeSpan Grown = TimeSpan.FromMinutes(10), Between = TimeSpan.FromMinutes(1);
 
     private (DateTimeOffset At, double Nm)? _nearest, _last;
@@ -33,7 +34,7 @@ public sealed class HeadingWatch
         }
         var whole = plan.Origin is { Lat: { } fromLat, Lon: { } fromLon } ? Geo.DistanceNm(fromLat, fromLon, toLat, toLon) : ShortFlightNm;
         var low = stage == FlightStage.Approach || stage == FlightStage.Descent && sample.AltitudeFt < fieldFt + LowFt;
-        NotThere = low && nm > (whole < ShortFlightNm ? whole / 2 : FarNm)
-            || stage is FlightStage.Cruise or FlightStage.Descent && _nearest is { } nearest && now - nearest.At >= Grown && nm - nearest.Nm >= GrownNm;
+        NotThere = low && nm > (whole < ShortFlightNm ? Math.Max(whole / 2, NearNm) : FarNm)
+            || whole >= NearNm && stage is FlightStage.Cruise or FlightStage.Descent && _nearest is { } nearest && now - nearest.At >= Grown && nm - nearest.Nm >= GrownNm;
     }
 }

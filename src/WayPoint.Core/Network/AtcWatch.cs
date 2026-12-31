@@ -72,7 +72,7 @@ public sealed class AtcWatch(FlightAlerts alerts)
         foreach (var gone in _aheadTold.Where(c => view.Next.All(n => n.Callsign != c))) alerts.Drop(Id("ahead", gone));
         foreach (var next in view.Next)
             if (next.Minutes <= AheadMinutes && (first || (moves && !quiet)) && _aheadTold.Add(next.Callsign) && !first)
-                alerts.Raise(new(Id("ahead", next.Callsign), ToastKind.AtcAhead, $"ATC ahead in {Math.Max(1, Math.Round(next.Minutes.Value)):0} min",
+                alerts.Raise(new(Id("ahead", next.Callsign), ToastKind.AtcAhead, $"ATC ahead in about {Math.Max(1, Math.Round(next.Minutes.Value)):0} min",
                     AheadBody(next), now));
         foreach (var was in _inside.Where(c => view.Here.All(h => h.Callsign != c)).ToList())
         {

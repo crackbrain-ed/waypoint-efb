@@ -66,6 +66,7 @@
   "head.route",
   "line.aircraft",
   "line.pitch",
+  "line.places",
   "line.position",
   "line.profile",
   "line.start",

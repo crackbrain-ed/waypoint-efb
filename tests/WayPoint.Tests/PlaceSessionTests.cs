@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.App;
+using WayPoint.Core.Airports;
 using WayPoint.Core.Network;
 using WayPoint.Core.Places;
 using WayPoint.Core.Plans;
@@ -83,7 +84,7 @@ public sealed class PlaceSessionTests : IDisposable
         Maps(_rig, PlaceTests.Flown.Map);
         Fly(_rig, 0, LiftOff + 20, flown: true);
         var id = _rig.Id;
-        (S, string, string?, DateTimeOffset?)[] left = [(S.TaxiOut, "Parking 25", null, null), (S.Climb, "Runway 09", "XEXA", Support.At(392))];
+        (S, string, string?, DateTimeOffset?)[] left = [(S.TaxiOut, "Parking 25", "XEXA", null), (S.Climb, "Runway 09", "XEXA", Support.At(392))];
         Assert.Equal(left, Kept(_rig));
         if (restarted) Restart(LiftOff + 21);
         Fly(_rig, LiftOff + 21, 635 + Up, flown: true);
@@ -93,11 +94,12 @@ public sealed class PlaceSessionTests : IDisposable
             Assert.Equal(left, Kept(_rig));
             Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
         }
-        Assert.Equal([.. left, (S.OnStand, "Stand 4", null, null)], Kept(_rig));
+        Assert.Equal([.. left, (S.OnStand, "Stand 4", "XEXA", null)], Kept(_rig));
         var kept = Stored(id);
         Assert.Equal(["Parking 25", "Runway 09", "Stand 4"], kept.PlacesKept().Select(p => p.Place.Name));
         Assert.All(kept.PlacesKept(), p => Assert.Equal((p.Place.Seq, 0), (p.Row.Seq, p.Row.Segment)));
         Assert.DoesNotContain(_rig.Store.LoadEvents(id), e => e.Kind == EventKind.TakeOffRejected);
+        Assert.Equal(_rig.Now.Flight!.KeptPlaces, _rig.Session.Debrief(id, Support.At(_rig.T)).Debrief!.KeptPlaces);
     }
 
     [Fact]
@@ -132,7 +134,7 @@ public sealed class PlaceSessionTests : IDisposable
 
         Assert.Equal(["Parking 25", "Taxiway J", "Taxiway B", "Runway 09", "Taxiway E"], shown);
         Assert.Equal((PlaceKind.Stand, "Stand 4", "XEXA"), (_rig.Now.Flight!.AirportPlace!.Kind, _rig.Now.Flight.AirportPlace.Name, _rig.Now.Flight.AirportPlace.Airport));
-        Assert.Equal([(S.TaxiOut, "Parking 25", null, null), (S.Prepare, "Stand 4", null, null)], Kept(_rig));
+        Assert.Equal([(S.TaxiOut, "Parking 25", "XEXA", null), (S.Prepare, "Stand 4", "XEXA", null)], Kept(_rig));
         Stored(_rig.Id);
         var told = Assert.Single(_rig.Store.LoadEvents(_rig.Id), e => e.Kind == EventKind.TakeOffRejected);
         var top = Way[392..448].Max(s => s.Sample.GroundSpeedKt!.Value);
@@ -208,16 +210,52 @@ public sealed class PlaceSessionTests : IDisposable
     }
 
     [Theory]
+    [InlineData(true, "Runway 27")]
+    // In the air a second after it was read slow: nobody read which runway that was.
+    [InlineData(false, null)]
+    public void A_take_off_after_a_rejected_one_has_a_runway_of_its_own_or_none(bool read, string? runway)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 470, false);
+        Assert.Equal("Runway 09", RejectedRoll.Of(Assert.Single(_rig.Store.LoadEvents(_rig.Id), e => e.Kind == EventKind.TakeOffRejected))!.Runway);
+        _rig.T++;
+        if (read) foreach (var roll in Way[392..LiftOff]) _rig.Run(1, _ => roll.Sample with { HeadingTrueDeg = (roll.Sample.HeadingTrueDeg + 180) % 360 });
+        _rig.Run(20, _ => At(LiftOff, flown: true));
+        Assert.Equal(S.Climb, _rig.Now.Stage.Id);
+        Assert.Equal(runway, Kept(_rig).SingleOrDefault(p => p.Item1 == S.Climb).Item2);
+    }
+
+    [Theory]
+    [InlineData(false, "Runway 09")]
+    [InlineData(true, null)]
+    public void Where_the_map_has_the_aircraft_beside_every_runway_the_app_s_own_list_names_none(bool map, string? runway)
+    {
+        using var rig = new Rig(runways: ListedAt(Way[395].Sample, 0));
+        rig.Connect();
+        if (map) Maps(rig, PlaceTests.Flown.Map);
+        for (var i = 0; i < LiftOff; i++) rig.Run(1, _ => Way[i].Sample with { OnRunway = false });
+        rig.Run(20, _ => At(LiftOff, flown: true));
+        Assert.Equal(S.Climb, rig.Now.Stage.Id);
+        Assert.Equal(runway, Kept(rig).SingleOrDefault(p => p.Item1 == S.Climb).Item2);
+    }
+
+    /// <summary>A list with one runway, that begins at the sample and is turned so much from its heading.</summary>
+    private static RunwayDirectory ListedAt(SimSample at, double off)
+    {
+        var (heading, along) = (at.HeadingTrueDeg!.Value + off, 1.4812 / 60);
+        string N(double v) => v.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
+        var (lat, lon, turn) = (at.Latitude!.Value, at.Longitude!.Value, heading * Math.PI / 180);
+        return RunwayDirectoryTests.Read(string.Join('\t', "XEXA", "9000", "150", "ASP", "09", N(lat), N(lon), N(heading), "", "27",
+            N(lat + along * Math.Cos(turn)), N(lon + along * Math.Sin(turn) / Math.Cos(lat * Math.PI / 180)), N(heading + 180), ""));
+    }
+
+    [Theory]
     [InlineData(5, true)]
     [InlineData(40, false)]
     public void Without_a_place_a_roll_follows_a_runway_of_the_app_s_own_list(double off, bool told)
     {
-        var at = Way[395].Sample;
-        var (heading, along) = (at.HeadingTrueDeg!.Value + off, 1.4812 / 60);
-        string N(double v) => v.ToString("0.########", System.Globalization.CultureInfo.InvariantCulture);
-        var (lat, lon, turn) = (at.Latitude!.Value, at.Longitude!.Value, heading * Math.PI / 180);
-        var runways = RunwayDirectoryTests.Read(string.Join('\t', "XEXA", "9000", "150", "ASP", "09", N(lat), N(lon), N(heading), "", "27",
-            N(lat + along * Math.Cos(turn)), N(lon + along * Math.Sin(turn) / Math.Cos(lat * Math.PI / 180)), N(heading + 180), ""));
+        var runways = ListedAt(Way[395].Sample, off);
         Assert.Equal(1, runways.Count);
         using var rig = new Rig(runways: runways);
         rig.Connect();
@@ -256,7 +294,7 @@ public sealed class PlaceSessionTests : IDisposable
         var id = _rig.Id;
         _rig.Close();
         var (row, place) = Stored(id).PlacesKept().Last();
-        Assert.Equal((S.OnStand, "Stand 4"), (row.Stage, place.Name));
+        Assert.Equal((S.OnStand, "Stand 4", "XEXA"), (row.Stage, place.Name, place.Airport));
     }
 
     [Fact]

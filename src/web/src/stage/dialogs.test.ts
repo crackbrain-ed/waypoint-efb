@@ -63,7 +63,7 @@ test('the record has each stage ahead when the line expects it: the plan\'s at t
   const ahead = (name: 'vatsim-ready' | 'vatsim-taxi-out' | 'vatsim-cruise', now: string, off?: string) => { const s = load(name); s.now = `2026-01-10T${now}:00Z`; if (off) s.flight!.figures.offBlocksAt = `2026-01-10T${off}:00Z`; return moreOf(s, false).record!.rows.flatMap((r) => (/Z$/.test(r.text ?? '') && /, (plan|about) /.test(r.text!) ? [r.text] : [])); };
   assert.deepEqual(ahead('vatsim-ready', '10:33'), ['Off blocks, plan 10:03Z', 'Take-off, plan 10:08Z', 'Top of climb, plan 10:20Z', 'Top of descent, plan 10:28Z', 'Landing, plan 10:43Z', 'On blocks, plan 10:47Z']);
   assert.deepEqual(ahead('vatsim-taxi-out', '10:34', '10:33'), ['Take-off, about 10:38Z', 'Top of climb, about 10:50Z', 'Top of descent, about 10:58Z', 'Landing, about 11:13Z', 'On blocks, about 11:17Z']);
-  assert.deepEqual(ahead('vatsim-cruise', '10:24'), ['Top of descent, about 10:28Z', 'Landing, about 10:39Z', 'On blocks, about 10:43Z']);
+  assert.deepEqual(ahead('vatsim-cruise', '10:24'), ['Top of descent, about 10:28Z', 'Landing, about 10:42Z', 'On blocks, about 10:46Z']);
 });
 
 test('the list of asks says which quiet it is', () => {

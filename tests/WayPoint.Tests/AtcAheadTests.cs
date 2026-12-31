@@ -258,7 +258,7 @@ public sealed class AtcAheadTests
     [Fact]
     public void In_a_critical_phase_the_ATC_ahead_waits_and_then_says_the_minutes_left()
     {
-        double? Left(Watched w) => w.Titles.SingleOrDefault(t => t.StartsWith("ATC ahead", StringComparison.Ordinal)) is { } t ? double.Parse(t.Split(' ')[3], System.Globalization.CultureInfo.InvariantCulture) : null;
+        double? Left(Watched w) => w.Titles.SingleOrDefault(t => t.StartsWith("ATC ahead", StringComparison.Ordinal)) is { } t ? double.Parse(t.Split(' ')[^2], System.Globalization.CultureInfo.InvariantCulture) : null;
         var (told, held) = (new Watched(), new Watched());
         var lon = 0.0;
         int t = 0;
@@ -309,7 +309,7 @@ public sealed class AtcAheadTests
         w.Feed(0, 0.1, "XEYY_CTR");
         w.Moved(0, 10, 1.1, "XEYY_CTR");
         var alert = Assert.Single(w.Alerts.View(false)!);
-        Assert.Equal(("ATC ahead in 9 min", "XEYY_CTR · Second · 134.350. Likely: sector levels aren't known.", ToastKind.AtcAhead), (alert.Title, alert.Body, alert.Kind));
+        Assert.Equal(("ATC ahead in about 9 min", "XEYY_CTR · Second · 134.350. Likely: sector levels aren't known.", ToastKind.AtcAhead), (alert.Title, alert.Body, alert.Kind));
         w.Feed(15, 2.1, "XEYY_CTR");
         Assert.Empty(w.Titles);
         w.Feed(30, 3.1, "XEYY_CTR");
@@ -332,7 +332,7 @@ public sealed class AtcAheadTests
         Assert.Empty(w.Titles);
         // Moved on: what is ahead is told then.
         w.Feed(45, 1.1, "XEYY_CTR");
-        Assert.Equal(["ATC ahead in 9 min"], w.Titles);
+        Assert.Equal(["ATC ahead in about 9 min"], w.Titles);
     }
 
     [Fact]

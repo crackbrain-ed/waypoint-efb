@@ -66,13 +66,13 @@ public sealed class SimCardRouteTests
         await using var rig = await Rig.Start();
         Assert.Equal((HttpStatusCode.OK, Empty, Sim), await Asked(rig.Host.Http));
         rig.Settle();
-        rig.Cards.Show(new("t1", ToastKind.AtcAhead, "ATC ahead in 5 min", "Example \"North\" · 124.000 <b>"));
+        rig.Cards.Show(new("t1", ToastKind.AtcAhead, "ATC ahead in about 5 min", "Example \"North\" · 124.000 <b>"));
         rig.Cards.Show(new("t2", ToastKind.WrongAltimeter, "Wrong altimeter setting", ""));
         var (status, body, _) = await Asked(rig.Host.Http);
         var id = rig.Cards.Asked()[0].Id;
         Assert.InRange(id, 1, 1L << 53);
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal("{\"v\":1,\"cards\":[{\"id\":" + id + ",\"look\":\"atcAhead\",\"title\":\"ATC ahead in 5 min\",\"text\":\"Example \\\"North\\\" · 124.000 <b>\"},"
+        Assert.Equal("{\"v\":1,\"cards\":[{\"id\":" + id + ",\"look\":\"atcAhead\",\"title\":\"ATC ahead in about 5 min\",\"text\":\"Example \\\"North\\\" · 124.000 <b>\"},"
             + "{\"id\":" + (id + 1) + ",\"look\":\"wrongAltimeter\",\"title\":\"Wrong altimeter setting\",\"text\":\"\"}]}", body);
         // Asking twice takes nothing away.
         Assert.Equal(body, (await Asked(rig.Host.Http)).Body);

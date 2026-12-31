@@ -162,19 +162,27 @@ public static partial class RunwayMatch
             doubtful ? Reasons.RunwayUnsure : point is null || across is null ? Reasons.PlaceUnsure : null), null);
     }
 
-    /// <summary>The runway end a take-off roll goes from, by the way between two readings of it; null where not exactly one fits.</summary>
+    /// <summary>
+    /// The runway end a take-off roll goes from, by the way between two readings of it. Null where the list has another one beside it,
+    /// or where it is farther off than a roll is from its centreline: the scenery is another one then.
+    /// </summary>
     public static RunwayEnd? Rolling((double Lat, double Lon) from, (double Lat, double Lon) to, RunwayDirectory runways)
     {
         var way = From(from.Lat, from.Lon, to.Lat, to.Lon);
-        return Length(way) < ShortestTrackFt ? null : Fit(runways.Near(to.Lat, to.Lon, NearNm), to.Lat, to.Lon, way)?.End;
+        var ends = runways.Near(to.Lat, to.Lon, NearNm);
+        if (Length(way) < ShortestTrackFt || Fit(ends, to.Lat, to.Lon, way) is not var (end, strip) || Math.Abs(strip.Place(to.Lat, to.Lon).Across) > SceneryFt) return null;
+        return ends.Count(e => Fits(new(e), to.Lat, to.Lon, Degrees(way.East, way.North))) > 1 ? null : end;
     }
+
+    private static bool Fits(Strip strip, double lat, double lon, double track) =>
+        Math.Abs(Geo.TurnDeg(strip.HeadingDeg, track)) <= MostTurnDeg && strip.Holds(lat, lon);
 
     /// <summary>The one end whose runway holds the place and goes the way that was gone.</summary>
     private static (RunwayEnd End, Strip Strip)? Fit(IReadOnlyList<RunwayEnd> ends, double lat, double lon, (double East, double North) way)
     {
         var track = Degrees(way.East, way.North);
         var fits = ends.Select(e => (End: e, Strip: new Strip(e)))
-            .Where(r => Math.Abs(Geo.TurnDeg(r.Strip.HeadingDeg, track)) <= MostTurnDeg && r.Strip.Holds(lat, lon))
+            .Where(r => Fits(r.Strip, lat, lon, track))
             .OrderBy(r => Math.Abs(r.Strip.Place(lat, lon).Across)).ToList();
         if (fits.Count == 0) return null;
         var (end, strip) = fits[0];
