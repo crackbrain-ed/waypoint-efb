@@ -672,9 +672,9 @@ States: with a name, without, with a second line. Where: Fly.
 
 ### WhereTo
 
-The route in large, with a field in the place of where to. Use it on the first screen, until a flight is chosen. Not for a second airport field in the form.
+The route in large, with a field in the place of where to. Use it on the first screen, until a flight is chosen, and small beside the question whether the flight goes to another airport. Not for a second airport field in the form.
 
-States: empty, being typed, with airports to press. Where: Fly.
+States: empty, being typed, with airports to press, small. Where: Fly.
 
 ### SetBy
 

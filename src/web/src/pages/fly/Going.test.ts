@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { GoingKind, Snapshot } from '../../state.ts';
 import { close, document, media, type Page } from '../../testing/dom.ts';
-import { asked, goes, minutes } from '../../testing/goingViews.ts';
+import { AHEAD, asked, goes, minutes } from '../../testing/goingViews.ts';
 import { emergency } from '../../testing/emergencyViews.ts';
 import { openLine, tick, until } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -13,11 +13,13 @@ after(close);
 const button = (page: Page, id: string) => page.find(`button[data-press="${id}"]`), over = () => document.querySelector<HTMLElement>('.wl-popover:last-of-type, .wl-bottom-sheet:last-of-type');
 const FOUND = [{ icao: 'XEXD', iata: null, name: 'Example North', city: null, country: null }], gets = { '/api/airports?q=XEXD': () => FOUND };
 const route = (press: string) => `/api/flights/example/going/${press}`;
-const type = async (words: string) => {
-  const field = document.querySelector<HTMLInputElement>('.wl-select-box__typed')!;
+const letters = async (field: HTMLInputElement, words: string) => {
   Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), 'value')!.set!.call(field, words);
   const { act } = await import('../../testing/dom.ts');
   act(() => { field.dispatchEvent(new Event('input', { bubbles: true })); });
+};
+const type = async (words: string) => {
+  await letters(document.querySelector<HTMLInputElement>('.wl-select-box__typed')!, words);
   await until(() => document.querySelector('[role="option"]'));
 };
 
@@ -56,7 +58,7 @@ test('an answer that another device has given before gets the words of the core,
 test('while an answer is on its way no other one goes out', async () => {
   const { page, sent, end } = await openLine(asked('elsewhere'));
   page.click(button(page, 'going.yes'));
-  assert.deepEqual(page.all('.wl-page-fly__answers button').map((b) => (b as HTMLButtonElement).disabled), [true, true, true]);
+  assert.deepEqual(page.all<HTMLButtonElement>('.wl-page-fly__answers :is(button, input)').map((b) => b.disabled), [true, true, true, true, true]);
   page.click(button(page, 'going.no'));
   await tick();
   assert.deepEqual(sent.map((x) => x.url), [route('yes')]);
@@ -73,7 +75,7 @@ test('a refused answer stands in one block with the question, beside its answers
   end();
 });
 
-test('a focused answer belongs to its question: another question has not the focus, and one that goes while the airports are open leaves it on the page', async () => {
+test('a focused answer belongs to its question: another question has not the focus, and one that goes while the field is typed in leaves it on the page', async () => {
   const { page, end } = await openLine(asked('back')), at = () => document.activeElement?.tagName;
   button(page, 'going.yes').focus();
   // The same question again keeps it.
@@ -83,11 +85,10 @@ test('a focused answer belongs to its question: another question has not the foc
   page.update(other);
   assert.equal(document.activeElement?.getAttribute('data-press') ?? null, null);
   assert.equal(at(), 'H1');
-  page.find<HTMLElement>('button.wl-select-box').focus();
-  page.click(page.find('button.wl-select-box'));
-  assert.ok(document.querySelector('.wl-select-box__typed'));
+  page.find<HTMLElement>('.wl-where-to__field').focus();
+  await letters(page.find<HTMLInputElement>('.wl-where-to__field'), 'XE');
   page.update(load('vatsim-climb'));
-  assert.equal(document.querySelector('.wl-select-box__typed'), null);
+  assert.equal(document.querySelector('.wl-where-to__field'), null);
   assert.equal(at(), 'H1');
   end();
 });
@@ -103,17 +104,102 @@ test('the list behind the sign closes when the sign is another one', async () =>
   end();
 });
 
-test('another airport is taken by key and by finger, from the question and unasked', async () => {
-  for (const how of ['key', 'finger'] as const) for (const from of ['question', 'more'] as const) {
+/** The question with other airports beside it. */
+const offers = (...codes: string[]) => { const s = asked('elsewhere'); s.flight!.goingAsk!.airports = codes.map((icao) => ({ icao, name: null })); return s; };
+const codes = (page: Page) => page.all('.wl-where-to__idea').map((b) => b.textContent);
+
+test('each airport beside the question answers with itself, and none changes under a finger, the mouse or the keys', async () => {
+  const { page, sent, end } = await openLine(asked('elsewhere')), at = asked('elsewhere').flight!.goingAsk!.at, whole = page.find<HTMLElement>('.wl-where-to').parentElement!;
+  assert.deepEqual(page.all('.wl-where-to__idea').map((b) => b.getAttribute('aria-label')), AHEAD.map(([icao, name]) => [`Going to ${icao}`, name].filter(Boolean).join(', ')));
+  const { act } = await import('../../testing/dom.ts'), over = (type: string) => act(() => { whole.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })); });
+  over('pointerover');
+  page.update(offers('XEXD', 'XEXF'));
+  assert.deepEqual(codes(page), ['XEXC', 'XEXD', 'XEXE']);
+  over('pointerout');
+  page.update(offers('XEXD', 'XEXF'));
+  assert.deepEqual(codes(page), ['XEXD', 'XEXF']);
+  page.all<HTMLElement>('.wl-where-to__idea')[1].focus();
+  page.update(offers('XEXC'));
+  assert.deepEqual([codes(page), document.activeElement?.textContent], [['XEXD', 'XEXF'], 'XEXF']);
+  page.click(page.all('.wl-where-to__idea')[1]);
+  await tick();
+  assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route('yes'), body: { airport: 'XEXF', at } }]);
+  end();
+  const none = await openLine(offers());
+  assert.equal(none.page.all('.wl-where-to [role="group"]').length, 0, 'no empty group is heard');
+  assert.deepEqual([codes(none.page), none.page.all('.wl-where-to__field').length, none.page.all('.wl-page-fly__answers .wl-button').map((b) => b.textContent)], [[], 1, ['No']]);
+  none.end();
+});
+
+test('a click that was on its way when other airports came is not for them, whether they came at once or were held back', async () => {
+  const { page, sent, end } = await openLine(asked('elsewhere')), whole = page.find<HTMLElement>('.wl-where-to').parentElement!, now = Date.now;
+  const { act } = await import('../../testing/dom.ts'), pointer = (on: Element, type: string, detail = 0) => act(() => { on.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, detail, relatedTarget: document.body })); });
+  let at = now();
+  Date.now = () => at;
+  try {
+    const early = (what: string) => { at += 50; pointer(page.find('.wl-where-to__idea'), 'click', 1); assert.deepEqual(sent, [], what); at += 1000; };
+    at += 1000;
+    page.update(offers('XEXD'));
+    early('at once');
+    pointer(whole, 'pointerover');
+    page.update(offers('XEXF'));
+    at += 1000;
+    pointer(whole, 'pointerout');
+    page.update(offers('XEXF'));
+    assert.deepEqual(codes(page), ['XEXF']);
+    early('held under the pointer');
+    page.find<HTMLElement>('.wl-where-to__idea').focus();
+    page.update(offers('XEXE'));
+    at += 1000;
+    act(() => page.find<HTMLElement>('.wl-where-to__idea').blur());
+    page.update(offers('XEXE'));
+    early('held by the focus');
+    pointer(page.find('.wl-where-to__idea'), 'click', 1);
+    await tick();
+    assert.deepEqual(sent.map((x) => (x.body as { airport: string }).airport), ['XEXE']);
+  } finally { Date.now = now; }
+  end();
+});
+
+test('four letters say any airport, and those that no airport has are refused in the words of the first screen', async () => {
+  const found = { '/api/airports/names?codes=XEXG': () => ({ XEXG: { ...FOUND[0], icao: 'XEXG' } }), '/api/airports/names?codes=XQQQ': () => ({}) };
+  const s = asked('elsewhere'), { page, sent, end } = await openLine(s, { gets: found }), field = () => page.find<HTMLInputElement>('.wl-where-to__field');
+  await letters(field(), 'xqqq');
+  const said = () => page.find('.wl-page-fly__ask').parentElement!;
+  await until(() => /wayPoint knows no airport XQQQ\./.test(said().textContent!));
+  // Under the field and the airports, which stay where they were.
+  assert.match(said().lastElementChild!.textContent!, /^wayPoint knows no airport XQQQ\.\s*Type its four letters again\./);
+  assert.match(page.text('.wl-page-fly__ask'), /Going to another airport\?/);
+  assert.deepEqual(sent, []);
+  const newer = asked('elsewhere');
+  newer.flight!.goingAsk!.at = minutes(newer, -3);
+  page.update(newer);
+  assert.doesNotMatch(said().textContent!, /knows no airport/);
+  await letters(field(), 'xexg');
+  await until(() => sent.length);
+  assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route('other'), body: { airport: 'XEXG', at: newer.flight!.goingAsk!.at } }]);
+  end();
+  media.phone = true;
+  const small = await openLine(asked('elsewhere'), { gets: found });
+  await letters(small.page.find<HTMLInputElement>('.wl-where-to__field'), 'xqqq');
+  await until(() => /XQQQ/.test(small.page.text('.wl-app-shell__said')));
+  assert.doesNotMatch(small.page.text('.wl-app-shell__said'), /Type its four letters/, 'the arrival below keeps its room');
+  small.end();
+  media.phone = false;
+});
+
+test('under "More" another airport is taken by key and by finger', async () => {
+  for (const how of ['key', 'finger'] as const) {
     media.phone = how === 'finger';
-    const s = from === 'question' ? asked('elsewhere') : load('vatsim-climb'), { page, sent, end } = await openLine(s, { gets });
-    if (from === 'more') { page.click(page.all('[data-press="more.open"]')[0]); page.click(document.querySelector<HTMLElement>('[data-press="more.going"]')!); }
+    const { page, sent, end } = await openLine(load('vatsim-climb'), { gets });
+    page.click(page.all('[data-press="more.open"]')[0]);
+    page.click(document.querySelector<HTMLElement>('[data-press="more.going"]')!);
     page.click(document.querySelector<HTMLElement>('button.wl-select-box')!);
     await type('XEXD');
     if (how === 'finger') page.click(document.querySelector<HTMLElement>('[role="option"]')!);
     else { document.querySelector<HTMLElement>('.wl-select-box__typed')!.focus(); page.key('Enter'); }
     await tick();
-    assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route('other'), body: { airport: 'XEXD', at: from === 'question' ? s.flight!.goingAsk!.at : null } }], `${how}, ${from}`);
+    assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route('other'), body: { airport: 'XEXD', at: null } }], how);
     end();
   }
   media.phone = false;

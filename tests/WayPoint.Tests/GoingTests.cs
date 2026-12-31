@@ -107,6 +107,159 @@ public sealed partial class GoingTests : PlanSessionSetUp
         Assert.InRange(Geo.DistanceNm(_lat, _lon, -35, Middle), beside ? 50 : 45, 60);
         Assert.True(_feet > 10_500);
         Assert.Equal([GoingPress.Yes, GoingPress.Other, GoingPress.No], Ask!.Answers);
+        Assert.Equal([new("XEXC", "Middle Field")], Ask.Airports!);
+        // Heading for the booked destination again takes it back: beside the way by the turn, on it by the climb.
+        if (beside) Fly(4, 90);
+        else Fly(2, 90, 3000);
+        Assert.Null(Ask);
+    }
+
+    private string Offered => string.Join(' ', Ask!.Airports!.Select(a => a.Icao));
+
+    /// <summary>Airports by their miles east and north of XEXC, and asked on the way down towards it.</summary>
+    private void AskedAmong(string? alternate, params (string Icao, double East, double North, char Size)[] others)
+    {
+        _directory = AirportDirectoryTests.Read(Airports.TrimEnd() + string.Concat(others.Select(o => FormattableString.Invariant($"\n{o.Icao}\t\t{o.Icao} Field\tExampleton\tXA\t{-35 + o.North / 60}\t{Middle + o.East / 49.15}\t{o.Size}"))) + "\n");
+        _session = New(_store);
+        Begin(p => Booked(p) with { Alternate = alternate });
+        UpTo(35000);
+        Fly((Middle - _lon) * 49.15 / 7 - 15, 90);
+        for (var i = 0; i < 130 && Ask is null; i++) Fly(0.1, 90, -2230);
+    }
+
+    [Theory]
+    [InlineData("straight on", "XEXC XEXE XEXF")]
+    [InlineData("to the side", "XEXC XEXE")]
+    [InlineData("behind by 90 degrees", "XEXC XEXE")]
+    [InlineData("alternate", "XEXH XEXE XEXC")]
+    [InlineData("several large", "XEXF XEXE XEXG")]
+    [InlineData("where it comes down", "XEXC XEXE")]
+    public void The_airport_of_a_plain_diversion_is_among_the_three(string flown, string offered)
+    {
+        AskedAmong(flown == "alternate" ? "XEXH" : null, flown switch
+        {
+            "straight on" => [("XEXE", 0, 30, 'L'), ("XEXF", -20, -40, 'L'), ("XEXG", -45, 30, 'L')],
+            "to the side" => [("XEXE", -20, 40, 'M')],
+            "behind by 90 degrees" => [("XEXE", -52, 30, 'M'), ("XEXF", -75, 20, 'L')],
+            "alternate" => [("XEXE", 2, 3, 'L'), ("XEXF", 3, -3, 'M'), ("XEXH", -2, 5, 'S')],
+            "several large" => [("XEXE", 0, 4, 'L'), ("XEXF", -4, 0, 'L'), ("XEXG", 4, 2, 'L')],
+            // Too near to come down there, and larger.
+            _ => [("XEXE", -40, 1, 'L')],
+        });
+        Assert.Equal(offered, Offered);
+        Assert.Equal(flown is not "behind by 90 degrees", Ask!.AllAhead);
+    }
+
+    [Fact]
+    public void Passing_an_airport_neither_ends_the_question_nor_uses_up_the_second_one_and_the_three_change_slowly()
+    {
+        AskedAmong(null, ("XEXE", 40, 0, 'M'), ("XEXF", 70, 5, 'M'), ("XEXG", 100, 0, 'M'));
+        var (at, was, changed, ended) = (Ask!.At, Offered, new List<double> { _t }, false);
+        while (_lon < Middle + 60 / 49.15)
+        {
+            Fly(0.05, 90);
+            ended |= Ask?.At != at;
+            if (Ask is null || Offered == was) continue;
+            was = Offered;
+            changed.Add(_t);
+        }
+        Assert.Multiple(() => Assert.False(ended), () => Assert.All(changed.Zip(changed.Skip(1)), c => Assert.True(c.Second - c.First >= 30)), () => Assert.True(changed.Count > 2), () => Assert.DoesNotContain("XEXC", was));
+        // Only what was offered in this question can be answered with, also by a screen that still shows it.
+        Assert.Equal(CommandResult.GoingOver, Press(GoingPress.Yes, "XEXB", at));
+        Assert.Equal(CommandResult.GoingOver, Press(GoingPress.Yes, "XEXG", at.AddSeconds(-1)));
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXC", at));
+        Assert.Equal((GoingKind.Elsewhere, "XEXC"), (Going!.Kind, Going.Airport));
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Undo, "XEXC"));
+        Assert.True(_store.LoadUnfinished()!.State.Going!.Again);
+    }
+
+    [Fact]
+    public void Neither_end_of_the_flight_is_ever_offered()
+    {
+        PlanSummary? plan = null;
+        Begin(p => plan = Booked(p));
+        TurnWatch way = new();
+        for (var i = 0; i < 20; i++) way.Look(Air(20_000, i * 15, 19_500) with { Latitude = -35, Longitude = -17 + i * 0.02 }, At(i * 15));
+        Assert.Equal(["XEXC"], way.Ahead(plan!, _ => new[] { "XEXA", "XEXB", "XEXC" }.Select(_directory.Find).Select(a => a! with { Lat = -35, Lon = -16 }), _ => (-35, -16))!);
+    }
+
+    [Fact]
+    public void After_a_no_the_flight_on_to_its_booked_destination_is_not_asked_again()
+    {
+        AskedAmong(null, ("XEXE", 40, 0, 'M'), ("XEXF", 260, 0, 'M'), ("XEXG", 370, 5, 'L'));
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.No, "XEXC", Ask!.At));
+        _asked.Clear();
+        while (_lon < Middle + 30 / 49.15) Fly(0.1, 90, -500);
+        Fly(270 / 7d, 90);
+        while (_feet > 10_500) Fly(0.1, 90, -700);
+        Assert.Empty(_asked);
+    }
+
+    [Theory]
+    [InlineData(25)]
+    [InlineData(-25)]
+    public void After_a_no_a_turn_to_an_airport_that_was_not_offered_is_asked_once_more(double track)
+    {
+        AskedAmong(null, ("XEXE", -20, -30, 'M'), ("XEXF", -50 + 70 * Math.Tan(track * Math.PI / 180), 70, 'M'));
+        Assert.DoesNotContain("XEXF", Offered);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.No, "XEXC", Ask!.At));
+        _asked.Clear();
+        Fly(5, track, -500);
+        Assert.Equal(["Elsewhere XEXF"], _asked);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.No, "XEXF", Ask!.At));
+        _asked.Clear();
+        Fly(5, track + 180, -100);
+        Assert.Empty(_asked);
+    }
+
+    /// <summary>As the version before kept it: its one airport, and nothing of the way.</summary>
+    [Fact]
+    public void A_question_kept_without_its_airports_goes_on_and_takes_a_yes_for_its_own()
+    {
+        OnTheProgramsFile();
+        AskedAmong(null);
+        while (_feet > 13_000) Fly(0.1, 90, -2230);
+        var (id, at) = (_session.FlightId!, Ask!.At);
+        var kept = _store.LoadUnfinished()!;
+        kept.State.Going = System.Text.Json.JsonSerializer.Deserialize<GoingRecord>($$$"""{"Asked":1,"Open":{"Kind":1,"Airport":"XEXC","At":"{{{at:O}}}"}}""");
+        _store.Save(new FlightBatch(kept, [], [], []));
+        Reopen();
+        // The plan is read anew: its booked airport lies to the west, its level is 25,000 ft.
+        Connect(_t);
+        Fly(0.2, 270);
+        if (Flight(_t).Status == FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Fly(0.5, 270);
+        Assert.Equal((at, "XEXC"), (Ask!.At, Offered));
+        Fly(5, 270);
+        Assert.Equal(at, Ask?.At);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXC", at));
+        Assert.Equal("XEXC", Going!.Airport);
+    }
+
+    [Fact]
+    public void The_airport_the_question_began_with_is_taken_also_where_three_likelier_ones_stand()
+    {
+        AskedAmong(null, ("XEXE", 0, 3, 'L'), ("XEXF", -4, 2, 'L'), ("XEXG", -2, -3, 'L'), ("XEXH", 4, 0, 'L'));
+        Assert.Equal("XEXH", Ask!.Airport);
+        Assert.DoesNotContain("XEXH", Offered);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXH", Ask.At));
+        Assert.Equal("XEXH", Going!.Airport);
+    }
+
+    [Fact]
+    public void After_a_restart_the_same_airports_are_offered()
+    {
+        OnTheProgramsFile();
+        AskedAmong(null, ("XEXE", 0, 30, 'L'));
+        var (id, at, offered) = (_session.FlightId!, Ask!.At, Offered);
+        Reopen();
+        Connect(_t);
+        Fly(0.2, 90);
+        if (Flight(_t).Status == FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Fly(0.5, 90);
+        Assert.Equal((at, offered), (Ask!.At, Offered));
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXE", at));
+        Assert.Equal("XEXE", Going!.Airport);
     }
 
     private const double Middle = -16;
@@ -126,6 +279,8 @@ public sealed partial class GoingTests : PlanSessionSetUp
         Fly((Middle - _lon) * 49.15 / 7 - 15, 90);
         for (var i = 0; i < 130 && Ask is null; i++) Fly(0.1, 90, -2230);
         Assert.Equal([$"Elsewhere {asked}"], _asked);
+        // The large one is too near to come down there now, so it stands second.
+        Assert.Equal(["XEXC", "XEXE"], Ask!.Airports!.Select(a => a.Icao));
     }
 
     /// <summary>Down early, with XEXC ahead on the way, but not so steeply that it would come down there.</summary>
