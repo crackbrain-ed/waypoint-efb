@@ -11,7 +11,7 @@ public sealed record EndAnswer(EndSaid Said, DateTimeOffset At);
 public enum EndWhy
 {
     Returned, Diverted, AwayFromAirport,
-    LandingUnseen, TrackedBefore, SlewedDown, Slewed, LeftElsewhere, LandedElsewhereFirst, Interrupted, Froze, TrackedLate,
+    LandingUnseen, TrackedBefore, SlewedDown, Slewed, LeftElsewhere, LandedElsewhereFirst, Interrupted, Froze, TrackedLate, TrackerGone,
     PlaceNotKnown,
 }
 

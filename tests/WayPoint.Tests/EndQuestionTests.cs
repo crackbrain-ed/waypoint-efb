@@ -29,6 +29,7 @@ public sealed class EndQuestionTests : EndRunsSetUp
                 EndWhy.Slewed => marks with { Slewed = new(-35, -20, false) },
                 EndWhy.Interrupted => marks with { Interrupted = true },
                 EndWhy.Froze => marks with { Froze = true },
+                EndWhy.TrackerGone => marks with { TrackerGone = true },
                 _ => state.ReportMarks,
             };
         });
@@ -59,6 +60,7 @@ public sealed class EndQuestionTests : EndRunsSetUp
     [InlineData(EndWhy.Interrupted)]
     [InlineData(EndWhy.Froze)]
     [InlineData(EndWhy.TrackedLate)]
+    [InlineData(EndWhy.TrackerGone)]
     public void Until_the_question_is_answered_nothing_is_sent_disconnected_or_closed(EndWhy why)
     {
         FlyInto(why);

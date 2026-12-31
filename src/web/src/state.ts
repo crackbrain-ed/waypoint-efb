@@ -1153,7 +1153,7 @@ export type StepId =
   | 'trackerComplete' | 'report' | 'disconnect' | 'closePrograms';
 export type EndWhy =
   | 'returned' | 'diverted' | 'awayFromAirport' | 'landingUnseen' | 'trackedBefore' | 'slewedDown' | 'slewed' | 'leftElsewhere' | 'landedElsewhereFirst'
-  | 'interrupted' | 'froze' | 'trackedLate' | 'placeNotKnown';
+  | 'interrupted' | 'froze' | 'trackedLate' | 'trackerGone' | 'placeNotKnown';
 
 export interface EndQuestion {
   why: EndWhy;

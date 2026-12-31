@@ -36,6 +36,7 @@ public sealed partial class FlightSession
                 ReportYours.Interrupted => EndWhy.Interrupted,
                 ReportYours.Froze => EndWhy.Froze,
                 ReportYours.TrackedLate => EndWhy.TrackedLate,
+                ReportYours.TrackerGone => EndWhy.TrackerGone,
                 _ => EndWhy.PlaceNotKnown,
             },
         };
