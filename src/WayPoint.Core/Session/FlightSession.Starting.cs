@@ -138,8 +138,6 @@ public sealed partial class FlightSession
         if (run is { Held: false, Live: true }) return CommandResult.Ok;
         if (run.Rest(StartEntries(start), Refusal, elapsed, now) is not { } next) return CommandResult.NothingHeld;
         _starting = next;
-        // The pilot goes on with it, however long ago it was.
-        GoOnWithOld(id);
         SaveStarts();
         if (_recorder.Store is not ReopeningStore { IsOpen: false } && _recorder.Flush(now)) return CommandResult.Ok;
         _starting = run;

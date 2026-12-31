@@ -602,7 +602,7 @@ If the form does not show its time zone, every booking stops there and you press
 - A form or sign-in that opens in a new tab, or a sign-in on a third host, is refused: it stops.
 - A pressed flight restored after a restart blocks a new **Dispatch** once its plan was picked up, until you press **Cancel this flight** or **Stop for tonight**, while it has not left the blocks. Nothing is cancelled at vAMSYS, and a booking still open there stops the next one.
 - An older wayPoint does not know the new event kind in the flight file.
-- After **Skip booking** and a restart, a flight that wayPoint had a run of programs for is kept, and **Cancel this flight** ends it. Without one it is discarded, and a new Dispatch is a new flight, which presses only when no press at that site is still open.
+- After **Skip booking** and a restart, a flight is kept, and **Cancel this flight** ends it. Only one whose booking wayPoint had already dealt with, and that had no run of programs, is discarded: a new Dispatch is then a new flight, which presses only when no press at that site is still open.
 
 Placed without a design frame (owner to confirm): the switch block on the vAMSYS sheet, the extra copy values, lines and titles of the booking ask, and the note in the step row.
 

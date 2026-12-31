@@ -89,6 +89,7 @@ public sealed class FoundHostTests
     [Theory]
     [InlineData("a minute later", true)]
     [InlineData("later than a press counts", false)]
+    [InlineData("pressed in the future", false)]
     [InlineData("left before", false)]
     public async Task A_Dispatch_that_waited_for_its_look_is_not_lost_by_a_restart(string how, bool looks)
     {
@@ -101,9 +102,11 @@ public sealed class FoundHostTests
             kept = await File.ReadAllTextAsync(file);
             if (how == "left before") await first.Host.Ok("/api/found/leave");
         }
-        if (how == "later than a press counts") await File.WriteAllTextAsync(file, System.Text.RegularExpressions.Regex.Replace(kept, "(\"at\":\")\\d{4}", "${1}2001"));
+        if (how is "later than a press counts" or "pressed in the future") await File.WriteAllTextAsync(file, System.Text.RegularExpressions.Regex.Replace(kept, "(\"at\":\")\\d{4}", how == "pressed in the future" ? "${1}2099" : "${1}2001"));
         await using var site = await Site.Open(booked: true, folder: folder);
         if (looks) await site.Until(s => Site.Question(s) is not null);
+        // One that is not taken up is forgotten.
+        else Assert.True(await site.Pages.Clock.Until(() => Task.FromResult(!File.Exists(file)), 60));
         Assert.Equal(looks, Site.Question(await site.Host.State()) is not null);
         // The booking that is open is asked about as ever: nothing is booked or started beside it.
         Assert.False(Site.Flies(await site.Host.State()));

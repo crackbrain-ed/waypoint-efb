@@ -1472,16 +1472,42 @@ public sealed class BookingRestartTests : IDisposable
         var id = Start();
         Assert.True(Press(id));
         Reopen();
+        var file = new SessionRestartTests.Breakable(_store);
+        _session = New(file);
         Connect(3600 * 14 - 1);
-        _fails.Fail = true;
+        file.SaveFails = true;
         // It moves before the pilot said to go on with it.
         _session.Handle(new SimSampled(At(3600 * 14), Ground(engines: true)));
-        Assert.False(_fails.Fail);
+        Assert.Equal(FlightStatus.Open, _store.Load(id)!.Status);
+        // Not on every tick: a locked file holds the channel each time.
+        var tried = file.Failures;
+        _session.Tick(At(3600 * 14 + 1));
+        Assert.Equal((true, tried), (tried > 0, file.Failures));
+        file.SaveFails = false;
         _session.Tick(At(3600 * 14 + 10));
         var stored = _store.Load(id)!;
         Assert.Equal((FlightStatus.Incomplete, At(3600 * 14)), (stored.Status, stored.EndedAt!.Value));
         Assert.NotNull(stored.State.Booking!.PressedAt);
         Assert.NotEqual(id, _session.FlightId);
+    }
+
+    [Theory]
+    [InlineData(600)]
+    [InlineData(3600 * 14)]
+    public void Start_them_starts_the_apps_and_goes_on_with_no_flight_of_long_ago(int pressed)
+    {
+        var id = StartWithPrograms();
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
+        Steps(2, 500);
+        Reopen();
+        _session.Tick(At(pressed));
+        Steps(pressed, 5);
+        Assert.Equal(CommandResult.Ok, _session.StartRest(id, At(pressed + 5), TimeSpan.FromSeconds(pressed + 5)));
+        Assert.Equal(ProgramId.ActiveSky, Step(pressed + 6));
+        var late = 3600 * 14 + 10;
+        _session.Tick(At(late));
+        Assert.Equal((id, "longAgo"), (Flight(late)!.Id, Flight(late)!.AtGate));
+        Assert.False(Press(id, late));
     }
 
     [Fact]

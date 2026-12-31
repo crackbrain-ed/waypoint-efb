@@ -547,6 +547,17 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Nothing_is_pressed_for_a_flight_of_long_ago_before_the_pilot_goes_on()
+    {
+        Booked();
+        Restarted("neverMoved", 3600 * 14);
+        Assert.Null(Pressed(Looks.Pilot()));
+        Assert.Equal("longAgo", _session.Snapshot(At(3600 * 14 + 20)).Flight!.AtGate);
+        Assert.Equal(CommandResult.Ok, _session.GoOnWithOld(_session.FlightId!));
+        Assert.Equal(TrackerStep.Next, Pressed(Looks.Pilot()));
+    }
+
     private void Again()
     {
         _session.Shutdown(At(200));

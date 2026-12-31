@@ -16,8 +16,8 @@ public sealed partial class FlightSession
     private (string FlightId, BookingStep Step)? _booking;
     /// <summary>The flight a restart kept because of its booking record.</summary>
     private string? _restored;
-    /// <summary>It can still pass the limit: kept until it moves or ends.</summary>
-    private bool _overduePending;
+    /// <summary>The restored flight that never moved: it can still pass the limit, until it moves, ends or the pilot goes on with it.</summary>
+    private string? _mayBeOverdue;
     /// <summary>A flight taken up more than 12 hours late: the pilot is asked before anything is done for it.</summary>
     private string? _longAgo;
 
@@ -28,7 +28,7 @@ public sealed partial class FlightSession
     public CommandResult GoOnWithOld(string id)
     {
         if (_flight?.Id != id) return CommandResult.NoFlight;
-        (_longAgo, _overduePending) = (null, false);
+        (_longAgo, _mayBeOverdue) = (null, null);
         return CommandResult.Ok;
     }
 
@@ -52,16 +52,16 @@ public sealed partial class FlightSession
     {
         _recorder.Discard();
         (_flight, _detector, _figures, _plan, _network, _rowsUnread) = (null, null, null, null, null, false);
-        (_starting, _restored, _overduePending, _longAgo) = (null, null, false, null);
+        (_starting, _restored, _mayBeOverdue, _longAgo) = (null, null, null, null);
         _generation++;
     }
 
     private void LookAtOverdue(DateTimeOffset now, bool moves)
     {
-        if (!_overduePending) return;
-        if (_flight is not { Status: FlightStatus.Open, Active: false } flight || flight.Id != _takenUp)
+        if (_mayBeOverdue is null) return;
+        if (_flight is not { Status: FlightStatus.Open, Active: false } flight || flight.Id != _mayBeOverdue)
         {
-            (_overduePending, _longAgo) = (false, null);
+            (_mayBeOverdue, _longAgo) = (null, null);
             return;
         }
         if (Old(flight, now) is null) return;
@@ -73,7 +73,7 @@ public sealed partial class FlightSession
         // The end stands also when the file refuses it: the recorder keeps it queued and retries, while the flight
         // now in the sim is recorded as its own. It never moved, so nothing holds that one back.
         if (_recorder.Flush(now)) _recorder.Release();
-        (_flight, _detector, _figures, _plan, _network, _starting, _restored, _overduePending, _longAgo) = (null, null, null, null, null, null, null, false, null);
+        (_flight, _detector, _figures, _plan, _network, _starting, _restored, _mayBeOverdue, _longAgo) = (null, null, null, null, null, null, null, null, null);
         LogbookChanged(flight.Id);
         _generation++;
     }

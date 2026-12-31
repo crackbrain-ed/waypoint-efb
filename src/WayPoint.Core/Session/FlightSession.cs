@@ -661,7 +661,7 @@ public sealed partial class FlightSession
     {
         (_flight, _detector, _figures, _plan, _network, _wanted) = (null, null, null, null, null, null);
         (_rowsUnread, _readBackTriedAt, _readBackLogged, _pickingUp, _pickUpFailedAt) = (false, null, false, false, null);
-        (_starting, _booking, _restored, _overduePending, _elsewhereNow) = (null, null, null, false, false);
+        (_starting, _booking, _restored, _mayBeOverdue, _elsewhereNow) = (null, null, null, null, false);
         DropFiling();
         ForgetTold();
     }
@@ -713,7 +713,7 @@ public sealed partial class FlightSession
             RestorePlan(flight);
             KeepPress();
             RestoreStarts(flight, saved, carryOn: true);
-            (_restored, _overduePending) = (used ? flight.Id : null, true);
+            (_restored, _mayBeOverdue) = (used ? flight.Id : null, flight.Id);
             if (!_rowsUnread && DropSkipped(heldActive)) return;
             // Holding it anew deletes its rows: only once they have been read, and not when another flight's are
             // about to be put under its question. Unread rows are tried again on the tick.

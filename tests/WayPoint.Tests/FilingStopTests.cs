@@ -49,6 +49,66 @@ public sealed class FilingStopTests : PlanSessionSetUp
         return pressed;
     }
 
+    /// <summary>An online flight of long ago, with the network and the client read every second.</summary>
+    [Theory]
+    [InlineData("file")]
+    [InlineData("filing pressed")]
+    [InlineData("connect")]
+    [InlineData("moves")]
+    public void Nothing_is_filed_or_connected_for_a_flight_of_long_ago_before_the_pilot_goes_on(string how)
+    {
+        OnTheProgramsFile();
+        var id = Online();
+        _setup = _setup with { FileForMe = true, ConnectForMe = true };
+        _plugin = Off;
+        Turn();
+        var (plan, filed) = (_session.PlanNow, how is "connect" or "moves");
+        if (how == "filing pressed")
+        {
+            Evening(2);
+            Assert.True(_session.MayFile(id, plan.Id!, At(_t)));
+        }
+        _jobs.Clear();
+        _session.Shutdown(At(_t));
+        Reopen();
+        _t = 3600 * 14;
+        Connect(_t);
+        Evening(40);
+        Assert.Equal((id, "longAgo"), (_session.FlightId, Flight(_t).AtGate));
+        if (how == "moves")
+        {
+            Go(1, _ => Ground(0, true));
+            Assert.NotEqual(id, _session.FlightId);
+            Assert.Equal(FlightStatus.Incomplete, _store.Load(id)!.Status);
+            return;
+        }
+        Assert.Equal((0, 0, (false, false, false)), (_jobs.Count, _asked.Count, May()));
+        Assert.Equal(CommandResult.Ok, _session.GoOnWithOld(id));
+        Assert.Equal((how == "file", how == "filing pressed", true), May());
+        Evening(40);
+        Assert.Equal((how == "file" ? 1 : 0, how == "connect" ? 1 : 0), (_jobs.Count, _asked.Count));
+
+        (bool Files, bool StillFiles, bool Connects) May()
+        {
+            var still = _session.StillFiles(id, plan.Id!, "vatsim", At(_t));
+            return (how == "file" && _session.MayFile(id, plan.Id!, At(_t)), still, _session.StillWants(id, true, plan));
+        }
+
+        void Evening(int seconds)
+        {
+            for (var i = 0; i < seconds; i++)
+            {
+                Go(1, _ => Ground());
+                if (_session.NetworkRequest() is not null)
+                {
+                    Feed(null);
+                    Filings(filed ? [Filed] : []);
+                }
+                Turn();
+            }
+        }
+    }
+
     /// <summary>The plan was made again after the press, so its filing is older than the plan.</summary>
     [Theory]
     [InlineData(21, false)]
