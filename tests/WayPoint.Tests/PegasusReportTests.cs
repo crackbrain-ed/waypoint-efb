@@ -1,4 +1,6 @@
 using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Tracking;
 
 namespace WayPoint.Tests;
 
@@ -41,6 +43,32 @@ public sealed class PegasusReportTests : IDisposable
     {
         Write(10, lines);
         Assert.Equal(verdict, Read());
+    }
+
+    /// <summary>The flight is taken up behind these lines, and left its stand at 10:00Z.</summary>
+    [Theory]
+    [InlineData(true, "2026-01-10 12:30:00.250 +02:00 [INF] Sending PIREP")]
+    [InlineData(true, "2026-01-10 11:00:01 +01:00 [INF] Flight Phase: TaxiIn", "2026-01-10 11:30:00 +01:00 [INF] Sending PIREP", "a line that goes on")]
+    [InlineData(false, "2026-01-10 11:59:59.000 +02:00 [INF] Sending PIREP")]
+    [InlineData(false, "2026-01-10 12:00:00.000 +02:00 [INF] Sending PIREP")]
+    [InlineData(false, "2026-01-10 11:00:00 +02:00 [INF] Sending PIREP", "2026-01-10 12:20:00 +02:00 [INF] Flight Phase: Completed")]
+    [InlineData(false, "2026-01-10 10:30:00 [INF] Sending PIREP")]
+    [InlineData(false, "Sending PIREP")]
+    [InlineData(false, "2026-01-10 12:30:00 +02:00 [INF] Sending PIREP", "2026-01-10 12:40:00 +02:00 [INF] Telemetry recording started")]
+    [InlineData(false, "2026-01-10 12:30:00 +02:00 [INF] Sending PIREP", "2026-01-10 12:40:00 +02:00 [INF] Flight Phase: Climb")]
+    [InlineData(false, "2026-01-10 12:30:00 +02:00 [INF] Sending PIREP", "2026-01-10 12:40:00 +02:00 [INF] Flight Phase: TaxiOut")]
+    public async Task Risk_1_only_a_line_later_than_off_blocks_is_this_flights_report(bool sent, params string[] lines)
+    {
+        File.WriteAllLines(Day(10), lines);
+        var log = new DailyLogFiles("pegasus", "Pegasus", () => _folder.Path, _log.Add);
+        var tracking = new FlightTracking(log, PegasusOn.Registry(log).Filler<IFlightTracker>()!);
+        var offBlocks = new DateTimeOffset(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
+        TrackerSign[] told = sent ? [TrackerSign.ReportSending] : [];
+        Assert.Equal(told, (await tracking.ReadAsync("f", default, offBlocks: offBlocks)).Signs);
+        // Once only, and never for a flight followed from its gate on.
+        Assert.Empty((await tracking.ReadAsync("f", default, offBlocks: offBlocks)).Signs);
+        Assert.Empty((await tracking.ReadAsync("g", default)).Signs);
+        Assert.Empty((await tracking.ReadAsync("g", default, offBlocks: offBlocks)).Signs);
     }
 
     [Fact]
