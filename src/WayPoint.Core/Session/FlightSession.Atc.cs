@@ -109,7 +109,7 @@ public sealed partial class FlightSession
         if (FlownOnNetwork is null || (said.Kind != MessageKind.Selcal && !OnNetwork.Calls(said.From))) return false;
         var message = _messages.Add(said, now);
         var (title, body) = AtcMessages.Told(message);
-        Alerts.Raise(new(MessageAlert(message.N), ToastKind.AtcMessage, title, body, now, Loud: true) { Private = said.Kind == MessageKind.Private });
+        Alerts.Raise(new(MessageAlert(message.N), ToastKind.AtcMessage, title, body, now, Loud: true));
         PruneMessages(now);
         return true;
     }

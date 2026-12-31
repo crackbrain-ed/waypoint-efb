@@ -42,7 +42,7 @@ public sealed class EmergencyTests : PlanSessionSetUp
         void Look() => told.AddRange(rules.Look(At_(_t), new(), inFront: false).OfType<ToastChange.Show>().Select(c => c.Toast.Kind));
         Look();
         Assert.Equal(CommandResult.Ok, Says(true));
-        ToastKind[] loud = [ToastKind.AtcMessage, ToastKind.WrongAltimeter, ToastKind.Away], other = [ToastKind.AtcAhead, ToastKind.OffNetwork, ToastKind.ArrivalChanged, ToastKind.StandReady];
+        ToastKind[] loud = [ToastKind.WrongAltimeter, ToastKind.Away], other = [ToastKind.AtcAhead, ToastKind.OffNetwork, ToastKind.ArrivalChanged, ToastKind.StandReady];
         foreach (var kind in loud.Concat(other)) _session.Alerts.Raise(new($"{kind}", kind, "Title", "Body", At(_t), Loud: loud.Contains(kind)));
         Go(400, t => Air(25000, t));
         Look();
@@ -62,7 +62,7 @@ public sealed class EmergencyTests : PlanSessionSetUp
     }
 
     [Theory, InlineData(false), InlineData(true)]
-    public void A_private_message_is_told_at_once_in_it_and_never_again(bool locked)
+    public void A_controller_who_calls_is_told_at_once_in_it_and_never_again(bool locked)
     {
         InTheAir();
         var (rules, shown) = (new ToastRules(), new List<string>());
@@ -74,19 +74,19 @@ public sealed class EmergencyTests : PlanSessionSetUp
         }
         Look(locked);
         Says(true);
-        _session.MessageArrived(new(MessageKind.Radio, "XEXA_TWR", 20805, "XAMPLE1 on frequency"), At(_t));
-        _session.MessageArrived(new(MessageKind.Selcal, "XEXA_CTR", 26130), At(_t));
-        Assert.Empty(Look(locked));
-        Assert.True(_session.MessageArrived(new(MessageKind.Private, "XEXA_APP", null, "hello"), At(_t)));
-        Assert.IsType<ToastChange.Show>(Assert.Single(Look(locked)));
-        Assert.Equal([locked ? "1 message is waiting" : "XEXA_APP is calling you"], shown);
-        Assert.Empty(Look(locked));
+        WayPoint.Core.Plugins.Contracts.AtcSaid[] calls = [new(MessageKind.Private, "XEXA_APP", null, "hello"), new(MessageKind.Radio, "XEXA_TWR", 20805, "XAMPLE1 on frequency"), new(MessageKind.Selcal, "XEXA_CTR", 26130)];
+        foreach (var call in calls)
+        {
+            Assert.True(_session.MessageArrived(call, At(_t)));
+            Assert.Single(Look(locked).OfType<ToastChange.Show>());
+            Assert.Empty(Look(locked));
+        }
+        Assert.Equal(locked ? ["1 message is waiting", "2 messages are waiting", "3 messages are waiting"] : ["XEXA_APP is calling you", "XEXA_TWR on 120.805", "SELCAL from XEXA_CTR"], shown);
         Says(false);
         shown.Clear();
+        Look(locked);
         Look(false);
-        Look(false);
-        // Behind the lock its words were not told, but that it came was.
-        Assert.Equal(["SELCAL from XEXA_CTR", "XEXA_TWR on 120.805"], shown.Order());
+        Assert.Empty(shown);
     }
 
     [Fact]

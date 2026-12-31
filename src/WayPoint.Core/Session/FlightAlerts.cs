@@ -12,8 +12,6 @@ public sealed record FlightAlert(string Id, ToastKind Kind, string Title, string
     [System.Text.Json.Serialization.JsonIgnore] public bool Connected { get; init; }
     /// <summary>An open page says it, in a critical phase too, and no notification does.</summary>
     [System.Text.Json.Serialization.JsonIgnore] public bool OnPage { get; init; }
-    /// <summary>A controller's private message: told in an emergency too.</summary>
-    [System.Text.Json.Serialization.JsonIgnore] public bool Private { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => Id;
 }
@@ -49,7 +47,7 @@ public sealed class FlightAlerts
 
     /// <summary>In the order they are told, by kind and the newest first. Null without any.</summary>
     /// <param name="quiet">A critical phase: the others wait. Of those still held afterwards the newest of each kind is told, and the older ones go.</param>
-    /// <param name="all">An emergency: also those wait that a critical phase lets through, but for a private message, and each of them is told after it.</param>
+    /// <param name="all">An emergency: also those wait that a critical phase lets through, but for a controller who calls, and each of them is told after it.</param>
     public IReadOnlyList<FlightAlert>? View(bool quiet, bool all = false)
     {
         if (quiet) _waited.UnionWith(_held.Where(a => !a.Loud && !a.OnPage && !_told.Contains(a.Id)).Select(a => a.Id));
@@ -59,7 +57,7 @@ public sealed class FlightAlerts
             _held.RemoveAll(older.Contains);
             _waited.Clear();
         }
-        var now = _held.Where(a => all ? a.Private : a.Loud || a.OnPage || !quiet || _told.Contains(a.Id)).OrderBy(a => a.Kind).ThenByDescending(a => a.At).ToList();
+        var now = _held.Where(a => all ? a.Kind == ToastKind.AtcMessage : a.Loud || a.OnPage || !quiet || _told.Contains(a.Id)).OrderBy(a => a.Kind).ThenByDescending(a => a.At).ToList();
         _told.UnionWith(now.Select(a => a.Id));
         return now.Count > 0 ? now : null;
     }

@@ -78,7 +78,7 @@ public abstract record ToastPress
 /// <summary>
 /// Which notifications the snapshots call for: an ask only the pilot can answer, a countdown before
 /// wayPoint acts by itself, the flight done once its report went out, and the flight's own alerts. Each is told once; it shows only with its switch on
-/// and the wayPoint window not in front, and goes again once it no longer holds, or when an emergency begins, which lets only a private message through. The flight's own alerts are a toast on
+/// and the wayPoint window not in front, and goes again once it no longer holds, or when an emergency begins, which lets only a controller who calls through. The flight's own alerts are a toast on
 /// every page of a window in front; on the lock screen they are not, so there the notification tells them. What is already there at the first
 /// look is never told: a restart says nothing old.
 /// </summary>
@@ -103,7 +103,7 @@ public sealed class ToastRules
     public IReadOnlyList<ToastChange> Look(Snapshot snapshot, NotificationSettings on, bool inFront, bool locked = false, PlaceFacts facts = default)
     {
         facts = facts with { OursInFront = inFront };
-        // Only a private message is told, and what else shows goes. After it, what was not told yet and still holds is.
+        // Only a controller who calls is told, and what else shows goes. After it, what was not told yet and still holds is.
         var emergency = _looked && snapshot.Flight?.Emergency is not null;
         var now = Wanted(snapshot).Where(t => !emergency || t.Kind == ToastKind.AtcMessage).ToList();
         var changes = new List<ToastChange>();

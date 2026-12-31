@@ -67,7 +67,7 @@ function lineOf(s: Snapshot, page: Page, to: string | null): LineModel {
   };
 }
 
-/** A controller's message stands under the line, as it was sent: the notification of one that is not private waits. */
+/** A controller's message stands under the line, as it was sent. */
 function withMessage(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
   const flight = live.flightId(s), call = page.lost || !flight || ((dropped(s) || awayOf(s, page, 0)) && !canAnswer(s)) ? null : callOf(s);
   return call ? { ...d, step: { ...d.step!, ways: [], questions: [question('stage', d.sentence!, d.step!.ways as StageButton[]), question('call', call.sentence, [{ press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: false }])] } } : d;
