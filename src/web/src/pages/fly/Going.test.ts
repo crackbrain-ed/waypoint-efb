@@ -179,6 +179,13 @@ test('four letters say any airport, and those that no airport has are refused in
   await until(() => sent.length);
   assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route('other'), body: { airport: 'XEXG', at: newer.flight!.goingAsk!.at } }]);
   end();
+  media.phone = true;
+  const small = await openLine(asked('elsewhere'), { gets: found });
+  await letters(small.page.find<HTMLInputElement>('.wl-where-to__field'), 'xqqq');
+  await until(() => /XQQQ/.test(small.page.text('.wl-app-shell__said')));
+  assert.doesNotMatch(small.page.text('.wl-app-shell__said'), /Type its four letters/, 'the arrival below keeps its room');
+  small.end();
+  media.phone = false;
 });
 
 test('under "More" another airport is taken by key and by finger', async () => {

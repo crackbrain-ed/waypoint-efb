@@ -28,6 +28,9 @@ function Airports({ actions, disabled, onPick }: { actions: Actions; disabled: b
   return <SelectBox label={OTHER} placeholder="Choose" options={[]} words={LIST} empty="Type the airport." press="going.say" disabled={disabled} onPick={onPick} search={{ hint: 'Airport', onSearch: find, failed: 'The airports were not read.', press: 'fly.airports.find' }} />;
 }
 
+/** No list stands beside this question. On a phone the first line is all there is room for: the field with the letters is right over it. */
+export const unknownHere = (code: string, none: boolean): StageSentence => ({ ...notFound(code, none), second: 'Type its four letters again.', ends: true });
+
 /** Any airport by its four letters, or one of those beside the field. */
 function Where({ where, disabled, actions, onUnknown }: { where: NonNullable<GoingQuestion['where']>; disabled: boolean; actions: Actions; onUnknown: (said: StageSentence | null) => void }) {
   const [typed, setTyped] = useState(''), newest = useRef(typed), shown = useRef(where), over = useRef(false), since = useRef(0), box = useRef<HTMLDivElement>(null);
@@ -43,7 +46,7 @@ function Where({ where, disabled, actions, onUnknown }: { where: NonNullable<Goi
     // Typed anew meanwhile, or the question is over.
     if (newest.current !== code || !box.current) return;
     if (found) void actions.press('going.other', { ...where.args as Said, airport: code });
-    else onUnknown({ ...notFound(code, found === null), second: 'Type its four letters again.' });
+    else onUnknown(unknownHere(code, found === null));
   };
   return (
     <div ref={box} onClickCapture={(e) => { if (e.detail > 0 && Date.now() - since.current < GUARD_MS) e.stopPropagation(); }} onPointerEnter={() => { over.current = true; }} onPointerDown={() => { over.current = true; }} onPointerLeave={() => { over.current = false; }} onPointerCancel={() => { over.current = false; }}>
@@ -53,7 +56,7 @@ function Where({ where, disabled, actions, onUnknown }: { where: NonNullable<Goi
 }
 
 /** The sentence with its answers beside it. A press answers the question it was drawn with, whatever has come since. */
-export function Answered({ going, lost, refused, actions, children }: { going: GoingQuestion; lost: boolean; refused: boolean; actions: Actions; children: ReactNode }) {
+export function Answered({ going, lost, phone, refused, actions, children }: { going: GoingQuestion; lost: boolean; phone: boolean; refused: boolean; actions: Actions; children: ReactNode }) {
   const running = useSyncExternalStore(actions.subscribe, actions.running).map((r) => r.id), sent = running.some((id) => id.startsWith('going.')), [unknown, setUnknown] = useState<StageSentence | null>(null);
   return (<>
     <div className="wl-page-fly__ask" data-ask="going" data-many={!!going.where || refused || undefined}>
@@ -63,7 +66,7 @@ export function Answered({ going, lost, refused, actions, children }: { going: G
         {going.presses.map((b) => <Button key={b.press} kind="quiet" press={b.press} disabled={lost || sent} busy={running.includes(b.press)} onPress={() => void actions.press(b.press, b.args as Said)}>{b.label}</Button>)}
       </div>
     </div>
-    {unknown && !refused && drawSentence(unknown, lost)}
+    {unknown && !refused && <div className="wl-page-fly__no">{drawSentence(unknown, lost, phone)}</div>}
   </>);
 }
 

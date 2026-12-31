@@ -1118,6 +1118,15 @@
      "Going to XEXD, Example North",
      "Going to XEXE"
     ]
+   },
+   "typed": "XQQQ",
+   "unknown": {
+    "tone": "caution",
+    "icon": "needs-you",
+    "words": "wayPoint knows no airport XQQQ.",
+    "second": "Type its four letters again.",
+    "ends": true,
+    "work": true
    }
   },
   "note": {
