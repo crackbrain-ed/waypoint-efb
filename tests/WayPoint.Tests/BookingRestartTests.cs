@@ -1408,6 +1408,22 @@ public sealed class BookingRestartTests : IDisposable
         Reopen();
         Assert.Null(Flight());
         Assert.Null(_store.Load(id));
+        // Fly is filled as it was, and nothing starts from it.
+        KeptStart? Kept(int t) => _session.Snapshot(At(t)).Offer!.Kept;
+        Assert.Equal(new KeptStart(Tools.VamsysOffline, "XEXA", "XEXB", "X-EXMP", "XTWN", null, "11:00"), Kept(3));
+        for (var t = 4; t < 60; t++) _session.Tick(At(t));
+        Assert.Equal((null, false), (_session.FlightId, _session.Looks));
+        Assert.Empty(_log);
+        // What was typed for a later flight is the newer one.
+        var later = Start(60, to: "XEXC");
+        Assert.Null(_session.Snapshot(At(61)).Offer?.Kept);
+        Assert.Equal(CommandResult.Ok, _session.Cancel(later, At(62)));
+        Assert.Equal("XEXC", Kept(63)!.To);
+        // A flight under way puts it away.
+        Connect(64);
+        Run(65, 3, _ => Ground());
+        Run(68, 10, _ => Ground(engines: true));
+        Assert.Null(_session.Snapshot(At(78)).Offer?.Kept);
     }
 
     [Theory]
@@ -1524,6 +1540,7 @@ public sealed class BookingRestartTests : IDisposable
         _session.Tick(At(100));
         Assert.Null(Flight());
         Assert.Null(_store.Load(id));
+        Assert.Equal("XEXB", _session.Snapshot(At(101)).Offer!.Kept!.To);
     }
 
     [Fact]

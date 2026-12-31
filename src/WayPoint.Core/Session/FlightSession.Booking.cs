@@ -43,7 +43,10 @@ public sealed partial class FlightSession
             || _plan is not { MakePlanSkipped: true } || (flight.State.Starts is not null && !heldActive)) return false;
         // Its press may have booked: kept while that can't be written down beside it.
         if (!KeepPress()) return false;
+        var typed = heldActive ? null : TypedFor(flight);
         DropRestored();
+        // What was typed for another flight since is the newer one.
+        _kept ??= typed;
         return true;
     }
 

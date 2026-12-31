@@ -531,6 +531,69 @@ public sealed class PlaceSessionTests : IDisposable
         }
     }
 
+    /// <summary>Second 0 is on Parking 25, second 300 on a taxiway.</summary>
+    [Theory]
+    [InlineData(0, S.Prepare)]
+    [InlineData(300, S.TaxiOut)]
+    public void Joined_with_its_engines_running_the_place_tells_the_stage_and_nothing_leaves_by_it(int second, S told)
+    {
+        var sample = Way[second].Sample with { EnginesRunning = [true, true, null, null] };
+        var (without, with) = (Joined(null), Joined(Planned));
+        Assert.Equal((null, told), (without.Stage, with.Stage));
+        Assert.Subset(without.Left.ToHashSet(), with.Left.ToHashSet());
+        Assert.NotEmpty(without.Left);
+        Assert.True(with.Left.Count <= without.Left.Count);
+
+        (S? Stage, List<string> Left) Joined(AirportMap? map)
+        {
+            using var folder = new TempFolder();
+            using var rig = Open(folder);
+            rig.Session.TrackerPresses = PegasusNames.Shipped.Steps();
+            Assert.Equal(CommandResult.Ok, rig.Session.Start(Plans.Start(Tools.VamsysVatsim), Support.At(-2)));
+            var id = rig.Session.FlightId!;
+            rig.Session.PlanArrived(rig.Session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, Plans.Read("vamsys.json", SimBriefAddress.StaticId(id)), Support.At(-1));
+            var programs = new MsfsLoadingTests.Programs(rig);
+            rig.Connect();
+            if (map is not null) Maps(rig, map);
+            for (; rig.T < 300; rig.T++)
+            {
+                rig.Session.Handle(new SimSampled(Support.At(rig.T), sample));
+                rig.Session.Tick(Support.At(rig.T));
+                programs.Turn();
+            }
+            var now = rig.Now;
+            // Whether it came in or goes out is not known, so the sim's end closes no app.
+            Assert.Equal(map is null || told == S.Prepare ? null : true, rig.Session.OffBlocksUnfinished());
+            Assert.Equal(FlightStatus.Open, now.Flight!.Status);
+            Assert.Null(rig.Store.Load(id)!.State.Filing?.PressedAt);
+            Assert.DoesNotContain(programs.Commands, c => !c.Connect);
+            if (now.Stage.Id == S.Prepare)
+            {
+                rig.Run(2, _ => sample with { EnginesRunning = [false, false, null, null] });
+                Assert.False(rig.Session.OffBlocksUnfinished());
+            }
+            return (now.Stage.Id, [.. programs.Presses.Select(p => p.ToString()), .. programs.Commands.Select(c => c.ToString())]);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, S.TaxiOut)]
+    [InlineData(true, S.TaxiIn)]
+    public void A_flight_taken_up_on_a_stand_with_its_engines_running_keeps_its_own_stage(bool flown, S own)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, flown ? 590 + Up : 300, flown);
+        var id = _rig.Id;
+        Assert.Equal(own, _rig.Now.Stage.Id);
+        Restart(_rig.T + 2);
+        _rig.Run(20, _ => Way[640].Sample with { EnginesRunning = [true, true, null, null] });
+        Assert.Equal((own, FlightStatus.Interrupted), (_rig.Now.Stage.Id, _rig.Now.Flight!.Status));
+        Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
+        _rig.Run(20, _ => Way[640].Sample with { EnginesRunning = [true, true, null, null] });
+        Assert.Equal((id, own, FlightStatus.Open), (_rig.Id, _rig.Now.Stage.Id, _rig.Now.Flight!.Status));
+    }
+
     [Theory]
     [InlineData("another flight is loaded")]
     [InlineData("the sim is started again")]
