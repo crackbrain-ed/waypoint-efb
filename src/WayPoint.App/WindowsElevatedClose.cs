@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using Microsoft.Win32.SafeHandles;
+using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 
 namespace WayPoint.App;
@@ -53,6 +54,9 @@ public sealed class WindowsElevatedClose
     {
         if (kind != SimSourceKind.Real) throw new InvalidOperationException("Only a real run may ask Windows to close a program.");
     }
+
+    /// <summary>The pilot's setting as it is saved; settings that can't be read allow nothing.</summary>
+    internal static Func<bool> AllowedBy(ISettingsStore settings) => () => settings.Load()?.CloseAdministrators == true;
 
     internal WindowsElevatedClose(Func<IReadOnlyList<int>, Launched> launch, TimeSpan gather, Func<SafeProcessHandle, bool> ended,
         Action<string>? log, TimeSpan? cap = null, Func<bool>? allowed = null) =>

@@ -118,6 +118,9 @@ public sealed class ClosingHostTests
         var tools = new Tooling { Closer = { Rights = t => t == ProgramId.VPilot ? true : null, Answer = t => new(CloseResult.LeftOpen, LeftOpen.Refused) { Administrator = t == ProgramId.VPilot } } };
         await using var host = await Host.Start(new QuietSource(), closing: tools.Parts);
         await On(host);
+        Assert.False((await host.State()).GetProperty("setup").TryGetProperty("closeAdministrators", out _));
+        await host.Setup("closing/administrator", new { on = true });
+        Assert.True((await host.State()).GetProperty("setup").GetProperty("closeAdministrators").GetBoolean());
         await Gone(host, tools);
         await Countdown(host, tools, 2);
         var seen = Assert.Single((await Closing(host))!.Value.GetProperty("administrator").EnumerateArray());

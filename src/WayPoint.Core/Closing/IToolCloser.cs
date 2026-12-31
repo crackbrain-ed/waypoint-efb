@@ -19,6 +19,6 @@ public interface IToolCloser
     /// <param name="executable">The only program file that may be asked, or null when none could be derived.</param>
     Task<ToolClosed> CloseAsync(string tool, string? executable, CancellationToken ct);
 
-    /// <summary>Whether Windows must be asked for administrator rights before this tool can be closed; null when not known. It only reads.</summary>
+    /// <summary>Whether Windows must be asked for administrator rights before this tool can be closed; null when not known. False for one that can't be asked now: without a window, or while it asks something. It only reads.</summary>
     bool? NeedsRights(string tool, string? executable) => null;
 }

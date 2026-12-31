@@ -12,7 +12,8 @@ namespace WayPoint.Tests;
 public sealed class CloseHelperTests : IDisposable
 {
     private static readonly string Built = Path.Combine(AppContext.BaseDirectory, CloseHelperFile.Name);
-    private readonly string _folder = Directory.CreateTempSubdirectory("wp-close-helper-").FullName;
+    private readonly TempFolder _temp = new();
+    private string _folder => _temp.Path;
     private readonly List<Process> _started = [];
 
     public CloseHelperTests()
@@ -30,12 +31,7 @@ public sealed class CloseHelperTests : IDisposable
     public void Dispose()
     {
         foreach (var process in _started) OwnTestWindow.End(process);
-        // Windows holds the file of a program for a moment after its end.
-        for (var i = 0; Directory.Exists(_folder) && i < 50; i++)
-        {
-            try { Directory.Delete(_folder, true); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(100); }
-        }
+        _temp.Dispose();
     }
 
     private Process Run(string exe, string words)

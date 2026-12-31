@@ -112,7 +112,15 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
     {
         using var handle = ToolProcess.Open(id, out _);
         if (handle.IsInvalid || ToolProcess.Ended(handle) || (madeAt is { } made && ToolProcess.MadeAt(handle) != made)) return null;
-        return _calls.PathOf(handle) is { } path && ToolProcess.SamePath(path, executable) ? _calls.NeedsRights(handle) : null;
+        if (_calls.PathOf(handle) is not { } path || !ToolProcess.SamePath(path, executable)) return null;
+        if (_calls.NeedsRights(handle) is var needs && needs != true) return needs;
+        try
+        {
+            using var process = Process.GetProcessById(id);
+            var (windows, asking) = ToolProcess.Windows(process, _calls.ProcessOf);
+            return windows.Count > 0 && !asking;
+        }
+        catch (ArgumentException) { return null; }
     }
 
     private async Task<ToolClosed> One(Process process, string? executable, CancellationToken ct)

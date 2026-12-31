@@ -78,6 +78,27 @@ public sealed class WindowsElevatedCloseTests
         Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(Handle(1), 501, default));
     }
 
+    private sealed class Saved : WayPoint.Core.Setup.ISettingsStore
+    {
+        public WayPoint.Core.Setup.SetupSettings? Now { get; set; } = WayPoint.Core.Setup.SetupSettings.Empty;
+        public WayPoint.Core.Setup.SetupSettings? Load() => Now;
+        public bool Save(WayPoint.Core.Setup.SetupSettings settings) => throw new InvalidOperationException();
+    }
+
+    [Fact]
+    public async Task With_the_setting_off_or_not_read_nothing_is_launched()
+    {
+        var (launcher, saved) = (new Launcher(), new Saved());
+        var close = new WindowsElevatedClose(ids => launcher.Launch(ids), Gather, _ => false, null, allowed: WindowsElevatedClose.AllowedBy(saved));
+        Assert.Null(await close.AskAsync(Handle(1), 501, default));
+        saved.Now = null;
+        Assert.Null(await close.AskAsync(Handle(1), 501, default));
+        Assert.Empty(launcher.Asked);
+        saved.Now = WayPoint.Core.Setup.SetupSettings.Empty with { CloseAdministrators = true };
+        Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(Handle(1), 501, default));
+        Assert.Contains("new WindowsElevatedClose(o.Sim, WindowsElevatedClose.AllowedBy(settings), log)", File.ReadAllText(Path.Combine(BuildOutputTests.Root(), "src", "WayPoint.App", "Services.cs")));
+    }
+
     /// <summary>A stand-in for the helper's file, which is only named here: nothing runs it.</summary>
     private static CloseHelperFile? Helper() => CloseHelperFile.Held(typeof(WindowsElevatedClose).Assembly.Location,
         Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(typeof(WindowsElevatedClose).Assembly.Location))));
@@ -98,21 +119,19 @@ public sealed class WindowsElevatedCloseTests
     public void The_helpers_file_is_held_while_it_is_started()
     {
         // A file nothing runs: one in use could not be written anyway.
-        var file = Path.GetTempFileName();
-        try
+        using var folder = new TempFolder();
+        var file = Path.Combine(folder.Path, "helper.exe");
+        File.WriteAllText(file, "example");
+        var digest = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+        var starts = 0;
+        Launch(info =>
         {
-            var digest = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
-            var starts = 0;
-            Launch(info =>
-            {
-                starts++;
-                Assert.ThrowsAny<IOException>(() => File.OpenWrite(info.FileName).Dispose());
-                return null;
-            }, helper: () => CloseHelperFile.Held(file, digest));
-            Assert.Equal(1, starts);
-            File.OpenWrite(file).Dispose();
-        }
-        finally { File.Delete(file); }
+            starts++;
+            Assert.ThrowsAny<IOException>(() => File.OpenWrite(info.FileName).Dispose());
+            return null;
+        }, helper: () => CloseHelperFile.Held(file, digest));
+        Assert.Equal(1, starts);
+        File.OpenWrite(file).Dispose();
     }
 
     [Fact]

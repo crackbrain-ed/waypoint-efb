@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { AppUpdates, Snapshot } from '../../state.ts';
 import { before, beforeViews, withApps, type BeforeView } from '../../testing/beforeViews.ts';
-import { close, document } from '../../testing/dom.ts';
+import { close, document, source } from '../../testing/dom.ts';
 import { openFlowsPage, row, step } from '../../testing/flowsLine.ts';
 import { flowsViews, newer, versions } from '../../testing/flowsViews.ts';
 import { load } from '../../testing/snapshots.ts';
 import { openBefore } from '../../testing/openBefore.ts';
+import { closing, refused } from '../../testing/standingViews.ts';
 import { tick, until } from '../../testing/line.ts';
 
 after(close);
+const { ADMINISTRATORS } = await source('/src/stage/flows.ts') as typeof import('../../stage/flows.ts');
 /** What a failed test leaves open would hold the whole run. */
 const ends: (() => void)[] = [];
 afterEach(() => ends.splice(0).forEach((end) => end()));
@@ -65,6 +67,21 @@ test('P1-R3: a name and a version are text', async () => {
   await open(view({ flows: { vamsysVatsim: ['a'] }, apps: [{ ...out('a', bad), newest: '<b>2</b>' }] }));
   assert.deepEqual(said(), [`${bad} <b>2</b> is out. You have 1.0.`]);
   assert.equal(document.querySelectorAll('.wl-banner img, .wl-banner script, .wl-banner b').length, 0);
+});
+
+test('"Show the setting" goes to its row and sends nothing', async () => {
+  const told = flowsViews.line();
+  Object.assign(told.snapshot, { flight: null, ...closing('left', refused) });
+  const { page, sent, end } = await openFlowsPage(told);
+  ends.push(end);
+  page.click(page.button('Fly'));
+  await until(() => page.all('[data-press="close.setting"]').length);
+  const before = sent.length;
+  page.click(page.find('[data-press="close.setting"]'));
+  await until(() => document.activeElement?.id === ADMINISTRATORS);
+  assert.equal(document.activeElement!.id, ADMINISTRATORS);
+  assert.equal(page.find('[data-press="flows.closing.administrator"]').getAttribute('aria-checked'), 'false');
+  assert.deepEqual(sent.slice(before).map((s) => s.url), []);
 });
 
 test('"Show in Flows" opens the first named app in "Start your apps" of that flow, also one with a step of its own', async () => {

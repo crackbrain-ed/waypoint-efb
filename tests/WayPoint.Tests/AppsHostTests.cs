@@ -175,10 +175,41 @@ public sealed class AppsHostTests
         await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
         Assert.Equal(
             new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/apps/updates/skip", "/api/hand", "/api/setup/apps/app", "/api/setup/apps/project", "/api/setup/apps/scan", "/api/setup/flows/swap",
-                "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/app-versions", "/api/setup/notifications/sound", "/api/setup/notifications/where", "/api/setup/notifications/test", "/api/setup/notifications/sim", "/api/setup/name", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove", "/api/pc/open", "/tablet/cards", "/tablet/here",
+                "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/closing/administrator", "/api/setup/app-versions", "/api/setup/notifications/sound", "/api/setup/notifications/where", "/api/setup/notifications/test", "/api/setup/notifications/sim", "/api/setup/name", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove", "/api/pc/open", "/tablet/cards", "/tablet/here",
                 "/api/tablet", "/api/tablet/add", "/api/tablet/remove", "/api/tablet/folder" }
                 .Order().ToList(),
             host.PcOnlyRoutes().Order().ToList());
+    }
+
+    [Fact]
+    public async Task An_app_that_runs_as_administrator_says_so_and_only_while_it_runs()
+    {
+        var pc = new InventedPc();
+        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
+        await Scan(host);
+        await On(host, "volanta");
+        pc.Pc.Administrators.Add(InventedPc.Volanta);
+        async Task<bool> Says() => Row(await Setup(host), "volanta").TryGetProperty("administrator", out var is_) && is_.GetBoolean();
+        Assert.False(await Says());
+        pc.Pc.Run(InventedPc.Volanta);
+        Assert.True(await Says());
+        pc.Pc.Administrators.Clear();
+        Assert.False(await Says());
+    }
+
+    [Fact]
+    public async Task A_program_of_wayPoints_own_that_runs_as_administrator_says_so_too()
+    {
+        var pc = new InventedPc();
+        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
+        pc.Pc.Administrators.Add(new FixedProgramDetector(Support.Programs).Executable(ProgramId.ActiveSky)!);
+        async Task<bool> Says() => Row(await Setup(host), "activeSky").TryGetProperty("administrator", out var is_) && is_.GetBoolean();
+        pc.Programs.Set(ProgramId.ActiveSky, false);
+        Assert.False(await Says());
+        pc.Programs.Set(ProgramId.ActiveSky, true);
+        Assert.True(await Says());
+        pc.Pc.Administrators.Clear();
+        Assert.False(await Says());
     }
 
     [Fact]

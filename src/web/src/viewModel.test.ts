@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Interruption, Snapshot, StageId, Value } from './state.ts';
-import { closingBanner, ask, banners, cantTell, navFoot, stageRail, stageName } from './viewModel.ts';
+import { closingBanner, leftOpenReasons, ask, banners, cantTell, navFoot, stageRail, stageName } from './viewModel.ts';
 import { altitudeText, durationText, formatAge, formatTime, positionText, staleWords, verticalSpeedText, windText } from './wire/format.ts';
 
 const now = '2026-01-10T11:00:00+00:00';
@@ -175,7 +175,9 @@ test('a stage the page does not know has no name', () => {
 
 test("an app left open is named by its own name, not by a tool's", () => {
   const closing = { state: 'left' as const, round: 1, secondsLeft: null, tools: [{ id: 'x-1', name: 'Example Tool', state: 'leftOpen' as const, why: 'noWindow' as const }] };
-  const line = closingBanner({ closing } as unknown as Snapshot, false, () => {})!;
+  const line = closingBanner({ closing, setup: {} } as unknown as Snapshot, false, () => {})!;
   assert.equal(line.title, 'Still open: Example Tool');
   assert.match(line.body, /^Example Tool: has no window/);
+  // Never on a guess.
+  assert.ok(Object.values(leftOpenReasons).every((why) => !/may run/.test(why)));
 });

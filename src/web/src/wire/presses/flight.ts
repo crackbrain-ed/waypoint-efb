@@ -151,6 +151,7 @@ export const flight = {
   'update.press': { on: 'Buttons Check, Later, Install', does: 'look for an update, close its line, or put it in', who: 'pc', works: 'act.update', send: ({ press }: { press: UpdatePress }) => postUpdate(press) },
   'update.page': { on: 'Link "Open the download page"', does: "open wayPoint's own download page outside wayPoint", who: 'pc' },
   'line.more': { on: '"2 more" at the line over the head', does: 'open or close the other lines about wayPoint', who: 'all' },
+  'close.setting': { on: 'Link "Show the setting" at the apps left open', does: 'go to its row in Flows, and switch nothing on', who: 'pc' },
   'line.apps': { on: '"Which apps" at the line over the head', does: 'open or close what is closed and what is left open', who: 'all' },
   'head.time': { on: 'The clock of the head', does: 'open or close your own time and date', who: 'all' },
   'wx.side': { on: 'Choice "Briefing", "METAR" at each airport', does: 'how the weather is told; kept in the browser', who: 'all', kind: 'choice' },

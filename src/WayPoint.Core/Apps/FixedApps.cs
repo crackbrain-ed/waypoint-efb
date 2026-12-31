@@ -54,6 +54,8 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     public bool KeepsOpen { get; set; }
     /// <summary>Called before a program's file is looked at: a test may step in there.</summary>
     public Action BeforeOpen { get; set; } = () => { };
+    /// <summary>The programs that run as administrator, by their path.</summary>
+    public HashSet<string> Administrators { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<string> Started { get; } = [];
     /// <summary>The start options each of them got.</summary>
     public List<string> Options { get; } = [];
@@ -117,6 +119,8 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
             return _files.TryGetValue(path, out var content)
                 ? new Held(Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(content)))) : null;
     }
+
+    public bool AsAdministrator(string path) => Administrators.Contains(path);
 
     public IReadOnlyDictionary<string, bool?> Running(IReadOnlyList<string> paths)
     {

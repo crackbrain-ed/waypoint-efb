@@ -542,6 +542,8 @@ export interface SetupBrief {
   handlePegasus?: boolean;
   /** wayPoint starts the pilot's apps after Dispatch. Left out when off. */
   startTools?: boolean;
+  /** wayPoint also closes apps that run as administrator, once Windows has asked. Left out when off. */
+  closeAdministrators?: boolean;
   /** The Charts button is shown. Left out when off. */
   chartsButton?: boolean;
   /** The briefs as figures. Left out for lines. */
@@ -712,6 +714,8 @@ export type AppMoment = 'withWayPoint' | 'onStart' | 'beforeSim' | 'simRuns';
 export interface AppRow {
   id: string; name: string; tool: boolean; on: boolean; moment: AppMoment; close: boolean;
   state: 'missing' | 'startedBySim' | 'running' | 'notRunning' | 'cantTell';
+  /** It runs, and is seen to run as administrator. Absent when not. */
+  administrator?: boolean;
   /** The start options, empty for none; only for an app the pilot added, on the PC. */
   options?: string;
   /** The project on GitHub as owner/name, empty for none; only for an app the pilot added, on the PC. */

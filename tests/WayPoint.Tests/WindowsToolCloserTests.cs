@@ -94,6 +94,15 @@ public sealed class WindowsToolCloserTests : IDisposable
         Assert.False(process.HasExited);
     }
 
+    [Theory]
+    [InlineData("tray")]
+    [InlineData("asking")]
+    public async Task What_cannot_be_asked_to_close_is_not_named_for_Windows_question(string mode)
+    {
+        await Start(mode);
+        Assert.False(Closer(calls: Elevated() with { NeedsRights = _ => true }).NeedsRights(ProgramId.VPilot, Exe));
+    }
+
     [Fact]
     public async Task A_question_is_not_answered()
     {

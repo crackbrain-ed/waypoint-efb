@@ -67,6 +67,8 @@ public interface IAppStarter
 public interface IAppWatch
 {
     IReadOnlyDictionary<string, bool?> Running(IReadOnlyList<string> paths);
+    /// <summary>Seen to run as administrator now, with or without a window. False also where Windows doesn't say.</summary>
+    bool AsAdministrator(string path) => false;
     /// <summary>Whether that very run is still there.</summary>
     bool? Alive(AppRun run);
 }

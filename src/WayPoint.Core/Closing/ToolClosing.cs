@@ -121,7 +121,7 @@ public sealed class ToolClosing
             Reset(Phase.Running);
             return [];
         }
-        _administrators = [.. facts.Administrators.Where(facts.ToClose.Contains).Select(t => new AdministratorView(t)),
+        _administrators = [.. facts.Administrators.Where(t => facts.ToClose.Contains(t) && HeldBack(facts, t) is null).Select(t => new AdministratorView(t)),
             .. facts.AdministratorApps.Where(facts.AppsToClose.Contains).Select(a => new AdministratorView(a) { App = true })];
         _guarded = facts.Guards.Keys.Any(g => facts.ToClose.Contains(g) && facts.Running.GetValueOrDefault(g) != false);
         switch (_phase)
@@ -245,6 +245,10 @@ public sealed class ToolClosing
         }
     }
 
+    /// <summary>Why its plugin holds the program back, by what was said in this very look; null when nothing does.</summary>
+    private static string? HeldBack(ClosingFacts facts, string tool) =>
+        facts.Guards.TryGetValue(tool, out var said) ? ClosingRules.Because(tool, said) : null;
+
     private static string Word(LeftOpen why) => JsonNamingPolicy.CamelCase.ConvertName(why.ToString());
 
     private void Reset(Phase phase)
@@ -287,7 +291,7 @@ public sealed class ToolClosing
             if (running == false) continue;
             if (running is null) _left.Add((tool, Word(LeftOpen.CantTell), false));
             // Only on what was said in this very look.
-            else if (facts.Guards.TryGetValue(tool, out var said) && ClosingRules.Because(tool, said) is { } why) _waiting.Add((tool, why));
+            else if (HeldBack(facts, tool) is { } why) _waiting.Add((tool, why));
             else ask.Add(tool);
         }
         _pending.AddRange(ask);

@@ -93,6 +93,22 @@ public sealed class ToolClosingTests
         Assert.Equal([(Sky, true), (Pilot, false), ("app", true)], w.View!.Tools.Select(t => (t.Id, t.Administrator)));
     }
 
+    [Fact]
+    public void The_countdown_never_names_a_program_its_plugin_holds_back()
+    {
+        var w = new World { ToClose = [Sky, Pega], Pegasus = PegasusVerdict.NotReported };
+        w.Administrators.AddRange([Sky, Pega]);
+        IEnumerable<string> Named() => w.View!.Administrator!.Select(a => a.Id);
+        w.Exit();
+        Assert.Equal([Sky], Named());
+        w.Pegasus = null;
+        w.Turn();
+        Assert.Equal([Sky], Named());
+        w.Pegasus = PegasusVerdict.NoFlight;
+        w.Turn();
+        Assert.Equal([Sky, Pega], Named());
+    }
+
     [Theory]
     [InlineData(PegasusVerdict.SendUnproven, true, true)]
     [InlineData(PegasusVerdict.SendUnproven, false, false)]

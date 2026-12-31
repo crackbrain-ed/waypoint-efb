@@ -1,7 +1,7 @@
 // The lines about wayPoint itself: what is said when, in which order, and which press goes with it.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { appsOut, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
+import { appsOut, asksWindows, refused, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
@@ -154,6 +154,35 @@ test('closing: only what the core tells, and each app with its own state and why
   assert.deepEqual(presses(closing('flightCantTell')), []);
 });
 
+test('the countdown names what Windows will ask about, and only with the setting on', () => {
+  const at = (s: Snapshot) => { const [line] = linesOf(s, pc); return [line.title, line.count, line.body]; };
+  assert.deepEqual(at(asksWindows()), ['MSFS closed. Closing your apps', ' in 12 s', 'Windows will ask once for administrator rights, to close Example Tracker and Example Weather.']);
+  assert.equal(at(asksWindows(false))[2], undefined);
+  const none = asksWindows(); delete none.closing!.administrator;
+  assert.equal(at(none)[2], undefined);
+});
+
+test('the setting is offered on the PC while it is off, and only for an app it would close', () => {
+  const at = (tools: typeof refused, more: Partial<AroundPage> = {}, on = false) => { const s = start(closing('left', tools)), [line] = linesOf(on ? { ...s, setup: { ...s.setup, closeAdministrators: true } } : s, { ...pc, ...more }); return [line.body, line.actions.map((a) => a.press)]; };
+  const none = [undefined, []];
+  assert.deepEqual(at(refused), ['They run as administrator. wayPoint can close them too.', ['close.setting']]);
+  assert.deepEqual(at(refused.slice(1)), ['It runs as administrator. wayPoint can close it too.', ['close.setting']]);
+  assert.deepEqual(at([refused[0], ...leftOpen]), ['Example Tracker runs as administrator. wayPoint can close it too.', ['close.setting']]);
+  for (const more of [{ place: 'device' }, { tablet: true }] as const) assert.deepEqual(at(refused, more), ['They run as administrator.', []]);
+  assert.deepEqual(at(refused, {}, true), none);
+  for (const why of ['noWindow', 'asking', 'declined'] as const) assert.deepEqual(at(refused.map((t) => ({ ...t, why }))), none, why);
+  assert.deepEqual(at(refused.map(({ administrator, ...t }) => t)), none, 'not seen, so not said');
+});
+
+test('with the setting on, an app left open says why and what to do, and what is wrong with the helper is said once', () => {
+  const at = (why: (typeof refused)[number]['why'], on = true) => { const s = start(closing('left', refused.map((t) => ({ ...t, why })))), [line] = linesOf({ ...s, setup: { ...s.setup, ...(on && { closeAdministrators: true }) } }, pc); return [line.body, ...new Set(line.apps!.map((a) => a.text))]; };
+  assert.deepEqual(at('refused'), [undefined, "Left open: Windows wasn't asked about it this time; close it yourself"]);
+  assert.deepEqual(at('declined'), [undefined, "Left open: Windows' question got no yes; close it yourself"]);
+  assert.deepEqual(at('stillOpen'), [undefined, "Left open: didn't close; close it yourself"]);
+  assert.deepEqual(at('noHelper'), ["wayPoint's helper for closing apps is missing or was changed. Install wayPoint again.", "Left open: wayPoint's helper didn't start"]);
+  assert.equal(at('refused', false)[1], 'Left open: runs as administrator');
+});
+
 test('risk 4: names come from the catalogue, else a plain word stands there, and a name is text', () => {
   const left = load('closing-left-open'), title = () => linesOf(left, { ...pc, page: 'settings' })[0].title;
   // The shipped catalogue: what today's line says.
@@ -191,7 +220,7 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
     case 'set.backup.leave': return ['failed', 'damaged', 'beside'].includes(b?.state ?? '');
     case 'fly.apps.later': return !!s.appUpdates?.apps.some((x) => !x.told && s.appUpdates!.flows[(args as { scenario: string }).scenario].includes(x.id));
     // The page opens Flows by itself.
-    case 'fly.apps.show': return true;
+    case 'fly.apps.show': case 'close.setting': return true;
     case 'hand.take': return s.hand === 'other';
     case 'report.crash': case 'report.crashSeen': return !!s.crashedLastTime;
     default: return false;

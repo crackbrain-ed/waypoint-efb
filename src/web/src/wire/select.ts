@@ -78,6 +78,7 @@ export const live = {
   connects: (s: Snapshot) => s.setup.connectForMe,
   handlesTracker: (s: Snapshot) => s.setup.handlePegasus,
   startsTools: (s: Snapshot) => s.setup.startTools,
+  closesAdministrators: (s: Snapshot) => s.setup.closeAdministrators,
 
   offer: (s: Snapshot) => s.offer,
   offerFrom: (s: Snapshot) => s.offer?.from,
@@ -339,6 +340,7 @@ export const setup = {
   callMe: (v: SetupView) => v.callMe,
   starting: (v: SetupView) => v.starting,
   closing: (v: SetupView) => v.closing,
+  closesAdministrators: (v: SetupView) => v.closeAdministrators,
   tracker: (v: SetupView) => v.pegasus,
   client: (v: SetupView) => v.vPilot,
   airlineSite: (v: SetupView) => v.airlineSite,

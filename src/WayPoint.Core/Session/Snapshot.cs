@@ -199,6 +199,10 @@ public record SetupBrief(
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool StartTools { get; init; }
 
+    /// <summary>wayPoint also closes apps that run as administrator, once Windows has asked the pilot. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CloseAdministrators { get; init; }
+
     /// <summary>The Charts button is shown. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ChartsButton { get; init; }
