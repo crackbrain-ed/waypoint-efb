@@ -46,7 +46,7 @@ export function alignment(steps) {
         const r = box(e), air = e.parentElement.closest('[class*="__opens"]') || /__opens/.test(e.getAttribute('class')) ? 4 : 0;
         out.push({ left: r.left + air, right: r.right - air });
       } else if (e instanceof SVGGeometryElement && !e.closest('.wl-icon')) {
-        const s = getComputedStyle(e), b = e.getBBox(), m = e.getScreenCTM(), more = s.stroke === 'none' ? 0 : (parseFloat(s.strokeWidth) / 2) * m.a, turned = Math.abs(m.b) > 0.01;
+        const s = getComputedStyle(e), b = e.getBBox(), m = e.getScreenCTM(), more = s.stroke === 'none' || (b.height === 0 && s.strokeLinecap === 'butt') ? 0 : (parseFloat(s.strokeWidth) / 2) * m.a, turned = Math.abs(m.b) > 0.01;
         const r = turned ? box(e) : { left: b.x * m.a + m.e - more, right: (b.x + b.width) * m.a + m.e + more };
         if (r.right > r.left) out.push(r);
       } else if (e instanceof HTMLElement) {
@@ -157,6 +157,8 @@ export function alignment(steps) {
     // A sign after words ends where they do.
     const whole = (e) => { if (!seen.has(e)) { seen.add(e); const r = box(e); near(e, r.left, r.right, !e.matches('.wl-icon') || !(e.parentElement.textContent.trim() || e.closest('[class*="__opens"]'))); } };
     const texts = document.createTreeWalker(page, NodeFilter.SHOW_TEXT), range = document.createRange();
+    // Words that go on right where others end do not begin there: their line begins with those before them.
+    let ahead = null;
     for (let n = texts.nextNode(); n; n = texts.nextNode()) {
       const e = n.parentElement, words = n.data.trim();
       if (!words || e.closest(OWN) || !shown(e)) continue;
@@ -166,7 +168,9 @@ export function alignment(steps) {
       range.selectNodeContents(n);
       const rows = [...range.getClientRects()].filter((r) => r.width > 1), at = edges(e);
       // Words that stand at the right end there; a line that breaks ends where it breaks.
-      rows.forEach((r, i) => near(e, r.left - (i ? 0 : a.actualBoundingBoxLeft * size), r.right - (z.width - z.actualBoundingBoxRight) * size, rows.length === 1 && r.left > (at.left + at.right) / 2 && Boolean(e.closest(ENDS)) && !e.closest('.wl-picture-choice__name')));
+      const goesOn = ahead && rows[0] && Math.abs(ahead.right - rows[0].left) < 0.6 && ahead.top < rows[0].bottom && ahead.bottom > rows[0].top, begins = goesOn ? ahead.begins : rows[0]?.left - a.actualBoundingBoxLeft * size;
+      if (rows.length) ahead = { begins: rows.length > 1 ? rows.at(-1).left : begins, right: rows.at(-1).right, top: rows.at(-1).top, bottom: rows.at(-1).bottom };
+      rows.forEach((r, i) => near(e, i ? r.left : begins, r.right - (z.width - z.actualBoundingBoxRight) * size, rows.length === 1 && r.left > (at.left + at.right) / 2 && Boolean(e.closest(ENDS)) && !e.closest('.wl-picture-choice__name')));
     }
     for (const e of page.querySelectorAll('.wl-icon, input, [role="switch"], .wl-step-list__mark')) if (!e.closest(`${OWN}, .wl-event-list__open`) && shown(e) && box(e).width > 1) whole(drawn(e) ?? e);
 

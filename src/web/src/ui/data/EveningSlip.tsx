@@ -281,7 +281,7 @@ const signsOf = (words: EveningSlipProps['signs'], { plan, moments, mark, stream
 
 type Pressed = Pick<EveningSlipProps, 'parts' | 'partsLabel' | 'here' | 'value' | 'press' | 'onPick'> & { opens: boolean };
 /** One part to press: a row of the list, or words at a place of the band. `cell`: the place of its cell, seen from these words. */
-function PartPress({ id, all: { parts, here, value, press, onPick, opens }, look, last, at, cell }: { id: Part; all: Pressed; look?: 'cell' | 'under'; last?: boolean; at?: { left: number; width: number }; cell?: { left: number; width: number } }) {
+function PartPress({ id, all: { parts, here, value, press, onPick, opens }, look, last, at, cell }: { id: Part; all: Pressed; look?: 'cell' | 'under'; last?: boolean; at?: { left: number; width: number } | { right: number; minWidth: number }; cell?: { left: number; width: number } }) {
   const { name, figure, difference } = parts[id]!;
   return (
     <button type="button" className="wl-evening-slip__part" data-look={look} data-last={last || undefined} style={at} aria-pressed={here === id} aria-expanded={opens ? value === id : undefined} data-press={press} value={id} onClick={() => onPick(id)}>
@@ -298,8 +298,9 @@ function Band({ data, box, all }: { data: Drawn; box: Box; all: Pressed }) {
     <div className="wl-evening-slip__band" role="group" aria-label={all.partsLabel} style={{ height: words.some((w) => !w.inside) ? BAND : CELL }}>
       <svg className="wl-evening-slip__cells" aria-hidden="true"><Cells cells={cells} marked={data.marked} top={0} height={CELL} /><path className="wl-evening-slip__stem" d={words.map((w) => w.tie).join('')} /></svg>
       {words.map(({ part, left, width, inside, last }) => {
+        // The stand at the end of the drawing has its words on the edge.
         const cell = inside ? undefined : cells.find((c) => c.part === part);
-        return <PartPress id={PARTS[part]} all={all} look={inside ? 'cell' : 'under'} last={last} at={{ left, width }} cell={cell && { left: cell.left - left, width: cell.right - cell.left }} key={part} />;
+        return <PartPress id={PARTS[part]} all={all} look={inside ? 'cell' : 'under'} last={last} at={part === 4 && left + width > box.right - 1 ? { right: 0, minWidth: width } : { left, width }} cell={cell && { left: cell.left - left, width: cell.right - cell.left }} key={part} />;
       })}
     </div>
   );

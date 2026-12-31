@@ -295,13 +295,16 @@ function endsOf(p: LinePicture, { free, ...room }: Size): Ends | null {
 }
 const lastOf = (p: LinePicture) => Math.max(p.start, p.left?.to ?? p.start, ...p.stretches.map((s) => s.to), ...p.nodes.map((n) => n.at));
 
+/** Half of what a stop has on an edge: its words as they are drawn, or its ring. */
+const sideOf = (n: LineStop, words: LineWords) => Math.max((MARK + 1) * 2, widthOf(n.label, 13), widthOf(lastLine(n, words), 13)) / 2;
+
 /**
  * The picture with its ends on the edges of the page, where they are in it. The aircraft stands there whole all the same. The outer
  * stop at a side that fades stays where it is, clear of the fade.
  */
 function onEdges(p: LinePicture, ends: Ends, was: { from: number; to: number; first: number; last: number; width: number; edge: number }, plane: { at: number; side: number } | null): [number, number] {
   const { first, last, width, edge } = was, xOf = (at: number) => ((at - was.from) / (was.to - was.from)) * width, seen = p.nodes.filter((n) => n.at >= was.from && n.at <= was.to);
-  const side = (at: number, ring: boolean) => { const n = p.nodes.find((one) => one.at === at); return n && !ring ? Math.max((MARK + 1) * 2, widthOf(n.label, 13), widthOf(lastLine(n, p.words), 13)) / 2 : RING; };
+  const side = (at: number, ring: boolean) => { const n = p.nodes.find((one) => one.at === at); return n && !ring ? sideOf(n, p.words) : RING; };
   const [low, high] = [seen[0]?.at ?? was.from, seen.at(-1)?.at ?? was.to];
   let { from, to } = was, left = ends.left && first >= from ? { at: first, x: edge + side(first, ends.left === 'ring') } : { at: low, x: xOf(low) }, right = ends.right && last <= to ? { at: last, x: width - edge - side(last, ends.right === 'ring') } : { at: high, x: xOf(high) };
   const draw = () => {
@@ -323,8 +326,8 @@ const WHOLE_GROWS = 9.5, grownTo = (px: number, width: number, by = GROWS) => { 
 /** A leg in the room there is. Nothing that changes with a reading goes into it, so it stands still from one stop to the next. */
 function legIn(p: LinePicture, { from, to }: Drawn, width: number, edge: number, last: number) {
   const small = width < SMALL, fade = (small ? FADE_SMALL : FADE) + EDGE, beside = LEG[small ? 'small' : 'wide'][2], ends = [from <= p.start, to >= last];
-  // At the least what the name of the stop needs, with the longest time.
-  const least = [from, to].map((at, i) => { const n = p.nodes.find((x) => x.at === at); return (ends[i] ? edge : fade) + (n ? roomOf({ ...n, time: null }, p.words) + wide(n.note ? `${n.note}, ` : '') / 2 + 3 : MARK); });
+  // At an end its words stand on the edge. Else at the least what the name of the stop needs, with the longest time.
+  const least = [from, to].map((at, i) => { const n = p.nodes.find((x) => x.at === at); return ends[i] ? edge + (n ? sideOf(n, p.words) : MARK) : fade + (n ? roomOf({ ...n, time: null }, p.words) + wide(n.note ? `${n.note}, ` : '') / 2 + 3 : MARK); });
   // The leg has what the two sides leave, and the aircraft at a stop is clear of the fade.
   const long = least.reduce((left, l, i) => left - (ends[i] ? l : 0), width) / ends.reduce((all, end) => all + (end ? 0 : beside), 1), [a, b] = least.map((l, i) => (ends[i] ? l : Math.max(l, beside * long, fade + 0.55 * grownTo(long / (to - from), width)))), px = (width - a - b) / (to - from);
   return { from: from - a / px, to: to + b / px, plane: grownTo(px, width) / usual(width), ends: { left: ends[0] ? 'words' : null, right: ends[1] ? 'words' : null } satisfies Ends };
