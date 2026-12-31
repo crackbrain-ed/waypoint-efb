@@ -8,6 +8,8 @@ public static class TrackerRules
     /// <summary>The most one look adds to a countdown, so a sleeping PC or a stalled loop can't skip it.</summary>
     public static readonly TimeSpan MaxStep = TimeSpan.FromSeconds(2);
 
+    /// <summary>For the tracker to run, also after the pilot's press that starts it.</summary>
+    public static readonly TimeSpan RunWait = TimeSpan.FromSeconds(60);
     /// <summary>For the window to open once the tracker runs.</summary>
     public static readonly TimeSpan WindowWait = TimeSpan.FromSeconds(30);
     /// <summary>For a refresh to show the booking.</summary>

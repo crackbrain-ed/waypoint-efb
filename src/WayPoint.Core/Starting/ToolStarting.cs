@@ -200,6 +200,10 @@ public sealed class ToolStarting
     /// <summary>An attempt at this program is still wanted.</summary>
     public bool Wants(string id) => !Held && !_stopped && StateOf(id) == StartingNow;
 
+    /// <summary>The run still brings this program by itself, or has its own question about it.</summary>
+    public bool Brings(string id, Func<string, string?>? refusal) => Find(id) is { } e
+        && (e.State is Waiting or StartingNow ? Held || Pending : e.Asks && e.ClosedHow is null && !Off(e, refusal));
+
     private Entry? Find(string id) => _entries.FirstOrDefault(e => e.Id == id);
 
     private Entry? Sim => _entries.FirstOrDefault(e => e.Tool == ProgramList.Sim);

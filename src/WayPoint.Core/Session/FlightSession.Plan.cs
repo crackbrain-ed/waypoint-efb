@@ -325,7 +325,16 @@ public sealed partial class FlightSession
 
     // The start asks are the run's, not the plan's: they work on a free flight too.
     public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask)
-        ? AnswerStart(id, AskedFor(ask), done: false, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.None, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
+        ? AnswerStart(id, AskedFor(ask), done: false, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.None, now) : TrackerSaid(id)?.Of(ask) is { NotRunning: true }
+        ? WithoutTracker(id, ask, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
+
+    /// <summary>"Go on without" the tracker is said of the program: neither of its asks before the flight comes again.</summary>
+    private CommandResult WithoutTracker(string id, AskId ask, DateTimeOffset now)
+    {
+        var result = Answer(id, ask, plan => plan.WithoutTracker(ask, now), now);
+        if (result == CommandResult.Ok) foreach (var both in new[] { AskId.TrackerRefresh, AskId.TrackerStart }) TrackerAskAnswered(id, both);
+        return result;
+    }
 
     public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: true, now) : AskIds.Starts(ask)
         ? AnswerStart(id, AskedFor(ask), done: true, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.Sent, now) : Answer(id, ask, plan => plan.Done(ask, now), now);

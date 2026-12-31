@@ -91,7 +91,7 @@ const places: Partial<Record<StepId, string>> = {
 const big = (word: string) => word.replace(/^./, (c) => c.toUpperCase());
 /** The names of what the step is about. A name that begins a sentence as a plain word gets a capital. */
 function fill(text: string, { step, program }: Pick<StepState, 'step' | 'program'>): string {
-  const it = program ? (program === SIM ? 'MSFS' : calledOf(program)) : 'the app', place = say(` ${places[step] ?? 'the page'}`).slice(1), client = say(' {client}').slice(1);
+  const place = say(` ${places[step] ?? 'the page'}`).slice(1), it = program ? (program === SIM ? 'MSFS' : calledOf(program)) : places[step] === places.trackerStart ? place : 'the app', client = say(' {client}').slice(1);
   const names: Record<string, string> = { it, It: big(it), place, Place: big(place), Client: big(client) };
   return say(text.replace(/\{(\w+)\}/g, (whole, name: string) => names[name] ?? whole));
 }
@@ -137,6 +137,9 @@ export function stepOfAsk(s: Snapshot, id: AskId, booking: boolean): StepState |
   return all.find((x) => !['over', 'skipped'].includes(kindOf(x))) ?? all.find((x) => kindOf(x) !== 'over') ?? null;
 }
 
+/** The tracker was waited for to run, and does not. Of the steps with an ask only its own stand so. */
+export const trackerAway = (s: Snapshot, id: AskId): StepState | null => { const st = stepOfAsk(s, id, false); return st?.why === 'notSeen' ? st : null; };
+
 // ---- The presses
 
 export interface NotePress extends StageButton { again?: true }
@@ -177,10 +180,12 @@ export function outPress(out: StepOut, st: Pick<StepState, 'step' | 'state' | 'o
     case 'skipFiling': return skip('Skip filing');
     // The core starts them without the step only where the pilot skipped it.
     case 'startWithout': return st.why === 'stepLeftOut' ? go('dis.startAnyway', 'Start the apps anyway', 'power') : null;
-    case 'startNow': return st.state === 'needsYou' && rest ? go('dis.startRest', 'Start the rest', 'refresh') : null;
+    case 'startNow': return tracker ? go('fly.openTracker', 'Start it now', 'power') : st.state === 'needsYou' && rest ? go('dis.startRest', 'Start the rest', 'refresh') : null;
     case 'startedIt': return st.state === 'needsYou' ? done('It runs already') : null;
     case 'openTracker': return go('fly.openTracker', 'Open {tracker}', 'external');
-    case 'goOnWithoutTracker': return skip('Not this time');
+    // No countdown runs, so it has no round.
+    case 'startMyself': return go('deb.leave', 'Start the flight myself', 'hand', { round: 0 });
+    case 'goOnWithoutTracker': return skip(st.why === 'notSeen' ? 'Go on without {tracker}' : 'Not this time');
     // Asked for once more only where the client itself refused; over a callsign that is taken there is a press of its own.
     case 'connectNow': return st.why === 'callsignTaken' ? go('dis.connectAnyway', 'Connect anyway', 'headset') : st.state === 'needsYou' && (st.why === 'refused' || st.why === 'simNotReady') ? go('dis.connectAgain', TRY_AGAIN, 'refresh') : null;
     case 'flyOffline': return skip('Not this time');

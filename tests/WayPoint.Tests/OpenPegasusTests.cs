@@ -38,6 +38,25 @@ public sealed class OpenPegasusTests
     }
 
     [Fact]
+    public async Task Start_it_now_pressed_twice_starts_the_tracker_once_and_after_a_failure_again()
+    {
+        await using var run = await HandledRun.Start("no-flight-view");
+        run.Watch.States[ProgramId.Pegasus] = false;
+        bool Asks() => run.Host.Latest.Flight?.Asks.Any(a => a.Line == "Pegasus is not running.") == true;
+        var flown = await run.FlyTo(Asks, out _, everySecond: true);
+        Assert.True(Asks());
+        var open = $"/api/flights/{flown.Id}/pegasus/open";
+        run.Host.Front.Result = FrontResult.Failed;
+        Assert.Equal(HttpStatusCode.Conflict, (await run.Host.Post(open)).Status);
+        Assert.True(Asks());
+        run.Host.Front.Result = FrontResult.Started;
+        Assert.Equal(HttpStatusCode.OK, (await run.Host.Post(open)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await run.Host.Post(open)).Status);
+        Assert.False(Asks());
+        Assert.Equal([ProgramId.Pegasus, ProgramId.Pegasus], run.Host.Front.Asked);
+    }
+
+    [Fact]
     public async Task Open_Pegasus_for_another_flight_is_refused_and_changes_nothing()
     {
         await using var run = await HandledRun.Start();

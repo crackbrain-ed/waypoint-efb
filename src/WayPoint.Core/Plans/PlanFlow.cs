@@ -695,13 +695,14 @@ public sealed partial class PlanFlow
             if (id is not { } askId) continue;
             if (!_asks.TryGetValue(askId, out var held)) _asks[askId] = held = new() { RaisedAt = at };
             (held.Done, held.ClosedAt, held.Fact) = (true, at, fact);
+            StartLeftOut |= askId == AskId.TrackerStart && row.Kind == EventKind.AskSkipped;
             held.Close = row.Kind == EventKind.AskSkipped ? "skipped" : row.Kind == EventKind.AskDone ? "done" : "seen";
         }
         if (NoPlanComes) WithoutPlan();
         if (_asks.TryGetValue(AskId.Connect, out var connect)) _connectDue = connect.RaisedAt;
         else if (connectUnraised) _connectDue = _start.At;
-        _looksAgain = _asks.TryGetValue(AskId.TrackerStart, out var started) ? started.Close != "skipped" : TrackerPressed(TrackerStep.Start);
-        _pressedBefore = TrackerHandling.Prepares.Any(TrackerPressed) && (started is null || started.Close == "seen") && (!_looksAgain || TrackerPressed(TrackerStep.Start));
+        _looksAgain = _asks.TryGetValue(AskId.TrackerStart, out var started) ? !StartLeftOut : TrackerPressed(TrackerStep.Start);
+        _pressedBefore = !StartLeftOut && TrackerHandling.Prepares.Any(TrackerPressed) && (started is null || started.Close == "seen") && (!_looksAgain || TrackerPressed(TrackerStep.Start));
         // An ask raised and still open left no event of its own.
         Advance(Record?.PickedAt ?? _start.At, []);
     }
@@ -731,6 +732,8 @@ public sealed partial class PlanFlow
         (ask.Done, ask.Close, ask.ClosedAt, ask.Fact) = (true, how, now, fact);
         // The pilot's word ends the look at a start of before the restart.
         if (id == AskId.TrackerStart && how != "seen") _looksAgain = _otherTracked = false;
+        // Only what the log says from here on is a tracking of this flight.
+        if (id == AskId.TrackerStart && how == "skipped") (StartLeftOut, _tracking) = (true, false);
         var kind = how == "skipped" ? EventKind.AskSkipped : how == "done" ? EventKind.AskDone : EventKind.AskSeen;
         Add(events, now, kind, new { ask = AskIds.Shown(id), fact, at = now });
         // Without a plan to come there is nothing to load for.
@@ -789,6 +792,9 @@ public sealed partial class PlanFlow
             start.Kind = _readable ? "seen" : "done";
             if (LogTracks || RestsInFlight || _seenRunning) Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
         }
+        // Left out by the pilot and tracked all the same: its report is asked about at the end.
+        if (StateOf(AskId.TrackerStart) == "skipped" && (_tracking || (_onStand && (_trackedLines > 0 || _completed || _sending))))
+            Close(events, AskId.TrackerStart, "seen", $"Tracking started in {TheTracker}", now);
         if (_onStand && StateOf(AskId.TrackerStart) is not (null or "skipped") && !_asks.ContainsKey(AskId.TrackerComplete))
             _asks[AskId.TrackerComplete] = new() { RaisedAt = now };
         if (_asks.TryGetValue(AskId.TrackerComplete, out var complete) && complete.Open)
@@ -859,7 +865,7 @@ public sealed partial class PlanFlow
             var doubted = false;
             if (Handling is { On: true } handled && AskIds.Tracker(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
             if (id == AskId.TrackerStart && ask is { Open: true, Doubted: true } && _readable
-                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) (line, doubted) = ($"{NotStarted} Start it there, or press Done again to close this.", true);
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst || own.NotRunning))) (line, doubted) = ($"{NotStarted} Start it there, or press Done again to close this.", true);
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = ask.Open && FiledUnseen ? FiledUnseenWords : FilingLine(ask.Open, line);
             AskView view = new(AskIds.Shown(id), state, ask.Open && Unseen(id) ? "done" : ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
