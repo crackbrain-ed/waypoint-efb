@@ -141,17 +141,23 @@ public sealed partial class FlightSession
     {
         if (_flight is not { } flight || flight.Id != id || Plan is not { } plan) return CommandResult.NoAsk;
         if (OpenReport() is null) return CommandResult.AskClosed;
+        if (said == ReportIs.None && EndHeld() is not null) KeepAnswer(flight, EndSaid.NoReport, now);
         Say(flight, said, SaidBy.Pilot, now);
+        CloseReportAsk(plan, said, now);
+        KeepReport();
+        return CommandResult.Ok;
+    }
+
+    private void CloseReportAsk(PlanFlow plan, ReportIs said, DateTimeOffset now)
+    {
         const AskId ask = AskId.TrackerComplete;
         if (!_rowsUnread && plan.StateOf(ask) == "open")
         {
             var effects = (said == ReportIs.Sent ? plan.Done(ask, now) : plan.Skip(ask, now)).Effects;
-            TrackerAskAnswered(id, ask);
+            TrackerAskAnswered(plan.FlightId, ask);
             Apply(effects, now);
         }
         else _recorder.Flush(now, stamp: false);
-        KeepReport();
-        return CommandResult.Ok;
     }
 
     /// <summary>"It's sent", on Fly's reminder or where the finished flight asks.</summary>

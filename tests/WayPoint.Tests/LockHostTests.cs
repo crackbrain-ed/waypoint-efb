@@ -215,6 +215,7 @@ public class LockHostTests
         {
             ("/api/setup/closing", new { on = false }), ("/api/setup/closing/tool", new { id = "activeSky", close = false }),
             ("/api/closing/keep", new { round }), ("/api/closing/now", new { round }), ("/api/flights/f1/tonight", new { }),
+            ("/api/flights/f1/end-question/send", new { }), ("/api/flights/f1/end-question/no-report", new { }), ("/api/flights/f1/end-question/later", new { }), ("/api/flights/f1/end-question/disconnect", new { }),
         })
         {
             using var refused = await Send(host, HttpMethod.Post, path, null, body);

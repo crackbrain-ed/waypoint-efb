@@ -81,7 +81,7 @@ internal static class Rule7
         if (s.Flight is not { } flight) return false;
         return kind switch
         {
-            ToastKind.NeedsYou => (flight.StaysOpen is not null && tag == $"needs-{flight.Id}-end") || flight.Asks.Any(a => tag == $"needs-{flight.Id}-{a.Id}-{a.RaisedAt.ToUnixTimeSeconds()}"
+            ToastKind.NeedsYou => (flight.EndQuestion is { SendItAt: null, Later: false } && tag == $"needs-{flight.Id}-end") || flight.Asks.Any(a => tag == $"needs-{flight.Id}-{a.Id}-{a.RaisedAt.ToUnixTimeSeconds()}"
                 && (Waits.Questions(s).Any(q => q.At == $"ask {a.Id}") || Waits.All(s).Any(w => w.Pilot && w.At == $"ask {a.Id}"))),
             ToastKind.Countdown => flight.Asks.Any(a => a.Countdown is { } count && tag == $"countdown-{flight.Id}-{a.Id}-{count.Round}"),
             ToastKind.FlightDone => tag == $"done-{flight.Id}" && flight is { Report: null, ReportValue: { Open: false, Is: ReportIs.Sent or ReportIs.MayBeSent } } && s.UnsentReportFlight != flight.Id && flight.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State == "seen"),

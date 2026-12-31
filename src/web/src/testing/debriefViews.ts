@@ -1,5 +1,5 @@
 // What a debrief is drawn from in its tests, its scene and the check of the maps: the invented flights with their recordings.
-import type { Debrief, Snapshot } from '../state.ts';
+import type { Debrief, EndQuestion, Snapshot } from '../state.ts';
 import { load, loadDebrief } from './snapshots.ts';
 
 export interface DebriefView { told: Snapshot; debrief: Debrief; own: boolean }
@@ -53,6 +53,11 @@ function disconnecting(s: Snapshot): void {
 function byHand(s: Snapshot): void {
   disconnecting(s);
   Object.assign(ask(s, 'disconnect'), { countdown: undefined, activity: undefined, window: undefined }, load('vatsim-disconnect').flight!.asks!.find((a) => a.id === 'disconnect'));
+}
+
+/** The question of its end stands, or the wait after "Send it". */
+export function ending(more: Partial<EndQuestion> = {}): (s: Snapshot) => void {
+  return (s) => { byHand(s); s.flight!.report = load('pegasus-send').flight!.report; Object.assign(ask(s, 'completePegasus'), load('pegasus-send').flight!.asks!.find((a) => a.id === 'completePegasus')); s.flight!.endQuestion = { why: 'trackedLate', asksReport: true, later: false, landed: 'XEXB', planned: 'XEXB', tracker: 'Pegasus', client: 'vPilot', connected: true, canDisconnect: true, ...more }; };
 }
 
 const minutesFrom = (at: string, n: number) => new Date(Date.parse(at) + n * 60000).toISOString();
@@ -119,6 +124,9 @@ export const debriefViews = {
   cleared: () => ({ told: load('vatsim-cruise'), debrief: whole((d) => { Object.assign(d.real!, { source: 'fr24', number: null, type: null, day: null, summary: null, profile: null, attribution: null }); }), own: false }),
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
   rejected: rejectedOnce, 'rejected, parked': rejectedThenParked, returned: neverFlown, back: () => went('back'), elsewhere: () => went('elsewhere'), around: wentAround,
+  asked: () => ({ told: ended('pegasus-send', ending()), debrief: whole(), own: true }),
+  folded: () => ({ told: ended('pegasus-send', ending({ later: true })), debrief: whole(), own: true }),
+  submit: () => { const view = went('elsewhere'); ending({ why: 'diverted', landed: 'XEXC', sendItAt: '2026-01-10T10:50:00Z', connected: false, canDisconnect: false })(view.told); return view; },
   unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
 } satisfies Record<string, () => DebriefView>;
 /** The debrief was not read while something is left to do, and with nothing left. */
@@ -128,4 +136,4 @@ export const unreadViews = {
   unread: () => ({ told: ended('pegasus-send', over), debrief: null, own: true, unread: 'No answer.' }),
 } satisfies Record<string, () => UnreadView>;
 /** Those the gallery draws. */
-export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded', 'rejected', 'rejected, parked', 'returned', 'back', 'elsewhere', 'around'] as const;
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded', 'rejected', 'rejected, parked', 'returned', 'back', 'elsewhere', 'around', 'asked', 'folded', 'submit'] as const;

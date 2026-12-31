@@ -310,9 +310,12 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         return true;
     }
 
-    public ClientWords Words => _facts is { On: true } f ? new(ConnectLine(f)?.Line, DisconnectLine(f)?.Line)
+    /// <summary>Why the disconnect that was asked for did not come; null where none is out, or it did.</summary>
+    public string? NotDisconnected => _disconnect.End is End.None or End.Sent or End.Stopped ? null : DisconnectLine()?.Line;
+
+    public ClientWords Words => _facts is { On: true } f ? new(ConnectLine(f)?.Line, DisconnectLine()?.Line)
         {
-            ConnectLeftTo = ConnectLine(f)?.LeftTo, DisconnectLeftTo = DisconnectLine(f)?.LeftTo,
+            ConnectLeftTo = ConnectLine(f)?.LeftTo, DisconnectLeftTo = DisconnectLine()?.LeftTo,
             ConnectTitle = _counting is null && (Waits || ((Refused || _again) && AsksAgain && MayConnect(f))) ? $"wayPoint connects {Client}" : null,
             ConnectWorks = _counting is { Connect: true } || _connect.End is End.Sent or End.Connected || (Waits && EndsByItself(f))
                 || ((Refused || _again) && AsksAgain && MayConnect(f) && (RetryIn > 0 || EndsByItself(f))),
@@ -356,7 +359,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         };
     }
 
-    private (string Line, LeftTo LeftTo)? DisconnectLine(ClientFacts f)
+    private (string Line, LeftTo LeftTo)? DisconnectLine()
     {
         if (_counting is { Connect: false }) return ("You are parked with the engines off. Press Stop to stay connected.", LeftTo.WayPoint);
         return _disconnect.End switch

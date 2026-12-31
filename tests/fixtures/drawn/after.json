@@ -125,6 +125,10 @@
   "dis.done",
   "dis.skip",
   "dis.stop",
+  "end.disconnect",
+  "end.later",
+  "end.noReport",
+  "end.sendIt",
   "evt.again",
   "evt.all",
   "evt.back",
@@ -174,6 +178,7 @@
   "fly.pick.net",
   "fly.pick.time",
   "fly.pick.way",
+  "fly.reportSent",
   "fly.sessions",
   "fly.signIn",
   "head.time",
@@ -207,8 +212,8 @@
   "Running now": []
  },
  "scenes": {
-  "pc": 215,
-  "device": 232,
+  "pc": 236,
+  "device": 253,
   "book": 3
  }
 }

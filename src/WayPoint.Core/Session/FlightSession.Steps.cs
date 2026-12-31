@@ -84,6 +84,7 @@ public sealed partial class FlightSession
         yield return RecordingStep(flight, sim);
         if (plan is not null)
         {
+            if (EndAsked() is not null && AsksReport(flight)) yield return new(StepId.EndQuestion, StepCase.NotAsPlanned);
             foreach (var end in ReportSteps(plan, TrackerSaid(flight.Id)?.CompleteStands)) yield return end;
             if (ClientStep(plan, false) is { } disconnect) yield return disconnect;
         }

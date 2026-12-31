@@ -1,5 +1,6 @@
 // The recorder of the flight, beside the apps: what it does, since when, and what begins and ends it. That it fails has its own line over
 // every page.
+import { endOf } from '../flightEnd.ts';
 import type { Snapshot } from '../state.ts';
 import { formatAge, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
@@ -26,7 +27,7 @@ function noteOf(s: Snapshot): string | null {
   if (state === 'failed') return null;
   if (gap) return gap.recordingSince ? `Again since ${formatTime(gap.recordingSince)}. ${STOPS}` : null;
   if (!live.flightId(s) || live.status(s) === 'completed' || !live.active(s)) return 'wayPoint tracks from engine start.';
-  return state === 'recording' && startedAt ? `Since ${formatTime(startedAt)}. ${STOPS}` : null;
+  return state === 'recording' && startedAt ? `Since ${formatTime(startedAt)}. ${endOf(s) === 'parkedElsewhere' ? 'It stops once the flight is over.' : STOPS}` : null;
 }
 
 export function trackingRow(s: Snapshot, lost: boolean): StageRow {

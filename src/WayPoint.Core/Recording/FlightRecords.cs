@@ -146,6 +146,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightEnd? End { get; set; }
 
+    /// <summary>What the pilot said to the question at its end, and when. Null while nothing was said, and in older files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.EndAnswer? EndAnswer { get; set; }
+
     /// <summary>What became of its report. Null while it flies, for a flight without a tracker and in older files: read it through <see cref="Session.FlightReport.Of"/>.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightReport? Report { get; set; }

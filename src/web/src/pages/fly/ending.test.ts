@@ -1,0 +1,42 @@
+// The question at the end of a flight on the pages: what each answer sends, and that it stays while the core refuses.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { close, media, type Page } from '../../testing/dom.ts';
+import { openDebrief } from '../../testing/debrief.ts';
+import { debriefViews } from '../../testing/debriefViews.ts';
+import { openLine, tick } from '../../testing/line.ts';
+import { elsewhere } from '../../testing/stageViews.ts';
+
+after(close);
+const press = (page: Page, id: string) => page.all(`[data-press="${id}"]`);
+
+test('each answer goes out once, from the PC and the phone, parked elsewhere and in the debrief', async () => {
+  const ways: [open: () => Promise<{ page: Page; sent: { url: string }[]; end: () => void }>, id: string, route: string][] = [
+    ...(['sendIt', 'noReport', 'later', 'disconnect'] as const).flatMap((id) => [() => openLine(elsewhere()), () => openDebrief(debriefViews.asked())].map((open): typeof ways[number] => [open, `end.${id}`, `end-question/${id === 'noReport' ? 'no-report' : id === 'sendIt' ? 'send' : id}`])),
+    [() => openLine(elsewhere({ asksReport: false })), 'more.end', 'end-now'], [() => openDebrief(debriefViews.submit()), 'fly.reportSent', 'report/sent'], [() => openDebrief(debriefViews.submit()), 'dis.skip', 'asks/completePegasus/skip'],
+    [() => openDebrief(debriefViews.submit()), 'fly.openTracker', 'pegasus/open'],
+  ];
+  for (const phone of [false, true]) for (const [open, id, route] of ways) {
+    media.phone = phone;
+    const { page, sent, end } = await open(), there = press(page, id);
+    assert.equal(there.length, 1, `${id}, phone ${phone}`);
+    page.click(there[0]);
+    page.click(there[0]);
+    await tick();
+    assert.deepEqual(sent.map((s) => s.url), [`/api/flights/example/${route}`], `phone ${phone}`);
+    end();
+  }
+  media.phone = false;
+});
+
+test('an app that is not there is said over the question, and gone with the answer', async () => {
+  const { page, sent, end } = await openDebrief(debriefViews.asked());
+  page.click(press(page, 'end.sendIt')[0]);
+  await tick();
+  await sent[0].answer({ error: { message: 'Pegasus was not found.', code: 'tool-not-found' } }, 409);
+  const said = page.find('.wl-app-shell__said').textContent!;
+  assert.match(said, /Pegasus was not found\..*Send the report\?/);
+  page.update(debriefViews.done().told);
+  assert.equal(page.all('[data-press^="end."]').length, 0);
+  end();
+});

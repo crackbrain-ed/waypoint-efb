@@ -42,7 +42,7 @@ function dataOf(scene: string, [told, lost, modes = {}]: [Snapshot, boolean, Mod
   const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   const one = ({ press, label, name, icon, disabled }: Pressed) => ({ press, label, name, icon: icon ?? undefined, disabled, ...(press === VALUES.press && { opens: false }) });
-  const asked = askedOf(m, () => true), notesDrawn = notesOf(asked, lost).map(({ filled, quiet, outs }) => ({ filled: filled ? one(filled) : undefined, quiet: quiet ? one(quiet) : undefined, outs: { on: outs.on.map(one), without: outs.without.map(one), stop: outs.stop.map(one) } })), halt = haltOf(m.stop);
+  const asked = askedOf(m, () => true), notesDrawn = notesOf(asked, lost).map(({ filled, quiet, answers, outs }) => ({ filled: filled ? one(filled) : undefined, quiet: quiet ? one(quiet) : undefined, ...(answers.length > 0 && { answers: answers.map(one) }), outs: { on: outs.on.map(one), without: outs.without.map(one), stop: outs.stop.map(one) } })), halt = haltOf(m.stop);
   const under = (room: boolean | 'small') => { const u = underStop(m.step, room, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, ...x }) => x), all: m.step!.steps.length > 1 }; };
   // The address itself stays out of the design system, also that of the printed plan.
   const goes = ({ text, press, href, icon, opens }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined, icon, outside: opens ?? undefined });
