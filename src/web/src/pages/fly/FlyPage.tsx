@@ -43,7 +43,7 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
           atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call more={more.of(atc.value)} />,
           next: atc?.next && <Value wire="atc.next" next={atc.next} />,
           actions: asks.buttons.length > 0 && asks.buttons,
-          moment, flying: isFlying(drawing.stage),
+          moment, flying: isFlying(drawing.stage) && !drawing.step,
           // The type's own drawing is there in a moment; another one is never shown before it.
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment}
             // Rings leave the aircraft while a controller waits.

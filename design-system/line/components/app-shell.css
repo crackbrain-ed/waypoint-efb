@@ -45,7 +45,6 @@
   /* Steps and questions leave no sky free of words here. */
   @media (max-height: 700px) { .wl-app-shell__stage[data-tight="true"] .wl-app-shell__pictures { display: none; } }
   .wl-app-shell__airports { position: relative; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--wl-space-5); min-width: 0; pointer-events: auto; }
-  /* A note ends in a press that reaches past its line. */
   .wl-app-shell__notes { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 5), max-content)); gap: var(--wl-space-6) var(--wl-space-8); padding-bottom: var(--wl-space-6); color: var(--wl-color-muted); font: var(--wl-type-label); pointer-events: auto; }
   @media (min-width: 1000px) {
     .wl-app-shell__notes, .wl-app-shell__airports { grid-area: 1 / 1; }
@@ -91,10 +90,11 @@
     .wl-app-shell__pair > :nth-child(3) { grid-column: 1 / -1; }
     .wl-app-shell__presses[data-links] { grid-template-columns: auto auto; justify-content: start; gap: var(--wl-space-3); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
-    /* The press beside the frequency, the next one under both. */
-    .wl-app-shell__side--fly { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--wl-space-1) var(--wl-space-3); }
-    .wl-app-shell__call--fly { display: contents; }
-    .wl-app-shell__call--fly > :nth-child(2) { grid-area: 2 / 1 / auto / -1; }
+    /* The press beside the frequency. */
+    .wl-app-shell__side--fly { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+    .wl-app-shell__side--fly > :last-child { grid-area: 1 / 2; }
+    .wl-app-shell__side--fly > :first-child { grid-area: 1 / 1 / auto / -1; }
+    .wl-app-shell__call--fly:not(:last-child) > :first-child { padding-right: calc(var(--wl-size-hit) * 3.5); }
     .wl-app-shell__stage[data-long] .wl-app-shell__side { grid-row: auto; }
     .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: 0; }
     .wl-app-shell__stage[data-tight] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }

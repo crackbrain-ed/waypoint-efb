@@ -108,11 +108,11 @@ test('the axis of an airport and the bands have a token for each kind of window,
 });
 
 test('in flight every stage has the room of the fullest, but not with small steps, nor on a phone without the height for it', () => {
-  const was = window.matchMedia, on = (stage: object) => { const { find } = draw(h(AppShell, { ...frame, stage: { line: 'line', values: 'values', atc: 'atc', flying: true, ...stage } })); return ['now', 'side', 'call'].map((part) => find(`.wl-app-shell__${part}`).classList.contains(`wl-app-shell__${part}--fly`)); };
-  assert.deepEqual([on({}), on({ flying: false }), on({ tight: true })], [[true, true, true], [false, false, false], [false, false, false]]);
+  const was = window.matchMedia, on = (stage: object) => { const { find } = draw(h(AppShell, { ...frame, stage: { line: 'line', values: 'values', atc: 'atc', flying: true, ...stage } })); return ['now', 'side', ...(find('main').querySelector('.wl-app-shell__call') ? ['call'] : [])].map((part) => find(`.wl-app-shell__${part}`).classList.contains(`wl-app-shell__${part}--fly`)); };
+  assert.deepEqual([on({}), on({ tight: true }), on({ flying: false })], [[true, true, true], [true, true, true], [false, false, false]]);
   const heights = (height: number) => { window.matchMedia = ((media: string) => ({ matches: media.includes('width: 700') || (media.includes('height') && height <= Number(/\d+/.exec(media))), addEventListener() {}, removeEventListener() {} })) as never; };
   heights(812);
-  assert.deepEqual(on({}), [true, true, true]);
+  assert.deepEqual([on({}), on({ tight: true }), on({ atc: undefined, next: 'next', actions: 'back' })[0]], [[true, true, true], [false, false, false], false]);
   heights(740);
   assert.deepEqual(on({}), [false, false, false]);
   window.matchMedia = was;

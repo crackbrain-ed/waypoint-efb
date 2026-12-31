@@ -46,7 +46,7 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), airports = footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
     ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), ...(JSON.stringify(under('small')) !== JSON.stringify(under(false)) && { small: under('small') }), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
-    ...(m.apps && { apps: m.apps }), title: m.list.title, ...(isFlying(m.stage) && { flying: true }), places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
+    ...(m.apps && { apps: m.apps }), title: m.list.title, ...(isFlying(m.stage) && !m.step && { flying: true }), places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     sentence: sentence && said(sentence),
     ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: notesDrawn[0] }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),

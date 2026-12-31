@@ -1,5 +1,5 @@
 import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react';
-import { useShortPhone } from '../lib/phone.ts';
+import { usePhone, useShortPhone } from '../lib/phone.ts';
 import type { Moment } from '../line/move.ts';
 import { SkyGround } from './SkyGround.tsx';
 import { Words } from './nowWords.ts';
@@ -24,7 +24,7 @@ export interface Stage {
   line: ReactNode;
   /** Where in the flight the page is, as the line has it: the values and the sentence go over into those of another stage with it. */
   moment?: Moment | null;
-  /** From stage to stage the words, the frequency, the presses and the line keep their places: each stage has the room of the fullest one. */
+  /** On the way from stand to stand, with no step at work: the words, the frequency, the presses and the line keep their places from stage to stage. */
   flying?: boolean;
   /** Before the flight the line stands right under the form and the foot takes what is left. */
   before?: boolean;
@@ -68,7 +68,9 @@ const many = (presses: ReactNode[]) => Children.toArray(presses).filter((p) => !
 const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every(isLink); };
 
 function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, moment, flying, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
-  const footed = Boolean(foot || between || pictures), short = useShortPhone(), fly = flying && !tight && !short;
+  const footed = Boolean(foot || between || pictures), phone = usePhone(), short = useShortPhone();
+  // A phone has no height for it beside small steps, nor under the presses of a pilot who is away.
+  const fly = flying && !(phone && (tight || short || (actions && !atc)));
   return (
     <main className="wl-app-shell__stage" data-before={before || undefined} data-long={long || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
