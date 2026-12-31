@@ -518,7 +518,7 @@ public sealed partial class FlightSession
         ForgetTold();
         (_rowsUnread, _readBackTriedAt, _readBackLogged) = (false, null, false);
         _detector = new StageDetector(_stageRules, stage);
-        (_holdAfterEnd, _loadedSinceEnd, _departureAltitudeFt, _preparedBefore, _elsewhereNow) = (false, false, null, false, false);
+        (_holdAfterEnd, _loadedSinceEnd, _departureAltitudeFt, _preparedBefore, _elsewhereNow, _critical, _goesDown) = (false, false, null, false, false, true, false);
         if (renew) _recorder.Renew(flight, at);
         else _recorder.Begin(flight, at);
         _figures = new FlightFigures();
@@ -1193,7 +1193,8 @@ public sealed partial class FlightSession
         if (!elsewhere && !landed && !touched && changes.Any(c => c is { Stage: FlightStage.TaxiIn, Basis: StageBasis.Inferred }))
             flight.State.LandingUnknown = !flight.State.OnlyRestartHid;
         if (offBlocks) FreezeChecks(flight, at);
-        FollowLanding(flight, at, sample, previous);
+        FollowQuiet(at, sample, previous);
+        FollowLanding(flight, at, sample);
 
         // One that stays open is judged once each time it parks: the landing's runway is read from the whole track.
         if (_detector is { Stage: FlightStage.OnStand, Held: false } && (changes.Count > 0 || !StaysOpen(flight)))
@@ -1910,14 +1911,14 @@ public sealed partial class FlightSession
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
             Quiet = quiet, AfterRejected = quiet && AfterRejected(now), StaysOpen = StaysOpenLine(flight),
             Alerts = Alerts.View(quiet),
-            Messages = _messages.View(quiet),
+            Messages = _messages.View(),
             OffSince = _off.View(quiet),
             Altimeter = _altimeter,
             Ground = GroundOf(flight, now)?.Now, Rejected = GroundOf(flight, now)?.Rejected,
             AirportPlace = PlaceView(flight, now), KeptPlaces = KeptPlaces(flight),
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
-            Away = AwayViewOf(flight, quiet && HoldsAsk(now), now),
+            Away = AwayViewOf(flight, quiet, now),
             SteppedAway = AwayOf(flight) is { Unasked: false, BackAt: null },
             Aways = flight.State.Aways is { Count: > 0 } aways ? aways : null,
             Twin = TwinOf(flight.Id),

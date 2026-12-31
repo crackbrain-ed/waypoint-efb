@@ -7,7 +7,7 @@ import { booked } from '../testing/moreViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { learn } from '../tools.ts';
 import { answers } from '../testing/wire.ts';
-import type { Snapshot } from '../state.ts';
+import type { Snapshot, StageId } from '../state.ts';
 import { countdownOf, endingOf, moreOf, questionOf } from './dialogs.ts';
 
 learn(wholeCatalogue());
@@ -72,10 +72,18 @@ test('the list of asks says which quiet it is', () => {
     Object.assign(s.flight!, { quiet: true, ...(running && { afterRejected: true }), ...(rejected && { rejected: { began: null, ended: new Date(Date.parse(s.now) - (running ? 1 : 60) * 60000).toISOString() } }) });
     return moreOf(s, false).asks!.why;
   };
-  const roll = 'From the take-off roll to 3,000 ft wayPoint raises nothing.', after = 'For 5 minutes after a rejected take-off wayPoint raises nothing.';
+  const roll = 'Asks wait from lining up to 10,000 ft.', after = 'Asks wait for 5 minutes after a rejected take-off.';
   assert.deepEqual([why('vatsim-taxi-out', true), why('vatsim-ready', true), why('vatsim-cruise', true, false)], [after, after, after]);
   // The rejection stays told in the taxi out, its minutes do not.
   assert.deepEqual([why('vatsim-taxi-out', false, true), why('vatsim-taxi-out', false), why('vatsim-ready', false)], [roll, roll, roll]);
+  const air = (id: StageId | null, before: StageId, minutes = 1) => {
+    const s = load('vatsim-climb');
+    s.stage.id = id;
+    Object.assign(s.flight!, { quiet: true, stages: [{ id: before, at: null, repeat: false }, { id: 'climb', at: new Date(Date.parse(s.now) - minutes * 60000).toISOString(), repeat: true }] });
+    return moreOf(s, false).asks!.why;
+  };
+  assert.deepEqual([air('climb', 'taxiOut'), air('climb', 'approach'), air('climb', 'approach', 5), air('cruise', 'approach'), air('cruise', 'taxiOut'), air('descent', 'taxiOut'), air(null, 'taxiOut')],
+    [roll, 'Asks wait for 5 minutes after a go-around.', roll, 'Asks wait for 5 minutes after a go-around.', 'Asks wait below 3,000 ft.', 'Asks wait from 10,000 ft until off the runway.', undefined]);
 });
 
 test('the countdown names its press and what it is sent with', () => {

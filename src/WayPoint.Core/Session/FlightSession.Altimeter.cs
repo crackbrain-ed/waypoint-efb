@@ -75,7 +75,8 @@ public sealed partial class FlightSession
         if (_altimeterAlert is { } was) Alerts.Drop(was);
         _altimeterAlert = id;
         if (id is null) return;
+        // Loud: the transition level lies in the critical phases, and after them it is too late.
         Alerts.Raise(new(id, ToastKind.WrongAltimeter, "Wrong altimeter setting", _altimeter!.Wrong == AltimeterWrong.SetStandard
-            ? "Set standard. You are above the transition level." : $"Set QNH {qnh}. You are below the transition level.", now));
+            ? "Set standard. You are above the transition level." : $"Set QNH {qnh}. You are below the transition level.", now, Loud: true));
     }
 }

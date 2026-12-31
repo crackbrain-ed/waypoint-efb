@@ -42,6 +42,8 @@ export function doneByWayPoint(id: AskItem['id'], setup: Snapshot['setup'] | und
   }
 }
 
+const unlocks = ['signedOut', 'robotCheck'];
+
 // Only words that say more than the mark beside them: the check is "done", the skipped mark says "Skipped" itself.
 const closedWords: Partial<Record<string, string>> = { seen: 'Seen by wayPoint' };
 
@@ -73,10 +75,10 @@ export function askQueue(s: Snapshot, sim: { title: string } | null, front: stri
   // "Start the rest" speaks for the single programs: one of them is in the queue only while the pilot has chosen it.
   const behind = (i: AskItem) => !!i.ask?.inRest && i.id !== front;
   const open = items.filter((i) => i.state === 'later' && !behind(i) && (prepare ? !onStandId(i.id) : onStand && onStandId(i.id)));
-  // In a critical phase the core raises nothing: the open asks wait behind the quiet line.
+  // In a critical phase the open asks wait. A sign-in or a security check does not: what Dispatch is at stands still until then.
   // A countdown is never counted out of sight: it takes the bar even over an ask brought forward, or the quiet line.
   const current = open.find((i) => i.ask?.countdown)
-    ?? (f?.quiet ? null : open.find((i) => i.id === front) ?? open.find((i) => i.ask?.state === 'current') ?? open[0] ?? null);
+    ?? (f?.quiet ? open.find((i) => i.ask?.state === 'current' && unlocks.includes(i.ask.activity?.at ?? '')) ?? null : open.find((i) => i.id === front) ?? open.find((i) => i.ask?.state === 'current') ?? open[0] ?? null);
   if (current) {
     current.state = 'current';
     current.when = 'Now, on this page';

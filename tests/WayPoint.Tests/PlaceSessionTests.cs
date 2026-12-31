@@ -142,6 +142,28 @@ public sealed class PlaceSessionTests : IDisposable
         Assert.Null(RejectedRoll.Of(told with { Detail = "{" }));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void After_the_landing_it_is_quiet_until_the_runway_is_left_and_the_landing_is_told_then(bool read)
+    {
+        _rig.Connect();
+        if (read) Maps(_rig, PlaceTests.Flown.Map);
+        List<(int T, bool Quiet, bool Told)> seen = [];
+        for (_rig.T = 0; _rig.T <= 600; _rig.T++)
+        {
+            var sample = At(_rig.T, true);
+            _rig.Session.Handle(new SimSampled(Support.At(_rig.T), sample with { TouchdownVelocityFps = sample.OnGround == true ? 3 : 0, TouchdownPitchDeg = 0, TouchdownBankDeg = 0, OnRunway = read ? sample.OnRunway : null }));
+            if (_rig.Now is { Stage.Id: S.TaxiIn, Flight: { } f }) seen.Add((_rig.T, f.Quiet, f.Alerts?.Any(a => a.Kind == WayPoint.Core.Notifications.ToastKind.Landing) == true));
+        }
+        var left = seen.First(s => !s.Quiet).T;
+        Assert.All(seen, s => Assert.Equal((s.T < left, s.T >= left), (s.Quiet, s.Told)));
+        bool On(int t) => PlaceFinder.Find([PlaceTests.Flown.Map], At(t, true)) is { Kind: PlaceKind.Runway };
+        // Without a place 5 s at the speed of a taxi count, and they begin on the runway.
+        Assert.Equal(!read, On(left - 5));
+        Assert.True(seen.Where(s => s.T <= left && At(s.T, true).GroundSpeedKt < 40).Count() is var slow && read ? slow > 6 : slow == 6);
+    }
+
     private static FlightAlert Alert(string id, bool loud = false) => new(id, WayPoint.Core.Notifications.ToastKind.AtcAhead, id, id, Support.At(0), loud);
 
     [Theory]
@@ -180,7 +202,7 @@ public sealed class PlaceSessionTests : IDisposable
         _rig.Run(1, _ => Way[640].Sample with { EnginesRunning = [true, false, null, null] });
         Assert.Equal((false, false), (_rig.Now.Flight!.Quiet, _rig.Now.Flight.AfterRejected));
         Assert.Equal(["needed", "waits"], Told()!.Order());
-        _rig.Run(1, _ => Way[640].Sample with { GroundSpeedKt = null });
+        _rig.Run(1, _ => Way[640].Sample with { GroundSpeedKt = 60 });
         Assert.Equal((true, false), (_rig.Now.Flight!.Quiet, _rig.Now.Flight.AfterRejected));
         Stored(id);
         var told = RejectedRoll.Of(Assert.Single(_rig.Store.LoadEvents(id), e => e.Kind == EventKind.TakeOffRejected))!;
@@ -323,7 +345,7 @@ public sealed class PlaceSessionTests : IDisposable
         Assert.Equal((id, "Stand 4"), (_rig.Id, _rig.Now.Flight!.AirportPlace!.Name));
     }
 
-    /// <summary>Pegasus and vPilot are beside it, so what is asked, alerted, commanded, held back in a critical phase and shown of the altimeter is all compared.</summary>
+    /// <summary>Pegasus and vPilot are beside it, so what is asked, alerted, commanded and shown of the altimeter is all compared. A place only adds to the critical phase.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -333,8 +355,9 @@ public sealed class PlaceSessionTests : IDisposable
         Assert.Equal(without.Commands, with.Commands);
         Assert.NotEmpty(with.Commands);
         for (var i = 0; i < without.Told.Count; i++) Assert.Equal(without.Told[i], with.Told[i]);
+        Assert.All(without.Quiet.Zip(with.Quiet), q => Assert.True(!q.First || q.Second));
 
-        (List<string> Told, List<string> Commands) Evening(AirportMap? map)
+        (List<string> Told, List<string> Commands, List<bool> Quiet) Evening(AirportMap? map)
         {
             using var folder = new TempFolder();
             using var rig = Open(folder);
@@ -346,11 +369,11 @@ public sealed class PlaceSessionTests : IDisposable
             rig.T = -198;
             rig.Connect();
             if (map is not null) Maps(rig, map);
-            var told = new List<string>();
+            var (told, quiet) = (new List<string>(), new List<bool>());
             for (; rig.T < 0; rig.T++) Second(Way[0].Sample);
             for (; rig.T <= 640 + Up; rig.T++) Second(At(Math.Min(rig.T, flown ? 640 + Up : 640), flown));
             Assert.Equal(map is not null, rig.Now.Flight!.KeptPlaces is not null);
-            return (told, [.. programs.Presses.Select(p => p.ToString()), .. programs.Commands.Select(c => c.ToString())]);
+            return (told, [.. programs.Presses.Select(p => p.ToString()), .. programs.Commands.Select(c => c.ToString())], quiet);
 
             void Second(SimSample sample)
             {
@@ -358,7 +381,8 @@ public sealed class PlaceSessionTests : IDisposable
                 rig.Session.Tick(Support.At(rig.T));
                 programs.Turn();
                 var node = JsonSerializer.SerializeToNode(rig.Now, Snapshot.Json)!;
-                foreach (var name in New) node["flight"]!.AsObject().Remove(name);
+                quiet.Add(rig.Now.Flight!.Quiet);
+                foreach (var name in (string[])[.. New, "quiet"]) node["flight"]!.AsObject().Remove(name);
                 // A rejected take-off is written at once.
                 node["recorder"]!.AsObject().Remove("lastSavedAt");
                 told.Add($"{rig.Session.OffBlocksUnfinished()} {node.ToJsonString()}".Replace(id, "id").Replace(SimBriefAddress.StaticId(id), "static"));

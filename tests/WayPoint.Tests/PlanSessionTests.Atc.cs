@@ -5,6 +5,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
@@ -229,8 +230,24 @@ public sealed partial class PlanSessionTests
         Assert.Null(OffAlert);
     }
 
+    [Theory]
+    [InlineData(5_000, true)]
+    [InlineData(0, false)]
+    public void The_way_down_is_quiet_by_the_height_over_the_destination(int elevation, bool quiet)
+    {
+        _change = p => p with { Origin = p.Origin with { ElevationFt = 0 }, Destination = Near(p).Destination with { ElevationFt = elevation } };
+        Online();
+        Taxi();
+        Climb();
+        Go(300, t => Air(16_000, t));
+        Assert.False(Flight(_t).Quiet);
+        var from = _t;
+        Go(100, t => Air(16_000 - (t - from) * 30, t));
+        Assert.Equal((FlightStage.Descent, quiet), (_session.Snapshot(At(_t)).Stage.Id, Flight(_t).Quiet));
+    }
+
     [Fact]
-    public void In_a_critical_phase_both_wait_and_show_afterwards_only_if_still_true()
+    public void In_a_critical_phase_the_end_waits_and_shows_afterwards_only_if_still_true_and_a_message_passes()
     {
         Online();
         VPilot(Connected);
@@ -239,7 +256,9 @@ public sealed partial class PlanSessionTests
         Assert.True(Flight(_t).Quiet);
         VPilot(Off);
         Assert.True(_session.MessageArrived(Hello, At(_t)));
-        Assert.Equal((null, null, null), (Flight(_t).OffSince, Flight(_t).Messages, Flight(_t).Alerts));
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Single(Flight(_t).Messages!);
+        Assert.Equal(ToastKind.AtcMessage, Assert.Single(Flight(_t).Alerts!).Kind);
         VPilot(Connected);
         Go(150, t => Air(8000, t));
         Assert.False(Flight(_t).Quiet);

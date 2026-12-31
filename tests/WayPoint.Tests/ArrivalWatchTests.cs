@@ -161,6 +161,16 @@ public sealed class ArrivalWatchTests
         Assert.Null(Look("E", New, S.OnStand));
     }
 
+    [Theory]
+    [InlineData(S.Descent)]
+    [InlineData(S.Approach)]
+    public void On_the_way_down_a_critical_phase_leaves_it_to_the_page_at_once(S stage)
+    {
+        Look("B", Old, S.Descent);
+        Assert.Equal("Information C: runway 24L, was 06R. QNH 1009, was 1013.", Look("C", New, stage, quiet: true));
+        Assert.True(Assert.Single(_alerts.View(quiet: true)!).OnPage);
+    }
+
     [Fact]
     public void In_a_critical_phase_it_waits_and_is_then_told_whole()
     {

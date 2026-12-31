@@ -22,6 +22,8 @@ public sealed record PlanAirport(string Icao, double? Lat, double? Lon)
 {
     /// <summary>The airport's name as the plan gives it; null when it gives none.</summary>
     public string? Name { get; init; }
+    /// <summary>Of the field, above the sea.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public double? ElevationFt { get; init; }
 }
 
 public sealed record PlanTimesRaw(

@@ -84,17 +84,17 @@ public sealed class AtcAhead
     }
 
     /// <summary>What a station is to this flight, in the words of its alert; null when it is of no interest.</summary>
-    public (string Place, string? When)? Concerns(Station station)
+    public (string Place, string? When, bool There)? Concerns(Station station)
     {
         if (station.Airport is { } airport && _plan is { } plan)
         {
             bool Is(string? icao) => icao is { Length: > 0 } && airport.Equals(icao, StringComparison.OrdinalIgnoreCase);
             var role = _beforeTakeOff && Is(plan.Origin.Icao) ? "departure" : Is(plan.Destination.Icao) ? "destination"
                 : Is(plan.Alternate) ? "alternate" : null;
-            if (role is not null) return ($"at {airport}, your {role}", null);
+            if (role is not null) return ($"at {airport}, your {role}", null, Is(plan.Destination.Icao) || Is(plan.Alternate));
         }
         if (_route is null || Entry(station) is not { } nm) return null;
         return ("on your route", station.Holds(_at!.Value.Lat, _at.Value.Lon) ? "you are likely in it"
-            : Minutes(nm) is { } minutes ? $"likely in {Math.Round(minutes):0} min" : null);
+            : Minutes(nm) is { } minutes ? $"likely in {Math.Round(minutes):0} min" : null, false);
     }
 }

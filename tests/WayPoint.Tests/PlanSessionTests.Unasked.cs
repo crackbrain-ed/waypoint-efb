@@ -767,8 +767,8 @@ public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
         Seconds(15, _ => Ground(15, true, lon: lon));
         Assert.Equal(FlightStage.TaxiIn, At_(_t).Stage.Id);
         Assert.Equal("away", Step);
-        // Notifications keep to the general rule.
-        Assert.Equal((true, null), (Flight(_t).Quiet, OffAlert));
+        Assert.False(Flight(_t).Quiet);
+        Assert.NotNull(OffAlert);
     }
 
     [Theory]

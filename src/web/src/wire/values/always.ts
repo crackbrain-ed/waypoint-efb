@@ -15,7 +15,7 @@ export const always = {
     reads: ['live.stages', 'live.stage', 'live.interruption', 'live.start', 'live.asks', 'live.planOffBlocks', 'live.planTakeOff', 'live.planTopOfClimb', 'live.planTopOfDescent', 'live.planLanding', 'live.planOnBlocks', 'live.figures', 'live.landingAbout'], shape: ['viewModel.stageRail', 'stage/dialogs.ts', 'stage/linePlace.ts'],
     missing: { sign: 'Not recorded' }, pace: 'step',
   },
-  'more.ask': { shows: 'An ask or a step of this flight, and whether it is now, later or done', reads: ['live.asks', 'live.away', 'live.raisesNothing', 'live.afterRejected'], shape: ['asks.askQueue', 'stage/dialogs.ts'], missing: 'hide', pace: 'step' },
+  'more.ask': { shows: 'An ask or a step of this flight, and whether it is now, later or done', reads: ['live.asks', 'live.away', 'live.raisesNothing', 'live.afterRejected', 'live.stages', 'live.stage', 'live.now'], shape: ['asks.askQueue', 'stage/dialogs.ts'], missing: 'hide', pace: 'step' },
   'more.kept': { shows: 'What ending the flight keeps: since when', reads: ['live.startedAt'], shape: ['stage/dialogs.ts'], missing: 'never', pace: 'once' },
   'report.fact': { shows: 'What wayPoint adds to a report', reads: [], page: 'the answer to report.open', shape: ['report.reportText'], missing: { says: "wayPoint can't read its details now." }, pace: 'press' },
   'head.clock': { shows: 'UTC time, hours and minutes', reads: ['live.now'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'snap' },

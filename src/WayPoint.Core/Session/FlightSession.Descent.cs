@@ -30,7 +30,6 @@ public sealed partial class FlightSession
         var minutes = PlaceOnRoute(now)?.TodMinutes;
         // Nobody went away when the connection ended by itself.
         (_descentWatch ??= new(Alerts)).Look(Plan?.Picked?.RequestId, minutes, minutes is { } left ? now.AddMinutes(left) : null, _detector?.Stage,
-            OffNetworkAway && AwayOf(flight) is { Unasked: false },
-            RaisesNothing(now), now);
+            OffNetworkAway && AwayOf(flight) is { Unasked: false }, now);
     }
 }

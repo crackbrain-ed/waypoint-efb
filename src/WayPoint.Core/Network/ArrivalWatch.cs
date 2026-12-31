@@ -58,7 +58,7 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
     /// <summary>Once a second.</summary>
     /// <param name="station">Whose ATIS <paramref name="found"/> is. Two stations of one airport are not compared.</param>
     /// <param name="report">What was read from that ATIS; null when the report at hand is from elsewhere.</param>
-    /// <param name="quiet">A critical phase: it waits, and is then compared with what was read before that phase.</param>
+    /// <param name="quiet">A critical phase: on the way up it waits, and is then compared with what was read before that phase. On the way down nothing comes after it, so the page alone says it at once.</param>
     /// <param name="freshFor">After a longer gap of the station it starts anew. While it is seen, a value that can't be read stays the last one read.</param>
     public void Look(string? icao, string? station, AtisFound? found, WeatherReport? report, FlightStage? stage, bool quiet, TimeSpan freshFor, DateTimeOffset now)
     {
@@ -75,7 +75,8 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
 
         var (runways, qnh) = (RunwaysOf(text), QnhOf(report));
         // It is not to be told yet: what was stays what the next is compared with.
-        if (quiet || stage is null)
+        var onPage = quiet && stage is FlightStage.Descent or FlightStage.Approach;
+        if ((quiet && !onPage) || stage is null)
         {
             if (runways is not null && (_runways is null || _runways.Letter == letter)) _runways = new(runways, letter);
             if (_qnh is null && qnh is not null) _qnh = new(qnh, letter);
@@ -83,7 +84,7 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
         }
         // A side left out, not another runway: as if it had not been read.
         if (runways is not null && _runways is { } held && held.Letter != letter && SideMissing(runways, held.Value)) runways = null;
-        if (stage is not (FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent))
+        if (!onPage && stage is not (FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent))
         {
             if (runways is not null) _runways = new(runways, letter);
             if (qnh is not null) _qnh = new(qnh, letter);
@@ -101,7 +102,7 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
             // A smaller change, and other words under the same letter, are not told: what was told stays.
             _qnh = new(pressed?.Now ?? known ?? qnh, letter);
         }
-        if (turned is not null || pressed is not null) Tell(icao, letter, turned, pressed, runways, qnh, at, now);
+        if (turned is not null || pressed is not null) Tell(icao, letter, turned, pressed, runways, qnh, at, now, onPage);
     }
 
     /// <summary>Null when none was read, or when the words name more than was read: half of it would be a change that is none.</summary>
@@ -136,7 +137,7 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
         was.Count == now.Count && was.All(w => w.Length == 3 ? now.Contains(w) : now.Any(n => n.StartsWith(w, StringComparison.Ordinal)));
 
     /// <summary>One alert at a time: what the one before told and still holds goes into the new one.</summary>
-    private void Tell(string icao, string letter, Change<IReadOnlyList<string>>? turned, Change<Qnh>? pressed, IReadOnlyList<string>? runways, Qnh? qnh, DateTimeOffset at, DateTimeOffset now)
+    private void Tell(string icao, string letter, Change<IReadOnlyList<string>>? turned, Change<Qnh>? pressed, IReadOnlyList<string>? runways, Qnh? qnh, DateTimeOffset at, DateTimeOffset now, bool onPage)
     {
         var shown = _told is { } told && alerts.Told(told.Id);
         if (runways is not null && _told?.Runways is { } before && Same(before.Now, runways)) turned ??= before with { Shown = before.Shown || shown };
@@ -145,7 +146,7 @@ public sealed partial class ArrivalWatch(FlightAlerts alerts)
         // With the time: a letter comes back, and a notification is shown once for each id.
         var id = $"arrival:{icao}:{letter}:{at.ToUnixTimeMilliseconds()}";
         _told = (id, turned, pressed);
-        alerts.Raise(new(id, ToastKind.ArrivalChanged, $"Arrival changed · {icao}", Body(letter, turned, pressed), now));
+        alerts.Raise(new(id, ToastKind.ArrivalChanged, $"Arrival changed · {icao}", Body(letter, turned, pressed), now) { OnPage = onPage });
     }
 
     /// <summary>In the length a notification has: the runways are counted before the QNH would be cut.</summary>

@@ -49,10 +49,19 @@ const LATER = 'Later';
 /** What the pilot changed of it: the ask in front, and the flight whose ask for the sim they put away. */
 type Shown = Pick<Page, 'front' | 'later'>;
 
-/** Which quiet it is. Before the climb a speed that is not read is quiet too. */
-const quietWhy = (s: Snapshot, stage: ReturnType<typeof live.stage>): string =>
-  live.afterRejected(s) ? 'For 5 minutes after a rejected take-off wayPoint raises nothing.'
-    : stage === 'prepare' || stage === 'taxiOut' || stage === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.' : 'On the approach, until off the runway, wayPoint raises nothing.';
+const AFTER_MS = 5 * 60000;
+/** The climb began out of an approach, less than five minutes ago. */
+function wentAround(s: Snapshot): boolean {
+  const rows = live.stages(s) ?? [], climb = rows.findIndex((r) => r.id === 'climb'), at = rows[climb]?.at;
+  return rows[climb - 1]?.id === 'approach' && !!at && Date.parse(live.now(s)) - Date.parse(at) < AFTER_MS;
+}
+/** Which quiet it is; null where the stage is not known. */
+function quietWhy(s: Snapshot, stage: ReturnType<typeof live.stage>): string | null {
+  if (live.afterRejected(s)) return 'Asks wait for 5 minutes after a rejected take-off.';
+  if (!stage) return null;
+  if ((stage === 'climb' || stage === 'cruise') && wentAround(s)) return 'Asks wait for 5 minutes after a go-around.';
+  return stage === 'prepare' || stage === 'taxiOut' || stage === 'climb' ? 'Asks wait from lining up to 10,000 ft.' : stage === 'cruise' ? 'Asks wait below 3,000 ft.' : 'Asks wait from 10,000 ft until off the runway.';
+}
 
 function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' | 'count'> {
   if (live.interruption(s)) return { asks: null, count: null };
@@ -69,12 +78,12 @@ function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' 
     ...(away ? [{ wire: 'more.ask', label: away.title, text: first ? 'Now, on this page' : 'Later, for you', tag: first ? 'Now' : LATER }] : []),
     ...queue.items.map(row),
   ];
-  const later = [...behind, ...queue.later], mine = later.filter((i) => !i.byWayPoint).length + (away && !first ? 1 : 0), stage = live.stage(s);
+  const later = [...behind, ...queue.later], mine = later.filter((i) => !i.byWayPoint).length + (away && !first ? 1 : 0), why = live.raisesNothing(s) ? quietWhy(s, live.stage(s)) : null;
   const n = mine || later.length;
   return {
     asks: rows.length ? {
       title: 'Asks and steps in this flight', rows,
-      ...(live.raisesNothing(s) ? { why: quietWhy(s, stage) } : {}),
+      ...(why && { why }),
     } : null,
     count: n ? { n, words: mine ? 'more for you' : 'more by wayPoint' } : null,
   };
