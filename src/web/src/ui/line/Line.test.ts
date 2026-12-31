@@ -143,6 +143,53 @@ test('on the way to another leg the old names go before the new ones come, a nam
   assert.equal(planeAt(place), planeAt(draw(line(onLeg(4.52, 4.4, 8.2), { still: true })).place));
 });
 
+/** On a leg with the branches of these moments, the last of them where the leg begins. */
+const forked = (place: number, times: string[], more: Partial<LinePicture> = {}): LinePicture => {
+  const m = cruise(place), stops = times.map((time, i) => ({ id: `around${i + 1}`, at: 4.5 + i, icon: 'go-around', label: 'Go-around', time, state: 'done' as const }));
+  return { ...m, nodes: [...m.nodes, ...stops].sort((a, b) => a.at - b.at), branches: [{ at: 4.5, heights: [[5.5, 0.5], [13, 0]] }], left: { from: 4.5, to: 13, heights: m.heights, nodes: [] }, camera: { from: 4.4, to: 8.2, rise: 0.75, part: 'leg' }, ...more };
+};
+test('a branch grows out of the line once, when it comes: not again with a reading, another leg, a reload or in the debrief, and less motion has it at once', async () => {
+  const ahead = (place: Element) => Math.max(planeAt(place), ...[...place.querySelectorAll('.wl-line__path--unknown')].flatMap((e) => [...e.getAttribute('d')!.matchAll(/[ML]([\d.-]+)/g)].map((m) => Number(m[1])))), bare = (place: Element) => place.querySelector('.wl-line__path--left')?.parentElement!.getAttribute('opacity') ?? null;
+  const c = clocked(), more = (stage: string) => ({ clock: c.clock, moment: at(stage) }), { place, again } = draw(line(forked(4.6, []), more('a'))), whole = ahead(place), one = ['10:42Z'], full = (what: string) => assert.deepEqual([ahead(place), bare(place)], [whole, null], what);
+  again(line(forked(4.9, one), more('b')));
+  assert.ok(ahead(place) < planeAt(place) + 1 && Number(bare(place)) === 0);
+  let last = 0;
+  c.tick();
+  for (let i = 0; i < 10; i++) { c.tick(50); assert.ok(ahead(place) >= last && ahead(place) < whole); last = ahead(place); }
+  // A reading on the way goes on with it.
+  again(line(forked(4.92, one), more('b')));
+  assert.ok(Math.abs(ahead(place) - last) < 3, `${ahead(place)} after ${last}`);
+  // Another leg on the way too.
+  again(line(forked(4.94, one), more('c')));
+  assert.ok(ahead(place) >= last - 3);
+  assert.ok(run(c) <= MOVE + 80);
+  full('grown');
+  const asked = c.asked();
+  again(line(forked(4.94, one), more('c')));
+  assert.equal(c.asked(), asked, 'at rest it asks for no frame');
+  for (const [name, model, stage] of [['a reading', forked(5.4, one), 'c'], ['another stage', forked(5.6, one), 'd'], ['told no more for a moment', forked(5.62, []), 'e'], ['told again', forked(5.64, one), 'e']] as const) { again(line(model, more(stage))); full(name); run(c); full(name); }
+  // The page that takes its place knows of it.
+  again(h('main', null, line(forked(5.7, one), more('f')))); full('another page');
+  again(h('main', null, line(forked(5.8, [...one, '10:55Z']), more('g')))); c.tick(); c.tick(200);
+  assert.ok(ahead(place) < whole, 'the next branch grows too');
+  run(c);
+  again(h('main', null, line(forked(13.9, [...one, '10:55Z', '10:58Z'], { camera: { from: -1.3, to: 14.3, rise: 1, part: 'whole' } }), more('h')))); c.tick(); c.tick(200);
+  assert.equal(bare(place), null, 'nothing grows in the whole flight');
+  again(line(forked(4.9, ['11:02Z']), { ...more('i'), clock: clocked({ still: true }).clock, still: true })); full('less motion');
+  // One that opens later has it whole.
+  again(null);
+  await Promise.resolve();
+  again(line(forked(4.9, ['11:09Z']), more('j'))); full('opened later');
+  assert.equal(c.waits(), false);
+});
+
+test('a plan that goes nowhere fades out, and without its landing there is nothing of it', () => {
+  const paths = (nodes: LinePicture['nodes']) => { const m = forked(5.2, ['10:42Z']); return [...draw(line({ ...m, left: { from: 4.5, to: 7.5, fades: true, heights: [[4.5, 1], [6.4, 0], [13, 0]], nodes } })).place.querySelectorAll('.wl-line__path--left')].map((e) => Number(e.getAttribute('stroke-opacity') ?? 1)); };
+  const shares = paths([{ id: 'left-ld', at: 6.4, icon: 'landing', label: 'Landing', state: 'ahead' }]);
+  assert.ok(shares.length > 3 && shares[0] === 1 && shares.at(-1)! < 0.1 && shares.every((x, i) => !i || x < shares[i - 1]), `${shares}`);
+  assert.deepEqual(paths([]), []);
+});
+
 test('the stop behind fills on the way, and there is one of each at the end', () => {
   const c = clocked(), { place, again } = draw(line(cruise(5.4), { clock: c.clock, moment: at('a') })), stop = (state: string) => { const m = cruise(5.4); return { ...m, aircraft: { ...m.aircraft, at: state === 'at' ? 5.4 : 6.4 }, nodes: m.nodes.map((n) => (n.id === 'toc' ? { ...n, state } : n)) } as LinePicture; };
   const seen = () => [...place.querySelectorAll('.wl-line-node')].filter((e) => e.querySelector('text')!.textContent === 'Top of climb').map((e) => [e.getAttribute('data-state'), Number(e.getAttribute('opacity') ?? 1)]);

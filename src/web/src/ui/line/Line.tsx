@@ -4,7 +4,7 @@ import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
 import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
-import { aircraftBox, besideAircraft, besideRows, between, carried, crowds, drawnOf, EDGE, flownHeight, groundedAt, HIT, isWarning, lastLine, layoutOf, lifted, moves, paceOf, planeLength, stretchNow, track, viewBetween, viewOf, type Box, type Drawn, type Frame, type Layout, type LinePicture, type LineStop, type PlacedStop, type Size, type StretchKind, type View } from './geometry.ts';
+import { aircraftBox, besideAircraft, besideRows, between, carried, crowds, drawnOf, EDGE, flownHeight, groundedAt, HIT, isWarning, lastLine, layoutOf, lifted, moves, paceOf, planeLength, planPaths, stretchNow, track, viewBetween, viewOf, type Box, type Drawn, type Frame, type Layout, type LinePicture, type LineStop, type PlacedStop, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -48,26 +48,27 @@ const sameFrame = (a: Frame, b: Frame) => a.from === b.from && a.to === b.to && 
 const same = (a: Drawn, b: Drawn) => a.at === b.at && a.pitch === b.pitch && a.from === b.from && a.to === b.to && a.rise === b.rise;
 
 /** What stands there: for the next reading, and for a page that takes the place of this one. */
-interface Stood { moment: Moment | null; drawn: Drawn; frame: Frame | null; stops: readonly LineStop[]; height: ((at: number) => number) | null; laid: Laid | null }
+interface Stood { moment: Moment | null; drawn: Drawn; frame: Frame | null; stops: readonly LineStop[]; height: ((at: number) => number) | null; laid: Laid | null; /** Where it was seen to leave its line. */ forks: Set<string> }
 /** Where everything stands once nothing moves. It is worked out with a reading, never on the way. */
 interface Laid { model: LinePicture; view: View; all: Layout }
 const left = leaving<Stood>();
-/** `lift`: so much higher the aircraft was on the line it left, which goes on the way to the new one. `turn`: so many milliseconds of the move to another stage are gone. `back`: it goes back. `old`: the stops as they were before it, and `before` where everything stood. `whole`: so long the move takes. */
-interface Way extends Stood { window: string; to: Drawn; placed: boolean; pace: Pace | null; run: number; start: Drawn; from: Frame | null; along: number; turn: number | null; whole: number; lift: number; back: boolean; old: ReadonlyMap<string, LineStop>; before: Laid | null }
+/** `lift`: so much higher the aircraft was on the line it left, which goes on the way to the new one, and `bare`: so much of a new branch was still to grow. `turn`: so many milliseconds of the move to another stage are gone. `back`: it goes back. `old`: the stops as they were before it, and `before` where everything stood. `whole`: so long the move takes. */
+interface Way extends Stood { window: string; to: Drawn; placed: boolean; pace: Pace | null; run: number; start: Drawn; from: Frame | null; along: number; turn: number | null; whole: number; lift: number; bare: number; back: boolean; old: ReadonlyMap<string, LineStop>; before: Laid | null }
 
 const windowNow = () => { const { clientWidth, clientHeight } = document.documentElement; return `${clientWidth} ${clientHeight}`; };
 
 /** How much of the old words and of the new ones is there on the way. */
 const wordsOf = ({ turn, whole }: Way) => wordsAt(turn === null ? MOVE : (turn * MOVE) / whole);
+const forksIn = (stops: readonly LineStop[]) => stops.flatMap((s) => (/^(rejected|around|turn)/.test(s.id) ? [`${s.icon} ${s.time}`] : []));
 /** The way from what was drawn to the newest reading. What is drawn at once is drawn once. */
 function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, placed: boolean, width: number, still: boolean, clock: LineClock, height: (at: number) => number): Way {
   const [, again] = useState(0), kept = useRef<Way>(undefined);
   if (!kept.current) {
-    const found = left.found(), was = found ?? { moment, drawn: now, frame: null, stops, height, laid: null };
-    kept.current = { ...was, window: windowNow(), to: was.drawn, start: was.drawn, placed, pace: null, run: 0, from: null, along: 1, turn: null, whole: MOVE, lift: 0, back: false, old: new Map(), before: null };
+    const found = left.found(), was = found ?? { moment, drawn: now, frame: null, stops, height, laid: null, forks: new Set(forksIn(stops)) };
+    kept.current = { ...was, window: windowNow(), to: was.drawn, start: was.drawn, placed, pace: null, run: 0, from: null, along: 1, turn: null, whole: MOVE, lift: 0, bare: 0, back: false, old: new Map(), before: null };
   }
-  // Another leg is a move of its own, also within a stage.
-  const way = kept.current, one = way.moment?.flight === moment?.flight, moved = moves(way.to, now), turned = turns(way.moment, moment) || (!!now.part && !!moment && one && moved), view = windowNow(), on = way.turn !== null && !turned && placed && one && now.at >= way.drawn.at && !moved;
+  // Another leg is a move of its own, also within a stage, and a branch that comes. Of a flight that is over nothing grows.
+  const way = kept.current, one = way.moment?.flight === moment?.flight, moved = moves(way.to, now), forks = forksIn(stops), comes = one && !!moment && now.part !== 'whole' && !forks.every((f) => way.forks.has(f)), turned = comes || turns(way.moment, moment) || (!!now.part && !!moment && one && moved), view = windowNow(), on = way.turn !== null && !turned && placed && one && now.at >= way.drawn.at && !moved;
   if (on && !same(way.to, now)) {
     // A reading on the way to another stage: the move goes on, to where the aircraft is now, and from where it is drawn.
     const from = (drawn: number, to: number) => (drawn - to * way.along) / (1 - way.along);
@@ -81,11 +82,12 @@ function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, p
       Object.assign(way, { turn: 0, whole: pace?.ms ?? MOVE, back: now.at < way.drawn.at, before: half ? way.before : way.laid });
     }
     way.lift = way.lift * (1 - way.along) + (way.height ?? height)(way.drawn.at) - height(way.drawn.at);
-    Object.assign(way, { to: now, start: way.drawn, from: way.frame, along: 0, run: way.run + 1 });
+    Object.assign(way, { to: now, start: way.drawn, from: way.frame, bare: comes ? 1 : way.bare * (1 - way.along), along: 0, run: way.run + 1 });
   }
   // What it goes on from was drawn for the window as it was, and a page without a stage takes no move over.
   if (still || !placed || !clock.moves() || way.window !== view || (way.turn !== null && !moment)) Object.assign(way, { pace: null, run: way.pace ? way.run + 1 : way.run });
-  if (!way.pace) Object.assign(way, { drawn: now, turn: null, lift: 0, before: null });
+  if (!way.pace) Object.assign(way, { drawn: now, turn: null, lift: 0, bare: 0, before: null });
+  way.forks = new Set([...(one ? way.forks : []), ...forks]);
   Object.assign(way, { window: view, moment, placed, stops, height });
   useLayoutEffect(() => {
     if (!way.pace) return;
@@ -180,8 +182,9 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
   // The old words go where they stood, and then the new ones come. What reads the same at the same side of its mark stays.
   const was = way.before && carried(way.before.all, way.before.view, view), late = !was || !turn.out, shown = late ? all : was, other = late ? was : all, shows = !was ? undefined : late ? turn.in : turn.out;
   const asBefore = (s: PlacedStop) => other?.stops.some((o) => o.stop.id === s.stop.id && o.look === s.look && o.look !== 'dot' && o.last === s.last && o.stop.label === s.stop.label && Math.abs(o.wordY - o.y - s.wordY + s.y) < 1 && Math.abs(o.wordsX - o.x - s.wordsX + s.x) < 1);
+  const bare = way.bare * (1 - way.along), grown = now.at + (view.frame.to - now.at) * (1 - bare);
   const { x, y } = view, come = useCome(model.stretches), newKey = keysOf();
-  const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, view.plane > 0 ? aircraftBox(model, view, now.at, units) : null, all.stops), words: late ? all.stretches.get(i) : undefined, i }));
+  const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(bare && !isWarning(s.kind) ? { ...s, to: Math.min(s.to, Math.max(aircraft.at, grown)) } : s, aircraft.at, now.at), now.at, view, view.plane > 0 ? aircraftBox(model, view, now.at, units) : null, all.stops), words: late ? all.stretches.get(i) : undefined, i }));
   const begins = !view.fadesIn && !!view.ends?.left, ending = Math.max(...model.stretches.map((s) => s.to), ...model.nodes.map((n) => n.at)), on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = groundedAt(model, view, now.at);
   // On a phone one airport is shown, so the route spans the page.
   const side = view.small ? view.width * 0.1 : size.axis, end = view.width - side, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
@@ -194,7 +197,7 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
     <>
       <svg className="wl-line" data-flight={aircraft.at >= 0} role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
         {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top }, all.taken, now.at)}
-        {model.left && <path className="wl-line__path wl-line__path--ahead wl-line__path--left" d={track({ ...view, y: view.over }, model.left.from, model.left.to)} />}
+        {model.left && goal.plan && <g opacity={bare ? Math.min(1, 2 * (1 - bare)) : undefined}>{planPaths(view, model.left, view === goes ? goal.taken : []).map(({ d, share }, i) => <path key={i} className="wl-line__path wl-line__path--left" d={d} strokeOpacity={share} />)}</g>}
         {lines.flatMap(({ kind, from, to, i }) => (LOOKS[kind] ? pieces({ kind, from, to }, come).map((p, j) => { const d = track(view, p.from, p.to); return d && <path key={p.id ? newKey(p.id) : `${i} ${j}`} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} data-new={p.id !== undefined || undefined} d={d} />; }) : []))}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" data-align={begins && !model.nodes.some((n) => n.at === model.start) ? 'left' : undefined} />}
         {!!route && foot - under > 28 && <LineActivity kind="route" share={route} drawing={drawing} work={false} still={still} lift={room} from={{ x: side, y: foot }} to={{ x: end, y: foot }} />}
@@ -203,7 +206,7 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
         {[...shown.stops, ...(other?.stops.filter((o) => !shown.stops.some((s) => s.stop.id === o.stop.id)) ?? [])].flatMap((s) => {
           const align = begins && s.stop.at === model.start ? 'left' : !view.fadesOut && view.ends?.right && s.stop.at === ending && now.at < ending ? 'right' : undefined, old = late && fills < 1 && way.old.get(s.stop.id), gone = !shown.stops.includes(s), said = gone ? 0 : asBefore(s) ? undefined : shows, node = (more: Partial<Parameters<typeof LineNode>[0]>) => <LineNode key={s.stop.id + (more.stop ? ' ' : '')} {...s} align={align} said={said} {...more} />;
           if (old && old.state !== s.stop.state) return [node({ stop: old, last: lastLine(old, model.words), share: 1 - fills }), node({ share: fills })];
-          return [node({ share: gone ? 1 - fills : was && !was.stops.some((o) => o.stop.id === s.stop.id) ? fills : s.faint && LEFT })];
+          return [node({ share: gone ? 1 - fills : was && !was.stops.some((o) => o.stop.id === s.stop.id) ? fills * (s.faint ? LEFT : 1) : s.faint && LEFT })];
         })}
         {lines.map(({ kind, words, i }) => words && !isWarning(kind) && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y} opacity={shows}>{words.text}</text>))}
         {shown.sectors.map((s) => s.mark.at > now.at && <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} said={shows} />)}

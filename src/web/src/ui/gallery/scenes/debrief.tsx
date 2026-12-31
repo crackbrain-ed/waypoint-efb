@@ -32,7 +32,7 @@ const { done, ...others } = data as unknown as Record<string, View>;
 /** What is not told of a view is as in the first one. */
 const all: Record<string, View> = { done, ...Object.fromEntries(Object.entries(others).map(([name, one]) => [name, { ...done, ...one }])) };
 export const views = Object.keys(all);
-export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' || view === 'both' ? [[1392, 814], [800, 1280], [390, 844]] : [[1392, 814]]]));
+export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' || view === 'both' ? [[1392, 814], [800, 1280], [390, 844]] : view === 'elsewhere' || view === 'rejected, parked' ? [[1392, 814], [390, 844]] : [[1392, 814]]]));
 
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
