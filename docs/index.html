@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#17162a">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="site.css?v=11ff9c25">
+<link rel="stylesheet" href="site.css?v=0cc03bc7">
 <script>document.documentElement.className='js'</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"wayPoint EFB","description":"Free EFB for MSFS 2024 and virtual airlines. One press books (vAMSYS airlines only), plans in SimBrief, files on VATSIM and starts your apps. On your PC, your phone and inside the sim.","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10, Windows 11","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"url":"https://waypoint-efb.app/","image":"https://waypoint-efb.app/img/og.jpg","downloadUrl":"https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe","sameAs":"https://github.com/crackbrain-ed/waypoint-efb"}</script>
 </head>
@@ -121,11 +121,14 @@
 
 <section class="sim" id="sim" data-clock="17:36">
   <div class="cabin" id="cabin"><noscript><img src="img/tablet-still.webp" alt="Drawing: a tablet at the side window of an airliner’s cockpit at dusk"></noscript>
-    <picture class="onglass"><source media="(min-width:1420px)" srcset="img/sim-w.webp" width="1440" height="842"><img loading="lazy" src="img/sim-p.webp" width="768" height="448" alt="wayPoint as the sim’s tablet shows it, 17:36Z. 752 NM to go. Severe turbulence near BABIT in about 5 min."></picture></div>
+    <picture class="onglass"><source media="(min-width:1240px)" srcset="img/sim/w-cruise.webp" width="2000" height="1170"><img loading="lazy" src="img/sim/p-cruise.webp" width="768" height="448" alt="wayPoint as the sim’s tablet shows it, 17:36Z. 752 NM to go. Severe turbulence near BABIT in about 5 min."></picture>
+    <div class="card js-only" id="card" data-tone="blue" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true" data-at="stand" hidden><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-at="climb" hidden><path d="M12 14 16 10"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-at="cruise"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-at="descent" hidden><path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" data-at="landing" hidden><path d="M2 22h20"/><path d="M3.77 10.77 2 9l2-4.5 1.1.55c.55.28.9.84.9 1.45s.35 1.17.9 1.45L8 8.5l3-6 1.05.53a2 2 0 0 1 1.09 1.52l.72 5.4a2 2 0 0 0 1.09 1.52l4.4 2.2c.42.22.78.55 1.01.96l.6 1.03c.49.88-.06 1.98-1.06 2.1l-1.18.15c-.47.06-.95-.02-1.37-.24L4.29 11.15a2 2 0 0 1-.52-.38Z"/></svg><p><b>ATC ahead in about 5 min</b> <span>LHCC_CTR · Budapest Control · 120.380. Likely: sector levels aren't known.</span></p></div></div>
   <div class="within">
     <h2>Inside MSFS 2024</h2>
     <p>wayPoint is integrated out of the box: in the tablet in your cockpit and in the toolbar.</p>
     <p>The next controller, turbulence ahead and the miles to go, without leaving the sim.</p>
+    <p>Notifications come as cards over the cockpit. <span class="js-only">Choose a phase and see one.</span></p>
+    <div class="choose js-only" id="phase" role="radiogroup" aria-label="Phase of the flight"><button type="button" role="radio" aria-checked="false" tabindex="-1">On stand</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Climb</button><button type="button" role="radio" aria-checked="true">Cruise</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Descent</button><button type="button" role="radio" aria-checked="false" tabindex="-1">After landing</button></div>
   </div>
 </section>
 
@@ -151,18 +154,26 @@
   <p class="freq">134.375</p>
   <h2>When a controller writes</h2>
   <div class="foot">
-    <picture class="turn"><source media="(min-width:1240px)" srcset="img/call-w.webp" width="1856" height="956"><img loading="lazy" src="img/call-p.webp" width="1170" height="828" alt="wayPoint. Your turn: Amsterdam Radar wants to talk to you. XMP123, contact me on 134.375 please. On the line ahead: Schiphol Tower, 118.280, likely, and the landing."></picture>
+    <div class="turn" id="turn"><picture><source media="(min-width:1240px)" srcset="img/call/w-radar.webp" width="1856" height="956"><img loading="lazy" src="img/call/p-radar.webp" width="1170" height="900" alt="wayPoint, 19:10Z. Your turn: Amsterdam Radar wants to talk to you. XMP123, contact me on 134.375 please. The next controllers and the landing stand on the line ahead."></picture><button class="hot clear" type="button" hidden>Clear</button><span role="radiogroup" aria-label="Line as" id="lineas" hidden><button class="hot phase" type="button" role="radio" aria-checked="true">Phase</button><button class="hot leg" type="button" role="radio" aria-checked="false" tabindex="-1">Leg</button></span></div>
     <div class="caption"><p>You see at once who wants you and where. The frequency becomes the biggest thing on the page, and a notification calls you on the PC. It reads the controller’s text; listening and answering stay with you.</p>
-    <p>The next controller already stands on the line ahead, with the frequency.</p></div>
+    <p class="js-only" id="wholabel">Choose who writes. Then press Clear or Leg in the picture.</p>
+    <div class="choose js-only" id="who" role="radiogroup" aria-labelledby="wholabel"><button type="button" role="radio" aria-checked="true">Amsterdam Radar</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Schiphol Approach</button><button type="button" role="radio" aria-checked="false" tabindex="-1">Schiphol Tower</button></div>
+    <p class="sr" id="callsaid" aria-live="polite"></p></div>
   </div>
 </section>
 
 <section class="touch" id="landing" data-clock="19:34">
   <div class="runway" id="runway"><noscript><img src="img/touchdown-still.webp" alt="Drawing: a white airliner with a blue tail touches down at night in the rain"></noscript></div>
   <h2>How good was your landing?</h2>
-  <picture class="figures lead"><source media="(min-width:1040px)" srcset="img/landing-w.webp" width="730" height="262"><img loading="lazy" src="img/landing-p.webp" width="1170" height="330" alt="wayPoint after the landing: good. 1.21 G, 150 ft/min."></picture>
+  <picture class="figures lead still"><source media="(min-width:1040px)" srcset="img/landing-w.webp" width="730" height="262"><img loading="lazy" src="img/landing-p.webp" width="1170" height="330" alt="wayPoint after the landing: good. 1.21 G, 150 ft/min."></picture>
+  <div class="figures lead judge js-only" id="judge">
+    <p class="g-top">Landing <b id="gword">good</b></p>
+    <p class="g-big"><span id="gfig">1.21</span> <small>G</small></p>
+    <input type="range" id="gbar" min="1" max="2.8" step="0.01" value="1.21" aria-label="G at touchdown" aria-valuetext="1.21 G, good">
+    <div class="g-foot"><div class="choose" id="gtype" role="radiogroup" aria-label="Aircraft"><button type="button" role="radio" aria-checked="true" data-hard="2.6">A320</button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-hard="2.2">B738</button></div><p id="ghard">Hard from 2.6 G</p></div>
+  </div>
   <div class="after">
-    <p>You know while you still roll: the G, the feet per minute and one word, soft, good, firm or hard.</p>
+    <p>You know while you still roll: the G, the feet per minute and one word: soft, good, firm or hard. <span class="js-only">Try it.</span></p>
     <p>Then the debrief tells you what went well and one thing to try next time. After this flight: “Slow a little earlier, before the glide path.” </p>
     <p class="more"><button class="next" id="landagain" type="button" hidden>Land again</button></p>
   </div>
@@ -172,19 +183,24 @@
   <div class="stand" id="stand"><noscript><img src="img/blocks-still.webp" alt="Drawing: the airliner on its stand at night, stairs at the door, wet apron"></noscript></div>
   <h2>Park, and it is done</h2>
   <p>wayPoint completes the flight in Pegasus, sends your report and goes off VATSIM. Close MSFS and your other apps close too. You can stop each step.</p>
-  <button class="next" id="parkagain" type="button" hidden>Park again</button>
+  <div class="closing js-only" id="closing">
+    <ul aria-label="Open apps"><li>MSFS 2024</li><li>vPilot</li><li>Pegasus</li><li>Active Sky</li></ul>
+    <p><span role="status"></span><span id="closein" aria-hidden="true"></span></p>
+    <button class="next" type="button">Close MSFS</button>
+  </div>
   <img class="figures sent" loading="lazy" src="img/sent.webp" width="632" height="362" alt="wayPoint: landing 19:34Z, on blocks 19:47Z. Report sent. Off VATSIM.">
 </section>
 
 <section class="tens" id="approaches" data-clock="19:55">
   <h2>Are you getting better?</h2>
-  <p>After a flight the logbook shows you what was different this time. It learns what is usual for you from your own flights; ten are enough to start.</p>
-  <picture class="usual"><source media="(min-width:1240px)" srcset="img/usual-w.webp" width="2264" height="1580"><source media="(min-width:720px)" srcset="img/usual-m.webp" width="1752" height="1580"><img loading="lazy" src="img/usual-p.webp" width="1122" height="2700" alt="The logbook after LBSF to EHAM: 6 min late into the descent. 16 of your last 20 started down between 4 min early and 5 min late. Seven values stand beside your usual: start of descent, speed at 1,000 ft, touchdown 1.21 G, past the threshold, off the centreline, air time without wind, Dispatch to off blocks. Below, the flight drawn over its plan with the wind along the way and rough air, and its parts as bars."></picture>
-  <p class="move">The whole evening is one line. Move the aircraft along it and see the wind, your height and who was on ATC at that minute.</p>
-  <div class="asks">
-    <div><h3>Where do you start down?</h3><p>Each flight against its plan, early or late.</p><img loading="lazy" src="img/ask-descent.webp" width="1110" height="990" alt="Within 2 min of the plan on 8 of 20 flights, late on 8. Each of the last 20 flights is a point around the plan."></div>
-    <div><h3>Where on the runway do you land?</h3><p>Your last landings, all on one runway.</p><img loading="lazy" src="img/ask-runway.webp" width="1110" height="1596" alt="About 1,900 ft past the threshold, 10 ft off the centreline. The touchdowns of 20 landings on the runway, seen from above."></div>
-    <div><h3>What does crosswind do to your landings?</h3><p>Where the wind came from, and how well you kept the centreline.</p><img loading="lazy" src="img/ask-wind.webp" width="1110" height="1506" alt="About 20 ft off the centreline with 10 kt across, under 5 ft with under 5 kt. The wind at the last 48 landings around the aircraft."></div>
+  <p>The logbook learns what is usual for you from your own flights. Ask it.</p>
+  <div class="asks" id="asks">
+    <div class="ask"><h3>What was different this time?</h3><div class="seen"><p>6 min late into the descent. The other six are as usual for you.</p><img loading="lazy" src="img/seen-bars.webp" width="1104" height="690" alt="Seven values of the flight, each beside your usual: start of descent 6 min late, speed at 1,000 ft, touchdown 1.21 G, past the threshold, off the centreline, air time without wind, Dispatch to off blocks 33 min."></div></div>
+    <div class="ask"><h3>Where do you start down?</h3><div class="seen"><p>Within 2 min of the plan on 8 of 20 flights, late on 8.</p><img loading="lazy" src="img/seen-descent.webp" width="1110" height="670" alt="Each of the last 20 flights is a point above or below the plan."></div></div>
+    <div class="ask"><h3>Where on the runway do you land?</h3><div class="seen"><p>About 1,900 ft past the threshold, 10 ft off the centreline.</p><img loading="lazy" src="img/seen-runway.webp" width="1110" height="596" alt="The touchdowns of 20 landings on one runway, seen from above."></div></div>
+    <div class="ask"><h3>What does crosswind do to your landings?</h3><div class="seen"><p>About 20 ft off the centreline with 10 kt across, under 5 ft with under 5 kt.</p><img loading="lazy" src="img/seen-wind.webp" width="1110" height="1026" alt="The wind at the last 48 landings, drawn around the aircraft."></div></div>
+    <div class="ask"><h3>How did the evening go?</h3><div class="seen"><p>The whole evening is one line. In the app you move the aircraft along it and see the wind, your height and who was on ATC at that minute.</p><img loading="lazy" src="img/seen-evening.webp" width="1122" height="810" alt="The flight drawn over its plan, with the wind along the way, rough air and the late start of descent. Below, the plan and you from Dispatch at 16:12Z to the stand at 19:47Z."></div></div>
+    <div class="ask"><h3>Was the last one better?</h3><div class="seen"><p>Put two flights on the same route, or to the same airport, side by side.</p><img loading="lazy" src="img/seen-log.webp" width="1110" height="840" alt="Two flights from LBSF to EHAM, 10 January and 13 December, their heights drawn over each other up to the landing."></div></div>
   </div>
 </section>
 
@@ -203,12 +219,13 @@
     <noscript><picture class="ln-still"><source media="(min-width:1240px)" srcset="img/line-still-w.webp" width="2088" height="810"><img src="img/line-still-p.webp" width="780" height="792" alt="The line of the flight over the country at night: turbulence close ahead near BABIT, then the landing about 19:34Z."></picture></noscript>
     <div class="ln-foot js-only"><button class="next ln-play" type="button">Pause</button><ol class="ln-phases" aria-label="Phases of the flight"><li><button type="button">Off blocks</button></li><li><button type="button">Taxi out</button></li><li><button type="button">Take-off</button></li><li><button type="button">Climb</button></li><li><button type="button">Cruise</button></li><li><button type="button">Descent</button></li><li><button type="button">Approach</button></li><li><button type="button">Landing</button></li><li><button type="button">Taxi in</button></li><li><button type="button">On blocks</button></li><li><button type="button">Diversion</button></li></ol></div>
   </div>
-  <div class="item"><h3>What to do now</h3><p>The next thing to do, when it is time for it: runway, squawk, frequency, altimeter.</p><picture><source media="(min-width:720px)" srcset="img/now.webp" width="1086" height="879"><img loading="lazy" src="img/now-p.webp" width="1086" height="306" alt="wayPoint, 17:02Z: 12,600 ft. Set standard. You are above the transition level."></picture></div>
+  <div class="item"><h3>What to do now</h3><p>The next thing to do, when it is time for it: runway, squawk, frequency, altimeter.</p><div class="choose js-only" id="alt" role="radiogroup" aria-label="Altimeter in your aircraft"><span>Set your altimeter:</span><button type="button" role="radio" aria-checked="true">QNH 1018</button><button type="button" role="radio" aria-checked="false" tabindex="-1">STD</button></div><picture id="altpic"><source media="(min-width:720px)" srcset="img/now.webp" width="1086" height="954"><img loading="lazy" src="img/now-p.webp" width="1086" height="378" alt="wayPoint, 17:02Z: 12,600 ft. Set standard. You are above the transition level."></picture></div>
   <div class="item skies"><h3>Weather ahead</h3><p>Your destination in plain words, and the thunderstorms on your way.</p><img loading="lazy" src="img/weather.webp" width="1062" height="450" alt="EHAM, light rain, 200 degrees 11 kt, QNH 1014."></div>
-  <div class="item log"><h3>One flight beside another</h3><p>The same route, or the same airport again: put the two flights side by side. You can also set yourself a goal for the next one.</p><img loading="lazy" src="img/log.webp" width="1110" height="840" alt="Two flights from LBSF to EHAM, 10 January and 13 December, their heights drawn over each other up to the landing."></div>
+  <div class="few">
   <div class="item"><h3>Phone and tablet</h3><p>Your flight on the sofa or beside the yoke. Scan a code, set a PIN and it is there, on your Wi-Fi.</p></div>
   <div class="item"><h3>Back on VATSIM</h3><p>If the connection drops, press Reconnect. wayPoint connects you again and files your plan again if it is gone.</p></div>
   <div class="item"><h3>Where to next</h3><p>The next leg from where you parked, a jumpseat if your aircraft is elsewhere, and the events of your airline and VATSIM in one list.</p></div>
+  </div>
 </section>
 
 <section class="end" id="get" data-clock="19:55">
@@ -218,24 +235,33 @@
       <h2>Get it free</h2>
       <p class="free">Open source, no account, no subscription.</p>
       <a class="get" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe">Download free for Windows</a>
-      <p>wayPointEFB-win-Setup.exe, for Windows 10 or 11, x64. It updates when you say so, never during a flight.</p>
-      <p>There is also a <a href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Portable.zip">portable zip</a>. You update that one yourself; wayPoint tells you when there is a new version.</p>
+      <p>For Windows 10 or 11, x64. It updates when you say so, never during a flight. There is also a <a href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Portable.zip">portable zip</a>, which you update yourself.</p>
+      <p><b>Windows will warn you.</b> The file is not signed, so Windows may say “Windows protected your PC”. Choose More info, then Run anyway. It needs no administrator rights.</p>
       <p class="fine">vAMSYS’s rules ban unauthorised automated access, and wayPoint has no approval from vAMSYS, so your account could be affected. Booking and sending the report are on at first; you can switch both off in Flows. With booking off, wayPoint books nothing, but it still reads your bookings when you press Dispatch for a vAMSYS airline. wayPoint is not connected with vAMSYS, VATSIM, SimBrief or Microsoft.</p>
     </div>
     <div class="know">
-      <p><b>Windows will warn you.</b> The file is not signed, so Windows may say “Windows protected your PC”. Choose More info, then Run anyway. It needs no administrator rights.</p>
-      <p><b>What you need.</b> MSFS 2024. For the rest only what you use: a SimBrief ID, a VATSIM ID, your virtual airline’s vAMSYS address, vPilot, Pegasus.</p>
-      <p><b>What it leaves alone.</b> It never writes into the aircraft or the running sim. For the sim’s tablet and toolbar, press “Add to the tablet” in Settings while MSFS is closed; it goes into your Community folder.</p>
-      <p><b>What it knows about you.</b> No account, no tracking; nothing about you is sent to us. Logbook and settings stay on your PC. You sign in on the sites’ own pages; wayPoint never sees a password.</p>
-      <p><b>To remove it.</b> If you added it to the sim’s tablet, first press Remove in wayPoint’s Settings, with MSFS closed. Then Windows Settings, Apps, Installed apps, wayPoint EFB, Uninstall. Your logbook and settings stay, and so does wayPoint’s plugin in vPilot’s folder. To remove them too, do this before you uninstall: press “Erase everything” in wayPoint’s Settings, and switch off “Connect to the network” in Flows for the plugin.</p>
-      <p><b>Who makes it.</b> One simmer, who flies with it. Open source under the MIT licence, <a href="https://github.com/crackbrain-ed/waypoint-efb">on GitHub</a>.</p>
-      <p>The scenes on this page are drawn. Every page of wayPoint you can read here is a picture of the real app.</p>
-      <p class="fine">Contact: <a href="mailto:waypoint@nano-box.net">waypoint@nano-box.net</a></p>
+      <div class="notam">
+        <h3>A0001/26 NOTAMN</h3>
+        <p>Q) LBSR/QXXXX/IV/NBO/E/000/999/<wbr>4242N02324E999</p>
+        <p>A) LBXX B) 2612190926 C) PERM</p>
+        <p>E) wayPoint EFB avbl free of charge. For flight simulation only.</p>
+        <ol>
+          <li><p>MSFS 2024 req. SimBrief, VATSIM, vAMSYS, vPilot and Pegasus only if you use them.</p></li>
+          <li><p>It never writes into the aircraft or the running sim.</p></li>
+          <li><p>Nil account, nil tracking. Logbook and settings stay on your PC.</p></li>
+          <li><p>Sign in on the sites’ own pages. wayPoint never sees a password.</p></li>
+          <li><details><summary>Proc to add it to the sim’s tablet</summary><p>Close MSFS and press “Add to the tablet” in wayPoint’s Settings. It goes into your Community folder.</p></details></li>
+          <li><details><summary>Proc to remove it</summary><p>If you added it to the sim’s tablet, first press Remove in wayPoint’s Settings, with MSFS closed. Then Windows Settings, Apps, Installed apps, wayPoint EFB, Uninstall.</p><p>Your logbook and settings stay, and so does wayPoint’s plugin in vPilot’s folder. To remove them too, do this before you uninstall: press “Erase everything” in wayPoint’s Settings, and switch off “Connect to the network” in Flows for the plugin.</p></details></li>
+        </ol>
+        <p>F) SFC G) UNL</p>
+        <p>Created: 19 Dec 2026 09:26:00<br>Source: one simmer, who flies with it<br>MIT licence, <a href="https://github.com/crackbrain-ed/waypoint-efb">on GitHub</a><br><a href="mailto:waypoint@nano-box.net">waypoint@nano-box.net</a></p>
+      </div>
+      <p class="by">The scenes on this page are drawn. Every page of wayPoint you see is a picture of the real app.</p>
     </div>
   </div>
 </section>
 </main>
 <script type="application/json" id="flight">{"fromCity":"Sofia","readyT":"16:12","bookT":"16:13","planT":"16:16","launchT":"16:18","appsT":"16:21","standT":"16:26","awayT":"19:00","awayMin":"7","backT":"19:05","backMin":"3","radar":"Amsterdam Radar","freq":"134.375","blocksT":"19:47","offT":"16:45","takeoffT":"16:57","tocT":"17:15","todT":"19:07","landT":"19:34","press":{"w":[{"go":[85.7,12.92,10.86,6.46],"online":[75.76,33.48,10.86,6.46],"offline":[86.62,33.48,8.14,6.46]},{"go":[85.7,12.92,10.86,6.46],"online":[75.76,33.48,8.63,6.46],"offline":[84.38,33.48,10.38,6.46]}],"p":[{"go":[4.62,70.07,90.77,8.3],"online":[5.9,43.77,44.1,7.61],"offline":[50,43.77,44.1,7.61]},{"go":[4.62,66.61,90.77,8.3],"online":[5.9,43.77,44.1,7.61],"offline":[50,43.77,44.1,7.61]}]},"flows":{"w":{"10000":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10001":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10010":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10011":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10100":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10101":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10110":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"10111":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11000":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11001":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11010":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11011":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11100":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11101":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11110":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"11111":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,50.52,58.36,72.98,80.81]},"00000":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[37.99,61.49,69.32,83.94,91.78]},"00001":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00010":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00011":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00100":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00101":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00110":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"00111":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01000":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01001":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01010":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01011":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01100":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01101":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01110":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]},"01111":{"h":99.22,"x":93.01,"w":5.96,"s":5.74,"y":[34.86,58.36,66.19,80.81,88.64]}},"p":{"10000":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10001":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10010":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10011":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10100":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10101":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10110":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"10111":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11000":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11001":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11010":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11011":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11100":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11101":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11110":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"11111":{"h":116.04,"x":85.03,"w":12.3,"s":10.14,"y":[3.34,31.45,45.51,72.47,86.52]},"00000":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00001":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00010":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00011":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00100":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00101":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00110":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"00111":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01000":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01001":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01010":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01011":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01100":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01101":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01110":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]},"01111":{"h":142.78,"x":85.03,"w":12.3,"s":8.24,"y":[2.72,44.29,55.71,77.62,89.04]}}}}</script>
-<script src="site.js?v=29358ec7"></script>
+<script src="site.js?v=86e17b79"></script>
 </body>
 </html>
