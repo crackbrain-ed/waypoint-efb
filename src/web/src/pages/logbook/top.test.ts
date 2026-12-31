@@ -51,11 +51,11 @@ test('each value puts the aircraft at its moment, each part at its middle, and a
   assert.deepEqual(['touchdown', 'point', 'centreline', 'airTime', 'pushback'].map((v) => at('value', v)), ['179', '179', '179', '129', '32']);
   assert.ok(Number(at('value', 'speed')) >= 170 && Number(minute(page)) <= 179);
   assert.deepEqual(['before', 'out', 'air', 'in', 'stand'].map((v) => at('part', v)), ['32', '71', '129', '182', '185']);
-  const stage = (part: string) => { at('part', part); return page.text('[data-v="ins.last.now"]').match(/Stage(.*?)(Height|Over)/)![1]; };
+  const stage = (part: string) => { at('part', part); return page.text('[data-v="ins.last.now"]').match(/Phase(.*?)(Height|Over)/)![1]; };
   assert.deepEqual(['in', 'stand', 'air', 'out'].map(stage), ['Taxi in', 'On stand', 'Cruise', 'Taxi out']);
   assert.deepEqual([at('part', 'out'), chosen(page)], ['71', ['speed']]);
   at('value', 'touchdown');
-  assert.match(page.text('[data-v="ins.last.now"]'), /StageLanding.*Wind8 kt ahead, 9 kt from the right at the touchdown/);
+  assert.match(page.text('[data-v="ins.last.now"]'), /PhaseLanding.*Wind8 kt ahead, 9 kt from the right at the touchdown/);
 });
 
 test('risk 3: across the edge of a part the keys take the mark and the sentence along, and an opened part closes and stays closed', async () => {
@@ -122,7 +122,7 @@ test('risk 4: minutes that come late change nothing that was pressed meanwhile',
   const before = [lead(page), minute(page), chosen(page), time(page)];
   await act(async () => answer(momentsOf(one.insights.home.latest!)));
   assert.deepEqual([lead(page), minute(page), chosen(page), time(page)], before);
-  assert.match(page.text('[data-v="ins.last.now"]'), /StageServices at the stand/);
+  assert.match(page.text('[data-v="ins.last.now"]'), /PhaseServices at the stand/);
 });
 
 test('risk 4: minutes that can not be read say so once, the rest works, and they are read again by a press', async () => {
@@ -148,7 +148,7 @@ test('the aircraft is one control with a name: arrows, Home and End move it, and
   assert.equal(control.getAttribute('aria-label'), 'The minutes of this flight');
   const from = Number(minute(page));
   assert.deepEqual([key('ArrowRight'), key('ArrowLeft'), key('ArrowLeft'), key('Home'), key('End')], [`${from + 1}`, `${from}`, `${from - 1}`, '0', '185']);
-  assert.match(says(), /^Time 09:05Z\. Stage .+\. Height on the ground\. Over the ground standing\./);
+  assert.match(says(), /^Time 09:05Z\. Phase .+\. Height on the ground\. Over the ground standing\./);
   page.click(page.find('[data-press="fl.value"][value="airTime"]'));
   assert.match(says(), /Height about 36,500 ft, above sea level\. Over the ground \d+ kt\. Wind 10 kt ahead, 7 kt from the left, told 18 kt ahead\. ATC where you were Example Centre$/);
 });
