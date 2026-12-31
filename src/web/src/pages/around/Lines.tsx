@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'r
 import { FlowContext } from '../../flowView.ts';
 import type { PageId } from '../../page.ts';
 import { PlacesContext } from '../../places.ts';
+import { ADMINISTRATORS } from '../../stage/flows.ts';
 import { lineText, linesOf, type AroundLine, type LinePress } from '../../stage/around.ts';
 import { useTools } from '../../tools.ts';
 import { ReportContext } from '../../useReport.ts';
@@ -22,7 +23,8 @@ const COUNTDOWNS: readonly SentId[] = ['close.keep', 'close.now', 'deb.leave', '
 /** The line as it reads after a press the core did not take: its words stand in the place of the second sentence. */
 const refusedAt = (line: AroundLine, r: Refusal): AroundLine => ({ ...line, tone: 'caution', icon: 'needs-you', body: [r.says, r.fix].filter(Boolean).join(' ') });
 
-const drawn = ({ tone, icon, count, wire, act, work, ...line }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), text: lineText(line) });
+/** What ticks stands between the two sentences. */
+const drawn = ({ tone, icon, count, wire, act, work, title, body }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), ...(count && body ? { text: title, then: body } : { text: lineText({ title, body }) }) });
 
 /** That the settings can't be read, while a page is on its way. */
 export function SettingsLine({ told, lost, place, page }: Omit<LinesProps, 'actions' | 'scenario'>) {
@@ -58,6 +60,10 @@ export function Lines({ told, lost, place, page, scenario, actions }: LinesProps
   const send = actions.press as (id: SentId, args?: unknown) => Promise<{ end: string }>;
   const go = async ({ press, args, href, done }: LinePress) => {
     if (href) return;
+    if (press === 'close.setting') {
+      close();
+      return goTo('flows', { row: ADMINISTRATORS });
+    }
     if (press === 'fly.apps.show') {
       const to = args as { scenario: ScenarioId; app: string }, { kind, online } = switchesOf(to.scenario);
       close();

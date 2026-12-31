@@ -4,7 +4,7 @@ namespace WayPoint.Tests;
 
 /// <summary>
 /// The test program under a name of this run's own. The product looks for programs by name, so it can't see, count or
-/// touch the test windows of another run, and that run can't touch these. The three classes that open such windows still
+/// touch the test windows of another run, and that run can't touch these. The classes that open such windows still
 /// run one after another: when a window closes, Windows may activate any other one, and a test here reads whether its
 /// window was ever activated.
 /// </summary>

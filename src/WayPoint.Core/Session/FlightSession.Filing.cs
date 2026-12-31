@@ -104,7 +104,7 @@ public sealed partial class FlightSession
     public FilingJob? FilingDue(IFilingJobTold told, DateTimeOffset now)
     {
         _clockNow = now;
-        if (EmergencyOn) return null;
+        if (ActsHeld) return null;
         if (AwayOf(_flight) is not null) return AwayFilingDue(told, now);
         if (_flight is not { } held || !FilesForMe || !FilingHeld(held.Id) || FilingAsk(held.Id) is not var (flight, plan)) return null;
         // wayPoint's own limit is over: the filing starts again by itself, with everything judged afresh.
@@ -159,7 +159,7 @@ public sealed partial class FlightSession
     /// </summary>
     public bool MayFile(string id, string planId, DateTimeOffset now)
     {
-        if (EmergencyOn || !FilesForMe || !FilingHeld(id)) return false;
+        if (ActsHeld || !FilesForMe || !FilingHeld(id)) return false;
         if (AwayFiling(id) is { } away) return MayFileAgain(away, planId, now);
         if (FilingAsk(id) is not var (flight, plan)) return false;
         if (flight.State.Filing is not { MayBeFiled: false } record) return false;
@@ -195,7 +195,7 @@ public sealed partial class FlightSession
     /// <param name="network">The id of the network it goes to.</param>
     public bool StillFiles(string id, string planId, string network, DateTimeOffset now)
     {
-        if (EmergencyOn || !FilesForMe || !FilingHeld(id) || OnNetwork.Filing?.Plugin != network) return false;
+        if (ActsHeld || !FilesForMe || !FilingHeld(id) || OnNetwork.Filing?.Plugin != network) return false;
         if (AwayFiling(id) is { } away) return away.FiledAt is not null && WhyNoPressAgain(away, planId, now) is null;
         return FilingAsk(id) is var (flight, plan) && flight.State.Filing?.PressedAt is not null && WhyNoPress(flight, plan, planId, now) is null;
     }

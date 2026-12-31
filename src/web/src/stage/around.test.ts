@@ -1,7 +1,7 @@
 // The lines about wayPoint itself: what is said when, in which order, and which press goes with it.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { appsOut, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
+import { appsOut, asksWindows, refused, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
@@ -155,8 +155,41 @@ test('closing: only what the core tells, and each app with its own state and why
   assert.deepEqual(presses(closing('flightCantTell')), []);
 });
 
+test('the countdown names what Windows will ask about, and only with the setting on', () => {
+  const at = (s: Snapshot) => { const [line] = linesOf(s, pc); return [line.title, line.count, line.body]; };
+  assert.deepEqual(at(asksWindows()), ['MSFS closed. Closing your apps', ' in 12 s', 'Windows will ask once for administrator rights, to close Example Tracker and Example Weather.']);
+  assert.equal(at(asksWindows(false))[2], undefined);
+  const none = asksWindows(); delete none.closing!.administrator;
+  assert.equal(at(none)[2], undefined);
+  // The press after "Stop for tonight" brings the same question.
+  const asks = (on: boolean) => { const s = asksWindows(on); s.closing = { ...s.closing!, state: 'asks', secondsLeft: null, stays: { booking: true, flightPlan: false, disconnects: false } }; return at(s); };
+  assert.deepEqual(asks(true), ['Stopped for tonight.', undefined, 'Your booking stays. Windows will ask once for administrator rights, to close Example Tracker and Example Weather.']);
+  assert.equal(asks(false)[2], 'Your booking stays.');
+});
+
+test('the setting is offered on the PC while it is off, and only for an app it would close', () => {
+  const at = (tools: typeof refused, more: Partial<AroundPage> = {}, on = false) => { const s = start(closing('left', tools)), [line] = linesOf(on ? { ...s, setup: { ...s.setup, closeAdministrators: true } } : s, { ...pc, ...more }); return [line.body, line.actions.map((a) => a.press)]; };
+  const none = [undefined, []];
+  assert.deepEqual(at(refused), ['They run as administrator. wayPoint can close them too.', ['close.setting']]);
+  assert.deepEqual(at(refused.slice(1)), ['It runs as administrator. wayPoint can close it too.', ['close.setting']]);
+  assert.deepEqual(at([refused[0], ...leftOpen]), ['Example Tracker runs as administrator. wayPoint can close it too.', ['close.setting']]);
+  for (const more of [{ place: 'device' }, { tablet: true }] as const) assert.deepEqual(at(refused, more), ['They run as administrator.', []]);
+  assert.deepEqual(at(refused, {}, true), none);
+  for (const why of ['noWindow', 'asking', 'declined'] as const) assert.deepEqual(at(refused.map((t) => ({ ...t, why }))), none, why);
+  assert.deepEqual(at(refused.map(({ administrator, ...t }) => t)), none, 'not seen, so not said');
+});
+
+test('with the setting on, an app left open says why and what to do, and what is wrong with the helper is said once', () => {
+  const at = (why: (typeof refused)[number]['why'], on = true) => { const s = start(closing('left', refused.map((t) => ({ ...t, why })))), [line] = linesOf({ ...s, setup: { ...s.setup, ...(on && { closeAdministrators: true }) } }, pc); return [line.body, ...new Set(line.apps!.map((a) => a.text))]; };
+  assert.deepEqual(at('refused'), [undefined, "Left open: Windows wasn't asked about it this time; close it yourself"]);
+  assert.deepEqual(at('declined'), [undefined, "Left open: you didn't say Yes to Windows; close it yourself"]);
+  assert.deepEqual(at('stillOpen'), [undefined, "Left open: didn't close; close it yourself"]);
+  assert.deepEqual(at('noHelper'), ["wayPoint's helper for closing apps is missing or was changed. Install wayPoint again.", "Left open: wayPoint's helper didn't start"]);
+  assert.equal(at('refused', false)[1], 'Left open: runs as administrator');
+});
+
 test('at the gate: the flight is kept, one press stops it, and on its own page nothing stands twice', () => {
-  const gate = (name: Parameters<typeof load>[0], page: AroundPage['page'], at: 'simGone' | 'allGone' = 'simGone') => { const s = load(name); s.flight!.atGate = at; return linesOf(s, { ...pc, page }).find((l) => l.id === 'gate')!; };
+  const gate = (name: Parameters<typeof load>[0], page: AroundPage['page'], at: 'simGone' | 'allGone' | 'longAgo' = 'simGone') => { const s = load(name); s.flight!.atGate = at; return linesOf(s, { ...pc, page }).find((l) => l.id === 'gate')!; };
   for (const name of ['starting-tools', 'starting-sim-closed'] as const) {
     const start = gate(name, 'settings');
     assert.deepEqual([lineText(start), start.actions.map((a) => a.press)], ['MSFS closed. Your flight and your apps are kept.', ['more.tonight']]);
@@ -169,6 +202,11 @@ test('at the gate: the flight is kept, one press stops it, and on its own page n
   const ended = load('interrupted-sim-closed');
   ended.flight!.atGate = 'simGone';
   assert.equal(moreOf(ended, false).ending, null);
+  // A flight of yesterday says so on every page, and waits for the pilot.
+  for (const page of ['settings', 'flight'] as const) {
+    const old = gate('starting-tools', page, 'longAgo');
+    assert.deepEqual([lineText(old), old.actions.map((a) => a.press)], ['This flight is more than 12 hours old. wayPoint does nothing for it until you press Go on.', page === 'flight' ? ['more.goOn'] : ['more.goOn', 'more.tonight']]);
+  }
   // After a restart without MSFS nobody saw it close.
   assert.deepEqual([lineText(gate('starting-gone', 'settings', 'allGone')), gate('starting-gone', 'flight', 'allGone')], ['Your flight is kept.', undefined]);
 });
@@ -213,6 +251,7 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
     case 'app.answer': return a.key === app?.key && (!a.start || app?.kind === 'changed' || app?.why === 'needsAdmin');
     case 'close.keep': return ['countdown', 'held', 'asks'].includes(s.closing?.state ?? '') && a.round === s.closing?.round;
     case 'close.now': return s.closing?.state === 'asks' && a.round === s.closing.round;
+    case 'more.goOn': return s.flight?.atGate === 'longAgo';
     case 'more.tonight': return !!s.flight?.atGate;
     case 'update.press': return a.press === 'later' ? u?.state === 'newer' : a.press === 'install' && (u?.state === 'ready' || (u?.state === 'newer' && !!u.inApp));
     case 'update.page': return u?.state === 'newer' && !!href;
@@ -221,7 +260,7 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
     case 'set.backup.leave': return ['failed', 'damaged', 'beside'].includes(b?.state ?? '');
     case 'fly.apps.later': return !!s.appUpdates?.apps.some((x) => !x.told && s.appUpdates!.flows[(args as { scenario: string }).scenario].includes(x.id));
     // The page opens Flows by itself.
-    case 'fly.apps.show': return true;
+    case 'fly.apps.show': case 'close.setting': return true;
     case 'hand.take': return s.hand === 'other';
     case 'report.crash': case 'report.crashSeen': return !!s.crashedLastTime;
     default: return false;

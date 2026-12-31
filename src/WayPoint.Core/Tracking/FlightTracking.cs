@@ -9,6 +9,9 @@ namespace WayPoint.Core.Tracking;
 /// <param name="Readable">False while the log can't be read, or its lines were not understood.</param>
 public sealed record TrackerRead(bool Readable, IReadOnlyList<TrackerSign> Signs)
 {
+    /// <summary>True: since the tracker itself last started it has followed no flight. False: it has, or its start is not in reach. Null: not looked, or not readable.</summary>
+    public bool? NothingHeld { get; init; }
+
     public static TrackerRead Unreadable { get; } = new(false, []);
     public static TrackerRead Nothing { get; } = new(true, []);
 }
@@ -55,7 +58,19 @@ public sealed class FlightTracking(IProgramLog log, Filled<IFlightTracker> track
         back.Reverse();
         var said = await tracker.AskAsync((t, _) => Task.FromResult(t.Hear([.. back])), ct, HearWait);
         if (!said.Is(out var signs) || !signs.All(Enum.IsDefined)) return null;
-        return signs is [.., TrackerSign.TrackingStarted or TrackerSign.OnGround or TrackerSign.Flying];
+        return signs.LastOrDefault(s => s != TrackerSign.ProgramStarted, TrackerSign.Completed) is TrackerSign.TrackingStarted or TrackerSign.OnGround or TrackerSign.Flying;
+    }
+
+    /// <summary><see cref="TrackerRead.NothingHeld"/>, read back from the end of the log. Where the flight is read on from is not moved.</summary>
+    public async Task<bool?> NothingHeldAsync(CancellationToken ct)
+    {
+        List<string> back = [];
+        if (await Task.Run(() => log.Back(line => { back.Add(line); return back.Count >= MostBack; }, ct), ct) is null) return null;
+        back.Reverse();
+        var said = await tracker.AskAsync((t, _) => Task.FromResult(t.Hear([.. back])), ct, HearWait);
+        if (!said.Is(out var signs) || signs.Count > back.Count || !signs.All(Enum.IsDefined)) return null;
+        var since = signs.LastIndexOf(TrackerSign.ProgramStarted);
+        return since >= 0 && signs.Skip(since + 1).All(s => s == TrackerSign.StartFailed);
     }
 
     /// <param name="watch">The flight. A new one starts at the end of the log.</param>

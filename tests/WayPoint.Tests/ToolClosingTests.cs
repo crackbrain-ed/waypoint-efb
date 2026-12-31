@@ -29,6 +29,7 @@ public sealed class ToolClosingTests
         public double At { get; private set; }
         public Dictionary<string, bool?> Apps { get; } = [];
         public List<string> AskedApps { get; } = [];
+        public List<string> Administrators { get; } = [];
 
         public IReadOnlyList<string> Turn(double after = 1)
         {
@@ -37,6 +38,7 @@ public sealed class ToolClosingTests
             var ask = Closing.Step(new(On ? ToClose : [], On || Apps.Count > 0, Msfs, OffBlocks, Running, Guards(Pegasus, Proven))
             {
                 SimLinked = Linked, EndWaits = EndWaits, AtGate = AtGate, Disconnecting = Disconnecting, AppsToClose = Apps.Keys.ToList(), AppsRunning = new Dictionary<string, bool?>(Apps),
+                Administrators = [.. Administrators], AdministratorApps = [.. Administrators],
             }, TimeSpan.FromSeconds(At));
             Asked.AddRange(ask);
             AskedApps.AddRange(Closing.TakeApps());
@@ -65,6 +67,68 @@ public sealed class ToolClosingTests
             Closing.Answered(View!.Round, tool, new(result, why));
             if (result != CloseResult.LeftOpen) Running[tool] = false;
         }
+    }
+
+    [Fact]
+    public void The_countdown_names_what_the_last_look_saw_and_the_end_what_the_close_saw()
+    {
+        var w = new World { Apps = { ["app"] = true } };
+        w.Exit();
+        w.Turns(3);
+        Assert.Null(w.View!.Administrator);
+        w.Administrators.AddRange([Sky, "app", "notToClose"]);
+        w.Turn();
+        Assert.Equal([(Sky, false), ("app", true)], w.View!.Administrator!.Select(a => (a.Id, a.App)));
+        // Started anew without rights, and another one with them.
+        w.Administrators.Clear();
+        w.Administrators.Add(Pilot);
+        w.Turn();
+        Assert.Equal([Pilot], w.View!.Administrator!.Select(a => a.Id));
+        w.Turns(30);
+        Assert.Null(w.View!.Administrator);
+        var round = w.View.Round;
+        w.Closing.Answered(round, Sky, new(CloseResult.LeftOpen, LeftOpen.Refused) { Administrator = true });
+        w.Closing.Answered(round, Pilot, new(CloseResult.LeftOpen, LeftOpen.Refused));
+        w.Closing.AnsweredApp(round, "app", new(CloseResult.LeftOpen, LeftOpen.Declined) { Administrator = true });
+        Assert.Equal([(Sky, true), (Pilot, false), ("app", true)], w.View!.Tools.Select(t => (t.Id, t.Administrator)));
+    }
+
+    [Fact]
+    public void The_countdown_never_names_a_program_its_plugin_holds_back()
+    {
+        var w = new World { ToClose = [Sky, Pega], Pegasus = PegasusVerdict.NotReported };
+        w.Administrators.AddRange([Sky, Pega]);
+        IEnumerable<string> Named() => w.View!.Administrator!.Select(a => a.Id);
+        w.Exit();
+        Assert.Equal([Sky], Named());
+        w.Pegasus = null;
+        w.Turn();
+        Assert.Equal([Sky], Named());
+        w.Pegasus = PegasusVerdict.NoFlight;
+        w.Turn();
+        Assert.Equal([Sky, Pega], Named());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_question_after_Stop_for_tonight_names_them_as_the_countdown_does(bool simRuns)
+    {
+        var w = new World { ToClose = [Sky, Pega], Pegasus = PegasusVerdict.NotReported, Apps = { ["app"] = true } };
+        w.Administrators.AddRange([Sky, Pega, "app", "notToClose"]);
+        if (simRuns) w.Turn(); else w.Exit();
+        w.Closing.Stopped();
+        Assert.True(w.Closing.Names);
+        Assert.Equal(ClosingNeeds.MsfsToolsAndGuards, w.Closing.Needs(true, TimeSpan.FromSeconds(w.At)));
+        w.Turn();
+        Assert.Equal(("asks", 2), (w.State, w.View!.Administrator!.Count));
+        Assert.Equal([(Sky, false), ("app", true)], w.View.Administrator.Select(a => (a.Id, a.App)));
+        w.Pegasus = PegasusVerdict.NoFlight;
+        w.Turn();
+        Assert.Equal([Sky, Pega, "app"], w.View!.Administrator!.Select(a => a.Id));
+        w.Closing.CloseNow(w.View.Round);
+        Assert.Equal(("closing", null), (w.State, w.View!.Administrator));
+        Assert.False(w.Closing.Names);
     }
 
     [Theory]

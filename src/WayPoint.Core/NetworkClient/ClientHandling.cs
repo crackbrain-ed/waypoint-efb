@@ -137,14 +137,17 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     /// <summary>A command is left: the first, one that is due after a refusal, or the one the pilot pressed for.</summary>
     private bool MayAsk => !_connect.Used || _again || (AsksAgain && _refusedAt is not null && RetryIn == 0);
 
-    /// <summary>"Try again" would ask the client once more.</summary>
-    public bool CanAgain => Refused && !AsksAgain && _counting is null && _facts is { } f && MayConnect(f);
+    /// <summary>It was asked before a restart, and this run does not know what came of it.</summary>
+    private bool AskedBefore => connectUsed && _asks == 0 && _connect.End == End.None;
+
+    /// <summary>"Try again", or after a restart "Connect now", would ask the client once more.</summary>
+    public bool CanAgain => (Refused || AskedBefore) && !AsksAgain && _counting is null && _facts is { } f && MayConnect(f);
 
     /// <summary>What no waiting brings back holds: nobody is connected, and the flight has not left its stand.</summary>
     private static bool MayConnect(ClientFacts f) =>
         f is { On: true, Link: ClientState.Disconnected, OnlineInFeed: false, BeforeOffBlocks: true, ConnectSkipped: false };
 
-    /// <summary>The pilot's press after a refusal: one more command, after the same countdown.</summary>
+    /// <summary>The pilot's press after a refusal or a restart: one more command, after the same countdown.</summary>
     public bool Again() => CanAgain && (_again = true);
 
     /// <summary>The countdown was cut, and wayPoint connects once what cut it is over.</summary>
@@ -226,6 +229,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
             // The pilot connected, answered the ask or left the stand: wayPoint never asks again, whatever comes after.
             else if (f.Link is ClientState.Connected || f.OnlineInFeed || f.ConnectSkipped || !f.BeforeOffBlocks) (_connect.End, _again) = (End.None, false);
         }
+        else if (f.Link is ClientState.Connected || f.OnlineInFeed || f.ConnectSkipped || !f.BeforeOffBlocks) _again = false;
         if (_disconnect.Used && _disconnect.End is End.Sent or End.NoEvent or End.NoAnswer && f.Link is ClientState.Disconnected)
         {
             _disconnect.End = End.None;
@@ -309,9 +313,9 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
     public ClientWords Words => _facts is { On: true } f ? new(ConnectLine(f)?.Line, DisconnectLine(f)?.Line)
         {
             ConnectLeftTo = ConnectLine(f)?.LeftTo, DisconnectLeftTo = DisconnectLine(f)?.LeftTo,
-            ConnectTitle = _counting is null && (Waits || (Refused && AsksAgain && MayConnect(f))) ? $"wayPoint connects {Client}" : null,
+            ConnectTitle = _counting is null && (Waits || ((Refused || _again) && AsksAgain && MayConnect(f))) ? $"wayPoint connects {Client}" : null,
             ConnectWorks = _counting is { Connect: true } || _connect.End is End.Sent or End.Connected || (Waits && EndsByItself(f))
-                || (Refused && AsksAgain && MayConnect(f) && (RetryIn > 0 || EndsByItself(f))),
+                || ((Refused || _again) && AsksAgain && MayConnect(f) && (RetryIn > 0 || EndsByItself(f))),
         } : new(null, null);
 
     private (string Line, LeftTo LeftTo)? ConnectLine(ClientFacts f)
@@ -342,6 +346,8 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
                 ($"{Client} is connected as an observer: look in {Client}.", LeftTo.Pilot),
             ClientState.Connected c when !Ours(c, f.Callsign) && f.Callsign is not null =>
                 ($"{Client} is connected as {c.Callsign}, not {f.Callsign}: look in {Client}.", LeftTo.Pilot),
+            _ when _again => WaitLine(f) ?? ($"wayPoint asks {Client} again.", LeftTo.WayPoint),
+            _ when AskedBefore && MayConnect(f) => ($"{Client} is not connected.", LeftTo.Pilot),
             _ when _connect.Used => ($"wayPoint has already asked once: connect in {Client}.", LeftTo.Pilot),
             ClientState.Disconnected when !f.BeforeOffBlocks => f.LostSight
                 ? ($"wayPoint does not connect for you: connect in {Client}. MSFS loaded the flight again, or wayPoint lost sight of the aircraft.", LeftTo.Pilot)

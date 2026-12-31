@@ -5,7 +5,7 @@ import type { PageId } from '../page.ts';
 import { TRY_AGAIN } from '../phrases.ts';
 import type { ClosingView, Snapshot } from '../state.ts';
 import { DOWNLOAD, updateLine, updateWords } from '../update.ts';
-import { appBanner, banners, closingBanner, countdownBanner, leftOpenReason, type BannerText } from '../viewModel.ts';
+import { appBanner, banners, closingBanner, countdownBanner, leftOpenReason, listed, windowsAsks, type BannerText } from '../viewModel.ts';
 import { nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { countdownOf } from './dialogs.ts';
@@ -45,8 +45,8 @@ const NAMED = 3;
 
 /** An app of the pilot's brings its own name. */
 const called = ({ id, name }: ClosingView['tools'][number]): string => name ?? nameOf(id);
-export const appsOf = ({ tools }: Pick<ClosingView, 'tools'>): LineApp[] => tools.map((t) => ({ ...t, label: called(t) })).map(({ label, state, why }) => ({
-  label: label[0].toUpperCase() + label.slice(1), text: state === 'closing' ? 'Closing' : state === 'waiting' ? `Waits: ${leftOpenReason(why)}` : `Left open: ${leftOpenReason(why)}`,
+export const appsOf = ({ tools }: Pick<ClosingView, 'tools'>, asks: boolean): LineApp[] => tools.map((t) => ({ ...t, label: called(t) })).map(({ label, state, ...t }) => ({
+  label: label[0].toUpperCase() + label.slice(1), text: state === 'closing' ? 'Closing' : state === 'waiting' ? `Waits: ${leftOpenReason(t, asks)}` : `Left open: ${leftOpenReason(t, asks)}`,
 }));
 
 const COUNTING = ['countdown', 'held'];
@@ -54,19 +54,29 @@ const COUNTING = ['countdown', 'held'];
 function countdown(s: Snapshot, { lost, page }: AroundPage): AroundLine | null {
   const c = countdownOf(s, lost);
   if (!c || (c.press !== 'close.keep' && page === 'flight')) return null;
-  const { title, count } = countdownBanner(s, lost, () => {}, () => {}, () => {})!, closing = c.press === 'close.keep' ? live.closing(s) : null;
+  const { title, body, count } = countdownBanner(s, lost, () => {}, () => {}, () => {})!, closing = c.press === 'close.keep' ? live.closing(s) : null;
   return {
-    id: 'count', ...(closing && { wire: 'close.count', act: 'act.closing' }), ...caution, title, count, actions: [{ label: c.label, press: c.press, args: c.args }], ...(closing?.tools.length && { apps: appsOf(closing) }),
+    id: 'count', ...(closing && { wire: 'close.count', act: 'act.closing' }), ...caution, title, ...(closing && body && { body }), count, actions: [{ label: c.label, press: c.press, args: c.args }], ...(closing?.tools.length && { apps: appsOf(closing, live.closesAdministrators(s) === true) }),
   };
 }
 
+/** What there is to say once of the apps left open: the helper that didn't start, or the setting that is off. One without a window, or that asks something, it would not close. */
+function offered(s: Snapshot, { tools }: ClosingView, here: boolean): Pick<AroundLine, 'body' | 'actions'> | null {
+  const those = live.closesAdministrators(s) ? [] : tools.filter((t) => t.administrator && t.why === 'refused'), one = those.length === 1, names = listed(those.map(called));
+  if (tools.some((t) => t.why === 'noHelper')) return { body: "wayPoint's helper for closing apps is missing or was changed. Install wayPoint again.", actions: [] };
+  if (!those.length) return null;
+  const run = those.length === tools.length ? (one ? 'It runs as administrator.' : 'They run as administrator.') : one ? `${names} runs as administrator.` : `${names} run as administrator.`;
+  // The setting is the PC's.
+  return here ? { body: `${run} ${one ? 'wayPoint can close it too.' : 'wayPoint can close them too.'}`, actions: [{ label: 'Show the setting', press: 'close.setting' }] } : { body: run, actions: [] };
+}
+
 /** After "Stop for tonight": only what is known to stay is named, and what the press ends. */
-function stopped({ round, stays }: ClosingView): AroundLine {
+function stopped(s: Snapshot, { round, stays }: ClosingView): AroundLine {
   const { booking, flightPlan, disconnects } = stays ?? {};
   const left = booking && flightPlan ? 'Your booking and your flight plan on {network} stay.' : booking ? 'Your booking stays.' : flightPlan ? 'Your flight plan on {network} stays.' : null;
   return {
     id: 'closing', wire: 'close.count', act: 'act.closing', ...caution, title: 'Stopped for tonight.',
-    body: say([left, disconnects && 'Closing the apps also disconnects {client}.'].filter(Boolean).join(' ')) || undefined,
+    body: [say([left, disconnects && 'Closing the apps also disconnects {client}.'].filter(Boolean).join(' ')), windowsAsks(s)].filter(Boolean).join(' ') || undefined,
     actions: [{ label: 'Close the apps', press: 'close.now', args: { round } }, { label: 'Keep them open', press: 'close.keep', args: { round } }],
   };
 }
@@ -74,6 +84,11 @@ function stopped({ round, stays }: ClosingView): AroundLine {
 /** MSFS went before off blocks. The page of the flight has the press at its step, and an interrupted one has "End as incomplete". */
 function gate(s: Snapshot, { page }: AroundPage): AroundLine | null {
   const at = live.atGate(s), here = page === 'flight', cut = interrupted(s), said = here && (cut || live.startingSim(s) === 'closed');
+  // The page of the flight has "Stop for tonight" beside it.
+  if (at === 'longAgo') return {
+    id: 'gate', wire: 'gate.kept', ...caution, title: 'This flight is more than 12 hours old.', body: 'wayPoint does nothing for it until you press Go on.',
+    actions: [{ label: 'Go on', press: 'more.goOn', args: { flight: live.flightId(s) } }, ...(here ? [] : [{ label: 'Stop for tonight', press: 'more.tonight', args: { flight: live.flightId(s) } }])],
+  };
   // What of it a restart found gone stands at its step.
   if (!at || at === 'stands' || (at === 'allGone' && here)) return null;
   return {
@@ -83,13 +98,13 @@ function gate(s: Snapshot, { page }: AroundPage): AroundLine | null {
   };
 }
 
-function closing(s: Snapshot, lost: boolean): AroundLine | null {
+function closing(s: Snapshot, { place, tablet }: AroundPage): AroundLine | null {
   const c = live.closing(s);
   if (!c || COUNTING.includes(c.state)) return null;
-  if (c.state === 'asks') return stopped(c);
-  const said = closingBanner(s, lost, () => {}), at = { id: 'closing', wire: 'close.count', act: 'act.closing', tone: 'plain' } as const, actions: LinePress[] = [], apps = appsOf(c);
+  if (c.state === 'asks') return stopped(s, c);
+  const said = closingBanner(s, false, () => {}), at = { id: 'closing', wire: 'close.count', act: 'act.closing', tone: 'plain' } as const, actions: LinePress[] = [], apps = appsOf(c, live.closesAdministrators(s) === true);
   if (!said) return null;
-  if (c.state === 'left') return { ...at, actions, icon: 'info', title: `Still open: ${c.tools.map(called).join(', ')}.`, apps };
+  if (c.state === 'left') return { ...at, actions, icon: 'info', title: `Still open: ${c.tools.map(called).join(', ')}.`, apps, ...offered(s, c, place === 'pc' && !tablet) };
   return { ...at, actions, icon: c.state === 'closing' ? 'power' : 'info', title: said.title, ...(c.state === 'closing' && { work: true }), ...(apps.length && { apps }) };
 }
 
@@ -198,6 +213,6 @@ export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
   // One of the two: a newer wayPoint goes first. The tablet does not show that one, so there it does not stand in the way either.
   const news = () => (at.tablet ? null : update(s, at.place) ?? (at.place === 'pc' ? null : named(s))) ?? apps(s, at);
   return [
-    ...unread(s, at), countdown(s, at), hand(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, false), gate(s, at), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
+    ...unread(s, at), countdown(s, at), hand(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, at), gate(s, at), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
   ].filter((l) => l !== null);
 }

@@ -21,6 +21,11 @@ export function silence(s: Snapshot, seconds = 130): Snapshot {
   for (const v of all(s)) if (v.state === 'ok') Object.assign(v, { state: 'stale', at });
   return s;
 }
+/** Silent for so long that the core asks whether it crashed. */
+export function hung(s: Snapshot): Snapshot {
+  silence(s).flight!.hungAsk = { since: s.sim.lastSampleAt! };
+  return s;
+}
 export function ambiguous(s: Snapshot): Snapshot {
   s.stage = { id: null, since: null, reason: 'ambiguous' };
   s.flight!.warning = null;
@@ -41,7 +46,7 @@ function noFuel(s: Snapshot): Snapshot {
 }
 /** `flight`: a cruise on the network. */
 export const missingViews = (flight: () => Snapshot) => ({
-  nosim: (): [Snapshot, boolean] => [simOff(flight()), false], silent: (): [Snapshot, boolean] => [silence(flight()), false], untold: (): [Snapshot, boolean] => [ambiguous(flight()), false],
+  nosim: (): [Snapshot, boolean] => [simOff(flight()), false], silent: (): [Snapshot, boolean] => [silence(flight()), false], hung: (): [Snapshot, boolean] => [hung(flight()), false], untold: (): [Snapshot, boolean] => [ambiguous(flight()), false],
   unsavedAway: (): [Snapshot, boolean] => [unsaved(at('away')), false], unsavedCalled: (): [Snapshot, boolean] => [unsaved(called(at('planWaits'))), false],
   unsaved: (): [Snapshot, boolean] => [unsaved(flight()), false], nofuel: (): [Snapshot, boolean] => [noFuel(flight()), false],
 });

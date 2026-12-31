@@ -661,7 +661,7 @@ public sealed partial class FlightSession
     {
         (_flight, _detector, _figures, _plan, _network, _wanted) = (null, null, null, null, null, null);
         (_rowsUnread, _readBackTriedAt, _readBackLogged, _pickingUp, _pickUpFailedAt) = (false, null, false, false, null);
-        (_starting, _booking, _restored, _overduePending, _elsewhereNow) = (null, null, null, false, false);
+        (_starting, _booking, _restored, _mayBeOverdue, _elsewhereNow) = (null, null, null, null, false);
         DropFiling();
         ForgetTold();
     }
@@ -701,13 +701,9 @@ public sealed partial class FlightSession
 
         if (flight.Status == FlightStatus.Open && !flight.Active)
         {
-            // Kept, to wait for the aircraft, for either of two reasons: Create Booking was pressed or the booking seen,
-            // so it must never be pressed again; or its programs were being started, so none is started twice.
-            var booked = flight.State.Booking is not null;
-            var started = flight.State.Starts is not null && !heldActive;
-            // The same for a filing pressed and a connect used: neither is ever done twice.
-            var used = flight.State.Filing is { MayBeFiled: true } || flight.State.Client?.ConnectUsedAt is not null;
-            if (flight.Start is null || !(booked || started || used))
+            // What was pressed once is never pressed twice, so such a flight stays beside one under way too.
+            var used = flight.State.Booking is not null || flight.State.Filing is { MayBeFiled: true } || flight.State.Client?.ConnectUsedAt is not null;
+            if (flight.Start is null || (heldActive && !used))
             {
                 DropRestored();
                 return;
@@ -717,7 +713,7 @@ public sealed partial class FlightSession
             RestorePlan(flight);
             KeepPress();
             RestoreStarts(flight, saved, carryOn: true);
-            if (flight.State.Booking is not null || used) (_restored, _overduePending) = (flight.Id, true);
+            (_restored, _mayBeOverdue) = (used ? flight.Id : null, flight.Id);
             if (!_rowsUnread && DropSkipped(heldActive)) return;
             // Holding it anew deletes its rows: only once they have been read, and not when another flight's are
             // about to be put under its question. Unread rows are tried again on the tick.
@@ -791,6 +787,7 @@ public sealed partial class FlightSession
         switch (signal)
         {
             case SimConnected c:
+                _calledCrashed = false;
                 _atClose = default;
                 // Before the first connection there is nothing to clear but the position a restart left.
                 if (_connected)
@@ -805,6 +802,7 @@ public sealed partial class FlightSession
                 (_connected, _simName, _since, _simStartedAt) = (true, c.SimName, c.At, c.StartedAt);
                 break;
             case SimClosed c:
+                _calledCrashed = false;
                 if (!_connected) break;
                 // Before anything is cleared or interrupted.
                 if (!_seenParked) KeepUnderWay();
@@ -840,8 +838,9 @@ public sealed partial class FlightSession
                 _maps = a.Airports;
                 break;
             case SimSampled s:
+                AnswersAgain(s.At);
                 // Judged before anything of this sample is recorded.
-                EndOverdue(s.At);
+                LookAtOverdue(s.At, _presence.IsUsable(s.Sample) && (FlightPresence.Moves(s.Sample) || s.Sample.EnginesRunning.Contains(true)));
                 Sampled(s.At, s.Sample);
                 break;
         }
@@ -1313,9 +1312,10 @@ public sealed partial class FlightSession
         _recorder.SaveIfDue(now);
         MarkFreeze(now);
         KeepSilence(now);
+        LookAtSilence(now);
         RetryReadBack(now);
         LateArrival(now);
-        EndOverdue(now);
+        LookAtOverdue(now, moves: false);
         FollowEmergency(now);
         JudgeDisconnect(now);
         KeepEnd(now);
@@ -1936,7 +1936,7 @@ public sealed partial class FlightSession
             Twin = TwinOf(flight.Id),
             AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
-        view = view with { Weather = WeatherOf(flight, now), GoingAsk = GoingAskNow(flight, quiet, now) };
+        view = view with { Weather = WeatherOf(flight, now), GoingAsk = GoingAskNow(flight, quiet, now), HungAsk = HungAskNow(flight, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
         view = view with { EndOpen = RecordingOver(flight) && (view.Report is not null || view.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State is "current" or "waiting")) };
         view = view with { Weather = Fuller(view, flight, now) };

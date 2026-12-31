@@ -491,6 +491,73 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         }
     }
 
+    /// <summary>What the log says since Pegasus itself last started decides: true, it followed no flight; false, it did; null, not known.</summary>
+    [Theory]
+    [InlineData("press saved, not made", true, "notStarted", 1)]
+    [InlineData("press saved, not made", null, "notStarted", 0)]
+    [InlineData("pressed", true, "notStarted", 1)]
+    [InlineData("pressed", false, "notStarted", 0)]
+    [InlineData("pressed", null, "notStarted", 0)]
+    [InlineData("pressed", true, "records", 0)]
+    [InlineData("pressed", true, "other", 0)]
+    [InlineData("pressed", true, "asks", 0)]
+    [InlineData("pressed", true, "tray", 0)]
+    [InlineData("tracking", false, "records", 0)]
+    [InlineData("tracking", false, "notStarted", 0)]
+    [InlineData("tracking", null, "notStarted", 0)]
+    [InlineData("tracking", true, "notStarted", 1)]
+    [InlineData("unreadable", true, "notStarted", 0)]
+    [InlineData("skipped", true, "notStarted", 0)]
+    public void Start_Flight_is_pressed_after_a_restart_only_where_the_log_shows_that_nothing_is_tracked(string point, bool? nothing, string page, int presses)
+    {
+        if (point == "press saved, not made")
+        {
+            Booked();
+            for (TrackerStep? given = null; given != TrackerStep.Start;)
+            {
+                Assert.True(++_turns < 10);
+                _session.Handle(new SimSampled(At(20 + _turns), Ground()));
+                given = _session.TrackerTurn(At(20 + _turns), TimeSpan.FromSeconds(10 * _turns), true, true, Looks.Booking.Told(), _session.TrackerLogNow())?.Step;
+            }
+            Restarted("neverMoved", 30);
+        }
+        else Reopened("neverMoved", seen: point == "tracking");
+        if (point == "skipped") Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerStart, At(90)));
+        // The line of a start just pressed may still come.
+        var from = _store.LoadEvents(_session.FlightId!).Last(e => e.Kind == EventKind.TrackerPressed).At + TimeSpan.FromSeconds(60);
+        Assert.Equal(presses, Starts(150));
+        // Another restart begins from what the file and the log say, never from this run.
+        Restarted("neverMoved", 400);
+        (nothing, from) = (null, default);
+        Assert.Equal(0, Starts(30));
+
+        int Starts(int turns)
+        {
+            var starts = 0;
+            for (var i = 0; i < turns; i++)
+            {
+                var now = At(21 + _turns);
+                _session.Handle(new SimSampled(now, Ground()));
+                _session.TrackerArrived(_session.FlightId!, new(point != "unreadable", []) { NothingHeld = _session.AsksHeld ? nothing : null }, now);
+                if (Turn(Shows(page)) != TrackerStep.Start) continue;
+                starts++;
+                Assert.True(now >= from, "pressed too soon");
+            }
+            return starts;
+        }
+    }
+
+    [Fact]
+    public void Nothing_is_pressed_for_a_flight_of_long_ago_before_the_pilot_goes_on()
+    {
+        Booked();
+        Restarted("neverMoved", 3600 * 14);
+        Assert.Null(Pressed(Looks.Pilot()));
+        Assert.Equal("longAgo", _session.Snapshot(At(3600 * 14 + 20)).Flight!.AtGate);
+        Assert.Equal(CommandResult.Ok, _session.GoOnWithOld(_session.FlightId!));
+        Assert.Equal(TrackerStep.Next, Pressed(Looks.Pilot()));
+    }
+
     private void Again()
     {
         _session.Shutdown(At(200));
