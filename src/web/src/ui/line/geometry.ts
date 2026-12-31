@@ -466,13 +466,13 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     solid.push(air(list));
   }
 
-  const stops: PlacedStop[] = [], busy = p.nodes.find((n) => n.id === hanging?.under) ?? p.nodes.find((n) => rank(n) >= 9);
+  const stops: PlacedStop[] = [], said: Box[] = [], busy = p.nodes.find((n) => n.id === hanging?.under) ?? p.nodes.find((n) => rank(n) >= 9);
   const byRank = p.nodes.map((n) => ({ n, r: n.id === hanging?.under ? 12 : // Where the flight left its line the aircraft is right behind: those words take the side that is free.
     n.id === p.own ? Math.max(['turn', 'around'].includes(n.id.replace(/\d+$/, '')) ? 8.9 : 9, rank(n)) : rank(n) })).sort((a, b) => b.r - a.r || Math.abs(a.n.at - now.at) - Math.abs(b.n.at - now.at));
   const place = ({ n, r, faint }: { n: LineStop; r: number; faint?: true }) => {
     const x = v.x(n.at), y = faint ? v.over(n.at) : v.y(n.at);
     if (x < v.inn + DOT || x > v.end - DOT) return;
-    const under = aircraft && ax - long / 2 - MARK - 1 < x && x < ax + long / 2 + MARK + 1 && Math.abs(y - ay) < MARK * 2;
+    const under = aircraft && !faint && ax - long / 2 - MARK - 1 < x && x < ax + long / 2 + MARK + 1 && Math.abs(y - ay) < MARK * 2;
     // On the ground a taxi may stand on either side of the line, by the true width of its name: on a phone a pixel counts.
     const taxi = r < 4 && GROUND.includes(p.own ?? ''), k = taxi ? widthOf(n.label, 13) / 2 : half(n, p.words), last = lastLine(n, p.words), sign = under && (isGate(n) || n.state === 'at') ? wide(n.label) / 2 + BESIDE : 0, before = Math.max(k, sign);
     // Beside an end of the line the words move in from the page's edge: over their mark, or as far as they need where the aircraft stands on it.
@@ -493,10 +493,15 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const spots = (gives ? [] : r < 4 && !taxi ? sides.slice(0, 1) : sides).map(([a, b]) => [a, b, inside]);
     // An estimate is a word longer: between two others the words of a top stand a little beside its mark, or a line higher, before they go. While away that line is for who is online.
     if (n.id === 'toc' || n.id === 'tod') spots.push(...spots.flatMap(([a, b, m]) => [[a, b, m - 8], [a, b, m + 8]]), ...(p.away ? [] : [[-40 - LINE - 5, -23 - LINE - 5, inside]]));
-    for (const [name, time, wordsX] of spots) {
-      const wordY = y + name, timeY = y + time, words: Box = { left: wordsX - before - 2, right: wordsX + k + 2, top: wordY - 12, bottom: last ? timeY + 5 : wordY + 5 };
+    const boxAt = ([name, time, m]: number[]): Box => ({ left: m - before - 2, right: m + k + 2, top: y + name - 12, bottom: y + (last ? time : name) + 5 });
+    // One that is always named takes the first side where no other has its words already.
+    const clear = r < 9 ? 0 : spots.findIndex((spot) => !said.some((b) => meet(b, boxAt(spot))));
+    if (clear > 0) spots.unshift(...spots.splice(clear, 1));
+    for (const spot of spots) {
+      const [name, time, wordsX] = spot, wordY = y + name, timeY = y + time, words = boxAt(spot);
       if (r < 9 && (!free(words) || (Math.abs(name) > 56 && crossed(words)) || (!under && !free(mark)))) continue;
       taken.push(words);
+      said.push(words);
       if (!under) taken.push(mark);
       stops.push({ ...dot, wordsX, look: under ? 'words' : 'full', wordY, timeY, ...(sign > 0 && { signX: wordsX - sign }) });
       return;

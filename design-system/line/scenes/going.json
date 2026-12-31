@@ -2810,16 +2810,6 @@
       "time": null,
       "state": "ahead",
       "above": false
-     },
-     {
-      "id": "left-on",
-      "at": 15.5,
-      "icon": "on-blocks",
-      "label": "On blocks",
-      "note": null,
-      "time": null,
-      "state": "ahead",
-      "above": false
      }
     ]
    }
@@ -3623,7 +3613,7 @@
    },
    "left": {
     "from": 6.889292929292929,
-    "to": 15.5,
+    "to": 17.589292929292927,
     "heights": [
      [
       0,
@@ -3654,19 +3644,19 @@
       1
      ],
      [
-      10.793103448275861,
+      11.801727621037964,
       0.3469387755102041
      ],
      [
-      11.931034482758621,
+      13.66010449320794,
       0.12244897959183673
      ],
      [
-      12.5,
+      14.589292929292927,
       0
      ],
      [
-      15.5,
+      17.589292929292927,
       0
      ]
     ],
@@ -3683,20 +3673,10 @@
      },
      {
       "id": "left-ld",
-      "at": 12.5,
+      "at": 14.589292929292927,
       "icon": "landing",
       "label": "Landing",
       "note": "XEXB",
-      "time": null,
-      "state": "ahead",
-      "above": false
-     },
-     {
-      "id": "left-on",
-      "at": 15.5,
-      "icon": "on-blocks",
-      "label": "On blocks",
-      "note": null,
       "time": null,
       "state": "ahead",
       "above": false
@@ -4643,7 +4623,7 @@
    },
    "left": {
     "from": 9.871379310344826,
-    "to": 15.5,
+    "to": 20.571379310344827,
     "heights": [
      [
       0,
@@ -4674,39 +4654,29 @@
       1
      ],
      [
-      10.793103448275861,
+      12.571379310344827,
       0.3469387755102041
      ],
      [
-      11.931034482758621,
+      15.904712643678163,
       0.12244897959183673
      ],
      [
-      12.5,
+      17.571379310344827,
       0
      ],
      [
-      15.5,
+      20.571379310344827,
       0
      ]
     ],
     "nodes": [
      {
       "id": "left-ld",
-      "at": 12.5,
+      "at": 17.571379310344827,
       "icon": "landing",
       "label": "Landing",
       "note": "XEXB",
-      "time": null,
-      "state": "ahead",
-      "above": false
-     },
-     {
-      "id": "left-on",
-      "at": 15.5,
-      "icon": "on-blocks",
-      "label": "On blocks",
-      "note": null,
       "time": null,
       "state": "ahead",
       "above": false

@@ -34,6 +34,7 @@ function layouts(told: ReturnType<typeof drawn>) {
   return SIZES.map(([width, height]) => {
     const p = forWidth(told, width), now = drawnOf(p), all = layoutOf(p, now, viewOf(p, now, { width, height, edge: width < 600 ? 18 : 40 }));
     all.taken.forEach((a, i) => all.taken.slice(i + 1).forEach((b) => assert.ok(!(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom), `names meet at ${width}`)));
+    assert.ok(!all.stops.some((x) => x.faint && x.look === 'words'), 'a stop of the plan has its mark');
     return all.stops.filter((x) => x.look !== 'dot').map((x) => x.stop.id);
   });
 }
@@ -99,6 +100,7 @@ test('rejected, the plan stays faint beside it, nobody knows what comes, and wit
 test('back at a stand the line ends there with its name, and no landing and no On blocks are told, live, after a restart and in the debrief', () => {
   const live = drawn(returned(stageViews.stages.loaded()[0])), d = debriefViews.returned(), whole = pathOf(storedFlight(d.told, d.debrief), d.debrief, false), after = pictureOf(whole, { from: 'XEXA', to: 'XEXB' }, null).model;
   for (const p of [live, after]) {
+    assert.ok(p.heights.every(([, h]) => h === 0), 'it never left the ground');
     assert.deepEqual(p.nodes.map((n) => [n.id, n.label, n.time === null]), [['gateOut', 'Parking 25', true], ['off', 'Off blocks', false], ['taxiOut', 'Taxi out', true], ['rejected1', 'Rejected', false], ['stand', 'Parking 12', true]]);
     assert.deepEqual([p.aircraft.at, p.nodes.at(-1)!.at, !!p.left], [p.nodes.at(-1)!.at, 6.4 - 2, true]);
   }
@@ -235,6 +237,7 @@ test('a flight that went elsewhere looks in the debrief as it did live, and its 
     assert.deepEqual([ids(own.model).includes(id), !!own.model.left, own.model.nodes.some((n) => n.id === 'tod' && stays)], [true, stays, false]);
     assert.equal(own.model.aircraft.at, own.model.nodes.at(-1)!.at);
     if (!stays) continue;
+    assert.ok(own.model.left!.nodes.at(-1)!.at > own.model.nodes.at(-1)!.at, 'no two landings on one line');
     const live = stageViews.stages.taxiIn()[0], { figures } = debrief;
     Object.assign(live.flight!, { goingTo: debrief.goingTo, figures, plan: { ...live.flight!.plan, times: debrief.plan!.times }, stages: [{ id: 'cruise', at: debrief.topOfClimbAt, repeat: false }] });
     assert.ok(Math.abs(drawn(live).nodes.find((n) => n.id === 'turn')!.at - own.model.nodes.find((n) => n.id === 'turn')!.at) < 1e-6);
@@ -250,4 +253,10 @@ test('the branch leaves the line at its height, and what stays of the plan begin
     assert.ok(Math.abs(v.y(p.nodes.find((n) => n.id === 'ld')!.at) - v.ground) < 0.5, 'the landing is on the ground');
     layouts(p);
   }
+});
+
+test('on a longer line the words of the last stop stand clear of those of the landing with its small steps', () => {
+  const { told, debrief } = debriefViews.rejected(), p = pictureOf(pathOf(storedFlight(told, debrief), debrief, false), { from: 'XEXA', to: 'XEXB' }, null).model, now = drawnOf(p);
+  const { stops } = layoutOf(p, now, viewOf(p, now, { width: 712, height: 864, edge: 40 }), { under: 'ld', width: 130, height: 50 }), [ld, on] = ['ld', 'on'].map((id) => stops.find((x) => x.stop.id === id)!);
+  assert.ok(ld.look === 'full' && Math.abs(ld.timeY - on.timeY) > 17, `${ld.timeY} and ${on.timeY}`);
 });

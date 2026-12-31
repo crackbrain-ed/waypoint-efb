@@ -41,7 +41,7 @@ export interface LineProps {
 const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffline: 'away', aheadAtc: 'ahead', aheadNoAtc: 'none', aheadUnknown: 'unknown' };
 
 /** So much of a stop that stays of the plan is seen. */
-const LEFT = 0.55;
+const LEFT = 0.8;
 const same = (a: Drawn, b: Drawn) => a.at === b.at && a.pitch === b.pitch && a.from === b.from && a.to === b.to && a.rise === b.rise;
 
 /** What stands there: for the next reading, and for a page that takes the place of this one. */
