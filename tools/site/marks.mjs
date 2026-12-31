@@ -6,6 +6,8 @@ import { pathToFileURL } from 'node:url';
 
 const mark = (text) => createHash('sha256').update(text).digest('hex').slice(0, 8);
 const put = (text, name, of) => text.replace(new RegExp(`"${name.replaceAll('.', '\\.')}(?:\\?v=[^"]*)?"`, 'g'), () => `"${name}?v=${mark(of)}"`);
+/** The page of the code signing policy: it has the style and no script. */
+export const markedPolicy = (html, css) => put(html, 'site.css', css);
 /** The page and site.js with the marks that fit. The scenes come first: their marks are part of site.js. */
 export function marked(html, css, scripts) {
   let js = scripts['site.js'];
@@ -19,4 +21,5 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { html, js } = marked(read('index.html'), read('site.css'), Object.fromEntries(names.map((n) => [n, read(n)])));
   writeFileSync(new URL('site.js', docs), js);
   writeFileSync(new URL('index.html', docs), html);
+  writeFileSync(new URL('signing.html', docs), markedPolicy(read('signing.html'), read('site.css')));
 }
