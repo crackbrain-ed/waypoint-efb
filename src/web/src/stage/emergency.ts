@@ -37,7 +37,7 @@ const nearestLabel = (all: Near[]): string => (all[0] === leading(all)[0] ? NEAR
 const nextLabel = (all: Near[], { icao }: Near, first: Near): string => (icao !== first.icao ? (all.some((a) => a.small) ? `Next, ${icao}` : `Next nearest, ${icao}`)
   : first === all[0] ? `Nearest, ${icao}` : `Nearest larger, ${icao}`);
 const metres = (ft: number): string => `${formatNumber(Math.round((ft * 0.3048) / 10) * 10)} m`;
-const runwayText = ({ runway, lengthFt }: Near): string => (runway && lengthFt ? `runway ${runway}, ${metres(lengthFt)}` : 'runway length not known');
+const runwayText = ({ runway, lengthFt }: Near): string => (runway && lengthFt ? `runway ${runway}, ${metres(lengthFt).replace(' ', '\u00a0')}` : 'runway length not known');
 
 function windOf({ wind }: Near, s: Snapshot, good: Good): StageValue {
   const at = { wire: 'emg.wind', label: 'Wind' } as const;
