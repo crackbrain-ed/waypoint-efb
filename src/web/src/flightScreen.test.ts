@@ -3,11 +3,17 @@ import { test } from 'node:test';
 import { flightBand, offBlockTone } from './flightBand.ts';
 import { screenStage, simAsk } from './flightScreen.ts';
 import type { Snapshot } from './state.ts';
+import { atEachEnd } from './testing/ends.ts';
 import { load } from './testing/snapshots.ts';
 
 test('the stage drawn: the question first, then the completed flight, a started flight that waits, and what the core says', () => {
   assert.deepEqual((['resume-waiting', 'on-stand', 'on-stand-sim-closed', 'started-sim-off', 'taxi-out', 'ambiguous'] as const).map((n) => screenStage(load(n))),
     ['resume', 'onStand', 'onStand', 'prepare', 'taxiOut', 'unknown']);
+  // With the sim gone the core names no stage: only a flight parked at its end keeps the stand.
+  const gone = load('taxi-in');
+  gone.stage.id = null;
+  assert.deepEqual(atEachEnd(gone, screenStage),
+    { goesOn: 'unknown', interrupted: 'unknown', parkedElsewhere: 'onStand', reportOpen: 'onStand', ended: 'onStand', putAway: 'onStand', incomplete: 'unknown' });
 });
 
 test('a started flight waiting in Prepare asks for the sim only while it is off', () => {
