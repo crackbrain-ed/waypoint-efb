@@ -229,6 +229,8 @@ public class GroundReadsTests
         (SimField.OnRunway, 1, s => s.OnRunway, true), (SimField.OnParkingSpot, 0, s => s.OnParkingSpot, false),
         (SimField.PushbackAttached, 1, s => s.PushbackAttached, true), (SimField.PushbackState, 3, s => s.PushbackState, 3),
         (SimField.ForwardSpeed, -2.5, s => s.ForwardSpeedKt, -2.5), (SimField.HeadingTrue, 274.6, s => s.HeadingTrueDeg, 274.6),
+        (SimField.Thrust1, 23.7, s => s.ThrustPct[0], 23.7), (SimField.Thrust2, 76, s => s.ThrustPct[1], 76d),
+        (SimField.Thrust3, 0, s => s.ThrustPct[2], 0d), (SimField.Thrust4, 101.5, s => s.ThrustPct[3], 101.5),
     ];
     public static TheoryData<SimField> Fields => new(New.Select(n => n.Field));
 
@@ -283,6 +285,7 @@ public class GroundReadsTests
     [InlineData(SimField.ForwardSpeed, 2001)]
     [InlineData(SimField.ForwardSpeed, double.NaN)]
     [InlineData(SimField.HeadingTrue, 361)]
+    [InlineData(SimField.Thrust4, -1)]
     public void One_out_of_its_range_is_not_read_and_the_one_before_is_not_kept(SimField field, double value)
     {
         var a = new SampleAssembler();
@@ -300,7 +303,7 @@ public class SimVariablesTests
         var names = Support.Reads.All.Select(v => v.Name).ToList();
         foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED" })
             Assert.DoesNotContain(dead, names);
-        Assert.Equal(66, names.Count);
+        Assert.Equal(70, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
         var assembler = new SampleAssembler(Support.Declared);
         var at = DateTimeOffset.UnixEpoch;
@@ -361,24 +364,29 @@ public class SimVariablesTests
         Assert.Equal(
             [(SimField.Mach, "AIRSPEED MACH", "mach", 0d, 3d, false), (SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0d, 1d, true),
              (SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0d, 50d, false)],
-            SimVariables.All.SkipLast(15).TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+            SimVariables.All.SkipLast(19).TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
         Assert.Equal(
             [(SimField.Altimeter, "KOHLSMAN SETTING MB:1", "millibars", 870d, 1085d, true), (SimField.Pitch, "PLANE PITCH DEGREES", "degrees", -90d, 90d, true),
              (SimField.TimeOfDay, "ZULU TIME", "seconds", 0d, 86400d, true), (SimField.DayOfMonth, "ZULU DAY OF MONTH", "number", 1d, 31d, true),
              (SimField.MonthOfYear, "ZULU MONTH OF YEAR", "number", 1d, 12d, true), (SimField.Year, "ZULU YEAR", "number", 1d, 9999d, true),
              (SimField.AbsoluteTime, "ABSOLUTE TIME", "seconds", 1d, 315_537_897_599d, true)],
-            SimVariables.All.SkipLast(8).TakeLast(7).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+            SimVariables.All.SkipLast(12).TakeLast(7).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
         Assert.Equal(
             [(SimField.OnRunway, "ON ANY RUNWAY", "bool", 0d, 1d, true), (SimField.OnParkingSpot, "ATC ON PARKING SPOT", "bool", 0d, 1d, true),
              (SimField.PushbackAttached, "PUSHBACK ATTACHED", "bool", 0d, 1d, true), (SimField.PushbackState, "PUSHBACK STATE", "enum", 0d, 3d, true),
              (SimField.ForwardSpeed, "VELOCITY BODY Z", "knots", -2000d, 2000d, true), (SimField.HeadingTrue, "PLANE HEADING DEGREES TRUE", "degrees", -360d, 360d, true)],
-            SimVariables.All.TakeLast(6).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+            SimVariables.All.SkipLast(4).TakeLast(6).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+        Assert.Equal(
+            [(SimField.Thrust1, "TURB ENG N1:1", "percent", 0d, 200d, true), (SimField.Thrust2, "TURB ENG N1:2", "percent", 0d, 200d, true),
+             (SimField.Thrust3, "TURB ENG N1:3", "percent", 0d, 200d, true), (SimField.Thrust4, "TURB ENG N1:4", "percent", 0d, 200d, true)],
+            SimVariables.All.TakeLast(4).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
         Assert.Equal(("L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0d, 100d),
             Support.Declared.Single(v => v.Key == "gsx.cargo").Variable is var cargo ? (cargo.Name, cargo.Unit, cargo.Min, cargo.Max) : default);
         // No round waits for a declared one: they come after these.
         Assert.Equal([SimField.ParkingBrake, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot,
                 SimField.Altimeter, SimField.Pitch, SimField.TimeOfDay, SimField.DayOfMonth, SimField.MonthOfYear, SimField.Year, SimField.AbsoluteTime,
-                SimField.OnRunway, SimField.OnParkingSpot, SimField.PushbackAttached, SimField.PushbackState, SimField.ForwardSpeed, SimField.HeadingTrue],
+                SimField.OnRunway, SimField.OnParkingSpot, SimField.PushbackAttached, SimField.PushbackState, SimField.ForwardSpeed, SimField.HeadingTrue,
+                SimField.Thrust1, SimField.Thrust2, SimField.Thrust3, SimField.Thrust4],
             SimVariables.All.Where(v => v.Optional).Select(v => v.Field));
         Assert.Equal(["gsx.refuel", "gsx.boarding", "gsx.boarded", "gsx.cargo", "gsx.catering", "gsx.pushback", "any2gsx.port", "a220-300.parkingBrakeSwitch", "a220-300.autopilotMaster", "fenix-a320.parkingBrakeSwitch"], Support.Declared.Select(v => v.Key));
         Assert.DoesNotContain(SimVariables.All, v => v.Peak && v.Field is SimField.Mach or SimField.Autopilot or SimField.FlapPositions);

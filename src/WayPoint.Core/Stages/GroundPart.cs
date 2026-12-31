@@ -72,6 +72,8 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public Confirmation? Gains { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? GainsFromKt { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? GainsToKt { get; init; }
+    /// <summary>The lowest thrust of the taxi, by its strongest engine: one that only starts is not it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? IdlePct { get; init; }
     /// <summary>The last one since the aircraft left its stand.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RejectedTakeOff? Rejected { get; init; }
     /// <summary>Still in the line of the rejected take-off: standing there is no other line-up.</summary>
@@ -109,9 +111,14 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         var speed = sample.OnGround == true ? sample.GroundSpeedKt : null;
         if (stage == FlightStage.TaxiIn) return s.Landed(at, speed, place, dt, first, rules);
         if (s.Now?.Part == GroundPart.TakeOffRoll && !first) return s.Rolling(at, speed, dt, rules);
+        var thrust = sample.Thrust();
+        if (thrust is { } now && speed < rules.TakeOffRollKt && s.Now?.Part is GroundPart.TaxiOut or GroundPart.LinedUp)
+            s = s with { IdlePct = Math.Min(now.Most, s.IdlePct ?? now.Most) };
+        // Every engine: one alone also taxis. Thrust that is low or not read says nothing.
+        var strong = thrust?.Least >= s.IdlePct + rules.TakeOffThrustShare * (100 - s.IdlePct);
         s = s.See(at, sample, speed, off, engines, place, dt, first, rules)
             .Gaining(at, speed, place is null ? sample.OnRunway != false && along != false : null, sample.SimRate is > 0 and var rate ? rate : 1, dt, first, rules);
-        return s.Leaving(at, speed, off, engines, pushing, place, sample.PushbackAttached == true, dt, enters, first, rules);
+        return s.Leaving(at, speed, off, engines, pushing, place, sample.PushbackAttached == true, strong, dt, enters, first, rules);
     }
 
     /// <summary>Counts what this second shows; one that can't tell waits.</summary>
@@ -177,7 +184,7 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         };
     }
 
-    private GroundState Leaving(DateTimeOffset at, double? speed, double? off, bool? engines, bool? pushing, Place? place, bool tug, double dt, bool enters, bool first, StageRules rules)
+    private GroundState Leaving(DateTimeOffset at, double? speed, double? off, bool? engines, bool? pushing, Place? place, bool tug, bool strong, double dt, bool enters, bool first, StageRules rules)
     {
         // One sample without an answer ends nothing.
         var pushes = pushing ?? (!first && Pushing == true && (at - PushingAt)?.TotalSeconds <= rules.GapSeconds ? true : null);
@@ -195,9 +202,10 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         };
         if (Stage == FlightStage.Prepare) return s;
         var goesOn = !first && Now?.Part == GroundPart.Pushback;
-        var shown = s.Told && s.ShownFor?.Held >= rules.PlaceConfirm ? s.Shown : null;
+        strong &= s.Shown == GroundPart.TakeOffRoll;
+        var shown = s.Told && (strong || s.ShownFor?.Held >= rules.PlaceConfirm) ? s.Shown : null;
         // The place and the speed alone may be a fast taxi's.
-        if (shown == GroundPart.TakeOffRoll && !(s.ShownTopKt >= rules.RollSureKt || s.Gains?.Held >= rules.PlaceConfirm)) shown = null;
+        if (shown == GroundPart.TakeOffRoll && !(strong || s.ShownTopKt >= rules.RollSureKt || s.Gains?.Held >= rules.PlaceConfirm)) shown = null;
         // Once it taxied, only a tug pushes it again.
         if (shown == GroundPart.Pushback && (s.Pushed || (!tug && Now?.Part is GroundPart.TaxiOut or GroundPart.LinedUp))) shown = null;
         return s with

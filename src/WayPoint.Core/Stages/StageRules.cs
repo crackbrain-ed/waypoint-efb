@@ -51,6 +51,8 @@ public sealed record StageRules
     public double LinedUpMaxDeg { get; init; } = 10;
     /// <summary>On a runway a taxi holds up to 50 kt, and its speed wavers by one or two. From here on it is a roll however slowly it gains.</summary>
     public double RollSureKt { get; init; } = 52;
+    /// <summary>From the aircraft's own idle to 100 %, the part from which on the thrust is a take-off's. A taxi needs about a fifth.</summary>
+    public double TakeOffThrustShare { get; init; } = 0.5;
     /// <summary>Where no place is read a take-off roll gains so much each second of the sim, from <see cref="TakeOffRollKt"/> on and for so long.</summary>
     public double RollGainKt { get; init; } = 3;
     public double RollConfirm { get; init; } = 5;

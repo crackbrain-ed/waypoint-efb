@@ -336,6 +336,37 @@ public sealed partial class GroundPartTests
         Assert.Equal(Of(P.TakeOffRoll, rolls), m.Now);
     }
 
+    /// <param name="after">Null where no roll is told.</param>
+    [Theory]
+    [InlineData("low and steady", "24 24", "24 24", "40 41 41 41 41 41 41", null)]
+    [InlineData("low and the speed gains", "24 24", "24 24", "40 45 50 55", 3)]
+    [InlineData("high and it gains slowly", "24 24", "76 78", "40 40.5 41 41.5 42", 0)]
+    [InlineData("a turboprop's, high", "65 66", "95 95", "40 40.5 41 41.5 42", 0)]
+    [InlineData("a turboprop's taxi", "65 66", "74 75", "40 41 41 41 41 41 41", null)]
+    [InlineData("not read, steady", "- -", "- -", "40 41 41 41 41 41 41", null)]
+    [InlineData("not read, gaining", "- -", "- -", "40 45 50 55", 3)]
+    [InlineData("not read in the taxi", "- -", "76 78", "40 41 41 41 41 41 41", null)]
+    [InlineData("0 with the engines running, steady", "0 0", "0 0", "40 41 41 41 41 41 41", null)]
+    [InlineData("0 with the engines running, gaining", "0 0", "0 0", "40 45 50 55", 3)]
+    [InlineData("one engine at 0", "24 0", "78 0", "40 45 50 55", 3)]
+    [InlineData("one engine at idle, steady", "24 24", "78 24", "40 41 41 41 41 41 41", null)]
+    [InlineData("one engine at idle, gaining", "24 24", "78 24", "40 45 50 55", 3)]
+    [InlineData("one engine started in the taxi", "40 5", "60 60", "40 41 41 41 41 41 41", null)]
+    public void The_thrust_only_adds_to_what_tells_a_roll(string what, string taxi, string along, string knots, int? after)
+    {
+        static Func<SimSample, SimSample> Reads(string engines, double? kt = null) => s => s with
+        {
+            GroundSpeedKt = kt ?? s.GroundSpeedKt, EnginesRunning = [true, true, false, false],
+            ThrustPct = [.. engines.Split(' ').Select(n => n == "-" ? (double?)null : int.Parse(n)), 0, 0],
+        };
+        var m = Taxiing().Go(10, 10, read: Reads(taxi));
+        m.Place = Strip;
+        var rolls = m.Go(5, 30, read: Reads(along)).T;
+        foreach (var kt in knots.Split(' ').Select(k => double.Parse(k, System.Globalization.CultureInfo.InvariantCulture))) m.Go(1, kt, read: Reads(along, kt));
+        Assert.True((after is { } s ? (rolls + s, P.TakeOffRoll) : (15, P.TaxiOut)) == m.Told[^1], $"{what}: {m.Told[^1]}");
+        if (after is not null) Assert.Equal(Of(P.TakeOffRoll, rolls), m.Now);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
