@@ -35,6 +35,16 @@ public sealed class EndQuestionTests : EndRunsSetUp
         Assert.Equal((why, true, false, null), (Asked!.Why, Asked.AsksReport, Asked.Later, Asked.SendItAt));
     }
 
+    /// <summary>"Disconnect now" did not work: it is said beside the question, and may be pressed again.</summary>
+    private void DisconnectFails()
+    {
+        Assert.Equal(CommandResult.Ok, _session.DisconnectAtEnd(Id, _now, _now - T0, _client).Result);
+        Assert.Null(Asked!.DisconnectSaid);
+        _session.ClientAnswered(Id, false, ClientAnswer.Failed);
+        Look(5, AtItsEnd);
+        Assert.Equal(("vPilot did not disconnect. Disconnect there.", true), (Asked!.DisconnectSaid, Asked.CanDisconnect));
+    }
+
     private SavedState Held => ((StoredFlight)typeof(FlightSession).GetField("_flight", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_session)!).State;
     private EndQuestionView? Asked => Now.Flight!.EndQuestion;
     private SavedState Kept => _store.Load(Id)!.State;
@@ -63,13 +73,14 @@ public sealed class EndQuestionTests : EndRunsSetUp
 
         // The disconnect that the pilot asks for is the only thing that goes.
         var before = Kept.Report;
+        DisconnectFails();
         var (result, command) = _session.DisconnectAtEnd(Id, _now, _now - T0, _client);
         Assert.Equal((CommandResult.Ok, false), (result, command!.Connect));
         // Pressed again before the client answered.
         Assert.Equal((CommandResult.AskClosed, null), _session.DisconnectAtEnd(Id, _now, _now - T0, _client));
         _client = new ClientState.Disconnected();
         Look(60, AtItsEnd);
-        Assert.Equal((why, false, false), (Asked!.Why, Asked.Connected, Asked.CanDisconnect));
+        Assert.Equal((why, false, false, null), (Asked!.Why, Asked.Connected, Asked.CanDisconnect, Asked.DisconnectSaid));
         Assert.Equal((0, true, before), (_acts.Count, _session.EndWaits, Kept.Report));
         Assert.NotNull(Kept.Client!.DisconnectUsedAt);
 
@@ -118,6 +129,7 @@ public sealed class EndQuestionTests : EndRunsSetUp
         Look(60, AtItsEnd);
         Assert.Equal((0, true, true), (_acts.Count, Asked!.Connected, Asked.CanDisconnect));
         var before = Kept.Report;
+        DisconnectFails();
         var (result, command) = _session.DisconnectAtEnd(Id, _now, _now - T0, _client);
         Assert.Equal((CommandResult.Ok, false), (result, command!.Connect));
         Look(5, AtItsEnd);

@@ -57,7 +57,7 @@ function byHand(s: Snapshot): void {
 
 /** The question of its end stands, or the wait after "Send it". */
 export function ending(more: Partial<EndQuestion> = {}): (s: Snapshot) => void {
-  return (s) => { byHand(s); s.flight!.report = load('pegasus-send').flight!.report; Object.assign(ask(s, 'completePegasus'), load('pegasus-send').flight!.asks!.find((a) => a.id === 'completePegasus')); s.flight!.endQuestion = { why: 'landingUnseen', asksReport: true, later: false, landed: 'XEXB', planned: 'XEXB', tracker: 'Pegasus', client: 'vPilot', connected: true, canDisconnect: true, ...more }; };
+  return (s) => { byHand(s); s.flight!.report = load('pegasus-send').flight!.report; Object.assign(ask(s, 'completePegasus'), load('pegasus-send').flight!.asks!.find((a) => a.id === 'completePegasus')); s.flight!.endQuestion = { why: 'trackedLate', asksReport: true, later: false, landed: 'XEXB', planned: 'XEXB', tracker: 'Pegasus', client: 'vPilot', connected: true, canDisconnect: true, ...more }; };
 }
 
 const minutesFrom = (at: string, n: number) => new Date(Date.parse(at) + n * 60000).toISOString();

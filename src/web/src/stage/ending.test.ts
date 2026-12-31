@@ -10,6 +10,7 @@ import { debriefTop, type Asked, type DebriefTop } from './debrief/debrief.ts';
 import { moreOf } from './dialogs.ts';
 import { endNote } from './ending.ts';
 import { stageModel, type StageDrawing } from './model.ts';
+import { inOrder } from './stepNote.ts';
 
 const HOLDS = 'Until you answer, nothing is sent, closed or disconnected.';
 const drawn = (s: Snapshot, lost = false): StageDrawing => { const m = stageModel(s, { lost, acts: maps }); assert.ok(m.built); return m; };
@@ -62,7 +63,7 @@ test('risk 1: the question stands in full beside each other sentence of the page
   };
   for (const [name, [change, more]] of Object.entries(ended)) {
     const s = over({}, change), t = debriefTop(s, more.unread ? null : whole(), true, { lost: false, asked: false, sent: false, unread: null, maps, ...more })!;
-    assert.deepEqual([t.sentence!.text, t.sentence!.second], ["wayPoint didn't see the landing. Send the report?", HOLDS], name);
+    assert.deepEqual([t.sentence!.text, t.sentence!.second], ['Pegasus started tracking after off blocks. Send the report?', HOLDS], name);
     assert.ok(!(t.questions ?? []).some((q) => q.presses.some((b) => /report|sent/i.test(b.label))), name);
   }
   assert.equal(top(over({}, ended['not saved'][0])).questions!.length, 1);
@@ -80,6 +81,15 @@ test('after "Send it" it waits for the report, and one that may be out is looked
 test('"Later" folds it to one line that keeps its answers', () => {
   const d = drawn(elsewhere({ later: true })), t = top(over({ later: true }));
   assert.deepEqual([d.sentence, t.sentence!.text], [{ tone: 'plain', icon: 'clock', text: 'The report waits for your answer.' }, 'The report waits for your answer.']);
-  assert.deepEqual([names(d.step!.ways), names(t.ending!.ways)], [['Send it in Pegasus', 'No report'], ['Send it in Pegasus', 'No report', 'Fly on from here']]);
+  assert.deepEqual([names(d.step!.ways), names(t.ending!.ways)], [['Send it in Pegasus', 'No report', 'Disconnect vPilot now'], ['Send it in Pegasus', 'No report', 'Disconnect vPilot now', 'Fly on from here']]);
+  const order = Object.values(inOrder(t.ending!.ways)).flat();
+  assert.deepEqual([names(order).slice(0, 2), names([...Object.values(d.buttons), ...Object.values(t.buttons)])], [['Send it in Pegasus', 'No report'], []], 'the answers stand together, straight under their sentence');
   assert.equal(drawn(elsewhere(), true).step, undefined, 'without the core nothing can be answered');
+});
+
+test('a disconnect that did not come is said under the question, the wait and the folded line, on both pages', () => {
+  const disconnectSaid = 'vPilot did not disconnect. Disconnect there.', second = (more: Partial<EndQuestion>) => [drawn(elsewhere(more)), top(over(more))].map((x) => x.sentence!.second);
+  assert.deepEqual(second({ disconnectSaid }), Array(2).fill(`${HOLDS} ${disconnectSaid}`));
+  assert.deepEqual(second({ disconnectSaid, sendItAt: '2026-01-10T10:50:00Z' }), Array(2).fill(disconnectSaid));
+  assert.deepEqual(second({ disconnectSaid, later: true }), Array(2).fill(disconnectSaid));
 });

@@ -33,16 +33,17 @@ export function endNote(s: Snapshot, lost: boolean): EndNote | null {
   if (!q || !flight || lost) return null;
   const press = (id: string, label: string, icon: string, args: object = {}): StageButton => ({ press: id, label, icon, args: { flight, ...args }, disabled: false }), maybe = live.report(s)?.mayBeSent ? say(MAY_BE_SENT) : null;
   const quiet = q.canDisconnect && q.client ? press('end.disconnect', say('Disconnect {client} now'), 'x') : null;
+  const second = (...says: (string | null | undefined)[]) => { const all = [...says, q.disconnectSaid].filter(Boolean).join(' '); return all && { second: all }; };
   if (q.sendItAt) {
     return {
-      sentence: { tone: 'turn', tag: TURN, icon: 'hand', text: maybe ?? say('Waiting for your Submit in {tracker}.') }, filled: press('fly.openTracker', say('Open {tracker}'), 'external'), quiet, answers: [],
+      sentence: { tone: 'turn', tag: TURN, icon: 'hand', text: maybe ?? say('Waiting for your Submit in {tracker}.'), ...second() }, filled: press('fly.openTracker', say('Open {tracker}'), 'external'), quiet, answers: [],
       ways: [press('fly.reportSent', "It's sent", 'check'), press('dis.skip', 'No report', 'skipped', { ask: ASK.complete })], folded: false,
     };
   }
   const answers = q.asksReport ? [press('end.sendIt', say('Send it in {tracker}'), 'external'), press('end.noReport', 'No report', 'skipped')] : [press('more.end', 'End this flight', 'check')];
-  if (q.later) return { sentence: { tone: 'plain', icon: 'clock', text: q.asksReport ? 'The report waits for your answer.' : 'This flight waits for your answer.', ...(maybe && { second: maybe }) }, filled: null, quiet, answers: [], ways: answers, folded: true };
+  if (q.later) return { sentence: { tone: 'plain', icon: 'clock', text: q.asksReport ? 'The report waits for your answer.' : 'This flight waits for your answer.', ...second(maybe) }, filled: null, quiet: null, answers: [], ways: [...answers, ...(quiet ? [quiet] : [])], folded: true };
   return {
-    sentence: { tone: 'turn', tag: TURN, icon: 'hand', text: `${because[q.why](q)} ${q.asksReport ? 'Send the report?' : 'End this flight?'}`, second: [maybe, q.asksReport ? HOLDS : HOLDS_APPS].filter(Boolean).join(' ') },
+    sentence: { tone: 'turn', tag: TURN, icon: 'hand', text: `${because[q.why](q)} ${q.asksReport ? 'Send the report?' : 'End this flight?'}`, ...second(maybe, q.asksReport ? HOLDS : HOLDS_APPS) },
     filled: null, quiet, answers, ways: [press('end.later', 'Later', 'clock')], folded: false,
   };
 }

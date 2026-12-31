@@ -39,4 +39,7 @@ public sealed record EndQuestionView(EndWhy Why, bool AsksReport, bool Later)
     public bool? Connected { get; init; }
     /// <summary>"Disconnect now" is taken.</summary>
     public bool CanDisconnect { get; init; }
+    /// <summary>What became of "Disconnect now" where the client did not disconnect.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DisconnectSaid { get; init; }
 }

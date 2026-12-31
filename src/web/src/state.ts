@@ -1172,6 +1172,8 @@ export interface EndQuestion {
   /** Left out where wayPoint doesn't know. */
   connected?: boolean;
   canDisconnect: boolean;
+  /** What became of "Disconnect now" where the client did not disconnect. */
+  disconnectSaid?: string;
 }
 
 export type StepAt =

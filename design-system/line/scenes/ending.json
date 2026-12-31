@@ -1381,12 +1381,6 @@
    "work": true
   },
   "note": {
-   "quiet": {
-    "press": "end.disconnect",
-    "label": "Disconnect vPilot now",
-    "icon": "x",
-    "disabled": false
-   },
    "outs": {
     "on": [
      {
@@ -1404,7 +1398,14 @@
       "disabled": false
      }
     ],
-    "stop": []
+    "stop": [
+     {
+      "press": "end.disconnect",
+      "label": "Disconnect vPilot now",
+      "icon": "x",
+      "disabled": false
+     }
+    ]
    }
   },
   "lead": {

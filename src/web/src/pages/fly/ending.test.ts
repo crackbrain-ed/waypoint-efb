@@ -23,7 +23,7 @@ test('each answer goes out once, from the PC and the phone, parked elsewhere and
     page.click(there[0]);
     page.click(there[0]);
     await tick();
-    assert.deepEqual(sent.map((s) => s.url.split('/').slice(4).join('/')), [route], `phone ${phone}`);
+    assert.deepEqual(sent.map((s) => s.url), [`/api/flights/example/${route}`], `phone ${phone}`);
     end();
   }
   media.phone = false;

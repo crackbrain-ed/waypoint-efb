@@ -406,7 +406,7 @@ public class ToastTests
             for (var i = 0; i < 2; i++) Apply(rules.Look(With(asked), AllOn, false), sent);
             var toast = Assert.Single(sent.Shown);
             Assert.Equal((ToastKind.NeedsYou, title, body), (toast.Kind, toast.Title, toast.Body));
-            Assert.DoesNotContain(With(null).Flight!.Values!.Callsign!.Value!, $"{toast.Title} {toast.Body} {Cards.Of(toast)}");
+            Assert.DoesNotContain(With(null).Flight!.Values!.Callsign!.Value!, $"{toast.Title} {toast.Body} {Cards.Of(toast).Title} {Cards.Of(toast).Text}");
             Apply(rules.Look(With(after), AllOn, false), sent);
             Assert.Equal([toast.Tag], sent.Hidden);
             Assert.Single(sent.Shown);
