@@ -395,6 +395,7 @@
     "src/pages/fly/More.test.ts": "page-fly",
     "src/pages/fly/Questions.test.ts": "page-fly",
     "src/pages/fly/Starting.test.ts": "page-fly",
+    "src/pages/fly/ending.test.ts": "page-fly",
     "src/pages/fly/airports.test.ts": "page-fly",
     "src/pages/fly/appsLine.test.ts": ["page-fly", "page-flows"],
     "src/pages/fly/before.test.ts": "page-fly",
