@@ -26,7 +26,7 @@ export interface Stage {
   moment?: Moment | null;
   /** On the way from stand to stand, with no step at work: the words, the frequency, the presses and the line keep their places from stage to stage. */
   flying?: boolean;
-  /** The flight is on a network: in flight the place of the call is kept also while there is none to make. */
+  /** The flight is on a network: in flight the place of the call is kept also while there is no station to call. */
   network?: boolean;
   /** Before the flight the line stands right under the form and the foot takes what is left. */
   before?: boolean;

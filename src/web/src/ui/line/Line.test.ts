@@ -122,16 +122,17 @@ test('a second stage on the way keeps the look a stop had before the first, for 
 });
 
 test('another window or a page without a stage ends the move: all stands at once where it goes', () => {
-  const wide = window.innerWidth;
+  const wide = room.width;
   for (const other of ['window', 'stage']) {
-    const c = clocked(), { place, again } = draw(line(cruise(4.5), { clock: c.clock, moment: at('a') })), end = planeAt(draw(line(cruise(6), { still: true })).place);
+    const c = clocked(), { place, again } = draw(line(cruise(4.5), { clock: c.clock, moment: at('a') }));
     again(line(cruise(6), { clock: c.clock, moment: at('b') }));
     c.tick(); c.tick(200);
+    if (other === 'window') room.width = wide - 100;
+    const end = planeAt(draw(line(cruise(6), { still: true })).place);
     assert.ok(Math.abs(planeAt(place) - end) > 1, other);
-    if (other === 'window') window.innerWidth = wide - 100;
     again(line(cruise(6), { clock: c.clock, moment: other === 'stage' ? null : at('b') }));
     assert.deepEqual([planeAt(place), c.waits()], [end, false], other);
-    window.innerWidth = wide;
+    room.width = wide;
   }
 });
 

@@ -151,7 +151,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: going ? <div className="wl-page-fly__ask" data-ask="going" data-many={going.presses.length > 2 || undefined}><div>{asked}</div><div className="wl-page-fly__answers" role="group" aria-label={going.words}>{going.presses.map((b) => (b.press === 'going.other' ? <SelectBox key={b.press} label={b.label} placeholder={b.label} bare options={[]} words={NO_WORDS} press={b.press} onPick={nothing} /> : <Button key={b.press} kind="quiet" press={b.press} onPress={nothing}>{b.label}</Button>))}</div></div> : asked, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
-          tight, flying, network: net.state !== 'offline',
+          tight, flying, network: net.state !== 'offline' && !(phone && calls),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call whole={!tight} />,
           next: next && <Value wire="atc.next" whole={!tight} next={next} />,

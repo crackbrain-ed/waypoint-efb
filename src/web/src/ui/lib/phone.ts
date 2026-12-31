@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react';
 const NARROW = '(max-width: 700px)';
 /** The height at which a row more puts the last press of a phone out of sight. */
 const LOW = '(max-height: 700px)';
-/** The windows without the height for the room of the fullest stage: by how many of the bands stand under each other. */
-const SHORT = '(max-width: 700px) and (max-height: 796px), (min-width: 701px) and (max-width: 900px) and (max-height: 818px), (max-width: 1160px) and (max-height: 676px)';
+/** The heights under which the room of the fullest stage would make the page scroll: the narrower, the more stands under each other. */
+const MIDDLE = '(max-width: 900px)', SHORT = ['(max-height: 796px)', '(max-height: 818px)', '(max-height: 676px)'] as const;
 /** The width at which the head has no room for the ways out. */
 const HEAD = '(max-width: 1000px)';
 /** The window of a small PC, where a long list of small steps would push the weather out of it. */
@@ -29,5 +29,6 @@ export const useOutsInMenu = use(HEAD);
 const useLow = use(LOW);
 /** Whether that phone is low as well. */
 export const useLowPhone = () => { const phone = usePhone(), low = useLow(); return phone && low; };
+const useMiddle = use(MIDDLE), [useShortPhone, useShortMiddle, useShortSmall] = SHORT.map(use);
 /** Whether the window has no height to keep the room of the fullest stage free over the line. */
-export const useShort = use(SHORT);
+export const useShort = () => { const phone = usePhone(), middle = useMiddle(), small = useSmall(), [onPhone, onMiddle, onSmall] = [useShortPhone(), useShortMiddle(), useShortSmall()]; return phone ? onPhone : middle ? onMiddle : small && onSmall; };
