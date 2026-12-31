@@ -13,7 +13,7 @@ public sealed record PressAnswer(PressResult Result, string? Why = null);
 public sealed record TrackerLogFacts(bool Readable, bool Completed, int Tracked, int Sent, int StartsFailed);
 
 /// <summary>Why a report is the pilot's to send although the aircraft is parked at the destination.</summary>
-public enum ReportYours { LandingUnseen, TrackedBefore, SlewedDown, LeftElsewhere, LandedElsewhereFirst, Interrupted, Froze, TrackedLate, Slewed }
+public enum ReportYours { LandingUnseen, TrackedBefore, SlewedDown, LeftElsewhere, LandedElsewhereFirst, Interrupted, Froze, TrackedLate, Slewed, TrackerGone }
 
 /// <summary>One look at the world. A fact that could not be read is null and is never taken as "no".</summary>
 /// <param name="AtDestination">Where the aircraft stands now; another may have been loaded since the flight ended.</param>
@@ -525,6 +525,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             ReportYours.LandedElsewhereFirst => $"This flight landed elsewhere first, so wayPoint sends no report. Send it in {name} yourself.",
             ReportYours.Interrupted => $"The flight was interrupted in MSFS, so wayPoint sends no report. Send it in {name} yourself.",
             ReportYours.Froze => $"Nothing came from MSFS for over {FreezeLimit}, so wayPoint sends no report. Send it in {name} yourself.",
+            ReportYours.TrackerGone => $"{name} was not running for a while, so wayPoint sends no report. Send it in {name} yourself.",
             ReportYours.TrackedLate => $"{name} started tracking after off blocks, so wayPoint sends no report. Send it in {name} yourself.",
             _ => EndNotTold,
         },
@@ -545,6 +546,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             ReportYours.LandedElsewhereFirst => "wayPoint presses nothing, as this flight landed elsewhere first.",
             ReportYours.Interrupted => "wayPoint presses nothing, as the flight was interrupted in MSFS.",
             ReportYours.Froze => $"wayPoint presses nothing, as nothing came from MSFS for over {FreezeLimit}.",
+            ReportYours.TrackerGone => $"wayPoint presses nothing, as {name} was not running for a while.",
             ReportYours.TrackedLate => $"wayPoint presses nothing, as {name} started tracking after off blocks.",
             _ => "wayPoint presses nothing, as it doesn't know if you landed at your planned airport.",
         },

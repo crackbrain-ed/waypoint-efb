@@ -20,12 +20,13 @@ public sealed partial class FlightSession
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
             if (!EndJudge.InLogbook(flight)) return (CommandResult.NotCompleted, null);
-            var ended = EndedView.Of(flight.State.End);
+            var end = EndJudge.Told(flight);
+            var ended = EndedView.Of(end);
             var rows = store.LoadTrack(id);
             var record = store.LoadPlan(id);
             var kept = PlanOf(flight, record);
             var plan = kept.Plan;
-            var metrics = MetricKeys.AsEnded(MetricsOf(flight, rows, kept), flight.State.End);
+            var metrics = MetricKeys.AsEnded(MetricsOf(flight, rows, kept), end);
             var draft = ScoreDraft.Current;
             var muted = FocusGoals.Muted(store.LoadCoaching(), now);
 
@@ -40,7 +41,7 @@ public sealed partial class FlightSession
             var listed = completed.FirstOrDefault(f => f.Id == id);
             var group = listed is null ? type : AircraftOf.Group(listed, AircraftOf.Codes(completed), type);
             var counts = ScoreContext.Counts(flight.StartedAt, store.LoadSince(FlightStore.Since1016));
-            var stopped = EndJudge.WasStopped(flight.State.End);
+            var stopped = EndJudge.WasStopped(end);
             var (landing, flown) = stopped ? default : FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, group, kept.Unread,
                 counts, counts && flight.Source == _source && BesideScenery((id, metrics)).Contains(id)), draft);
             var debrief = FlightDebrief.From(flight, rows);
@@ -62,7 +63,7 @@ public sealed partial class FlightSession
                 {
                     Touchdown = figures.Touchdown?.Judged(g?.Value, group, g?.Reason),
                 },
-                Ended = ended,
+                Ended = ended, End = EndToldOf(flight, plan),
                 Plan = times,
                 Words = words,
                 Summary = FlightWords.Summary(words, times is not null, briefing, rough, id => _programs.Find(id)?.Name),
@@ -172,7 +173,7 @@ public sealed partial class FlightSession
 
     private FirstFlightView FirstOf(StoredFlight flight, IReadOnlyList<TrackRow> rows, PlanSummary? plan)
     {
-        var ended = EndJudge.NotAsPlanned(flight.State.End);
+        var ended = EndJudge.NotAsPlanned(EndJudge.Told(flight));
         var (lat, lon) = (flight.State.Detector.Latitude, flight.State.Detector.Longitude);
         // A flight split off at Resume has an empty detector.
         if (lat is null || lon is null)

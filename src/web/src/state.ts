@@ -115,6 +115,21 @@ export interface Start { scenario: string; from: string; to: string | null; at: 
 /** The end of a flight that did not go as planned. `airport`: null away from any airport, in the air, or where it is not known. */
 export interface Ended { kind: 'returned' | 'diverted' | 'awayFromAirport' | 'stoppedInFlight' | 'stoppedAfterLanding'; airport: string | null }
 
+export type EndIs = 'open' | 'interrupted' | 'arrived' | 'returned' | 'diverted' | 'awayFromAirport' | 'endedAt' | 'notKnown' | 'notFlown' | 'stoppedInFlight' | 'stoppedAfterLanding' | 'endedElsewhere' | 'endedIncomplete';
+export type ReportIs = 'notSent' | 'mayBeSent' | 'sent' | 'none';
+/** The ends a pilot can say. */
+export type EndAs = 'arrived' | 'returned' | 'diverted' | 'stopped';
+/** How a flight ended, as wayPoint saw it and as the pilot corrected it. */
+export interface EndTold {
+  seen: { kind: EndIs; airport: string | null; report: ReportIs | null; reportBy: 'wayPoint' | 'pilot' | 'trackerLog' | null };
+  /** Where it was going. */
+  to: string | null;
+  /** The report can be corrected too. */
+  reportToo: boolean;
+  /** Left out where nothing was corrected. A null in it is as it was seen. */
+  said?: { kind: EndIs | null; airport: string | null; report: ReportIs | null; at: string };
+}
+
 export interface RecentFlight {
   id: string;
   status: 'completed' | 'incomplete';
@@ -132,6 +147,8 @@ export interface RecentFlight {
 }
 
 export interface Debrief {
+  /** Left out while the question at its end is open, and by an older core. */
+  end?: EndTold;
   /** Left out where it ended as planned, and where nobody can say. */
   ended?: Ended;
   /** The real flight of the booked route and how this one differed. */
@@ -1153,7 +1170,7 @@ export type StepId =
   | 'trackerComplete' | 'report' | 'disconnect' | 'closePrograms';
 export type EndWhy =
   | 'returned' | 'diverted' | 'awayFromAirport' | 'landingUnseen' | 'trackedBefore' | 'slewedDown' | 'slewed' | 'leftElsewhere' | 'landedElsewhereFirst'
-  | 'interrupted' | 'froze' | 'trackedLate' | 'placeNotKnown';
+  | 'interrupted' | 'froze' | 'trackedLate' | 'trackerGone' | 'placeNotKnown';
 
 export interface EndQuestion {
   why: EndWhy;
@@ -1310,6 +1327,8 @@ export interface Snapshot {
     goingAsk?: GoingAsk;
     /** MSFS runs and nothing is read of it since then: whether it crashed. */
     hungAsk?: { since: string };
+    /** The tracker stopped running in flight; `since` is the first look that missed it. */
+    trackerGone?: { since: string };
     /** Once the pilot said it the arrival's weather, runway, ATC and estimate are this airport's; the plan stays the booked one. */
     goingTo?: GoingTo;
     /** The places that were read, in the order they came. */

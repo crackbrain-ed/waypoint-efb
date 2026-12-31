@@ -217,6 +217,7 @@ public class LockHostTests
             ("/api/closing/keep", new { round }), ("/api/closing/now", new { round }), ("/api/flights/f1/tonight", new { }),
             ("/api/flights/f1/end-question/send", new { }), ("/api/flights/f1/end-question/no-report", new { }), ("/api/flights/f1/end-question/later", new { }), ("/api/flights/f1/end-question/disconnect", new { }),
             ("/api/flights/f1/vpilot/stay", new { }), ("/api/setup/vpilot/disconnect-after", new { value = "after30" }),
+            ("/api/flights/f1/end-correction", new { end = "arrived" }), ("/api/flights/f1/end-correction/undo", new { }),
         })
         {
             using var refused = await Send(host, HttpMethod.Post, path, null, body);

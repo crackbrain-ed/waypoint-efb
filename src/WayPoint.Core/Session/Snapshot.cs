@@ -266,6 +266,9 @@ public sealed record FlightView(
     /// <summary>The question whether MSFS crashed; null while there is none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public HungAskView? HungAsk { get; init; }
+    /// <summary>The tracker stopped running in flight; null while it runs, and while that is not known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TrackerGoneView? TrackerGone { get; init; }
     /// <summary>Null while it goes to the booked destination, as far as anybody said.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingToView? GoingTo { get; init; }
@@ -407,6 +410,9 @@ public sealed record DebriefView(
     /// <summary>Null where it ended as planned, where nobody can say, and for a flight an older version ended.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EndedView? Ended { get; init; }
+    /// <summary>What was seen of its end and what the pilot corrected. Null while the question at its end is open.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndTold? End { get; init; }
     /// <summary>Of a flight that did not end as planned, without what the plan says of its destination.</summary>
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>

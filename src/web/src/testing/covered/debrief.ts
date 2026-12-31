@@ -20,6 +20,7 @@ export default async function debrief(): Promise<Scene[]> {
       add(`${id} ${i}`);
       page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
     }
+    if (page.all('[data-press="fix.open"]').length) { page.click(page.find('[data-press="fix.open"]')); add('the correction'); page.click(document.querySelector<HTMLElement>('[data-press="fix.close"]')!); }
     if (name === 'your turn' || name === 'canSend') { page.click(page.all('[data-press="deb.done"]')[0]); add('the question'); }
     end();
   }

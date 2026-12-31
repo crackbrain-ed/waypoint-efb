@@ -23,6 +23,16 @@
     "points": [],
     "gaps": []
   },
+  "end": {
+    "seen": {
+      "kind": "notKnown",
+      "airport": null,
+      "report": null,
+      "reportBy": null
+    },
+    "to": null,
+    "reportToo": false
+  },
   "plan": null,
   "flownLevelFt": null,
   "aways": [],

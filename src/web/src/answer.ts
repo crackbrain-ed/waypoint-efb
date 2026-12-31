@@ -1,4 +1,4 @@
-import type { AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, GoingPress, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { EndAs, ReportIs, AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, GoingPress, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -348,6 +348,9 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
 export const postGoing = (flightId: string, press: GoingPress, airport: string, at: string | null) => post<Snapshot>(`/api/flights/${flightId}/going/${press}`, { airport, at });
 /** The answers at the end of a flight that did not go as planned. */
 export const postEnd = (flightId: string, press: 'send' | 'no-report' | 'later' | 'disconnect') => post<Snapshot>(`/api/flights/${flightId}/end-question/${press}`);
+/** How a finished flight ended, as the pilot corrects it. What is left out stays as it was seen. */
+export const postEndFix = (flightId: string, said: { end?: EndAs; airport?: string; report?: ReportIs }) => post<Snapshot>(`/api/flights/${flightId}/end-correction`, said);
+export const postEndFixUndo = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/end-correction/undo`);
 export const postHung = (flightId: string, press: 'wait' | 'crashed', since: string) => post<Snapshot>(`/api/flights/${flightId}/hung/${press}`, { since });
 
 export interface AppChoice { id: string; name: string }

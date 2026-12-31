@@ -204,6 +204,7 @@ export const live = {
   notHeadingThere: (s: Snapshot) => s.flight?.notHeadingThere,
   goingAsk: (s: Snapshot) => s.flight?.goingAsk,
   hungAsk: (s: Snapshot) => s.flight?.hungAsk,
+  trackerGone: (s: Snapshot) => s.flight?.trackerGone,
   goingTo: (s: Snapshot) => s.flight?.goingTo,
   plannedLevel: (s: Snapshot) => placed(s)?.plannedLevelFt,
   plannedFuelHere: (s: Snapshot) => placed(s)?.planFuelHereKg,
@@ -400,6 +401,7 @@ export const events = {
 };
 
 export const debrief = {
+  end: (d: Debrief) => d.end,
   touchdown: (d: Debrief) => d.figures.touchdown,
   touchdownRate: (d: Debrief) => d.figures.touchdown?.rateFpm,
   touchdownG: (d: Debrief) => d.figures.touchdown?.g,

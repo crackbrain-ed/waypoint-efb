@@ -3,6 +3,7 @@
   "ev.steps",
   "fl.beside",
   "fl.dots",
+  "fl.end",
   "fl.gaps",
   "fl.head",
   "fl.how",
@@ -90,6 +91,7 @@
   "you.tiles"
  ],
  "presses": [
+  "fix.open",
   "fl.after",
   "fl.again",
   "fl.ask",

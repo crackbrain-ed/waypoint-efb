@@ -8,6 +8,7 @@ import { Value, type ValueProps } from '../../base/Value.tsx';
 import { ValueGrid } from '../../base/ValueGrid.tsx';
 import { UnderLine } from '../../lib/airports.tsx';
 import { useOutsInMenu, usePhone } from '../../lib/phone.ts';
+import { EndAsk, type EndAskView, type EndLines } from '../../lib/endSaid.tsx';
 import { DebriefRows, type Below, type DebriefWords } from '../../lib/debrief.tsx';
 import { endOfLine } from '../../line/geometry.ts';
 import { Line, type LineProps } from '../../line/Line.tsx';
@@ -18,6 +19,7 @@ import { NavRail } from '../../shell/NavRail.tsx';
 import { NetState } from '../../shell/NetState.tsx';
 import { SkyGround } from '../../shell/SkyGround.tsx';
 import { clockInHead, moreInBar, moreWith } from '../more.tsx';
+import { inWindow } from '../Opens.tsx';
 import { Over } from '../over.ts';
 import { AIRLINER } from '../plane.ts';
 import { APPROACH_WORDS } from '../recorded.ts';
@@ -29,17 +31,18 @@ type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'bu
   questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; /** On blocks: its list, and the part of the line while that is open. */ near: { title: string; rows: MoreRow[]; look: NonNullable<LineProps['look']> }; outs: { text: string; press: string; outside: string }[]; menus: boolean;
   header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; /** Null: it can't be read. */ below: Below | null; ends: { from: string | null; to: string | null }; names: { from: string | null; to: string | null };
   waits?: Drawn['waits']; /** The presses of the question at the end. */ note?: Note; /** Why a lane is empty, in the page's own words. */ empty: { cantTell: string; noPath: string };
+  /** How it ended, and its open correction. */ end: EndLines | null; ask: EndAskView | null;
   words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
 };
 const { done, ...others } = data as unknown as Record<string, View>;
 /** What is not told of a view is as in the first one. */
 const all: Record<string, View> = { done, ...Object.fromEntries(Object.entries(others).map(([name, one]) => [name, { ...done, ...one }])) };
 export const views = Object.keys(all);
-export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' || view === 'both' ? [[1392, 814], [800, 1280], [390, 844]] : view === 'asked' || view === 'submit' ? [[1280, 800], [1024, 768], [390, 844]] : view === 'elsewhere' || view === 'rejected, parked' ? [[1392, 814], [390, 844]] : [[1392, 814]]]));
+export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' || view === 'both' ? [[1392, 814], [800, 1280], [390, 844]] : view === 'asked' || view === 'submit' || view === 'corrected' ? [[1280, 800], [1024, 768], [390, 844]] : view === 'elsewhere' || view === 'rejected, parked' ? [[1392, 814], [390, 844]] : [[1392, 814]]]));
 
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
-  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty, near, note } = all[view], [open, setOpen] = useState<string | null>(null), opener = useRef<HTMLElement>(null), reads = open === 'on';
+  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty, near, note, end: ended, ask } = all[view], [open, setOpen] = useState<string | null>(null), opener = useRef<HTMLElement>(null), reads = open === 'on';
   const phone = usePhone(), end = note && noted(note, phone);
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], narrow = useOutsInMenu(), { nodes, hangs } = endOfLine(line.nodes, usePhone()), own = !buttons.some((b) => b.press === 'deb.back');
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
@@ -55,8 +58,9 @@ export default function Scene({ view = 'done' }: { view?: string }) {
           actions: end ? hasPresses(end, phone) && <StepNote {...end} part="presses" /> : buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
           line: <Line model={{ ...line, nodes: nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: reads && n.id === 'on', run: n.id === 'on' ? (from: HTMLElement) => { opener.current = from; setOpen('on'); } : nothing } : undefined })) }} look={reads ? near.look : null} label={label} list={list} drawing={AIRLINER} steps={steps && { ...steps, under: hangs }} activity={activity}>
             {(place, stepsAt, taken) => <UnderLine view={place} steps={stepsAt} taken={taken} light={around.light} winds={line.winds} airports={[]} still={false} />}</Line>,
-          below: below && <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} names={names} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
+          below: below && <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} names={names} words={words} measured={measured} read={() => null} busy={() => false} lost={false} end={ended && { lines: ended, lost: false, open: view === 'corrected', onOpen: nothing }} onMute={nothing} onCompare={nothing} />,
         }} />
+      {ask && view === 'corrected' && <EndAsk ask={ask} refused={null} busy={null} lost={false} onEnd={nothing} onAirport={nothing} onReport={nothing} onSave={nothing} onUndo={nothing} onClose={nothing} />}
       <Popover anchor={opener} open={reads} onClose={() => setOpen(null)} title={near.title} heading close="Close"><MoreList rows={near.rows} /></Popover>
     </div>
   );
@@ -64,6 +68,8 @@ export default function Scene({ view = 'done' }: { view?: string }) {
 /** The page scrolls to its rows. In them a figure stands beside others with a line under it, so their labels are not those of the head. */
 export function check(view?: string): string[] {
   const main = document.querySelector('main')!, rows = document.querySelector('.wl-app-shell__below'), wrong: string[] = [];
+  // Over the page stands its correction, and that is what is looked at.
+  if (view === 'corrected') return inWindow('.wl-dialog');
   if (!rows) return checkStage();
   const wide = [...rows.querySelectorAll('*')].filter((e) => !e.closest('.wl-said, svg') && e.getBoundingClientRect().right > innerWidth + 1);
   if (main.scrollWidth > main.clientWidth || wide.length) wrong.push(`the rows are wider than the page: ${wide[0]?.textContent?.slice(0, 40)}`);

@@ -345,6 +345,11 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/end-question/no-report", async (string id) => Answer(await worker.NoReportAsync(id)));
         app.MapPost("/api/flights/{id}/end-question/later", async (string id) => Answer(await worker.EndLaterAsync(id)));
         app.MapPost("/api/flights/{id}/end-question/disconnect", async (string id) => Answer(await worker.DisconnectAtEndAsync(id)));
+        // Words and counts only. What is left out of the body is as wayPoint saw it.
+        app.MapPost("/api/flights/{id}/end-correction", async (string id, HttpRequest request) =>
+            await Body<EndTypedBody>(request) is { } typed && Named<EndAs>(typed.End, out var end) && Named<ReportIs>(typed.Report, out var report) && report is null or ReportIs.Sent or ReportIs.None
+                ? Answer(await worker.CorrectEndAsync(id, new(end, typed.Airport, report))) : Refusal(CommandResult.UnknownChoice));
+        app.MapPost("/api/flights/{id}/end-correction/undo", async (string id) => Answer(await worker.CorrectEndAsync(id, null)));
         app.MapPost("/api/flights/{id}/end-now", async (string id) => Answer(await worker.EndAsync(id)));
         app.MapGet("/api/flights/{id}/debrief", async (string id) =>
         {
@@ -544,6 +549,13 @@ public static class WebServer
     private sealed record UnmuteBody(string? Topic);
     internal sealed record KeepBody(int? Round);
     internal sealed record GoingBody(string? Airport, DateTimeOffset? At);
+    private sealed record EndTypedBody(string? End, string? Airport, string? Report);
+    /// <summary>False for a word that is none of them. Nothing said is null.</summary>
+    private static bool Named<T>(string? word, out T? named) where T : struct, Enum
+    {
+        named = Enum.TryParse<T>(word, true, out var value) && word!.All(char.IsAsciiLetterLower) ? value : null;
+        return word is null || named is not null;
+    }
     internal sealed record HungBody(DateTimeOffset? Since);
     private sealed record NextBody(bool? Disconnect);
     /// <param name="Without">"Finish without it": the report was not seen as sent.</param>

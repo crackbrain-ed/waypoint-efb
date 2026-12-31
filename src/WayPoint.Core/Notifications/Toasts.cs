@@ -219,6 +219,9 @@ public sealed class ToastRules
                     NeedsBody(ask), [new("Open wayPoint", ToastPress.OpenAction)]);
             }
         }
+        if (flight.TrackerGone is { } gone)
+            yield return new($"needs-{flight.Id}-tracker-{gone.Since.ToUnixTimeSeconds()}", ToastKind.NeedsYou, Clip($"{flight.TrackedIn ?? "Your tracker"} is not running", TitleLength),
+                $"Since {FlightBrief.Clock(gone.Since)}.", [new("Open wayPoint", ToastPress.OpenAction)]);
         if (flight.EndQuestion is { SendItAt: null, Later: false } end)
             yield return new($"needs-{flight.Id}-end", ToastKind.NeedsYou, end.AsksReport ? "Send the report?" : "End this flight?", EndBody(end), [new("Open wayPoint", ToastPress.OpenAction)]);
         if (flight is { Report: null, ReportValue: { Open: false, Is: ReportIs.Sent or ReportIs.MayBeSent } became } && flight.Asks.Any(a => a.Id == OldNames.TrackerComplete && a.State == "seen"))

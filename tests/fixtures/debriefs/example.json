@@ -1379,6 +1379,16 @@
     ],
     "gaps": []
   },
+  "end": {
+    "seen": {
+      "kind": "notKnown",
+      "airport": null,
+      "report": null,
+      "reportBy": null
+    },
+    "to": "XEXB",
+    "reportToo": false
+  },
   "plan": null,
   "flownLevelFt": 25000,
   "aways": [],
