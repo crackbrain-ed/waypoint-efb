@@ -48,15 +48,20 @@ public sealed partial class FlightSession
     private DateTimeOffset? _atcAt;
     private AtcWatch? _atcWatch;
     private DateTimeOffset? _atcLookedAt;
+    /// <summary>The plan <see cref="_atc"/> goes along.</summary>
+    private string? _atcOf;
 
-    /// <summary>With each feed, and as often between them: the aircraft moves on.</summary>
+    /// <summary>With each feed, and as often between them: the aircraft moves on. At once when it goes somewhere else.</summary>
     private void LookAtAtc(DateTimeOffset now)
     {
-        if (now - _atcLookedAt < NetworkPace.Round) return;
-        _atcLookedAt = now;
+        var due = !(now - _atcLookedAt < NetworkPace.Round);
+        if (!due && _atcOf == PlanFlown?.RequestId) return;
+        if (due) _atcLookedAt = now;
         if (FlownOnNetwork is not { } flight || Network is not { } network) return;
-        KeepAtc(flight, network, now);
+        if (due) KeepAtc(flight, network, now);
+        if (_atcOf != PlanFlown?.RequestId) _atc = null;
         if (!network.Fresh(now)) return;
+        _atcOf = PlanFlown?.RequestId;
         var sample = LoadedSample(now);
         var times = FlightFigures.Times(flight.Stages);
         var ahead = new AtcAhead(network.Atc, PlanFlown,

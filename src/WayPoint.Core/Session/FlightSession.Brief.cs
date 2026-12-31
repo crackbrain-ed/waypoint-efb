@@ -27,19 +27,31 @@ public sealed partial class FlightSession
     /// <summary>A report older than this at the landing is of another hour.</summary>
     private static readonly TimeSpan OfTheLanding = TimeSpan.FromHours(2);
 
+    private sealed class WeatherReads
+    {
+        public RealWeatherRead? Read;
+        public (bool AtDescent, int Descents, int DescentsRead, int Tries, DateTimeOffset Last, bool Over) Reading;
+    }
+
     /// <summary>All of it belongs to one flight; another starts with none.</summary>
     private sealed class BriefState(string flightId)
     {
         public string FlightId { get; } = flightId;
         public string? RequestId;
-        public RealWeatherRead? Read;
+        /// <summary>The airport flown to instead of the booked one; null for that.</summary>
+        public string? Toward;
+        /// <summary>What was read for each airport of this plan, so that going to and fro between two asks nothing anew.</summary>
+        public readonly Dictionary<string, WeatherReads> Reads = [];
+        public string? ReadsOf;
+        public WeatherReads Now = new();
+        public ref RealWeatherRead? Read => ref Now.Read;
+        public ref (bool AtDescent, int Descents, int DescentsRead, int Tries, DateTimeOffset Last, bool Over) Reading => ref Now.Reading;
         /// <summary><see cref="RouteOf"/>'s last answer.</summary>
         public (DateTimeOffset? TakeOff, IReadOnlyList<RouteWarning>? Warnings)? Route;
         /// <summary>The warnings read that lie on the route, those over with them; as stretches of it; and <see cref="PlannedOn"/>'s last answer.</summary>
         public IReadOnlyList<AreaWarning> Touching = [];
         public IReadOnlyList<LyingWarning> Lying = [];
         public (int Count, DateTimeOffset? TakeOff, IReadOnlyList<RouteWarning>? Planned)? Holding;
-        public (bool AtDescent, int Descents, int DescentsRead, int Tries, DateTimeOffset Last, bool Over) Reading;
         /// <summary>The last arrival brief, and the report its wind came from.</summary>
         public BriefView? Arrival;
         public (AirportWeatherView Weather, BriefRunway? Runway)? Wind;
@@ -60,7 +72,34 @@ public sealed partial class FlightSession
 
     private BriefState? _brief;
 
-    private BriefState BriefOf(StoredFlight flight) => _brief is { } b && b.FlightId == flight.Id ? b : _brief = new(flight.Id);
+    private BriefState BriefOf(StoredFlight flight)
+    {
+        if (_brief is not { } state || state.FlightId != flight.Id) _brief = state = new(flight.Id);
+        // However it changed: by a press, by the way flown, or with another plan.
+        if (PlanFlown is { } plan && plan.RequestId != state.RequestId) GoesTo(state, plan);
+        return state;
+    }
+
+    /// <summary>Nothing told for the airport before is told for this one.</summary>
+    private void GoesTo(BriefState state, PlanSummary plan)
+    {
+        if (state.ReadsOf != Plan!.Picked!.RequestId) state.Reads.Clear();
+        if (!state.Reads.TryGetValue(plan.RequestId, out var reads)) state.Reads[plan.RequestId] = reads = new();
+        (state.ReadsOf, state.RequestId, state.Toward, state.Now) = (Plan.Picked.RequestId, plan.RequestId, _flight?.State.Going?.To?.Airport, reads);
+        (state.Arrival, state.Wind, state.Landing) = (null, null, null);
+        if (state.LastReport?.Icao != plan.Destination.Icao) state.LastReport = null;
+        LayWarnings(state, plan);
+    }
+
+    private static void LayWarnings(BriefState state, PlanSummary plan)
+    {
+        (state.Touching, state.Route, state.Holding) = (RouteWarnings.Touching(plan, state.Read?.Warnings ?? []), null, null);
+        state.Lying = RouteWarnings.Lying(plan, state.Touching);
+    }
+
+    /// <summary>What is kept, without what was told for another airport than the one flown to.</summary>
+    private static BriefingRecord KeptFor(BriefState state) => state.Kept.Airport == state.Toward ? state.Kept
+        : state.Kept with { Airport = state.Toward, Storms = null, Report = null, AtLanding = null };
 
     private static bool Reached(StoredFlight flight, params FlightStage[] stages) => flight.Stages.Any(s => s.Stage is { } at && stages.Contains(at));
 
@@ -69,7 +108,6 @@ public sealed partial class FlightSession
     {
         if (_flight is not { Status: FlightStatus.Open } flight || PlanFlown is not { } plan || HasLanded(flight) || KeptOut(ForecastId)) return null;
         var state = BriefOf(flight);
-        if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Touching, state.Lying, state.Holding, state.Reading, state.Arrival) = (plan.RequestId, null, null, [], [], null, default, null);
         var descent = flight.Stages.Descends();
         if (!descent)
         {
@@ -85,17 +123,18 @@ public sealed partial class FlightSession
 
     public void ApplyRealWeather(RealWeatherTicket ticket, RealWeatherRead read, DateTimeOffset now)
     {
-        if (_flight is not { } flight || flight.Id != ticket.FlightId || PlanFlown is not { } plan || plan.RequestId != ticket.RequestId) return;
+        if (_flight is not { } flight || flight.Id != ticket.FlightId || PlanFlown is not { } plan) return;
         var state = BriefOf(flight);
-        if (state.RequestId != ticket.RequestId || state.Reading.AtDescent && !ticket.AtDescent) return;
-        state.Reading = state.Reading with { Tries = state.Reading.Tries + 1, Last = now, Over = read is { Forecasts: not null, AllWarnings: true } };
+        // One for the airport gone to before counts there: gone to again it is not asked anew.
+        if (!state.Reads.TryGetValue(ticket.RequestId, out var reads) || reads.Reading.AtDescent && !ticket.AtDescent) return;
+        reads.Reading = reads.Reading with { Tries = reads.Reading.Tries + 1, Last = now, Over = read is { Forecasts: not null, AllWarnings: true } };
         // What could not be read this time stays as it was read before.
-        state.Read = state.Read is not { } before ? read : new(
+        reads.Read = reads.Read is not { } before ? read : new(
             read.Forecasts ?? before.Forecasts, read.AllWarnings || before.Warnings is null ? read.Warnings : before.Warnings,
             read.AllWarnings || before.AllWarnings, read.AllWarnings || before.Warnings is null ? read.At : before.At)
             { ForecastsAt = read.Forecasts is null ? before.ForecastsAt : read.ForecastsAt };
-        (state.Touching, state.Route, state.Holding) = (RouteWarnings.Touching(plan, state.Read.Warnings ?? []), null, null);
-        state.Lying = RouteWarnings.Lying(plan, state.Touching);
+        if (ticket.RequestId != plan.RequestId) return;
+        LayWarnings(state, plan);
         // Of this read itself: what it had is told also where the one before it stays. Kept at once, for a restart on the ground.
         if (read.Warnings is not { } told || !RoughTold(state, plan, RouteWarnings.On(plan, told, TakeOffOf(flight, plan, now)))) return;
         if (!_rowsUnread && KeptIsRead(flight, state)) Keep(flight, state, WithRough(state), now);
@@ -125,7 +164,7 @@ public sealed partial class FlightSession
         return rough.Count > 0;
     }
 
-    private static BriefingRecord WithRough(BriefState state) => state.Kept with
+    private static BriefingRecord WithRough(BriefState state) => KeptFor(state) with
     {
         RoughUnplacedOn = state.RoughUnplacedOn ?? state.Kept.RoughUnplacedOn, RoughToldOn = state.RoughToldOn ?? state.Kept.RoughToldOn,
     };
@@ -200,9 +239,9 @@ public sealed partial class FlightSession
     private void KeepToldAtLanding(DateTimeOffset now)
     {
         if (_flight is not { Status: FlightStatus.Open or FlightStatus.Completed } flight || _rowsUnread || PlanFlown is not { } plan
-            || _brief is not { KeptRead: true, Kept.AtLanding: null } state || state.FlightId != flight.Id
+            || BriefOf(flight) is not { KeptRead: true } state || KeptFor(state) is not { AtLanding: null } kept
             || flight.Stages.FirstOrDefault(s => s.Stage == FlightStage.TaxiIn) is not { } landed) return;
-        Keep(flight, state, state.Kept with { AtLanding = ToldFor(state, plan, landed.At ?? now, RouteOf(state, flight, plan, now) is not null) }, now);
+        Keep(flight, state, kept with { AtLanding = ToldFor(state, plan, landed.At ?? now, RouteOf(state, flight, plan, now) is not null) }, now);
     }
 
     private static ToldAtLanding ToldFor(BriefState state, PlanSummary plan, DateTimeOffset landing, bool placed)

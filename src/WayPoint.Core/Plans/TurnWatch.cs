@@ -21,13 +21,11 @@ public sealed class TurnWatch
     private const double JumpNm = 0.4;
     private static readonly TimeSpan Step = TimeSpan.FromSeconds(15), Gap = TimeSpan.FromSeconds(45);
 
-    /// <param name="Seconds">Flown until then, never more than went by on the pilot's clock.</param>
     private readonly record struct Point(DateTimeOffset At, double Lat, double Lon, double Ft, double Seconds);
     private readonly List<Point> _way = [];
 
     public void Forget() => _way.Clear();
 
-    /// <summary>True when the way got longer by one step.</summary>
     /// <param name="sample">Null while nothing is read, and in a pause.</param>
     public bool Look(SimSample? sample, DateTimeOffset now)
     {
@@ -50,15 +48,13 @@ public sealed class TurnWatch
         return true;
     }
 
-    /// <summary>With each step of the last 3 minutes it came nearer.</summary>
     public bool Nears((double Lat, double Lon) place) => Goes(place, 1);
-    /// <summary>With each step of the last 3 minutes it went farther away.</summary>
     public bool Leaves((double Lat, double Lon) place) => Goes(place, -1);
 
     private bool Goes((double Lat, double Lon) place, int way) => Last(Steady) is { } from
         && Enumerable.Range(from + 1, _way.Count - from - 1).All(i => Closed(i - 1, i, place) * way is > 0 and var nm && nm >= Share * Flown(i));
 
-    /// <summary>How much of the last 3 minutes' miles went towards it, 1 for all; null when they were not read.</summary>
+    /// <summary>The share of the miles flown that went towards it; null when they were not read.</summary>
     public double? Towards((double Lat, double Lon) place) => Last(Steady) is { } from
         && Enumerable.Range(from + 1, _way.Count - from - 1).Sum(Flown) is > 0 and var nm ? Closed(from, _way.Count - 1, place) / nm : null;
 
@@ -73,8 +69,6 @@ public sealed class TurnWatch
         && (fieldFt is { } field ? feet - field : sample.HeightAboveGroundFt) >= AboveFt;
 
     /// <summary>The airport it goes to instead of the destination. Null: it can't be told, or it goes there.</summary>
-    /// <param name="near">The airports within so many miles.</param>
-    /// <param name="placeOf">Null for one that is not known.</param>
     public (bool Back, string Icao)? Instead(PlanSummary plan, SimSample sample, FlightStage? stage, Func<double, IEnumerable<Airport>> near, Func<string, (double Lat, double Lon)?> placeOf)
     {
         if (stage is not (FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent or FlightStage.Approach)

@@ -12,7 +12,6 @@ public sealed partial class FlightSession
 {
     private readonly TurnWatch _turn = new();
 
-    /// <summary>Of the departure, for the height above it.</summary>
     private double? DepartureFt => _departureAltitudeFt ?? Plan?.Picked?.Origin.ElevationFt;
 
     private void LookAtTurn(DateTimeOffset now)
@@ -55,10 +54,8 @@ public sealed partial class FlightSession
 
     private (PlanSummary Plan, GoingTo To, double? Lat, double? Lon, PlanSummary Made)? _flownPlan;
 
-    /// <summary>
-    /// The plan with the airport the pilot said in the place of the destination, straight from the aircraft to it and without what was planned
-    /// for the booked one. Only for what is shown and told: what is filed, booked, pressed, judged or kept goes by the plan itself.
-    /// </summary>
+    /// <summary>The plan with the airport the pilot said as its destination, straight from the aircraft, and no value planned for the booked one.</summary>
+    /// <remarks>Only for what is shown and told: what is filed, booked, pressed or judged goes by the plan itself.</remarks>
     internal PlanSummary? PlanFlown
     {
         get
@@ -86,14 +83,15 @@ public sealed partial class FlightSession
             ? new(to.Kind, to.Airport, Directory?.Find(to.Airport)?.Name ?? (to.Airport == plan?.Origin.Icao ? plan.Origin.Name : null), booked, to.SeenAt, to.SaidAt) : null;
 
     /// <summary>What the pilot says of the way. It changes what is shown, and nothing that is filed, booked, sent or pressed.</summary>
-    /// <param name="airport">The airport of the question, of what was said, or the one chosen from the list.</param>
     /// <param name="at">Which question a yes or a no answers.</param>
     public CommandResult PressGoing(string id, GoingPress press, string? airport, DateTimeOffset? at, DateTimeOffset now)
     {
         if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id) return CommandResult.NoFlight;
         if (Plan?.Picked is not { } plan || LoadedSample(now) is not { OnGround: false }) return CommandResult.GoingOver;
         var going = flight.State.Going ?? new();
-        var asked = going.Open is { } open && open.Airport == airport && open.At == at ? open : null;
+        // One that is no longer shown is over: an old screen answers nothing low or in the quiet.
+        var asked = going.Open is { } open && open.Airport == airport && open.At == at
+            && GoingAskNow(flight, flight.Active && RaisesNothing(now), now) is not null ? open : null;
         switch (press)
         {
             case GoingPress.Yes when asked is not null:
@@ -122,6 +120,7 @@ public sealed partial class FlightSession
             var before = flight.State.Going;
             if (KeepGoing(flight, next, now)) return CommandResult.Ok;
             flight.State.Going = before;
+            LookAtAtc(now);
             return CommandResult.StoreUnavailable;
         }
     }
@@ -145,7 +144,9 @@ public sealed partial class FlightSession
     {
         flight.State.Going = going;
         _recorder.Touch();
-        return _recorder.Flush(now);
+        var kept = _recorder.Flush(now);
+        LookAtAtc(now);
+        return kept;
     }
 
     private GoingAskView? GoingAskNow(StoredFlight flight, bool quiet, DateTimeOffset now) =>

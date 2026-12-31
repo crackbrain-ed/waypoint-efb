@@ -16,21 +16,29 @@ public sealed partial class GoingTests : PlanSessionSetUp
         # Invented airports
         # countries
         XA	Exampleland
+        XB	Westland
         # airports: icao iata name city country lat lon type
         XEXA	EXA	Example International Airport	Exampleton	XA	-35	-25	L
         XEXB	EXB	Harbour Field	Exampleton	XA	-35	-7.226	L
-        XEXC	EXC	Middle Field	Exampleton	XA	-35	-16	M
+        XEXC	EXC	Middle Field	Exampleton	XB	-35	-16	M
         XEXD		Lakeside Strip	Lakeside	XA	-35.05	-16.2	S
 
         """;
 
     private double _lat = -35, _lon = -25, _feet = 500;
-    private int _t = 2;
 
     public GoingTests()
     {
+        _t = 2;
         _directory = AirportDirectoryTests.Read(Airports);
+        _localTimes = new(_directory, new Zones());
         _session = New(_store);
+    }
+
+    private sealed class Zones : WayPoint.Core.Airports.ICountryZones
+    {
+        public IReadOnlyList<TimeZoneInfo> Of(string country) =>
+            [TimeZoneInfo.CreateCustomTimeZone($"Example/{country}", TimeSpan.FromHours(country == "XB" ? 3 : -2), country, country)];
     }
 
     private static PlanSummary Booked(PlanSummary p, double toLon = -7.226) => p with

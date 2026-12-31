@@ -508,6 +508,9 @@ public sealed record ApproachRecord(
 /// </summary>
 public sealed record BriefingRecord
 {
+    /// <summary>Whose <see cref="Storms"/>, <see cref="Report"/> and <see cref="AtLanding"/> are: the airport the pilot said. Null: the booked one's.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Airport { get; init; }
     /// <summary>Thunderstorms forecast at the destination around the arrival.</summary>
     public StormSpell? Storms { get; init; }
     /// <summary>The stretch of the route a turbulence warning covered.</summary>
