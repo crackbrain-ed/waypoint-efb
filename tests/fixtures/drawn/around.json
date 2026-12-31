@@ -203,6 +203,7 @@
   "away.stay",
   "close.keep",
   "close.now",
+  "close.setting",
   "dis.again",
   "dis.copy",
   "dis.done",
@@ -291,6 +292,8 @@
   "hist.question.change",
   "hist.question.leave",
   "hist.question.skip",
+  "hung.crashed",
+  "hung.wait",
   "int.ask",
   "int.copy",
   "int.end",
@@ -361,8 +364,8 @@
   ]
  },
  "scenes": {
-  "pc": 506,
-  "device": 527,
+  "pc": 509,
+  "device": 529,
   "book": 0
  }
 }

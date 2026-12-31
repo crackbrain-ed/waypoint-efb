@@ -155,7 +155,6 @@ public sealed partial class PlanSessionTests : PlanSessionSetUp
 
     private void AssertKept(string id)
     {
-        // The file alone is reopened: a new session would discard the unmoved flight.
         ReopenFile();
         Assert.Equal("900000002", _store.LoadPlan(id)!.RequestId);
         var kinds = _store.LoadEvents(id).Select(e => e.Kind).ToList();
@@ -204,13 +203,16 @@ public sealed partial class PlanSessionTests : PlanSessionSetUp
     }
 
     [Fact]
-    public void An_unmoved_flight_with_a_plan_is_discarded_on_restart()
+    public void An_unmoved_flight_keeps_its_plan_and_its_asks_on_restart()
     {
         OnTheProgramsFile();
         var id = Picked();
+        var asks = Flight(10).Asks.Select(a => (a.Id, a.State)).ToList();
+        _session.Shutdown(At(10));
         Reopen();
-        Assert.Null(At_(10).Flight);
-        Assert.Null(_store.LoadPlan(id));
+        var flight = Flight(11);
+        Assert.Equal((id, "900000002", FlightStatus.Open), (flight.Id, flight.Plan!.RequestId, flight.Status));
+        Assert.Equal(asks, flight.Asks.Select(a => (a.Id, a.State)));
     }
 
     [Fact]

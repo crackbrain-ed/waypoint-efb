@@ -162,6 +162,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Skip | Skip booking · Skip the plan · Skip filing | | Skipped |
 | Stop: a count before wayPoint acts | Stop | | Stopped. Connect in vPilot. |
 | Say that it is done | Done · I've booked it · I've generated it | | |
+| Say what became of a silent MSFS | Keep waiting · It crashed | | |
 
 "Submit", "Create Booking", "Generate Flight", "Start Flight" and "Send to VATSIM" are buttons of other products. They are written as they stand there and are never a verb of wayPoint.
 

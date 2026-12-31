@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Snapshot, Value } from '../state.ts';
-import { ambiguous, settingsGone, silence, simOff, unsaved } from '../testing/missingViews.ts';
+import { ambiguous, hung, settingsGone, silence, simOff, unsaved } from '../testing/missingViews.ts';
 import { at, awayOthers, awayViews, called } from '../testing/awayViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { calling, droppedOut, stations } from '../testing/stageViews.ts';
@@ -86,6 +86,22 @@ test('a silent sim: since when, that the flight is kept, and what is more urgent
   assert.equal(text(lost), "wayPoint can't use your flights file. Nothing is being saved. No reading from MSFS for 2 min. wayPoint keeps listening for the sim.");
   assert.equal(draw(silence(load('plan-loading'))).sentence!.second!.includes('The flight is kept'), false);
   assert.match(text(draw(calling(silence(flight())))), /wants to talk to you\..*No reading from MSFS for 2 min\./);
+});
+
+test('a sim that is silent for long: its question stands before the sentence of every stage, and beside every other question', () => {
+  const asks = (d: Built) => d.step!.questions!.map((q) => q.sentence.text);
+  for (const name of stagesOf.filter((n) => n !== 'plan-loading')) {
+    const s = hung(load(name)), d = draw(s), q = d.step!.questions!.find((x) => x.key === 'hung')!, args = { flight: s.flight!.id, since: s.sim.lastSampleAt };
+    assert.deepEqual([q.sentence.text, q.sentence.tone], ['Did MSFS crash?', 'turn'], name);
+    // What only waits is the filled one: the press that interrupts never is.
+    assert.deepEqual([q.filled, q.quiet].map((b) => [b!.press, b!.label, b!.args, b!.disabled]), [['hung.wait', 'Keep waiting', args, false], ['hung.crashed', 'It crashed', args, false]], name);
+    assert.ok(d.step!.questions!.some((x) => /No reading from MSFS for 2 min\./.test(`${x.sentence.text} ${x.sentence.second ?? ''}`)), name);
+  }
+  assert.deepEqual(asks(draw(hung(flight()))), ['Did MSFS crash?', 'No reading from MSFS for 2 min.']);
+  const called = draw(calling(hung(flight())));
+  assert.ok(asks(called).includes('Did MSFS crash?') && asks(called).some((t) => /wants to talk to you/.test(t)));
+  assert.equal(draw(hung(flight()), gone).step?.questions, undefined);
+  assert.equal(draw(silence(flight())).step?.questions, undefined, 'the core asks, not the page');
 });
 
 test('E2.4: without the sim the route and off blocks stand, the line stays, the aircraft is dim, and nothing of the sim is shown', () => {

@@ -199,6 +199,10 @@ public record SetupBrief(
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool StartTools { get; init; }
 
+    /// <summary>wayPoint also closes apps that run as administrator, once Windows has asked the pilot. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CloseAdministrators { get; init; }
+
     /// <summary>The Charts button is shown. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ChartsButton { get; init; }
@@ -254,6 +258,9 @@ public sealed record FlightView(
     /// <summary>The question whether the aircraft goes back, or to another airport; null while there is none to show.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingAskView? GoingAsk { get; init; }
+    /// <summary>The question whether MSFS crashed; null while there is none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HungAskView? HungAsk { get; init; }
     /// <summary>Null while it goes to the booked destination, as far as anybody said.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingToView? GoingTo { get; init; }

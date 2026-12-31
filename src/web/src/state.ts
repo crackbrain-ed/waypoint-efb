@@ -542,6 +542,8 @@ export interface SetupBrief {
   handlePegasus?: boolean;
   /** wayPoint starts the pilot's apps after Dispatch. Left out when off. */
   startTools?: boolean;
+  /** wayPoint also closes apps that run as administrator, once Windows has asked. Left out when off. */
+  closeAdministrators?: boolean;
   /** The Charts button is shown. Left out when off. */
   chartsButton?: boolean;
   /** The briefs as figures. Left out for lines. */
@@ -712,6 +714,8 @@ export type AppMoment = 'withWayPoint' | 'onStart' | 'beforeSim' | 'simRuns';
 export interface AppRow {
   id: string; name: string; tool: boolean; on: boolean; moment: AppMoment; close: boolean;
   state: 'missing' | 'startedBySim' | 'running' | 'notRunning' | 'cantTell';
+  /** It runs, and is seen to run as administrator. Absent when not. */
+  administrator?: boolean;
   /** The start options, empty for none; only for an app the pilot added, on the PC. */
   options?: string;
   /** The project on GitHub as owner/name, empty for none; only for an app the pilot added, on the PC. */
@@ -1271,6 +1275,8 @@ export interface Snapshot {
     notHeadingThere?: true;
     /** Absent while there is nothing to ask, low, and in the quiet. */
     goingAsk?: GoingAsk;
+    /** MSFS runs and nothing is read of it since then: whether it crashed. */
+    hungAsk?: { since: string };
     /** Once the pilot said it the arrival's weather, runway, ATC and estimate are this airport's; the plan stays the booked one. */
     goingTo?: GoingTo;
     /** The places that were read, in the order they came. */
@@ -1351,7 +1357,7 @@ export interface Snapshot {
 export interface PegasusCountdown { flightId: string; step: 'continue' | 'refresh' | 'next' | 'start' | 'forward' | 'complete' | 'submit'; round: number; secondsLeft: number }
 
 export type LeftOpen = 'notReported' | 'reportUnproven' | 'pegasusCantTell' | 'stillOpen' | 'noWindow' | 'asking' | 'otherPlace' | 'noPath'
-  | 'cantRead' | 'refused' | 'cantTell' | 'declined';
+  | 'cantRead' | 'refused' | 'cantTell' | 'declined' | 'noHelper';
 
 export interface ClosingView {
   state: 'countdown' | 'held' | 'asks' | 'closing' | 'left' | 'flightCantTell';
@@ -1361,7 +1367,9 @@ export interface ClosingView {
   round: number;
   secondsLeft: number | null;
   /** `name` is set for an app of the pilot's: the page has no table of those. */
-  tools: { id: string; name?: string; state: 'closing' | 'waiting' | 'leftOpen'; why: LeftOpen | null }[];
+  tools: { id: string; name?: string; state: 'closing' | 'waiting' | 'leftOpen'; why: LeftOpen | null; /** Left open, and seen to run as administrator. */ administrator?: true }[];
+  /** In the countdown, and beside `asks`: the apps last seen to run as administrator. One that is not known is not in it. */
+  administrator?: { id: string; name?: string }[];
 }
 
 // The Insights view (WayPoint.Core/Insights/InsightsView.cs). Dates are "yyyy-MM-dd", the PC's local ones.

@@ -7,6 +7,7 @@ import { live } from '../wire/select.ts';
 import type { StageButtons } from './buttons.ts';
 import { forkOf, forksOf, restsAt } from './fork.ts';
 import { headOf } from './head.ts';
+import type { StageDrawing } from './model.ts';
 import { lineOf } from './line.ts';
 import { AT_STAND, TAXI_IN, TAXI_OUT, type Place } from './linePlace.ts';
 import { row, type StageList, type StageRow } from './more.ts';
@@ -15,6 +16,14 @@ import { notAnswering, type StageSentence } from './sentence.ts';
 import type { Page, StageValue } from './values.ts';
 
 export const interrupted = (s: Snapshot): boolean => !!live.interruption(s) && ['open', 'interrupted'].includes(live.status(s) ?? '');
+
+/** MSFS runs and is silent: the question stands beside what the page says, and hides nothing. */
+export function withHung(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
+  const ask = live.hungAsk(s), flight = live.flightId(s);
+  if (!ask || !flight || page.lost) return d;
+  const args = { flight, since: ask.since }, press = (id: 'wait' | 'crashed', label: string) => ({ press: `hung.${id}`, label, icon: null, args, disabled: false });
+  return { ...d, over: [{ key: 'hung', sentence: { tone: 'turn', icon: 'needs-you', text: 'Did MSFS crash?' }, filled: press('wait', 'Keep waiting'), quiet: press('crashed', 'It crashed'), ways: [], copies: [], wrong: false }, ...(d.over ?? [])] };
+}
 
 /** The question before the flight is ended: what is kept, what is not there, and what happens to what came after. */
 export interface EndQuestion { title: string; text: string; keep: string; go: string; limits: { icon: string; head?: string; text: string }[] }

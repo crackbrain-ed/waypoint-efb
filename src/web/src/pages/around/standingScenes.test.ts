@@ -18,7 +18,7 @@ function bannerNow() {
   if (!banner) return null;
   return {
     tone: banner.dataset.tone, icon: banner.querySelector('use')!.getAttribute('href')!.replace('#wl-i-', ''), text: banner.querySelector('[role="status"]')!.textContent!.replace(VERSION, '1.1.0'),
-    count: banner.querySelector('.wl-banner__count')?.textContent ?? undefined, work: banner.querySelector('.wl-working-ring') ? true : undefined,
+    count: banner.querySelector('.wl-banner__count')?.textContent ?? undefined, then: banner.querySelector('.wl-banner__count + span')?.textContent!.slice(2), work: banner.querySelector('.wl-working-ring') ? true : undefined,
     // Where a link leads is no matter for a picture, and no address stands in the design's files.
     actions: [...banner.querySelectorAll<HTMLElement>('.wl-banner__actions > *')].map((a) => ({ text: a.textContent!, press: a.dataset.press!, href: a.tagName === 'A' ? '#' : undefined, opens: a.hasAttribute('aria-expanded') || undefined })),
   };

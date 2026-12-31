@@ -266,7 +266,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         // Lines of the tracker that nobody understood may say that another report is open.
         bool Proven(FlightSession s) => s.TrackerReportProven && _plans?.Tracking.Any(t => t.Behind) != true;
         bool On(FlightSession s, int apps) => _hasHand && !NotDispatchedHere(s) && (setup.Settings.CloseTools || apps > 0);
-        var (needs, look, apps, proven) = await Command((s, _) =>
+        var (needs, look, apps, names, proven) = await Command((s, _) =>
         {
             var apps = AppsToClose();
             var needs = _closing.Needs(On(s, apps.Count), Elapsed());
@@ -275,7 +275,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             // The ticked tools, and those still named on the page.
             var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
                 .Concat(view?.Tools.Where(t => !t.App).Select(t => t.Id) ?? []).Distinct().ToList();
-            return (needs, tools, apps, Proven(s));
+            return (needs, tools, apps, _closing.Names, Proven(s));
         });
         // Off, or not yet time: no process and no log is read.
         if (needs == ClosingNeeds.Nothing) return;
@@ -284,6 +284,10 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         var guards = await AskGuards(parts, needs == ClosingNeeds.MsfsToolsAndGuards ? look : [], proven);
         var alive = apps.Count == 0 ? [] : await Task.Run(
             () => apps.ToDictionary(a => a.Id, a => _plans!.Apps!.Parts.Watch.Alive(a.Run)), _stop.Token);
+        // Only while the page names them, and only at what still runs.
+        var (administrators, administratorApps) = !names ? ([], []) : await Task.Run(() => (
+            look.Where(t => running.GetValueOrDefault(t) == true && parts.Closer.NeedsRights(t, parts.Executable(t)) == true).ToList(),
+            apps.Where(a => alive.GetValueOrDefault(a.Id) == true && _plans!.Apps!.Parts.Closer.NeedsRights(a.Run) == true).Select(a => a.Id).ToList()), _stop.Token);
         var (ask, askApps, round) = await Command((s, _) =>
         {
             // The proof went while they were asked: what was said with it counts for nothing.
@@ -296,6 +300,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             {
                 SimLinked = s.SimLinked, EndWaits = s.EndWaits, AtGate = s.KeptAtGate, Disconnecting = s.Disconnecting,
                 AppsToClose = apps.Select(a => a.Id).ToList(), AppsRunning = alive,
+                Administrators = administrators, AdministratorApps = administratorApps,
             };
             var ask = _closing.Step(facts, Elapsed());
             // Taking empties the list: once, never once per app.
