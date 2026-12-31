@@ -110,13 +110,15 @@ public sealed class CrashLineTests : IDisposable
     public async Task The_programs_end_over_the_question_keeps_nothing_open() =>
         Assert.Equal((0, "over"), await Child("none", "exit-overtaken") is var ended ? (ended.Code, ended.Said.Trim()) : default);
 
-    [Fact]
-    public void A_path_in_a_crash_names_no_user()
+    [Theory]
+    [InlineData('\\')]
+    [InlineData('/')]
+    public void A_path_in_a_crash_names_no_user(char slash)
     {
         var own = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var log = new List<string>();
-        CrashLine.Written(new IOException($@"'{own}\AppData\a.txt' and 'D:\Users\Zorvak Q\b.txt' and C:/users/zorvak/c.txt and D:\Users\O'Zorvak\d.txt are in use."), log.Add, null);
-        Assert.Equal(@"Crashed: System.IO.IOException: '%USERPROFILE%\AppData\a.txt' and 'D:\Users\...\b.txt' and C:/users/.../c.txt and D:\Users\...\d.txt are in use.", Assert.Single(log));
+        CrashLine.Written(new IOException($@"'{own}\AppData\a.txt' and " + @"'D:\Users\Zorvak Q\b.txt' and D:\users\zorvak\c.txt and D:\Users\O'Zorvak\d.txt are in use.".Replace('\\', slash)), log.Add, null);
+        Assert.Equal(@"Crashed: System.IO.IOException: '%USERPROFILE%\AppData\a.txt' and " + @"'D:\Users\...\b.txt' and D:\users\...\c.txt and D:\Users\...\d.txt are in use.".Replace('\\', slash), Assert.Single(log));
     }
 
     /// <summary>Windows Forms touched before the DPI mode must not cost the program its own.</summary>
