@@ -9,7 +9,7 @@ using static WayPoint.Tests.Support;
 namespace WayPoint.Tests;
 
 /// <summary>Going back, or to another airport than booked: when it is asked, and when it never is.</summary>
-public sealed class GoingTests : PlanSessionSetUp
+public sealed partial class GoingTests : PlanSessionSetUp
 {
     // Along 35 degrees south, where a degree east is about 49 NM. XEXC lies beside the way, XEXD is a strip under it.
     private const string Airports = """

@@ -13,7 +13,7 @@ public sealed partial class FlightSession
 
     private bool GoesDown => _detector?.Stage is FlightStage.Descent or FlightStage.Approach;
 
-    private RoutePlace? PlaceOnRoute(DateTimeOffset now) => Plan?.Picked is { } plan && LoadedSample(now) is { } sample ? PlaceOf(plan, sample, now) as RoutePlace : null;
+    private RoutePlace? PlaceOnRoute(DateTimeOffset now) => PlanFlown is { } plan && LoadedSample(now) is { } sample ? PlaceOf(plan, sample, now) as RoutePlace : null;
 
     /// <summary>Without any time ahead while the aircraft can't be seen to fly to the booked destination.</summary>
     private object PlaceOf(PlanSummary plan, SimSample? sample, DateTimeOffset at)
@@ -25,11 +25,11 @@ public sealed partial class FlightSession
     private void LookAtDescent(DateTimeOffset now)
     {
         if (_flight is not { Status: FlightStatus.Open } flight) return;
-        _heading.Look(Plan?.Picked, LoadedSample(now), _detector?.Stage, _departureAltitudeFt, now);
+        _heading.Look(GoesElsewhere ? null : Plan?.Picked, LoadedSample(now), _detector?.Stage, _departureAltitudeFt, now);
         // "about" is the real time in UTC, on the clock the pages count their own "about" from.
         var minutes = PlaceOnRoute(now)?.TodMinutes;
         // Nobody went away when the connection ended by itself.
-        (_descentWatch ??= new(Alerts)).Look(Plan?.Picked?.RequestId, minutes, minutes is { } left ? now.AddMinutes(left) : null, _detector?.Stage,
+        (_descentWatch ??= new(Alerts)).Look(PlanFlown?.RequestId, minutes, minutes is { } left ? now.AddMinutes(left) : null, _detector?.Stage,
             OffNetworkAway && AwayOf(flight) is { Unasked: false }, now);
     }
 }

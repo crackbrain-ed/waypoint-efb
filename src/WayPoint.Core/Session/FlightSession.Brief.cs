@@ -67,7 +67,7 @@ public sealed partial class FlightSession
     /// <summary>Once when the plan is in, and at the top of descent, once more at another one after a change of level or a go-around; null in between. Only the destination's code is sent.</summary>
     public RealWeatherTicket? RealWeatherRequest(DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Open } flight || Plan?.Picked is not { } plan || HasLanded(flight) || KeptOut(ForecastId)) return null;
+        if (_flight is not { Status: FlightStatus.Open } flight || PlanFlown is not { } plan || HasLanded(flight) || KeptOut(ForecastId)) return null;
         var state = BriefOf(flight);
         if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Touching, state.Lying, state.Holding, state.Reading, state.Arrival) = (plan.RequestId, null, null, [], [], null, default, null);
         var descent = flight.Stages.Descends();
@@ -85,7 +85,7 @@ public sealed partial class FlightSession
 
     public void ApplyRealWeather(RealWeatherTicket ticket, RealWeatherRead read, DateTimeOffset now)
     {
-        if (_flight is not { } flight || flight.Id != ticket.FlightId || Plan?.Picked is not { } plan || plan.RequestId != ticket.RequestId) return;
+        if (_flight is not { } flight || flight.Id != ticket.FlightId || PlanFlown is not { } plan || plan.RequestId != ticket.RequestId) return;
         var state = BriefOf(flight);
         if (state.RequestId != ticket.RequestId || state.Reading.AtDescent && !ticket.AtDescent) return;
         state.Reading = state.Reading with { Tries = state.Reading.Tries + 1, Last = now, Over = read is { Forecasts: not null, AllWarnings: true } };
@@ -140,7 +140,7 @@ public sealed partial class FlightSession
     /// <summary>At the stand the brief goes with the clock: what it comes to tell is kept as well.</summary>
     private void KeepToldAtTheStand(DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Open } flight || _rowsUnread || Plan?.Picked is not { } plan || _detector?.Stage != FlightStage.Prepare && flight.Active) return;
+        if (_flight is not { Status: FlightStatus.Open } flight || _rowsUnread || PlanFlown is not { } plan || _detector?.Stage != FlightStage.Prepare && flight.Active) return;
         var state = BriefOf(flight);
         if (state.RequestId != plan.RequestId || state.Touching.Count == 0 || !RoughTold(state, plan, RouteOf(state, flight, plan, now)) || !KeptIsRead(flight, state)) return;
         Keep(flight, state, WithRough(state), now);
@@ -151,7 +151,7 @@ public sealed partial class FlightSession
     {
         KeepToldAtLanding(now);
         KeepToldAtTheStand(now);
-        if (_flight is not { Status: FlightStatus.Open, Active: true } flight || _rowsUnread || Plan?.Picked is not { } plan
+        if (_flight is not { Status: FlightStatus.Open, Active: true } flight || _rowsUnread || PlanFlown is not { } plan
             || !Reached(flight, FlightStage.Climb, FlightStage.Cruise, FlightStage.Descent, FlightStage.Approach) || HasLanded(flight)) return;
         var state = BriefOf(flight);
         if (!KeptIsRead(flight, state)) return;
@@ -199,7 +199,7 @@ public sealed partial class FlightSession
     /// <summary>Only by a wayPoint that was there before the landing: one started after it has not seen what was told.</summary>
     private void KeepToldAtLanding(DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Open or FlightStatus.Completed } flight || _rowsUnread || Plan?.Picked is not { } plan
+        if (_flight is not { Status: FlightStatus.Open or FlightStatus.Completed } flight || _rowsUnread || PlanFlown is not { } plan
             || _brief is not { KeptRead: true, Kept.AtLanding: null } state || state.FlightId != flight.Id
             || flight.Stages.FirstOrDefault(s => s.Stage == FlightStage.TaxiIn) is not { } landed) return;
         Keep(flight, state, state.Kept with { AtLanding = ToldFor(state, plan, landed.At ?? now, RouteOf(state, flight, plan, now) is not null) }, now);
@@ -250,7 +250,7 @@ public sealed partial class FlightSession
     private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)
     {
         if (flight.Status == FlightStatus.Completed) return (SummaryOf(flight, now), null);
-        if (flight.Status != FlightStatus.Open || flow?.Picked is not { } plan) return default;
+        if (flight.Status != FlightStatus.Open || flow?.Picked is null || PlanFlown is not { } plan) return default;
         var state = BriefOf(flight);
         var read = state.RequestId == plan.RequestId ? state.Read : null;
         var pickedAt = flow.Record?.PickedAt;
@@ -260,7 +260,7 @@ public sealed partial class FlightSession
                 return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure, read, ForBrief(flight, plan, now)), null);
             case FlightStage.Cruise:
                 (state.Arrival, state.Wind) = (null, null);
-                return (null, read is not null && PlannedOn(state, flight, plan, now) is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);
+                return (null, read is not null && !GoesElsewhere && PlannedOn(state, flight, plan, now) is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);
             case FlightStage.Descent or FlightStage.Approach:
                 // Close to the ground nothing changes under the pilot's eyes; a height that can't be read holds the whole approach.
                 // A box made before the first answer was in is no box to hold.
@@ -270,7 +270,7 @@ public sealed partial class FlightSession
                 var runway = RunwayOf(view.Network?.Arrival, plan.DestinationRunway, landing: true);
                 // A report that fails leaves the last line standing, with its time in the foot.
                 if (view.Weather?.Arrival is { Report: not null, Given: true } weather) state.Wind = (weather, runway);
-                return (state.Arrival = FlightBrief.Arriving(plan, pickedAt, HeldLanding(flight, plan, now) ?? now, state.Wind?.Weather, state.Wind?.Runway ?? runway, read), null);
+                return (state.Arrival = FlightBrief.Arriving(plan, pickedAt, HeldLanding(flight, plan, now) ?? now, state.Wind?.Weather, state.Wind?.Runway ?? runway, read, ofPlan: !GoesElsewhere), null);
             case FlightStage.TaxiIn:
                 // Until it is off the runway; after that it does not come back.
                 if (!(_sample?.GroundSpeedKt >= _stageRules.RollOutKt)) state.Arrival = null;

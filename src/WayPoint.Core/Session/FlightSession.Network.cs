@@ -176,7 +176,7 @@ public sealed partial class FlightSession
     {
         var view = Network?.View(
             plan.Picked, plan.Start, plan.StateOf(AskId.SubmitFiling), plan.Briefing(Moved(flight), now), flight.Id == _doneId,
-            Connector.Offer(plan.Picked), now);
+            Connector.Offer(plan.Picked), now, PlanFlown);
         if (view is null) return null;
         // "Online" alone is not enough: the data stays when the ID is removed, or another is saved after the flight.
         if (!KeptOut(On.Network) && view.State == "online" && Member is { } id && Network!.ConnectionOf(id) && OnNetwork.HasMap) view = view with { CanTrack = true };

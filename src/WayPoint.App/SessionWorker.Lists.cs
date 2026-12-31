@@ -335,6 +335,7 @@ internal static class CommandAnswers
         CommandResult.ReportYours => Failure(409, "report-yours", $"wayPoint can't press it now. Send it in {tracker ?? "your tracker"}."),
         CommandResult.TrackerOver => Failure(409, WayPoint.Plugins.ProgramNames.CountdownOver, $"That wait is over. Look in {tracker ?? "your tracker"}."),
         CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
+        CommandResult.GoingOver => Failure(409, "going-over", "That no longer applies. Look at the flight page."),
         CommandResult.NotOnline => new Named(409, "not-online", on => $"{on.Network} doesn't show you online now."),
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),
         CommandResult.NoticeOver => Failure(409, "notice-over", "That question is over. Nothing was started."),
