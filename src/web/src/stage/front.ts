@@ -17,3 +17,6 @@ export function frontNow(front: string | null, was: Marks, now: Marks): string |
   if (books && front !== 'makePlan') return null;
   return now.filing && !was.filing && front !== 'submitFiling' ? null : front;
 }
+
+/** Which emergency is on: two on one flight differ in when they began. */
+export const emergencyFrom = (s: Snapshot): string | null => live.emergency(s)?.from ?? null;

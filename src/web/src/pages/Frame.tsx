@@ -5,12 +5,15 @@ import { nowOf } from '../stage/model.ts';
 import { Icon } from '../ui/base/Icon.tsx';
 import { MoreList } from '../ui/base/MoreList.tsx';
 import { Popover } from '../ui/overlay/Popover.tsx';
-import { Header, type Out } from '../ui/shell/Header.tsx';
+import { Header, type HeaderProps, type Out } from '../ui/shell/Header.tsx';
 import { yourTime } from '../wire/format.local.ts';
 import type { Told } from './registry.ts';
 
 /** "More", at the end of every head: LineApp gives it, so that no page has to. */
 export const HeadMore = createContext<ReactNode>(null);
+
+/** How the flight goes, where that is not as planned: LineApp gives it. */
+export const HeadSign = createContext<HeaderProps['sign']>(undefined);
 
 /** The lines about wayPoint itself, over every head: LineApp gives them. */
 export const HeadLines = createContext<ReactNode>(null);
@@ -35,7 +38,7 @@ export function Head({ told, lost, net, outs, chosen }: { told: Told; lost: bool
   return (
     <>
       {useContext(HeadLines)}
-      <Header callsign={callsign ?? undefined} route={route} meta={meta || undefined} clock={clock} clockMore={yours.press} old={lost} net={net} outs={outs} more={useContext(HeadMore) ?? undefined} />
+      <Header callsign={callsign ?? undefined} route={route} meta={meta || undefined} clock={clock} clockMore={yours.press} old={lost} net={net} outs={outs} sign={useContext(HeadSign)} more={useContext(HeadMore) ?? undefined} />
       {yours.list}
     </>
   );

@@ -2,6 +2,7 @@
 import { document, source } from '../dom.ts';
 import { openMore, refusedKey } from '../aroundViews.ts';
 import type { Scene } from '../coverage.ts';
+import { emergency } from '../emergencyViews.ts';
 import { openLine, tick } from '../line.ts';
 import { load } from '../snapshots.ts';
 import { locked, openStanding, otherHasHand, standing, start } from '../standing.ts';
@@ -25,6 +26,11 @@ export default async function around(): Promise<Scene[]> {
       add(`More with ${name}, on ${place}`, place);
       end();
     }
+    const urgent = await openLine(emergency(load('vatsim-cruise')), { lock: { here: place } });
+    add(`an emergency, on ${place}`, place);
+    urgent.page.click('[data-press="emg.sign"]');
+    add(`an emergency, its sign, on ${place}`, place);
+    urgent.end();
     // A page whose code does not come.
     const entry = entryFor('start')!, real = entry.load;
     entry.load = () => Promise.reject(new Error('404'));

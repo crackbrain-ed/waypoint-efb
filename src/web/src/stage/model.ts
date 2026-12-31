@@ -11,6 +11,7 @@ import { climb } from './climb.ts';
 import { cruise } from './cruise.ts';
 import { dispatch, withCall, withStep, type StageAsk, type StageQuestion } from './dispatch.ts';
 import { approach, descent } from './descent.ts';
+import { withEmergency } from './emergency.ts';
 import type { Ending } from './dialogs.ts';
 import type { LineModel } from './linePlace.ts';
 import type { StageList } from './more.ts';
@@ -56,6 +57,8 @@ export interface StageDrawing {
   route?: number | null;
   /** While Dispatch runs: the flight that a press beside the step stops, after its question. */
   stop?: Ending | null;
+  /** Nothing stands under the line: no airports, no weather, no notes. */
+  bare?: true;
 }
 /** What is no stage of a flight that goes on is not built here. */
 export type StageModel = { built: false; stage: ScreenStage } | ({ built: true; stage: ScreenStage } & StageDrawing);
@@ -69,7 +72,7 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
   const stage = screenStage(s), drawn = elsewhere(s) ? null : built[stage]?.(s, page);
   if (!drawn) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  return { built: true, stage, ...withMenu(s, page, withCall(early ?? withStep(s, page, drawn))) };
+  return { built: true, stage, ...withEmergency(s, page, withMenu(s, page, withCall(early ?? withStep(s, page, drawn)))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */

@@ -46,7 +46,7 @@ public sealed partial class FlightSession
 
     /// <summary>The window's form still holds this flight: what it was filled in with, judged again.</summary>
     public bool StillPlans(PlanJob job) =>
-        WindowWanted(job.FlightId) && _plan is { } plan && _flight is { } flight && Planner.Making is { } making && making.Plugin == job.On.Plugin
+        !EmergencyOn && WindowWanted(job.FlightId) && _plan is { } plan && _flight is { } flight && Planner.Making is { } making && making.Plugin == job.On.Plugin
         && PlanMaking.StillHolds(job.Fields, making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe));
 
     /// <summary>The one press is in the file: made, or allowed and still to go to the page.</summary>
@@ -67,7 +67,7 @@ public sealed partial class FlightSession
     /// </summary>
     public bool MayPress(string id, DateTimeOffset now)
     {
-        if (!WindowWanted(id) || _plan is not { Pressed: false } plan) return false;
+        if (EmergencyOn || !WindowWanted(id) || _plan is not { Pressed: false } plan) return false;
         // Switched off since the window opened: the press is the pilot's.
         if (!MakesPlan)
         {

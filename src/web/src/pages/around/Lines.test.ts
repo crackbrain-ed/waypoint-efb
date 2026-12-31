@@ -48,8 +48,8 @@ test('Take over here asks the core, and what it refuses stands in the line', asy
   const { find, press, sent, end } = await openStanding({ told: start({ hand: 'other' }) });
   await press('hand.take');
   assert.equal(sent[0].url, '/api/hand');
-  await sent[0].answer({ error: { code: 'hand-busy', message: 'The other wayPoint is pressing or sending now. Take over when it is done.' } }, 409);
-  assert.match(find('.wl-banner').textContent!, /Take over when it is done\./);
+  await sent[0].answer({ error: { code: 'hand-busy', message: 'The other wayPoint is pressing, sending or in an emergency. Take over when that is over.' } }, 409);
+  assert.match(find('.wl-banner').textContent!, /Take over when that is over\./);
   end();
 });
 

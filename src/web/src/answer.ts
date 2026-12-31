@@ -153,6 +153,7 @@ export const postKeepOpen = (round: number) => post<Snapshot>('/api/closing/keep
 
 /** "Leave it to me", for the countdown that was shown. */
 export const postLeave = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/pegasus/leave`, { round });
+export const postEmergency = (flightId: string, on: boolean) => post<Snapshot>(`/api/flights/${flightId}/emergency/${on ? 'on' : 'off'}`);
 export const postStopVPilot = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stop`, { round });
 /** The same, by the role of the program that connects: the pages name no product. */
 export const postStopClient = postStopVPilot;

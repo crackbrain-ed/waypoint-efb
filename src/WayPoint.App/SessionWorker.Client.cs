@@ -62,13 +62,13 @@ public sealed partial class SessionWorker
     private void EndSending()
     {
         if (_sending is not { Unwanted: false } sending || _session.StillWants(sending.FlightId, sending.Command.Connect, sending.Plan)) return;
-        if (sending.Command.Connect && sending.TakeBack())
+        if ((sending.Command.Connect || _session.EmergencyOn) && sending.TakeBack())
         {
             _sending = null;
             // What waits for it goes on elsewhere, not here on the channel.
             _ = sending.TakenBack.CancelAsync();
-            _log?.Invoke("The connect was taken back before it was sent.");
-            _session.NotSent(sending.FlightId, true, _source.Clock.GetUtcNow());
+            _log?.Invoke($"The {(sending.Command.Connect ? "connect" : "disconnect")} was taken back before it was sent.");
+            _session.NotSent(sending.FlightId, sending.Command.Connect, _source.Clock.GetUtcNow());
         }
         else sending.Unwanted = true;
     }
@@ -185,7 +185,7 @@ public sealed partial class SessionWorker
         ClientCommand? command = null;
         var answer = await Command((s, now) =>
         {
-            if (disconnect && !_hasHand) return CommandResult.OtherHasHand;
+            if (disconnect && NoAct is { } not) return not;
             (var result, command) = s.FlyOn(id, disconnect && parts is not null, now,
                 parts?.Clock.GetElapsedTime(_clientFrom) ?? default, parts?.Link.State ?? new ClientState.None());
             return result;
@@ -212,6 +212,10 @@ public sealed partial class SessionWorker
         catch (Exception e) { _log?.Invoke($"Disconnecting {parts.Name} failed: {e.GetType().Name}"); }
     }
 
+    /// <summary>The pilot's word that it is an emergency, or that it is over. Taken only where the acts are held by it.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> EmergencyAsync(string id, bool on) =>
+        Command((s, now) => _hasHand ? s.Emergency(id, on, now) : CommandResult.OtherHasHand);
+
     /// <summary>"Connect anyway", while another pilot is online with the callsign.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> ConnectAnywayAsync(string id) =>
         HandCommand((s, _) => s.ConnectAnyway(id));
@@ -222,7 +226,9 @@ public sealed partial class SessionWorker
     /// <summary>A press in the bar of a time away. What it asks of the client goes at once, in a turn of its own.</summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> AwayAsync(string id, AwayPress press)
     {
-        var answer = await HandCommand((s, now) => s.PressAway(id, press, now));
+        // These only stop something.
+        var stops = press is AwayPress.Stay or AwayPress.Cancel or AwayPress.End;
+        var answer = await Command((s, now) => (stops && _hasHand ? null : NoAct) ?? s.PressAway(id, press, now));
         _ = PollClientAsync();
         return answer;
     }

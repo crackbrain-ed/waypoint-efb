@@ -79,6 +79,7 @@ public sealed partial class FlightSession
                 Approach = ApproachOf(debrief.Figures, rows),
                 Real = RealOf(flight, rows, kept, metrics),
                 Rejected = RejectedOf(store.LoadEvents(id), rows),
+                Emergencies = flight.State.Emergencies?.Select(e => new EmergencySpan(e.From, e.To, e.By)).ToList(),
                 KeptPlaces = KeptPlaces(flight), GoingTo = GoingToNow(flight, plan),
             });
         }

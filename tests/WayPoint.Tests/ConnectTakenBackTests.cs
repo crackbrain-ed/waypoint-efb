@@ -228,6 +228,46 @@ public sealed class ConnectTakenBackTests
         await Says("away");
     }
 
+    [Fact]
+    public async Task An_emergency_takes_a_disconnect_back_and_refuses_every_press_that_acts()
+    {
+        await using var run = await Started();
+        await run.Filed();
+        await run.Turns(1);
+        await run.Counting("connect");
+        await run.Host.Ok($"/api/flights/{run.Id}/vpilot/stop", new { round = (await run.Round("connect"))!.Value });
+        run.VPilot.Say(new VPilotState.Connected("XAMPLE1", "XTWN"));
+        run.Vatsim.Connected = run.Vatsim.Filed;
+        await run.Sim(1450);
+        await run.Host.PollNetwork();
+        await run.Turns(1);
+        var send = new HeldSend(run, Capability.Disconnect);
+        await run.Host.Ok($"/api/flights/{run.Id}/away/leave");
+        if ((await run.Host.State()).GetProperty("flight").TryGetProperty("away", out var asked) && asked.GetProperty("step").GetString() == "asking") await run.Host.Ok($"/api/flights/{run.Id}/away/now");
+        try
+        {
+            await send.Reached();
+            await run.Host.Ok($"/api/flights/{run.Id}/emergency/on");
+        }
+        finally { await send.GoOn(); }
+        await run.Turns(20);
+        Assert.Empty(run.VPilot.Sent);
+        async Task Refused(string path, object? body = null)
+        {
+            var (status, answer) = await run.Host.Post(path, body ?? new { });
+            Assert.Equal((path, System.Net.HttpStatusCode.Conflict, "held-by-emergency"), (path, status, answer.Code()));
+        }
+        foreach (var path in new[] { "plan/open", "booking/retry", "filing/open", "starting/anyway", "starting/rest", "away/back", "vpilot/anyway", "vpilot/again" }) await Refused($"/api/flights/{run.Id}/{path}");
+        await Refused($"/api/flights/{run.Id}/next", new { disconnect = true });
+        await Refused("/api/flights", new { scenario = "justFly" });
+        foreach (var path in new[] { "found/go-on", "airline/choose" }) await Refused($"/api/{path}");
+        await Refused("/api/airline/jumpseat", new { icao = "EDDF" });
+        foreach (var press in new[] { "stay", "cancel", "end" }) Assert.DoesNotContain("held-by-emergency", $"{(await run.Host.Post($"/api/flights/{run.Id}/away/{press}")).Body}");
+        await run.Host.Ok($"/api/flights/{run.Id}/emergency/off");
+        await run.Turns(20);
+        Assert.Empty(run.VPilot.Sent);
+    }
+
     /// <summary>K15b.3: a disconnect the pilot pressed is not taken back. It goes out, and "off" is answered after it.</summary>
     [Fact]
     public async Task A_pressed_disconnect_goes_out_before_the_switch_that_goes_off_answers()

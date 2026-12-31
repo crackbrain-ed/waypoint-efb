@@ -442,6 +442,8 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/away/{press}", async (string id, string press) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<AwayPress>(press, true, out var named)
                 ? Answer(await worker.AwayAsync(id, named)) : Refusal(CommandResult.AwayOver));
+        app.MapPost("/api/flights/{id}/emergency/{turn}", async (string id, string turn) => turn is "on" or "off"
+            ? Answer(await worker.EmergencyAsync(id, turn == "on")) : Refusal(CommandResult.NoEmergency));
         // The airport and the time of the question that was seen: an answer to another one is refused.
         app.MapPost("/api/flights/{id}/going/{press}", async (string id, string press, HttpRequest request) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<GoingPress>(press, true, out var named) && await Body<GoingBody>(request) is { } said

@@ -218,6 +218,20 @@ public sealed partial class GoingTests : PlanSessionSetUp
     }
 
     [Fact]
+    public void In_an_emergency_the_question_is_gone_and_no_new_one_comes()
+    {
+        Begin();
+        UpTo(30000);
+        Fly(8, 90);
+        Fly(4, 270, -1000);
+        Assert.NotNull(Ask);
+        Assert.Equal(CommandResult.Ok, _session.Emergency(_session.FlightId!, true, At(_t)));
+        Assert.Null(Ask);
+        Fly(4, 270);
+        Assert.Null(Ask);
+    }
+
+    [Fact]
     public void It_goes_when_the_aircraft_flies_on_and_is_not_asked_again()
     {
         Begin();

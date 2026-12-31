@@ -96,7 +96,7 @@ export function useEarly(actions: Actions, id: SentId): string | null {
 }
 
 /** Their controls are in a menu or a list that has closed by then, or are gone with the state that had them. */
-const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 'dis.read'];
+const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 'dis.read', 'emg.turn'];
 /** A sentence of the model as it is drawn. */
 export const sentenceProps = ({ text, second, ends, ...s }: StageSentence, lost: boolean, little = false): SentenceProps => ({ ...s, second: little && ends ? undefined : second, work: !lost, children: text });
 export const drawSentence = (said: StageSentence, lost: boolean): ReactNode => <Sentence {...sentenceProps(said, lost)} />;

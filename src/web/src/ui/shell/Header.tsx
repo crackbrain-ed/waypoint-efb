@@ -21,6 +21,8 @@ export interface HeaderProps {
   net?: ReactNode;
   /** Only those that can be used now. A narrow window does not draw them: there the menu of the online state has them. */
   outs?: Out[];
+  /** How the flight goes, where that is not as planned. On a phone it stands under the clock, `apart` on a line of its own there. */
+  sign?: { icon: string; text: string; tone: string; apart?: boolean; wire: string; press: string; open: boolean; onPress: (from: HTMLElement) => void };
   /** One quiet press at the end, before the clock. */
   more?: ReactNode;
 }
@@ -35,16 +37,17 @@ function Way({ out }: { out: Out }) {
 }
 
 /** One line that never breaks: what gives way is the airline, then on a phone the end of a very wide callsign, never the clock. */
-export function Header({ callsign, route, meta, clock, clockMore, old = false, net, outs = [], more }: HeaderProps) {
+export function Header({ callsign, route, meta, clock, clockMore, old = false, net, outs = [], sign, more }: HeaderProps) {
   const time = { className: 'wl-header__clock', 'data-v': 'head.clock', 'data-state': old ? 'stale' : undefined }, narrow = useOutsInMenu();
   return (
-    <header className="wl-header" data-align="left">
+    <header className="wl-header" data-align="left" data-apart={sign?.apart || undefined}>
       {callsign && <span className="wl-header__id" data-v="head.callsign">{callsign}</span>}
       {route && <span className="wl-header__route" data-v="head.route">{route}</span>}
       {net}
-      {meta && <span className="wl-header__meta" data-v="head.meta">{meta}</span>}
+      {meta && !(sign && narrow) && <span className="wl-header__meta" data-v="head.meta">{meta}</span>}
       {!narrow && outs.length > 0 && <span className="wl-header__outs">{outs.map((out) => <Way key={out.press} out={out} />)}</span>}
       <span className="wl-header__end" data-align="right">
+        {sign && <button type="button" className="wl-header__sign" data-tone={sign.tone} data-v={sign.wire} data-press={sign.press} aria-haspopup="dialog" aria-expanded={sign.open} onClick={(e) => sign.onPress(e.currentTarget)}><Icon name={sign.icon} size={18} />{sign.text}<Icon name="chevron-down" size={18} /></button>}
         {more && <div className="wl-header__more">{more}</div>}
         {clock && (clockMore ? <button type="button" {...time} data-press={clockMore.press} aria-haspopup="dialog" aria-expanded={clockMore.open} onClick={(e) => clockMore.onPress(e.currentTarget)}>{clock}<span className="wl-said">, {clockMore.name}</span></button> : <span {...time}>{clock}</span>)}
       </span>

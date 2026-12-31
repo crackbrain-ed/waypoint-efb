@@ -170,6 +170,7 @@ const NEWS: readonly PageId[] = ['flows', 'logbook', 'settings'];
 export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
   if (at.page === 'firstRun') return at.lost ? [] : unread(s, at);
   if (at.lost) return at.page === 'flight' ? [] : lostLines(s);
+  if (live.emergency(s)) return [...unread(s, at), ...recorder(s, at)];
   // One of the two: a newer wayPoint goes first. The tablet does not show that one, so there it does not stand in the way either.
   const news = () => (at.tablet ? null : update(s, at.place) ?? (at.place === 'pc' ? null : named(s))) ?? apps(s, at);
   return [
