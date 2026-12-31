@@ -296,6 +296,7 @@
   "int.resume",
   "line.apps",
   "line.more",
+  "line.whole",
   "lock.input",
   "lock.pin",
   "lock.unlock",

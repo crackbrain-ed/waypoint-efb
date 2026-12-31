@@ -44,7 +44,7 @@ test('risk 3: once the core is lost no press of the flight can be used, nothing 
   page.update(load('vatsim-cruise'), true);
   await shown(page);
   const buttons = page.all('.wl-button[data-press]') as HTMLButtonElement[];
-  assert.ok(buttons.length > 0 && buttons.filter((b) => !['line.more', 'more.open'].includes(b.dataset.press!)).every((b) => b.disabled || b.closest('.wl-header')), buttons.map((b) => b.outerHTML).join('\n'));
+  assert.ok(buttons.length > 0 && buttons.filter((b) => !['line.more', 'line.whole', 'more.open'].includes(b.dataset.press!)).every((b) => b.disabled || b.closest('.wl-header')), buttons.map((b) => b.outerHTML).join('\n'));
   for (const b of buttons) if (b.dataset.press?.startsWith('away.')) page.click(b);
   assert.equal(sent.length, 0);
   assert.ok(page.all('.wl-value[data-v^="air."], .wl-lead-value').every((v) => v.dataset.state === 'stale'));

@@ -196,7 +196,7 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
   const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 20) * 2);
   // A stop near the edge of the window has the whole of its button in it, and none reaches over the presses above the line.
   // The list of a stop that is looked at stands beside the place it goes to.
-  const pressed = (look?.part === 'leg' ? goal : all).stops.filter((s) => s.stop.press), unseen = model.nodes.filter((n) => n.press && !pressed.some((s) => s.stop.id === n.id)), up = lifted(pressed), whole = (left: number) => Math.min(size.width - HIT / 2, Math.max(HIT / 2, left));
+  const pressed = (look?.part === 'leg' ? goal : all).stops.filter((s) => s.stop.press), unplaced = model.nodes.filter((n) => n.press && !pressed.some((s) => s.stop.id === n.id)), up = lifted(pressed), whole = (left: number) => Math.min(size.width - HIT / 2, Math.max(HIT / 2, left));
   const places = pressed.map(({ x: left, y: top }, i) => ({ x: whole(left), y: Math.max(HIT / 2, up[i] ? top - HIT / 2 : top) })), crowd = crowds(places).map((all) => all.map((i) => pressed[i].stop.id));
   // A stop that leaves the picture with the focus on it gives it to the nearest that stays.
   const svg = useRef<SVGSVGElement>(null), focused = document.activeElement?.matches('.wl-line__press') ? parseFloat((document.activeElement as HTMLElement).style.left) : null;
@@ -233,7 +233,7 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
         <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} data-stop={stop.id} data-crowd={crowd[i].join(' ') || undefined} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
           style={{ left: places[i].x, top: places[i].y, zIndex: up[i] ? 1 : 2 }} onClick={(e) => stop.press!.run(e.currentTarget, crowd[i])} />
       ))}
-      {unseen.length > 0 && <ul className="wl-said">{unseen.map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>}
+      {unplaced.length > 0 && <ul className="wl-said" style={{ top: 0 }}>{unplaced.map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>}
       {apps && all.apps && <div className="wl-line__apps" style={all.apps}><AppStrip {...apps} /></div>}
       {steps && all.steps && (
         <div className="wl-line__steps" style={{ top: all.steps.top, maxWidth: all.steps.width, ...(all.steps.flip ? { right: view.width - all.steps.left - all.steps.width } : { left: all.steps.left }) }}>

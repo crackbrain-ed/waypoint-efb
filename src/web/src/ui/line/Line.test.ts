@@ -475,12 +475,13 @@ test('the line asks for the room its small steps need, the same however high the
 
 const WHOLE = { from: -1.3, to: 16, rise: 1.05, part: 'whole' as const };
 test('a look at the whole flight and back is each one soft move, at once in still mode, and the room of the line stays', () => {
-  const c = clocked(), more = (look: object | null, still = false) => ({ clock: c.clock, moment: at('a'), look, still, steps: STAGES.cruise.steps }), leg = onLeg(6, 4.4, 8.2), { place, again } = draw(line(leg, more(null))), was = planeAt(place), high = () => place.querySelector<HTMLElement>('.wl-line__room')!.style.minHeight, room = high();
+  const c = clocked(), more = (look: object | null, still = false) => ({ clock: c.clock, moment: at('a'), look, still, steps: { ...STAGES.book.steps!, under: 'aircraft' } }), leg = onLeg(6, 4.4, 8.2), { place, again } = draw(line(leg, more(null))), was = planeAt(place), high = () => place.querySelector<HTMLElement>('.wl-line__room')!.style.minHeight, room = high();
   const near = (ms: number) => assert.ok(Math.abs(ms - MOVE) <= 80, `${ms}`);
   again(line(leg, more(WHOLE)));
   assert.equal(planeAt(place), was);
   near(run(c));
   assert.notEqual(planeAt(place), was);
+  assert.ok(room);
   assert.equal(high(), room);
   again(line(leg, more(null)));
   near(run(c));
