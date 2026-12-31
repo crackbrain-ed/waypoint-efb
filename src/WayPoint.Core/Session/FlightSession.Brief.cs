@@ -321,10 +321,12 @@ public sealed partial class FlightSession
     /// <summary>The runway the ATIS names, the plan's where it names several; else the plan's.</summary>
     private static BriefRunway? RunwayOf(AirportNetworkView? airport, string? ofPlan, bool landing)
     {
-        var planned = airport?.PlannedRunway ?? ofPlan;
-        if (airport?.Atis is { State: "online" } atis && (landing ? atis.Landing : atis.Departure) is { Count: > 0 } told) return new(planned is not null && told.Contains(planned) ? planned : told[0], true);
-        return planned is null ? null : new(planned, false);
+        IReadOnlyList<string> told = airport?.Atis is { State: "online" } atis ? landing ? atis.Landing : atis.Departure : [];
+        return RunwayOf(told, airport?.PlannedRunway ?? ofPlan);
     }
+
+    private static BriefRunway? RunwayOf(IReadOnlyList<string> told, string? planned) =>
+        told.Count > 0 ? new(planned is not null && told.Contains(planned) ? planned : told[0], true) : planned is null ? null : new(planned, false);
 
     /// <summary>Made from the same debrief as the debrief page and Insights, once; a failed read, and one without the plan that is there, is tried again later.</summary>
     private BriefView? SummaryOf(StoredFlight flight, DateTimeOffset now)

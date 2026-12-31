@@ -67,11 +67,21 @@ function atWork(all: Service[], late: boolean): StageSentence | null {
   return { tone: 'working', icon: shown[first.id].icon, text, second: say('If {handling} asks, answer it in the sim.'), ...(share != null && { share }) };
 }
 
+/** Its pushback before the aircraft moves: it comes after the loading. */
+function pushes(s: Snapshot): StageSentence | null {
+  const pushback = live.loading(s)?.pushback;
+  return pushback ? { tone: 'working', icon: 'off-blocks', text: say(pushback === 'called' ? '{handling} is called for the pushback.' : '{handling} has begun the pushback.'), second: say('If {handling} asks, answer it in the sim.') } : null;
+}
+
 /** "Loaded" only where every service was read as done. Late, and with less than that read, the value says all there is. */
 function next(s: Snapshot, all: Service[], late: boolean): StageSentence | null {
   const plain = (text: string): StageSentence => ({ tone: 'plain', icon: 'stage-prepare', text });
   if (live.start(s)?.scenario === 'justFly') return plain('Load any aircraft anywhere.');
-  if (all.some((x) => x.state === 'notYet')) return plain(say('Call {handling} in the sim when you are ready to load.'));
+  if (all.some((x) => x.state === 'notYet')) {
+    const call = say('Call {handling} in the sim when you are ready to load.');
+    // It is asked only until an engine runs or the aircraft moves: after that its word is an old one.
+    return live.loading(s)?.preparing && !live.active(s) ? { ...plain(say('{loading} is preparing.')), second: call } : plain(call);
+  }
   if (!live.plan(s) || !hasPlan(live.start(s)?.scenario)) return null;
   return all.length === 3 && all.every((x) => x.state === 'done') ? plain('Loaded. Push back when cleared.') : late ? null : plain('Push back when cleared.');
 }
@@ -91,7 +101,7 @@ export function prepare(s: Snapshot, page: Page): StageDrawing {
   const off = untilOffBlocks(s, page, (late) => ({ title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [aboutTime(late ? LATE : COUNTDOWN)])] })), late = !!off?.under;
   const list: StageList = { title: 'On stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s).filter((r) => !(['more.pax', 'more.fuel.block'].includes(r.wire) && onTop.has(r.text)))], ...readAgain(s, page) };
   return drawingOf(s, page, {
-    says: [atWork(all, late) ?? (loaded ? next(s, all, late) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
+    says: [(loaded ? pushes(s) : null) ?? atWork(all, late) ?? (loaded ? next(s, all, late) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
     values: [off, of('boarding'), of('fuel'), of('cargo'), use],
     place: { at: AT_STAND, placed: true, stands: loaded }, shape: { before: beforeOf(s, page), camera: OUT, own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });

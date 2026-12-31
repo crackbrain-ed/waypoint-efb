@@ -282,6 +282,11 @@ public sealed class NetworkFlowTests
         Assert.Equal([new("XEXA Tower", "120.500"), new OnlineView("XEXA_X_CTR", "128.000")], view.Departure.Online!);
         Assert.Equal(("none", (bool?)null), (view.Arrival!.Atis.State, view.Arrival.SameAsPlan));
         Assert.Equal("cantTell", View(70.1).Departure.Atis.State);
+        Assert.Equal(["16"], _flow.DepartureRunways("XEXA", At(10)));
+        Assert.Empty(_flow.DepartureRunways("XEXB", At(10)));
+        Assert.Empty(_flow.DepartureRunways("XEXA", At(70.1)));
+        _flow.Apply(new(Atis: new NetworkRead<AtisList>.Got(new([new("XEXA_D_ATIS", "XEXA", AtisFor.Departure, "D", "DEPARTURE RUNWAY 34.")]), At(71))), Id, Plan, At(71));
+        Assert.Equal(["34"], _flow.DepartureRunways("XEXA", At(71)));
     }
 
     [Fact]
