@@ -1006,6 +1006,13 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (Task.WaitAny([saved], EndWaitedFor) != 0) _log?.Invoke("The save before closing takes longer.");
     }
 
+    /// <summary>Saves all there is, and says what is lost if wayPoint ends now; null for nothing.</summary>
+    public Task<string?> NotSavedAsync() => Command((s, now) =>
+    {
+        s.Shutdown(now);
+        return s.NotSaved is { } flight ? ExitQuestion.NotSaved(flight.LastSavedAt, now) : null;
+    });
+
     /// <summary>One that failed is told, one that hangs is left behind: neither keeps the last save from being made.</summary>
     private async Task Ended(params Task[] parts)
     {

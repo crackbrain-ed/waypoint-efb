@@ -640,6 +640,10 @@ public sealed class WiringTests : IDisposable
         Assert.Equal(["Application.Exit", "Environment.Exit"], Regex.Matches(Sources().Single(s => s.Name == "CrashLine.cs").Text, ends).Select(m => m.Value));
         Assert.Single(Regex.Matches(Sources().Single(s => s.Name == "TrayIcon.cs").Text, ends));
         Only(@"Application\.Restart");
+        // Exit, an update, a reset and Windows go one way, which first tells the run that watches for a crash.
+        Assert.Matches(@"_comeback\?\.Leave\(\);\s+post\(TrayIcon\.End\);", Assert.Single(Sources(), s => s.Name == "Program.cs").Text);
+        Only(@"TrayIcon\.End\b", "Program.cs");
+        Assert.Single(Regex.Matches(Assert.Single(Sources(), s => s.Name == "Program.cs").Text, @"TrayIcon\.End\b"));
         // With a form the program would end when the form closes.
         // The one form with a loop is the splash: on a background thread of its own, which ends with it and holds no program open.
         Only(@"Application\.Run\((?!\))", "Splash.cs");
@@ -655,7 +659,11 @@ public sealed class WiringTests : IDisposable
     public void Nothing_starts_or_writes_programs()
     {
         // AppRestart starts wayPoint itself again after a reset.
-        Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs", "WindowsElevatedClose.cs", "BackupService.cs");
+        Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs", "WindowsElevatedClose.cs", "BackupService.cs", "Comeback.cs");
+        // Both of them start this run's own file and nothing that is named or looked for.
+        Assert.Equal(2, Regex.Matches(Sources().Single(s => s.Name == "Comeback.cs").Text, @"Process\.Start").Count);
+        Assert.Equal(["new ProcessStartInfo(program!)", "new ProcessStartInfo(program)"], Regex.Matches(Sources().Single(s => s.Name == "Comeback.cs").Text, @"new ProcessStartInfo\([^)]*\)").Select(m => m.Value));
+        Assert.Contains("Again(Environment.ProcessPath!, its)", Sources().Single(s => s.Name == "Comeback.cs").Text);
         // The backups: Windows' own Explorer on their folder, once in the file and nothing else.
         var backups = Sources().Single(s => s.Name == "BackupService.cs").Text;
         Assert.Single(Regex.Matches(backups, @"Process\.Start"));

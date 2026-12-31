@@ -47,7 +47,9 @@ public sealed class CrashLineTests : IDisposable
     {
         var (before, after) = (await Run(where, "off", "quit"), await Run(where, "on", "quit"));
         Assert.Contains("example crash", before.Dialog);
-        Assert.Equal((before.Code, before.Dialog, before.Said), (after.Code, after.Dialog, after.Said));
+        Assert.Equal((before.Code, before.Dialog, before.Said), (after.Code, after.Dialog, after.Said.Replace($"quit is wanted{Environment.NewLine}", "")));
+        // The pilot's own end: wayPoint stays closed.
+        Assert.Contains("quit is wanted", after.Said);
         Assert.DoesNotContain("Crashed", before.Log);
         Assert.False(LastRun.Parse(before.Log).Crashed);
         Assert.Contains("Crashed: System.InvalidOperationException: example crash", after.Log);
@@ -99,6 +101,15 @@ public sealed class CrashLineTests : IDisposable
         Assert.Contains("example crash", window.Dialog);
         Assert.Equal(0, window.Code);
         Assert.DoesNotContain("Stopped.", window.Log);
+    }
+
+    [Fact]
+    public void A_path_in_a_crash_names_no_user()
+    {
+        var own = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var log = new List<string>();
+        CrashLine.Written(new IOException($@"'{own}\AppData\a.txt' and 'D:\Users\Zorvak Q\b.txt' and C:/users/zorvak/c.txt are in use."), log.Add, null);
+        Assert.Equal(@"Crashed: System.IO.IOException: '%USERPROFILE%\AppData\a.txt' and 'D:\Users\...\b.txt' and C:/users/.../c.txt are in use.", Assert.Single(log));
     }
 
     /// <summary>Windows Forms touched before the DPI mode must not cost the program its own.</summary>

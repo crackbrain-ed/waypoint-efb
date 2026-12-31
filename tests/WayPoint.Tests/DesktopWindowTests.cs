@@ -187,6 +187,33 @@ public sealed class DesktopWindowTests : IDisposable
     }
 
     /// <summary>C2.4: a notification pressed while the first window is still loading, as after a start in the tray, opens what it is about.</summary>
+    /// <summary>An update and Windows end it as they end every window: nothing in it holds them.</summary>
+    [RuntimeFact]
+    public async Task The_question_before_an_exit_keeps_wayPoint_open_by_every_key_and_holds_no_end()
+    {
+        foreach (var (press, exits) in new (Action<Form>, bool)[]
+        {
+            (f => f.AcceptButton!.PerformClick(), false), (f => f.CancelButton!.PerformClick(), false), (f => f.Close(), false),
+            (f => Buttons(f).Single(b => b.Text == "Exit wayPoint").PerformClick(), true),
+        })
+        {
+            var asked = Task.Run(() => _rig.On(() => ExitWindow.Ask(["What came after is lost."])));
+            Form? Found() => Application.OpenForms.OfType<ExitWindow>().FirstOrDefault(f => f.Visible);
+            await DesktopRig.Until(() => Found() is not null, "the question");
+            var form = Found()!;
+            form.Invoke(() =>
+            {
+                Assert.Equal(["Exit wayPoint?", "What came after is lost."], All(form).OfType<Label>().Select(l => l.Text));
+                Assert.Equal(["Keep wayPoint open", "Exit wayPoint"], Buttons(form).Select(b => b.Text));
+                Assert.All(Buttons(form), b => Assert.True(form.ClientRectangle.Contains(form.RectangleToClient(b.RectangleToScreen(b.ClientRectangle)))));
+                press(form);
+            });
+            Assert.Equal(exits, await asked.WaitAsync(Support.Hung));
+        }
+        static IEnumerable<Control> All(Control c) => c.Controls.Cast<Control>().SelectMany(k => All(k).Prepend(k));
+        static IEnumerable<Button> Buttons(Control c) => All(c).OfType<Button>();
+    }
+
     [RuntimeFact]
     public async Task What_the_page_is_told_waits_until_it_is_drawn()
     {

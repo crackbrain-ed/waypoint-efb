@@ -626,6 +626,10 @@ public class WebServerTests
         var (status, body) = await Post(host, $"/api/flights/{id}/end", question: question);
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable"), (status, Code(body)));
         Assert.Equal("failed", (await host.State()).GetProperty("recorder").GetProperty("state").GetString());
+        Assert.Contains("wayPoint keeps trying", await host.Worker.NotSavedAsync());
+        await using var saves = await Host.Start(new InterruptedSource());
+        await WaitForInterrupted(saves);
+        Assert.Null(await saves.Worker.NotSavedAsync());
     }
 
     [Theory]
