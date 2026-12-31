@@ -142,7 +142,7 @@ function under(data: Data, box: Box) {
 
 /** The key names what is drawn. The sign of one beyond the drawing stands beside its sentence. */
 const signsOf = (signs: RunwayViewProps['signs']) => (data: Data): Signs => {
-  const all = placed(data), newest = data.landings.at(-1), older = all.filter((l) => l !== newest), points = all.filter((l) => !isAcross(l)), air = airOf(data), across = (last: boolean) => ({ drawn: <Across x={12} top={1} bottom={15} newest={last} />, air: 4 });
+  const all = placed(data), newest = data.landings.at(-1), older = all.filter((l) => l !== newest), points = all.filter((l) => !isAcross(l)), air = airOf(data), across = (last: boolean) => ({ drawn: <Across x={12} top={1} bottom={15} newest={last} />, air: 10 });
   return [
     ...(air && blows(air) ? [{ kind: { drawn: <WindSign /> }, text: air.text }] : []),
     ...(all.some((l) => l === newest) && older.length ? [{ kind: isAcross(newest as Placed) ? across(true) : { drawn: <><Dot x={12} y={8} kind="in" size={data.chosen === undefined ? 3.5 : 5} newest />{data.chosen === undefined && around(12, 8, 7)}</>, air: data.chosen === undefined ? 4 : 6 }, text: signs.newest }] : []),

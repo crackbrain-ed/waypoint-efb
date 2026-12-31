@@ -80,7 +80,7 @@
     .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
     .wl-app-shell__stage[data-before] .wl-app-shell__top { column-gap: var(--wl-space-1); }
     /* A long word has no room beside the route. */
-    .wl-app-shell__stage[data-long] .wl-app-shell__side { grid-column: 1 / -1; grid-row: 2; }
+    .wl-app-shell__stage[data-long] .wl-app-shell__side { grid-column: 1 / -1; grid-row: auto; }
     .wl-app-shell__boxes { grid-template-columns: minmax(calc(var(--wl-size-hit) * 5), 1fr) repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 700px) {
@@ -92,6 +92,7 @@
     .wl-app-shell__page { padding: var(--wl-space-4) var(--wl-space-page); }
     .wl-app-shell__page[data-fixed] { padding: var(--wl-space-2) 0 0; }
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
+    .wl-app-shell__ask[data-ask] { grid-template-columns: minmax(0, 1fr); }
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
     .wl-app-shell__pair[data-one] { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
@@ -103,7 +104,6 @@
     .wl-app-shell__side--fly > :last-child { grid-area: 1 / 2; }
     .wl-app-shell__side--fly > :first-child { grid-area: 1 / 1 / auto / -1; }
     .wl-app-shell__call--fly:not(:last-child) > :first-child { padding-right: calc(var(--wl-size-hit) * 3 + var(--wl-space-4)); }
-    .wl-app-shell__stage[data-long] .wl-app-shell__side { grid-row: auto; }
     .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: 0; }
     .wl-app-shell__stage[data-tight] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
     .wl-app-shell__foot { padding-top: 0; }

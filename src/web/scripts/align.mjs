@@ -2,7 +2,8 @@
 // headless Edge, at the check sizes, Dark and Light, measured by scripts/alignLook.mjs.
 //
 //   npm run test:align                          every page scene
-//   npm run test:align -- --only before,cruise  only these
+//   node scripts/align.mjs before cruise        only these; --only before,cruise says the same
+//   node scripts/align.mjs --part 2/6           the second of six parts, as .github/workflows/tests.yml plays them
 //   npm run test:align -- --list                also the scenes that are not held
 //
 // And whether the places stand still in flight: the sentence, the frequency, the press and the line are where they are in every other stage.
@@ -11,12 +12,10 @@
 import { readFileSync } from 'node:fs';
 import { sleep, startEdge } from './edge.mjs';
 import { alignment } from './alignLook.mjs';
+import { chosen, LATER, wordsOf } from './alignParts.mjs';
 import { openGallery, serveGallery } from './galleryPage.mjs';
 
 const SIZES = [[1024, 768], [1280, 800], [1392, 814], [1920, 1080], [800, 1280], [390, 844]];
-/** Scenes that are not held, each with its reason. */
-const LATER = { 'start-picture': 'the picture while the program starts, without a page' };
-const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'drawn from a page scene that is held itself' : null);
 
 /** The stages of a flight on the way, and the windows they are held in. */
 const FLIGHT = ['pushback', 'tug', 'taxiOut', 'along', 'linedUp', 'rejected', 'climb', 'altimeter', 'inches', 'warned', 'descent', 'approach', 'around', 'taxiIn'].map((view) => ['stages', view]).concat([['cruise', 'flying'], ['cruise', 'offroute'], ['cruise', 'lost'], ['atc', 'offroute'], ['atc', 'unplaced'], ['going', 'back'], ['going', 'elsewhere']]);
@@ -46,9 +45,14 @@ async function moving(page, address, views, sizes, errors, css = '') {
   return moves;
 }
 
-const args = process.argv.slice(2), onlyAt = args.indexOf('--only'), only = onlyAt < 0 ? null : args[onlyAt + 1].split(','), listed = args.includes('--list');
+const asked = wordsOf(process.argv.slice(2));
 const tokens = readFileSync(new URL('../../../design-system/line/tokens.css', import.meta.url), 'utf8'), { address, close } = await serveGallery();
-const wrong = new Map(), began = Date.now(), errors = [], strange = [];
+const wrong = new Map(), began = Date.now(), errors = [], strange = [], told = new Set();
+/** Says what is new at once, so that a run that is cut off has said what it found. */
+const tell = () => {
+  for (const [what, at] of wrong) if (!told.has(what)) console.log(`FAIL ${what}\n     ${at.slice(0, 4).join(', ')}${at.length > 4 ? ` and ${at.length - 4} more` : ''}`);
+  for (const what of wrong.keys()) told.add(what);
+};
 let edge, measured = 0;
 try {
   edge = await startEdge({ args: ['--disable-gpu'] });
@@ -61,8 +65,7 @@ try {
   await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await page.size(1280, 800, false);
   await openGallery(page, address, {}, errors);
-  const all = (await page.evaluate('window.gallery.scenes')).filter((s) => !/^[A-Z]\w*$/.test(s.name)), missing = (only ?? []).filter((n) => !all.some((s) => s.name === n));
-  if (missing.length) throw new Error(`no such page: ${missing.join(', ')}. There are ${all.map((s) => s.name).join(', ')}`);
+  const all = (await page.evaluate('window.gallery.scenes')).filter((s) => !/^[A-Z]\w*$/.test(s.name)), plays = chosen(all, asked);
   // Planted, one fault of each kind that a press or the first screen can have: what is not found makes the run fail.
   for (const [css, says, scene = 'before', view = 'ready'] of [['.wl-app-shell__side .wl-button { height: 20px; min-height: 0; padding-block: 0; }', /^the press "Dispatch" is .* by 20 px/], ['.wl-app-shell__line { transform: translateY(900px); }', /^the line is off the first screen/], ['.wl-app-shell__side { transform: translateY(900px); }', /^the main button is off the first screen/], ['.wl-page-flows > * { transform: translateX(7px); }', / begins 7(\.\d+)? px off the edge of its column$/, 'flows', 'line']]) for (const [width, height] of [[1024, 768], [390, 844]]) {
     await page.size(width, height, width <= 700);
@@ -72,9 +75,10 @@ try {
   }
   const loose = await moving(page, address, [['stages', 'approach'], ['stages', 'climb']], [[1280, 800], [390, 844]], errors, '.wl-app-shell__now, .wl-app-shell__call { grid-template-rows: none !important; min-height: 0 !important; justify-items: start !important; }');
   for (const name of ['the sentence', 'the frequency', 'the line']) if (!loose.some(([what]) => what.startsWith(name))) wrong.set(`the planted fault is not found: ${name} moves`, ['']);
-  if (!only || only.includes('stages')) for (const [what, where] of await moving(page, address, FLIGHT, HELD, errors)) wrong.set(what, [...(wrong.get(what) ?? []), where]);
+  if (plays.has('stages')) for (const [what, where] of await moving(page, address, FLIGHT, HELD, errors)) wrong.set(what, [...(wrong.get(what) ?? []), where]);
+  tell();
   for (const { name, views } of all) {
-    if (only ? !only.includes(name) : later(name) && !listed) continue;
+    if (!plays.has(name)) continue;
     const start = Date.now(), before = wrong.size;
     for (const view of views) for (const theme of ['dark', 'light']) {
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: theme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -92,14 +96,17 @@ try {
       if (errors.length) wrong.set(`${name}: ${errors[0]}`, [view]);
     }
     if (wrong.size === before) console.log(`ok   ${name} (${((Date.now() - start) / 1000).toFixed(1)} s)`);
+    tell();
   }
 } finally {
+  tell();
   await edge?.page.send('Browser.close').then(() => sleep(500), () => {});
   await edge?.stop();
   close();
 }
 for (const url of new Set(strange)) wrong.set(`asked for ${url}`, ['']);
-for (const [what, at] of wrong) console.log(`FAIL ${what}\n     ${at.slice(0, 4).join(', ')}${at.length > 4 ? ` and ${at.length - 4} more` : ''}`);
-if (!only) for (const name of Object.keys(LATER)) console.log(`not held: ${name}, ${LATER[name]}`);
+if (!measured) wrong.set('no picture was measured', ['']);
+tell();
+if (!asked.only) for (const name of Object.keys(LATER)) console.log(`not held: ${name}, ${LATER[name]}`);
 console.log(`${measured} pictures measured in ${Math.round((Date.now() - began) / 1000)} s, ${wrong.size ? `${wrong.size} parts off their line` : 'every part on its line'}`);
 if (wrong.size) process.exitCode = 1;
