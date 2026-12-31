@@ -508,6 +508,7 @@ public sealed partial class PlanFlow
     {
         if (!WithTracker) return PlanEffects.None;
         _readable = read.Readable;
+        if (!read.Readable) _nothingHeld = null;
         foreach (var sign in read.Signs)
         {
             Count(sign, moved);
@@ -529,6 +530,7 @@ public sealed partial class PlanFlow
                     break;
             }
         }
+        _nothingHeld = read.NothingHeld ?? _nothingHeld;
         List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);
@@ -682,7 +684,7 @@ public sealed partial class PlanFlow
             catch (Exception e) when (e is JsonException or InvalidOperationException) { }
             _recorded.Add(new(at, row.Kind, row.Detail ?? "{}"));
             Pressed |= row.Kind == EventKind.PlanPressed;
-            if (row.Kind == EventKind.TrackerPressed) RestorePress(row.Detail);
+            if (row.Kind == EventKind.TrackerPressed) RestorePress(row.Detail, at);
             if (corrected) Reopen(reload);
             if (row.Kind == EventKind.PlanPicked) _accepted = chosen ? requestId : null;
             if (row.Kind == EventKind.NetworkForgotten)
@@ -699,6 +701,7 @@ public sealed partial class PlanFlow
         if (_asks.TryGetValue(AskId.Connect, out var connect)) _connectDue = connect.RaisedAt;
         else if (connectUnraised) _connectDue = _start.At;
         _looksAgain = _asks.TryGetValue(AskId.TrackerStart, out var started) ? started.Close != "skipped" : TrackerPressed(TrackerStep.Start);
+        _pressedBefore = TrackerHandling.Prepares.Any(TrackerPressed) && (started is null || started.Close == "seen") && (!_looksAgain || TrackerPressed(TrackerStep.Start));
         // An ask raised and still open left no event of its own.
         Advance(Record?.PickedAt ?? _start.At, []);
     }

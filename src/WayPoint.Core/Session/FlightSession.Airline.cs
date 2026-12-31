@@ -104,6 +104,8 @@ public sealed partial class FlightSession
         && (flight.Status == FlightStatus.Open || (flight.Status == FlightStatus.Completed && flight.Id != _doneId))
             ? flight.Id : null;
 
+    public bool AsksHeld => TrackerWatch() is not null && Plan is { AsksHeld: true };
+
     /// <summary>
     /// A read of the log. It is matched on the flight, not the generation: loading the aircraft raises the generation, and a
     /// sign is read only once.
@@ -121,6 +123,9 @@ public sealed partial class FlightSession
         }
         MarkTracked(flight, plan, read, now);
         Apply(plan.Tracker(read, Moved(flight), now), now);
+        if (flight is not { Status: FlightStatus.Open, Active: false } || !HandlesTracker || !plan.PressesLost(now)) return;
+        Apply(plan.PrepareAnew(now), now);
+        if (_handling?.FlightId == flightId) _handling.PrepareAnew();
     }
 
     /// <summary>A completed flight not yet Done: the asks of the stand are judged.</summary>

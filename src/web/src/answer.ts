@@ -299,6 +299,7 @@ export type PlanPost =
   // "End this flight", wherever it is: it is kept as incomplete.
   | { type: 'endNow' }
   | { type: 'tonight' }
+  | { type: 'goOnWithOld' }
   // "Step away" and each press in its bar.
   | { type: 'away'; press: 'leave' | 'now' | 'stay' | 'back' | 'connect' | 'file' | 'keep' | 'cancel' | 'end' }
   // Brings Pegasus's window forward, or starts it; nothing is written into it.
@@ -329,6 +330,7 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'connectAgain') return post<Snapshot>(`${flight}/vpilot/again`);
   if (what.type === 'connectAnyway') return post<Snapshot>(`${flight}/vpilot/anyway`);
   if (what.type === 'endNow') return post<Snapshot>(`${flight}/end-now`);
+  if (what.type === 'goOnWithOld') return post<Snapshot>(`${flight}/go-on`);
   if (what.type === 'tonight') return post<Snapshot>(`${flight}/tonight`);
   if (what.type === 'clearMessages') return post<Snapshot>(`${flight}/messages/clear`);
   if (what.type === 'away') return post<Snapshot>(`${flight}/away/${what.press}`);

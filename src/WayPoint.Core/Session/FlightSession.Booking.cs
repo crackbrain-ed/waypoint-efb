@@ -18,6 +18,19 @@ public sealed partial class FlightSession
     private string? _restored;
     /// <summary>It can still pass the limit: kept until it moves or ends.</summary>
     private bool _overduePending;
+    /// <summary>A flight taken up more than 12 hours late: the pilot is asked before anything is done for it.</summary>
+    private string? _longAgo;
+
+    /// <summary>Nothing is booked, filed, connected or pressed for the flight held.</summary>
+    private bool ActsHeld => EmergencyOn || (_longAgo is { } its && its == _flight?.Id);
+
+    /// <summary>"Go on" with a flight of long ago. It is asked again after another restart.</summary>
+    public CommandResult GoOnWithOld(string id)
+    {
+        if (_flight?.Id != id) return CommandResult.NoFlight;
+        (_longAgo, _overduePending) = (null, false);
+        return CommandResult.Ok;
+    }
 
     /// <summary>
     /// The pilot had closed the ask of the restored flight: the way out that exists. Unread rows are judged when the read
@@ -39,27 +52,28 @@ public sealed partial class FlightSession
     {
         _recorder.Discard();
         (_flight, _detector, _figures, _plan, _network, _rowsUnread) = (null, null, null, null, null, false);
-        (_starting, _restored, _overduePending) = (null, null, false);
+        (_starting, _restored, _overduePending, _longAgo) = (null, null, false, null);
         _generation++;
     }
 
-    private void EndOverdue(DateTimeOffset now)
+    private void LookAtOverdue(DateTimeOffset now, bool moves)
     {
         if (!_overduePending) return;
-        if (_flight is not { Status: FlightStatus.Open, Active: false } flight || flight.Id != _restored
-            || flight.State.Pick is not { } pick)
+        if (_flight is not { Status: FlightStatus.Open, Active: false } flight || flight.Id != _takenUp)
         {
-            _overduePending = false;
+            (_overduePending, _longAgo) = (false, null);
             return;
         }
-        if (now - pick.DepartureTime <= Overdue) return;
+        if (Old(flight, now) is null) return;
+        _longAgo = flight.Id;
+        if (!moves) return;
         KeepPress();
         Finish(flight, FlightStatus.Incomplete, now, EndJudge.Stopped(EndFactsOf(flight, Plan?.Picked, null)));
         _recorder.Touch();
         // The end stands also when the file refuses it: the recorder keeps it queued and retries, while the flight
         // now in the sim is recorded as its own. It never moved, so nothing holds that one back.
         if (_recorder.Flush(now)) _recorder.Release();
-        (_flight, _detector, _figures, _plan, _network, _starting, _restored, _overduePending) = (null, null, null, null, null, null, null, false);
+        (_flight, _detector, _figures, _plan, _network, _starting, _restored, _overduePending, _longAgo) = (null, null, null, null, null, null, null, false, null);
         LogbookChanged(flight.Id);
         _generation++;
     }
@@ -197,7 +211,7 @@ public sealed partial class FlightSession
     /// <param name="site">Where the window that asks is: the press is for the airline saved now, or for none.</param>
     public bool MayBook(string id, BookingSite site, BookingValues read, DateTimeOffset now)
     {
-        if (EmergencyOn || !BookingWanted(id) || _flight is not { } flight) return false;
+        if (ActsHeld || !BookingWanted(id) || _flight is not { } flight) return false;
         if (OnlyLooks || PilotBooked) return Held(BookingAt.CantTell);
         // Switched off since the window opened: the press is the pilot's.
         if (!BooksForMe) return Held(BookingAt.Yours);

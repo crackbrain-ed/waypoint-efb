@@ -82,7 +82,7 @@ public sealed partial class FlightSession
     /// <summary>The held flight's sequence, or null while it is not to be used.</summary>
     private TrackerHandling? Handled()
     {
-        if (EmergencyOn || !HandlesTracker || TrackerWatch() is not { } id) return null;
+        if (ActsHeld || !HandlesTracker || TrackerWatch() is not { } id) return null;
         if (_handling?.FlightId != id)
             _handling = new(id, TrackerName, TrackerPresses ?? TrackerSteps.Of(Tracker?.Manifest), step => _flight?.Id == id && Plan?.TrackerPressed(step) == true, afterRestart: EndedBefore);
         return _handling;

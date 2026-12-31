@@ -12,6 +12,7 @@ internal static class LogLine
 
     public static TrackerSign? Sign(string line)
     {
+        if (Started(line)) return TrackerSign.ProgramStarted;
         if (line.Contains("Telemetry recording started", StringComparison.Ordinal)) return TrackerSign.TrackingStarted;
         if (line.Contains("Sending PIREP", StringComparison.Ordinal)) return TrackerSign.ReportSending;
         if (line.Contains("Flight could not be started", StringComparison.Ordinal)) return TrackerSign.StartFailed;

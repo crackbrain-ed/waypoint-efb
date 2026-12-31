@@ -156,7 +156,7 @@ test('closing: only what the core tells, and each app with its own state and why
 });
 
 test('at the gate: the flight is kept, one press stops it, and on its own page nothing stands twice', () => {
-  const gate = (name: Parameters<typeof load>[0], page: AroundPage['page'], at: 'simGone' | 'allGone' = 'simGone') => { const s = load(name); s.flight!.atGate = at; return linesOf(s, { ...pc, page }).find((l) => l.id === 'gate')!; };
+  const gate = (name: Parameters<typeof load>[0], page: AroundPage['page'], at: 'simGone' | 'allGone' | 'longAgo' = 'simGone') => { const s = load(name); s.flight!.atGate = at; return linesOf(s, { ...pc, page }).find((l) => l.id === 'gate')!; };
   for (const name of ['starting-tools', 'starting-sim-closed'] as const) {
     const start = gate(name, 'settings');
     assert.deepEqual([lineText(start), start.actions.map((a) => a.press)], ['MSFS closed. Your flight and your apps are kept.', ['more.tonight']]);
@@ -169,6 +169,11 @@ test('at the gate: the flight is kept, one press stops it, and on its own page n
   const ended = load('interrupted-sim-closed');
   ended.flight!.atGate = 'simGone';
   assert.equal(moreOf(ended, false).ending, null);
+  // A flight of yesterday says so on every page, and waits for the pilot.
+  for (const page of ['settings', 'flight'] as const) {
+    const old = gate('starting-tools', page, 'longAgo');
+    assert.deepEqual([lineText(old), old.actions.map((a) => a.press)], ['This flight is more than 12 hours old. wayPoint does nothing for it until you press Go on.', page === 'flight' ? ['more.goOn'] : ['more.goOn', 'more.tonight']]);
+  }
   // After a restart without MSFS nobody saw it close.
   assert.deepEqual([lineText(gate('starting-gone', 'settings', 'allGone')), gate('starting-gone', 'flight', 'allGone')], ['Your flight is kept.', undefined]);
 });
@@ -213,6 +218,7 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
     case 'app.answer': return a.key === app?.key && (!a.start || app?.kind === 'changed' || app?.why === 'needsAdmin');
     case 'close.keep': return ['countdown', 'held', 'asks'].includes(s.closing?.state ?? '') && a.round === s.closing?.round;
     case 'close.now': return s.closing?.state === 'asks' && a.round === s.closing.round;
+    case 'more.goOn': return s.flight?.atGate === 'longAgo';
     case 'more.tonight': return !!s.flight?.atGate;
     case 'update.press': return a.press === 'later' ? u?.state === 'newer' : a.press === 'install' && (u?.state === 'ready' || (u?.state === 'newer' && !!u.inApp));
     case 'update.page': return u?.state === 'newer' && !!href;

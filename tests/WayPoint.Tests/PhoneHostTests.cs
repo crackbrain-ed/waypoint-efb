@@ -149,6 +149,7 @@ public class PhoneHostTests
     private static readonly Dictionary<string, string> OpenToThePhone = new()
     {
         ["POST /api/closing/now"] = "Close the apps after Stop for tonight, which a phone shows too, like Keep them open; behind its PIN",
+        ["POST /api/flights/{id}/go-on"] = "Go on with a flight more than 12 hours old, which a phone shows too, beside Stop for tonight",
         ["POST /api/flights/{id}/tonight"] = "Stop for tonight at the gate, which a phone shows too, like Stop Dispatch; it opens nothing and presses nothing",
         ["POST /api/events/read"] = "Read again for VATSIM's events, in the panel a phone shows too",
         ["POST /api/simbrief/profiles/read"] = "Read again for SimBrief's profiles, beside the list a phone shows too",

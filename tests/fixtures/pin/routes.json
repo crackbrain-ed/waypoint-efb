@@ -39,6 +39,7 @@
   "POST /api/flights/{id}/end-now",
   "POST /api/flights/{id}/filing/open",
   "POST /api/flights/{id}/filing/read",
+  "POST /api/flights/{id}/go-on",
   "POST /api/flights/{id}/going/{press}",
   "POST /api/flights/{id}/messages/clear",
   "POST /api/flights/{id}/network/track",

@@ -64,7 +64,39 @@ public sealed class FlightTrackerTests
             return new(!CutShort, lines);
         }
 
-        public bool? Back(Func<string, bool> found, CancellationToken ct = default) => false;
+        /// <summary>The whole log, the oldest line first; null: it can't be read.</summary>
+        public string[]? Whole { get; set; } = [];
+        public bool? Back(Func<string, bool> found, CancellationToken ct = default) => Whole?.Reverse().Any(found);
+    }
+
+    private const string Own = "Starting Pegasus";
+
+    [Theory]
+    [InlineData("tracked, Pegasus started", true)]
+    [InlineData("Pegasus started, refused", true)]
+    [InlineData("Pegasus started, tracked", false)]
+    [InlineData("Pegasus started, sent", false)]
+    [InlineData("no start in reach", false)]
+    [InlineData("unreadable", null)]
+    [InlineData("the plugin throws", null)]
+    public async Task What_is_held_is_read_back_to_the_trackers_own_last_start_and_told_to_no_log(string how, bool? nothing)
+    {
+        var (plugin, said) = (new FaultyPegasus(), new List<string>());
+        var log = new Lines { Whole = how switch
+        {
+            "tracked, Pegasus started" => [Own, Started, "marker line", Own, "marker line"],
+            "Pegasus started, refused" => [Own, "marker Flight could not be started"],
+            "Pegasus started, tracked" => [Own, "marker " + Started],
+            "Pegasus started, sent" => [Own, "marker " + Sent],
+            "unreadable" => null,
+            _ => ["marker line"],
+        } };
+        if (how == "the plugin throws") plugin.Hears = () => throw new InvalidOperationException("marker line");
+        var tracking = new FlightTracking(log, PegasusOn.Registry(() => plugin, log, said: said.Add).Filler<IFlightTracker>()!);
+        Assert.Equal(nothing, await tracking.NothingHeldAsync(default));
+        // Where the flight is read on from is not moved.
+        Assert.Equal(0, log.Reads);
+        Assert.DoesNotContain("marker", string.Join('\n', said));
     }
 
     // K16.1: what the lines say.

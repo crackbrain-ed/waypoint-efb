@@ -44,9 +44,9 @@ export const flight = {
   'dis.done': { ...ofFlight, on: 'Button "Done" on an ask', does: 'close the ask', send: ({ flight, ask }: Ask) => postPlan(flight, { type: 'done', ask }) },
   'dis.startAnyway': { ...ofFlight, on: 'Button "Start the apps anyway"', does: 'start the run that a skipped step holds', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startAnyway' }) },
   // There is no route for one app: this starts all that is missing.
-  'dis.startRest': { ...ofFlight, on: 'Button "Start it again"; "Start the rest"', does: 'start what is missing', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startRest' }) },
+  'dis.startRest': { ...ofFlight, on: 'Button "Start it again"; "Start them"; "Start the rest"', does: 'start what is missing', works: 'act.start', send: ({ flight }: Flight) => postPlan(flight, { type: 'startRest' }) },
   'dis.connectAnyway': { ...ofFlight, on: 'Button "Connect anyway"', does: 'connect though the callsign is online', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAnyway' }) },
-  'dis.connectAgain': { ...ofFlight, on: 'Button "Try again" at the connection', does: 'connect once more', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAgain' }) },
+  'dis.connectAgain': { ...ofFlight, on: 'Button "Try again" or "Connect now" at the connection', does: 'connect once more', works: 'act.connect', send: ({ flight }: Flight) => postPlan(flight, { type: 'connectAgain' }) },
   // A countdown's own press is free of the others: it can't wait.
   'dis.stop': {
     on: 'Link "Stop" in a countdown to connecting or disconnecting', does: 'stop the countdown', who: 'all', snapshot: true, each: ofRound,
@@ -102,6 +102,7 @@ export const flight = {
 
   'more.cancel': { ...ofFlight, on: '"Cancel this flight", then its dialog', does: 'drop the flight; never a booking', send: ({ flight }: Flight) => postCancel(flight) },
   'more.end': { ...ofFlight, on: '"End this flight", then its dialog', does: 'keep it as incomplete', send: ({ flight }: Flight) => postPlan(flight, { type: 'endNow' }) },
+  'more.goOn': { ...ofFlight, on: 'Button "Go on", at a flight more than 12 hours old', does: 'go on with the flight', send: ({ flight }: Flight) => postPlan(flight, { type: 'goOnWithOld' }) },
   'more.tonight': { ...ofFlight, on: '"Stop for tonight", at the gate', does: 'drop the flight, then ask about the apps; never a booking', send: ({ flight }: Flight) => postPlan(flight, { type: 'tonight' }) },
   // Free of the others, like a countdown's own: it can't wait.
   'emg.turn': { on: '"Emergency" under "More"; button "End emergency" behind the sign', does: 'hold all that asks, sends or closes, or go on', who: 'all', snapshot: true, each: ({ flight, on }: Flight & { on: boolean }) => `${flight} ${on}`, send: ({ flight, on }: Flight & { on: boolean }) => postEmergency(flight, on) },
