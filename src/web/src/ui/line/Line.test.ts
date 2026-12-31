@@ -150,7 +150,7 @@ const forked = (place: number, times: string[], more: Partial<LinePicture> = {})
 };
 test('a branch grows out of the line once, when it comes: not again with a reading, another leg, a reload or in the debrief, and less motion has it at once', async () => {
   const ahead = (place: Element) => Math.max(planeAt(place), ...[...place.querySelectorAll('.wl-line__path--unknown')].flatMap((e) => [...e.getAttribute('d')!.matchAll(/[ML]([\d.-]+)/g)].map((m) => Number(m[1])))), bare = (place: Element) => place.querySelector('.wl-line__path--left')?.parentElement!.getAttribute('opacity') ?? null;
-  const c = clocked(), more = (stage: string) => ({ clock: c.clock, moment: at(stage) }), { place, again } = draw(line(forked(4.6, []), more('a'))), whole = ahead(place), one = ['10:42Z'], full = (what: string) => assert.deepEqual([ahead(place), bare(place)], [whole, null], what);
+  const c = clocked(), more = (stage: string) => ({ clock: c.clock, moment: at(stage) }), { place, again } = draw(line(forked(4.6, [], { left: null }), more('a'))), whole = ahead(place), one = ['10:42Z'], full = (what: string) => assert.deepEqual([ahead(place), bare(place)], [whole, null], what);
   again(line(forked(4.9, one), more('b')));
   assert.ok(ahead(place) < planeAt(place) + 1 && Number(bare(place)) === 0);
   let last = 0;
@@ -161,7 +161,7 @@ test('a branch grows out of the line once, when it comes: not again with a readi
   assert.ok(Math.abs(ahead(place) - last) < 3, `${ahead(place)} after ${last}`);
   // Another leg on the way too.
   again(line(forked(4.94, one), more('c')));
-  assert.ok(ahead(place) >= last - 3);
+  assert.ok(ahead(place) >= last - 3 && ahead(place) < whole);
   assert.ok(run(c) <= MOVE + 80);
   full('grown');
   const asked = c.asked();
@@ -172,8 +172,12 @@ test('a branch grows out of the line once, when it comes: not again with a readi
   again(h('main', null, line(forked(5.7, one), more('f')))); full('another page');
   again(h('main', null, line(forked(5.8, [...one, '10:55Z']), more('g')))); c.tick(); c.tick(200);
   assert.ok(ahead(place) < whole, 'the next branch grows too');
+  assert.equal(bare(place), null, 'the plan that stands stays');
   run(c);
-  again(h('main', null, line(forked(13.9, [...one, '10:55Z', '10:58Z'], { camera: { from: -1.3, to: 14.3, rise: 1, part: 'whole' } }), more('h')))); c.tick(); c.tick(200);
+  again(h('main', null, line(forked(5.8, [...one, '10:55Z', '10:56Z']), more('g')))); c.tick(); c.tick(200);
+  assert.ok(ahead(place) < whole, 'one that comes within a stage grows too');
+  run(c);
+  again(h('main', null, line(forked(13.9, [...one, '10:55Z', '10:56Z', '10:58Z'], { camera: { from: -1.3, to: 14.3, rise: 1, part: 'whole' } }), more('h')))); c.tick(); c.tick(200);
   assert.equal(bare(place), null, 'nothing grows in the whole flight');
   again(line(forked(4.9, ['11:02Z']), { ...more('i'), clock: clocked({ still: true }).clock, still: true })); full('less motion');
   // One that opens later has it whole.
@@ -181,6 +185,17 @@ test('a branch grows out of the line once, when it comes: not again with a readi
   await Promise.resolve();
   again(line(forked(4.9, ['11:09Z']), more('j'))); full('opened later');
   assert.equal(c.waits(), false);
+});
+
+test('what stays of the plan is cut at the aircraft, at rest and on the way to another leg', () => {
+  const c = clocked(), m = forked(6, ['10:42Z'], { branches: [] }), low = (camera: LinePicture['camera']) => line({ ...m, left: { from: 4.5, to: 13, heights: m.heights, nodes: [] }, camera }, { clock: c.clock, moment: at(String(camera.to)) }), { place, again } = draw(low(m.camera));
+  const gap = (what: string) => {
+    const x = planeAt(place), xs = [...place.querySelectorAll('.wl-line__path--left')].flatMap((e) => [...e.getAttribute('d')!.matchAll(/[ML]([\d.-]+)/g)].map((p) => Number(p[1])));
+    assert.ok(xs.some((at) => at < x) && xs.some((at) => at > x) && !xs.some((at) => Math.abs(at - x) < 25), `${what}: ${xs.filter((at) => Math.abs(at - x) < 40)} at ${x}`);
+  };
+  gap('at rest');
+  again(low({ ...m.camera, to: 12.5 }));
+  for (let i = 0; i < 8; i++) { c.tick(60); gap(`after ${i}`); }
 });
 
 test('a plan that goes nowhere fades out, and without its landing there is nothing of it', () => {
