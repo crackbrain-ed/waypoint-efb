@@ -200,6 +200,7 @@ export const live = {
   landingAbout: (s: Snapshot) => placed(s)?.landingAbout,
   notHeadingThere: (s: Snapshot) => s.flight?.notHeadingThere,
   goingAsk: (s: Snapshot) => s.flight?.goingAsk,
+  hungAsk: (s: Snapshot) => s.flight?.hungAsk,
   goingTo: (s: Snapshot) => s.flight?.goingTo,
   plannedLevel: (s: Snapshot) => placed(s)?.plannedLevelFt,
   plannedFuelHere: (s: Snapshot) => placed(s)?.planFuelHereKg,

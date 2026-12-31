@@ -1,6 +1,6 @@
 // The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
 import {
-  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postGoing, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postGoing, postHung, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
   reportCalls, type UpdatePress,
 } from '../../answer.ts';
 import type { ReportKind } from '../../report.ts';
@@ -25,6 +25,12 @@ const ofFlight = { who: 'all', snapshot: true, with: 'flight' } as const;
 const ofWay = (press: GoingPress) => ({
   ...ofFlight, over: (s: Snapshot, args: Going) => another(s, args) || Date.parse(live.now(s)) - Date.parse(args.now) > 60000,
   send: ({ flight, airport, at }: Going) => postGoing(flight, press, airport, at),
+});
+
+/** Once the sim is read again, or gone, there is nothing left that the answer was about. */
+const ofSilence = (press: 'wait' | 'crashed') => ({
+  ...ofFlight, over: (s: Snapshot, args: Flight) => another(s, args) || live.sim(s) !== 'noData',
+  send: ({ flight, since }: Flight & { since: string }) => postHung(flight, press, since),
 });
 
 export const flight = {
@@ -121,6 +127,8 @@ export const flight = {
   'more.keep': { on: 'Button "Keep the flight" in both dialogs', does: 'close the dialog', who: 'all' },
   'pc.open': { on: 'Button "Open on the PC" in the question of the tablet', does: 'let the press go out', who: 'all' },
   'pc.notNow': { on: 'Button "Not now" in the question of the tablet', does: 'send nothing', who: 'all' },
+  'hung.wait': { on: 'Button "Keep waiting" beside "Did MSFS crash?"', does: 'ask no more until the sim is read again', ...ofSilence('wait') },
+  'hung.crashed': { on: 'Button "It crashed"', does: 'interrupt the flight, as when MSFS closes', ...ofSilence('crashed') },
   'int.resume': { ...ofFlight, on: 'Button "Resume"', does: 'resume the interrupted flight', send: ({ flight, question }: Flight & { question: Interruption }) => postAnswer(flight, 'resume', question) },
   'int.end': { ...ofFlight, on: 'Button "End", then its dialog', does: 'end the interrupted flight', send: ({ flight, question }: Flight & { question: Interruption }) => postAnswer(flight, 'end', question) },
   'int.ask': { on: 'Button "End as incomplete"', does: 'ask it in a dialog, with what is kept', who: 'all' },

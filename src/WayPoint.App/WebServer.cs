@@ -452,6 +452,9 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/going/{press}", async (string id, string press, HttpRequest request) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<GoingPress>(press, true, out var named) && await Body<GoingBody>(request) is { } said
                 ? Answer(await worker.GoingAsync(id, named, said.Airport, said.At)) : Refusal(CommandResult.GoingOver));
+        app.MapPost("/api/flights/{id}/hung/{press}", async (string id, string press, HttpRequest request) =>
+            press.All(char.IsAsciiLetterLower) && Enum.TryParse<HungPress>(press, true, out var named) && await Body<HungBody>(request) is { } said
+                ? Answer(await worker.HungAsync(id, named, said.Since)) : Refusal(CommandResult.NotInterrupted));
         app.MapPost("/api/flights/{id}/messages/clear", async (string id) => Answer(await worker.ClearMessagesAsync(id)));
         app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id))).WithMetadata(new OpensWindow());
         InsightsRoutes(app, worker);
@@ -535,6 +538,7 @@ public static class WebServer
     private sealed record UnmuteBody(string? Topic);
     internal sealed record KeepBody(int? Round);
     internal sealed record GoingBody(string? Airport, DateTimeOffset? At);
+    internal sealed record HungBody(DateTimeOffset? Since);
     private sealed record NextBody(bool? Disconnect);
     /// <param name="Without">"Finish without it": the report was not seen as sent.</param>
     private sealed record FinishBody(bool? Without);

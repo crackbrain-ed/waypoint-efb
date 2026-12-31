@@ -178,6 +178,7 @@ public class PhoneHostTests
         ["POST /api/found/sign-in"] = "Sign in at that question; it shows the airline's window on the PC, like Sign in on Fly",
         ["POST /api/found/leave"] = "Fly without the airline at that question; it opens nothing",
         ["POST /api/flights/{id}/going/{press}"] = "Going back or to another airport on the flight page, which a phone shows too; it changes what is shown, and files, books and presses nothing",
+        ["POST /api/flights/{id}/hung/{press}"] = "Whether MSFS crashed, asked on the flight page, which a phone shows too; it interrupts the flight as a closing of MSFS does, and answers one silence only.",
         ["POST /api/airline/switch"] = "The airline's pick list on Account and Fly, which a phone shows too; it works in a window on the PC, like the jumpseat",
         ["POST /api/flights/{id}/emergency/{turn}"] = "Emergency and End emergency under More, which a phone has too; it sends nothing and holds everything that would",
         ["POST /api/apps/updates/later"] = "Not now at the line about newer versions of your apps on Fly, which a phone shows too; it hides that line and changes nothing else",

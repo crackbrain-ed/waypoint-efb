@@ -254,6 +254,9 @@ public sealed record FlightView(
     /// <summary>The question whether the aircraft goes back, or to another airport; null while there is none to show.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingAskView? GoingAsk { get; init; }
+    /// <summary>The question whether MSFS crashed; null while there is none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HungAskView? HungAsk { get; init; }
     /// <summary>Null while it goes to the booked destination, as far as anybody said.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingToView? GoingTo { get; init; }

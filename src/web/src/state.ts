@@ -1271,6 +1271,8 @@ export interface Snapshot {
     notHeadingThere?: true;
     /** Absent while there is nothing to ask, low, and in the quiet. */
     goingAsk?: GoingAsk;
+    /** MSFS runs and nothing is read of it since then: whether it crashed. */
+    hungAsk?: { since: string };
     /** Once the pilot said it the arrival's weather, runway, ATC and estimate are this airport's; the plan stays the booked one. */
     goingTo?: GoingTo;
     /** The places that were read, in the order they came. */

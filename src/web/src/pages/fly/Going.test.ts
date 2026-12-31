@@ -7,6 +7,7 @@ import { close, document, media, type Page } from '../../testing/dom.ts';
 import { AHEAD, asked, goes, minutes } from '../../testing/goingViews.ts';
 import { emergency } from '../../testing/emergencyViews.ts';
 import { openLine, tick, until } from '../../testing/line.ts';
+import { hung } from '../../testing/missingViews.ts';
 import { load } from '../../testing/snapshots.ts';
 
 after(close);
@@ -35,6 +36,21 @@ test('risk 1: each answer goes out once, with the airport and the time of the qu
     page.click(button(page, `going.${answer}`));
     await tick();
     assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route(answer), body: { airport, at: answer === 'no' ? minutes(newer, -3) : at } }], `${kind}, ${answer}`);
+    end();
+  }
+});
+
+test('the question of a silent sim sends the answer that was pressed, for the silence it stands beside', async () => {
+  for (const answer of ['wait', 'crashed'] as const) {
+    const told = hung(load('vatsim-climb')), { since } = told.flight!.hungAsk!;
+    const { page, sent, end } = await openLine(told);
+    assert.deepEqual(sent, [], 'nothing goes out by itself');
+    page.click(button(page, `hung.${answer}`));
+    page.click(button(page, `hung.${answer}`));
+    await tick();
+    assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: `/api/flights/example/hung/${answer}`, body: { since } }]);
+    page.update(load('vatsim-climb'));
+    assert.equal(page.all('[data-press^="hung."]').length, 0, 'a reading takes the question away');
     end();
   }
 });
