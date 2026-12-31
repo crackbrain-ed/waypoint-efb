@@ -1388,7 +1388,8 @@
     "seen": {
       "kind": "arrived",
       "airport": "XEXB",
-      "report": null
+      "report": null,
+      "reportBy": null
     },
     "to": "XEXB",
     "reportToo": false

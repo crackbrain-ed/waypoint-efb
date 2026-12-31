@@ -15,7 +15,8 @@ public sealed record EndCorrection(EndKind? Kind, string? Airport, ReportIs? Rep
 public sealed record EndTyped(EndAs? End, string? Airport, ReportIs? Report);
 
 /// <param name="Report">Null: it has none, or nobody knows of it.</param>
-public sealed record EndSeen(EndKind Kind, string? Airport, ReportIs? Report);
+/// <param name="ReportBy">Who told of the report. Null with it.</param>
+public sealed record EndSeen(EndKind Kind, string? Airport, ReportIs? Report, SaidBy? ReportBy);
 
 /// <summary>How the flight ended, as wayPoint saw it and as the pilot corrected it.</summary>
 /// <param name="To">Where it was going; null without a destination.</param>

@@ -137,7 +137,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [button(b, kind)] : []; });
   const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };
   const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
-  const fix = useEndFix(flight, debrief?.end ?? null, { actions, lost, again });
+  const fix = useEndFix(flight, debrief?.end ?? null, { actions, lost, again, above: top.above });
   // A name that is not known yet comes once the core has answered.
   const nameOf = useNames(), dep = debrief?.start?.from ?? null, arr = debrief?.start?.to ?? null;
   const { figures } = top, slewAbove = !!top.questions?.some((q) => q.key === 'slew'), below = useMemo(() => debrief && belowOf(debrief, figures, slewAbove), [debrief, figures, slewAbove]);

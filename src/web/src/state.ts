@@ -121,7 +121,7 @@ export type ReportIs = 'notSent' | 'mayBeSent' | 'sent' | 'none';
 export type EndAs = 'arrived' | 'returned' | 'diverted' | 'stopped';
 /** How a flight ended, as wayPoint saw it and as the pilot corrected it. */
 export interface EndTold {
-  seen: { kind: EndIs; airport: string | null; report: ReportIs | null };
+  seen: { kind: EndIs; airport: string | null; report: ReportIs | null; reportBy: 'wayPoint' | 'pilot' | 'trackerLog' | null };
   /** Where it was going. */
   to: string | null;
   /** The report can be corrected too. */

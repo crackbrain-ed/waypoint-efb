@@ -26,10 +26,40 @@ test('what was chosen goes out once with its flight, and what was not touched st
   end();
 });
 
+test('what the pilot had said of the report before is not told as seen', async () => {
+  const { page, end } = await openDebrief(debriefViews.corrected());
+  assert.match(page.find('[data-v="deb.end"]').textContent!, /Arrived at XEXB wayPoint saw "Diverted to XEXC"\.Report sent Before, you said "No report"\.You said so on 10 Jan, 10:55Z\./);
+  end();
+});
+
+test('a diversion never starts with the airport of another end', async () => {
+  const { page, end } = await openDebrief({ ...debriefViews.done(), own: false });
+  page.click(at('fix.open')[0]);
+  page.click(chosen('fix.end', 'stopped'));
+  assert.equal((at('fix.airport')[0] as HTMLInputElement).value, 'XEXB');
+  page.click(chosen('fix.end', 'diverted'));
+  assert.equal((at('fix.airport')[0] as HTMLInputElement).value, '');
+  end();
+});
+
+test('the flight that has just ended says its arrival and its report once, and an open report by its own state', async () => {
+  const arrived = await openDebrief(debriefViews.done());
+  assert.doesNotMatch(arrived.page.find('[data-v="deb.end"]').textContent!, /Arrived|eport/);
+  arrived.end();
+  const { end: was } = debriefViews.corrected().debrief, done = debriefViews.done(), reported = await openDebrief({ ...done, debrief: { ...done.debrief, end: { ...was!, seen: { ...was!.seen, kind: 'arrived', airport: 'XEXB' }, said: { ...was!.said!, kind: null, airport: null } } } });
+  assert.match(reported.page.find('.wl-app-shell__values').textContent!, /you said so/);
+  assert.doesNotMatch(reported.page.find('[data-v="deb.end"]').textContent!, /You said so/);
+  reported.end();
+  const { told, debrief, own } = debriefViews['your turn'](), corrected = debriefViews.corrected().debrief.end!, again = await openDebrief({ told, own, debrief: { ...debrief, end: { ...corrected, reportToo: false, said: { ...corrected.said!, kind: null, airport: null } } } });
+  assert.match(again.page.find('.wl-app-shell__values').textContent!, /Not sent yet/);
+  assert.doesNotMatch(again.page.find('[data-v="deb.end"]').textContent!, /You said so|eport/);
+  again.end();
+});
+
 test('an earlier correction is there to change, with its airport, and can be taken back', async () => {
   const { page, sent, end } = await openDebrief({ ...debriefViews.done(), debrief: debriefViews.corrected().debrief });
   assert.match(page.find('.wl-app-shell__values').textContent!, /you said so/);
-  assert.match(page.find('[data-v="deb.end"]').textContent!, /Arrived at XEXB wayPoint saw "Diverted to XEXC"\.Report sent wayPoint saw "No report"\.You said so on 10 Jan, 10:55Z\./);
+  assert.match(page.find('[data-v="deb.end"]').textContent!, /Arrived at XEXB wayPoint saw "Diverted to XEXC"\.You said so on 10 Jan, 10:55Z\./);
   page.click(at('fix.open')[0]);
   assert.equal(at('fix.airport').length, 0);
   page.click(at('fix.undo')[0]);

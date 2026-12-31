@@ -31,7 +31,7 @@ export interface Below {
   summary: { lines: { id: string; text: string }[]; foot: string | null } | null;
 }
 /** How it ended, as ui/lib/endSaid.tsx draws it. */
-export interface EndLines { title: string; rows: { id: string; name: string; seen: string | null }[]; said: string | null; fix: string }
+export interface EndLines { title: string; rows: { id: string; name: string | null; seen: string | null }[]; said: string | null; fix: string }
 interface Named { id: string; text: string }
 export interface EndAskView {
   title: string; note: string;

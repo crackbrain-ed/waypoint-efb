@@ -115,6 +115,7 @@
   "Arrived",
   "Landed at {}",
   "wayPoint saw \"{}\".",
+  "Before, you said \"{}\".",
   "wayPoint didn't see it.",
   "How it ended",
   "End not known",

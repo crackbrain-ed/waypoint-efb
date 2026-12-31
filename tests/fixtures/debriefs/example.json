@@ -1383,7 +1383,8 @@
     "seen": {
       "kind": "notKnown",
       "airport": null,
-      "report": null
+      "report": null,
+      "reportBy": null
     },
     "to": "XEXB",
     "reportToo": false

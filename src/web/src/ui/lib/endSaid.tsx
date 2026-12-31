@@ -6,7 +6,7 @@ import { LineOrBox, type SelectBoxProps } from '../form/SelectBox.tsx';
 import { TextField } from '../form/TextField.tsx';
 import { Dialog } from '../overlay/Dialog.tsx';
 
-export interface EndLines { title: string; rows: { id: string; name: string; seen: string | null }[]; /** Who said so, and when. */ said: string | null; fix: string }
+export interface EndLines { title: string; rows: { id: string; name: string | null; seen: string | null }[]; /** Who said so, and when. */ said: string | null; fix: string }
 /** `airport` and `report`: null where there is nothing to say of them. */
 export interface EndAskView {
   title: string; note: string;
@@ -18,7 +18,7 @@ export interface EndAskView {
 
 export const EndSaid = ({ lines: { rows, said, fix }, lost, open, onOpen }: { lines: EndLines; lost: boolean; open: boolean; onOpen: () => void }) => (
   <div className="wl-page-logbook__group">
-    {rows.map((r) => <p key={r.id}><b>{r.name}</b> {r.seen}</p>)}
+    {rows.map((r) => <p key={r.id}>{r.name && <><b>{r.name}</b> </>}{r.seen}</p>)}
     {said && <p className="wl-page-logbook__quiet">{said}</p>}
     <div><Button kind="link" press="fix.open" opens={open} disabled={lost} onPress={onOpen}>{fix}</Button></div>
   </div>

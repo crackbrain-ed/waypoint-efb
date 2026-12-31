@@ -78,14 +78,14 @@ function rejectedThenParked(): DebriefView {
 function went(kind: 'back' | 'elsewhere'): DebriefView {
   const airport = kind === 'back' ? 'XEXA' : 'XEXC', debrief = whole((d) => {
     const saidAt = minutesFrom(d.topOfClimbAt!, 4);
-    Object.assign(d, { ended: { kind: kind === 'back' ? 'returned' : 'diverted', airport }, end: { seen: { kind: kind === 'back' ? 'returned' : 'diverted', airport, report: 'sent' }, to: 'XEXB', reportToo: true }, goingTo: { kind, airport, name: 'Example Field', booked: 'XEXB', seenAt: minutesFrom(saidAt, -1), saidAt } });
+    Object.assign(d, { ended: { kind: kind === 'back' ? 'returned' : 'diverted', airport }, end: { seen: { kind: kind === 'back' ? 'returned' : 'diverted', airport, report: 'sent', reportBy: 'trackerLog' }, to: 'XEXB', reportToo: true }, goingTo: { kind, airport, name: 'Example Field', booked: 'XEXB', seenAt: minutesFrom(saidAt, -1), saidAt } });
     d.keptPlaces = [{ stage: 'onStand', at: d.figures.onBlocksAt, name: 'Stand 12', airport, rollBegan: null }];
   });
   return { told: ended('pegasus-send', (s) => { over(s); Object.assign(s.flight!, { figures: debrief.figures, keptPlaces: debrief.keptPlaces, goingTo: debrief.goingTo }); }), debrief, own: true };
 }
 /** Its end was read wrong, and the pilot has said so. */
 function corrected(): DebriefView {
-  const debrief = whole((d) => { d.end = { seen: { kind: 'diverted', airport: 'XEXC', report: 'none' }, to: 'XEXB', reportToo: true, said: { kind: 'arrived', airport: 'XEXB', report: 'sent', at: '2026-01-10T10:55:00+00:00' } }; });
+  const debrief = whole((d) => { d.end = { seen: { kind: 'diverted', airport: 'XEXC', report: 'none', reportBy: 'pilot' }, to: 'XEXB', reportToo: true, said: { kind: 'arrived', airport: 'XEXB', report: 'sent', at: '2026-01-10T10:55:00+00:00' } }; });
   return { told: load('vatsim-cruise'), debrief, own: false };
 }
 /** While its end is asked there is nothing to correct. */

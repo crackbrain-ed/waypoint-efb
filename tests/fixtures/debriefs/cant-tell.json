@@ -27,7 +27,8 @@
     "seen": {
       "kind": "notKnown",
       "airport": null,
-      "report": null
+      "report": null,
+      "reportBy": null
     },
     "to": null,
     "reportToo": false

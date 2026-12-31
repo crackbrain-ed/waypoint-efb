@@ -18,7 +18,8 @@ public sealed partial class FlightSession
         var seen = flight.State.End;
         // Its own answers are the way while the report is still open.
         var open = OpenReport()?.FlightId == flight.Id || Reminder(flight.Id) is not null;
-        return new(new(seen is null ? EndKind.NotKnown : EndJudge.Of(flight, false), seen?.Airport, FlightReport.Of(flight, id => _recorder.Store.LoadNetwork(id).Asks)?.Is),
+        var report = FlightReport.Of(flight, id => _recorder.Store.LoadNetwork(id).Asks);
+        return new(new(seen is null ? EndKind.NotKnown : EndJudge.Of(flight, false), seen?.Airport, report?.Is, report?.By),
             Code(plan?.Destination.Icao) ?? Code(flight.Start?.To), Scenarios.Of(flight.Start).Tracker is not null && !open) { Said = flight.State.Corrected };
 
         static string? Code(string? code) => KnownAirports.IsCode(code) ? code : null;

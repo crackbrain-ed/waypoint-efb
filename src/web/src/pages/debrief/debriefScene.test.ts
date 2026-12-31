@@ -51,7 +51,7 @@ function dataOf(view: DebriefView | UnreadView) {
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: false, airports: [], modes: {} },
     below: d && belowOf(d, false), ends: { from: d?.start?.from ?? null, to: d?.start?.to ?? null }, names: { from: nameOf(d?.start?.from), to: nameOf(d?.start?.to) }, words: headings, measured, approach: d && { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },
-    end: d?.end ? endLines(d.end) : null, ask: d?.end?.said ? askOf(formOf(d.id, d.end), d.end) : null,
+    end: d?.end ? endLines(d.end, top.above) : null, ask: d?.end?.said ? askOf(formOf(d.id, d.end), d.end) : null,
     waits: moreOf(told, false).count ?? undefined,
     empty: { cantTell: approachWords.cantTell(d?.approach?.reason ?? d?.approach?.flapsReason ?? null), noPath: approachWords.noPath(d?.gates?.[0]?.checks.find((c) => c.id === 'path')?.reason ?? null) },
   }));

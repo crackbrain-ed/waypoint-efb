@@ -31,7 +31,7 @@ import { waysOf, type StageWays } from '../ways.ts';
 import { pathOf } from './path.ts';
 import { slewLine } from './sim.ts';
 import { ASK } from '../../oldNames.ts';
-import { reportSeen } from './endSaid.ts';
+import { reportSaid, reportSeen, type EndAbove } from './endSaid.ts';
 import { disconnectOf, MAY_BE_SENT, reportOf, reportWord, type Left, type Maps } from './report.ts';
 
 export interface Asked {
@@ -48,6 +48,8 @@ export interface DebriefQuestion { key: 'trouble' | 'slew' | 'report' | 'disconn
 export interface DebriefTop {
   /** The flight as a snapshot has it: the open one, or the stored one put into its shape. */
   told: Snapshot;
+  /** What "How it ended" need not say again. */
+  above: EndAbove;
   sentence: StageSentence | null;
   values: StageValue[];
   buttons: StageButtons;
@@ -166,7 +168,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const besideRows: StageButtons = each.length && !ending ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;
   const sentence = lost ? notAnswering(s, page) : ending ? under(ending.sentence) : questions ? null : wrong ? under(wrong) : now && under(now);
 
-  const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], corrected = d?.end?.said?.report, word = own ? corrected ? { figure: corrected === 'sent' ? 'Sent' : 'None', under: 'you said so', why: reportSeen(d!.end!) } : reportWord(s) : null;
+  const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], corrected = reportSaid(d?.end), word = own ? corrected ? { figure: corrected === 'sent' ? 'Sent' : 'None', under: 'you said so', why: reportSeen(d!.end!) } : reportWord(s) : null;
   const all = [
     lead, flew ? stable(d) : null,
     ...timesFlown(told),
@@ -178,9 +180,10 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   ];
   // The list of the flight hangs on the large value, and on the first one where no landing was recorded.
   const list: StageList = { title: 'Debrief', rows }, values = all.map((v, i) => (v === lead ? { ...v, lead: true as const, more: { title: list.title, rows: [...rows, ...v.more.rows] } } : i === 0 ? { ...v, more: { ...v.more, rows: [...v.more.rows, ...rows] } } : v));
+  const above: EndAbove = { own, end: !!d?.ended && !ending && !questions && !wrong && now?.text === `${endedSay(d.ended)}.` };
   const drawn = left.flatMap((x) => x.steps), picture = pictureOf(line, headOf(told), null), lands = drawnAt(line.fork)(gateAt.ld);
   return {
-    told, sentence, buttons: questions ? besideRows : buttons, rows: { questions: each.length || ending || !sentence ? each : [{ key: 'said', sentence, presses: [] }], buttons: besideRows }, ending, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture, list, planSource: planSource(told), questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
+    told, above, sentence, buttons: questions ? besideRows : buttons, rows: { questions: each.length || ending || !sentence ? each : [{ key: 'said', sentence, presses: [] }], buttons: besideRows }, ending, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture, list, planSource: planSource(told), questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
     values: values.length ? values : [{ wire: 'deb.land', label: 'Flight', figure: null, state: 'sign', sign: d || !own ? NONE : 'not read yet', lead: true, more: { title: list.title, rows } }],
     net: netAfter(told, own, lost), ways: own ? waysOf(s, page) : { outs: [], menu: [] },
     act: first?.act ?? null, steps: drawn.length ? { steps: drawn, work: !lost && left.some((x) => x.state === 'work') } : null,

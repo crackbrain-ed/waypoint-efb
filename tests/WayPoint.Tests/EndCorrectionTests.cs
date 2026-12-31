@@ -50,7 +50,7 @@ public sealed class EndCorrectionTests : EndRunsSetUp
         using (var copy = FlightStore.Open(Directory.GetFiles(Path.Combine(_folder.Path, "backups")).Single())) Both(copy);
 
         // Every page tells the same end.
-        Assert.Equal((null, "XEXB", new EndSeen(EndKind.Returned, "XEXA", ReportIs.None)), (Told.Ended, Told.End!.To, Told.End.Seen));
+        Assert.Equal((null, "XEXB", new EndSeen(EndKind.Returned, "XEXA", ReportIs.None, SaidBy.Pilot)), (Told.Ended, Told.End!.To, Told.End.Seen));
         Assert.Equal((EndKind.Arrived, "XEXB", ReportIs.Sent), (Told.End.Said!.Kind, Told.End.Said.Airport, Told.End.Said.Report));
         var row = Book.Logbook.Single();
         Assert.Equal(("XEXB", null), (row.To, row.Ended));
@@ -141,6 +141,30 @@ public sealed class EndCorrectionTests : EndRunsSetUp
         Return();
         Assert.Equal(CommandResult.BadCode, Correct(EndAs.Diverted, code));
         Assert.Equal((CommandResult.NoFlight, null), (_session.CorrectEnd("another", new(EndAs.Arrived, null, null), _now), Kept.Corrected));
+    }
+
+    [Fact]
+    public void A_report_still_to_be_answered_is_not_corrected()
+    {
+        Fly("returned-flight-second", trackedLate: true);
+        _id = Id;
+        Look(3, AtItsEnd);
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysVatsim), _now));
+        Assert.Equal((_id, null), (Now.UnsentReportFlight, _store.Load(_id)!.State.Corrected));
+        Assert.False(Told.End!.ReportToo);
+        Assert.Equal((CommandResult.AnswerFirst, null), (Correct(null, report: ReportIs.None), Kept.Corrected));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(_id, _now));
+        Assert.True(Told.End!.ReportToo);
+    }
+
+    [Fact]
+    public void The_next_start_goes_from_where_the_pilot_says_it_landed()
+    {
+        Return();
+        PutAway();
+        Assert.Equal("XEXA", Now.Offer!.From!.Icao);
+        Assert.Equal(CommandResult.Ok, Correct(EndAs.Arrived));
+        Assert.Equal("XEXB", Now.Offer!.From!.Icao);
     }
 
     [Fact]
