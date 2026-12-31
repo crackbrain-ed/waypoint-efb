@@ -398,8 +398,28 @@ html:not(.js) .facts {
 .js .screen .shot {
   opacity: 0;
 }
-.js .screen .shot.on {
+.js .screen .shot:is(.on, .was) {
   opacity: 1;
+}
+.js .screen .shot.on {
+  z-index: 1;
+  animation: shown .45s ease-out;
+}
+@keyframes shown {
+  from {
+    opacity: 0;
+  }
+}
+.screen :is(.hot, .pressit) {
+  z-index: 2;
+}
+.screen[aria-busy] .hot {
+  cursor: progress;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .screen .shot.on {
+    animation: none;
+  }
 }
 .changed .shot.off {
   opacity: 1;
@@ -749,14 +769,8 @@ html:not(.js) .pressit {
     width: var(--sw);
     margin-left: auto;
   }
-  .dispatch {
-    left: 84.6%;
-    top: 14.9%;
-    width: 12.6%;
-    height: 7.7%;
-  }
   .pressit {
-    right: calc(9% - 20px);
+    right: calc(100% - var(--gox)*1% - 20px);
     bottom: 86%;
     gap: 4px;
     align-items: flex-start;
@@ -1050,12 +1064,6 @@ html:not(.js) .pressit {
   .intro p {
     margin-top: 12px;
     max-width: 30em;
-  }
-  .dispatch {
-    left: 4.6%;
-    top: 70%;
-    width: 90.8%;
-    height: 8.2%;
   }
   .pressit {
     display: none;
@@ -1484,7 +1492,7 @@ html:not(.js) .cards noscript {
 .pin.wait .screen {
   opacity: 0;
 }
-.js .stage .screen .shot.on {
+.js .stage .screen .shot:is(.on, .was) {
   opacity: var(--on,1);
 }
 .stage .js-never {
@@ -1847,9 +1855,6 @@ html:not(.js) .onglass {
   .know {
     margin-top: 1em;
   }
-  .screen {
-    aspect-ratio: 1170/1560;
-  }
   .know p + p,
   .take p {
     margin-top: .7em;
@@ -1945,11 +1950,11 @@ html:not(.js) .onglass img {
 @media (min-width: 1040px) {
   .pressit {
     bottom: auto;
-    top: -66px;
+    top: calc(-1*var(--lift, 66px));
   }
   .pressit svg {
     width: auto;
-    height: calc(var(--sw)*.0872 + 58px);
+    height: calc(var(--sw)*.00585*var(--goy) + var(--lift, 66px) - 8px);
   }
 }
 .stage .screen {
@@ -2095,6 +2100,7 @@ html:not(.js) .when {
     line-height: 1.35;
   }
   .press .screen {
+    --lift: 52px;
     margin-top: 12px;
   }
   .press .said {
@@ -2119,9 +2125,35 @@ html:not(.js) .when {
 #next:hover {
   background: var(--paper);
 }
+/* One height for every step, so the monitor stands still while the story runs. */
+.press .plain {
+  text-wrap: balance;
+}
+.stage {
+  overflow-anchor: none;
+}
 @media (max-width: 719px) {
   .said {
-    min-height: 192px;
+    min-height: 206px;
+  }
+  .press .next {
+    margin-top: auto;
+  }
+  .press .steps {
+    margin-top: 9px;
+  }
+}
+@media (min-width: 1040px) {
+  .press .line {
+    min-height: calc(1.04em*2.2 + 3em + 8px);
+  }
+  #next {
+    min-width: 9em;
+  }
+}
+@media (min-width: 1040px) and (min-height: 941px) {
+  .press .line {
+    min-height: calc(2.3em + 4.5em + 8px);
   }
 }
 .free {
@@ -2429,5 +2461,13 @@ html:not(.js) .when {
   .ln-foot {
     gap: 10px;
     margin-right: calc(-1*var(--pad));
+  }
+}
+@media (min-width: 1500px) and (min-height: 941px) {
+  .press .said {
+    padding-left: 24px;
+  }
+  .press .plain {
+    font-size: .9em;
   }
 }

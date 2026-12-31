@@ -326,6 +326,51 @@ test('the line rests while it is not on the screen, and after a press it goes on
   assert.ok(all('.ln-left').some((path) => Number(path.getAttribute('stroke-opacity')) > 0.5));
 });
 
+/** The demo "One press" in the page, with a clock and pictures of its own. `later(s)`: so many seconds later. `keep`: this picture does not come before `come()`. */
+async function demoIn({ calm = false, keep = null, js = scripts['site.js'] } = {}) {
+  const { window } = new JSDOM(page, { runScripts: 'outside-only', url: HOME }), { document } = window, one = (at) => document.querySelector(at), all = (at) => [...document.querySelectorAll(at)];
+  let asked = [], now = 0, top = 100, come = () => {}; const settle = async () => { for (let i = 0; i < 12; i++) await null; };
+  Object.assign(window, { matchMedia: (q) => ({ matches: q.includes('reduced-motion') ? calm : q.includes('max-width:1039px'), addEventListener() {} }), IntersectionObserver: class { observe() {} disconnect() {} }, requestAnimationFrame: (go) => asked.push(go), scrollTo() {}, scrollBy() {} });
+  Object.defineProperty(window.performance, 'now', { value: () => now });
+  window.Element.prototype.getBoundingClientRect = function () { const y = this.id === 'screen' ? top : 5000; return { left: 0, right: 390, width: 390, top: y, bottom: y + 578, height: 578 }; };
+  window.HTMLImageElement.prototype.decode = function () { return keep && this.src.includes(keep) ? new Promise((ok) => { come = async () => { keep = null; ok(); await settle(); }; }) : Promise.resolve(); };
+  window.eval(js);
+  const frame = async () => { const all = asked; asked = []; now += 50; for (const go of all) go(now); await settle(); };
+  await frame();
+  return { one, all, frame, come: () => come(), press: async (at) => { one(at).click(); await settle(); }, later: async (s) => { for (let i = 0; i < s * 20; i++) await frame(); },
+    see: async (there) => { top = there ? 100 : 5000; window.dispatchEvent(new window.Event('scroll')); await frame(); await new Promise((ok) => setTimeout(ok, 200)); await frame(); },
+    tells: () => `${Number(one('#screen').dataset.step) + 1} ${one('#next').textContent}, ${one('#press').dataset.clock}, ${all('.shot.on').map((e) => e.querySelector('img').getAttribute('src').slice(4, -7))}` };
+}
+test('one press on Dispatch plays the story to the stand, it rests off the screen, and after a press it goes on only with Play', async () => {
+  const d = await demoIn();
+  assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready'); await d.later(20); assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready');
+  await d.press('.dispatch'); await d.later(2); assert.equal(d.tells(), '2 Pause, 16:13, booking');
+  await d.see(false); await d.later(20); assert.equal(d.tells(), '2 Pause, 16:13, booking');
+  await d.see(true); await d.later(3.2); assert.equal(d.tells(), '3 Pause, 16:16, planning');
+  await d.press('#screen .shot.on'); await d.later(20); assert.equal(d.tells(), '3 Play, 16:16, planning');
+  await d.press('#next'); await d.later(4); assert.equal(d.tells(), '4 Pause, 16:18, launch'); await d.later(2.6); assert.equal(d.tells(), '4 Pause, 16:21, starting');
+  await d.later(3); assert.equal(d.tells(), '5 Start again, 16:26, stand'); assert.equal(d.one('#said a').getAttribute('href'), '#flows');
+  await d.press('#steps li:nth-child(3) button'); await d.later(20); assert.equal(d.tells(), '3 Play, 16:16, planning');
+});
+test('a step of the demo waits for its picture, so the monitor is never empty', async () => {
+  const waits = async (js) => { const d = await demoIn({ keep: 'booking-', js }); await d.press('.dispatch'); await d.later(9); const held = d.tells() === '1 Press Dispatch, 16:12, ready'; await d.come(); await d.later(1); return held && d.tells() === '2 Pause, 16:13, booking'; };
+  assert.ok(await waits());
+  assert.ok(!(await waits(plant(scripts['site.js'], 'return $("img", e).decode().then(() => true, () => false);', 'return Promise.resolve(true);'))));
+});
+test('with less motion the demo moves only with Next', async () => {
+  const d = await demoIn({ calm: true }), seen = [];
+  await d.press('.dispatch'); await d.later(20);
+  for (let i = 0; i < 5; i++) { seen.push(d.tells()); assert.equal(d.all('.shot.was').length, 0); await d.press('#next'); }
+  assert.deepEqual(seen, ['2 Next, 16:13, booking', '3 Next, 16:16, planning', '4 Next, 16:18, launch', '4 Next, 16:21, starting', '5 Start again, 16:26, stand']);
+});
+test('every press of the demo has its place on the monitor, and the form is one row there', () => {
+  const { press } = JSON.parse(parsed(page).querySelector('#flight').textContent), inside = ([x, y, w, h]) => x >= 0 && y >= 0 && w > 5 && h > 5 && x + w <= 100 && y + h <= 100;
+  for (const size of ['w', 'p']) { assert.equal(press[size].length, 2); for (const net of press[size]) { assert.deepEqual(Object.keys(net), ['go', 'online', 'offline']); assert.ok(Object.values(net).every(inside), size); assert.ok(Math.abs(net.online[0] + net.online[2] - net.offline[0]) < 0.1 && net.online[1] === net.offline[1]); } }
+  // On two rows the network would stand at 45 % of the height.
+  assert.ok(press.w.every((net) => net.online[1] < 40));
+  assert.ok(press.p.every((net) => Object.values(net).every((b) => b[3] * 5.78 >= 43.9)));
+});
+
 const DARK = read('design-system/line/tokens.css').split('/* space')[0];
 /** The parts of the line on the page: what is pressed there, how it is started, and its colours. */
 function wrongAroundLine(html = page, js = scripts['site.js'], style = css) {

@@ -44,7 +44,8 @@ const begun = new Promise((ok) => {
 begun.then(() => {
   const late = $(".late");
   late.replaceWith(late.content);
-  for (const box of ["#press", "#flows", "#away"]) new IntersectionObserver((x, io) => {
+  demo.near();
+  for (const box of ["#flows", "#away"]) new IntersectionObserver((x, io) => {
     if (!x.some((v) => v.isIntersecting)) return;
     io.disconnect();
     for (const e of $$("[data-srcset],[data-src]", $(box))) for (const a of ["srcset", "src"]) if (e.dataset[a]) e[a] = e.dataset[a];
@@ -227,7 +228,7 @@ for (const [b, h] of [["#landagain", "#runway"], ["#parkagain", "#stand"]]) {
 }
 arrive("#runway", "#landing", "touchdown", "wayPointTouchdown", "landing", "onTouchdown", 3.4);
 arrive("#stand", "#blocks", "blocks", "wayPointBlocks", "parking", "onBlocks", 4.4);
-const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), shots = $$(".shot", screen), hot = $(".dispatch", screen);
+const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), shots = $$(".shot", screen), hot = $(".dispatch", screen), next = $("#next");
 const SAY = [
   ["You choose your flight", "Now press Dispatch, and wayPoint takes over."],
   ["wayPoint books it", "You press nothing. If the airline’s site wants a security check, wayPoint calls you, then goes on by itself."],
@@ -235,40 +236,154 @@ const SAY = [
   ["wayPoint starts everything", "Weather, the sim, vPilot and Pegasus, in the right order. It also connects you to VATSIM."],
   ["You are ready to fly", "All you did was press Dispatch. Boarding has begun."]
 ];
-const next = $("#next"), GO = ["Press Dispatch", "Next", "Next", "Next", "See it again"];
-const TIME = [FL.readyT, FL.bookT, FL.planT, FL.appsT, FL.standT];
-let step = 0;
-function show(n) {
-  step = n;
-  screen.dataset.step = n;
-  shots.forEach((s, i) => {
-    s.classList.toggle("on", i == n);
-    s.toggleAttribute("aria-hidden", i != n);
-    if (i != n) s.setAttribute("aria-hidden", "true");
-  });
-  steps.forEach((b, i) => i == n ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
-  said.replaceChildren(...SAY[n].map((t, i) => Object.assign(document.createElement("p"), { className: i ? "plain" : "pilot", textContent: t })));
-  hot.hidden = n != 0;
-  $("#press").dataset.clock = TIME[n];
-  tell();
-  next.textContent = GO[n];
-}
-const see = () => {
-  const r = screen.getBoundingClientRect(), y = innerWidth < 720 ? r.top - $(".said").offsetHeight - 58 : r.height > innerHeight - 60 ? r.top + r.height * (innerWidth < 1040 ? 0.24 : 0) - 60 : r.top - 60;
-  if (Math.abs(y) > 12) scrollBy({ top: y, behavior: calm.matches ? "auto" : "smooth" });
-};
-hot.onclick = () => {
-  show(1);
-  next.focus({ preventScroll: true });
-  see();
-};
-next.onclick = () => {
-  show((step + 1) % 5);
-  see();
-};
-steps.forEach((b, i) => b.onclick = () => show(i));
-$("#steps").hidden = next.hidden = false;
-next.textContent = GO[0];
+// One entry for each picture of the story: its step, the second it comes and the clock it shows.
+const STORY = [[0, 0, FL.readyT], [1, 0, FL.bookT], [2, 4, FL.planT], [3, 8, FL.launchT], [3, 10.5, FL.appsT], [4, 13, FL.standT]], END = STORY.length - 1;
+const demo = (() => {
+  let at = -1, want = 0, alone = 0, going = false, seen = true, t = 0, asked = 0, last = 0, told = "";
+  const step = () => STORY[at][0], of = (n, a = alone) => shots[n + a * STORY.length];
+  // The picture is there to be shown; false when it did not come.
+  const got = (e) => {
+    for (const x of $$("[data-srcset],[data-src]", e)) for (const a of ["srcset", "src"]) if (x.dataset[a]) {
+      x[a] = x.dataset[a];
+      delete x.dataset[a];
+    }
+    return $("img", e).decode().then(() => true, () => false);
+  };
+  const fetchAll = async (a) => {
+    for (let n = 0; n <= END; n++) await got(of(n, a));
+  };
+  const button = () => next.textContent = at == 0 ? "Press Dispatch" : at == END ? "Start again" : calm.matches ? "Next" : going ? "Pause" : "Play";
+  const clock = (m) => {
+    const c = String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(Math.floor(m % 60)).padStart(2, "0");
+    if ($("#press").dataset.clock == c) return;
+    $("#press").dataset.clock = c;
+    tell();
+  };
+  const put = (n, came) => {
+    const old = $(".shot.on", screen), now = of(n);
+    at = n;
+    if (came && old != now) {
+      for (const s of shots) {
+        s.classList.toggle("on", s == now);
+        s.classList.toggle("was", s == old && !calm.matches);
+        s == now ? s.removeAttribute("aria-hidden") : s.setAttribute("aria-hidden", "true");
+      }
+    }
+    screen.removeAttribute("aria-busy");
+    screen.dataset.step = step();
+    steps.forEach((b, i) => i == step() ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
+    const say = [...SAY[step()]];
+    if (told != say.join()) {
+      said.replaceChildren(...say.map((x, i) => Object.assign(document.createElement("p"), { className: i ? "plain" : "pilot", textContent: x })));
+      if (n == END) said.lastChild.append(" ", Object.assign(document.createElement("a"), { href: "#flows", textContent: "Choose what wayPoint does in Flows" }));
+    }
+    told = say.join();
+    hot.hidden = n != 0;
+    hotspots();
+    if (!going || !n) clock(min(STORY[n][2]));
+    button();
+  };
+  // The step changes only when its picture can be shown, so the monitor is never empty.
+  const go = (n, a = alone) => {
+    want = n;
+    alone = a;
+    const e = of(n);
+    screen.setAttribute("aria-busy", "true");
+    return got(e).then((came) => {
+      if (want == n && alone == a) put(n, came);
+    });
+  };
+  const hotspots = () => {
+    const P = FL.press[slim.matches ? "p" : "w"][alone], lay = (e, b) => ["left", "top", "width", "height"].forEach((k, i) => e.style[k] = b[i] + "%");
+    lay(hot, P.go);
+    screen.style.setProperty("--gox", P.go[0] + P.go[2] / 2);
+    screen.style.setProperty("--goy", P.go[1]);
+  };
+  const tick = (now) => {
+    asked = 0;
+    if (!going || !seen) return;
+    // A tab that was hidden goes on where it was.
+    t = at ? t + Math.min(250, now - last) / 1e3 : 0;
+    last = now;
+    if (at && at != want) t = Math.min(t, STORY[want][1]);
+    else if (at && t >= STORY[at + 1][1]) {
+      if (at + 1 == END) t = STORY[END][1];
+      go(at + 1).then(() => {
+        if (at == END) stop();
+      });
+    }
+    if (at) {
+      const a = min(STORY[at - 1][2]), b = min(STORY[at][2]);
+      clock(a + (b - a) * clamp((t - STORY[at][1]) / 0.8));
+    }
+    run();
+  };
+  const run = () => {
+    if (asked || !going || !seen) return;
+    last = performance.now();
+    asked = requestAnimationFrame(tick);
+  };
+  const stop = () => {
+    going = false;
+    if (at > 0) {
+      want = at;
+      screen.removeAttribute("aria-busy");
+    }
+    if (at >= 0) clock(min(STORY[at][2]));
+    button();
+  };
+  const show = (n) => {
+    stop();
+    t = STORY[n][1];
+    return go(n);
+  };
+  const dispatch = () => {
+    if (want) return;
+    t = 0;
+    going = !calm.matches;
+    go(1).then(run);
+    if (pin && scrollY < $("#top").offsetHeight - 2) toDesk();
+    else see();
+    next.focus({ preventScroll: true });
+  };
+  const see = () => {
+    const r = screen.getBoundingClientRect(), y = innerWidth < 720 ? r.top - $(".said").offsetHeight - 58 : r.height > innerHeight - 60 ? r.top + r.height * (innerWidth < 1040 ? 0.24 : 0) - 60 : r.top - 60;
+    if (Math.abs(y) > 12 && (innerWidth < 1040 || r.top < 52 || r.top > innerHeight * 0.4)) scrollBy({ top: y, behavior: calm.matches ? "auto" : "smooth" });
+  };
+  return { play() {
+    seen = true;
+    run();
+  }, pause() {
+    seen = false;
+  }, near() {
+    new IntersectionObserver((x, io) => {
+      if (!x.some((v) => v.isIntersecting)) return;
+      io.disconnect();
+      fetchAll(alone);
+    }, { rootMargin: "-40px 0px" }).observe($("#press"));
+  }, start() {
+    $("#steps").hidden = next.hidden = false;
+    put(0, true);
+    hot.onclick = dispatch;
+    next.onclick = () => {
+      if (at == 0) return dispatch();
+      if (at == END) return show(0);
+      if (calm.matches) return show(at + 1);
+      if (going) return stop();
+      going = true;
+      button();
+      run();
+    };
+    // A press on the monitor stops the story until Play.
+    screen.addEventListener("click", (e) => {
+      if (at > 0 && !e.target.closest(".hot")) stop();
+    });
+    steps.forEach((b, i) => b.onclick = () => show(STORY.findIndex((s) => s[0] == i)));
+    slim.addEventListener("change", hotspots);
+    calm.addEventListener("change", () => calm.matches ? stop() : button());
+    plays(screen, this, () => !pin || scrollY > $("#top").offsetHeight * 0.9);
+  } };
+})();
 const page = $("#flowpage"), wide = matchMedia("(min-width:1300px)"), NAME = ["Book the flight", "File the plan", "Start your apps", "Connect to the network", "Send the report"], mine = [1, 1, 1, 1, 1], ALT = page.alt;
 const sw = NAME.map((n, i) => {
   const b = Object.assign(document.createElement("button"), { type: "button", className: "hot switch" });
@@ -435,7 +550,7 @@ function where() {
   bar.classList.toggle("shown", s);
   bar.inert = !s;
 }
-show(0);
+demo.start();
 away(true);
 place();
 const film = $("[data-film]");
