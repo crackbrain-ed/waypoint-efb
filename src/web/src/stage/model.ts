@@ -20,6 +20,7 @@ import type { StageSentence } from './sentence.ts';
 import { prepare } from './stand.ts';
 import type { StageApp } from './starting.ts';
 import { taxiIn, taxiOut } from './taxi.ts';
+import { flown, withGoing, type GoingQuestion } from './going.ts';
 import { untold } from './untold.ts';
 import { withMenu, type StageWays } from './ways.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
@@ -54,6 +55,8 @@ export interface StageDrawing {
   over?: StageQuestion[];
   /** How much of the way between the airports of the foot is planned, 0 to 1, before the flight. */
   route?: number | null;
+  /** The question whether it goes back or elsewhere stands in the sentence's place. */
+  going?: GoingQuestion;
   /** While Dispatch runs: the flight that a press beside the step stops, after its question. */
   stop?: Ending | null;
 }
@@ -65,11 +68,11 @@ const built: Partial<Record<ScreenStage, (s: Snapshot, page: Page) => StageDrawi
 /** Without a start and before anything moves there is no page of a flight; one that ended or was interrupted has a page of its own. */
 const elsewhere = (s: Snapshot): boolean => live.status(s) !== 'open' || !!live.interruption(s) || (!live.start(s) && !live.active(s));
 
-export function stageModel(s: Snapshot, page: Page): StageModel {
-  const stage = screenStage(s), drawn = elsewhere(s) ? null : built[stage]?.(s, page);
+export function stageModel(told: Snapshot, page: Page): StageModel {
+  const s = flown(told), stage = screenStage(s), drawn = elsewhere(s) ? null : built[stage]?.(s, page);
   if (!drawn) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  return { built: true, stage, ...withMenu(s, page, withCall(early ?? withStep(s, page, drawn))) };
+  return { built: true, stage, ...withGoing(s, page, withMenu(s, page, withCall(early ?? withStep(s, page, drawn)))) };
 }
 
 /** The snapshot's own time, for the age of what is old. */

@@ -47,7 +47,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   // No pinned flight has a rejected take-off.
   'live.rejected': [S, 'FlightView.Rejected'], 'live.afterRejected': [S, 'FlightView.AfterRejected'],
   // Every flight of the pins goes to its destination.
-  'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'],
+  'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'], 'live.goingAsk': [S, 'FlightView.GoingAsk'], 'live.goingTo': [S, 'FlightView.GoingTo'],
   // Only for a page that asks by name and may switch; the pinned answer is the one without.
   'plugins.use': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Use'],
   // All is on in the one that is read here.

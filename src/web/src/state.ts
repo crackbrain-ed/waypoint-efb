@@ -33,6 +33,14 @@ export interface Interruption {
   heldUntil?: string;
 }
 
+/** Going back to the departure, or to another airport than booked. */
+export type GoingKind = 'back' | 'elsewhere';
+export type GoingPress = 'yes' | 'no' | 'other' | 'undo';
+/** `at`: when it was seen. It names the question that a yes or a no answers. */
+export interface GoingAsk { kind: GoingKind; airport: string; name: string | null; at: string; answers: ('yes' | 'other' | 'no')[] }
+/** Where the pilot said it goes. `seenAt` is null where they said it first. */
+export interface GoingTo { kind: GoingKind; airport: string; name: string | null; booked: string; seenAt: string | null; saidAt: string }
+
 export interface LastSeen {
   at: string;
   latitude: number | null;
@@ -165,6 +173,7 @@ export interface Debrief {
   rejected?: { at: string; topKt: number | null; runway: string | null }[];
   /** As `keptPlaces` of the flight. */
   keptPlaces?: KeptPlace[];
+  goingTo?: GoingTo;
 }
 
 /** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */
@@ -1240,6 +1249,10 @@ export interface Snapshot {
     airportPlace?: AirportPlace;
     /** Far from the booked destination and not coming nearer: no time ahead is told. */
     notHeadingThere?: true;
+    /** Absent while there is nothing to ask, low, and in the quiet. */
+    goingAsk?: GoingAsk;
+    /** Once the pilot said it the arrival's weather, runway, ATC and estimate are this airport's; the plan stays the booked one. */
+    goingTo?: GoingTo;
     /** The places that were read, in the order they came. */
     keptPlaces?: KeptPlace[];
     start: Start | null;

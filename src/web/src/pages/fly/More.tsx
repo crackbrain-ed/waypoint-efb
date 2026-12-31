@@ -19,6 +19,7 @@ import { Counting } from '../around/Counting.tsx';
 import { OutLink, useOutside } from '../outside.tsx';
 import type { Told } from '../registry.ts';
 import type { Front } from './front.ts';
+import { GoingPanel } from './Going.tsx';
 
 export interface MoreProps {
   /** Null: there is no "More" yet. */
@@ -35,7 +36,7 @@ export interface MoreProps {
   /** Brings an ask forward, on Fly. */
   onBring: (ask: string) => void;
 }
-type View = 'menu' | 'asks' | 'apps' | 'record';
+type View = 'menu' | 'asks' | 'apps' | 'record' | 'going';
 
 const WORDS = [{ id: 'text', text: 'Text' }, { id: 'figures', text: 'Figures' }] as const;
 
@@ -73,6 +74,7 @@ function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnd
       <div className="wl-menu wl-page-around__entries">
         {more.asks && <Entry icon="list" press="more.asks" onPress={() => onView('asks')}>Asks and steps in this flight{more.count && <span className="wl-menu__note">{more.count.n} {more.count.words}</span>}</Entry>}
         <Entry icon="power" press="more.apps" onPress={() => onView('apps')}>Apps</Entry>
+        {more.going && <Entry icon={more.going.to === more.going.from ? 'return' : 'divert'} press="more.going" onPress={() => onView('going')}>{more.going.title}</Entry>}
         {more.record && <Entry icon="stages" press="more.record" onPress={() => onView('record')}>Flight record</Entry>}
         {charts && <OutLink className="wl-menu__item" href={charts.href} press="more.charts" onGo={onClose} onOpen={() => void outside('more.charts', { flight: charts.flight })}><Icon name="map" /><span>Charts</span><Icon name="external" size={18} /></OutLink>}
         {more.flows && <Entry icon="flows" press="more.flows" onPress={then(onFlows)}>Change the start order in Flows</Entry>}
@@ -95,8 +97,8 @@ export function useMoreEntry({ told, lost, front, onBring, ...rest }: MoreProps)
   // A countdown that begins is seen first: the panel, which may be scrolled, makes room for the page. Opened again, it has the button too.
   const counts = !!told && !!countdownOf(told, lost);
   useEffect(() => { if (counts) close(); }, [counts]);
-  const list: List | null | undefined = view === 'asks' ? more?.asks : view === 'apps' ? more?.apps : view === 'record' ? more?.record : null;
-  const gone = view !== null && (!more || (view !== 'menu' && !list));
+  const list: List | null | undefined = view === 'asks' ? more?.asks : view === 'apps' ? more?.apps : view === 'record' ? more?.record : null, going = view === 'going' ? more?.going : null;
+  const gone = view !== null && (!more || (view !== 'menu' && !list && !going));
   useEffect(() => { if (gone) close(); }, [gone]);
   if (!more) return null;
   const open = view !== null && !gone, onPress = (from: HTMLElement) => { opener.current = from; setView(open ? null : 'menu'); };
@@ -105,10 +107,10 @@ export function useMoreEntry({ told, lost, front, onBring, ...rest }: MoreProps)
     button: <button type="button" className="wl-button wl-button--quiet" data-press="more.open" aria-haspopup="dialog" aria-expanded={open} onClick={(e) => onPress(e.currentTarget)}>More{count && <>{' '}{count}</>}</button>,
     bar: { text: 'More', press: 'more.open', onPress, open, count: more.count ?? undefined },
     panel: open && (
-      <Popover key={view} anchor={opener} open onClose={close} title={list?.title ?? 'More'} heading close="Close">
+      <Popover key={view} anchor={opener} open onClose={close} title={list?.title ?? going?.title ?? 'More'} heading close="Close">
         {told && counts && <div className="wl-page-around__first"><Counting told={told} lost={lost} actions={rest.actions} /></div>}
         {list ? <>{list.why && <p className="wl-page-around__why">{list.why}</p>}<MoreList rows={list.rows.map(({ bring, ...row }) => ({ ...row, ...(bring && brings && { press: { id: 'more.bring', run: () => { close(); onBring(bring); } } }) }))} names={view === 'asks'} /></>
-          : <Menu more={more} lost={lost} {...rest} onView={setView} onClose={close} />}
+          : going ? <GoingPanel going={going} actions={rest.actions} /> : <Menu more={more} lost={lost} {...rest} onView={setView} onClose={close} />}
       </Popover>
     ),
   };

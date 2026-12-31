@@ -1,6 +1,7 @@
 // A flight whose stage nobody can tell: the sim is not connected, has no flight, or the aircraft does not say. The line stays with what was
 // seen, and the aircraft stands where it was last placed, dim. Nothing of now is made up.
 import type { Snapshot } from '../state.ts';
+import { endsOf } from '../flightPage.ts';
 import { cantTellReason } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
@@ -42,5 +43,5 @@ export function untold(s: Snapshot, page: Page): StageDrawing {
   if (!off) return d;
   // No sim, no wind and nobody to call: only what is known without it.
   const line = { ...d.line, winds: [], marks: [] };
-  return { ...d, line, picture: pictureOf(line, headOf(s), null), atc: null };
+  return { ...d, line, picture: pictureOf(line, endsOf(s), null), atc: null };
 }

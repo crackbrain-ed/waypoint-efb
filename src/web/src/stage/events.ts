@@ -17,7 +17,7 @@ import { formatTime, shortDate } from '../wire/format.ts';
 import { calledFor, say } from '../wire/names.ts';
 import { events as read, live } from '../wire/select.ts';
 import type { FormLine, FormLink } from './form.ts';
-import { headOf } from './head.ts';
+import { endsOf } from '../flightPage.ts';
 import type { InfoOf } from './insights/airports.ts';
 import { landsAt, leavesAt } from './linePlace.ts';
 import { isSpot } from './sun.ts';
@@ -31,7 +31,7 @@ const plural = (n: number, one: string) => (n === 1 ? `1 ${one}` : `${n} ${one}s
 /** The flight that is open. It leaves and lands when the line and the foot have it; `departs` null is now. */
 export function flightNow(s: Snapshot, stage: ScreenStage): EventsFlight | null {
   if (!live.flightId(s)) return null;
-  const { from, to } = headOf(s), ground = stage === 'prepare' || stage === 'taxiOut', on = live.flownOn(s)?.value;
+  const { from, to } = endsOf(s), ground = stage === 'prepare' || stage === 'taxiOut', on = live.flownOn(s)?.value;
   return { from, to, departs: leavesAt(s), lands: landsAt(s)?.at ?? null, online: !!on && on !== 'offline', left: !ground, landed: stage === 'taxiIn' || stage === 'onStand' };
 }
 

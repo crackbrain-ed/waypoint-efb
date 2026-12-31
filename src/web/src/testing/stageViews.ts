@@ -9,6 +9,7 @@ import { carriedViews } from './carriedViews.ts';
 import { flightEvents } from './eventsViews.ts';
 import { footViews, type Modes } from './footViews.ts';
 import { missingViews } from './missingViews.ts';
+import { goingViews } from './goingViews.ts';
 import { load } from './snapshots.ts';
 import { startingViews } from './startingViews.ts';
 
@@ -177,7 +178,7 @@ export const stageViews = {
     unplaced: () => [unplaced(online()), false], offroute: () => [astray(online()), false],
   },
   missing: missingViews(online),
-  away: awayViews,
+  away: awayViews, going: goingViews,
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
   // The airports, with the invented stations on the way.
   foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),

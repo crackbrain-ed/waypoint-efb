@@ -1,4 +1,4 @@
-/* For the next flight on Insights: a goal in words and the flights it is counted over beside it. And the page that sets the goals. */
+/* For the next flight, on Insights, and the page that sets the goals. */
 @layer wl-pages {
   .wl-page-insights-focus { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-4); }
   .wl-page-insights-focus__title { font: var(--wl-type-value); }

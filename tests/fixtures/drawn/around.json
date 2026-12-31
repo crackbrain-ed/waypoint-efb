@@ -65,6 +65,8 @@
   "foot.vis",
   "foot.wind",
   "foot.zulu",
+  "going.booked",
+  "going.said",
   "hand.line",
   "head.callsign",
   "head.clock",
@@ -266,6 +268,11 @@
   "found.notItsPlan",
   "found.other",
   "found.signIn",
+  "going.no",
+  "going.other",
+  "going.say",
+  "going.undo",
+  "going.yes",
   "hand.take",
   "head.time",
   "hist.question.change",
@@ -291,6 +298,7 @@
   "more.end",
   "more.figures",
   "more.flows",
+  "more.going",
   "more.key",
   "more.open",
   "more.record",
@@ -337,8 +345,8 @@
   ]
  },
  "scenes": {
-  "pc": 489,
-  "device": 510,
+  "pc": 504,
+  "device": 525,
   "book": 0
  }
 }

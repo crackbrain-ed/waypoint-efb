@@ -1,4 +1,4 @@
-import type { AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, GoingPress, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -336,6 +336,9 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   }
   return post<Snapshot>(`${flight}/asks/${what.ask}/${what.type}`);
 }
+
+/** What the pilot says of the way. A yes and a no name the question they answer by its airport and time. */
+export const postGoing = (flightId: string, press: GoingPress, airport: string, at: string | null) => post<Snapshot>(`/api/flights/${flightId}/going/${press}`, { airport, at });
 
 export interface AppChoice { id: string; name: string }
 

@@ -315,6 +315,41 @@
       {
        "type": "button",
        "class": "wl-menu__item",
+       "data-press": "more.going"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-divert",
+           "xlink:href": "#wl-i-divert"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Land at another airport"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
        "data-press": "more.record"
       },
       [
