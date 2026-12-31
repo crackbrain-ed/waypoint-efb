@@ -15,6 +15,7 @@ import { openLine, tick } from '../../testing/line.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
+const { flown } = await source('/src/stage/going.ts') as typeof import('../../stage/going.ts');
 const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
 const { signOf } = await source('/src/stage/emergency.ts') as typeof import('../../stage/emergency.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
@@ -29,7 +30,8 @@ const { airlineName, eventNotes, flightNow, footEvents } = await source('/src/st
 const { write } = await source('/src/wire/keep.ts') as typeof import('../../wire/keep.ts');
 const { places } = await source('/src/pages/registry.ts') as typeof import('../registry.ts');
 
-function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
+function dataOf(scene: string, [told, lost, modes = {}]: [Snapshot, boolean, Modes?]) {
+  const s = flown(told);
   const m = stageModel(s, { lost, acts: activities });
   assert.ok(m.built);
   const { callsign, from, to, meta, clock } = headOf(s, m.values.some((v) => v.wire === 'dis.type')), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
@@ -48,7 +50,7 @@ function dataOf(scene: string, [s, lost, modes = {}]: [Snapshot, boolean, Modes?
   return JSON.parse(JSON.stringify({
     ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), ...(JSON.stringify(under('small')) !== JSON.stringify(under(false)) && { small: under('small') }), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
     ...(m.apps && { apps: m.apps }), title: m.list.title, ...(isFlying(m.stage) && !m.step && !m.bare && { flying: true }), places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
-    ...(sign && { sign: { icon: sign.icon, text: sign.text, tone: sign.tone } }), sentence: sentence && said(sentence),
+    ...(sign && { sign: { icon: sign.icon, text: sign.text, tone: sign.tone } }), sentence: sentence && said(sentence), ...(m.going && { going: { words: m.going.words, presses: m.going.presses.map(({ press, label }) => ({ press, label })) } }),
     ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: notesDrawn[0] }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     buttons: m.step?.questions ? (['quiet', 'link'] as const).flatMap((kind) => drawn(kind, buttons[kind])) : [],

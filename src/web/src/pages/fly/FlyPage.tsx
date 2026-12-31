@@ -4,6 +4,7 @@ import { DebriefContext } from '../../debriefPage.ts';
 import { isFlying, simAsk, type ScreenStage } from '../../flightScreen.ts';
 import { ownEnded } from '../../stage/debrief/flight.ts';
 import { NOTHING_SEEN, saidBy, seenNow } from '../../seen.ts';
+import { flown } from '../../stage/going.ts';
 import { momentOf, nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
 import { inEmergency } from '../../stage/emergency.ts';
 import { headOf } from '../../stage/head.ts';
@@ -24,6 +25,7 @@ import { useMore, useNet, useOuts, useSaid, valueProps } from '../stageParts.tsx
 import { usePhone } from '../../ui/lib/phone.ts';
 import { useAround } from './airports.tsx';
 import { useDispatch } from './Dispatch.tsx';
+import { Answered } from './Going.tsx';
 import { useFootEvents } from './footEvents.tsx';
 import { signWords } from './steps.ts';
 import { useWas } from './useWas.ts';
@@ -39,7 +41,7 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
       <AppShell title={drawing.list.title} place={place} nav={nav} sky={around.sky}
         header={<Head told={told} lost={lost} chosen={{ meta: headOf(told, values.some((v) => v.wire === 'dis.type')).meta }} net={online.state} outs={useOuts(ways.outs, place, actions)} />}
         stage={{
-          sentence: sentence.drawn, asks: asks.questions,
+          sentence: drawing.going ? <Answered key={drawing.going.key} going={drawing.going} lost={lost} refused={sentence.refused} actions={actions}>{sentence.drawn}</Answered> : sentence.drawn, asks: asks.questions,
           values: <ValueGrid lead={lead && <LeadValue {...lead} word={values.some((v) => v.lead && v.word)} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call whole={!asks.tight} more={more.of(atc.value)} />,
           next: atc?.next && <Value wire="atc.next" whole={!asks.tight} next={atc.next} />,
@@ -59,7 +61,9 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
   );
 }
 
-export default function FlyPage(props: PageProps) {
+export default function FlyPage(given: PageProps) {
+  // Elsewhere than booked every part of the page has the new airport as its arrival.
+  const props = { ...given, told: flown(given.told) };
   const { told, lost, last, front, instead } = props;
   // The names in its sentences come with the catalogue, after the first picture.
   const names = useTools(), model = useMemo(() => stageModel(told, { lost, last: last.current, front: front.ask, later: front.later, everything: front.everything, near: front.near, acts: activities }), [told, lost, last, front.ask, front.later, front.everything, front.near, names]);

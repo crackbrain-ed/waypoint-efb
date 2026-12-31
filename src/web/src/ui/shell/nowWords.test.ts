@@ -10,7 +10,7 @@ function clocked() {
   return { clock, is, waits: () => frame !== null, tick: (ms: number) => act(() => { now += ms; const f = frame; frame = null; f?.(now); }), hide: () => act(() => { is.hidden = true; changed(); }) };
 }
 const words = (c: ReturnType<typeof clocked>, stage: string, more: { flight?: string; placed?: boolean; ask?: boolean } = {}) => h(Words, { clock: c.clock, moment: more.placed === false ? null : { flight: more.flight ?? 'one', stage } },
-  h('div', { className: 'wl-app-shell__said' }, h('p', { id: 'say' }, h('span', { className: 'wl-said', role: 'status' }, stage), stage), more.ask && h('div', { className: 'wl-app-shell__ask' }, h('button', { 'data-press': 'yes' }, 'Yes'))),
+  h('div', { className: 'wl-app-shell__said' }, h('p', { id: 'say' }, h('span', { className: 'wl-said', role: 'status' }, stage), stage), more.ask && h('div', { 'data-ask': 'call' }, h('button', { 'data-press': 'yes' }, 'Yes'))),
   h('div', { className: 'wl-app-shell__values' }, h('button', { 'data-press': 'more.value', 'data-v': 'level' }, `value of ${stage}`)));
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.001, `${a} is not ${b}`);
 const old = (place: Element) => place.querySelector<HTMLElement>('.wl-app-shell__was'), shares = (place: Element) => [Number(old(place)?.style.opacity), Number(place.querySelector<HTMLElement>('.wl-app-shell__values')!.style.opacity)];

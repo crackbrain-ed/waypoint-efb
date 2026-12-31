@@ -19,7 +19,7 @@ export class Words extends Component<WordsProps> {
     // The new ones were not there yet: what is seen is still the picture before.
     if (this.old && this.share === 0) return { of: this.old, share: Number(this.old.style.opacity) };
     const place = this.place.current!, of = place.cloneNode(true) as HTMLElement;
-    for (const e of of.querySelectorAll('.wl-app-shell__was, .wl-app-shell__ask, .wl-said')) e.remove();
+    for (const e of of.querySelectorAll('.wl-app-shell__was, [data-ask], .wl-said')) e.remove();
     for (const e of [of, ...of.querySelectorAll('*')]) for (const name of ['id', 'role', 'tabindex', 'aria-live', 'data-v', 'data-press']) e.removeAttribute(name);
     this.show('', of);
     of.classList.add('wl-app-shell__was');
@@ -39,7 +39,7 @@ export class Words extends Component<WordsProps> {
   }
   /** The new words, but not a question: that can be pressed at once. */
   private show(share: number | '', on: HTMLElement | null = this.place.current) {
-    for (const e of on?.querySelectorAll<HTMLElement>(':scope > .wl-app-shell__values, :scope > .wl-app-shell__said > :not(.wl-app-shell__ask)') ?? []) {
+    for (const e of on?.querySelectorAll<HTMLElement>(':scope > .wl-app-shell__values, :scope > .wl-app-shell__said > :not([data-ask])') ?? []) {
       e.style.opacity = `${share}`;
       e.style.pointerEvents = share === 0 ? 'none' : '';
     }

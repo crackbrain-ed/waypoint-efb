@@ -13,6 +13,7 @@ import type { LinePicture } from '../line/geometry.ts';
 import { Line, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
 import { Menu } from '../overlay/Menu.tsx';
+import { SelectBox } from '../form/SelectBox.tsx';
 import { Popover } from '../overlay/Popover.tsx';
 import { useLowPhone, useOutsInMenu, useSmallPc } from '../lib/phone.ts';
 import { AppShell } from '../shell/AppShell.tsx';
@@ -55,6 +56,8 @@ export interface Drawn {
   route?: number;
   values: ValueProps[];
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled?: boolean; opens?: boolean }[];
+  /** The answers beside a question whether the flight goes back or elsewhere. */
+  going?: { words: string; presses: { press: string; label: string }[] };
   /** The press that stops the flight while Dispatch runs, after the others. */
   stop?: NotePress;
   /** What stands with the sentence. */
@@ -99,7 +102,7 @@ function hung(under: UnderStop | null | undefined): LineProps['steps'] {
 
 /** With little room the line that says only how it ends is left to the list. */
 const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => ({ ...s, second: little && ends ? undefined : second, children: words });
-const nothing = () => {};
+const nothing = () => {}, NO_WORDS = { close: '', reading: '', none: '', most: '', count: () => '' };
 /** A press that does nothing here. `stop`: the last way out. */
 const noted = ({ filled, quiet, outs }: Note, phone: boolean, stop?: NotePress | false) => {
   const all = (list: NotePress[]) => list.map((b) => ({ ...b, onPress: nothing }));
@@ -123,7 +126,7 @@ let bare: ((on: boolean) => void) | null = null;
 export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
-  const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note, going } = drawn;
   const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground), tight = !!steps?.wide || !!questions || (phone && !!act && !!atc);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
@@ -139,14 +142,15 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const waiting = !!act && !moves?.work && !!(note?.filled ?? questions?.some((q) => q.note.filled));
   const actions = one ? [...(hasPresses(one, phone) ? [<StepNote key="presses" {...one} part="presses" />] : []), ...(sentence || phone ? [] : links!.map((b) => pressed({ kind: 'link', ...b })))] : [...buttons, ...apart].map(pressed);
   const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
+  const asked = sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />;
   return (
     <div className="wl-root" data-act={act}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...over} />}
-        header={<Header {...header} sign={sign && { ...sign, wire: 'emg.sign', press: 'emg.sign', open: false, onPress: nothing }} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
+        header={<Header {...header} sign={sign && { ...sign, ...(sign.tone === 'wrong' ? { wire: 'emg.sign', press: 'emg.sign' } : { wire: 'going.sign', press: 'going.sign' }), open: false, onPress: nothing }} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
+          sentence: going ? <div className="wl-page-fly__ask" data-ask="going" data-many={going.presses.length > 2 || undefined}><div>{asked}</div><div className="wl-page-fly__answers" role="group" aria-label={going.words}>{going.presses.map((b) => (b.press === 'going.other' ? <SelectBox key={b.press} label={b.label} placeholder={b.label} bare options={[]} words={NO_WORDS} press={b.press} onPick={nothing} /> : <Button key={b.press} kind="quiet" press={b.press} onPress={nothing}>{b.label}</Button>))}</div></div> : asked, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
           tight, flying, network: net.state !== 'offline',
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call whole={!tight} />,

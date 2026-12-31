@@ -41,12 +41,12 @@ export const saidAbove = (s: Snapshot, page: Page, at: string | null): boolean =
 /** What is made of several readings is as old as the first old one of them. */
 const ofSim = (s: Snapshot, page: Page, ...all: Read[]): StageRow[] => { const r = all.find((x) => x.good.state === 'stale' && !saidAbove(s, page, x.at)); return r ? fromOld(s, 'the sim', r.at, true) : []; };
 const old = (s: Snapshot, page: Page) => page.lost || live.sim(s) !== 'running';
-const ofPlace = (s: Snapshot, page: Page): StageRow[] => fromOld(s, "the planned route and the sim's position", live.simReadAt(s), old(s, page) && !saidAbove(s, page, live.simReadAt(s)));
+const ofPlace = (s: Snapshot, page: Page): StageRow[] => fromOld(s, live.goingTo(s) ? "the sim's position" : "the planned route and the sim's position", live.simReadAt(s), old(s, page) && !saidAbove(s, page, live.simReadAt(s)));
 
 /** The facts behind each value: what belongs to it, how it is worked out, and when it was read if that is old. */
 export const ownList = {
   toGo: (s: Snapshot, page: Page): StageList => ({
-    title: 'To go', rows: [...ofPlace(s, page), measured("Along the planned route, from where you are.")],
+    title: 'To go', rows: [...ofPlace(s, page), measured(live.goingTo(s) ? 'Straight there, from where you are.' : 'Along the planned route, from where you are.')],
   }),
   level: (s: Snapshot, page: Page, read: Read, down: boolean): StageList => ({
     title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ...ofSim(s, page, read)],
@@ -156,7 +156,7 @@ export function airList(s: Snapshot, page: Page, title: string, { cruise = false
     title, rows: [
       ...(way ? [simRow(s, page, 'more.togo.in', 'To go', way)] : []),
       ...(!placed && planned ? [row('more.why', 'To go, not read now', notPlaced(s))] : []),
-      ...(ahead ? sectorRows(s, page) : []), ...autopilot(s, page),
+      ...(ahead && !live.goingTo(s) ? sectorRows(s, page) : []), ...autopilot(s, page),
       ...(track == null ? [] : [simRow(s, page, 'more.track', 'Track, true', degreesText(track))]),
       ...(took ? [simRow(s, page, 'more.air', 'In the air', durationText(runsUntil(s) - Date.parse(took)))] : []),
       ...(placed || flown == null ? [] : [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)]),

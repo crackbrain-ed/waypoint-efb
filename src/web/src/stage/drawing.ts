@@ -7,7 +7,8 @@ import { awayOf, canAnswer } from './away.ts';
 import { atcOf, callOf } from './atc.ts';
 import { stepAway, type StageButton } from './buttons.ts';
 import { dropped, droppedRows, droppedSentence, reconnect, stayOff } from './dropped.ts';
-import { headOf } from './head.ts';
+import { endsOf } from '../flightPage.ts';
+import { goingLine, goingSays, goingStops } from './going.ts';
 import { lineOf, type Shape } from './line.ts';
 import type { StageQuestion } from './dispatch.ts';
 import type { Place } from './linePlace.ts';
@@ -41,7 +42,7 @@ const TIMES: Partial<Record<string, string>> = { 'dis.dep': 'off', 'std.off': 'o
 export const question = (key: string, sentence: StageSentence, ways: StageButton[] = []): StageQuestion => ({ key, sentence, filled: null, quiet: null, ways, copies: [], wrong: false });
 
 export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
-  const line = lineOf(s, page, place, shape), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, shows = !call && !gone && (!away || away.atc), atc = atcOf(s, page, shows), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
+  const line = goingLine(s, lineOf(s, page, place, shape)), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, shows = !call && !gone && (!away || away.atc), atc = atcOf(s, page, shows), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
   // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
   // While still or again connected in a time away a controller can call too: the call stands beside the step (dispatch.ts), its frequency for the one of the station here.
   const leads = call?.value, values = away ? (leads ? [leads, ...away.values(own.filter((v) => v !== fuel)).filter((v) => v?.wire !== 'atc.here')] : away.values(own)) : leads ? [leads, ...own.filter((v) => v !== fuel)] : own;
@@ -58,7 +59,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
   const aside = away?.sentence.tone === 'plain' && live.awayStep(s) === 'away' ? mostUrgent(...cautions, away.sentence) : away?.sentence;
   // Before the flight moves the ask to connect says what to do about a lost connection: that it is lost is in the head and in the list.
   const connects = gone && !live.away(s) ? stepOf(s, page) : null, cut = connects && [connects, ...(connects.also ?? [])].some((x) => x.key === 'connect') ? null : droppedSentence(s);
-  const rest = aside ?? mostUrgent(cut, gone ? null : call?.sentence ?? null, ...cautions, ...says, byItself(s)) ?? (gone || page.lost || unheard(s) ? null : briefSentence(s)), wrong = trouble(s);
+  const rest = aside ?? mostUrgent(cut, gone ? null : call?.sentence ?? null, ...cautions, ...goingSays(s, page, says), byItself(s)) ?? (gone || page.lost || unheard(s) ? null : briefSentence(s)), wrong = trouble(s);
   // Where nothing else speaks the first line of the brief does. All of it is in the list of its airport.
   // What is wrong with wayPoint itself comes first. What needs the pilot, and every step off the network, stands beside it with its presses.
   const both = !!wrong && !!rest && (off || rest.tone === 'turn');
@@ -68,7 +69,7 @@ export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: 
     values: there.length ? there : inOrder(s, page, list, { wire: none.wire, label: none.label, figure: null, state: 'sign', sign: none.sign, more: { title: list.title, rows: [] } }),
     // Not while a controller waits, nor where nothing of the sim could call the pilot back: it stays in the menu of the online state.
     buttons: away?.buttons ?? { filled: reconnect(s, page), quiet: call || unheard(s) ? null : stepAway(s, page), link: stayOff(s, page) ?? (gone ? null : clear) },
-    list, planSource: planSource(s), stops: { ...stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at), ...shape.before?.stops }, line: drawn, picture: pictureOf(drawn, headOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
+    list, planSource: planSource(s), stops: { ...goingStops(s, stopsOf(s, page, line.nodes.filter((n) => !shape.before?.nodes.includes(n)), line.aircraft.at)), ...shape.before?.stops }, line: drawn, picture: pictureOf(drawn, endsOf(s), live.toGo(s) ?? null), net: netOf(s, page), activity: null,
     atc: atc && shows ? { ...atc, value: ageOf(s, page, atc.value) } : null, calls: !!call && !page.lost, clear: off && (!call || page.lost) ? clear : null, ...(over.length > 0 && { over }), ways: waysOf(s, page), ...(away && { step: away.step }),
   };
 }

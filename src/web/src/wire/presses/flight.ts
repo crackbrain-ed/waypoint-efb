@@ -1,10 +1,10 @@
 // The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
 import {
-  postAnswer, postAppNotice, postCancel, postCompare, postDone, postEmergency, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  postAnswer, postAppNotice, postCancel, postCompare, postDone, postEmergency, postGoing, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
   reportCalls, type UpdatePress,
 } from '../../answer.ts';
 import type { ReportKind } from '../../report.ts';
-import type { AskId, Interruption, MuteTopic, Snapshot } from '../../state.ts';
+import type { AskId, GoingPress, Interruption, MuteTopic, Snapshot } from '../../state.ts';
 import type { Session } from '../../session.ts';
 import type { PressRow } from '../rows.ts';
 import { live } from '../select.ts';
@@ -18,8 +18,14 @@ const another = (s: Snapshot, { flight }: Flight) => live.flightId(s) !== flight
 /** The countdown shows that a closing is still asked about: only then does a refused "Keep them open" stand. */
 const asked = ['countdown', 'held', 'closing'];
 
+interface Going extends Flight { airport: string; at: string | null; /** When it was pressed. */ now: string }
 /** A press of the flight that is open: one at a time, and its answer is the next snapshot. */
 const ofFlight = { who: 'all', snapshot: true, with: 'flight' } as const;
+/** What the core says to an answer that came too late is about that moment. */
+const ofWay = (press: GoingPress) => ({
+  ...ofFlight, over: (s: Snapshot, args: Going) => another(s, args) || Date.parse(live.now(s)) - Date.parse(args.now) > 60000,
+  send: ({ flight, airport, at }: Going) => postGoing(flight, press, airport, at),
+});
 
 export const flight = {
   'dis.open': { ...ofFlight, on: 'Button "Open the page"', does: 'open the plan page', opens: 'yes', send: ({ flight, book }: Flight & { book?: true }) => postPlan(flight, { type: 'open', book }) },
@@ -75,6 +81,11 @@ export const flight = {
   'away.keep': { ...ofFlight, on: 'Button "Keep this plan"', does: 'keep the plan as it is there', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'keep' }) },
   'away.cancel': { ...ofFlight, on: 'Link "Stay away", "Stay off" in a return', does: 'stop the return', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'cancel' }) },
   'away.end': { ...ofFlight, on: 'Link "Carry on without it"', does: 'end the look for the plan', send: ({ flight }: Flight) => postPlan(flight, { type: 'away', press: 'end' }) },
+  'going.yes': { ...ofWay('yes'), on: 'Button "Yes" beside "Going back to ...?" and "Going to ... instead?"', does: "show that airport's arrival; nothing booked or filed changes" },
+  'going.no': { ...ofWay('no'), on: 'Button "No" beside it', does: 'go on to the booked airport' },
+  'going.other': { ...ofWay('other'), on: 'An airport of "Other airport" beside it', does: 'say where the flight goes instead' },
+  'going.say': { ...ofWay('other'), on: 'Button "Go back to ..." and "Other airport" in "More"', does: 'say where the flight goes, without being asked' },
+  'going.undo': { ...ofWay('undo'), on: 'Button "Go on to ..." in "More"', does: 'take it back' },
   'atc.clear': { ...ofFlight, on: 'Link "Clear" in the messages', does: 'clear the messages', send: ({ flight }: Flight) => postPlan(flight, { type: 'clearMessages' }) },
 
   'deb.done': { ...ofFlight, on: 'Button "Done"; link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without) },
@@ -101,6 +112,8 @@ export const flight = {
   'more.open': { on: '"More", at the end of the head and of the bottom bar', does: 'open or close what is one press away around the flight', who: 'all' },
   'more.asks': { on: '"Asks and steps in this flight"', does: 'open their list', who: 'all' },
   'more.apps': { on: '"Apps"', does: 'open the list of the apps', who: 'all' },
+  'going.sign': { on: '"Going back", before "More"', does: 'open who said it and when, and the way to the booked airport', who: 'all' },
+  'more.going': { on: '"Land at another airport"', does: 'open what can be said of the way', who: 'all' },
   'more.record': { on: '"Flight record"', does: 'open the list of the stages', who: 'all' },
   'more.key': { on: '"Paste a new key", where the key for the real flights was refused', does: 'go to the field for it in Settings', who: 'pc' },
   'more.flows': { on: '"Change the start order in Flows"', does: 'go to Flows', who: 'all' },

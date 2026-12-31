@@ -9,6 +9,7 @@ import { outline } from '../planProfile.ts';
 import type { Debrief, KeptPlace, Snapshot } from '../state.ts';
 import { formatNumber } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
+import { goingPlace } from './going.ts';
 import { pointsAhead, runsUntil } from './more.ts';
 import { unheard } from './sentence.ts';
 import type { Page } from './values.ts';
@@ -157,7 +158,7 @@ function firstStand(s: Snapshot): string {
 }
 /** The stand it came to at that time, where it is of the airport the page tells: the one it ended at, the one it is parked at while it stays open, else the planned one. */
 function lastStand(s: Snapshot, at: string, d: Debrief | null): string | null {
-  const stand = kept(s, 'onStand'), { to } = endsOf(s), stays = live.staysOpen(s);
+  const stand = kept(s, 'onStand'), to = live.goingTo(s)?.booked ?? endsOf(s).to, stays = live.staysOpen(s);
   if (!stand || stand.at !== at) return null;
   const { airport, name } = stand;
   // Without its airport a stand is the planned one's only where the recording says that it ended as planned.
@@ -215,6 +216,8 @@ const legs = {
  * route. Never by the plan's times: without its place it is held where it was last placed, or at the gate the leg began with.
  */
 export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place {
+  const going = goingPlace(s, page);
+  if (going) return going;
   const { from, to, past, minutes } = legs[leg], [a, b] = [gateAt[from], gateAt[to]];
   // After a go-around the flight climbs again with the top of descent behind it: it is where the descent would have it, by the same two times.
   const down = leg === 'descent' || live.toTopOfDescent(s) != null ? null : descentAt(s), left = live.toGoMinutes(s);

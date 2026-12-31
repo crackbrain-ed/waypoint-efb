@@ -15,6 +15,7 @@ import { appCopies, bare, besidePages, componentWords, copyFrom, inventory, jobI
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import { awayOthers, awayViews } from '../testing/awayViews.ts';
+import { goingViews } from '../testing/goingViews.ts';
 import { answers, file, pageFiles } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
 import { live } from './select.ts';
@@ -162,7 +163,7 @@ const pattern = (says: string): RegExp => {
   return kept;
 };
 const unlisted = (m: Built, copies: Copy[], s?: Snapshot): string[] => {
-  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || ['dispatch', 'stepNote', 'away', 'starting'].includes(c.name))).flatMap((c) => c.entries.flatMap((e) => [e.says, ...e.says.split(/(?<=\.) /).filter((one) => !one.includes('{'))].map(pattern)));
+  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || ['dispatch', 'stepNote', 'away', 'going', 'starting'].includes(c.name))).flatMap((c) => c.entries.flatMap((e) => [e.says, ...e.says.split(/(?<=\.) /).filter((one) => !one.includes('{'))].map(pattern)));
   // The last line of a stop is the name of the program.
   const names = Object.values(UNTIL_TOLD) as string[], listed = (text: string) => there.some((p) => p.test(text));
   return drawn(m).filter((text) => !names.includes(text) && !listed(text) && !(s && ofCore(text, s, listed)));
@@ -188,7 +189,7 @@ test('what a stage draws is in its own file of the inventory or in the shared on
     seen++;
     assert.deepEqual(unlisted(m, all, s), [], name);
   }
-  for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers })) {
+  for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers, ...goingViews })) {
     // What the core says itself is no text of the pages.
     const m = stageModel(view()[0], here) as Built, core = JSON.stringify([view()[0].flight!.away, view()[0].flight!.atc, view()[0].flight!.messages]);
     assert.deepEqual(unlisted(m, all, view()[0]).filter((text) => !core.includes(JSON.stringify(text).slice(1, -1))), [], name);
