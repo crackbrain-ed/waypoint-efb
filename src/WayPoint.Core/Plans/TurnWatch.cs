@@ -119,7 +119,8 @@ public sealed class TurnWatch
         && Enumerable.Range(from + 1, _way.Count - from - 1).Sum(Flown) is > 0 and var miles ? (_way[^1].Ft - field) * miles / lost : null;
 
     /// <summary>Whether it flies towards the booked destination. Null: not known.</summary>
-    public bool? OnTheWay(PlanSummary plan) => plan.Destination is { Lat: { } lat, Lon: { } lon } && Towards((lat, lon)) is { } share ? share >= Share : null;
+    public bool? OnTheWay(PlanSummary plan) => plan.Destination is { Lat: { } lat, Lon: { } lon } ? LiesAhead((lat, lon)) : null;
+    public bool? LiesAhead((double Lat, double Lon) place) => Towards(place) is { } share ? share >= Share : null;
 
     /// <summary>It goes to the booked destination after all. One that was asked on the way there does so once it is near, or no longer low.</summary>
     public bool GoesOn(PlanSummary plan, SimSample sample, bool askedOnTheWay) => plan.Destination is { Lat: { } lat, Lon: { } lon } && Nears((lat, lon))

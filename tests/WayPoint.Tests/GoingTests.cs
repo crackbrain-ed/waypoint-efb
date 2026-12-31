@@ -147,6 +147,7 @@ public sealed partial class GoingTests : PlanSessionSetUp
             _ => [("XEXE", -40, 1, 'L')],
         });
         Assert.Equal(offered, Offered);
+        Assert.Equal(flown is not "behind by 90 degrees", Ask!.AllAhead);
     }
 
     [Fact]
@@ -183,18 +184,70 @@ public sealed partial class GoingTests : PlanSessionSetUp
     }
 
     [Fact]
-    public void After_a_no_nothing_is_asked_while_one_of_the_three_lies_ahead()
+    public void After_a_no_the_flight_on_to_its_booked_destination_is_not_asked_again()
     {
-        AskedAmong(null, ("XEXE", 40, 0, 'M'));
-        while (!Offered.Contains("XEXE")) Fly(0.1, 90, -500);
+        AskedAmong(null, ("XEXE", 40, 0, 'M'), ("XEXF", 260, 0, 'M'), ("XEXG", 370, 5, 'L'));
         Assert.Equal(CommandResult.Ok, Press(GoingPress.No, "XEXC", Ask!.At));
         _asked.Clear();
         while (_lon < Middle + 30 / 49.15) Fly(0.1, 90, -500);
+        Fly(270 / 7d, 90);
+        while (_feet > 10_500) Fly(0.1, 90, -700);
         Assert.Empty(_asked);
     }
 
+    [Theory]
+    [InlineData(25)]
+    [InlineData(-25)]
+    public void After_a_no_a_turn_to_an_airport_that_was_not_offered_is_asked_once_more(double track)
+    {
+        AskedAmong(null, ("XEXE", -20, -30, 'M'), ("XEXF", -50 + 70 * Math.Tan(track * Math.PI / 180), 70, 'M'));
+        Assert.DoesNotContain("XEXF", Offered);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.No, "XEXC", Ask!.At));
+        _asked.Clear();
+        Fly(5, track, -500);
+        Assert.Equal(["Elsewhere XEXF"], _asked);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.No, "XEXF", Ask!.At));
+        _asked.Clear();
+        Fly(5, track + 180, -100);
+        Assert.Empty(_asked);
+    }
+
+    /// <summary>As the version before kept it: its one airport, and nothing of the way.</summary>
     [Fact]
-    public void After_a_restart_the_same_airports_are_offered_and_a_question_kept_without_them_has_its_own()
+    public void A_question_kept_without_its_airports_goes_on_and_takes_a_yes_for_its_own()
+    {
+        OnTheProgramsFile();
+        AskedAmong(null);
+        while (_feet > 13_000) Fly(0.1, 90, -2230);
+        var (id, at) = (_session.FlightId!, Ask!.At);
+        var kept = _store.LoadUnfinished()!;
+        kept.State.Going = System.Text.Json.JsonSerializer.Deserialize<GoingRecord>($$$"""{"Asked":1,"Open":{"Kind":1,"Airport":"XEXC","At":"{{{at:O}}}"}}""");
+        _store.Save(new FlightBatch(kept, [], [], []));
+        Reopen();
+        // The plan is read anew: its booked airport lies to the west, its level is 25,000 ft.
+        Connect(_t);
+        Fly(0.2, 270);
+        if (Flight(_t).Status == FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Fly(0.5, 270);
+        Assert.Equal((at, "XEXC"), (Ask!.At, Offered));
+        Fly(5, 270);
+        Assert.Equal(at, Ask?.At);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXC", at));
+        Assert.Equal("XEXC", Going!.Airport);
+    }
+
+    [Fact]
+    public void The_airport_the_question_began_with_is_taken_also_where_three_likelier_ones_stand()
+    {
+        AskedAmong(null, ("XEXE", 0, 3, 'L'), ("XEXF", -4, 2, 'L'), ("XEXG", -2, -3, 'L'), ("XEXH", 4, 0, 'L'));
+        Assert.Equal("XEXH", Ask!.Airport);
+        Assert.DoesNotContain("XEXH", Offered);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXH", Ask.At));
+        Assert.Equal("XEXH", Going!.Airport);
+    }
+
+    [Fact]
+    public void After_a_restart_the_same_airports_are_offered()
     {
         OnTheProgramsFile();
         AskedAmong(null, ("XEXE", 0, 30, 'L'));
@@ -207,7 +260,6 @@ public sealed partial class GoingTests : PlanSessionSetUp
         Assert.Equal((at, offered), (Ask!.At, Offered));
         Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXE", at));
         Assert.Equal("XEXE", Going!.Airport);
-        Assert.Equal(["XEXC"], System.Text.Json.JsonSerializer.Deserialize<GoingAsked>("""{"Kind":1,"Airport":"XEXC","At":"2026-01-01T00:00:00+00:00"}""")!.Offered);
     }
 
     private const double Middle = -16;

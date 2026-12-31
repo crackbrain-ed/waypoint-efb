@@ -9,7 +9,7 @@ export default function Scene() {
       <State name="with airports to press"><WhereTo {...words} ideas={{ label: 'Example Air flies from here to', codes: ['XEXB', 'XEXC', 'XEXD'], name: (code) => `Fly to ${code}` }} /></State>
       <State name="typed"><WhereTo {...words} value="XE" /></State>
       <State name="without a start"><WhereTo {...words} before="To" /></State>
-      <State name="small"><WhereTo {...words} before={undefined} small ideas={{ label: 'Airports around', codes: ['XEXC', 'XEXD'], name: (code) => `Go to ${code}` }} /></State>
+      <State name="small"><WhereTo {...words} before={undefined} small ideas={{ label: 'Airports around', codes: ['XEXC', 'XEXD'], name: (code) => `Going to ${code}` }} /></State>
     </div>
   );
 }

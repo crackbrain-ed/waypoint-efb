@@ -1106,16 +1106,16 @@
     }
    ],
    "where": {
-    "label": "Airports around",
+    "label": "Airports ahead",
     "codes": [
      "XEXC",
      "XEXD",
      "XEXE"
     ],
     "names": [
-     "Go to XEXC, Example South",
-     "Go to XEXD, Example North",
-     "Go to XEXE"
+     "Going to XEXC, Example South",
+     "Going to XEXD, Example North",
+     "Going to XEXE"
     ]
    }
   },

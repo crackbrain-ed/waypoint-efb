@@ -41,7 +41,7 @@ public sealed record GoingRecord(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingTo? To { get; init; }
 
-    /// <summary>The airports that stood beside the question with <see cref="Refused"/>.</summary>
+    /// <summary>Elsewhere: the airports that were offered at the no.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<string>? RefusedToo { get; init; }
 }
@@ -58,7 +58,12 @@ public sealed record GoingTo(GoingKind Kind, string Airport, DateTimeOffset? See
 /// <param name="Name">Null where nobody names it.</param>
 /// <param name="Airports">Elsewhere: those a yes can name, the likeliest first, three at most.</param>
 public sealed record GoingAskView(GoingKind Kind, string Airport, string? Name, DateTimeOffset At, IReadOnlyList<GoingPress> Answers,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<GoingAirport>? Airports = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<GoingAirport>? Airports = null)
+{
+    /// <summary>None of them lies to the side.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AllAhead { get; init; }
+}
 
 public sealed record GoingAirport(string Icao, string? Name);
 

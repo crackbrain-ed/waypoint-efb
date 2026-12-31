@@ -42,15 +42,18 @@ public sealed partial class FlightSession
             else if (open.Kind == GoingKind.Elsewhere) OfferAnew(flight, going, open);
             return;
         }
-        if (going?.Refused is { } refused)
+        if (going is { Refused: { } refused, RefusedToo: null })
         {
-            if ((going.RefusedToo ?? []).Append(refused).Any(a => PlaceOf(plan, a) is { } place && !_turn.Leaves(place))) return;
-            KeepGoing(flight, going = going with { Refused = null, RefusedToo = null }, now);
+            if (PlaceOf(plan, refused) is { } place && !_turn.Leaves(place)) return;
+            KeepGoing(flight, going = going with { Refused = null }, now);
         }
         if (going is { Asked: > 1 } or { Asked: 1, Again: false } || RaisesNothing(now) || !TurnWatch.High(sample, DepartureFt)) return;
         if (_turn.Instead(plan, sample, _detector?.Stage, Around, AirportAt) is not var (back, icao)) return;
+        var likeliest = back ? null : _turn.Ahead(plan, Around, AirportAt);
+        // After a no: only off the way to the booked destination, and to one that did not stand there then.
+        if (!back && going?.RefusedToo is { } offered && (_turn.OnTheWay(plan) != false || offered.Contains(likeliest is [var first, ..] ? first : icao))) return;
         var asks = back ? new GoingAsked(GoingKind.Back, icao, now)
-            : new(GoingKind.Elsewhere, icao, now) { Ahead = _turn.Ahead(plan, Around, AirportAt), OnTheWay = _turn.OnTheWay(plan) == true };
+            : new(GoingKind.Elsewhere, icao, now) { Ahead = likeliest, OnTheWay = _turn.OnTheWay(plan) == true };
         _offeredAt = now;
         KeepGoing(flight, new((going?.Asked ?? 0) + 1, asks), now);
 
@@ -59,14 +62,15 @@ public sealed partial class FlightSession
         void OfferAnew(StoredFlight flight, GoingRecord going, GoingAsked open)
         {
             // Once it has turned away from the booked destination, turning there again is going on.
-            var next = _turn.OnTheWay(plan) == false ? open with { OnTheWay = false } : open;
+            // One kept without its airports does not say how it was asked: as on the way it stays.
+            var next = open with { OnTheWay = (open.OnTheWay || open.Ahead is null) && _turn.OnTheWay(plan) != false };
             // The same airports keep their places.
             if (now - _offeredAt >= OfferedFor && _turn.Ahead(plan, Around, AirportAt) is { } ahead && !ahead.ToHashSet().SetEquals(open.Offered))
             {
                 next = next with { Ahead = ahead, Before = [.. (open.Before ?? []).Union(open.Offered).Except(ahead)] };
                 _offeredAt = now;
             }
-            if (!ReferenceEquals(next, open) && next != open) KeepGoing(flight, going with { Open = next }, now);
+            if (next != open) KeepGoing(flight, going with { Open = next }, now);
         }
     }
 
@@ -113,7 +117,7 @@ public sealed partial class FlightSession
         var going = flight.State.Going ?? new();
         // One that is no longer shown is over: an old screen answers nothing low or in the quiet.
         var asked = going.Open is { } open && open.At == at && airport is not null
-            && (press == GoingPress.Yes && open.Kind == GoingKind.Elsewhere ? open.Offered.Concat(open.Before ?? []).Contains(airport) : open.Airport == airport)
+            && (press == GoingPress.Yes && open.Kind == GoingKind.Elsewhere && open.Offered.Concat(open.Before ?? []).Contains(airport) || open.Airport == airport)
             && GoingAskNow(flight, flight.Active && RaisesNothing(now), now) is not null ? open : null;
         switch (press)
         {
@@ -125,7 +129,7 @@ public sealed partial class FlightSession
                 return CommandResult.Ok;
             case GoingPress.No when asked is not null:
             case GoingPress.Undo when going.To is { } said && said.Airport == airport:
-                return Keep(going with { Open = null, To = null, Refused = airport, RefusedToo = asked?.Ahead, Again = going.Asked < 2 });
+                return Keep(going with { Open = null, To = null, Refused = airport, RefusedToo = asked is { Kind: GoingKind.Elsewhere } ? asked.Offered : null, Again = going.Asked < 2 });
             case GoingPress.Other when airport == plan.Destination.Icao:
                 return Keep(going with { Open = null, To = null, Refused = going.To?.Airport ?? going.Open?.Airport, RefusedToo = null, Again = false });
             case GoingPress.Other:
@@ -183,5 +187,6 @@ public sealed partial class FlightSession
         flight is { Status: FlightStatus.Open, State.Going.Open: { } open } && !quiet && TurnWatch.High(LoadedSample(now), DepartureFt)
             ? new(open.Kind, open.Airport, Directory?.Find(open.Airport)?.Name, open.At,
                 open.Kind == GoingKind.Back ? [GoingPress.Yes, GoingPress.No] : open.Offered.Count == 0 ? [GoingPress.Other, GoingPress.No] : [GoingPress.Yes, GoingPress.Other, GoingPress.No],
-                open.Kind == GoingKind.Back ? null : [.. open.Offered.Select(a => new GoingAirport(a, Directory?.Find(a)?.Name))]) : null;
+                open.Kind == GoingKind.Back ? null : [.. open.Offered.Select(a => new GoingAirport(a, Directory?.Find(a)?.Name))])
+            { AllAhead = open.Kind == GoingKind.Elsewhere && open.Offered.Count > 0 && open.Offered.All(a => AirportAt(a) is { } place && _turn.LiesAhead(place) == true) } : null;
 }

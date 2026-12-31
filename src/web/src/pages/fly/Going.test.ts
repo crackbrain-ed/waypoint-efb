@@ -110,7 +110,7 @@ const codes = (page: Page) => page.all('.wl-where-to__idea').map((b) => b.textCo
 
 test('each airport beside the question answers with itself, and none changes under a finger, the mouse or the keys', async () => {
   const { page, sent, end } = await openLine(asked('elsewhere')), at = asked('elsewhere').flight!.goingAsk!.at, whole = page.find<HTMLElement>('.wl-where-to').parentElement!;
-  assert.deepEqual(page.all('.wl-where-to__idea').map((b) => b.getAttribute('aria-label')), AHEAD.map(([icao, name]) => [`Go to ${icao}`, name].filter(Boolean).join(', ')));
+  assert.deepEqual(page.all('.wl-where-to__idea').map((b) => b.getAttribute('aria-label')), AHEAD.map(([icao, name]) => [`Going to ${icao}`, name].filter(Boolean).join(', ')));
   const { act } = await import('../../testing/dom.ts'), over = (type: string) => act(() => { whole.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: document.body })); });
   over('pointerover');
   page.update(offers('XEXD', 'XEXF'));
@@ -126,22 +126,58 @@ test('each airport beside the question answers with itself, and none changes und
   assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route('yes'), body: { airport: 'XEXF', at } }]);
   end();
   const none = await openLine(offers());
+  assert.equal(none.page.all('.wl-where-to [role="group"]').length, 0, 'no empty group is heard');
   assert.deepEqual([codes(none.page), none.page.all('.wl-where-to__field').length, none.page.all('.wl-page-fly__answers .wl-button').map((b) => b.textContent)], [[], 1, ['No']]);
   none.end();
+});
+
+test('a click that was on its way when other airports came is not for them, whether they came at once or were held back', async () => {
+  const { page, sent, end } = await openLine(asked('elsewhere')), whole = page.find<HTMLElement>('.wl-where-to').parentElement!, now = Date.now;
+  const { act } = await import('../../testing/dom.ts'), pointer = (on: Element, type: string, detail = 0) => act(() => { on.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, detail, relatedTarget: document.body })); });
+  let at = now();
+  Date.now = () => at;
+  try {
+    const early = (what: string) => { at += 50; pointer(page.find('.wl-where-to__idea'), 'click', 1); assert.deepEqual(sent, [], what); at += 1000; };
+    at += 1000;
+    page.update(offers('XEXD'));
+    early('at once');
+    pointer(whole, 'pointerover');
+    page.update(offers('XEXF'));
+    at += 1000;
+    pointer(whole, 'pointerout');
+    page.update(offers('XEXF'));
+    assert.deepEqual(codes(page), ['XEXF']);
+    early('held under the pointer');
+    page.find<HTMLElement>('.wl-where-to__idea').focus();
+    page.update(offers('XEXE'));
+    at += 1000;
+    act(() => page.find<HTMLElement>('.wl-where-to__idea').blur());
+    page.update(offers('XEXE'));
+    early('held by the focus');
+    pointer(page.find('.wl-where-to__idea'), 'click', 1);
+    await tick();
+    assert.deepEqual(sent.map((x) => (x.body as { airport: string }).airport), ['XEXE']);
+  } finally { Date.now = now; }
+  end();
 });
 
 test('four letters say any airport, and those that no airport has are refused in the words of the first screen', async () => {
   const found = { '/api/airports/names?codes=XEXG': () => ({ XEXG: { ...FOUND[0], icao: 'XEXG' } }), '/api/airports/names?codes=XQQQ': () => ({}) };
   const s = asked('elsewhere'), { page, sent, end } = await openLine(s, { gets: found }), field = () => page.find<HTMLInputElement>('.wl-where-to__field');
   await letters(field(), 'xqqq');
-  await until(() => /wayPoint knows no airport XQQQ\./.test(page.text('.wl-page-fly__ask')));
+  const said = () => page.find('.wl-page-fly__ask').parentElement!;
+  await until(() => /wayPoint knows no airport XQQQ\./.test(said().textContent!));
+  // Under the field and the airports, which stay where they were.
+  assert.match(said().lastElementChild!.textContent!, /^wayPoint knows no airport XQQQ\.\s*Type its four letters again\./);
   assert.match(page.text('.wl-page-fly__ask'), /Going to another airport\?/);
   assert.deepEqual(sent, []);
-  await letters(field(), 'xex');
-  assert.doesNotMatch(page.text('.wl-page-fly__ask'), /knows no airport/);
+  const newer = asked('elsewhere');
+  newer.flight!.goingAsk!.at = minutes(newer, -3);
+  page.update(newer);
+  assert.doesNotMatch(said().textContent!, /knows no airport/);
   await letters(field(), 'xexg');
   await until(() => sent.length);
-  assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route('other'), body: { airport: 'XEXG', at: s.flight!.goingAsk!.at } }]);
+  assert.deepEqual(sent.map(({ url, body }) => ({ url, body })), [{ url: route('other'), body: { airport: 'XEXG', at: newer.flight!.goingAsk!.at } }]);
   end();
 });
 

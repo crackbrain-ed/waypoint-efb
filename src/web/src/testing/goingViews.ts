@@ -9,7 +9,7 @@ export const minutes = (s: Snapshot, n: number) => new Date(Date.parse(s.now) + 
 /** The core has seen it turn a moment ago. */
 export function asked(kind: GoingKind, name = 'vatsim-climb'): Snapshot {
   const s = load(name);
-  s.flight!.goingAsk = { kind, airport: AIRPORT[kind], name: NAME[kind], at: minutes(s, -1), ...(kind === 'back' ? { answers: ['yes', 'no'] } : { answers: ['yes', 'other', 'no'], airports: AHEAD.map(([icao, name]) => ({ icao, name })) }) };
+  s.flight!.goingAsk = { kind, airport: AIRPORT[kind], name: NAME[kind], at: minutes(s, -1), ...(kind === 'back' ? { answers: ['yes', 'no'] } : { answers: ['yes', 'other', 'no'], allAhead: true, airports: AHEAD.map(([icao, name]) => ({ icao, name })) }) };
   return s;
 }
 

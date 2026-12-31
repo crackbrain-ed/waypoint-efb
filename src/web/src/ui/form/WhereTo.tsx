@@ -39,7 +39,7 @@ export function WhereTo({ before = '', small = false, disabled, hint, label, wir
         <input className="wl-where-to__field" type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder={hint} aria-label={label} data-v={wire} data-press={press} disabled={disabled} value={value} onChange={(e) => type(e.target.value)} />
       </label>
       {ideas && (small || ideas.codes.length > 0) && (
-        <div className="wl-where-to__ideas" role="group" aria-label={ideas.label} data-v={ideas.wire}>
+        <div className="wl-where-to__ideas" {...(ideas.codes.length > 0 && { role: 'group', 'aria-label': ideas.label })} data-v={ideas.wire}>
           {!small && <span className="wl-where-to__label">{ideas.label}</span>}
           <span className="wl-where-to__codes">{ideas.codes.map((code) => <button type="button" className="wl-where-to__idea" key={code} data-press={ideas.press ?? press} disabled={disabled} aria-label={ideas.name(code)} onClick={() => onCode(code, true)}>{code}</button>)}</span>
         </div>

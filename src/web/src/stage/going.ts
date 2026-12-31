@@ -65,7 +65,7 @@ export function withGoing(s: Snapshot, page: Page, d: StageDrawing): StageDrawin
   if (!ask || !flight || !free) return d;
   const { kind, airport, at, answers } = ask, back = kind === 'back', words = back ? `Going back to ${airport}?` : 'Going to another airport?', args = { flight, airport, at, now: live.now(s) };
   const presses = (back ? answers.filter((a) => a !== 'other') : ['no' as const]).map((answer) => ({ press: `going.${answer}` as const, label: LABELS[answer], args })), airports = ask.airports ?? [];
-  const where = back ? undefined : { args, label: 'Airports around', codes: airports.map((a) => a.icao), names: airports.map((a) => [`Go to ${a.icao}`, a.name].filter(Boolean).join(', ')) };
+  const where = back ? undefined : { args, label: ask.allAhead ? 'Airports ahead' : 'Airports around', codes: airports.map((a) => a.icao), names: airports.map((a) => [`Going to ${a.icao}`, a.name].filter(Boolean).join(', ')) };
   return {
     ...d, sentence: { tone: 'plain', icon: back ? 'return' : 'divert', text: words }, going: { key: `${airport} ${at}`, words, presses, where },
     // Until it is answered the way to go, its runway and the estimate are the booked airport's.

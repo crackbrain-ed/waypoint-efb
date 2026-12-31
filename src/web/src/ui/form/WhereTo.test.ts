@@ -36,7 +36,7 @@ test('risk 3: only four letters are ever given, whatever is typed', () => {
 });
 
 test('small it has no route, its airports have a press of their own, and none is pressed while an answer is on its way', () => {
-  const ideas = { label: 'Around', codes: ['XEXC'], press: 'yes', name: (code: string) => `Go to ${code}` }, { place, find } = open({ before: undefined, small: true, disabled: true, ideas });
+  const ideas = { label: 'Around', codes: ['XEXC'], press: 'yes', name: (code: string) => `Going to ${code}` }, { place, find } = open({ before: undefined, small: true, disabled: true, ideas });
   assert.deepEqual([place.textContent, find('button').getAttribute('data-press'), find('input').getAttribute('data-press')], ['XEXC', 'yes', 'go']);
   assert.ok([...place.querySelectorAll<HTMLButtonElement>('button, input')].every((e) => e.disabled));
 });
