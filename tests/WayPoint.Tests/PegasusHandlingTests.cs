@@ -2279,9 +2279,54 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(PressResult.NotPressed)]
-    [InlineData(PressResult.Pressed)]
-    public void After_wayPoints_own_Submit_the_pilots_report_is_proven_too(PressResult answer)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_report_sent_again_late_is_proven_also_after_a_restart_behind_the_first_line(bool restarted)
+    {
+        var parked = FlownWithTheTrackerOn();
+        Assert.Null(PressOn(parked, TheEnd));
+        Log(TrackerSign.ReportSending);
+        Assert.Null(PressOn(parked, Summary));
+        Assert.True(Flight().Report!.MayBeSent);
+        if (restarted)
+        {
+            File.WriteAllLines(Path.Combine(_folder.Path, "pegasus20260110.log"), [$"{_now:yyyy-MM-dd HH:mm:ss.fff zzz} [INF] Sending PIREP"]);
+            OpenAgain();
+            SimThere();
+            var log = new Core.Plugins.DailyLogFiles("pegasus", "Pegasus", () => _folder.Path, _ => { });
+            var tracking = new FlightTracking(log, PegasusOn.Registry(log).Filler<IFlightTracker>()!);
+            _session.TrackerArrived(_session.FlightId!, await tracking.ReadAsync(_session.FlightId!, default, offBlocks: _session.OffBlocksAt), _now);
+            Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns)));
+            Assert.Null(PressOn(parked, Summary));
+            Assert.Null(PressOn(parked, TheEnd));
+        }
+        Assert.False(_session.TrackerReportProven);
+        Assert.True(Flight().Report!.MayBeSent);
+        Log(TrackerSign.ReportSending);
+        Assert.Null(PressOn(parked, Looks.Empty));
+        Assert.Equal((true, true), (_session.TrackerReportProven, Flight().Report is null));
+    }
+
+    /// <summary>A window that is empty from the first look on never showed this flight.</summary>
+    [Fact]
+    public void After_a_restart_behind_the_line_an_empty_window_proves_nothing_and_is_not_looked_at_for_ever()
+    {
+        var parked = FlownWithTheTrackerOn();
+        Assert.Null(PressOn(parked, TheEnd));
+        OpenAgain();
+        SimThere();
+        Log(TrackerSign.ReportSending);
+        Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns)));
+        Assert.Null(PressOn(parked, Looks.Empty));
+        Assert.False(_session.TrackerReportProven);
+        Assert.False(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 60)));
+    }
+
+    [Theory]
+    [InlineData(PressResult.NotPressed, false)]
+    [InlineData(PressResult.Pressed, false)]
+    [InlineData(PressResult.Pressed, true)]
+    public void After_wayPoints_own_Submit_the_pilots_report_is_proven_too(PressResult answer, bool again)
     {
         var parked = FlownWithTheTrackerOn(() => Log(TrackerSign.TrackingStarted));
         Assert.Equal(TrackerStep.Complete, PressOn(parked, TheEnd));
@@ -2290,6 +2335,18 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Null(PressOn(parked, Summary));
         Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerComplete, _now));
         Log(TrackerSign.ReportSending);
+        if (again)
+        {
+            // Over its time it is looked at less often, until the log has a new line.
+            Assert.Null(PressOn(parked, Summary));
+            Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 10)));
+            Assert.False(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 11)));
+            Log(TrackerSign.ReportSending);
+            Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 11)));
+            Assert.Null(PressOn(parked, Summary));
+            Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 10)));
+            Assert.False(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 11)));
+        }
         Assert.Null(PressOn(parked, Looks.Empty));
         Assert.True(_session.TrackerReportProven);
     }

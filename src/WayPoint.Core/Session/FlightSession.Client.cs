@@ -16,6 +16,9 @@ public sealed partial class FlightSession
     private ClientHandling? _client;
     /// <summary>The client as the last turn saw it.</summary>
     private ClientState _link = new ClientState.None();
+    /// <summary>The logon of whatever the client is or was connected as. It outlives a flight: the next one starts while the network still lists that connection.</summary>
+    private OwnLogon _anyLogon = new();
+    private (string Network, MemberId Id)? _anyLogonOf;
 
     /// <summary>The held flight's stored connect and disconnect.</summary>
     public ClientRecord? ClientRecordOf => _flight?.State.Client;
@@ -68,6 +71,9 @@ public sealed partial class FlightSession
     private SimSample? LoadedSample(DateTimeOffset now) =>
         StateAt(now) is SimState.Running or SimState.Paused && _sample is { } sample && _presence.IsUsable(sample) ? sample : null;
 
+    /// <summary>The network lists the pilot by a connection that the client says has ended, or that ended before the present one.</summary>
+    private bool OfBefore(NetworkFlow network) => OffNetwork.Knows(_link) && _anyLogon.IsOfBefore(network.OwnSince, network.FeedAt);
+
     private static bool AtOrigin(PlanSummary? plan, SimSample? sample) =>
         plan?.Origin is { Lat: { } lat, Lon: { } lon } && sample is { Latitude: { } y, Longitude: { } x }
         && Geo.DistanceNm(y, x, lat, lon) <= PlanFlow.AtOriginNm;
@@ -83,7 +89,7 @@ public sealed partial class FlightSession
             && (filed.Callsign is null || filed.Callsign.Equals(picked!.Callsign, StringComparison.OrdinalIgnoreCase));
         return new(
             ConnectsForMe, link, agrees, picked?.Callsign?.ToUpperInvariant(), picked?.AircraftIcao?.ToUpperInvariant(),
-            Network?.OnlineNow(now) == true, StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
+            Network?.OnlineNow(now) == true && !OfBefore(Network), StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
             flight is { Status: FlightStatus.Open } && !flight.State.MovedUnseen
                 && !flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)),
             EndRuns(flight),
@@ -104,6 +110,7 @@ public sealed partial class FlightSession
         // The pipe closes a moment after the tick is gone: what it still says is not used.
         if (ClientTakenOff) link = new ClientState.None();
         _link = link;
+        _anyLogon.Look(link is ClientState.Connected { Type: not null }, now);
         // The client closed ends the connection too.
         if (_stillConnected is { } still && (link is ClientState.None || Ended(link, still))) _stillConnected = null;
         if (_connectsYet is { } late && ClientHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
