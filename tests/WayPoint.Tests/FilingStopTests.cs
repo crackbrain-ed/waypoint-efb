@@ -86,7 +86,8 @@ public sealed class FilingStopTests : PlanSessionSetUp
         Assert.Equal(CommandResult.Ok, _session.GoOnWithOld(id));
         Assert.Equal((how == "file", how == "filing pressed", true), May());
         Evening(40);
-        Assert.Equal((how == "file" ? 1 : 0, how == "connect" ? 1 : 0), (_jobs.Count, _asked.Count));
+        // The yes above was the flight's one press: no filing begins after it.
+        Assert.Equal((0, how == "connect" ? 1 : 0), (_jobs.Count, _asked.Count));
 
         (bool Files, bool StillFiles, bool Connects) May()
         {
