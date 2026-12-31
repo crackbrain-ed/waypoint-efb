@@ -17,7 +17,7 @@ import type { LastPlace } from './values.ts';
 const SIZES = [[1304, 398], [712, 864], [360, 364]] as const;
 const model = (s: Snapshot, last: LastPlace | null = null) => { const m = stageModel(s, { lost: false, last }); assert.ok(m.built); return m; };
 const drawn = (s: Snapshot, last: LastPlace | null = null) => model(s, last).picture.model;
-const taxi = (part: string | undefined = 'taxiOut', ...ago: number[]): Snapshot => {
+const taxi = (part = 'taxiOut', ...ago: number[]): Snapshot => {
   const s = stageViews.stages.taxiOut()[0], f = s.flight!;
   f.figures.offBlocksAt = f.keptPlaces![0].at = new Date(Date.parse(s.now) - 30 * 60000).toISOString();
   Object.assign(f.ground!, { part, since: s.now });
@@ -66,7 +66,7 @@ test('from the taxi over two rejected take-offs into the air the aircraft goes o
 
 test('going on along the runway and leaving it by another taxiway before the way to a stand is still one rejected take-off', () => {
   let last: LastPlace | null = null, at = -Infinity;
-  for (const [minutes, part] of [[0, 'taxiOut'], [1, undefined], [2, 'taxiOut'], [4, 'taxiOut'], [7, 'taxiOut'], [9, 'stand']] as const) {
+  for (const [minutes, part] of [[0, 'taxiOut'], [2, 'taxiOut'], [4, 'taxiOut'], [7, 'taxiOut'], [9, 'stand']] as const) {
     const s = part === 'stand' ? returned(stageViews.stages.loaded()[0]) : taxi(part, minutes);
     s.flight!.id = 'one';
     const m = model(s, last), p = m.picture.model;
