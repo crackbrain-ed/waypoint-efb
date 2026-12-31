@@ -29,6 +29,9 @@ public sealed record DetectorState
     /// <summary>The first reading after the open gap had slew on, and was where only a flight in the gap can have brought it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool FlewInGap { get; set; }
 
+    /// <summary>At the gate by its place alone, with its engines not yet read off: it may have come in from a flight nobody saw.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool JoinedRunning { get; set; }
+
     /// <summary>Where the aircraft was when the gap began.</summary>
     public double? GapLatitude { get; set; }
     public double? GapLongitude { get; set; }
@@ -146,8 +149,10 @@ public sealed class StageDetector
     /// <param name="plannedFt">The first cruise level of the plan; null without one.</param>
     /// <param name="place">Where on the airport it is; null when that was not read. It ends no stage but the one before off blocks.</param>
     /// <param name="along">Whether it heads along a runway of its airport; null where none is known.</param>
+    /// <param name="flown">The flight has flown already: no place says that it is before its take-off.</param>
+    /// <param name="taxiedOut">The flight was last in its taxi out: with its engines running a stand does not take it back to the gate.</param>
     public IReadOnlyList<StageChange> Process(DateTimeOffset at, SimSample sample, bool paused, bool flewHere = false, bool? pushing = null, RouteAhead? ahead = null, double? plannedFt = null,
-        Place? place = null, bool? along = null)
+        Place? place = null, bool? along = null, bool flown = false, bool taxiedOut = false)
     {
         var changes = new List<StageChange>();
         var gapStarted = _s.LastAt is { } last && ((at - last).TotalSeconds > _rules.GapSeconds || _s.Restarted);
@@ -196,7 +201,7 @@ public sealed class StageDetector
         var altitude = TrackAltitude(at, sample, first);
         if (ground == true && altitude is { } field) _s.Field = new(_s.Time, field, at, true);
 
-        if (ground == true && _s.Grounded == true) GroundRules(at, sample, engines, flewHere, place, dt, first, changes);
+        if (ground == true && _s.Grounded == true) GroundRules(at, sample, engines, flewHere, place, flown, taxiedOut, dt, first, changes);
         else if (ground == false && _s.Grounded == false) AirRules(at, sample, altitude, ahead, plannedFt, dt, first, changes);
         if (_s.Grounded == true) ForgetLevels();
 
@@ -226,6 +231,7 @@ public sealed class StageDetector
         if (_s.Stage == stage) return;
         _s.Stage = stage;
         _s.Leaving = null;
+        _s.JoinedRunning = false;
         _s.Confirmations.Clear();
         if (stage is FlightStage.Climb) _s.Highest = null;
         if (stage is FlightStage.Descent or FlightStage.Approach) _s.Lowest = null;
@@ -349,7 +355,7 @@ public sealed class StageDetector
         return span < _rules.TrendSeconds ? null : (_s.Trend[^1].Feet - _s.Trend[0].Feet) / span * 60;
     }
 
-    private void GroundRules(DateTimeOffset at, SimSample sample, bool? engines, bool flewHere, Place? place, double dt, bool first, List<StageChange> changes)
+    private void GroundRules(DateTimeOffset at, SimSample sample, bool? engines, bool flewHere, Place? place, bool flown, bool taxiedOut, double dt, bool first, List<StageChange> changes)
     {
         var speed = sample.GroundSpeedKt;
         bool? still = speed is { } v ? v < _rules.ParkedMaxKt : null;
@@ -361,6 +367,7 @@ public sealed class StageDetector
                 if (!_s.AirborneSeen)
                 {
                     if (Confirmed("prepare", parked, _rules.PrepareConfirm, at, dt, first, out _)) Enter(FlightStage.Prepare, null, StageBasis.Inferred, changes);
+                    else if (!flown) JoinAtPlace(at, engines, speed, still, place, taxiedOut, dt, first, changes);
                     break;
                 }
                 var stands = Confirmed("stand", flewHere ? parked : false, _rules.OnStandConfirm, at, dt, first, out _);
@@ -372,6 +379,7 @@ public sealed class StageDetector
                 if (stands) Enter(FlightStage.OnStand, _s.EnginesOffSince, StageBasis.Inferred, changes);
                 break;
             case FlightStage.Prepare:
+                if (engines == false) _s.JoinedRunning = false;
                 // A slow push is seen by its tug, or once it is off the stand it stood on. Overlapping stands are one here.
                 bool? away = place is null ? null : sample.PushbackAttached == true || (Stand is not null && place.Kind != PlaceKind.Stand);
                 var pushed = Confirmed("away", And(away, !still), _rules.TaxiOutConfirm, at, dt, first, out var pushedSince);
@@ -403,6 +411,27 @@ public sealed class StageDetector
                     Enter(FlightStage.TaxiOut, left, StageBasis.Observed, changes);
                 break;
         }
+    }
+
+    /// <summary>First seen with its engines running, or not read. Nothing tells a taxi in from a taxi out, and only a taxi in can end a flight: it is a taxi out.</summary>
+    private void JoinAtPlace(DateTimeOffset at, bool? engines, double? speed, bool? still, Place? place, bool taxiedOut, double dt, bool first, List<StageChange> changes)
+    {
+        // Between two places the count waits. Over a stand at the speed of a taxi it taxis.
+        bool? onTheWay = place?.Kind switch
+        {
+            null or PlaceKind.None => null,
+            PlaceKind.Taxiway => true,
+            PlaceKind.Stand => speed is { } kt ? kt >= _rules.PlaceTaxiMinKt : null,
+            _ => false,
+        };
+        var stands = Confirmed("joinedOnStand", taxiedOut ? false : And(place is null ? null : place.Kind == PlaceKind.Stand, still), _rules.OnStandConfirm, at, dt, first, out _);
+        var taxis = Confirmed("joinedInTaxi", And(engines != false, onTheWay), _rules.TaxiOutConfirm, at, dt, first, out _);
+        if (stands)
+        {
+            Enter(FlightStage.Prepare, null, StageBasis.Inferred, changes);
+            _s.JoinedRunning = true;
+        }
+        else if (taxis) Enter(FlightStage.TaxiOut, null, StageBasis.Inferred, changes);
     }
 
     /// <summary>From this altitude up a level counts as cruise.</summary>
