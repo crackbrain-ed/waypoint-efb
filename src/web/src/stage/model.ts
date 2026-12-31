@@ -21,6 +21,7 @@ import type { StageSentence } from './sentence.ts';
 import { prepare } from './stand.ts';
 import type { StageApp } from './starting.ts';
 import { taxiIn, taxiOut } from './taxi.ts';
+import { forksOf } from './fork.ts';
 import { flown, withGoing, type GoingQuestion } from './going.ts';
 import { untold } from './untold.ts';
 import { withMenu, type StageWays } from './ways.ts';
@@ -81,10 +82,10 @@ export function stageModel(told: Snapshot, page: Page): StageModel {
 /** The snapshot's own time, for the age of what is old. */
 export const nowOf = (s: Snapshot): string => live.now(s);
 
-/** Where in the flight the page is: its stage, and on the ground the stop it is at. None where the aircraft can't be placed. */
+/** Where in the flight the page is: its stage, on the ground the stop it is at, and how often it has left its line. None where the aircraft can't be placed. */
 export function momentOf(s: Snapshot, stage: ScreenStage, { own, aircraft }: Pick<LineModel, 'own' | 'aircraft'>): { flight: string; stage: string } | null {
-  const flight = live.flightId(s);
-  return flight && aircraft.placed ? { flight, stage: stage === 'taxiOut' || stage === 'taxiIn' ? `${stage} ${own}` : stage } : null;
+  const flight = live.flightId(s), on = stage === 'taxiOut' || stage === 'taxiIn' ? `${stage} ${own}` : stage, forks = forksOf(s);
+  return flight && aircraft.placed ? { flight, stage: forks ? `${on} ${forks}` : on } : null;
 }
 
 /**
@@ -95,6 +96,6 @@ export function remember(s: Snapshot, m: StageModel, before: LastPlace | null): 
   const flight = live.flightId(s);
   if (!flight) return null;
   const was = before?.flight === flight ? before : null, no = nearLanding(s, was), near: { near?: number } = no === null ? {} : { near: no };
-  if (m.built && (m.line.aircraft.placed || (!was && no !== null))) return { flight, at: m.line.aircraft.at, ...near };
-  return !was || was.near === near.near ? was : { flight, at: was.at, ...near };
+  if (m.built && (m.line.aircraft.placed || (!was && no !== null))) return { flight, at: m.line.aircraft.at, ...near, ...(forksOf(s) && { forks: forksOf(s) }) };
+  return !was || was.near === near.near ? was : { flight, at: was.at, ...near, ...(was.forks && { forks: was.forks }) };
 }

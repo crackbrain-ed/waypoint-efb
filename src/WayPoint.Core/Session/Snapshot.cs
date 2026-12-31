@@ -330,6 +330,9 @@ public sealed record FlightView(
     /// <summary>The last take-off rejected in this taxi out; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RejectedTakeOff? Rejected { get; init; }
+    /// <summary>When each take-off of the flight was rejected, oldest first, also in the air and without the sim; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DateTimeOffset>? Rejections { get; init; }
     /// <summary>Where on an airport it is, once that held, at the stand too; null while it is not read.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AirportPlaceView? AirportPlace { get; init; }

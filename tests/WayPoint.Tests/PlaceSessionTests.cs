@@ -133,7 +133,9 @@ public sealed class PlaceSessionTests : IDisposable
         Maps(_rig, PlaceTests.Flown.Map);
         Fly(_rig, 0, 460, false, () => { if (_rig.Now.Flight?.AirportPlace?.Name is { } name && shown.LastOrDefault() != name) shown.Add(name); });
         Assert.Equal((Support.At(392), Support.At(447)), (_rig.Now.Flight!.Rejected!.Began, _rig.Now.Flight.Rejected.Ended));
+        Assert.Equal([Support.At(447)], _rig.Now.Flight.Rejections!);
         Fly(_rig, 461, 640, false);
+        Assert.Equal([Support.At(447)], _rig.Now.Flight!.Rejections!);
 
         Assert.Equal(["Parking 25", "Taxiway J", "Taxiway B", "Runway 09", "Taxiway E"], shown);
         Assert.Equal((PlaceKind.Stand, "Stand 4", "XEXA"), (_rig.Now.Flight!.AirportPlace!.Kind, _rig.Now.Flight.AirportPlace.Name, _rig.Now.Flight.AirportPlace.Airport));
@@ -200,6 +202,7 @@ public sealed class PlaceSessionTests : IDisposable
         _rig.Run(447 + 300 - 641, _ => Way[640].Sample with { EnginesRunning = [true, false, null, null] });
         _rig.T--;
         Assert.Equal((id, true, true), (_rig.Id, _rig.Now.Flight!.Quiet, _rig.Now.Flight.AfterRejected));
+        Assert.Equal([Support.At(447)], _rig.Now.Flight.Rejections!);
         Assert.Equal(["needed"], Told());
         _rig.T++;
         _rig.Run(1, _ => Way[640].Sample with { EnginesRunning = [true, false, null, null] });
@@ -226,6 +229,9 @@ public sealed class PlaceSessionTests : IDisposable
         if (read) foreach (var roll in Way[392..LiftOff]) _rig.Run(1, _ => roll.Sample with { HeadingTrueDeg = (roll.Sample.HeadingTrueDeg + 180) % 360 });
         _rig.Run(20, _ => At(LiftOff, flown: true));
         Assert.Equal(S.Climb, _rig.Now.Stage.Id);
+        // In the air the last rejection of the taxi is told no more, and the flight keeps it.
+        Assert.Null(_rig.Now.Flight!.Rejected);
+        Assert.Equal([Support.At(447)], _rig.Now.Flight.Rejections!);
         Assert.Equal(runway, Kept(_rig).SingleOrDefault(p => p.Item1 == S.Climb).Item2);
     }
 

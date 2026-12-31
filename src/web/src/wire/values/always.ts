@@ -37,7 +37,7 @@ export const always = {
   'going.said': { shows: 'Where the flight goes, who said it and when, and what is booked', reads: ['live.goingTo', 'live.plan'], shape: ['stage/going.ts'], missing: 'hide', pace: 'step' },
   'say.since': { shows: 'How long a step works', reads: ['live.asks', 'live.starting'], shape: ['stage/working.ts'], missing: { says: 'the ring without a time' }, stale: { says: 'it stops' }, pace: 'snap' },
   'line.position': {
-    shows: 'Where the aircraft is on the line', reads: ['live.stage', 'live.rejected', 'live.toGo', 'live.toTopOfClimb', 'live.toTopOfDescent', 'live.topOfDescentMinutes', 'live.stages', 'live.ground', 'live.figures', 'live.plan'], shape: ['stage/linePlace.ts'],
+    shows: 'Where the aircraft is on the line', reads: ['live.stage', 'live.rejections', 'live.toGo', 'live.toTopOfClimb', 'live.toTopOfDescent', 'live.topOfDescentMinutes', 'live.stages', 'live.ground', 'live.figures', 'live.plan'], shape: ['stage/linePlace.ts'],
     missing: { says: 'where it was last placed, else the node the stage began with, dim' }, stale: { says: 'it stands at the last reading' }, pace: 'snap',
   },
   'line.profile': { shows: 'Height of the line', reads: ['live.planFixes', 'live.profile'], shape: ['planProfile.outline'], missing: { says: 'a flat line, nothing ahead' }, pace: 'snap' },

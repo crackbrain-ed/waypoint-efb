@@ -4,7 +4,7 @@ import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
 import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
-import { besideAircraft, besideRows, between, crowds, drawnOf, EDGE, HIT, isWarning, lastLine, layoutOf, lifted, paceOf, planeLength, stretchNow, track, viewBetween, viewOf, type Box, type Drawn, type Frame, type LinePicture, type LineStop, type Size, type StretchKind, type View } from './geometry.ts';
+import { besideAircraft, besideRows, between, crowds, drawnOf, EDGE, forWidth, HIT, isWarning, lastLine, layoutOf, lifted, paceOf, planeLength, stretchNow, track, viewBetween, viewOf, type Box, type Drawn, type Frame, type LinePicture, type LineStop, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -40,6 +40,8 @@ export interface LineProps {
 
 const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffline: 'away', aheadAtc: 'ahead', aheadNoAtc: 'none', aheadUnknown: 'unknown' };
 
+/** So much of a stop that stays of the plan is seen. */
+const LEFT = 0.55;
 const same = (a: Drawn, b: Drawn) => a.at === b.at && a.pitch === b.pitch && a.from === b.from && a.to === b.to && a.rise === b.rise;
 
 /** What stands there: for the next reading, and for a page that takes the place of this one. */
@@ -87,8 +89,8 @@ function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, p
 
 /** The whole flight as one line, from Book to the gate at the arrival, with the aircraft, ATC, warnings and the steps of what is at work. */
 export function Line(given: LineProps) {
-  const model = { ...given.model, nodes: besideRows(given.model.nodes, given.steps?.steps) }, props = { ...given, model }, { list, still = isStill() } = props;
   const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0, edge: 0 });
+  const model = { ...forWidth(given.model, size.width), nodes: besideRows(given.model.nodes, given.steps?.steps) }, props = { ...given, model }, { list, still = isStill() } = props;
   const measure = () => {
     const { clientWidth: width, clientHeight: height } = place.current!, style = window.getComputedStyle(place.current!), read = (name: string) => parseFloat(style.getPropertyValue(name)), axis = read('--wl-size-axis') || 199, edge = read('--wl-space-page') || 40, free = freeOf(place.current!);
     setSize((was) => (was.width === width && was.height === height && was.free === free && was.axis === axis && was.edge === edge ? was : { width, height, free, axis, edge }));
@@ -178,6 +180,7 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
     <>
       <svg className="wl-line" data-flight={aircraft.at >= 0} role="img" aria-label={label} style={{ '--wl-line-in': view.fadesIn ? 'var(--wl-size-fade)' : '0%', '--wl-line-out': view.fadesOut ? 'var(--wl-size-fade)' : '0%' } as CSSProperties}>
         {children?.(view, all.steps && hanging && { left: all.steps.flip ? all.steps.left + all.steps.width - Math.min(all.steps.width, hanging.width) : all.steps.left, right: all.steps.left + (all.steps.flip ? all.steps.width : Math.min(all.steps.width, hanging.width)), top: all.steps.top }, all.taken, now.at)}
+        {model.left && <path className="wl-line__path wl-line__path--ahead wl-line__path--left" d={track({ ...view, y: view.over }, model.left.from, model.left.to)} />}
         {lines.flatMap(({ kind, from, to, i }) => (LOOKS[kind] ? pieces({ kind, from, to }, come).map((p, j) => { const d = track(view, p.from, p.to); return d && <path key={p.id ? newKey(p.id) : `${i} ${j}`} className={`wl-line__path wl-line__path--${LOOKS[kind]}`} data-new={p.id !== undefined || undefined} d={d} />; }) : []))}
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" data-align={begins && !model.nodes.some((n) => n.at === model.start) ? 'left' : undefined} />}
         {!!route && foot - under > 28 && <LineActivity kind="route" share={route} drawing={drawing} work={false} still={still} lift={room} from={{ x: side, y: foot }} to={{ x: end, y: foot }} />}
@@ -185,7 +188,7 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
         {all.points.map(({ mark, x: px, y: py, words }) => <g key={`${mark.at} ${mark.label}`}><circle className="wl-line__point" cx={px} cy={py} r="3" />{words && <text className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>}</g>)}
         {all.stops.flatMap((s) => {
           const align = begins && s.stop.at === model.start ? 'left' : !view.fadesOut && view.ends?.right && s.stop.at === ending && now.at < ending ? 'right' : undefined, was = fills < 1 && way.old.get(s.stop.id);
-          if (!was || was.state === s.stop.state) return [<LineNode key={s.stop.id} {...s} align={align} />];
+          if (!was || was.state === s.stop.state) return [<LineNode key={s.stop.id} {...s} align={align} share={s.faint && LEFT} />];
           return [<LineNode key={`${s.stop.id} was`} {...s} stop={was} last={lastLine(was, model.words)} align={align} share={1 - fills} />, <LineNode key={s.stop.id} {...s} align={align} share={fills} />];
         })}
         {lines.map(({ kind, words, i }) => words && !isWarning(kind) && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>))}
