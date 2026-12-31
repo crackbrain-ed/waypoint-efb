@@ -48,14 +48,15 @@ public sealed class OffNetwork
 
     /// <summary>A fresh feed, without a plugin.</summary>
     /// <param name="readAt">When it was read: the same one twice is one.</param>
-    public void Feed(bool online, DateTimeOffset readAt, bool may)
+    /// <param name="newer">The entry's logon is later than that of the connection before.</param>
+    public void Feed(bool online, DateTimeOffset readAt, bool may, bool newer)
     {
         if (readAt == _feed) return;
         _feed = readAt;
         if (online)
         {
             _absent = null;
-            if (_ended is { } ended && readAt - ended <= FeedLag) return;
+            if (!newer && _ended is { } ended && readAt - ended <= FeedLag) return;
             (Since, _ended, _connected, Assumed) = (null, null, true, false);
         }
         else if (_connected)
