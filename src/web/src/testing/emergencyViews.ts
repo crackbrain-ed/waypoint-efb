@@ -17,6 +17,7 @@ export const emergencyViews = {
   near: (): [Snapshot, boolean] => [emergency(flying()), false], lost: (): [Snapshot, boolean] => [emergency(flying()), true],
   called: (): [Snapshot, boolean] => [emergency(calling(flying(), { kind: 'private' })), false],
   unread: (): [Snapshot, boolean] => { const s = emergency(flying()); s.flight!.emergency!.nearest.shift(); return [s, false]; },
+  small: (): [Snapshot, boolean] => { const s = emergency(flying()); s.flight!.emergency!.nearest.unshift(near('XEXE', 4.1, { small: true, lengthFt: 2300 })); return [s, false]; },
   none: (): [Snapshot, boolean] => [emergency(flying(), { nearest: [], none: 'noneNear' }), false], noPlace: (): [Snapshot, boolean] => [emergency(flying(), { nearest: [], none: 'noPlace', by: 'network' }), false],
   taxi: (): [Snapshot, boolean] => [emergency(load('vatsim-taxi-out')), false],
 };
