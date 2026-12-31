@@ -251,6 +251,12 @@ public sealed record FlightView(
     /// <summary>The aircraft is far from the booked destination and does not come nearer: no time ahead is told. Left out else.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool NotHeadingThere { get; init; }
+    /// <summary>The question whether the aircraft goes back, or to another airport; null while there is none to show.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoingAskView? GoingAsk { get; init; }
+    /// <summary>Null while it goes to the booked destination, as far as anybody said.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoingToView? GoingTo { get; init; }
     public IReadOnlyList<AskView> Asks { get; init; } = [];
     /// <summary>The programs wayPoint starts for the flight; null without a run.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -412,6 +418,9 @@ public sealed record DebriefView(
     /// <summary>As <see cref="FlightView.KeptPlaces"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<KeptPlaceView>? KeptPlaces { get; init; }
+    /// <summary>As in <see cref="FlightView.GoingTo"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoingToView? GoingTo { get; init; }
 }
 
 /// <param name="Nearest">Nearest first, each with its longest runway. None is told as suitable: what the type needs is not known.</param>

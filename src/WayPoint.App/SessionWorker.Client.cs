@@ -233,6 +233,9 @@ public sealed partial class SessionWorker
         return answer;
     }
 
+    public Task<(CommandResult Result, Snapshot Snapshot)> GoingAsync(string id, GoingPress press, string? airport, DateTimeOffset? at) =>
+        Command((s, now) => s.PressGoing(id, press, airport, at, now));
+
     /// <summary>The log names the kind and nothing else of a message.</summary>
     private void WireMessages(ClientParts parts) => parts.Link.Said = said => _work.Writer.TryWrite((s, now) =>
     {

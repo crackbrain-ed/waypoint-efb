@@ -76,6 +76,7 @@ public static class ToldAndMet
         if (landed is not { } landing) return Both(noTouchdown);
         // Forecast and report are of the plan's destination.
         if (plan is null) return Both(noPlan);
+        if (briefing.Airport is not null) return Both(Reasons.OtherWay);
         if (plan.Destination is not { Lat: { } lat, Lon: { } lon }
             || rows.LastOrDefault(r => r.At <= landing && r.Sample is { Latitude: not null, Longitude: not null })?.Sample is not { } there) return Both(Reasons.PlaceUnsure);
         if (Geo.DistanceNm(there.Latitude!.Value, there.Longitude!.Value, lat, lon) > InsightsRules.ArrivedNm) return Both(Reasons.OtherWay);

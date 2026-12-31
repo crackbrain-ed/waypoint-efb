@@ -19,12 +19,13 @@ public sealed partial class FlightSession
 
     private static bool HasWeather(StoredFlight flight) => flight.Status is FlightStatus.Open or FlightStatus.Completed;
 
-    /// <summary>The two airports: the plan's, else what was typed. Null without a departure.</summary>
+    /// <summary>The two airports: the plan's, or where the pilot says it goes, else what was typed. Null without a departure.</summary>
     private (string From, string? To)? Ends(StoredFlight flight)
     {
         var start = flight.Start;
-        var from = Plan?.Picked?.Origin.Icao ?? Plan?.Start.From ?? start?.From;
-        return from is not { Length: 4 } ? null : (from, Plan?.Picked?.Destination.Icao ?? Plan?.Start.To ?? (start?.To is { Length: 4 } to ? to : null));
+        var plan = PlanFlown;
+        var from = plan?.Origin.Icao ?? Plan?.Start.From ?? start?.From;
+        return from is not { Length: 4 } ? null : (from, plan?.Destination.Icao ?? Plan?.Start.To ?? (start?.To is { Length: 4 } to ? to : null));
     }
 
     /// <summary>The airports to look up in the weather program's file now; empty while it is not to be read.</summary>
@@ -66,7 +67,7 @@ public sealed partial class FlightSession
     /// <summary>The weather up to the next gate, in climb and cruise. Null where the aircraft can't be placed on the plan route.</summary>
     private SectorWeatherView? SectorOf(StoredFlight flight, DateTimeOffset now)
     {
-        if (flight.Status != FlightStatus.Open || _detector?.Stage is not (FlightStage.Climb or FlightStage.Cruise) || Plan?.Picked is not { } plan
+        if (flight.Status != FlightStatus.Open || GoesElsewhere || _detector?.Stage is not (FlightStage.Climb or FlightStage.Cruise) || Plan?.Picked is not { } plan
             || PlanRoute.Stretch(plan, _sample?.Latitude, _sample?.Longitude, _detector.Stage == FlightStage.Climb) is not { } stretch) return null;
         var state = BriefOf(flight);
         if (state.RequestId != plan.RequestId || state.Read is not { Warnings: not null } told) return new(stretch.Gate, stretch.Winds, stretch.More, [], "none", null);
@@ -81,7 +82,7 @@ public sealed partial class FlightSession
     private WeatherView? Fuller(FlightView view, StoredFlight flight, DateTimeOffset now)
     {
         if (view.Weather is not { } weather) return null;
-        var plan = Plan?.Picked;
+        var plan = PlanFlown;
         var landing = plan is null || flight.Status != FlightStatus.Open || HasLanded(flight) ? null : HeldLanding(flight, plan, now);
         int? Zone(string icao, DateTimeOffset at, int? planned, DateTimeOffset? there) =>
             LocalTimes?.Ahead(icao, at, planned is { } minutes ? new(minutes, there, plan!.ZonesCountSummer) : null);

@@ -64,7 +64,7 @@ public sealed partial class FlightSession
 
     /// <summary>Of the airport the aircraft climbs from or comes down to. After a go-around that is the destination.</summary>
     private double? FieldFt() => _detector?.Stage == FlightStage.Descent || (_flight is { } flight && WentAroundAt(flight) is not null)
-        ? Plan?.Picked?.Destination.ElevationFt : _departureAltitudeFt ?? Plan?.Picked?.Origin.ElevationFt;
+        ? PlanFlown?.Destination.ElevationFt : _departureAltitudeFt ?? Plan?.Picked?.Origin.ElevationFt;
 
     private static DateTimeOffset? WentAroundAt(StoredFlight flight)
     {

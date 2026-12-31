@@ -55,9 +55,10 @@ public abstract partial class PlanSessionSetUp : IDisposable
 
     protected WayPoint.Core.Airports.AirportDirectory? _directory;
     protected WayPoint.Core.Airports.RunwayDirectory _runways = WayPoint.Core.Airports.RunwayDirectory.Empty;
+    protected WayPoint.Core.Airports.LocalTimes? _localTimes;
 
     protected FlightSession New(IFlightStore store, Action<string>? log = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log, plugins: plugins ?? BuiltIn) { Directory = _directory, Runways = _runways };
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log, plugins: plugins ?? BuiltIn) { Directory = _directory, Runways = _runways, LocalTimes = _localTimes };
 
     protected void Reopen()
     {
