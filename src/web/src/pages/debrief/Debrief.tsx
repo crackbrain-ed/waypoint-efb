@@ -44,7 +44,7 @@ import { drawSentence, sentenceProps, useMore, useNet, useOuts, valueProps } fro
 
 export const BACK = 'Back';
 /** Every press of this page whose refusal is said in the place of its sentence. */
-const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'fly.reportSent', 'end.sendIt', 'end.noReport', 'end.later', 'end.disconnect', 'deb.mute', 'deb.compare'];
+const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'fly.reportSent', 'end.sendIt', 'end.noReport', 'end.later', 'end.stay', 'end.disconnect', 'deb.mute', 'deb.compare'];
 /** Done was refused because the report is open: the page asks, and that is the answer. */
 const REPORT_OPEN = 'report-open';
 const AGAIN = 5000;
@@ -148,7 +148,9 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   });
   const pressOf = (b: StageButton): StepPress => ({ press: b.press, label: b.label, icon: b.icon, disabled: b.disabled, busy: busy(b.press), onPress: () => void press(b) });
   const its = (all: StageButton[]) => all.filter((b) => may(b.press as SentId, place)).map(pressOf), order = top.ending && inOrder(top.ending.ways), [filled, quiet] = [buttons.filled, buttons.quiet].map((b) => (b ? its([b])[0] : null));
-  const note = order && { filled, quiet, answers: its(top.ending!.answers), outs: { on: its(order.on), without: its(order.without), stop: its(order.stop) } }, asks_ = note && sentence && <StepNote {...sentenceProps(sentence, lost)} {...note} part="words" />;
+  // On a phone the rows would stand between the words and their presses.
+  const whole = phone && !!stand?.length;
+  const note = order && { filled, quiet, answers: its(top.ending!.answers), outs: { on: its(order.on), without: its(order.without), stop: its(order.stop) } }, asks_ = note && sentence && <StepNote {...sentenceProps(sentence, lost)} {...note} part={whole ? undefined : 'words'} />;
   // The question stays with its presses under what was refused.
   const drawn = refused && !lost ? <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{asks_}</>
     : asks_ ?? (sentence && drawSentence(sentence, lost));
@@ -163,7 +165,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
           sentence: drawn && <div data-v="deb.say" ref={said} tabIndex={-1}>{drawn}</div>,
           asks: stand,
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
-          actions: note ? hasPresses(note, phone) && <StepNote {...note} part="presses" /> : own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
+          actions: note ? !whole && hasPresses(note, phone) && <StepNote {...note} part="presses" /> : own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
           moment,
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment ?? { flight, stage: 'kept' }} look={legTo(nodes, more.at)}
             steps={top.steps && { under: hangs, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,

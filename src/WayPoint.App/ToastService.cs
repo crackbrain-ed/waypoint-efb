@@ -16,7 +16,7 @@ public sealed record NotifyTested(bool Windows, bool Sim, bool WindowsOff = fals
 
 /// <summary>
 /// Watches the snapshots for the notifications and sends each where <see cref="Places"/> says, while the wayPoint window is not in front;
-/// a press on one comes back here. Stop is the bar's own Stop, sent to the session.
+/// a press on one comes back here. Stop is the bar's own Stop, and "Stay connected" the page's, sent to the session.
 /// </summary>
 public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> settings, Func<bool> inFront, Func<bool> locked, Action<string> log,
     Func<string, int, Task> stop, Action<WindowOpen> open) : IAsyncDisposable
@@ -31,6 +31,9 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
 
     /// <summary>Where the notifications go; set before Start.</summary>
     public IToastSender Sender { get; set; } = new NoToasts();
+
+    /// <summary>"Stay connected" of that flight; set before Start.</summary>
+    public Func<string, Task> Stay { get; set; } = _ => Task.CompletedTask;
 
     /// <summary>Where the cards in the sim go; set before Start.</summary>
     public ICardSender CardSender { get; set; } = new NoCards();
@@ -188,7 +191,7 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
     private void ToWindows(Toast toast, NotificationSettings allowed)
     {
         _inWindows.Add(toast.Tag);
-        Each(() => Sender.Show(toast with { Silent = !allowed.Sound }));
+        Each(() => Sender.Show(toast with { Silent = toast.Silent || !allowed.Sound }));
     }
 
     /// <summary>One place that fails takes nothing away from the other. The log has no words of a notification.</summary>
@@ -220,14 +223,17 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
         switch (ToastPress.Parse(arguments))
         {
             case ToastPress.Stop s:
-                _ = stop(s.FlightId, s.Round).ContinueWith(t => log($"Stop on the notification failed: {t.Exception!.GetBaseException().GetType().Name}."),
-                    TaskContinuationOptions.OnlyOnFaulted);
+                Sent(stop(s.FlightId, s.Round), "Stop");
                 break;
+            case ToastPress.Stay s: Sent(Stay(s.FlightId), "Stay connected"); break;
             case ToastPress.Debrief d: open(new("debrief", d.FlightId)); break;
             case ToastPress.Open: open(new("flight")); break;
             default: log("A notification press wayPoint did not write was ignored."); break;
         }
     }
+
+    private void Sent(Task going, string press) => _ = going.ContinueWith(t => log($"{press} on the notification failed: {t.Exception!.GetBaseException().GetType().Name}."),
+        TaskContinuationOptions.OnlyOnFaulted);
 
     public async ValueTask DisposeAsync()
     {

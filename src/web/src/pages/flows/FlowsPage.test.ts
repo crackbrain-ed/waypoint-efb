@@ -56,6 +56,16 @@ test('the head says how many steps wayPoint does, and the two choices change whi
   told.end();
 });
 
+test('"Disconnect after parking" is saved with the setup it was chosen on', async () => {
+  const told = await openFlowsPage(flowsViews.connect()), { page } = told;
+  page.click(page.find('[data-press="flows.disconnectAfter"]'));
+  await tick();
+  page.click([...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent!.startsWith('10 min'))!);
+  await tick();
+  assert.deepEqual(said(told), ['chat/disconnect-after', { value: 'after10' }]);
+  told.end();
+});
+
 test('risk 1: for the report and the filing the switch, the words and the line are those of the saved setting, on and off', async () => {
   for (const on of [true, false]) {
     const view = flowsViews.line();

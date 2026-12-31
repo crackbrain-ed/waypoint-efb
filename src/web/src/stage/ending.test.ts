@@ -1,7 +1,7 @@
 // The question at the end of a flight: its words for every reason, its answers, and that nothing else on the page hides it or says the same.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { debriefViews, ending, whole } from '../testing/debriefViews.ts';
+import { debriefViews, ending, parked, whole } from '../testing/debriefViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { calling, elsewhere } from '../testing/stageViews.ts';
 import type { EndQuestion, EndWhy, Snapshot } from '../state.ts';
@@ -85,6 +85,41 @@ test('"Later" folds it to one line that keeps its answers', () => {
   const order = Object.values(inOrder(t.ending!.ways)).flat();
   assert.deepEqual([names(order).slice(0, 2), names([...Object.values(d.buttons), ...Object.values(t.buttons)])], [['Send it in Pegasus', 'No report'], []], 'the answers stand together, straight under their sentence');
   assert.equal(drawn(elsewhere(), true).step, undefined, 'without the core nothing can be answered');
+});
+
+const at = (d: Pick<DebriefTop, 'questions'>) => d.questions!.map((q) => [q.key, q.presses.map((p) => [p.label, p.kind])]);
+
+test('with a disconnect after parking the question promises nothing about it, and the warning stands with it, its answers kept', () => {
+  assert.deepEqual([true, false].map((asksReport) => endNote(elsewhere({ asksReport, disconnectsFirst: true }), false)!.sentence.second), ['Until you answer, nothing is sent or closed.', 'Until you answer, nothing is closed.']);
+  const d = drawn(parked(elsewhere())), t = top(parked(over()));
+  const stands = (x: StageDrawing) => x.step!.questions!.map((q) => [q.sentence.text, names(q.answers ?? []), names([q.filled, q.quiet]), names(q.ways)]), warning = ['wayPoint disconnects vPilot at 11:19Z.', [], ['Stay connected'], ['Disconnect vPilot now']];
+  assert.deepEqual(stands(d), [['You landed at XEXC, not at XEXB. Send the report?', ['Send it in Pegasus', 'No report'], [], ['Later']], warning]);
+  assert.deepEqual([names(t.ending!.answers), at(t), names(Object.values(t.buttons))], [['Send it in Pegasus', 'No report'], [['parked', [['Stay connected', 'filled'], ['Disconnect vPilot now', 'link']]]], []]);
+  // Only one button of a page is filled, and the disconnect stands once, also where the question is folded.
+  assert.deepEqual(at(top(parked(over({ sendItAt: '2026-01-10T10:50:00Z' })))), [['parked', [['Stay connected', 'quiet'], ['Disconnect vPilot now', 'link']]]]);
+  assert.deepEqual(stands(drawn(parked(elsewhere({ later: true })))), [warning, ['The report waits for your answer.', [], [], ['Send it in Pegasus', 'No report']]]);
+  assert.deepEqual(names(top(parked(over({ later: true }))).ending!.ways), ['Send it in Pegasus', 'No report', 'Fly on from here']);
+});
+
+test('the warning leads the debrief, and what else asks, went wrong or counts stands beside it with its presses', () => {
+  const warned = (view: () => { told: Snapshot }, change: (s: Snapshot) => void = () => {}, more: Partial<Asked> = {}) => { const s = parked(view().told); change(s); return top(s, more); };
+  const t = warned(debriefViews.done);
+  assert.deepEqual([t.sentence, names(Object.values(t.buttons)), names(t.ending!.ways), t.questions], [{ tone: 'plain', icon: 'headset', text: 'wayPoint disconnects vPilot at 11:17Z.', second: 'Parked with engines off since 10:47Z.' }, ['Stay connected'], ['Disconnect vPilot now'], null]);
+  assert.equal(t.line.nodes.find((n) => n.id === 'on')!.time, null, 'the sentence has the time at the stand');
+  const failed = (s: Snapshot) => { s.recorder = { ...s.recorder, state: 'failed' }; };
+  assert.deepEqual(at(warned(debriefViews.done, failed)), [['trouble', []]]);
+  assert.deepEqual(at(warned(debriefViews['your turn'])), [['rest', [['Open Pegasus', 'quiet']]]]);
+  assert.deepEqual(at(warned(debriefViews.counting)).map(([key]) => key), ['report']);
+  assert.deepEqual(at(warned(debriefViews['your turn'], undefined, { asked: true })), [['question', [['Open Pegasus', 'quiet'], ["It's sent", 'quiet'], ['Finish without it', 'link']]]]);
+  assert.equal(debriefTop(parked(debriefViews.done().told), whole(), true, { lost: true, asked: false, sent: false, unread: null, maps })!.ending, null, 'without the core nothing can be stopped');
+});
+
+test('once it is done one sentence says so, over what was found and under what still asks', () => {
+  const done = 'wayPoint disconnected vPilot at 11:17Z.', found = top(debriefViews.done().told).sentence!.text;
+  const t = top(parked(debriefViews.done().told, true)), asks = top(parked(debriefViews['your turn']().told, true));
+  assert.deepEqual([t.sentence!.text, t.sentence!.second, names(Object.values(t.buttons))], [done, found, ['Done', 'Fly on from here']]);
+  assert.ok(asks.sentence!.second!.endsWith(done), asks.sentence!.second);
+  assert.equal(drawn(parked(elsewhere(), true)).sentence!.second, 'Until you answer, nothing is sent or closed. wayPoint disconnected vPilot at 11:19Z.');
 });
 
 test('a disconnect that did not come is said under the question, the wait and the folded line, on both pages', () => {

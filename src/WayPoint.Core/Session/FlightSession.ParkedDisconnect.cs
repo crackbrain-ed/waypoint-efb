@@ -137,6 +137,10 @@ public sealed partial class FlightSession
             : Warned(flight.Id, OnNetwork.Names.Client, callsign, flight.EndedAt ?? ParkedAt(flight));
     }
 
+    /// <summary>Until the client says that it is off, or its time to say so is over.</summary>
+    private bool ParkedGoes(DateTimeOffset now) => _left is { SentAt: { } sent } ? _link is not ClientState.Disconnected && now - sent < ClientHandling.EventLimit
+        : _flight is { State: { Ended.TimerAt: not null } } && _client?.At(false) == ClientAt.Sent;
+
     private ParkedDisconnectView? Warned(string flightId, string client, string callsign, DateTimeOffset? since) =>
         _parkedOff is { At: { } at } counts && counts.FlightId == flightId ? new(flightId, client, callsign) { Since = since, At = at } : null;
 

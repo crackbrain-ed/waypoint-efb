@@ -220,6 +220,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.recent.all': () => go('logbook'),
     'fly.jumpseat': ({ icao, notThrough }) => { if (icao) fly.lists.jumpseat(icao, !!notThrough); }, 'fly.jumpseat.other': () => setJumpseat(jumpseat.opened ? SHUT : { opened: true, to: '' }),
     'fly.openTracker': ({ flight }) => { if (flight) fly.tell(done(press('fly.openTracker', { flight }))); },
+    'end.stay': ({ flight }) => { if (flight) fly.tell(done(press('end.stay', { flight }))); }, 'end.disconnect': ({ flight }) => { if (flight) fly.tell(done(press('end.disconnect', { flight }))); },
     'fly.reportSent': ({ flight }) => answer('fly.reportSent', flight), 'fly.withoutReport': ({ flight }) => answer('fly.withoutReport', flight),
     'fly.lists.all': () => fly.setEventAirport(null), 'evt.site': ({ page }) => { if (page) void outside('evt.site', { page }); },
     // An own route begins where the aircraft stands, unless the airport was typed for the airline's own.

@@ -33,6 +33,9 @@ const name = (r: StepRow) => <span className="wl-step-note__small">{r.name}</spa
 /** Whether its presses take a place of their own: on a phone the links stand there too. */
 export const hasPresses = ({ filled, quiet, answers, outs }: Pick<StepNoteProps, 'filled' | 'quiet' | 'answers' | 'outs'>, phone: boolean): boolean => !!filled || !!quiet || (phone && !!(answers?.length || outs?.on?.length || outs?.without?.length || outs?.stop?.length));
 
+/** So many letters stand beside each other on a phone, the sign of a link as three of them; more would break, so they stand under each other. */
+const PAIR = 37;
+
 /**
  * One state of a step: what happened or what to do, why and what comes next, one filled button at most, and the ways out as links. The button is at
  * the right on a PC, with the links under the words; on a phone it stands under the words, and the links under it.
@@ -40,7 +43,7 @@ export const hasPresses = ({ filled, quiet, answers, outs }: Pick<StepNoteProps,
 export function StepNote({ filled, quiet, answers = [], outs = {}, rows = [], part, children = '', ...said }: StepNoteProps) {
   const phone = usePhone(), links = [...(outs.on ?? []), ...(outs.without ?? []), ...(outs.stop ?? [])], ways = links.length > 0 && <span className="wl-step-note__outs">{links.map((p) => <span className="wl-step-note__out" key={`${p.press} ${p.label}`}>{press('link', p, phone)}</span>)}</span>;
   // A lone link of a note that stands whole takes the place the button would have.
-  const beside = !part && !filled && !quiet && !answers.length && links.length === 1, pair = !answers.length && [filled, quiet, links.length === 1].filter(Boolean).length === 2 && links.length < 2;
+  const beside = !part && !filled && !quiet && !answers.length && links.length === 1, letters = [filled, quiet, ...links].reduce((n, p) => n + (p?.label.length ?? 0), 0) + (links[0]?.icon ? 3 : 0), pair = !answers.length && [filled, quiet, links.length === 1].filter(Boolean).length === 2 && links.length < 2 && letters <= PAIR;
   // The line can begin right under them: they keep their whole height, where another row may move up to them.
   const last = phone && !pair && !(answers.length && quiet) && (part === 'presses' || !!outs.stop?.length);
   const several = answers.map((p) => press('quiet', p)), under = phone || beside ? null : several.length ? <span className="wl-score-parts"><span className="wl-app-shell__presses">{several}</span>{ways}</span> : ways;

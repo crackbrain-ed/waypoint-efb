@@ -722,7 +722,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -2493,7 +2493,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4191,7 +4191,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -4646,7 +4646,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5422,7 +5422,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -5879,7 +5879,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -7586,7 +7586,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -8530,7 +8530,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",
@@ -9501,7 +9501,7 @@
     {
      "key": "notify-countdown",
      "label": "Before wayPoint connects",
-     "note": "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+     "note": "Before wayPoint connects or disconnects you. You can stop it on the notification.",
      "control": {
       "kind": "switch",
       "press": "set.notify",

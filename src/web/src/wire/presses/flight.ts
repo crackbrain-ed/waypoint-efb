@@ -1,6 +1,6 @@
 // The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
 import {
-  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postEnd, postEndFix, postEndFixUndo, postGoing, postHung, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postEnd, postEndFix, postEndFixUndo, postGoing, postHung, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStay, postStopClient, postUpdate,
   reportCalls, type UpdatePress,
 } from '../../answer.ts';
 import type { ReportKind } from '../../report.ts';
@@ -21,6 +21,8 @@ const asked = ['countdown', 'held', 'asks', 'closing'];
 interface Going extends Flight { airport: string; at: string | null; /** When it was pressed. */ now: string }
 /** A press of the flight that is open: one at a time, and its answer is the next snapshot. */
 const ofFlight = { who: 'all', snapshot: true, with: 'flight' } as const;
+/** The warning before the disconnect stands also once its flight was ended. */
+const ofParked = { ...ofFlight, over: (s: Snapshot, args: Flight) => another(s, args) && live.parkedDisconnect(s)?.flightId !== args.flight };
 /** What the core says to an answer that came too late is about that moment. */
 const ofWay = (press: GoingPress) => ({
   ...ofFlight, over: (s: Snapshot, args: Going) => another(s, args) || Date.parse(live.now(s)) - Date.parse(args.now) > 60000,
@@ -109,7 +111,8 @@ export const flight = {
   'end.sendIt': { ...ofFlight, on: 'Button "Send it in" the tracker, under the question at the end', does: 'keep the answer and open the tracker; the report stays for the pilot to send', opens: 'yes', send: ({ flight }: Flight) => postEnd(flight, 'send') },
   'end.noReport': { ...ofFlight, on: 'Button "No report" beside it', does: 'end the flight without a report', send: ({ flight }: Flight) => postEnd(flight, 'no-report') },
   'end.later': { ...ofFlight, on: 'Link "Later" under it', does: 'fold the question; all that waits goes on waiting', send: ({ flight }: Flight) => postEnd(flight, 'later') },
-  'end.disconnect': { ...ofFlight, on: 'Button "Disconnect", with the name of the client, beside it', does: 'disconnect now; the question stays', send: ({ flight }: Flight) => postEnd(flight, 'disconnect') },
+  'end.stay': { ...ofParked, on: 'Button "Stay connected" at the warning before the disconnect', does: 'this flight is not disconnected any more', send: ({ flight }: Flight) => postStay(flight) },
+  'end.disconnect': { ...ofParked, on: 'Button "Disconnect", with the name of the client, beside it and at the warning', does: 'disconnect now; the question stays', send: ({ flight }: Flight) => postEnd(flight, 'disconnect') },
 
   // The flight they name is over, and often not the one that is open.
   'fix.open': { on: 'Link "This is not right" under how a flight ended', does: 'open its correction', who: 'all' },

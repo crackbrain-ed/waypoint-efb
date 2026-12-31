@@ -225,6 +225,7 @@
   "end.later",
   "end.noReport",
   "end.sendIt",
+  "end.stay",
   "evt.open",
   "evt.site",
   "first.done",
@@ -372,8 +373,8 @@
   ]
  },
  "scenes": {
-  "pc": 513,
-  "device": 533,
+  "pc": 519,
+  "device": 539,
   "book": 0
  }
 }

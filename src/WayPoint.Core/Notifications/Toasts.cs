@@ -25,6 +25,8 @@ public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body
     public bool Unproven { get; init; }
     /// <summary>As the alert says it: on the network again.</summary>
     public bool Connected { get; init; }
+    /// <summary>It takes the place of the one with its tag, without a sound, and is told only where that one shows.</summary>
+    public bool Changes { get; init; }
     /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
     public override string ToString() => $"{Kind} {Tag}";
 }
@@ -57,6 +59,10 @@ public abstract record ToastPress
     /// <summary>The same as Stop in the bar: the countdown of that round ends and nothing is sent.</summary>
     public sealed record Stop(string FlightId, int Round) : ToastPress;
 
+    /// <summary>"Stay connected" at the warning before the disconnect after parking.</summary>
+    public sealed record Stay(string FlightId) : ToastPress;
+
+    public static string StayAction(string flightId) => $"stay:{flightId}";
     public static string StopAction(string flightId, int round) => $"stop:{round.ToString(CultureInfo.InvariantCulture)}:{flightId}";
     public static string DebriefAction(string flightId) => $"debrief:{flightId}";
 
@@ -65,6 +71,7 @@ public abstract record ToastPress
     {
         if (arguments == OpenAction) return new Open();
         if (arguments?.StartsWith("debrief:", StringComparison.Ordinal) == true && arguments.Length > 8) return new Debrief(arguments[8..]);
+        if (arguments?.StartsWith("stay:", StringComparison.Ordinal) == true && arguments.Length > 5) return new Stay(arguments[5..]);
         if (arguments?.StartsWith("stop:", StringComparison.Ordinal) == true)
         {
             var parts = arguments.Split(':', 3);
@@ -93,6 +100,7 @@ public sealed class ToastRules
     private readonly HashSet<string> _foundOpen = [];
     /// <summary>What was told on the tracker's word alone, and what of that was taken back: once it is proven, that is told.</summary>
     private readonly HashSet<string> _unproven = [], _takenBack = [];
+    private const string Parked = "parked-";
     public const string LockedMessages = "alert-messages";
     /// <summary>The flight last seen, and whether its report was the pilot's before this run: an old ask until wayPoint is at it again.</summary>
     private (string? Flight, bool ReportBefore) _held;
@@ -124,15 +132,26 @@ public sealed class ToastRules
         // Gone: the ask answered, the countdown over or stopped.
         foreach (var tag in _shown.Where(t => now.All(w => w.Tag != t)).ToList())
         {
+            // The disconnect is on its way: the notification changes once it was made.
+            if (!emergency && snapshot.DisconnectGoes && tag.StartsWith(Parked, StringComparison.Ordinal)) continue;
             _shown.Remove(tag);
             // Hidden by an emergency it still holds, and is not told a second time.
             if (!emergency && _unproven.Remove(tag)) _takenBack.Add(tag);
             changes.Add(new ToastChange.Hide(tag));
         }
+        // A warning that was taken back and comes again is a new one.
+        if (!emergency) _told.RemoveWhere(t => t.StartsWith(Parked, StringComparison.Ordinal) && now.All(w => !t.StartsWith(w.Tag, StringComparison.Ordinal)));
         var old = emergency ? null : OldReport(snapshot.Flight);
         foreach (var toast in now)
         {
             if (toast.Tag == old) continue;
+            if (toast.Changes)
+            {
+                if (!_shown.Contains(toast.Tag) || !_told.Add($"{toast.Tag} changed")) continue;
+                if (Places.Of(toast.Kind, on.Where, facts, locked) is { Any: true } there) changes.Add(new ToastChange.Show(toast, there));
+                else if (_shown.Remove(toast.Tag)) changes.Add(new ToastChange.Hide(toast.Tag));
+                continue;
+            }
             if (!toast.Unproven)
             {
                 _unproven.Remove(toast.Tag);
@@ -196,6 +215,17 @@ public sealed class ToastRules
             yield return new($"update-{update.Version}-{update.Build}", ToastKind.Update,
                 Clip($"wayPoint {update.Version}{(update.NewBuild ? $" build {update.Build}" : "")} is out", TitleLength),
                 "Open wayPoint to update. Your flights and settings stay.", [new("Open wayPoint", ToastPress.OpenAction)]);
+        // A locked screen shows it, so it names no callsign. It stands also where the pilot has ended the flight.
+        if (snapshot.ParkedDisconnect is { } parked)
+        {
+            var open = new ToastButton("Open wayPoint", ToastPress.OpenAction);
+            if (parked.At is { } at)
+                yield return new($"{Parked}{parked.FlightId}", ToastKind.Countdown, "Still connected", Clip($"wayPoint disconnects {parked.Client} at {FlightBrief.Clock(at)}.", BodyLength),
+                    [new("Stay connected", ToastPress.StayAction(parked.FlightId)), open]);
+            else if (parked.DoneAt is { } done)
+                yield return new($"{Parked}{parked.FlightId}", ToastKind.FlightDone, "Disconnected", Clip($"wayPoint disconnected {parked.Client} at {FlightBrief.Clock(done)}.", BodyLength), [open])
+                    { Changes = true, Silent = true };
+        }
         if (snapshot.Flight is not { } flight) yield break;
         var callsign = flight.Values?.Callsign?.Value is { Length: > 0 } c ? c : flight.Plan?.Callsign;
         var forPilot = OpenAsks.ForPilot(snapshot).ToList();

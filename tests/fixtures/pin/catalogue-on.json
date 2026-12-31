@@ -229,7 +229,7 @@
           "key": "connectForMe",
           "kind": "info",
           "label": "Connect vPilot for me",
-          "help": "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.",
+          "help": "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It waits a few seconds, so you can stop it. \"Disconnect after parking\" says when it disconnects.",
           "value": true,
           "link": "flows"
         },

@@ -241,7 +241,7 @@ public sealed class PluginSettingsTests
 
     [Theory]
     [InlineData("fr24", "key", "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The key stays on this PC.")]
-    [InlineData("vpilot", "connectForMe", "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.")]
+    [InlineData("vpilot", "connectForMe", "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It waits a few seconds, so you can stop it. \"Disconnect after parking\" says when it disconnects.")]
     public void A_note_of_privacy_or_of_stopping_keeps_every_fact(string plugin, string key, string help) =>
         Assert.Equal(help, BuiltIn.All.Select(make => make().Manifest).Single(m => m.Id == plugin).Settings.Single(s => s.Key == key).Help);
 

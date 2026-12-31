@@ -65,7 +65,9 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
         Assert.Equal((_id, "vPilot", "XAMPLE1", _now.AddMinutes(2)), (Said!.FlightId, Said.Client, Said.Callsign, Said.At));
         Assert.InRange(Until(() => _acts.Count > 0), 118, 122);
         Assert.NotNull(Kept.Ended!.TimerAt);
+        Assert.True(Now.DisconnectGoes);
         Look(3, Nothing);
+        Assert.False(Now.DisconnectGoes);
         Assert.Equal((null, Kept.Client!.OffAt), (Said!.At, Said.DoneAt));
         Assert.NotNull(Said.DoneAt);
         // Connected again by the pilot, it is the pilot's.

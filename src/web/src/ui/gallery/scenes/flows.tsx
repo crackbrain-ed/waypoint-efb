@@ -30,7 +30,7 @@ interface Drawn {
   step?: string; app?: string; found?: { id: string; name: string }[];
 }
 const all = flows as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['line', 'booking', 'apps', 'app', 'add', 'report', 'off', 'marks', 'free', 'device', 'version', 'versionOn', 'project', 'projectOdd', 'versionDevice'];
+export const views = ['line', 'booking', 'apps', 'app', 'add', 'report', 'off', 'connect', 'connectOff', 'marks', 'free', 'device', 'version', 'versionOn', 'project', 'projectOdd', 'versionDevice'];
 /** On a phone the change stands below the edge: its picture would be that of `line`. */
 export const kept: Record<string, [number, number][]> = { report: [[1280, 800], [1024, 768], [1392, 814], [800, 1280]], versionDevice: [[390, 844], [800, 1280]] };
 

@@ -44,7 +44,7 @@
   "You do this step yourself.",
   "It needs {name}, which is off.",
   "{name}, for {step}",
-  { "says": "wayPoint connects {client} on stand, once your flight plan is on {network}. It disconnects {client} once you are parked. Both times it waits a few seconds, so you can stop it.", "reads": "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it." },
+  { "says": "wayPoint connects {client} on stand, once your flight plan is on {network}. It waits a few seconds, so you can stop it.", "reads": "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It waits a few seconds, so you can stop it." },
   { "says": "Off: you press Connect in {client}.", "reads": "Off: you press Connect in vPilot." },
   { "says": "wayPoint submits it in {tracker}", "reads": "wayPoint submits it in Pegasus" },
   "You press Submit",
@@ -131,5 +131,9 @@
   "Open its project on GitHub",
   "Its project on GitHub",
   "For newer versions. wayPoint asks GitHub about this project once a day. GitHub sees that this PC follows it. Empty: nothing is asked.",
-  "Save: project of {name} on GitHub"
+  "Save: project of {name} on GitHub",
+  "Parked with engines off. You have 10 s to stop it.",
+  "Parked with engines off. A warning comes 2 minutes before.",
+  {"says":"You disconnect in {client} yourself.","reads":"You disconnect in vPilot yourself."},
+  { "says": "Needs \"Connect to the network\".","names":["Connect"]}
 ]

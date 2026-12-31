@@ -433,6 +433,54 @@ public class ToastTests
         }
     }
 
+    private static Snapshot Parks(int? at = null, int? done = null, bool goes = false, bool held = true) => Quiet() is var s ? s with
+    {
+        Flight = held ? s.Flight : null, DisconnectGoes = goes,
+        ParkedDisconnect = at is null && done is null ? null : new("example", "vPilot", s.Flight!.Values!.Callsign!.Value!) { At = at is { } a ? Support.At(a) : null, DoneAt = done is { } d ? Support.At(d) : null },
+    } : null!;
+
+    /// <summary>A locked screen shows it, so it has no callsign. After it the same notification says what was done, without a sound.</summary>
+    [Theory]
+    [InlineData(true), InlineData(false)]
+    public void The_warning_before_the_disconnect_is_told_once_and_changes_without_a_sound_when_it_is_done(bool held)
+    {
+        var (rules, sent) = Started(Parks(held: held));
+        void Look(Snapshot s, bool front = false) => Apply(rules.Look(s, AllOn, front), sent);
+        for (var i = 0; i < 3; i++) Look(Parks(at: 120 + i, held: held));
+        var toast = Assert.Single(sent.Shown);
+        Assert.Equal((ToastKind.Countdown, "Still connected", $"wayPoint disconnects vPilot at {Support.At(120).UtcDateTime:HH:mm}Z.", false), (toast.Kind, toast.Title, toast.Body, toast.Silent));
+        Assert.Equal([("Stay connected", new ToastPress.Stay("example")), ("Open wayPoint", new ToastPress.Open())], toast.Buttons.Select(b => (b.Label, ToastPress.Parse(b.Action)!)));
+        Look(Parks(goes: true, held: held));
+        for (var i = 0; i < 2; i++) Look(Parks(done: 121, held: held));
+        Assert.Equal(2, sent.Shown.Count);
+        var done = sent.Shown[1];
+        Assert.Equal((toast.Tag, "Disconnected", $"wayPoint disconnected vPilot at {Support.At(121).UtcDateTime:HH:mm}Z.", true), (done.Tag, done.Title, done.Body, done.Silent));
+        Assert.Empty(sent.Hidden);
+        Assert.DoesNotContain("reminder", WindowsToasts.Xml(done));
+        foreach (var one in sent.Shown) Assert.DoesNotContain(Quiet().Flight!.Values!.Callsign!.Value!, $"{one.Title} {one.Body} {Cards.Of(one).Title} {Cards.Of(one).Text}");
+        Look(Parks(held: held));
+        Assert.Equal([toast.Tag], sent.Hidden);
+    }
+
+    [Fact]
+    public void With_Stay_connected_the_warning_goes_and_a_later_one_is_told_again()
+    {
+        var (rules, sent) = Started(Quiet());
+        void Look(Snapshot s, bool front = false) => Apply(rules.Look(s, AllOn, front), sent);
+        Look(Parks(at: 120));
+        Look(Quiet());
+        Assert.Equal((1, 1), (sent.Shown.Count, sent.Hidden.Count));
+        // Nobody was told: what was done alone is no news.
+        Look(Parks(done: 130));
+        Assert.Single(sent.Shown);
+        Look(Quiet());
+        Look(Parks(at: 500));
+        Assert.Equal(2, sent.Shown.Count);
+        // With the page in front the page says it, and the old words don't stay in Windows.
+        Look(Parks(done: 500), front: true);
+        Assert.Equal((2, 2), (sent.Shown.Count, sent.Hidden.Count));
+    }
+
     private static Snapshot Alerted(params FlightAlert[] alerts) => Quiet() is { } s ? s with { Flight = s.Flight! with { Alerts = alerts } } : null!;
     private static FlightAlert Alert(string id, ToastKind kind, string title = "EDDF_APP is calling you", string body = "WPT101 contact me") =>
         new(id, kind, title, body, DateTimeOffset.UnixEpoch);
@@ -589,6 +637,8 @@ public class ToastTests
     [InlineData("open", "Open")]
     [InlineData("debrief:f-1", "Debrief")]
     [InlineData("stop:3:f:1", "Stop")]
+    [InlineData("stay:f-1", "Stay")]
+    [InlineData("stay:", null)]
     [InlineData("stop:x:f", null)]
     [InlineData("run:calc", null)]
     [InlineData("", null)]
@@ -703,18 +753,20 @@ public class ToastTests
     {
         var hub = new SnapshotHub();
         var stops = new List<(string, int)>();
-        var opened = new List<WindowOpen>();
+        var (opened, stays) = (new List<WindowOpen>(), new List<string>());
         var sent = new FakeToasts();
         var service = new ToastService(hub, () => AllOn, () => false, () => false, _ => { }, (id, round) => { stops.Add((id, round)); return Task.CompletedTask; }, opened.Add)
-            { Sender = sent };
+            { Sender = sent, Stay = id => { stays.Add(id); return Task.CompletedTask; } };
         service.Look(Quiet());
         service.Look(Counting(4, 10));
         var toast = Assert.Single(sent.Shown);
         service.Pressed(toast.Buttons[0].Action);
         service.Pressed(toast.Buttons[1].Action);
         service.Pressed("debrief:example");
+        service.Pressed("stay:example");
         service.Pressed("something else");
         Assert.Equal([("example", 4)], stops);
+        Assert.Equal(["example"], stays);
         Assert.Equal([new WindowOpen("flight"), new WindowOpen("debrief", "example")], opened);
         await service.DisposeAsync();
     }

@@ -272,7 +272,7 @@ internal static class Program
                     {
                         shown.Open();
                         shown.Tell(System.Text.Json.JsonSerializer.Serialize(told, System.Text.Json.JsonSerializerOptions.Web));
-                    }) { SimInFront = Foreground.IsSim, CardPossible = cards.Possible, CardSender = UnseenWindows.Test ? new LoggedCards(log.Write) : cards, TestCards = cards };
+                    }) { Stay = async id => await worker.StayConnectedAsync(id), SimInFront = Foreground.IsSim, CardPossible = cards.Possible, CardSender = UnseenWindows.Test ? new LoggedCards(log.Write) : cards, TestCards = cards };
                 if (UnseenWindows.Test) toasts.Sender = new LoggedToasts(log.Write);
                 else
                 {

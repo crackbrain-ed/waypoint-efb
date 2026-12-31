@@ -356,8 +356,6 @@ test('every route that changes something has a press, or a reason why the page h
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
     '/api/page/fault': 'a part of the page that can\'t be drawn tells it by itself; there is nothing to press',
-    '/api/flights/{id}/vpilot/stay': 'the page has no press at the warning yet',
-    '/api/setup/vpilot/disconnect-after': 'the plugin\'s own box saves it by the route the catalogue names',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));
@@ -387,7 +385,7 @@ test('risk 11: a press is marked as one that opens a window exactly where its ro
 const ofThePc = /^tests\/fixtures\/(pin\/(detector|flight-\w+|handled-\w+)|report\/links)\.json$/;
 /** `key` is also what a notice, an airport or a setting of a plugin goes by. These are all of them: a new one is looked at by hand and
  * written here. What stands beside it says nothing. The code of an invented airport or aircraft is no secret either. */
-const settingKeys = new Set(['key', 'id', 'site', 'signIn', 'bookForMe', 'tracker', 'identity', 'browser', 'makePlan', 'fileForMe', 'client', 'ceiling', 'startClose', 'connectForMe',
+const settingKeys = new Set(['key', 'id', 'site', 'signIn', 'bookForMe', 'tracker', 'identity', 'browser', 'makePlan', 'fileForMe', 'client', 'ceiling', 'startClose', 'connectForMe', 'disconnectAfter',
   'handle', 'submit', 'reads', 'n1']);
 const namesOne = (key: string, value: string) =>
   (key === 'key' && (settingKeys.has(value) || /^X[A-Z]{3}$/.test(value))) || (key === 'code' && /^(X[A-Z]{3}|X{1,2}-[A-Z]{3,4})$/.test(value));

@@ -211,6 +211,8 @@ export type SetupPost =
   | ['airline/window', { on: boolean }]
   | ['vatsim/window', { on: boolean }]
   | ['vpilot/connect', { on: boolean }]
+  /** Of the client's plugin. */
+  | [`${string}/disconnect-after`, { value: string }]
   | ['done', { later: boolean }]
   | ['window', { on: boolean } | { keepAwake: boolean } | { closeToTray: boolean } | { startWithWindows: boolean }]
   /** Whether wayPoint tells of newer versions of the pilot's apps. */
@@ -328,8 +330,7 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'reportSent') return post<Snapshot>(`${flight}/report/sent`);
   if (what.type === 'startAnyway') return post<Snapshot>(`${flight}/starting/anyway`);
   if (what.type === 'startRest') return post<Snapshot>(`${flight}/starting/rest`);
-  if (what.type === 'connectAgain') return post<Snapshot>(`${flight}/vpilot/again`);
-  if (what.type === 'connectAnyway') return post<Snapshot>(`${flight}/vpilot/anyway`);
+  if (what.type === 'connectAgain' || what.type === 'connectAnyway') return post<Snapshot>(`${flight}/vpilot/${what.type === 'connectAgain' ? 'again' : 'anyway'}`);
   if (what.type === 'endNow') return post<Snapshot>(`${flight}/end-now`);
   if (what.type === 'goOnWithOld') return post<Snapshot>(`${flight}/go-on`);
   if (what.type === 'tonight') return post<Snapshot>(`${flight}/tonight`);
@@ -349,6 +350,8 @@ export const postGoing = (flightId: string, press: GoingPress, airport: string, 
 /** The answers at the end of a flight that did not go as planned. */
 export const postEnd = (flightId: string, press: 'send' | 'no-report' | 'later' | 'disconnect') => post<Snapshot>(`/api/flights/${flightId}/end-question/${press}`);
 /** How a finished flight ended, as the pilot corrects it. What is left out stays as it was seen. */
+/** At the warning before the disconnect after parking: this flight is not disconnected any more. */
+export const postStay = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stay`);
 export const postEndFix = (flightId: string, said: { end?: EndAs; airport?: string; report?: ReportIs }) => post<Snapshot>(`/api/flights/${flightId}/end-correction`, said);
 export const postEndFixUndo = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/end-correction/undo`);
 export const postHung = (flightId: string, press: 'wait' | 'crashed', since: string) => post<Snapshot>(`/api/flights/${flightId}/hung/${press}`, { since });

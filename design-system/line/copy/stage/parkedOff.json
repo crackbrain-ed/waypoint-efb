@@ -1,0 +1,8 @@
+[
+  {"says":"wayPoint disconnects {client} at {time}.","reads":"wayPoint disconnects vPilot at {time}."},
+  "Parked with engines off since {time}.",
+  "Parked with engines off.",
+  "Stay connected",
+  {"says":"Disconnect {client} now","reads":"Disconnect vPilot now"},
+  {"says":"wayPoint disconnected {client} at {time}.","reads":"wayPoint disconnected vPilot at {time}."}
+]
