@@ -46,7 +46,7 @@ const pictured = (nodes: LineNode[]): PicturedNode[] => nodes.map((n) => ({ ...n
 
 export function pictureOf(told: LineModel, head: Pick<StageHead, 'from' | 'to'> & Partial<StageHead>, toGoNm: number | null): StagePicture {
   const { fork, left, ...line } = forked(told), { aircraft, nodes, stretches, marks, winds, away } = line, between = beside(nodes, aircraft.at), here = nodes.find((n) => n.state === 'at'), none = nodes.some((n) => n.id === 'gateOut' && n.at === aircraft.at && !here);
-  const way = (head.from && head.from === head.to ? `The flight from ${head.from} back to ${head.to} as one line` : head.from && head.to ? `The flight from ${head.from} to ${head.to} as one line` : 'The flight as one line') + forkSaid(fork);
+  const way = (head.from && head.from === head.to ? `The flight from ${head.from} back to ${head.to} as one line` : head.from && head.to ? `The flight from ${head.from} to ${head.to} as one line` : 'The flight as one line') + forkSaid(fork, head.from, head.to);
   return {
     model: { ...line, words: lineWords, nodes: pictured(nodes), ...(left && { left: { ...left, nodes: pictured(left.nodes) } }) },
     label: aircraft.placed && toGoNm !== null ? `${way}, ${formatNumber(toGoNm)} NM to go` : way,

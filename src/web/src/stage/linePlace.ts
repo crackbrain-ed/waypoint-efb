@@ -9,8 +9,7 @@ import { outline } from '../planProfile.ts';
 import type { Debrief, KeptPlace, Snapshot } from '../state.ts';
 import { formatNumber } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
-import { forksOf, rejections, taxiAfter, type Fork } from './fork.ts';
-import { goingPlace } from './going.ts';
+import { branchPlace, forksOf, rejections, taxiAfter, type Fork } from './fork.ts';
 import { pointsAhead, runsUntil } from './more.ts';
 import { unheard } from './sentence.ts';
 import type { Page } from './values.ts';
@@ -38,7 +37,7 @@ export const TAXI_OUT = 1, TAXI_IN = 13.5;
 /** The steps before the flight, as stops of the same line. */
 export type StopId = 'book' | 'plan' | 'file' | 'start' | 'connect';
 export interface LineNode {
-  id: GateId | 'gateOut' | 'taxiOut' | 'taxiIn' | StopId | `rejected${number}` | 'stand' | `left-${GateId}`; at: number; icon: string; label: string;
+  id: GateId | 'gateOut' | 'taxiOut' | 'taxiIn' | StopId | `rejected${number}` | `around${number}` | 'turn' | 'stand' | `left-${GateId}`; at: number; icon: string; label: string;
   /** Under the label: that the gate was passed or not seen, the taxiway, or beside its time the stand. */
   note: string | null;
   /** When, and whether that was seen, is an estimate or is the plan's. `passed`: that time of the plan has gone by, or the one of a gate before it, or it can't be so beside a time that was seen or estimated. */
@@ -78,6 +77,8 @@ export interface LineModel {
   camera: { from: number; to: number; rise: number; near?: { from: number; to: number; rise: number } };
   /** Where the flight left its line (fork.ts). The places of this model are the canonical ones until the picture is made. */
   fork?: Fork | null;
+  /** Where the flight left the line in the air, and the heights it goes on with from there. */
+  branches?: { at: number; heights: [number, number][] }[];
   /** What stays of the plan beside the branch: its own heights and stops, faint. */
   left?: { from: number; to: number; heights: [number, number][]; nodes: LineNode[] } | null;
 }
@@ -224,8 +225,8 @@ const legs = {
  * route. Never by the plan's times: without its place it is held where it was last placed, or at the gate the leg began with.
  */
 export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place {
-  const going = goingPlace(s, page);
-  if (going) return going;
+  const branch = branchPlace(s, lastOf(s, page));
+  if (branch) return branch;
   const { from, to, past, minutes } = legs[leg], [a, b] = [gateAt[from], gateAt[to]];
   // After a go-around the flight climbs again with the top of descent behind it: it is where the descent would have it, by the same two times.
   const down = leg === 'descent' || live.toTopOfDescent(s) != null ? null : descentAt(s), left = live.toGoMinutes(s);

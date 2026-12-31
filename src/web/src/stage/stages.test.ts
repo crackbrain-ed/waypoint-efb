@@ -186,8 +186,8 @@ test('at the stand the plan\'s time stands while the core is lost', () => {
 });
 
 test('after a go-around the aircraft climbs near the end of the line, and what it passed is behind it', () => {
-  const down = at('approach').line, { line, stops } = at('approach', around);
-  assert.ok(Math.abs(line.aircraft.at - down.aircraft.at) < 0.1, `${line.aircraft.at} and ${down.aircraft.at}`);
+  const down = at('approach').picture.model.aircraft.at, { line, stops, picture } = at('approach', around), now = picture.model.aircraft.at;
+  assert.ok(now > down && now < down + 1, `${now} after ${down}`);
   assert.ok(line.aircraft.placed && line.camera.from < line.aircraft.at && line.camera.to > line.aircraft.at);
   assert.deepEqual(line.nodes.filter((n) => n.state === 'ahead').map((n) => n.id), ['ld', 'taxiIn', 'on']);
   assert.equal(line.nodes.find((n) => n.id === 'tod')!.time!.kind, 'seen');
@@ -198,11 +198,11 @@ test('after a go-around the aircraft climbs near the end of the line, and what i
   s.flight!.place = null;
   const held = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: 12 } });
   assert.ok(held.built);
-  assert.deepEqual([held.line.aircraft.at, held.line.aircraft.placed], [12, false]);
+  assert.ok(held.picture.model.aircraft.at >= 12 && !held.line.aircraft.placed);
 });
 
 test('each stage has its own stop with its words in every width, beside the aircraft too', () => {
-  const own: Partial<Record<View, string>> = { stand: 'off', late: 'off', loaded: 'off', unread: 'off', preparing: 'off', called: 'off', pounds: 'off', taxiOut: 'taxiOut', along: 'taxiOut', pushback: 'off', tug: 'off', linedUp: 'to', rejected: 'rejected1', again: 'to', returned: 'stand', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'ld' };
+  const own: Partial<Record<View, string>> = { stand: 'off', late: 'off', loaded: 'off', unread: 'off', preparing: 'off', called: 'off', pounds: 'off', taxiOut: 'taxiOut', along: 'taxiOut', pushback: 'off', tug: 'off', linedUp: 'to', rejected: 'rejected1', again: 'to', returned: 'stand', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'around1' };
   for (const view of all) {
     const model = pictureOf(at(view).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
 

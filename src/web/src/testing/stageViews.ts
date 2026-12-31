@@ -45,6 +45,7 @@ export function setting(s: Snapshot, a: Partial<AltimeterSetting>): Snapshot {
 export function around(s: Snapshot): Snapshot {
   s.stage.id = 'climb';
   s.flight!.stages = [...s.flight!.stages.filter((e) => e.id !== 'climb'), { id: 'climb', at: s.now, repeat: true }];
+  s.flight!.goArounds = [s.now];
   Object.assign(s.values!.verticalSpeed!, { value: 2100 });
   return s;
 }

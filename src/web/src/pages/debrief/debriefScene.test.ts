@@ -13,6 +13,7 @@ after(close);
 const { debriefTop } = await source('/src/stage/debrief/debrief.ts') as typeof import('../../stage/debrief/debrief.ts');
 const { belowOf, headings } = await source('/src/stage/debrief/below.ts') as typeof import('../../stage/debrief/below.ts');
 const { offlineAt } = await source('/src/stage/offline.ts') as typeof import('../../stage/offline.ts');
+const { flown } = await source('/src/stage/going.ts') as typeof import('../../stage/going.ts');
 const { seenTimes } = await source('/src/stage/debrief/path.ts') as typeof import('../../stage/debrief/path.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { measured } = await source('/src/stage/insights/measured.ts') as typeof import('../../stage/insights/measured.ts');
@@ -31,7 +32,8 @@ const { places } = await source('/src/pages/registry.ts') as typeof import('../r
 airports.forEach((a) => airportNames.put(a));
 const nameOf = (code?: string | null) => airportLine(airportNames.get(code));
 function dataOf(view: DebriefView | UnreadView) {
-  const { told, debrief: d, own } = view;
+  // The page has the plan as it was flown.
+  const { debrief: d, own } = view, told = flown(view.told);
   const top = debriefTop(told, d, own, { lost: false, asked: false, sent: false, unread: 'unread' in view ? view.unread : null, maps }, d ? offlineAt(d.aways ?? [], seenTimes(d)) : [])!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
   const props = top.values.map((v) => ({ lead: v.lead, p: { ...wholly(valueProps(v, top.told.now, false)), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, net: { state, text, short, stale }, picture } = top, ends = endsOf(top.told, null, null), { heights, ...light } = lightOf(top.told, 'onStand', top.line, ends);

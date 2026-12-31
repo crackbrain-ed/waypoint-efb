@@ -78,7 +78,7 @@ public sealed partial class FlightSession
                 First = all.Count == 0 && !stopped ? FirstOf(flight, rows, plan) : null,
                 Approach = ApproachOf(debrief.Figures, rows),
                 Real = RealOf(flight, rows, kept, metrics),
-                Rejected = RejectedOf(store.LoadEvents(id), rows),
+                Rejected = RejectedOf(store.LoadEvents(id), rows), GoArounds = GoArounds(flight),
                 Emergencies = flight.State.Emergencies?.Select(e => new EmergencySpan(e.From, e.To, e.By)).ToList(),
                 KeptPlaces = KeptPlaces(flight), GoingTo = GoingToNow(flight, plan),
             });

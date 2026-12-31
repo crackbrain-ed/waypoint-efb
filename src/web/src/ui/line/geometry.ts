@@ -50,6 +50,8 @@ export interface LinePicture {
   aircraft: { at: number; placed: boolean; pitch: number; gear: boolean; dim: boolean };
   /** `near`: on a phone, where it is another part. */
   camera: { from: number; to: number; rise: number; near?: { from: number; to: number; rise: number } };
+  /** Where the flight left the line in the air: from there it goes on with these heights, and begins with the height and the slope the line has there. */
+  branches?: readonly { at: number; heights: LinePicture['heights'] }[];
   /** Beside the branch the flight is on: what stays of the plan from there, faint, with its own heights and stops. */
   left?: { from: number; to: number; heights: LinePicture['heights']; nodes: readonly LineStop[] } | null;
   /** Where the pilot has to be back, while away. */
@@ -120,6 +122,26 @@ export function heightOf(points: LinePicture['heights']): (at: number) => number
     const s = slopes.find(({ from, to }) => at > from && at < to);
     return round(s ? s.from + (s.to - s.from) * soft((at - s.from) / (s.to - s.from)) : at);
   };
+}
+
+/** From a height with a slope over the points, level at each of them. */
+const curve = (points: LinePicture['heights'], slope: number) => (at: number): number => {
+  const i = points.findIndex(([x]) => x >= at);
+  if (i < 1) return points[i < 0 ? points.length - 1 : 0][1];
+  const [[x0, y0], [x1, y1]] = [points[i - 1], points[i]], t = (at - x0) / (x1 - x0), m = i === 1 ? slope * (x1 - x0) : 0;
+  return Math.max(0, y0 * (2 * t ** 3 - 3 * t * t + 1) + m * (t ** 3 - 2 * t * t + t) + y1 * (3 * t * t - 2 * t ** 3));
+};
+/** The height of the line the flight is on, over each of its branches. */
+export const flownHeight = ({ heights, branches = [] }: Pick<LinePicture, 'heights' | 'branches'>): ((at: number) => number) => branches.reduce((line, { at, heights: on }) => {
+  const from = line(at), goes = curve([[at, from], ...on], (from - line(at - 0.01)) / 0.01);
+  return (x) => (x <= at ? line(x) : goes(x));
+}, heightOf(heights));
+/** So far it takes what stays of the plan to come from the height the flight left it at to its own. */
+const MEETS = 1.5;
+function leftHeight({ left }: LinePicture, line: (at: number) => number): (at: number) => number {
+  if (!left) return line;
+  const plan = heightOf(left.heights), by = line(left.from) - plan(left.from);
+  return (at) => Math.max(0, plan(at) + by * Math.max(0, 1 - (at - left.from) / MEETS) ** 2);
 }
 
 /** What moves from one reading to the next: the aircraft, its pitch, and the part of the line in the picture. */
@@ -314,7 +336,7 @@ function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge
   const px = width / (to - from);
 
   // The room that is there only for the small steps lies under the line: it is drawn as without them, so it stands still when they come and go.
-  const height01 = heightOf(p.heights), left01 = p.left ? heightOf(p.left.heights) : height01, room = Math.max(0, (small ? height : Math.min(height, free)) - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
+  const height01 = flownHeight(p), left01 = leftHeight(p, height01), room = Math.max(0, (small ? height : Math.min(height, free)) - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
   const inFlight = OVER + climb + (room - climb) / 2;
   let ground = (small ? 44 : 58) * (1 - flying) + inFlight * flying, tall = climb;
   // Before the flight the steps hang from the line's band into the space under it, so the line stays where it is.
@@ -396,7 +418,7 @@ export interface Layout {
 }
 
 /** Which stop keeps its name where two don't fit, and may change the side of the line for it: a stop at work, then the landing, before the flight Connect, and the taxis last. The stand has no time to tell, so it gives way also with the aircraft on it. */
-const RANK: Record<string, number> = { rejected: 7.5, ld: 7, connect: 6.5, on: 6, off: 6, to: 5, tod: 5, toc: 4, taxiOut: 1, taxiIn: 1, gateOut: 4 };
+const RANK: Record<string, number> = { rejected: 7.5, around: 7.5, turn: 7.5, ld: 7, connect: 6.5, on: 6, off: 6, to: 5, tod: 5, toc: 4, taxiOut: 1, taxiIn: 1, gateOut: 4 };
 const rank = (n: LineStop) => (n.state === 'failed' || n.state === 'turn' ? 11 : n.state === 'working' ? 10 : n.state === 'at' && !isGate(n) ? 9 : (RANK[n.id.replace(/\d+$/, '')] ?? 3) + (n.press ? 0.5 : 0));
 
 const boxOf = ({ x, y, text, anchor }: Words, more = 0): Box => {
@@ -445,7 +467,8 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   }
 
   const stops: PlacedStop[] = [], busy = p.nodes.find((n) => n.id === hanging?.under) ?? p.nodes.find((n) => rank(n) >= 9);
-  const byRank = p.nodes.map((n) => ({ n, r: n.id === hanging?.under ? 12 : n.id === p.own ? Math.max(9, rank(n)) : rank(n) })).sort((a, b) => b.r - a.r || Math.abs(a.n.at - now.at) - Math.abs(b.n.at - now.at));
+  const byRank = p.nodes.map((n) => ({ n, r: n.id === hanging?.under ? 12 : // Where the flight left its line the aircraft is right behind: those words take the side that is free.
+    n.id === p.own ? Math.max(['turn', 'around'].includes(n.id.replace(/\d+$/, '')) ? 8.9 : 9, rank(n)) : rank(n) })).sort((a, b) => b.r - a.r || Math.abs(a.n.at - now.at) - Math.abs(b.n.at - now.at));
   const place = ({ n, r, faint }: { n: LineStop; r: number; faint?: true }) => {
     const x = v.x(n.at), y = faint ? v.over(n.at) : v.y(n.at);
     if (x < v.inn + DOT || x > v.end - DOT) return;

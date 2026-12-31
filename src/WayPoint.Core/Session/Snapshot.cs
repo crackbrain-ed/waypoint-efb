@@ -333,6 +333,9 @@ public sealed record FlightView(
     /// <summary>When each take-off of the flight was rejected, oldest first, also in the air and without the sim; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<DateTimeOffset>? Rejections { get; init; }
+    /// <summary>When it climbed again out of each approach, oldest first; a time that was not seen is null. Null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DateTimeOffset?>? GoArounds { get; init; }
     /// <summary>Where on an airport it is, once that held, at the stand too; null while it is not read.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AirportPlaceView? AirportPlace { get; init; }
@@ -415,6 +418,9 @@ public sealed record DebriefView(
     /// <summary>The take-offs that were rejected, oldest first; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<RejectedView>? Rejected { get; init; }
+    /// <summary>As <see cref="FlightView.GoArounds"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DateTimeOffset?>? GoArounds { get; init; }
     /// <summary>The flight's emergencies, oldest first; null without one. A fact alone: no value and no note is made of it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<EmergencySpan>? Emergencies { get; init; }

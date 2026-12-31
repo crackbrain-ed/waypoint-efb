@@ -95,7 +95,7 @@ export function momentOf(s: Snapshot, stage: ScreenStage, { own, aircraft }: Pic
 export function remember(s: Snapshot, m: StageModel, before: LastPlace | null): LastPlace | null {
   const flight = live.flightId(s);
   if (!flight) return null;
-  const was = before?.flight === flight ? before : null, no = nearLanding(s, was), near: { near?: number } = no === null ? {} : { near: no };
-  if (m.built && (m.line.aircraft.placed || (!was && no !== null))) return { flight, at: m.line.aircraft.at, ...near, ...(forksOf(s) && { forks: forksOf(s) }) };
-  return !was || was.near === near.near ? was : { flight, at: was.at, ...near, ...(was.forks && { forks: was.forks }) };
+  const was = before?.flight === flight ? before : null, { forks, drawn, least } = was ?? {}, no = nearLanding(s, was), near: { near?: number } = no === null ? {} : { near: no };
+  if (m.built && (m.line.aircraft.placed || (!was && no !== null))) return { flight, at: m.line.aircraft.at, ...near, ...(forksOf(s) && { forks: forksOf(s), drawn: m.picture.model.aircraft.at, least: m.line.fork?.least }) };
+  return !was || was.near === near.near ? was : { flight, at: was.at, ...near, ...(forks && { forks, drawn, least }) };
 }

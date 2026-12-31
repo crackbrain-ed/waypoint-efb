@@ -12517,6 +12517,7 @@
      "rise": 0.75
     }
    },
+   "branches": [],
    "words": {
     "states": {
      "ahead": "to come",
@@ -12548,7 +12549,7 @@
       0
      ],
      [
-      3.387755102040817,
+      3.3877551020408165,
       0.3469387755102041
      ],
      [
@@ -12590,40 +12591,40 @@
       "at": 5.4,
       "icon": "stage-cruise",
       "label": "Top of climb",
-      "above": true,
       "note": null,
       "time": null,
-      "state": "ahead"
+      "state": "ahead",
+      "above": true
      },
      {
       "id": "left-tod",
       "at": 9.2,
       "icon": "stage-descent",
       "label": "Top of descent",
-      "above": true,
       "note": null,
       "time": null,
-      "state": "ahead"
+      "state": "ahead",
+      "above": true
      },
      {
       "id": "left-ld",
       "at": 12.5,
       "icon": "landing",
       "label": "Landing",
-      "above": false,
       "note": null,
       "time": null,
-      "state": "ahead"
+      "state": "ahead",
+      "above": false
      },
      {
       "id": "left-on",
       "at": 15.5,
       "icon": "on-blocks",
       "label": "On blocks",
-      "above": false,
       "note": null,
       "time": null,
-      "state": "ahead"
+      "state": "ahead",
+      "above": false
      }
     ]
    }
@@ -13479,7 +13480,7 @@
     },
     {
      "id": "tod",
-     "at": 13.6,
+     "at": 13.599999999999998,
      "icon": "stage-descent",
      "label": "Top of descent",
      "above": true,
@@ -13530,7 +13531,7 @@
      0
     ],
     [
-     7.787755102040817,
+     7.7877551020408164,
      0.3469387755102041
     ],
     [
@@ -13542,19 +13543,19 @@
      1
     ],
     [
-     13.139393939393939,
+     13.139393939393937,
      1
     ],
     [
-     13.6,
+     13.599999999999998,
      1
     ],
     [
-     15.193103448275862,
+     15.19310344827586,
      0.3469387755102041
     ],
     [
-     16.33103448275862,
+     16.331034482758618,
      0.12244897959183673
     ],
     [
@@ -13636,6 +13637,7 @@
      "rise": 0.75
     }
    },
+   "branches": [],
    "words": {
     "states": {
      "ahead": "to come",
@@ -14624,6 +14626,7 @@
      "rise": 0.75
     }
    },
+   "branches": [],
    "words": {
     "states": {
      "ahead": "to come",
@@ -14655,7 +14658,7 @@
       0
      ],
      [
-      3.387755102040817,
+      3.3877551020408165,
       0.3469387755102041
      ],
      [
@@ -14697,40 +14700,40 @@
       "at": 5.4,
       "icon": "stage-cruise",
       "label": "Top of climb",
-      "above": true,
       "note": null,
       "time": null,
-      "state": "ahead"
+      "state": "ahead",
+      "above": true
      },
      {
       "id": "left-tod",
       "at": 9.2,
       "icon": "stage-descent",
       "label": "Top of descent",
-      "above": true,
       "note": null,
       "time": null,
-      "state": "ahead"
+      "state": "ahead",
+      "above": true
      },
      {
       "id": "left-ld",
       "at": 12.5,
       "icon": "landing",
       "label": "Landing",
-      "above": false,
       "note": null,
       "time": null,
-      "state": "ahead"
+      "state": "ahead",
+      "above": false
      },
      {
       "id": "left-on",
       "at": 15.5,
       "icon": "on-blocks",
       "label": "On blocks",
-      "above": false,
       "note": null,
       "time": null,
-      "state": "ahead"
+      "state": "ahead",
+      "above": false
      }
     ]
    }
@@ -21886,8 +21889,18 @@
      "state": "done"
     },
     {
+     "id": "around1",
+     "at": 11.6,
+     "icon": "go-around",
+     "label": "Go-around",
+     "note": null,
+     "time": "10:42Z",
+     "state": "done",
+     "above": false
+    },
+    {
      "id": "ld",
-     "at": 12.5,
+     "at": 15.899999999999999,
      "icon": "landing",
      "label": "Landing",
      "above": false,
@@ -21897,7 +21910,7 @@
     },
     {
      "id": "taxiIn",
-     "at": 13.5,
+     "at": 16.9,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
@@ -21907,7 +21920,7 @@
     },
     {
      "id": "on",
-     "at": 15.5,
+     "at": 18.9,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -21917,7 +21930,7 @@
     }
    ],
    "start": -1,
-   "own": null,
+   "own": "around1",
    "heights": [
     [
      0,
@@ -21956,19 +21969,19 @@
      0.12244897959183673
     ],
     [
-     12.5,
+     12.500000000000002,
      0
     ],
     [
-     15.5,
+     15.500000000000002,
      0
     ]
    ],
    "marks": [],
    "winds": [
     {
-     "from": 11.597261087146634,
-     "to": 12.597261087146634,
+     "from": 12.100000000000001,
+     "to": 13.100000000000001,
      "kt": -9,
      "plan": false,
      "old": false,
@@ -21979,25 +21992,25 @@
    "stretches": [
     {
      "from": -1,
-     "to": 12.097261087146634,
+     "to": 12.600000000000001,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 12.097261087146634,
-     "to": 12.5,
+     "from": 12.600000000000001,
+     "to": 15.899999999999999,
      "kind": "aheadAtc",
      "label": null
     },
     {
-     "from": 12.5,
-     "to": 15.5,
+     "from": 15.899999999999999,
+     "to": 18.9,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": 12.097261087146634,
+    "at": 12.600000000000001,
     "placed": true,
     "pitch": 3.3488372093023258,
     "type": "XTWN",
@@ -22005,10 +22018,34 @@
     "dim": false
    },
    "camera": {
-    "from": 8.7,
-    "to": 16.5,
-    "rise": 0.75
+    "from": 8.1,
+    "to": 19.3,
+    "rise": 0.75,
+    "near": {
+     "from": 10.5,
+     "to": 16.7,
+     "rise": 0.75
+    }
    },
+   "branches": [
+    {
+     "at": 11.6,
+     "heights": [
+      [
+       12.799999999999999,
+       0.55
+      ],
+      [
+       13.7,
+       0.55
+      ],
+      [
+       15.899999999999999,
+       0
+      ]
+     ]
+    }
+   ],
    "words": {
     "states": {
      "ahead": "to come",
@@ -22026,11 +22063,73 @@
      "storms": "thunderstorms"
     },
     "likely": "likely"
+   },
+   "left": {
+    "from": 11.6,
+    "to": 14.5,
+    "heights": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3.3877551020408165,
+      0.3469387755102041
+     ],
+     [
+      5.4,
+      1
+     ],
+     [
+      7.511111111111111,
+      1
+     ],
+     [
+      8.739393939393938,
+      1
+     ],
+     [
+      9.2,
+      1
+     ],
+     [
+      10.793103448275861,
+      0.3469387755102041
+     ],
+     [
+      11.931034482758621,
+      0.12244897959183673
+     ],
+     [
+      12.5,
+      0
+     ],
+     [
+      15.5,
+      0
+     ]
+    ],
+    "nodes": [
+     {
+      "id": "left-ld",
+      "at": 12.5,
+      "icon": "landing",
+      "label": "Landing",
+      "note": null,
+      "time": null,
+      "state": "ahead",
+      "above": false
+     }
+    ]
    }
   },
-  "label": "The flight from XEXA to XEXB as one line, 6 NM to go",
+  "label": "The flight from XEXA to XEXB as one line, after a go-around, 6 NM to go",
   "list": [
-   "The aircraft is between Top of descent and Landing",
+   "The aircraft is between Go-around and Landing",
    "Wind at the aircraft: tailwind 9 kt"
   ],
   "around": {
@@ -22351,7 +22450,7 @@
      },
      "first": true,
      "city": "off",
-     "onLine": 12.5,
+     "onLine": 15.899999999999999,
      "drawing": "airfield"
     }
    ],
