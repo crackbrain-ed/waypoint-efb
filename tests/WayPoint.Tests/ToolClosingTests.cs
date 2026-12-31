@@ -23,7 +23,7 @@ public sealed class ToolClosingTests
         public List<string> ToClose = [Sky, Pilot];
         public bool? Msfs = true, OffBlocks = false;
         public PegasusVerdict? Pegasus = PegasusVerdict.NoFlight;
-        public bool Proven, EndWaits;
+        public bool Proven, EndWaits, AtGate, Disconnecting;
         public Dictionary<string, bool?> Running { get; } = new() { [Sky] = true, [Pilot] = true, [Pega] = true };
         public List<string> Asked { get; } = [];
         public double At { get; private set; }
@@ -36,7 +36,7 @@ public sealed class ToolClosingTests
             // As the worker reads it: the setting, or an app to close.
             var ask = Closing.Step(new(On ? ToClose : [], On || Apps.Count > 0, Msfs, OffBlocks, Running, Guards(Pegasus, Proven))
             {
-                SimLinked = Linked, EndWaits = EndWaits, AppsToClose = Apps.Keys.ToList(), AppsRunning = new Dictionary<string, bool?>(Apps),
+                SimLinked = Linked, EndWaits = EndWaits, AtGate = AtGate, Disconnecting = Disconnecting, AppsToClose = Apps.Keys.ToList(), AppsRunning = new Dictionary<string, bool?>(Apps),
             }, TimeSpan.FromSeconds(At));
             Asked.AddRange(ask);
             AskedApps.AddRange(Closing.TakeApps());
@@ -474,6 +474,142 @@ public sealed class ToolClosingTests
         Assert.Equal(("countdown", 30), (w.State, w.View!.SecondsLeft));
         w.Turns(30);
         Assert.Equal([Sky, Pilot, Pega], w.Asked);
+    }
+
+    [Fact]
+    public void The_sim_gone_at_the_gate_for_an_hour_closes_nothing()
+    {
+        var w = new World { AtGate = true, ToClose = [Sky, Pilot, Pega] }.Exit();
+        for (var i = 0; i < 3600; i++)
+        {
+            w.Turn();
+            Assert.Null(w.View);
+        }
+        Assert.True(w.Closing.Holds);
+        // The flight goes without a word about the apps: that exit is over too.
+        w.AtGate = false;
+        w.Turns(60);
+        Assert.Null(w.View);
+        Assert.Empty(w.Asked);
+        w.Msfs = true;
+        w.Exit().Turns(30);
+        Assert.Equal([Sky, Pilot, Pega], w.Asked);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void After_Stop_for_tonight_only_the_press_closes_and_keeping_them_holds_over_the_exit(bool simRuns)
+    {
+        World Stopped()
+        {
+            var w = new World { AtGate = true };
+            if (simRuns) w.Turn(); else w.Exit();
+            w.AtGate = false;
+            w.Closing.Stopped();
+            return w.Turns(600);
+        }
+        var kept = Stopped();
+        Assert.Equal("asks", kept.State);
+        Assert.False(kept.Closing.CloseNow(kept.View!.Round + 1));
+        // The pilot closes MSFS before the answer.
+        kept.Msfs = false;
+        kept.Turns(60);
+        Assert.Equal(("asks", 0), (kept.State, kept.Asked.Count));
+        Assert.True(kept.Closing.Keep(kept.View!.Round));
+        kept.Turns(60);
+        Assert.Empty(kept.Asked);
+
+        var early = Stopped();
+        Assert.True(early.Closing.Keep(early.View!.Round));
+        early.Turns(10);
+        early.Msfs = false;
+        early.Turns(60);
+        Assert.Empty(early.Asked);
+
+        var closed = Stopped();
+        closed.Disconnecting = true;
+        Assert.True(closed.Closing.CloseNow(closed.View!.Round));
+        closed.Turns(2);
+        Assert.Empty(closed.Asked);
+        closed.Disconnecting = false;
+        closed.Turns(3);
+        Assert.Equal([Sky, Pilot], closed.Asked);
+        Assert.Equal("closing", closed.State);
+    }
+
+    [Fact]
+    public void The_press_leaves_a_tracker_with_an_open_report_running_also_beside_a_sim_that_runs()
+    {
+        var w = new World { ToClose = [Pilot, Pega], Pegasus = PegasusVerdict.NotReported };
+        w.Turn();
+        w.Closing.Stopped();
+        w.Turns(1);
+        w.Closing.CloseNow(w.View!.Round);
+        w.Turns(2);
+        w.Answer(Pilot);
+        w.Turns(400);
+        Assert.Equal([Pilot], w.Asked);
+        Assert.Equal(("left", "pegasus:leftOpen:notReported"), (w.State, w.Lines));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Another_flight_off_blocks_ends_the_question_and_closes_nothing(bool simRuns)
+    {
+        var w = new World();
+        if (simRuns) w.Turn(); else w.Exit();
+        w.Closing.Stopped();
+        w.Turns(5);
+        var round = w.View!.Round;
+        // Not known for a moment: the question stays, and a press closes nothing yet.
+        w.OffBlocks = null;
+        w.Turns(5);
+        Assert.Equal("asks", w.State);
+        Assert.True(w.Closing.CloseNow(round));
+        w.Turns(5);
+        Assert.Empty(w.Asked);
+        w.OffBlocks = true;
+        w.Turns(5);
+        Assert.Equal((false, (string?)null, 0), (w.Closing.CloseNow(round), w.State, w.Asked.Count));
+    }
+
+    [Fact]
+    public void A_tracker_that_waits_after_the_press_is_not_closed_under_another_flight()
+    {
+        var w = new World { ToClose = [Pega], Pegasus = PegasusVerdict.NotReported };
+        w.Turn();
+        w.Closing.Stopped();
+        w.Turns(1);
+        w.Closing.CloseNow(w.View!.Round);
+        w.Turns(5);
+        Assert.Equal("pegasus:waiting:notReported", w.Lines);
+        (w.OffBlocks, w.Pegasus) = (null, PegasusVerdict.NoFlight);
+        w.Turns(20);
+        Assert.Empty(w.Asked);
+        w.OffBlocks = true;
+        w.Turns(20);
+        w.OffBlocks = false;
+        w.Turns(20);
+        Assert.Empty(w.Asked);
+    }
+
+    [Fact]
+    public void A_new_Dispatch_ends_the_question_and_its_normal_end_closes_as_ever()
+    {
+        var w = new World();
+        w.Turn();
+        w.Closing.Stopped();
+        w.Turns(5);
+        w.Closing.FlightStarted(simLinked: true);
+        Assert.Null(w.View);
+        w.Turns(5);
+        w.Msfs = false;
+        w.Turns(1);
+        Assert.Equal("countdown", w.State);
+        w.Turns(30);
+        Assert.Equal([Sky, Pilot], w.Asked);
     }
 
     [Theory]

@@ -167,10 +167,11 @@ public sealed partial class FlightSession
         return false;
     }
 
-    /// <summary>A disconnect ends only with the switch or the tick; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
+    /// <summary>A disconnect ends only with the switch or the tick, and the one of "Close the apps" with a flight under way; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
     public bool StillWants(string flightId, bool connect, (string? Id, string? Callsign, string? Type) of)
     {
         if (EmergencyOn) return false;
+        if (!connect && _tonight?.FlightId == flightId && OffBlocksUnfinished() != false) return false;
         if (!ConnectsForMe || !connect) return ConnectsForMe;
         if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != flightId || PlanNow != of) return false;
         return AwayOf(flight) is { } away ? away.BackAt is not null : Plan?.StateOf(AskId.Connect) is null or "open";

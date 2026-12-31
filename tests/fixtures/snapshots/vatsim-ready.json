@@ -723,6 +723,7 @@
       "vpilot"
     ],
     "canCancel": true,
+    "atGate": "stands",
     "alerts": [
       {
         "id": "atc:on:SUEO_FSS:1768039320",

@@ -40,6 +40,7 @@
   { "says": "{sim} is running", "from": "seen.ts" },
   { "says": "wayPoint is connected to it.", "from": "seen.ts" },
   "Stop Dispatch",
+  "Stop for tonight",
   "Emergency",
   "End emergency",
   "Line as",

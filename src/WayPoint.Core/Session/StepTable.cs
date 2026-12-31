@@ -294,6 +294,7 @@ public static class StepTable
         Row(StepId.EndQuestion, new(Waiting, StepOn.YourAnswer, StepWhy.NotAsPlanned) { Outs = [SendAsItIs, NoReport, Later] }, StepCase.NotAsPlanned);
         Row(close, new(Working, Limit: ClosingRules.Gone), "countdown");
         Row(close, new(Waiting, StepOn.SimGone) { Outs = outs }, "held");
+        Row(close, new(Waiting, StepOn.YourAnswer) { Outs = outs }, "asks");
         Row(close, new(Working, Limit: ClosingRules.AnswerWait), "closing");
         Row(close, new(Waiting, StepOn.Report, Limit: ClosingRules.ReportWait) { Outs = outs }, "waiting");
         Needs(close, outs, ("leftOpen", StepWhy.LeftOpen), ("left", StepWhy.LeftOpen), ("flightCantTell", StepWhy.FlightUnknown));

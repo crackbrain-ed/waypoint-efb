@@ -30,14 +30,14 @@ public sealed class VPilotHostTests
         public static async Task<Run> Start(bool on = true, bool watched = true, TempFolder? folder = null,
             Func<TempFolder, WayPoint.Core.Recording.IFlightStore>? store = null, StartingParts? starting = null,
             WayPoint.Core.Plugins.PluginRegistry? plugins = null, IClientLink? client = null, TimeProvider? rounds = null,
-            ScriptedPages? pages = null, TimeProvider? filing = null)
+            ScriptedPages? pages = null, TimeProvider? filing = null, ClosingParts? closing = null)
         {
             var source = new PumpedSource();
             source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
             var vatsim = new ScriptedVatsim(source.Hand);
             var countdown = new ManualClock();
             var host = await Host.Start(source, vatsim: vatsim, folder: folder, vpilotClock: countdown, store: store, starting: starting, plugins: plugins, client: client, rounds: rounds,
-                pages: pages, filingClock: filing, windows: pages?.Clock);
+                pages: pages, filingClock: filing, windows: pages?.Clock, closing: closing);
             Run run = new() { Host = host, Source = source, Vatsim = vatsim, Sink = await source.Sink };
             run._clock = countdown;
             await VatsimRouteTests.SetUp(host);
@@ -550,6 +550,36 @@ public sealed class VPilotHostTests
         run.VPilot.Say(new VPilotState.Connected(callsign, "XTWN"));
         await run.Turns(1);
         return run;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Stop_for_tonight_disconnects_with_the_second_press_and_never_under_another_flight(bool flies)
+    {
+        var tools = new Tooling();
+        await using var run = await Run.Start(watched: false, closing: tools.Parts);
+        await ClosingHostTests.On(run.Host);
+        await run.Filed();
+        run.VPilot.Say(new VPilotState.Connected("XAMPLE1", "XTWN"));
+        for (var i = 0; i < 10; i++) await run.Still();
+        await run.Turns(1);
+
+        await run.Host.Ok($"/api/flights/{run.Id}/tonight");
+        await run.Host.PollClosing();
+        await run.Turns(20);
+        Assert.Empty(run.VPilot.Sent);
+        var closing = (await run.Host.State()).GetProperty("closing");
+        Assert.Equal(("asks", true), (Text(closing, "state"), closing.GetProperty("stays").GetProperty("disconnects").GetBoolean()));
+
+        if (flies) await run.Sim(1450);
+        var (status, _) = await run.Host.Post("/api/closing/now", new { round = closing.GetProperty("round").GetInt32() });
+        Assert.Equal(flies ? System.Net.HttpStatusCode.Conflict : System.Net.HttpStatusCode.OK, status);
+        if (!flies) await Until(() => Task.FromResult(run.VPilot.Sent.Count == 1));
+        await run.Turns(20);
+        await ClosingHostTests.Countdown(run.Host, tools, 20);
+        Assert.Equal(flies ? [] : [new VPilotCommand(false)], run.VPilot.Sent);
+        Assert.Equal(!flies, tools.Closer.Asked.Count > 0);
     }
 
     private static async Task<bool> Disconnects(Run run) =>

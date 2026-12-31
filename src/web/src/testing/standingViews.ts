@@ -24,12 +24,15 @@ export const appsOut = (many: number, flow = 'justFly'): Partial<Snapshot> => {
 export const otherHasHand = { hand: 'other' } as Partial<Snapshot>;
 export const crashed = { crashedLastTime: true } as unknown as Partial<Snapshot>;
 
+/** A dispatched flight whose sim went before off blocks. */
+const atGate = (): Snapshot => { const s = load('starting-tools'); return { ...s, closing: undefined, flight: { ...s.flight!, atGate: 'simGone' } } as Snapshot; };
 type Where = 'pc' | 'device';
 export interface Standing { told: Snapshot; lost?: boolean; place?: Where; page?: 'start' | 'settings'; /** The flow chosen on Fly, where it is not the one flown last. */ scenario?: ScenarioId; /** What is pressed to open its list. */ opens?: string }
 /** The lines over the head, by the view of their scene. */
 export const standing: Record<string, Standing> = {
   lost: { told: start(), lost: true }, 'lost-unsaved': { told: unsaved(start()), lost: true }, count: { told: start(closing('countdown', [], 30)) }, held: { told: start(closing('held')) },
   closing: { told: start(closing('closing', working)), opens: 'line.apps' }, left: { told: start(closing('left', leftOpen)) },
+  tonight: { told: start({ closing: { state: 'asks', round: 3, secondsLeft: null, tools: [], stays: { booking: true, flightPlan: true, disconnects: true } } }) }, gate: { told: atGate(), page: 'settings' },
   app: { told: start(changed) }, 'app-phone': { told: start(changed), place: 'device' }, failed: { told: start(failed) }, backup: { told: start(noBackup) }, damaged: { told: start(damaged) },
   newer: { told: start(newer) }, notThrough: { told: start(notThrough) }, byHand: { told: start(byHand) }, installing: { told: start(installing) }, ready: { told: start(ready) }, crash: { told: start(crashed) },
   apps: { told: start(appsOut(5)) }, 'apps-phone': { told: start(appsOut(3)), place: 'device' }, 'apps-several': { told: start({ ...changed, ...appsOut(2), ...crashed }), opens: 'line.more' },

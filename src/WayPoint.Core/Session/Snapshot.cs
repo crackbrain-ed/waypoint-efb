@@ -289,6 +289,9 @@ public sealed record FlightView(
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CanCancel { get; init; }
+    /// <summary>A dispatched flight that has not left the blocks: "stands", "simGone" once MSFS went, or "allGone" after a restart without it. Null anywhere else.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AtGate { get; init; }
     /// <summary>A critical phase of an active flight: no ask is raised or shown but a sign-in or a security check, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }

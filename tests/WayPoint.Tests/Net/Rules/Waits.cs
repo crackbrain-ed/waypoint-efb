@@ -90,6 +90,7 @@ internal static class Waits
         // Before a flight: what the look found, once the pilot asked for one.
         // The flight that is not over is one question with its own ask: the press leads there.
         if (Looks(s) is { Rows: [var row, ..] } && !(row.Case == FoundCase.EndNotOver && s.Flight is { } ending && Open(ending).Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete)))) all.Add(new("found", true, true, row.Links.Count > 0));
+        if (s.Closing is { State: "asks" }) all.Add(new("closing", true, true, true));
         if (s.Flight is not { } flight) return all;
         // Going on with it and ending it are one beside the other.
         if (flight is { Status: FlightStatus.Interrupted, Interruption: null or { ResumeWaiting: false, HeldUntil: null } }) all.Add(new("interruption", true, true, true));
@@ -194,6 +195,7 @@ internal static class Waits
     private static IEnumerable<Waiting> Of(ClosingView closing)
     {
         if (closing.State is "left" or "flightCantTell" && closing.Tools.All(t => t.State != "waiting")) yield break;
+        if (closing.State == "asks") yield break;
         var until = closing.SecondsLeft is not null;
         if (closing.State == "countdown") yield return new("closing", "the countdown", until, "closing, the countdown") { Counts = closing.Round };
         // Whether the sim is gone can't be told: its seconds stand still.

@@ -165,6 +165,38 @@
   },
   "clock": "10:00Z"
  },
+ "tonight": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Stopped for tonight. Your booking and your flight plan on VATSIM stay. Closing the apps also disconnects vPilot.",
+   "actions": [
+    {
+     "text": "Close the apps",
+     "press": "close.now"
+    },
+    {
+     "text": "Keep them open",
+     "press": "close.keep"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "gate": {
+  "banner": {
+   "tone": "plain",
+   "icon": "info",
+   "text": "MSFS closed. Your flight and your apps are kept.",
+   "actions": [
+    {
+     "text": "Stop for tonight",
+     "press": "more.tonight"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
  "app": {
   "banner": {
    "tone": "caution",
