@@ -12,7 +12,7 @@ export function LineNode({ stop, last, x, y, look, wordsX, wordY, timeY, signX, 
       {look === 'full' && <g className="wl-line-node__sign">{signAt(stop.icon, x - 9, y - 9)}</g>}
       {signX !== undefined && <g className="wl-line-node__beside" opacity={said}>{signAt(stop.icon, signX, wordY - 14)}</g>}
       {look === 'full' && stop.state === 'skipped' && <line className="wl-line-node__strike" x1={x - 14} y1={y + 14} x2={x + 14} y2={y - 14} />}
-      <text className="wl-line-node__word" x={wordsX} y={wordY} style={style} opacity={said}>{stop.label}</text>
+      {stop.label && <text className="wl-line-node__word" x={wordsX} y={wordY} style={style} opacity={said}>{stop.label}</text>}
       {last && <text className="wl-line-node__time" x={wordsX} y={timeY} style={style} opacity={said}>{last}</text>}
     </g>
   );
