@@ -363,6 +363,15 @@ test('with less motion the demo moves only with Next', async () => {
   for (let i = 0; i < 5; i++) { seen.push(d.tells()); assert.equal(d.all('.shot.was').length, 0); await d.press('#next'); }
   assert.deepEqual(seen, ['2 Next, 16:13, booking', '3 Next, 16:16, planning', '4 Next, 16:18, launch', '4 Next, 16:21, starting', '5 Start again, 16:26, stand']);
 });
+test('Offline never names VATSIM, vPilot, filing or connecting, and the network is no choice after Dispatch', async () => {
+  const d = await demoIn(), said = [], ONLY = /vatsim|vpilot|\bfil(?:e|ed|ing)\b|connect/i;
+  await d.press('#nets button:last-child'); assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready-off'); assert.equal(d.one('#nets [aria-checked="true"]').textContent, 'Offline');
+  await d.press('.dispatch'); assert.ok(d.one('#nets').hidden && d.one('.dispatch').hidden);
+  for (let i = 0; i < 14; i++) { await d.later(1); said.push(`${d.one('#said').textContent} ${d.one('.shot.on img').alt}`); await d.press('#nets button:first-child'); }
+  assert.equal(d.tells(), '5 Start again, 16:26, stand-off'); assert.deepEqual(said.filter((t) => ONLY.test(t)), []);
+  await d.press('#next'); assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready-off'); assert.ok(!d.one('#nets').hidden);
+  await d.press('#nets button:first-child'); assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready');
+});
 test('every press of the demo has its place on the monitor, and the form is one row there', () => {
   const { press } = JSON.parse(parsed(page).querySelector('#flight').textContent), inside = ([x, y, w, h]) => x >= 0 && y >= 0 && w > 5 && h > 5 && x + w <= 100 && y + h <= 100;
   for (const size of ['w', 'p']) { assert.equal(press[size].length, 2); for (const net of press[size]) { assert.deepEqual(Object.keys(net), ['go', 'online', 'offline']); assert.ok(Object.values(net).every(inside), size); assert.ok(Math.abs(net.online[0] + net.online[2] - net.offline[0]) < 0.1 && net.online[1] === net.offline[1]); } }

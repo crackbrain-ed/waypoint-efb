@@ -416,6 +416,19 @@ html:not(.js) .facts {
 .screen[aria-busy] .hot {
   cursor: progress;
 }
+.nets[hidden] {
+  display: none;
+}
+.nets [aria-checked="false"]:not(:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 17% 2%;
+  border: 2px dashed var(--yellow);
+  border-radius: 6px;
+}
+.nets [aria-checked="false"]:hover {
+  box-shadow: inset 0 0 0 3px var(--paper);
+}
 @media (prefers-reduced-motion: reduce) {
   .js .screen .shot.on {
     animation: none;
@@ -2469,5 +2482,10 @@ html:not(.js) .when {
   }
   .press .plain {
     font-size: .9em;
+  }
+}
+@media (max-width: 1039px) {
+  .nets [aria-checked="false"]::after {
+    inset: 33% 2% 4% !important;
   }
 }

@@ -228,14 +228,14 @@ for (const [b, h] of [["#landagain", "#runway"], ["#parkagain", "#stand"]]) {
 }
 arrive("#runway", "#landing", "touchdown", "wayPointTouchdown", "landing", "onTouchdown", 3.4);
 arrive("#stand", "#blocks", "blocks", "wayPointBlocks", "parking", "onBlocks", 4.4);
-const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), shots = $$(".shot", screen), hot = $(".dispatch", screen), next = $("#next");
+const screen = $("#screen"), said = $("#said"), steps = $$("#steps button"), shots = $$(".shot", screen), hot = $(".dispatch", screen), nets = $("#nets"), next = $("#next");
 const SAY = [
-  ["You choose your flight", "Now press Dispatch, and wayPoint takes over."],
+  ["You choose your flight", "VATSIM or Offline is up to you. Press Dispatch, and wayPoint takes over."],
   ["wayPoint books it", "You press nothing. If the airline’s site wants a security check, wayPoint calls you, then goes on by itself."],
   ["wayPoint gets the plan", "Your SimBrief plan is generated, then filed on VATSIM."],
   ["wayPoint starts everything", "Weather, the sim, vPilot and Pegasus, in the right order. It also connects you to VATSIM."],
   ["You are ready to fly", "All you did was press Dispatch. Boarding has begun."]
-];
+], ALONE = { 2: "Your SimBrief plan is generated, then wayPoint reads it.", 3: "Weather, the sim and Pegasus, in the right order." };
 // One entry for each picture of the story: its step, the second it comes and the clock it shows.
 const STORY = [[0, 0, FL.readyT], [1, 0, FL.bookT], [2, 4, FL.planT], [3, 8, FL.launchT], [3, 10.5, FL.appsT], [4, 13, FL.standT]], END = STORY.length - 1;
 const demo = (() => {
@@ -273,12 +273,13 @@ const demo = (() => {
     screen.dataset.step = step();
     steps.forEach((b, i) => i == step() ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"));
     const say = [...SAY[step()]];
+    if (alone && ALONE[step()]) say[1] = ALONE[step()];
     if (told != say.join()) {
       said.replaceChildren(...say.map((x, i) => Object.assign(document.createElement("p"), { className: i ? "plain" : "pilot", textContent: x })));
       if (n == END) said.lastChild.append(" ", Object.assign(document.createElement("a"), { href: "#flows", textContent: "Choose what wayPoint does in Flows" }));
     }
     told = say.join();
-    hot.hidden = n != 0;
+    hot.hidden = nets.hidden = n != 0;
     hotspots();
     if (!going || !n) clock(min(STORY[n][2]));
     button();
@@ -296,6 +297,11 @@ const demo = (() => {
   const hotspots = () => {
     const P = FL.press[slim.matches ? "p" : "w"][alone], lay = (e, b) => ["left", "top", "width", "height"].forEach((k, i) => e.style[k] = b[i] + "%");
     lay(hot, P.go);
+    [...nets.children].forEach((b, i) => {
+      lay(b, i ? P.offline : P.online);
+      b.setAttribute("aria-checked", String(i == alone));
+      b.tabIndex = i == alone ? 0 : -1;
+    });
     screen.style.setProperty("--gox", P.go[0] + P.go[2] / 2);
     screen.style.setProperty("--goy", P.go[1]);
   };
@@ -350,6 +356,11 @@ const demo = (() => {
     const r = screen.getBoundingClientRect(), y = innerWidth < 720 ? r.top - $(".said").offsetHeight - 58 : r.height > innerHeight - 60 ? r.top + r.height * (innerWidth < 1040 ? 0.24 : 0) - 60 : r.top - 60;
     if (Math.abs(y) > 12 && (innerWidth < 1040 || r.top < 52 || r.top > innerHeight * 0.4)) scrollBy({ top: y, behavior: calm.matches ? "auto" : "smooth" });
   };
+  const choose = (a) => {
+    if (want || a == alone) return;
+    go(0, a).then(() => fetchAll(a));
+    [...nets.children][a].focus({ preventScroll: true });
+  };
   return { play() {
     seen = true;
     run();
@@ -364,6 +375,15 @@ const demo = (() => {
   }, start() {
     $("#steps").hidden = next.hidden = false;
     put(0, true);
+    [...nets.children].forEach((b, i) => {
+      b.onclick = () => choose(i);
+      b.onpointerenter = () => got(of(0, i));
+    });
+    nets.onkeydown = (e) => {
+      if (!/^Arrow/.test(e.key)) return;
+      e.preventDefault();
+      choose(1 - alone);
+    };
     hot.onclick = dispatch;
     next.onclick = () => {
       if (at == 0) return dispatch();
