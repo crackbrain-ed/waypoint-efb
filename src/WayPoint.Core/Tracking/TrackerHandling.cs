@@ -560,7 +560,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// </summary>
     public bool MaySend(TrackerFacts now)
     {
-        if (now is not { OnStand: true, CompleteAsk: true, Submits: true, EndedAsPlanned: true }) return false;
+        if (now is not { OnStand: true, CompleteAsk: true, Submits: true, EndedAsPlanned: true, LeftOut: false }) return false;
         if (!known.Contains(TrackerStep.Complete) || !known.Contains(TrackerStep.Submit)) return false;
         var (complete, submit) = (Of(TrackerStep.Complete), Of(TrackerStep.Submit));
         if (!AwaitsSend)

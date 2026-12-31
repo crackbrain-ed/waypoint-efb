@@ -71,7 +71,8 @@ public abstract class ReportKeptSetUp : IDisposable
 
     /// <summary>The example flight to its stand, booked and planned, with nothing of its report seen.</summary>
     /// <param name="from">The second it begins at.</param>
-    protected string Fly(int from = 0)
+    /// <param name="atTheGate">Runs once everything is ready for the start in the tracker.</param>
+    protected string Fly(int from = 0, Action<string, DateTimeOffset>? atTheGate = null)
     {
         string? id = null;
         foreach (var flown in Example().Signals())
@@ -88,6 +89,7 @@ public abstract class ReportKeptSetUp : IDisposable
             _session.SkipAsk(id, AskId.Jumpseat, sampled.At);
             _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, new Core.Plans.PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), sampled.At);
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
+            atTheGate?.Invoke(id, sampled.At);
         }
         Assert.Equal(FlightStatus.Completed, Snap().Flight!.Status);
         Assert.NotNull(Snap().Flight!.Report);
@@ -773,6 +775,28 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
         Assert.Null(Turns(End()));
         Assert.Equal(grounded == true, Snap().Flight!.Report!.CanSend);
         Assert.Equal(grounded == true ? CommandResult.Ok : CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Gone_on_without_the_tracker_its_report_is_never_offered_to_be_sent_and_the_pilot_answers_for_it(bool sent)
+    {
+        var id = Fly(atTheGate: (its, at) =>
+        {
+            Assert.Equal(CommandResult.Ok, _session.SkipAsk(its, AskId.TrackerStart, at));
+            _session.TrackerArrived(its, new(true, [TrackerSign.TrackingStarted]), at);
+        });
+        Restart();
+        SimAgain();
+        Log(TrackerSign.Completed);
+        Assert.Null(Turns(End()));
+        Assert.Equal(new ReportView(false, false, true), Snap().Flight!.Report);
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+        Assert.Null(Turns(End()));
+        Assert.True(_session.TrackerToOpen(id).Known);
+        Assert.Equal(CommandResult.Ok, sent ? _session.DoneAsk(id, AskId.TrackerComplete, At(_now)) : _session.SkipAsk(id, AskId.TrackerComplete, At(_now)));
+        Assert.Equal((sent ? ReportIs.Sent : ReportIs.None, null), (_store.Load(id)!.State.Report!.Is, Snap().Flight!.Report));
     }
 
     /// <summary>X9.</summary>

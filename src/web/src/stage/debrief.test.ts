@@ -315,6 +315,8 @@ test('a report that wayPoint holds back says why, beside the way to the tracker 
     assert.ok(`${said.text} ${said.second}`.includes(held), JSON.stringify(said));
     assert.equal(t.buttons.filled!.press, 'fly.openTracker');
     assert.ok(!presses(t).includes('deb.reportSend'));
+    // Sent there by the pilot, or with no report to come: each is one press.
+    for (const id of ['dis.done', 'deb.done']) assert.ok(presses(t).includes(id), `${id}, may be sent: ${mayBeSent}`);
   }
 });
 

@@ -334,6 +334,13 @@ public sealed class PegasusAskTests
         flow.Handling = Words();
         flow.Tracker(Read(true, TrackerSign.TrackingStarted), false, At(60));
         Assert.Null(Said());
+
+        // Gone on without the tracker nothing is asked of it any more.
+        var without = Ready();
+        without.Tracker(Read(true), false, At(50));
+        Assert.Equal(CommandResult.Ok, without.WithoutTracker(AskId.TrackerRefresh, At(51)).Result);
+        without.Handling = Words();
+        Assert.Null(without.TrackerNotStarted(without.Asks()));
     }
 
     [Fact]

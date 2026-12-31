@@ -701,8 +701,8 @@ public sealed partial class PlanFlow
         if (NoPlanComes) WithoutPlan();
         if (_asks.TryGetValue(AskId.Connect, out var connect)) _connectDue = connect.RaisedAt;
         else if (connectUnraised) _connectDue = _start.At;
-        _looksAgain = _asks.TryGetValue(AskId.TrackerStart, out var started) ? started.Close != "skipped" : TrackerPressed(TrackerStep.Start);
-        _pressedBefore = TrackerHandling.Prepares.Any(TrackerPressed) && (started is null || started.Close == "seen") && (!_looksAgain || TrackerPressed(TrackerStep.Start));
+        _looksAgain = _asks.TryGetValue(AskId.TrackerStart, out var started) ? !StartLeftOut : TrackerPressed(TrackerStep.Start);
+        _pressedBefore = !StartLeftOut && TrackerHandling.Prepares.Any(TrackerPressed) && (started is null || started.Close == "seen") && (!_looksAgain || TrackerPressed(TrackerStep.Start));
         // An ask raised and still open left no event of its own.
         Advance(Record?.PickedAt ?? _start.At, []);
     }

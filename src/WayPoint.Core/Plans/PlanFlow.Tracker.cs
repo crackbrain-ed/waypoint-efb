@@ -197,7 +197,7 @@ public sealed partial class PlanFlow
         // Nobody can tell yet, or the tracker asks: that it has not started the flight is not known.
         if (_looksAgain && !LogTracks && Handling is { On: true, Still: null or StillTracks.CantTell or StillTracks.Asks } again)
             return again.Still == StillTracks.Asks ? again.Start?.Line : again.Unsure;
-        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || _seenRunning || start == "seen"
+        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || _seenRunning || start == "seen" || StartLeftOut
             || StateOf(AskId.MakePlan) != "seen" || StateOf(AskIds.Of(TrackerStep.Complete)) is not null) return null;
         // Off blocks the start goes before a refresh still open.
         var open = asks.Where(a => (a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Refresh)) || a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Start))) && a.State is "current" or "waiting").OrderByDescending(a => a.Amber).FirstOrDefault();

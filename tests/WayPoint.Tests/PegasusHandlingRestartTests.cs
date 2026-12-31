@@ -478,11 +478,13 @@ public sealed class PegasusHandlingRestartTests : IDisposable
             Look(page, 1);
             // One look is not yet told as a fault.
             Assert.Equal(("seen", null), (Start().State, NotStarted()));
+            List<string?> said = [];
             for (var i = 0; i < 12; i++)
             {
                 Look(page, 1);
-                if (Start().State == "current") Assert.Contains(Start().Line, new[] { line, last });
+                if (Start().State == "current" && said.LastOrDefault() != Start().Line) said.Add(Start().Line);
             }
+            Assert.Equal(new[] { line, last }.Where(l => l is not null).Distinct(), said);
             Assert.Equal(line is null ? "seen" : "current", Start().State);
             if (line is not null) Assert.Equal(last, Start().Line);
             Assert.Equal(line is null ? [] : [line], _told);
@@ -493,10 +495,12 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         }
     }
 
-    [Fact]
-    public void After_a_restart_the_pilot_starts_a_tracker_that_does_not_run_or_the_flight_there()
+    [Theory]
+    [InlineData(true, MayBeStarted)]
+    [InlineData(false, "wayPoint needs you: start the flight in Pegasus.")]
+    public void After_a_restart_the_pilot_starts_a_tracker_that_does_not_run_or_the_flight_there(bool byWayPoint, string line)
     {
-        Reopened("atTheGate");
+        Reopened("atTheGate", byWayPoint);
         var id = _session.FlightId!;
         Look("notRunning", 5);
         Assert.Equal(CommandResult.TrackerOver, _session.LeaveTracker(id, 0));
@@ -506,11 +510,51 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Assert.False(_session.MayStartTracker(id));
         Look("notRunning", 8);
         Assert.Equal(CommandResult.Ok, _session.LeaveTracker(id, 0));
-        // wayPoint pressed Start Flight before the restart.
-        Assert.Equal(MayBeStarted, Start().Line);
+        // One that wayPoint pressed before the restart may have been made.
+        Assert.Equal(line, Start().Line);
         Look("notRunning", 8);
-        Assert.Equal(MayBeStarted, Start().Line);
+        Assert.Equal(line, Start().Line);
         Assert.Equal(CommandResult.TrackerOver, _session.LeaveTracker(id, 0));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Gone_on_without_the_tracker_it_stays_left_out_over_a_restart(bool trackedLater)
+    {
+        _setup = _setup with { StartTools = false };
+        Booked();
+        for (var i = 0; i < 8; i++) Turn(new(WindowReach.NotRunning));
+        Assert.Equal("Pegasus is not running.", Line());
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerRefresh, At(21 + _turns)));
+        if (trackedLater) _session.TrackerArrived(_session.FlightId!, new(true, [TrackerSign.TrackingStarted]), At(22 + _turns));
+        var state = trackedLater ? "seen" : "skipped";
+        Assert.Equal((state, null), (Start().State, NotStarted()));
+        _session.Handle(new SimSampled(At(51), Ground(0, engines: true)));
+        Restarted("atTheGate");
+        Look("notRunning", 12);
+        Assert.Equal((state, null), (Start().State, NotStarted()));
+        Assert.Empty(_told);
+    }
+
+    [Fact]
+    public void While_the_flights_programs_start_the_tracker_it_is_neither_asked_about_nor_started_a_second_time()
+    {
+        Booked();
+        const string waits = "Waiting for Pegasus to run. Then wayPoint refreshes Pegasus.";
+        void Away() { for (var i = 0; i < 8; i++) Turn(new(WindowReach.NotRunning)); }
+        Away();
+        Assert.Equal(waits, Line());
+        string? given = null;
+        for (var t = 1; t < 60 && given != ProgramId.Pegasus; t++)
+        {
+            var at = TimeSpan.FromSeconds(t);
+            given = _session.StartStep(_session.StartLook(at).ToDictionary(p => p, p => (bool?)(p == ProgramId.Msfs2024)), new HashSet<string>(), at, at, At(20 + t))?.Entry.Tool;
+        }
+        Assert.Equal(ProgramId.Pegasus, given);
+        Assert.False(_session.MayStartTracker(_session.FlightId!));
+        Away();
+        Assert.Equal(waits, Line());
     }
 
     /// <summary>What the log says since Pegasus itself last started decides: true, it followed no flight; false, it did; null, not known.</summary>
