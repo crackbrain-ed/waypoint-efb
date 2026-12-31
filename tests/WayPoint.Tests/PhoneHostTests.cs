@@ -150,6 +150,10 @@ public class PhoneHostTests
     {
         ["POST /api/closing/now"] = "Close the apps after Stop for tonight, which a phone shows too, like Keep them open; behind its PIN",
         ["POST /api/flights/{id}/tonight"] = "Stop for tonight at the gate, which a phone shows too, like Stop Dispatch; it opens nothing and presses nothing",
+        ["POST /api/flights/{id}/end-question/send"] = "Send it at the question of the end, which a phone shows too; it brings the tracker's window on the PC and presses nothing",
+        ["POST /api/flights/{id}/end-question/no-report"] = "No report there, like Leave it out on the asks",
+        ["POST /api/flights/{id}/end-question/later"] = "Later there, which folds the question and answers nothing",
+        ["POST /api/flights/{id}/end-question/disconnect"] = "Disconnect now there, like Fly on from here with its disconnect",
         ["POST /api/events/read"] = "Read again for VATSIM's events, in the panel a phone shows too",
         ["POST /api/simbrief/profiles/read"] = "Read again for SimBrief's profiles, beside the list a phone shows too",
         ["POST /api/airline/events/read"] = "Read again for the airline's events, as the flights are read from a phone",

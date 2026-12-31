@@ -345,7 +345,7 @@ public sealed class EndJudgeTests : IDisposable
         Assert.Equal((FlightStage.OnStand, false), (rig.Now.Stage.Id, flight.DisconnectsOnNext));
         Assert.Null(rig.Now.Closing);
         Assert.False(KeepAwakeRule.Wanted(rig.Now, true, Support.At(rig.T)));
-        Assert.Equal(CommandResult.FlightOpen, rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(rig.T)));
+        Assert.Equal(CommandResult.EndAsked, rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(rig.T)));
 
         Assert.Null(rig.Session.TakeCompleted());
 

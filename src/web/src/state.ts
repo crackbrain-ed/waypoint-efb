@@ -1147,6 +1147,29 @@ export interface Found {
 export type StepId =
   | 'look' | 'book' | 'plan' | 'file' | 'appsHeld' | 'program' | 'simReady' | 'trackerRefresh' | 'trackerStart' | 'connect' | 'recording' | 'endQuestion'
   | 'trackerComplete' | 'report' | 'disconnect' | 'closePrograms';
+export type EndWhy =
+  | 'returned' | 'diverted' | 'awayFromAirport' | 'landingUnseen' | 'trackedBefore' | 'slewedDown' | 'slewed' | 'leftElsewhere' | 'landedElsewhereFirst'
+  | 'interrupted' | 'froze' | 'trackedLate' | 'placeNotKnown';
+
+export interface EndQuestion {
+  why: EndWhy;
+  /** False: there is no report to send, and "End this flight" is the answer. */
+  asksReport: boolean;
+  /** "Later" was pressed: it is folded. It stands in full again after a restart. */
+  later: boolean;
+  /** Set: "Send it" was the answer, and the report is still to be sent. */
+  sendItAt?: string;
+  /** Codes of the airports; without `landed` wayPoint doesn't know where. */
+  landed?: string;
+  planned?: string;
+  /** What the tracker and the network's client are called. */
+  tracker?: string;
+  client?: string;
+  /** Left out where wayPoint doesn't know. */
+  connected?: boolean;
+  canDisconnect: boolean;
+}
+
 export type StepAt =
   | 'working' | 'waiting' | 'tryingAgain' | 'needsYou' | 'skipped' | 'doneByHand' | 'done';
 export type StepOn =
@@ -1234,6 +1257,8 @@ export interface Snapshot {
     quiet?: boolean;
     /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
     staysOpen?: string;
+    /** The question at the end of a flight. While it is there nothing is sent, closed or disconnected by wayPoint itself. */
+    endQuestion?: EndQuestion;
     /** The flight is over, and its report is still open. */
     endOpen?: boolean;
     /** What is to be told now, the first first. */

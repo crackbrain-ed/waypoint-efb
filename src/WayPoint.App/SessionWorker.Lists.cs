@@ -314,6 +314,7 @@ internal static class CommandAnswers
         CommandResult.NotCompleted => Failure(409, "not-completed", "The flight is not finished."),
         CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Settings, Accounts."),
         CommandResult.NoAsk => Failure(404, "no-ask", "wayPoint has no such ask."),
+        CommandResult.EndAsked => Failure(409, "end-asked", "One thing first: answer the question about the flight that ended. Then press Dispatch again."),
         CommandResult.AskClosed => Failure(409, "ask-closed", "That ask is already closed."),
         CommandResult.ReadRefused => new Named(409, "read-refused", on => $"wayPoint reads {on.Planner} only when you ask."),
         CommandResult.NotPlanFlight => new Named(409, "not-plan-flight", on => $"This flight has no {on.Planner} plan to work with."),

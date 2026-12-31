@@ -13,28 +13,40 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-/// <summary>Whoever acts at the end of a flight goes by how it ended and by what became of its report.</summary>
-public sealed class EndRunsTests : IDisposable
+/// <summary>A flight to its stand, and the seconds there with the tracker and the client looked at.</summary>
+public abstract class EndRunsSetUp : IDisposable
 {
-    private static readonly ClientState Connected = new ClientState.Connected("XAMPLE1", "XTWN");
+    protected static readonly ClientState Connected = new ClientState.Connected("XAMPLE1", "XTWN");
 
-    private readonly TempFolder _folder = new();
-    private readonly FlightStore _store;
-    private readonly FlightSession _session;
-    private readonly List<string> _acts = [];
-    private DateTimeOffset _now;
-    private SimSample _last = null!;
-    private ClientState _client = Connected;
+    private protected readonly TempFolder _folder = new();
+    protected readonly SetupSettings _setup;
+    protected FlightStore _store;
+    protected FlightSession _session;
+    protected readonly List<string> _acts = [];
+    protected DateTimeOffset _now;
+    protected SimSample _last = null!;
+    protected ClientState _client = Connected;
 
-    public EndRunsTests()
+    protected EndRunsSetUp()
     {
         _store = QuickStore.Open(_folder.Db);
-        var setup = Plans.Setup with
+        _setup = Plans.Setup with
         {
             Tools = Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Member = MemberId.Parse(NetFacts.Cid),
             HandleTracker = true, SubmitReport = true, ConnectForMe = true,
         };
-        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => setup, plugins: BuiltIns());
+        _session = Open();
+    }
+
+    protected FlightSession Open() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup,
+        reports: ReportKeeperFile.For(BuiltIns(), _folder.Path, _ => { }), clock: new ManualClock(), plugins: BuiltIns());
+
+    protected void Restart()
+    {
+        _session.Shutdown(_now);
+        _store.Dispose();
+        _store = QuickStore.Open(_folder.Db);
+        _session = Open();
     }
 
     public void Dispose()
@@ -43,13 +55,13 @@ public sealed class EndRunsTests : IDisposable
         _folder.Dispose();
     }
 
-    private Snapshot Now => _session.Snapshot(_now);
-    private string Id => _session.FlightId!;
-    private void Log(params TrackerSign[] signs) => _session.TrackerArrived(Id, new(true, signs), _now);
+    protected Snapshot Now => _session.Snapshot(_now);
+    protected string Id => _session.FlightId!;
+    protected void Log(params TrackerSign[] signs) => _session.TrackerArrived(Id, new(true, signs), _now);
 
     /// <summary>From XEXA towards XEXB, 873 NM away, to its stand.</summary>
     /// <param name="trackedLate">The tracker began only in the air, so the report is the pilot's.</param>
-    private void Fly(string name, bool trackedLate = false, string scenario = Tools.VamsysVatsim, Action? inTheAir = null)
+    protected void Fly(string name, bool trackedLate = false, string scenario = Tools.VamsysVatsim, Action? inTheAir = null)
     {
         var tracked = !trackedLate;
         foreach (var signal in Flown.Fixture(name + ".jsonl").Signals().TakeWhile(s => s is not SimClosed))
@@ -63,7 +75,8 @@ public sealed class EndRunsTests : IDisposable
             {
                 Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(scenario), _now));
                 var got = Plans.Read("vamsys.json", SimBriefAddress.StaticId(Id));
-                _session.PlanArrived(_session.PlanRead(Id, ReadReason.MadeThePlan).Ticket!, got with { Plan = got.Plan with
+                // The file keeps the text: after a restart its destination is read from there.
+                _session.PlanArrived(_session.PlanRead(Id, ReadReason.MadeThePlan).Ticket!, got with { Raw = got.Raw.Replace("-20.965000", "-7.226111"), Plan = got.Plan with
                 {
                     MadeAt = _now.AddSeconds(30), Callsign = "XAMPLE1", Origin = got.Plan.Origin with { Icao = "XEXA", Lat = -35, Lon = -25 }, Destination = got.Plan.Destination with { Icao = "XEXB", Lat = -35, Lon = -7.226111 },
                 } }, _now);
@@ -82,13 +95,13 @@ public sealed class EndRunsTests : IDisposable
     }
 
     /// <summary>Seconds at the stand, with the tracker and the client looked at in each. Whenever something waits for the pilot, the page asks.</summary>
-    private void Stand(int seconds, TrackerLook look)
+    protected void Stand(int seconds, TrackerLook look)
     {
         Look(seconds, look);
         Assert.True(!_session.EndWaits || Now.Flight is { StaysOpen: not null } or { Report: not null });
     }
 
-    private void Look(int seconds, TrackerLook look)
+    protected void Look(int seconds, TrackerLook look)
     {
         for (var i = 0; i < seconds; i++)
         {
@@ -109,8 +122,12 @@ public sealed class EndRunsTests : IDisposable
         }
     }
 
-    private static TrackerLook AtItsEnd => (Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: FlightMatch.Same) with { MayEnd = true }).Told();
+    protected static TrackerLook AtItsEnd => (Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: FlightMatch.Same) with { MayEnd = true }).Told();
+}
 
+/// <summary>Whoever acts at the end of a flight goes by how it ended and by what became of its report.</summary>
+public sealed class EndRunsTests : EndRunsSetUp
+{
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -321,7 +338,7 @@ public sealed class EndRunsTests : IDisposable
     private static readonly string[] Allowed =
     [
         "EndJudge.cs 2", "FlightSession.Airline.cs 2", "FlightSession.Away.cs 4", "FlightSession.Backup.cs 1", "FlightSession.Book.cs 1", "FlightSession.Brief.cs 2", "FlightSession.Client.cs 1",
-        "FlightSession.End.cs 7", "FlightSession.EndRuns.cs 3", "FlightSession.Found.cs 1", "FlightSession.Network.cs 2", "FlightSession.RealWorld.cs 1", "FlightSession.Steps.cs 1",
+        "FlightSession.End.cs 7", "FlightSession.EndQuestion.cs 1", "FlightSession.EndRuns.cs 3", "FlightSession.Found.cs 1", "FlightSession.Network.cs 2", "FlightSession.RealWorld.cs 1", "FlightSession.Steps.cs 1",
         "FlightSession.Weather.cs 1", "FlightSession.cs 20", "FlightStore.cs 1", "HistoryFlights.cs 1", "KeepAwakeRule.cs 1", "Snapshot.cs 1",
     ];
 }

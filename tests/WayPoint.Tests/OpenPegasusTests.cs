@@ -38,6 +38,29 @@ public sealed class OpenPegasusTests
     }
 
     [Fact]
+    public async Task Send_it_at_the_question_of_the_end_brings_the_window_and_presses_nothing_in_it()
+    {
+        await using var run = await HandledRun.Start();
+        var slewed = false;
+        var flown = await run.Fly(() =>
+        {
+            if (!slewed && run.Host.Latest.Stage.Id == WayPoint.Core.Stages.FlightStage.Climb)
+            {
+                var air = Support.Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().First(s => s.At >= run.Source.Hand.GetUtcNow());
+                slewed = run.Source.Sink.Result.TryWrite(air with { Sample = air.Sample with { Slew = true } });
+            }
+            return run.Host.Latest.Flight?.EndQuestion is not null;
+        });
+        Assert.Equal((EndWhy.Slewed, "Pegasus"), (run.Host.Latest.Flight!.EndQuestion!.Why, run.Host.Latest.Flight.EndQuestion.Tracker));
+        var before = run.Window.Attempts.Count;
+        await run.Host.Ok($"/api/flights/{flown.Id}/end-question/send");
+        Assert.Equal([ProgramId.Pegasus], run.Host.Front.Asked);
+        await run.Run(90);
+        Assert.NotNull(run.Host.Latest.Flight!.EndQuestion!.SendItAt);
+        Assert.Equal((0, before), (run.Pressed.Count, run.Window.Attempts.Count));
+    }
+
+    [Fact]
     public async Task Open_Pegasus_for_another_flight_is_refused_and_changes_nothing()
     {
         await using var run = await HandledRun.Start();

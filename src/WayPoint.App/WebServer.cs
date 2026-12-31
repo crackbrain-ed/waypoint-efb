@@ -339,6 +339,11 @@ public static class WebServer
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
         app.MapPost("/api/flights/{id}/tonight", async (string id) => Answer(await worker.StopForTonightAsync(id)));
+        // "Send it" records the answer and brings the tracker's window: nothing is pressed in it.
+        app.MapPost("/api/flights/{id}/end-question/send", async (string id) => Told(await worker.SendItAsync(id), parts.Plugins?.Find(worker.TrackedBy ?? "")?.Called)).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/end-question/no-report", async (string id) => Answer(await worker.NoReportAsync(id)));
+        app.MapPost("/api/flights/{id}/end-question/later", async (string id) => Answer(await worker.EndLaterAsync(id)));
+        app.MapPost("/api/flights/{id}/end-question/disconnect", async (string id) => Answer(await worker.DisconnectAtEndAsync(id)));
         app.MapPost("/api/flights/{id}/end-now", async (string id) => Answer(await worker.EndAsync(id)));
         app.MapGet("/api/flights/{id}/debrief", async (string id) =>
         {

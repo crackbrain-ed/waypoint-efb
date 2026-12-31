@@ -204,6 +204,17 @@ public sealed partial class SessionWorker
         }
     }
 
+    /// <summary>"Send it" at the question of the end: kept first, then the window comes. The pilot sends the report there.</summary>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> SendItAsync(string id)
+    {
+        var answer = await HandCommand((s, now) => s.AnswerEnd(id, Core.Session.EndSaid.SendIt, now));
+        return answer.Item1 == CommandResult.Ok ? await OpenTrackerAsync(id) : answer;
+    }
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> NoReportAsync(string id) => Command((s, now) => s.AnswerEnd(id, Core.Session.EndSaid.NoReport, now));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> EndLaterAsync(string id) => Command((s, _) => s.EndLater(id));
+
     /// <summary>
     /// Brings the tracker's window forward, or starts it. Only for the flight held and the one of the reminder, each with its own tracker;
     /// any other flight changes nothing. Nothing is pressed in it.

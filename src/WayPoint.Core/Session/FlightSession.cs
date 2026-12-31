@@ -13,7 +13,7 @@ namespace WayPoint.Core.Session;
 
 public enum CommandResult
 {
-    Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
+    Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, EndAsked, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff, PluginOff, FilingOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
@@ -423,7 +423,7 @@ public sealed partial class FlightSession
             pick = new FlightPick(registration, type, callsign.Length == 0 ? null : callsign, time, row, airframe, planId, airframe is null ? null : request.ProfileName);
         }
         var livery = pick is null ? null : _installed.Liveries.FirstOrDefault(l => l.Registration == pick.Registration);
-        if (!CanStart) return CommandResult.FlightOpen;
+        if (!CanStart) return EndAsked() is null ? CommandResult.FlightOpen : CommandResult.EndAsked;
         if (only) return CommandResult.Ok;
         _presses.Again();
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now)))
@@ -1919,7 +1919,7 @@ public sealed partial class FlightSession
             CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
-            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight),
+            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight), EndQuestion = EndQuestionOf(flight),
             Emergency = emergency,
             Alerts = Alerts.View(quiet, all: emergency is not null),
             Messages = _messages.View(),

@@ -868,6 +868,8 @@
   "noStates": {
     "WayPoint.Core.Session.SaidBy": "who said how a flight ended; it adds none",
     "WayPoint.Core.Session.EndKind": "how a flight that is over ended; what is still open then are the asks and the closing, which are in the list; it adds none",
+    "WayPoint.Core.Session.EndSaid": "what the pilot answered to the question of the end; it adds none",
+    "WayPoint.Core.Session.EndWhy": "the reason behind the question of the end, which is in the list as the flight that stays open or its ask; it adds none",
     "WayPoint.Core.Session.ReportIs": "what became of the report of a flight that is over; what is still open then is the ask to complete and send, which is in the list; it adds none",
     "WayPoint.Core.Tracking.ReportYours": "the reason behind the asks to complete and send in the tracker, which are in the list; it adds none",
     "WayPoint.Core.Plans.LeftTo": "whose an ask is, told from the states of the booking, the filing, the client and the tracker; it adds none",
