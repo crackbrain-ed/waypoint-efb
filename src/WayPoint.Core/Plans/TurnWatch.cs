@@ -11,7 +11,11 @@ public sealed class TurnWatch
     /// <summary>Longer than a departure turn or the way in of a hold closes on an airport.</summary>
     public static readonly TimeSpan Steady = TimeSpan.FromMinutes(3);
     public static readonly TimeSpan NoClimb = TimeSpan.FromMinutes(1);
-    public const double AboveFt = 10_000, NearNm = 30, BelowPlannedFt = 2_000;
+    public const double AboveFt = 10_000, BelowPlannedFt = 2_000;
+    /// <summary>On a usual way down an aircraft this far out is still well above the height below which nothing is asked.</summary>
+    public const double NearNm = 60;
+    /// <summary>Nearer than this to the airport the pilot said, no way flown takes it back.</summary>
+    public const double KeptWithinNm = 30;
     /// <summary>On the way to the destination and still far from it, only one this low and this far below its level comes down for another airport.</summary>
     public const double LowOnTheWayFt = 20_000, FarBelowPlannedFt = 10_000;
     /// <summary>Of each mile flown so much has to go to a place, or away from it: within 60 degrees of it.</summary>

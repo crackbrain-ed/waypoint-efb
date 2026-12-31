@@ -131,7 +131,7 @@ public sealed partial class FlightSession
         if (PlaceOf(plan, to.Airport) is not { } there || sample is not { Latitude: { } lat, Longitude: { } lon }) return;
         var nm = Geo.DistanceNm(lat, lon, there.Lat, there.Lon);
         if (sample.OnGround == true ? nm > InsightsRules.ArrivedNm
-            : to.Neared && nm > TurnWatch.NearNm && plan.Destination is { Lat: { } toLat, Lon: { } toLon } && _turn.Leaves(there) && _turn.Nears((toLat, toLon)))
+            : to.Neared && nm > TurnWatch.KeptWithinNm && plan.Destination is { Lat: { } toLat, Lon: { } toLon } && _turn.Leaves(there) && _turn.Nears((toLat, toLon)))
             KeepGoing(flight, going with { To = null }, now);
         else if (!to.Neared && _turn.Nears(there)) KeepGoing(flight, going with { To = to with { Neared = true } }, now);
     }

@@ -98,15 +98,33 @@ public sealed partial class GoingTests : PlanSessionSetUp
     {
         Begin();
         UpTo(35000);
-        Fly((Middle - _lon) * 49.15 / 7 - (beside ? 0 : 12), 90);
+        Fly((Middle - _lon) * 49.15 / 7 - (beside ? 0 : 15), 90);
         if (beside) Fly(12, 0);
         Assert.Empty(_asked);
-        Fly(9.5, beside ? 180 : 90, -2500);
+        // About 3 degrees down: 30 NM out it is too low to be asked.
+        for (var i = 0; i < 130 && Ask is null; i++) Fly(0.1, beside ? 180 : 90, -2230);
         Assert.Equal(["Elsewhere XEXC"], _asked);
+        Assert.InRange(Geo.DistanceNm(_lat, _lon, -35, Middle), 50, 60);
+        Assert.True(_feet > 10_500);
         Assert.Equal([GoingPress.Yes, GoingPress.Other, GoingPress.No], Ask!.Answers);
     }
 
     private const double Middle = -16;
+
+    /// <summary>Comes down to its own destination, about 120 NM past XEXC.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(55)]
+    public void A_normal_arrival_over_another_airport_or_past_it_is_not_asked(double besideNm)
+    {
+        Begin(p => Booked(p, -13.5));
+        UpTo(35000);
+        if (besideNm > 0) Fly(besideNm / 7, 0);
+        Fly((Middle - _lon) * 49.15 / 7 - 5, 90);
+        Fly(16, 90, -1500);
+        Assert.Equal(FlightStage.Descent, _session.Snapshot(At(_t)).Stage.Id);
+        Assert.Empty(_asked);
+    }
 
     /// <summary>Each of them looks like a turn back for a while, or can't be read.</summary>
     [Theory]
