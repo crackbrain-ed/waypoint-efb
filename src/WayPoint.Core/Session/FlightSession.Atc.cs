@@ -164,6 +164,7 @@ public sealed partial class FlightSession
     private void FeedSeen(bool online, DateTimeOffset readAt, DateTimeOffset now)
     {
         if (FlownOnNetwork is not { } flight) return;
+        var before = _logon.Now;
         var ours = online && Plan?.Picked is { Callsign: { } callsign } && callsign.Equals(Network!.NetworkCallsign, StringComparison.OrdinalIgnoreCase);
         if (ours)
         {
@@ -173,7 +174,7 @@ public sealed partial class FlightSession
         if (OffNetwork.Knows(_link)) return;
         // On the stand another callsign is the flight before: its end is no end of this one.
         if (online && !ours && BeforeOffBlocks(flight)) return;
-        _off.Feed(online, readAt, MayTellOff(now));
+        _off.Feed(online, readAt, MayTellOff(now), online && AwayRule.IsNewer(Network!.OwnSince, before));
         Unasked(flight);
         TellOff();
     }

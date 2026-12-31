@@ -570,7 +570,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             _waitSince = null;
             return false;
         }
-        var every = busy || (facts.OnStand && !AwaitsSend && Of(TrackerStep.Complete).State != State.Stopped && !Late) ? TrackerRules.LiveEvery : TrackerRules.QuietEvery;
+        var every = busy || (facts.OnStand && !AwaitsSend && Of(TrackerStep.Complete).State != State.Stopped && !Late(facts)) ? TrackerRules.LiveEvery : TrackerRules.QuietEvery;
         if (_lastLook is { } last && at - last < every - TimeSpan.FromMilliseconds(500)) return false;
         _lastLook = at;
         return true;
@@ -593,19 +593,24 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     /// <summary>The log had its line: the window is looked at for what proves that the report went through.</summary>
-    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true } or { ParkedElsewhere: true } && LineCame(facts) && !Sends && ProvenLog is null && _shownIn is not null;
+    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true } or { ParkedElsewhere: true } && LineCame(facts) && !Sends && ProvenLog is null
+        && (_shownIn is not null || (!_lookedBefore && !Late(facts)));
 
     private bool LineCame(TrackerFacts facts) => facts.ReportSent || (Of(TrackerStep.Submit).Made && facts.Log.Sent > _atPress?.Sent);
 
     /// <summary>The time in which the window lets the flight go after the line is over.</summary>
-    private bool Late => _at - _sentSince >= TrackerRules.SendWait;
+    private bool Late(TrackerFacts facts) => facts.Log.Sent == _sentLines && _at - _sentSince >= TrackerRules.SendWait;
 
     /// <summary>After that time the window still showed the flight, or did not; null when it was not seen since.</summary>
     public bool? StillThere { get; private set; }
 
     /// <summary>The window that showed this flight on stand, before its report was sent.</summary>
     private string? _shownIn;
+    /// <summary>Since when the newest line of a report is known, and how many there were by then.</summary>
     private TimeSpan? _sentSince;
+    private int _sentLines;
+    /// <summary>The window was seen before any line of a report. If it did not show this flight then, it proves nothing later.</summary>
+    private bool _lookedBefore;
     /// <summary>Since when that window has no flight open, with no line of a report in the log.</summary>
     private TimeSpan? _goneSince;
     /// <summary>The flight went from the tracker's window and no report of it was sent: there is none to send any more.</summary>
@@ -623,16 +628,18 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (!LineCame(facts))
         {
             if (there) LeftUnsent = false;
+            _lookedBefore |= look.Reach == WindowReach.Open;
             if (ShowsThisFlight) _shownIn = look.Window;
             _goneSince = facts is { ParkedElsewhere: true, Log.Readable: true } && _shownIn is not null && look.Window == _shownIn && NoneOpen(look) ? _goneSince ?? at : null;
             // The log is read apart from the window: its line may still come.
             LeftUnsent |= at - _goneSince >= TrackerRules.SendWait;
             return;
         }
-        _sentSince ??= at;
-        if (Late && there) StillThere = true;
+        if (_sentSince is null || facts.Log.Sent != _sentLines) (_sentSince, _sentLines, StillThere) = (at, facts.Log.Sent, null);
+        if (ShowsThisFlight) _shownIn ??= look.Window;
+        if (Late(facts) && there) StillThere = true;
         else if (look is { Reach: WindowReach.Open, NoFlight: true, SignedOut: false } && look.Window == _shownIn) StillThere = false;
-        if (AwaitsProof(facts) && !look.SignedOut && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) (ProvenLog, _holds) = (facts.Log, false);
+        if (AwaitsProof(facts) && _shownIn is not null && !look.SignedOut && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) (ProvenLog, _holds) = (facts.Log, false);
     }
 
     /// <summary>Takes one look and gives at most one press.</summary>
