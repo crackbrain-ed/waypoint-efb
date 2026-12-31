@@ -8,7 +8,8 @@ import { atcOf, callOf } from './atc.ts';
 import { stepAway, type StageButton } from './buttons.ts';
 import { dropped, droppedRows, droppedSentence, reconnect, stayOff } from './dropped.ts';
 import { endsOf } from '../flightPage.ts';
-import { goingLine, goingSays, goingStops } from './going.ts';
+import { goingLine } from './fork.ts';
+import { goingSays, goingStops } from './going.ts';
 import { lineOf, type Shape } from './line.ts';
 import type { StageQuestion } from './dispatch.ts';
 import type { Place } from './linePlace.ts';
@@ -42,7 +43,7 @@ const TIMES: Partial<Record<string, string>> = { 'dis.dep': 'off', 'std.off': 'o
 export const question = (key: string, sentence: StageSentence, ways: StageButton[] = []): StageQuestion => ({ key, sentence, filled: null, quiet: null, ways, copies: [], wrong: false });
 
 export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
-  const line = goingLine(s, lineOf(s, page, place, shape)), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, shows = !call && !gone && (!away || away.atc), atc = atcOf(s, page, shows), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
+  const line = goingLine(lineOf(s, page, place, shape)), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, shows = !call && !gone && (!away || away.atc), atc = atcOf(s, page, shows), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');
   // Without the connection nobody can be answered: what was sent stays in the list. Else the frequency to call leads, and the fuel makes room for it. What has no place then is in the list.
   // While still or again connected in a time away a controller can call too: the call stands beside the step (dispatch.ts), its frequency for the one of the station here.
   const leads = call?.value, values = away ? (leads ? [leads, ...away.values(own.filter((v) => v !== fuel)).filter((v) => v?.wire !== 'atc.here')] : away.values(own)) : leads ? [leads, ...own.filter((v) => v !== fuel)] : own;

@@ -55,7 +55,7 @@ test('a flight that ended elsewhere names where it landed and where it was going
   assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', plannedTo: 'XEXA' }), ['From XEXB', 'Planned to XEXA, landed elsewhere']);
   assert.deepEqual([bare({ to: null, toReason: 'noAirport', landedAt: 'XEXC' }), bare({ from: null }), bare({ from: null, to: null })], [['XEXB to XEXC', undefined], ['To XEXA', undefined], ['Route not recorded', undefined]]);
   // One that was judged says how it ended; its airport stands in the route.
-  assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', landedAt: 'XEXB', plannedTo: 'XEXA', ended: { kind: 'returned', airport: 'XEXB' } }), ['XEXB to XEXB', 'Returned, planned to XEXA']);
+  assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', landedAt: 'XEXB', plannedTo: 'XEXA', ended: { kind: 'returned', airport: 'XEXB' } }), ['XEXB to XEXB', 'Turned back, planned to XEXA']);
   assert.deepEqual(bare({ to: null, toReason: 'endedElsewhere', plannedTo: 'XEXA', ended: { kind: 'awayFromAirport', airport: null } }), ['From XEXB', 'Landed away from any airport, planned to XEXA']);
   assert.deepEqual(bare({ to: null, toReason: 'notAsPlanned', landedAt: 'XEXA', ended: { kind: 'stoppedAfterLanding', airport: 'XEXA' } }), ['XEXB to XEXA', 'Stopped after landing']);
   // A stopped one is in the list, at its place, and in none of the rows that count.

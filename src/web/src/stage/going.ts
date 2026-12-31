@@ -1,18 +1,18 @@
 // Going back, or landing elsewhere: what is asked in the place of the sentence, and what the page tells once the pilot has said it.
 // Then the arrival is the new airport's, and what was planned for the booked one is not told as if it were.
 import { screenStage } from '../flightScreen.ts';
-import type { GateId } from '../flightBand.ts';
 import type { GoingTo, PlanTimes, Snapshot } from '../state.ts';
 import { formatTime, inAbout } from '../wire/format.ts';
 import { live, withPlan } from '../wire/select.ts';
-import { gateAt, type LineModel, type Place } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { row, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import { placedNow, type Page } from './values.ts';
 
 const AIR: readonly string[] = ['climb', 'cruise', 'descent', 'approach'];
-const flownPlans = new WeakMap<Snapshot, Snapshot>(), bookedOf = new WeakMap<Snapshot, PlanTimes>();
+const flownPlans = new WeakMap<Snapshot, Snapshot>(), bookedOf = new WeakMap<Snapshot, Snapshot>();
+/** The snapshot with the plan that was booked. */
+export const planned = (s: Snapshot): Snapshot => bookedOf.get(s) ?? s;
 /** A top of the line is behind only where it was passed before the pilot said so. */
 const passed = (s: Snapshot, id: 'cruise' | 'descent', to: GoingTo): string | null => { const at = live.stages(s)?.find((e) => e.id === id)?.at; return at && Date.parse(at) <= Date.parse(to.saidAt) ? at : null; };
 
@@ -28,40 +28,15 @@ export function flown(s: Snapshot): Snapshot {
   // The departure's place stays: going back it is the arrival's too.
   const made = withPlan(s, { ...rest, to: to.airport, alternate: null, initialAltitudeFt: null, landingFuelKg: null, times, fixes: to.kind === 'back' ? plan.fixes.slice(0, 1) : [] });
   flownPlans.set(s, made);
-  bookedOf.set(made, plan.times);
+  bookedOf.set(made, s);
   return made;
-}
-
-/** The last thing behind the aircraft that stays on the line, and when it was. */
-function behind(s: Snapshot, to: GoingTo): [GateId, string | null | undefined] {
-  const [down, level] = [passed(s, 'descent', to), passed(s, 'cruise', to)];
-  return down ? ['tod', down] : level ? ['toc', level] : ['to', live.takeOffAt(s) ?? live.stages(s)?.[0]?.at];
-}
-
-/** Between what is behind and the landing, by the time flown and the time left. Null where the flight goes as booked. */
-export function goingPlace(s: Snapshot, page: Page): Place | null {
-  const to = live.goingTo(s);
-  if (!to) return null;
-  const [gate, since] = behind(s, to), left = live.toGoMinutes(s), from = gateAt[gate], last = page.last && page.last.flight === live.flightId(s) ? page.last.at : null;
-  const been = Math.max(0, Date.parse(live.simReadAt(s) ?? live.now(s)) - Date.parse(since ?? to.saidAt));
-  if (left == null) return { at: Math.min(gateAt.ld, Math.max(from, last ?? from)), placed: false };
-  const whole = been + left * 60000;
-  return { at: from + (whole > 0 ? been / whole : 1) * (gateAt.ld - from), placed: true };
-}
-
-/** The line to the new airport: up, and down to its landing. A top that was not reached before is not on it. */
-export function goingLine(s: Snapshot, line: LineModel): LineModel {
-  const to = live.goingTo(s);
-  if (!to) return line;
-  const gone: string[] = [...(passed(s, 'cruise', to) ? [] : ['toc']), ...(passed(s, 'descent', to) ? [] : ['tod'])], first = gone.length === 2 ? gateAt.off - 0.4 : gone.length ? 4.4 : 8.7;
-  return { ...line, nodes: line.nodes.filter((n) => !gone.includes(n.id)), heights: [[gateAt.off, 0], [gateAt.to, 0], [gateAt.toc, 1], [gateAt.tod, 1], [gateAt.ld, 0], [gateAt.on, 0]], ...(line.aircraft.at < gateAt.ld && { camera: { ...line.camera, from: first, to: 16.5 } }) };
 }
 
 /** "XEXB at 10:43Z": what is booked, where the line tells the new airport's. */
 const booked = (code: string, at: string | null | undefined): string => (at ? `${code} at ${formatTime(at)}` : code);
 /** In the list of the landing and of the stand the plan is the booked airport's, and it says so. */
 export function goingStops(s: Snapshot, stops: StageDrawing['stops']): StageDrawing['stops'] {
-  const to = live.goingTo(s), times = bookedOf.get(s);
+  const to = live.goingTo(s), times = live.plan(planned(s))?.times;
   if (!to) return stops;
   const at: Record<string, string | null | undefined> = { ld: times?.landing, on: times?.onBlocks };
   return Object.fromEntries(Object.entries(stops).map(([id, list]) => [id, id in at ? { ...list, rows: list.rows.map((r) => (r.label === 'Plan' ? { ...r, text: booked(to.booked, at[id]) } : r)) } : list]));
@@ -103,7 +78,7 @@ export function goingMore(s: Snapshot): GoingMore | null {
     flight, now: live.now(s), air, from: plan.from, booked: booking, to: to?.airport ?? null, title: !to ? 'Land at another airport' : to.kind === 'back' ? 'Going back' : `Going to ${to.airport}`,
     rows: to ? [
       row(wire, 'You said it', formatTime(to.saidAt)), ...(to.seenAt ? [to.kind === 'back' ? row(wire, 'wayPoint saw', `the turn at ${formatTime(to.seenAt)}`) : row(wire, 'wayPoint saw it', formatTime(to.seenAt))] : []),
-      row(wire, 'Plan', booked(booking, (bookedOf.get(s) ?? plan.times).landing)),
+      row(wire, 'Plan', booked(booking, (live.plan(planned(s))?.times ?? plan.times).landing)),
     ] : [],
   };
 }

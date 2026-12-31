@@ -122,8 +122,11 @@ public sealed partial class FlightSession
             _topKt = _roll is not null || speed >= _stageRules.TakeOffRollKt ? _topKt is { } top ? Math.Max(top, speed) : null : 0;
         var rejected = ground?.Rejected is { } now && now != before?.Rejected ? now : null;
         if (rejected is not null)
+        {
+            _rejections = null;
             _recorder.AddEvent(rejected.Ended ?? at, EventKind.TakeOffRejected, flight.State.Segment,
                 new RejectedRoll(rejected.Began, _topKt is { } kt ? Math.Round(kt, 1) : null, _roll?.Runway?.Name, _roll?.Runway?.Airport).ToDetail());
+        }
         _roll = ground?.Now is { Part: GroundPart.TakeOffRoll } roll ? _roll ?? (roll.Since, _placeNow is { Kind: PlaceKind.Runway } ? _placeNow : null) : null;
         return rejected is not null;
     }
@@ -132,6 +135,26 @@ public sealed partial class FlightSession
     private static IReadOnlyList<RejectedView>? RejectedOf(IReadOnlyList<EventRow> events, IReadOnlyList<TrackRow> rows) =>
         events.Where(e => e is { Kind: EventKind.TakeOffRejected, Segment: 0 }).Select(e => RejectedRoll.Of(e) is { } roll
             ? new RejectedView(e.At, ReadWhole(roll.Began, e.At, rows) ? roll.TopKt : null, roll.Runway) : new(e.At, null, null)).ToList() is { Count: > 0 } all ? all : null;
+
+    private ((string Flight, int Stages, int Segment) Of, IReadOnlyList<DateTimeOffset>? At)? _rejections;
+
+    /// <summary>From the kept events, as the debrief has them. Read again only with a new stage, an answered question or another rejection.</summary>
+    private IReadOnlyList<DateTimeOffset>? RejectionsOf(StoredFlight flight)
+    {
+        var of = (flight.Id, flight.Stages.Count(s => s.Segment == 0), flight.State.Segment);
+        if (_rejections is { } held && held.Of == of) return held.At;
+        try
+        {
+            IReadOnlyList<EventRow> events = [.. _recorder.Store.LoadEvents(flight.Id), .. flight.Id == _flight?.Id ? _recorder.UnsavedEvents : []];
+            var at = events.Where(e => e is { Kind: EventKind.TakeOffRejected, Segment: 0 }).Select(e => e.At).Distinct().Order().ToList();
+            _rejections = (of, at.Count > 0 ? at : null);
+        }
+        catch (StoreException)
+        {
+            return null;
+        }
+        return _rejections?.At;
+    }
 
     /// <summary>The highest speed is known only of a roll that was read second by second from its beginning.</summary>
     private static bool ReadWhole(DateTimeOffset? began, DateTimeOffset ended, IReadOnlyList<TrackRow> rows)

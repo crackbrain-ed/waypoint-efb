@@ -5,6 +5,7 @@ import { ask, reasonText, simNotLinkedYet, stageName } from '../viewModel.ts';
 import { altitudeText, degreesText, durationText, formatNumber, formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import type { StageButtons } from './buttons.ts';
+import { forkOf, forksOf, restsAt } from './fork.ts';
 import { headOf } from './head.ts';
 import { lineOf } from './line.ts';
 import { AT_STAND, DOWN, IN, OUT, TAXI_IN, TAXI_OUT, type Place } from './linePlace.ts';
@@ -81,8 +82,8 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
     row('int.board', what, why), row('int.board', 'Resume flight', resumeNote(i)),
   ] };
   const far = i.elsewhere;
-  const shape = lastStage(i.stageBefore), last = page.last?.flight === flight ? page.last : null, place: Place = { at: last?.at ?? shape.at, placed: false };
-  const line = lineOf(s, page, place, { camera: shape.camera, ground: shape.ground, along: null }), end = { label: 'End as incomplete', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
+  const shape = lastStage(i.stageBefore), last = page.last?.flight === flight && (page.last.forks ?? 0) === forksOf(s) ? page.last : null, place: Place = { at: last?.at ?? restsAt(s, shape.at), placed: false };
+  const line = { ...lineOf(s, page, place, { camera: shape.camera, ground: shape.ground, along: null }), fork: forkOf(s, i.stageBefore === 'prepare', { page }) }, end = { label: 'End as incomplete', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
   // The core refuses an answer to a question that is another one by now, so the one that is shown goes with it.
   return {
     key: `${flight} ${i.at} ${i.cause} ${i.resumeWaiting} ${!!far}`,

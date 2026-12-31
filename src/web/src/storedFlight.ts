@@ -15,7 +15,7 @@ export function storedFlight(s: Snapshot, d: Debrief): Snapshot {
     stage: { ...s.stage, id: 'onStand' }, values: { ...s.values, simTime: undefined, aircraft: { value: d.type?.name ?? d.aircraft, at: null, state: 'ok' } },
     flight: {
       id: d.id, status: 'completed', startedAt: d.startedAt, endedAt: d.endedAt, active: false, start: d.start, figures: f, profile: d.profile, plan: plan ?? null,
-      stages: [...seen('cruise', d.topOfClimbAt), ...seen('descent', d.topOfDescentAt)], values: { callsign: none, airline: none, aircraftType: none, registration: none, network: none }, asks: [], network: null, keptPlaces: d.keptPlaces,
+      stages: [...seen('cruise', d.topOfClimbAt), ...seen('descent', d.topOfDescentAt)], values: { callsign: none, airline: none, aircraftType: none, registration: none, network: none }, asks: [], network: null, keptPlaces: d.keptPlaces, rejections: d.rejected?.map((r) => r.at), goArounds: d.goArounds, goingTo: d.goingTo,
     },
   } as unknown as Snapshot;
 }

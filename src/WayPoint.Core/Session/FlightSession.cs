@@ -1921,6 +1921,7 @@ public sealed partial class FlightSession
             OffSince = _off.View(quiet),
             Altimeter = _altimeter,
             Ground = GroundOf(flight, now)?.Now is { } part ? part with { Way = part.Part == GroundPart.TaxiOut ? flight.State.Way?.Shown : null } : null, Rejected = GroundOf(flight, now)?.Rejected,
+            Rejections = RejectionsOf(flight), GoArounds = GoArounds(flight),
             AirportPlace = PlaceView(flight, now), KeptPlaces = KeptPlaces(flight),
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),

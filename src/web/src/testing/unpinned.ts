@@ -44,8 +44,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.needs': [S, 'Snapshot.Needs'],
   // No pinned flight has a place that was read.
   'live.airportPlace': [S, 'FlightView.AirportPlace'], 'live.keptPlaces': [S, 'FlightView.KeptPlaces'],
-  // No pinned flight has a rejected take-off.
-  'live.rejected': [S, 'FlightView.Rejected'], 'live.afterRejected': [S, 'FlightView.AfterRejected'],
+  // No pinned flight has a rejected take-off or a go-around.
+  'live.rejections': [S, 'FlightView.Rejections'], 'live.goArounds': [S, 'FlightView.GoArounds'], 'live.afterRejected': [S, 'FlightView.AfterRejected'],
   // Nor an emergency.
   'live.emergency': [S, 'FlightView.Emergency'], 'live.afterEmergency': [S, 'FlightView.AfterEmergency'],
   // Every flight of the pins goes to its destination.

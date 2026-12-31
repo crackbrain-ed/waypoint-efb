@@ -2564,18 +2564,28 @@
      "state": "done"
     },
     {
+     "id": "turn",
+     "at": 3.7069387755102046,
+     "icon": "return",
+     "label": "Turned back",
+     "note": null,
+     "time": "10:14Z",
+     "state": "done",
+     "above": true
+    },
+    {
      "id": "ld",
-     "at": 12.5,
+     "at": 7.106938775510205,
      "icon": "landing",
      "label": "Landing",
      "above": false,
-     "note": null,
+     "note": "XEXA",
      "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiIn",
-     "at": 13.5,
+     "at": 8.106938775510205,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
@@ -2585,7 +2595,7 @@
     },
     {
      "id": "on",
-     "at": 15.5,
+     "at": 10.106938775510205,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -2595,7 +2605,7 @@
     }
    ],
    "start": -1,
-   "own": null,
+   "own": "turn",
    "heights": [
     [
      0,
@@ -2606,7 +2616,19 @@
      0
     ],
     [
+     3.3877551020408165,
+     0.3469387755102041
+    ],
+    [
      5.4,
+     1
+    ],
+    [
+     7.511111111111111,
+     1
+    ],
+    [
+     8.739393939393938,
      1
     ],
     [
@@ -2614,19 +2636,27 @@
      1
     ],
     [
-     12.5,
+     10.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     11.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     12.499999999999998,
      0
     ],
     [
-     15.5,
+     15.499999999999998,
      0
     ]
    ],
    "marks": [],
    "winds": [
     {
-     "from": 6.80565371024735,
-     "to": 7.80565371024735,
+     "from": 4.506938775510204,
+     "to": 5.506938775510204,
      "kt": -28,
      "plan": false,
      "old": false,
@@ -2637,25 +2667,25 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.30565371024735,
+     "to": 5.006938775510204,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.30565371024735,
-     "to": 12.5,
+     "from": 5.006938775510204,
+     "to": 7.106938775510205,
      "kind": "aheadAtc",
      "label": null
     },
     {
-     "from": 12.5,
-     "to": 15.5,
+     "from": 7.106938775510205,
+     "to": 10.106938775510205,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": 7.30565371024735,
+    "at": 5.006938775510204,
     "placed": true,
     "pitch": 5.382716049382716,
     "type": "XTWN",
@@ -2663,10 +2693,26 @@
     "dim": false
    },
    "camera": {
-    "from": -0.4,
-    "to": 16.5,
-    "rise": 0.75
+    "from": -0.5930612244897953,
+    "to": 10.706938775510205,
+    "rise": 0.75,
+    "near": {
+     "from": 2.1069387755102045,
+     "to": 8.106938775510205,
+     "rise": 0.75
+    }
    },
+   "branches": [
+    {
+     "at": 3.7069387755102046,
+     "heights": [
+      [
+       7.106938775510205,
+       0
+      ]
+     ]
+    }
+   ],
    "words": {
     "states": {
      "ahead": "to come",
@@ -2684,11 +2730,93 @@
      "storms": "thunderstorms"
     },
     "likely": "likely"
+   },
+   "left": {
+    "from": 3.7069387755102046,
+    "to": 15.5,
+    "heights": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3.3877551020408165,
+      0.3469387755102041
+     ],
+     [
+      5.4,
+      1
+     ],
+     [
+      7.511111111111111,
+      1
+     ],
+     [
+      8.739393939393938,
+      1
+     ],
+     [
+      9.2,
+      1
+     ],
+     [
+      10.793103448275861,
+      0.3469387755102041
+     ],
+     [
+      11.931034482758621,
+      0.12244897959183673
+     ],
+     [
+      12.5,
+      0
+     ],
+     [
+      15.5,
+      0
+     ]
+    ],
+    "nodes": [
+     {
+      "id": "left-toc",
+      "at": 5.4,
+      "icon": "stage-cruise",
+      "label": "Top of climb",
+      "note": null,
+      "time": null,
+      "state": "ahead",
+      "above": true
+     },
+     {
+      "id": "left-tod",
+      "at": 9.2,
+      "icon": "stage-descent",
+      "label": "Top of descent",
+      "note": null,
+      "time": null,
+      "state": "ahead",
+      "above": true
+     },
+     {
+      "id": "left-ld",
+      "at": 12.5,
+      "icon": "landing",
+      "label": "Landing",
+      "note": "XEXB",
+      "time": null,
+      "state": "ahead",
+      "above": false
+     }
+    ]
    }
   },
   "label": "The flight from XEXA back to XEXA as one line, 35 NM to go",
   "list": [
-   "The aircraft is between Take-off and Landing",
+   "The aircraft is between Turned back and Landing",
    "Wind at the aircraft: tailwind 28 kt"
   ],
   "around": {
@@ -2868,7 +2996,7 @@
      },
      "first": true,
      "city": "off",
-     "onLine": 12.5,
+     "onLine": 7.106938775510205,
      "drawing": "airfield"
     }
    ],
@@ -3316,18 +3444,28 @@
      "state": "done"
     },
     {
+     "id": "turn",
+     "at": 6.812525252525252,
+     "icon": "divert",
+     "label": "Diverted",
+     "note": null,
+     "time": "10:23Z",
+     "state": "done",
+     "above": true
+    },
+    {
      "id": "ld",
-     "at": 12.5,
+     "at": 10.212525252525252,
      "icon": "landing",
      "label": "Landing",
      "above": false,
-     "note": null,
+     "note": "XEXC",
      "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiIn",
-     "at": 13.5,
+     "at": 11.212525252525252,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
@@ -3337,7 +3475,7 @@
     },
     {
      "id": "on",
-     "at": 15.5,
+     "at": 13.212525252525252,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -3347,7 +3485,7 @@
     }
    ],
    "start": -1,
-   "own": null,
+   "own": "turn",
    "heights": [
     [
      0,
@@ -3358,12 +3496,32 @@
      0
     ],
     [
+     3.3877551020408165,
+     0.3469387755102041
+    ],
+    [
      5.4,
+     1
+    ],
+    [
+     7.511111111111112,
+     1
+    ],
+    [
+     8.739393939393938,
      1
     ],
     [
      9.2,
      1
+    ],
+    [
+     10.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     11.931034482758623,
+     0.12244897959183673
     ],
     [
      12.5,
@@ -3377,8 +3535,8 @@
    "marks": [],
    "winds": [
     {
-     "from": 6.751540041067762,
-     "to": 7.751540041067762,
+     "from": 7.497140637140636,
+     "to": 8.497140637140635,
      "kt": -30,
      "plan": false,
      "old": false,
@@ -3389,25 +3547,25 @@
    "stretches": [
     {
      "from": -1,
-     "to": 7.251540041067762,
+     "to": 7.997140637140636,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 7.251540041067762,
-     "to": 12.5,
+     "from": 7.997140637140636,
+     "to": 10.212525252525252,
      "kind": "aheadAtc",
      "label": null
     },
     {
-     "from": 12.5,
-     "to": 15.5,
+     "from": 10.212525252525252,
+     "to": 13.212525252525252,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": 7.251540041067762,
+    "at": 7.997140637140636,
     "placed": true,
     "pitch": 2.5,
     "type": "XTWN",
@@ -3415,10 +3573,26 @@
     "dim": false
    },
    "camera": {
-    "from": 4.4,
-    "to": 16.5,
-    "rise": 0.75
+    "from": 2.5125252525252524,
+    "to": 13.812525252525251,
+    "rise": 0.75,
+    "near": {
+     "from": 5.212525252525252,
+     "to": 11.212525252525253,
+     "rise": 0.75
+    }
    },
+   "branches": [
+    {
+     "at": 6.812525252525252,
+     "heights": [
+      [
+       10.212525252525252,
+       0
+      ]
+     ]
+    }
+   ],
    "words": {
     "states": {
      "ahead": "to come",
@@ -3436,11 +3610,83 @@
      "storms": "thunderstorms"
     },
     "likely": "likely"
+   },
+   "left": {
+    "from": 6.812525252525252,
+    "to": 17.512525252525254,
+    "heights": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3.3877551020408165,
+      0.3469387755102041
+     ],
+     [
+      5.4,
+      1
+     ],
+     [
+      7.511111111111111,
+      1
+     ],
+     [
+      8.739393939393938,
+      1
+     ],
+     [
+      9.2,
+      1
+     ],
+     [
+      11.764667363288053,
+      0.3469387755102041
+     ],
+     [
+      13.596572622779522,
+      0.12244897959183673
+     ],
+     [
+      14.512525252525254,
+      0
+     ],
+     [
+      17.512525252525254,
+      0
+     ]
+    ],
+    "nodes": [
+     {
+      "id": "left-tod",
+      "at": 9.2,
+      "icon": "stage-descent",
+      "label": "Top of descent",
+      "note": null,
+      "time": null,
+      "state": "ahead",
+      "above": true
+     },
+     {
+      "id": "left-ld",
+      "at": 14.512525252525254,
+      "icon": "landing",
+      "label": "Landing",
+      "note": "XEXB",
+      "time": null,
+      "state": "ahead",
+      "above": false
+     }
+    ]
    }
   },
-  "label": "The flight from XEXA to XEXC as one line, 60 NM to go",
+  "label": "The flight from XEXA to XEXC as one line, diverted, 60 NM to go",
   "list": [
-   "The aircraft is between Top of climb and Landing",
+   "The aircraft is between Diverted and Landing",
    "Wind at the aircraft: tailwind 30 kt"
   ],
   "around": {
@@ -3695,7 +3941,7 @@
      },
      "first": true,
      "city": "off",
-     "onLine": 12.5,
+     "onLine": 10.212525252525252,
      "drawing": "airfield"
     }
    ],
@@ -4208,18 +4454,28 @@
      "state": "done"
     },
     {
+     "id": "turn",
+     "at": 10.10655172413793,
+     "icon": "return",
+     "label": "Turned back",
+     "note": null,
+     "time": "10:32Z",
+     "state": "done",
+     "above": true
+    },
+    {
      "id": "ld",
-     "at": 12.5,
+     "at": 13.50655172413793,
      "icon": "landing",
      "label": "Landing",
      "above": false,
-     "note": null,
+     "note": "XEXA",
      "time": null,
      "state": "ahead"
     },
     {
      "id": "taxiIn",
-     "at": 13.5,
+     "at": 14.50655172413793,
      "icon": "stage-taxi-in",
      "label": "Taxi in",
      "above": false,
@@ -4229,7 +4485,7 @@
     },
     {
      "id": "on",
-     "at": 15.5,
+     "at": 16.50655172413793,
      "icon": "on-blocks",
      "label": "On blocks",
      "above": false,
@@ -4239,7 +4495,7 @@
     }
    ],
    "start": -1,
-   "own": null,
+   "own": "turn",
    "heights": [
     [
      0,
@@ -4250,12 +4506,32 @@
      0
     ],
     [
+     3.3877551020408165,
+     0.3469387755102041
+    ],
+    [
      5.4,
+     1
+    ],
+    [
+     7.511111111111111,
+     1
+    ],
+    [
+     8.739393939393938,
      1
     ],
     [
      9.2,
      1
+    ],
+    [
+     10.793103448275861,
+     0.3469387755102041
+    ],
+    [
+     11.93103448275862,
+     0.12244897959183673
     ],
     [
      12.5,
@@ -4269,8 +4545,8 @@
    "marks": [],
    "winds": [
     {
-     "from": 9.89041095890411,
-     "to": 10.89041095890411,
+     "from": 10.906551724137929,
+     "to": 11.906551724137929,
      "kt": -19,
      "plan": false,
      "old": false,
@@ -4281,25 +4557,25 @@
    "stretches": [
     {
      "from": -1,
-     "to": 10.39041095890411,
+     "to": 11.406551724137929,
      "kind": "flown",
      "label": null
     },
     {
-     "from": 10.39041095890411,
-     "to": 12.5,
+     "from": 11.406551724137929,
+     "to": 13.50655172413793,
      "kind": "aheadAtc",
      "label": null
     },
     {
-     "from": 12.5,
-     "to": 15.5,
+     "from": 13.50655172413793,
+     "to": 16.50655172413793,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": 10.39041095890411,
+    "at": 11.406551724137929,
     "placed": true,
     "pitch": -1,
     "type": "XTWN",
@@ -4307,10 +4583,26 @@
     "dim": false
    },
    "camera": {
-    "from": 8.7,
-    "to": 16.5,
-    "rise": 0.75
+    "from": 5.80655172413793,
+    "to": 17.10655172413793,
+    "rise": 0.75,
+    "near": {
+     "from": 8.50655172413793,
+     "to": 14.50655172413793,
+     "rise": 0.75
+    }
    },
+   "branches": [
+    {
+     "at": 10.10655172413793,
+     "heights": [
+      [
+       13.50655172413793,
+       0
+      ]
+     ]
+    }
+   ],
    "words": {
     "states": {
      "ahead": "to come",
@@ -4328,11 +4620,73 @@
      "storms": "thunderstorms"
     },
     "likely": "likely"
+   },
+   "left": {
+    "from": 10.10655172413793,
+    "to": 20.80655172413793,
+    "heights": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      0
+     ],
+     [
+      3.3877551020408165,
+      0.3469387755102041
+     ],
+     [
+      5.4,
+      1
+     ],
+     [
+      7.511111111111111,
+      1
+     ],
+     [
+      8.739393939393938,
+      1
+     ],
+     [
+      9.2,
+      1
+     ],
+     [
+      12.315268047434284,
+      0.3469387755102041
+     ],
+     [
+      15.976123831903383,
+      0.12244897959183673
+     ],
+     [
+      17.80655172413793,
+      0
+     ],
+     [
+      20.80655172413793,
+      0
+     ]
+    ],
+    "nodes": [
+     {
+      "id": "left-ld",
+      "at": 17.80655172413793,
+      "icon": "landing",
+      "label": "Landing",
+      "note": "XEXB",
+      "time": null,
+      "state": "ahead",
+      "above": false
+     }
+    ]
    }
   },
   "label": "The flight from XEXA back to XEXA as one line, 35 NM to go",
   "list": [
-   "The aircraft is between Top of descent and Landing",
+   "The aircraft is between Turned back and Landing",
    "Wind at the aircraft: tailwind 19 kt"
   ],
   "around": {
@@ -4510,7 +4864,7 @@
      },
      "first": true,
      "city": "off",
-     "onLine": 12.5,
+     "onLine": 13.50655172413793,
      "drawing": "airfield"
     }
    ],

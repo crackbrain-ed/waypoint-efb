@@ -39,7 +39,7 @@ export type GoingPress = 'yes' | 'no' | 'other' | 'undo';
 /** `at`: when it was seen. It names the question that a yes or a no answers. */
 export interface GoingAsk { kind: GoingKind; airport: string; name: string | null; at: string; answers: ('yes' | 'other' | 'no')[] }
 /** Where the pilot said it goes. `seenAt` is null where they said it first. */
-export interface GoingTo { kind: GoingKind; airport: string; name: string | null; booked: string; seenAt: string | null; saidAt: string }
+export interface GoingTo { kind: GoingKind; airport: string; name: string | null; booked: string; seenAt: string | null; saidAt: string; /** The stage it was in then. */ stage?: string }
 
 export interface LastSeen {
   at: string;
@@ -171,6 +171,8 @@ export interface Debrief {
   approach?: Approach | null;
   /** The take-offs that were rejected, oldest first. `topKt` is null unless the whole roll was read, `runway` where it was not read. */
   rejected?: { at: string; topKt: number | null; runway: string | null }[];
+  /** As `goArounds` of the flight. */
+  goArounds?: (string | null)[];
   /** Null where its end was not seen. */
   emergencies?: { from: string; to: string | null; by: Emergency['by'] }[];
   /** As `keptPlaces` of the flight. */
@@ -1251,6 +1253,10 @@ export interface Snapshot {
     ground?: GroundPart;
     /** The last take-off rejected in this taxi out: when its roll began and when it was slow again. */
     rejected?: { began: string | null; ended: string | null };
+    /** When each take-off of the flight was rejected, oldest first. */
+    rejections?: string[];
+    /** When it climbed again out of each approach, oldest first; null where that was not seen. */
+    goArounds?: (string | null)[];
     /** It is quiet as the minutes after a rejected take-off still run. */
     afterRejected?: true;
     /** While an emergency is on. `none`: why no airport is told. */

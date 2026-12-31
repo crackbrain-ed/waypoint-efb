@@ -89,8 +89,11 @@ public sealed class QuietTests : IDisposable
     public void Down_soon_after_a_go_around_nothing_of_the_end_is_late()
     {
         Reach("approach");
+        Assert.Null(_rig.Now.Flight!.GoArounds);
+        var low = _rig.T;
         To(4_000);
         Assert.Equal((S.Climb, true), (_rig.Now.Stage.Id, Quiet));
+        Assert.InRange(Assert.Single(_rig.Now.Flight!.GoArounds!)!.Value, Support.At(low), Support.At(_rig.T));
         var around = _rig.T;
         To(520, 60);
         Rolls(5, 120);

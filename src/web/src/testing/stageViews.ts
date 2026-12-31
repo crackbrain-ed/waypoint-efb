@@ -45,6 +45,7 @@ export function setting(s: Snapshot, a: Partial<AltimeterSetting>): Snapshot {
 export function around(s: Snapshot): Snapshot {
   s.stage.id = 'climb';
   s.flight!.stages = [...s.flight!.stages.filter((e) => e.id !== 'climb'), { id: 'climb', at: s.now, repeat: true }];
+  s.flight!.goArounds = [s.now];
   Object.assign(s.values!.verticalSpeed!, { value: 2100 });
   return s;
 }
@@ -113,7 +114,16 @@ function left(s: Snapshot, kind: AirportPlace['kind'], name: string | null, part
   return s;
 }
 const onStand = (s: Snapshot): Snapshot => { s.flight!.airportPlace = { kind: 'stand', name: 'Parking 25', airport: 'XEXA' }; return s; };
-const rejected = (s: Snapshot): Snapshot => { Object.assign(s.flight!, { rejected: { began: null, ended: s.now }, quiet: true, afterRejected: true }); return s; };
+/** Its take-offs were rejected so many minutes ago, the last one a moment ago where nothing is said. */
+export const rejected = (s: Snapshot, ...ago: number[]): Snapshot => { const at = (ago.length ? ago : [0]).map((m) => new Date(Date.parse(s.now) - m * 60000).toISOString()); Object.assign(s.flight!, { rejected: { began: null, ended: at.at(-1) }, rejections: at, ...(ago.at(-1) ? {} : { quiet: true, afterRejected: true }) }); return s; };
+/** Off blocks from Parking 25, a rejected take-off, and at a stand again. */
+export function returned(s: Snapshot): Snapshot {
+  const ago = (m: number) => new Date(Date.parse(s.now) - m * 60000).toISOString(), stand = (stage: 'taxiOut' | 'prepare', m: number, name: string) => ({ stage, at: ago(m), name, airport: 'XEXA', rollBegan: null });
+  s.flight!.figures.offBlocksAt = ago(24);
+  s.flight!.keptPlaces = [stand('taxiOut', 24, 'Parking 25'), stand('prepare', 1, 'Parking 12')];
+  s.flight!.airportPlace = { kind: 'stand', name: 'Parking 12', airport: 'XEXA' };
+  return rejected(s, 9);
+}
 /** The same flight with its plan made in pounds, in whole figures there; the core's own sentence is in them too. */
 export function inPounds(s: Snapshot): Snapshot {
   const kg = (lb: number) => lb * 0.45359237, { plan, loading, place, brief } = s.flight!;
@@ -160,6 +170,8 @@ export const stageViews = {
     climb: () => [stations(load('vatsim-climb')), false],
     pushback: () => [pushed(out()), false], tug: () => [left(out(), 'none', null, 'pushback'), false],
     linedUp: () => { const s = left(out(), 'runway', 'Runway 16', 'linedUp'); s.values.groundSpeed!.value = 0; return [s, false]; }, rejected: () => [rejected(left(out(), 'runway', 'Runway 16', 'taxiOut')), false],
+    again: () => { const s = rejected(left(out(), 'runway', 'Runway 16', 'linedUp'), 14, 6); s.flight!.figures.offBlocksAt = s.flight!.keptPlaces![0].at = new Date(Date.parse(s.now) - 25 * 60000).toISOString(); s.values.groundSpeed!.value = 0; return [s, false]; },
+    returned: () => [returned(load('plan-ready')), false],
     descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [left(landed(only(load('vatsim-taxi-in'))), 'taxiway', 'Taxiway H', 'taxiIn', 'XEXB'), false],
     warned: () => [rough(stations(load('vatsim-descent'))), false],
     altimeter: () => [setting(stations(load('vatsim-climb')), { wrong: 'setStandard' }), false],

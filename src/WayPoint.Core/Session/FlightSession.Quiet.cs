@@ -66,6 +66,13 @@ public sealed partial class FlightSession
     private double? FieldFt() => _detector?.Stage == FlightStage.Descent || (_flight is { } flight && WentAroundAt(flight) is not null)
         ? PlanFlown?.Destination.ElevationFt : _departureAltitudeFt ?? Plan?.Picked?.Origin.ElevationFt;
 
+    /// <summary>What was read under an open question may be another flight's.</summary>
+    private static IReadOnlyList<DateTimeOffset?>? GoArounds(StoredFlight flight)
+    {
+        var rows = flight.Stages.Standing().Where(r => r is { Segment: 0, Stage: not null }).ToList();
+        return rows.Where((r, i) => i > 0 && r.Stage == FlightStage.Climb && rows[i - 1].Stage == FlightStage.Approach).Select(r => r.At).ToList() is { Count: > 0 } all ? all : null;
+    }
+
     private static DateTimeOffset? WentAroundAt(StoredFlight flight)
     {
         var rows = flight.Stages;

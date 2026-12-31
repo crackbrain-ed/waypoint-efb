@@ -36,8 +36,8 @@ interface Drawn {
 /** A figure, or a short sign in its place. */
 export type StageValue = Drawn & (({ figure: string; unit?: string; sign?: undefined } & Good) | { figure: null; unit?: undefined; state: 'sign'; sign: string });
 
-/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). `near`: the approach on which it has come near the landing. */
-export interface LastPlace { flight: string; at: number; near?: number }
+/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). `near`: the approach on which it has come near the landing. `forks`: how often the flight had left its line; `drawn`: where it was drawn then. */
+export interface LastPlace { flight: string; at: number; near?: number; forks?: number; drawn?: number }
 /** What the page knows beside the snapshot. `lost`: it has no connection to the core. */
 export interface Page {
   lost: boolean; last?: LastPlace | null;

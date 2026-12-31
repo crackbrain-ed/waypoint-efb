@@ -210,6 +210,12 @@ test('risk 2: without a landing rate no large figure is made up, and the sentenc
   assert.ok(!JSON.stringify([t.values, belowOf(loadDebrief('cant-tell'), false).touch]).match(/"0( |")/), 'never a 0');
 });
 
+test('a flight that was rejected and never flew says so once, and tells no landing', () => {
+  const { told, debrief } = debriefViews.returned(), t = top(told, {}, debrief, false);
+  assert.equal(t.sentence!.text, "This flight didn't take off.");
+  assert.ok(!value(t, 'deb.stable') && !value(t, 'deb.land')?.figure && !/landing was/.test(JSON.stringify([t.sentence, t.values])));
+});
+
 test('without G the rate is the large figure, with its place in the band', () => {
   const s = debriefViews.done().told, d = whole((x) => { x.figures.touchdown!.g = null; });
   s.flight!.figures.touchdown!.g = null;
@@ -240,7 +246,7 @@ test('risk 4: where the next flight also disconnects, the sentence says it and t
 
 test('a flight that did not end as planned says so first, with the airport it ended at', () => {
   const said = (ended: Debrief['ended']) => top('vatsim-cruise', {}, whole((d) => { d.ended = ended; }), false).sentence!;
-  assert.deepEqual([said({ kind: 'returned', airport: 'XEXA' }).text, said({ kind: 'diverted', airport: 'XEXC' }).text, said({ kind: 'awayFromAirport', airport: null }).text], ['Returned to XEXA.', 'Diverted to XEXC.', 'Landed away from any airport.']);
+  assert.deepEqual([said({ kind: 'returned', airport: 'XEXA' }).text, said({ kind: 'diverted', airport: 'XEXC' }).text, said({ kind: 'awayFromAirport', airport: null }).text], ['Turned back to XEXA.', 'Diverted to XEXC.', 'Landed away from any airport.']);
   assert.equal(said({ kind: 'diverted', airport: 'XEXC' }).second, said(undefined).text, 'what the debrief found stays');
   assert.deepEqual([said({ kind: 'stoppedAfterLanding', airport: 'XEXB' }).text, said({ kind: 'stoppedAfterLanding', airport: null }).text], ['Stopped after landing at XEXB.', 'Stopped after landing.']);
   // Stopped in the air the line ends where it was last seen, short of a landing.

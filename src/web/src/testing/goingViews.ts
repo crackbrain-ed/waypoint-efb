@@ -15,7 +15,7 @@ export function asked(kind: GoingKind, name = 'vatsim-climb'): Snapshot {
 /** The arrival is the new airport's from then on; the plan stays the booked one. */
 export function goes(kind: GoingKind, name = 'vatsim-climb', left = 7): Snapshot {
   const s = load(name), f = s.flight!, airport = AIRPORT[kind], { departure } = f.weather!, net = f.network!;
-  f.goingTo = { kind, airport, name: NAME[kind], booked: 'XEXB', seenAt: minutes(s, -2), saidAt: minutes(s, -1) };
+  f.goingTo = { kind, airport, name: NAME[kind], booked: 'XEXB', seenAt: minutes(s, -2), saidAt: minutes(s, -1), stage: s.stage.id! };
   f.weather = { departure, arrival: { ...departure!, icao: airport, text: `${airport} 100950Z 25008KT 9999 -RA FEW012 BKN025 07/04 Q1009`, source: 'sim', letter: null, report: { ...departure!.report!, qnhHpa: 1009 } } } as typeof f.weather;
   f.network = { ...net, arrival: { ...net.arrival!, icao: airport, atis: { ...net.arrival!.atis, landing: ['16'], departure: ['16'], letter: 'C' }, online: [], plannedRunway: null } } as typeof f.network;
   if (f.place && !('cantTell' in f.place)) {

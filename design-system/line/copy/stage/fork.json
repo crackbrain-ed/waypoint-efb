@@ -1,0 +1,10 @@
+[
+  "Rejected",
+  "Go-around",
+  "Turned back",
+  "Diverted",
+  { "says": "turned back", "why": "In the label of the line, after a comma." },
+  { "says": "a rejected take-off", "why": "In the label of the line, after \"after\"." },
+  { "says": "rejected take-offs", "why": "In the label of the line, after \"after\" and a number." },
+  { "says": "a go-around", "why": "In the label of the line, after \"after\"." }
+]

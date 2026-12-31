@@ -141,7 +141,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const low = useLowPhone(), smallPc = useSmallPc(), one = note && noted(note, phone, stop), links = one && [...one.outs.on, ...one.outs.without, ...one.outs.stop], apart = questions && !low && stop ? [{ kind: 'link' as const, ...stop }] : [];
   const waiting = !!act && !moves?.work && !!(note?.filled ?? questions?.some((q) => q.note.filled));
   const actions = one ? [...(hasPresses(one, phone) ? [<StepNote key="presses" {...one} part="presses" />] : []), ...(sentence || phone ? [] : links!.map((b) => pressed({ kind: 'link', ...b })))] : [...buttons, ...apart].map(pressed);
-  const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
+  const nodes = line.nodes.map((n) => ({ ...n, press: stops[n.id] && { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
   const asked = sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />;
   return (
     <div className="wl-root" data-act={act}>
