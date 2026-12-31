@@ -50,6 +50,12 @@
   "dis.step",
   "dis.type",
   "dis.without",
+  "emg.near",
+  "emg.runway",
+  "emg.runway.length",
+  "emg.sign",
+  "emg.wind",
+  "emg.wind.age",
   "evt.foot",
   "evt.link",
   "first.found",
@@ -65,8 +71,8 @@
   "foot.vis",
   "foot.wind",
   "foot.zulu",
-  "going.booked",
   "going.said",
+  "going.sign",
   "hand.line",
   "head.callsign",
   "head.clock",
@@ -204,6 +210,10 @@
   "dis.startAnyway",
   "dis.startRest",
   "dis.values",
+  "emg.all",
+  "emg.next",
+  "emg.sign",
+  "emg.turn",
   "evt.open",
   "evt.site",
   "first.done",
@@ -271,6 +281,7 @@
   "going.no",
   "going.other",
   "going.say",
+  "going.sign",
   "going.undo",
   "going.yes",
   "hand.take",
@@ -345,8 +356,8 @@
   ]
  },
  "scenes": {
-  "pc": 504,
-  "device": 525,
+  "pc": 503,
+  "device": 524,
   "book": 0
  }
 }

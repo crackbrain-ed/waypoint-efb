@@ -1,4 +1,4 @@
-/* Layout only. */
+/* Layout only: the tabs, the parts of a tab under each other, the flights and the history, and the twelve columns of Insights. */
 @layer wl-pages {
   .wl-page-logbook__tabs { padding-bottom: var(--wl-space-6); }
   .wl-page-logbook__part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-10); }

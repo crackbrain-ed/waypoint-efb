@@ -39,7 +39,7 @@ export interface Told {
 
 /** The values with a time of the line, by the stop it is of. */
 const TIMES: Partial<Record<string, string>> = { 'dis.dep': 'off', 'std.off': 'off', 'txo.toff': 'to', 'air.tod': 'tod', 'air.eta': 'ld', 'txi.onb': 'on' };
-const question = (key: string, sentence: StageSentence, ways: StageButton[] = []): StageQuestion => ({ key, sentence, filled: null, quiet: null, ways, copies: [], wrong: false });
+export const question = (key: string, sentence: StageSentence, ways: StageButton[] = []): StageQuestion => ({ key, sentence, filled: null, quiet: null, ways, copies: [], wrong: false });
 
 export function drawingOf(s: Snapshot, page: Page, { says, list: stage, values: own, none, place, shape }: Told): StageDrawing {
   const line = goingLine(s, lineOf(s, page, place, shape)), gone = dropped(s), told = callOf(s), away = awayOf(s, page, line.aircraft.at), off = gone || !!away, call = off && !canAnswer(s) ? null : told, shows = !call && !gone && (!away || away.atc), atc = atcOf(s, page, shows), flight = live.flightId(s), fuel = own.find((v) => v?.wire === 'air.fuel');

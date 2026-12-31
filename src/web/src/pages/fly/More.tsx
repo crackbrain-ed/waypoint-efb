@@ -80,6 +80,7 @@ function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnd
         {more.flows && <Entry icon="flows" press="more.flows" onPress={then(onFlows)}>Change the start order in Flows</Entry>}
         {pinSet && <Entry icon="lock" press="more.lock" onPress={then(() => void actions.press('more.lock'))}>Lock</Entry>}
       </div>
+      {more.emergency && <div className="wl-menu wl-page-around__entries"><Entry icon="error" press="emg.turn" onPress={then(() => void actions.press('emg.turn', more.emergency!))}>{more.emergency.on ? 'Emergency' : 'End emergency'}</Entry></div>}
       {ending && (
         <div className="wl-menu wl-page-around__entries">
           {ending.kind === 'cancel' ? <Entry icon="x" press="more.cancel" onPress={then(() => onEnding(ending))}>Cancel this flight</Entry> : <Entry icon="stopped" press="more.end" onPress={then(() => onEnding(ending))}>End this flight</Entry>}

@@ -1,6 +1,6 @@
 // The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
 import {
-  postAnswer, postAppNotice, postCancel, postCompare, postDone, postGoing, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  postAnswer, postAppNotice, postCancel, postCompare, postDone, postEmergency, postGoing, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
   reportCalls, type UpdatePress,
 } from '../../answer.ts';
 import type { ReportKind } from '../../report.ts';
@@ -102,12 +102,18 @@ export const flight = {
 
   'more.cancel': { ...ofFlight, on: '"Cancel this flight", then its dialog', does: 'drop the flight; never a booking', send: ({ flight }: Flight) => postCancel(flight) },
   'more.end': { ...ofFlight, on: '"End this flight", then its dialog', does: 'keep it as incomplete', send: ({ flight }: Flight) => postPlan(flight, { type: 'endNow' }) },
+  // Free of the others, like a countdown's own: it can't wait.
+  'emg.turn': { on: '"Emergency" under "More"; button "End emergency" behind the sign', does: 'hold all that asks, sends or closes, or go on', who: 'all', snapshot: true, each: ({ flight, on }: Flight & { on: boolean }) => `${flight} ${on}`, send: ({ flight, on }: Flight & { on: boolean }) => postEmergency(flight, on) },
+  'emg.sign': { on: '"Emergency", before "More"', does: 'open who said it and when', who: 'all' },
+  'emg.next': { on: 'Link "Next nearest", with its code', does: 'show the next airport', who: 'all' },
+  'emg.all': { on: 'Link "Show everything"; "Nearest airport"', does: "show the stage's own page, or the nearest airport again", who: 'all' },
   'more.lock': { on: '"Lock"', does: 'lock now', who: 'all', send: async (_: void, session: Session) => session.lockNow() },
   'more.charts': { on: '"Charts"', does: "open the plan's charts", who: 'all', opens: 'yes', leads: ({ flight }: Flight) => ['charts', flight] },
   'more.open': { on: '"More", at the end of the head and of the bottom bar', does: 'open or close what is one press away around the flight', who: 'all' },
   'more.asks': { on: '"Asks and steps in this flight"', does: 'open their list', who: 'all' },
   'more.apps': { on: '"Apps"', does: 'open the list of the apps', who: 'all' },
-  'more.going': { on: '"Land at another airport"; then where it goes', does: 'open what can be said of the way', who: 'all' },
+  'going.sign': { on: '"Going back", before "More"', does: 'open who said it and when, and the way to the booked airport', who: 'all' },
+  'more.going': { on: '"Land at another airport"', does: 'open what can be said of the way', who: 'all' },
   'more.record': { on: '"Flight record"', does: 'open the list of the stages', who: 'all' },
   'more.key': { on: '"Paste a new key", where the key for the real flights was refused', does: 'go to the field for it in Settings', who: 'pc' },
   'more.flows': { on: '"Change the start order in Flows"', does: 'go to Flows', who: 'all' },

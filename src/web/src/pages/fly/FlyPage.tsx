@@ -4,8 +4,9 @@ import { DebriefContext } from '../../debriefPage.ts';
 import { simAsk, type ScreenStage } from '../../flightScreen.ts';
 import { ownEnded } from '../../stage/debrief/flight.ts';
 import { NOTHING_SEEN, saidBy, seenNow } from '../../seen.ts';
-import { flown, goingNote } from '../../stage/going.ts';
+import { flown } from '../../stage/going.ts';
 import { nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
+import { inEmergency } from '../../stage/emergency.ts';
 import { headOf } from '../../stage/head.ts';
 import { withWas } from '../../stage/was.ts';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
@@ -33,7 +34,7 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
   const was = useWas(told), drawing = useMemo(() => withWas(plain, was), [plain, was]);
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
   const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, lost, drawing.stage, actions, phone && asks.waits), around = useAround({ told, lost, still, actions }, drawing, events.foot, was, (asks.questions?.length ?? 0) > 2), { nodes } = picture.model;
-  const booked = goingNote(told), sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown, asks.note);
+  const sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown, asks.note);
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   return (
     <div className="wl-root" data-act={drawing.step?.act ?? undefined}>
@@ -50,7 +51,7 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
             // Rings leave the aircraft while a controller waits.
             activity={calls ? { kind: 'ask', work: true, from: picture.model.aircraft.at, to: picture.model.aircraft.at } : asks.activity} steps={asks.steps} apps={drawing.apps && { id: 'start', apps: drawing.apps, states: signWords }} route={drawing.route}>{around.under}</Line>,
           ...around.bands,
-          notes: booked ? [...events.notes, <span data-v="going.booked">{booked}</span>] : events.notes, tight: asks.tight, ...(asks.full && { pictures: undefined }),
+          notes: drawing.bare ? [] : events.notes, tight: asks.tight, ...(asks.full && { pictures: undefined }),
         }} />
       {more.drawn}{around.drawn}
       {online.menu}
@@ -64,14 +65,14 @@ export default function FlyPage(given: PageProps) {
   const props = { ...given, told: flown(given.told) };
   const { told, lost, last, front, instead } = props;
   // The names in its sentences come with the catalogue, after the first picture.
-  const names = useTools(), model = useMemo(() => stageModel(told, { lost, last: last.current, front: front.ask, later: front.later, acts: activities }), [told, lost, last, front.ask, front.later, names]);
+  const names = useTools(), model = useMemo(() => stageModel(told, { lost, last: last.current, front: front.ask, later: front.later, everything: front.everything, near: front.near, acts: activities }), [told, lost, last, front.ask, front.later, front.everything, front.near, names]);
   useEffect(() => { last.current = remember(told, model, last.current); }, [told, model, last]);
   // What wayPoint saw for itself, in a short message.
   const tell = useContext(ToastContext), seen = useRef(NOTHING_SEEN), asks = simAsk(told)?.flightId, sim = !!asks && asks !== front.later;
   useEffect(() => {
     const now = seenNow(seen.current, told, sim);
     seen.current = now.seen;
-    if (now.tell && !saidBy(now.tell, model.built ? model.sentence?.text : undefined)) tell(now.tell);
+    if (now.tell && !inEmergency(told) && !saidBy(now.tell, model.built ? model.sentence?.text : undefined)) tell(now.tell);
   }, [told, sim]);
   // The flight that has just ended: its debrief stands on the same line.
   const opened = useContext(DebriefContext), ended = ownEnded(told);

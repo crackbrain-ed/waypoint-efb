@@ -483,6 +483,49 @@
       {
        "type": "button",
        "class": "wl-menu__item",
+       "data-press": "emg.turn"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-error",
+           "xlink:href": "#wl-i-error"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Emergency"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
        "data-press": "more.end"
       },
       [
@@ -2372,6 +2415,49 @@
           },
           []
          ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "emg.turn"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-error",
+           "xlink:href": "#wl-i-error"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Emergency"
         ]
        ]
       ]

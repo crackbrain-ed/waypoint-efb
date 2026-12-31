@@ -45,7 +45,7 @@ public sealed partial class FlightSession
         if (_turn.Instead(plan, sample, _detector?.Stage, Around, AirportAt) is not var (back, icao)) return;
         KeepGoing(flight, new((going?.Asked ?? 0) + 1, new(back ? GoingKind.Back : GoingKind.Elsewhere, icao, now)), now);
 
-        IEnumerable<Airport> Around(double nm) => (Directory?.Near(sample.Latitude!.Value, sample.Longitude!.Value, nm) ?? []).Select(Directory!.Find).OfType<Airport>();
+        IEnumerable<Airport> Around(double nm) => Directory is { } list ? list.Near(sample.Latitude!.Value, sample.Longitude!.Value, nm).Select(list.Find).OfType<Airport>() : [];
     }
 
     /// <summary>The departure lies where the plan has it, which the list may not know.</summary>

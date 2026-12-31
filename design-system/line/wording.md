@@ -36,6 +36,7 @@ Two things are fixed. The one greeting stands on the first screen: "Hi Captain, 
 |---|---|---|---|
 | At the gate | has time, wants to see what is done and what is theirs | says each step once: what is at work, whose turn it is | "SimBrief generates the plan." |
 | Busy in the air | reads at a glance | shows values and says only what needs an act; from lining up to 10,000 ft, from 10,000 ft on the way down until the runway is left, and for 5 minutes after a rejected take-off or a go-around, it holds back what can wait and tells the newest of each kind afterwards. What can't wait comes at once: a controller's message, the top of descent, a wrong altimeter setting, a call back from a time away, a sign-in or a security check. Another runway or QNH at the destination on the way down comes at once too, on the page alone | "Top of descent in 2 min. Come back." |
+| Emergency | has no hand free | shows the nearest airport with what is known of it, and nothing that asks, counts or acts; the rest is told after it, then for 5 minutes only what can't wait. It calls no airport suitable and says how old a wind is | "Nothing is sent, closed or disconnected." |
 | Something wrong | wants to know what failed, what still holds, what to do | says these three, in this order, and nothing else | "Pegasus didn't start. Without Pegasus, no report will be sent." |
 | Done | wants the result | gives the value, never "Done" | "Report sent through Pegasus. Landing 180 ft/min, air time 1 h 05 min." |
 
@@ -197,6 +198,7 @@ These depend on the meaning, so the reviewer holds them.
 |---|---|---|
 | not read | error, failed | a source did not answer |
 | take-off rejected | aborted, failed, RTO | a take-off roll that ended on the runway: a fact with its time, never told as a fault |
+| emergency | mayday, distress | the pilot said it or the network showed squawk 7700: a fact with its times, in no score |
 | not recorded | missing | it is past and was not kept |
 | plan (tag) | planned value, expected | the value comes from the plan |
 | wayPoint doesn't know if | can't see whether | a sentence about what is not known; "Not known if" where room is short |

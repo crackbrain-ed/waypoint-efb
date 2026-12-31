@@ -63,6 +63,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     public bool Fresh(DateTimeOffset now) => _feedAt is { } at && now - at <= FreshFor;
     public bool OnlineNow(DateTimeOffset now) => Fresh(now) && _pilot is not null;
     public string? NetworkCallsign => _pilot?.Callsign;
+    /// <summary>What the pilot's own connection sends; null where that is not told.</summary>
+    public string? Transponder => _pilot?.Transponder;
     /// <summary>The ATC online by the last feed, and whether it is known where they are.</summary>
     public IReadOnlyList<Station> Atc { get; private set; } = [];
     public PlacesTold Places { get; private set; }

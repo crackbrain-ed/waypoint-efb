@@ -100,7 +100,7 @@ public sealed partial class SessionWorker
         var taken = _trackerTaken;
         var (watch, id, called, roles, flight) = await Command((s, now) =>
         {
-            var watch = _hasHand && s.TrackerWants(now, Elapsed()) ? s.TrackerWatch() : null;
+            var watch = Acts && s.TrackerWants(now, Elapsed()) ? s.TrackerWatch() : null;
             return (watch, s.TrackerId, s.TrackerName, watch is null ? null : s.TrackerOf(watch), s.TrackedFlight());
         });
         // No setting, no flight, nothing left to do: no process, log or window call.
@@ -120,7 +120,7 @@ public sealed partial class SessionWorker
             var gone = leaving || _busy.Contains(id);
             // The picked plan changed meanwhile: the look was matched against another flight and counts for nothing.
             var changed = !Equals(s.TrackedFlight(), flight);
-            var given = changed || !_hasHand ? null : s.TrackerTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
+            var given = changed || !Acts ? null : s.TrackerTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
                 gone ? new(WindowReach.NotRunning) : look, logAtLook);
             LogWhy(s);
             if (given is not { } next) return null;
@@ -215,7 +215,7 @@ public sealed partial class SessionWorker
         var (refused, tracker, called, held) = await Command((s, _) =>
         {
             var (known, tracker, called) = s.TrackerToOpen(id);
-            CommandResult? no = !_hasHand ? CommandResult.OtherHasHand : !known ? CommandResult.NoFlight : _plans?.Front is null || tracker is null ? CommandResult.ToolNotFound : null;
+            CommandResult? no = NoAct is { } not ? not : !known ? CommandResult.NoFlight : _plans?.Front is null || tracker is null ? CommandResult.ToolNotFound : null;
             if (no is null) Interlocked.Increment(ref _acts);
             return (no, tracker, called, s.HoldsFlight(id));
         });

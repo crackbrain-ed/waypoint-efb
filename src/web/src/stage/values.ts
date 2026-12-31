@@ -45,6 +45,8 @@ export interface Page {
   front?: string | null;
   /** The flight for which the pilot put the page's own ask for the sim away. */
   later?: string | null;
+  /** In an emergency: the flight whose whole page the pilot asked for, and the airport they went on to. */
+  everything?: string | null; near?: string | null;
   /** The map of the activities. Without it a step has its name and no small steps. */
   acts?: Activities;
 }

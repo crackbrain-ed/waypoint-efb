@@ -1,4 +1,4 @@
-/* The tab You and the page of a year. */
+/* The tab You and the page of a year: the heading, the figures with a note under each, the lines of the months and the marks, and the firsts. */
 @layer wl-pages {
   .wl-page-insights-you { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-16); }
   .wl-page-insights-you__top:focus-visible, .wl-page-insights-you__title:focus-visible { outline: none; }

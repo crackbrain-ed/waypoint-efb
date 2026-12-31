@@ -1,9 +1,10 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
 import type { EventsView } from '../events.ts';
-import type { AirportPlace, AltimeterSetting, AtcMessage, AtcRow, AtcSpan, GroundPart, Snapshot, Value } from '../state.ts';
+import type { AirportPlace, AltimeterSetting, AtcRow, AtcSpan, GroundPart, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
 import { quiet } from './beforeViews.ts';
+import { calling, emergencyViews } from './emergencyViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
 import { carriedViews } from './carriedViews.ts';
 import { flightEvents } from './eventsViews.ts';
@@ -12,6 +13,7 @@ import { missingViews } from './missingViews.ts';
 import { goingViews } from './goingViews.ts';
 import { load } from './snapshots.ts';
 import { startingViews } from './startingViews.ts';
+export { calling };
 
 function pause(s: Snapshot): Snapshot {
   s.sim.state = 'paused';
@@ -65,10 +67,6 @@ const only = (s: Snapshot): Snapshot => {
   return s;
 };
 const online = () => stations(load('vatsim-cruise'));
-export function calling(s: Snapshot, message: Partial<AtcMessage> = {}): Snapshot {
-  s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXC_CTR', frequency: '126.700', at: new Date(Date.parse(s.now) - 20000).toISOString(), text: 'XAMPLE1, contact me on 126.700 please.', ...message }];
-  return s;
-}
 export function droppedOut(s: Snapshot): Snapshot {
   const since = new Date(Date.parse(s.now) - 60000).toISOString();
   Object.assign(s.flight!, { offSince: since, canStepAway: undefined, away: { ...load('vatsim-away' as Parameters<typeof load>[0]).flight!.away!, since, callsign: 'XAMPLE1', type: 'XTWN', unasked: true, ifGone: 'files', fileByHand: false } });
@@ -178,7 +176,7 @@ export const stageViews = {
     unplaced: () => [unplaced(online()), false], offroute: () => [astray(online()), false],
   },
   missing: missingViews(online),
-  away: awayViews, going: goingViews,
+  away: awayViews, emergency: emergencyViews, going: goingViews,
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
   // The airports, with the invented stations on the way.
   foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),
