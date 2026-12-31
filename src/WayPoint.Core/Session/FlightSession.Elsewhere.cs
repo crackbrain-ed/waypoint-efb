@@ -126,8 +126,12 @@ public sealed partial class FlightSession
         }
     }
 
-    private FlightStage? LegNow(StoredFlight flight) => _detector?.Stage is not FlightStage.Climb and var stage ? stage
-        : flight.Stages.Standing().Any(r => r is { Segment: 0, Stage: FlightStage.Descent or FlightStage.Approach }) ? FlightStage.Descent : FlightStage.Climb;
+    private FlightStage? LegNow(StoredFlight flight)
+    {
+        if (_detector?.Stage is not FlightStage.Climb and var stage) return stage;
+        var told = flight.Stages.Standing().Where(r => r.Segment == 0).Select(r => r.Stage).ToHashSet();
+        return told.Contains(FlightStage.Descent) || told.Contains(FlightStage.Approach) ? FlightStage.Descent : told.Contains(FlightStage.Cruise) ? FlightStage.Cruise : FlightStage.Climb;
+    }
 
     /// <summary>Flown on to the booked destination after all, or landed at a third airport: what was said is over.</summary>
     private void FollowGoing(StoredFlight flight, GoingRecord going, GoingTo to, PlanSummary plan, SimSample sample, DateTimeOffset now)

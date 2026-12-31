@@ -179,6 +179,8 @@ test('landed at another airport without a word: the branch is there with the lan
   const near = gone('XEXC');
   Object.assign(near.flight!.place!, { toGoNm: 1.4 });
   assert.ok(!ids(drawn(near)).includes('turn'), 'at the booked airport it has arrived, whatever the ground is called');
+  Object.assign(near.flight!.place!, { toGoNm: null });
+  assert.ok(!ids(drawn(near)).includes('turn'), 'an airport of another name alone is no branch');
   assert.ok(back.aircraft.at >= drawn(stageViews.stages.taxiIn()[0]).aircraft.at, 'the landing is not a step back');
 });
 
@@ -304,6 +306,13 @@ test('interrupted after two rejections the flight stands where its line was, wit
   assert.ok(p.aircraft.at > p.nodes.at(-1)!.at && !p.aircraft.placed);
 });
 
+test('landed elsewhere without a word and interrupted in the taxi in, the branch stays and the aircraft is where it was', () => {
+  const s = gone('XEXC'), m = model(s), last = remember(s, m, null), end = live.planFixes(s)!.at(-1)!, i = live.interruption(load('interrupted-restart'))!;
+  const at = (latitude: number, page: LastPlace | null) => { const cut = structuredClone(s); Object.assign(cut.stage, { id: null }); Object.assign(cut.flight!, { status: 'interrupted', place: null, airportPlace: null, interruption: { ...i, stageBefore: 'taxiIn', landedAt: s.flight!.figures.landedAt, lastSeen: { ...i.lastSeen, latitude, longitude: end.lon } } }); return interruptedOf(cut, { lost: false, last: page })!.picture.model; };
+  for (const page of [last, null]) assert.ok(ids(at(end.lat! + 2, page)).includes('turn') && Math.abs(at(end.lat! + 2, page).aircraft.at - m.picture.model.aircraft.at) < 1e-9);
+  assert.ok(!ids(at(end.lat!, null)).includes('turn'));
+});
+
 test('leaving stands that were not read the line still goes on to the right, and a flight that then flew has its rejections in the debrief', () => {
   const s = taxi('taxiOut', 40, 20), f = s.flight!, before = taxi('taxiOut', 40, 20);
   f.keptPlaces = before.flight!.keptPlaces = [];
@@ -315,9 +324,14 @@ test('leaving stands that were not read the line still goes on to the right, and
   const { told, debrief } = debriefViews.rejected(), first = new Date(Date.parse(debrief.figures.offBlocksAt!) - 20 * 60000).toISOString();
   debrief.rejected![0].at = first;
   const p = pictureOf(pathOf(storedFlight(told, debrief), debrief, false), { from: 'XEXA', to: 'XEXB' }, null);
-  assert.deepEqual(ids(p.model).slice(0, 5), ['stand', 'rejected1', 'gateOut', 'off', 'taxiOut']);
+  assert.deepEqual(ids(p.model).slice(0, 5), ['standBefore', 'rejected1', 'gateOut', 'off', 'taxiOut']);
   assert.match(p.label, /after a rejected take-off$/);
   layouts(p.model);
+  // Rejected again after that stand, and back at one: each stop has its own name.
+  const never = debriefViews.returned();
+  never.debrief.rejected!.unshift({ ...never.debrief.rejected![0], at: new Date(Date.parse(never.debrief.figures.offBlocksAt!) - 20 * 60000).toISOString() });
+  const all = ids(pictureOf(pathOf(storedFlight(never.told, never.debrief), never.debrief, false), { from: 'XEXA', to: 'XEXB' }, null).model);
+  assert.ok(new Set(all).size === all.length && all[0] === 'standBefore' && all.at(-1) === 'stand', `${all}`);
 });
 
 /** The same evening for the same number. */

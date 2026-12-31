@@ -65,6 +65,19 @@ public sealed partial class GoingTests
     }
 
     [Fact]
+    public void Said_in_a_climb_to_a_higher_level_the_leg_is_the_cruise()
+    {
+        Begin();
+        UpTo(30000);
+        Fly(10, 90);
+        Assert.Equal(FlightStage.Cruise, Flight(_t).Stages[^1].Id);
+        Fly(2.5, 90, 2500);
+        Assert.Equal(FlightStage.Climb, Flight(_t).Stages[^1].Id);
+        Press(GoingPress.Other, "XEXA");
+        Assert.Equal(FlightStage.Cruise, Going!.Stage);
+    }
+
+    [Fact]
     public void Another_airport_is_said_unasked_and_an_unknown_one_is_refused()
     {
         Begin();
