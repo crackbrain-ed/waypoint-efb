@@ -30,7 +30,7 @@ export const always = {
   },
   'out.radar.show': { shows: 'Whether Radar is offered', reads: ['live.online', 'live.mayTrack'], shape: ['stage/ways.ts'], missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap' },
   'say.text': {
-    shows: 'The one sentence', reads: ['live.asks', 'live.goingAsk', 'live.hungAsk', 'live.goingTo', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.slew', 'live.simRate', 'live.staysOpen', 'live.afterRejected', 'live.loading', 'live.active'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
+    shows: 'The one sentence', reads: ['live.asks', 'live.goingAsk', 'live.hungAsk', 'live.trackerGone', 'live.goingTo', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.slew', 'live.simRate', 'live.staysOpen', 'live.afterRejected', 'live.loading', 'live.active'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
     missing: { says: 'no sentence' }, stale: { says: "wayPoint isn't answering." }, pace: 'step',
   },
   'going.sign': { shows: 'That the flight goes back or elsewhere', reads: ['live.goingTo'], shape: ['stage/going.ts'], missing: 'hide', pace: 'step' },

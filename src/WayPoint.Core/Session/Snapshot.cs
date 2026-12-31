@@ -261,6 +261,9 @@ public sealed record FlightView(
     /// <summary>The question whether MSFS crashed; null while there is none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public HungAskView? HungAsk { get; init; }
+    /// <summary>The tracker stopped running in flight; null while it runs, and while that is not known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TrackerGoneView? TrackerGone { get; init; }
     /// <summary>Null while it goes to the booked destination, as far as anybody said.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingToView? GoingTo { get; init; }

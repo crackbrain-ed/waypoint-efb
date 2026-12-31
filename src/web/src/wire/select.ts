@@ -202,6 +202,7 @@ export const live = {
   notHeadingThere: (s: Snapshot) => s.flight?.notHeadingThere,
   goingAsk: (s: Snapshot) => s.flight?.goingAsk,
   hungAsk: (s: Snapshot) => s.flight?.hungAsk,
+  trackerGone: (s: Snapshot) => s.flight?.trackerGone,
   goingTo: (s: Snapshot) => s.flight?.goingTo,
   plannedLevel: (s: Snapshot) => placed(s)?.plannedLevelFt,
   plannedFuelHere: (s: Snapshot) => placed(s)?.planFuelHereKg,

@@ -2,9 +2,14 @@
 // every page.
 import type { Snapshot } from '../state.ts';
 import { formatAge, formatTime } from '../wire/format.ts';
+import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { withCall } from './dispatch.ts';
+import { question } from './drawing.ts';
+import type { StageDrawing } from './model.ts';
 import { row, type StageRow } from './more.ts';
 import { asRead } from './starting.ts';
+import type { Page } from './values.ts';
 
 function stateOf(s: Snapshot, lost: boolean): string {
   const state = live.recorder(s), at = live.recorderSavedAt(s), gap = live.interruption(s);
@@ -27,4 +32,13 @@ function noteOf(s: Snapshot): string | null {
 export function trackingRow(s: Snapshot, lost: boolean): StageRow {
   const note = noteOf(s);
   return row('more.tracking', 'Flight tracking', `${asRead(s, lost, stateOf(s, lost))}.${note ? ` ${note}` : ''}`);
+}
+
+/** The app that follows the flight for the airline stopped. The question whether it goes back or elsewhere is answered in one glance, so it comes first. */
+export function withTrackerGone(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
+  const gone = live.trackerGone(s), flight = live.flightId(s);
+  if (!gone || !flight || page.lost || d.going) return d;
+  const filled = { press: 'fly.openTracker' as const, label: say('Open {tracker}'), icon: 'external', args: { flight }, disabled: false };
+  const asks = { ...question('tracker', { tone: 'turn', icon: 'needs-you', text: say(`{tracker} is not running since ${formatTime(gone.since)}.`) }), filled };
+  return d.sentence ? withCall({ ...d, over: [...(d.over ?? []), asks] }) : { ...d, sentence: asks.sentence, buttons: { ...d.buttons, filled } };
 }

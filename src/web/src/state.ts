@@ -1277,6 +1277,8 @@ export interface Snapshot {
     goingAsk?: GoingAsk;
     /** MSFS runs and nothing is read of it since then: whether it crashed. */
     hungAsk?: { since: string };
+    /** The tracker stopped running in flight; `since` is the first look that missed it. */
+    trackerGone?: { since: string };
     /** Once the pilot said it the arrival's weather, runway, ATC and estimate are this airport's; the plan stays the booked one. */
     goingTo?: GoingTo;
     /** The places that were read, in the order they came. */

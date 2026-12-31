@@ -222,6 +222,9 @@ public sealed class ToastRules
         if (flight.StaysOpen is { } stays)
             yield return new($"needs-{flight.Id}-end", ToastKind.NeedsYou, "This flight stays open",
                 Clip($"{stays[..(stays.IndexOf('.') + 1)]} When it is over, press End this flight under More.", BodyLength), [new("Open wayPoint", ToastPress.OpenAction)]);
+        if (flight.TrackerGone is { } gone)
+            yield return new($"needs-{flight.Id}-tracker-{gone.Since.ToUnixTimeSeconds()}", ToastKind.NeedsYou, Clip($"{flight.TrackedIn ?? "Your tracker"} is not running", TitleLength),
+                $"Since {FlightBrief.Clock(gone.Since)}.", [new("Open wayPoint", ToastPress.OpenAction)]);
         if (flight is { Report: null, ReportValue: { Open: false, Is: ReportIs.Sent or ReportIs.MayBeSent } became } && flight.Asks.Any(a => a.Id == OldNames.TrackerComplete && a.State == "seen"))
         {
             var report = became.Is == ReportIs.Sent ? $"Report sent through {flight.TrackedIn ?? "your tracker"}" : PlanFlow.StartedSending(flight.TrackedIn ?? "Your tracker");

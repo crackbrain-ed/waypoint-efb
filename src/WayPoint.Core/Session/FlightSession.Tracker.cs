@@ -138,6 +138,7 @@ public sealed partial class FlightSession
         { ReportMarks.Slewed: not null } or { FirstLanding.FlownOn: true } => ReportYours.LandedElsewhereFirst,
         { ReportMarks.Interrupted: true } => ReportYours.Interrupted,
         { ReportMarks.Froze: true } => ReportYours.Froze,
+        { ReportMarks.TrackerGone: true } => ReportYours.TrackerGone,
         { ReportMarks.TrackedLate: true } => ReportYours.TrackedLate,
         _ => null,
     };
