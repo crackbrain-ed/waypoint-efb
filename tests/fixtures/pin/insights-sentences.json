@@ -278,7 +278,7 @@
   {"in":"stage/insights/minutes.ts","at":"partsText","value":"ins.last.now","says":["{} kt from the {}"]},
   {"in":"stage/insights/minutes.ts","at":"windOf","value":"ins.last.now","says":["what was told not known","told {}","{} kt, from which side not known"]},
   {"in":"stage/insights/minutes.ts","at":"timeAt","value":"ins.last.now","says":["Time"]},
-  {"in":"stage/insights/minutes.ts","at":"nowOf","value":"ins.last.now","says":["Stage","Height","on the ground","about {} ft","above sea level","Over the ground","{} kt","standing","Wind","ATC where you were","The values are {} minutes apart."]},
+  {"in":"stage/insights/minutes.ts","at":"nowOf","value":"ins.last.now","says":["Phase","Height","on the ground","about {} ft","above sea level","Over the ground","{} kt","standing","Wind","ATC where you were","The values are {} minutes apart."]},
   {"in":"stage/insights/minutes.ts","at":"nowOf","value":"ins.last.now","says":["at the touchdown"]},
   {"in":"stage/insights/minutes.ts","at":"nowOf","value":"ins.last.now","says":["above sea level, {} ft above the field"]},
   {"in":"stage/insights/night.ts","at":"NO_G","value":"ins.landing.figures","says":["G not recorded","at night","by day"]},

@@ -15,8 +15,10 @@ const { belowOf, headings } = await source('/src/stage/debrief/below.ts') as typ
 const { offlineAt } = await source('/src/stage/offline.ts') as typeof import('../../stage/offline.ts');
 const { flown } = await source('/src/stage/going.ts') as typeof import('../../stage/going.ts');
 const { seenTimes } = await source('/src/stage/debrief/path.ts') as typeof import('../../stage/debrief/path.ts');
+const { legTo } = await source('/src/stage/leg.ts') as typeof import('../../stage/leg.ts');
 const { headOf } = await source('/src/stage/head.ts') as typeof import('../../stage/head.ts');
 const { measured } = await source('/src/stage/insights/measured.ts') as typeof import('../../stage/insights/measured.ts');
+const { inParts } = await source('/src/stage/planPart.ts') as typeof import('../../stage/planPart.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
 const { BACK, wholly } = await source('/src/pages/debrief/Debrief.tsx') as typeof import('./Debrief.tsx');
 const { stepWords } = await source('/src/pages/fly/steps.ts') as typeof import('../fly/steps.ts');
@@ -42,7 +44,7 @@ function dataOf(view: DebriefView | UnreadView) {
     title: top.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta: meta || undefined, clock, old: false }, free, act: top.act, net: { state, text, short, old: stale || undefined, work: !stale },
     questions: top.questions?.map(({ key, sentence: q, presses }) => ({ key, sentence: { tone: q.tone, icon: q.icon, words: q.text, second: q.second, tag: q.tag, share: q.share, time: q.time, work: true }, presses: presses.map(({ kind, icon, label, press, disabled }) => ({ kind, icon: icon ?? undefined, label, press, disabled })) })) ?? null,
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, work: true },
-    outs: top.ways.outs.map(({ text, press, opens }) => ({ text, press, outside: opens })), menus: top.ways.menu.length > 0, lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
+    outs: top.ways.outs.map(({ text, press, opens }) => ({ text, press, outside: opens })), menus: top.ways.menu.length > 0, lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), near: top.stops.on && { title: top.stops.on.title, rows: inParts(top.stops.on.rows, top.planSource), look: legTo(picture.model.nodes, 'on') }, values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: false, airports: [], modes: {} },
     below: d && belowOf(d, false), ends: { from: d?.start?.from ?? null, to: d?.start?.to ?? null }, names: { from: nameOf(d?.start?.from), to: nameOf(d?.start?.to) }, words: headings, measured, approach: d && { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },

@@ -41,5 +41,8 @@
   { "says": "wayPoint is connected to it.", "from": "seen.ts" },
   "Stop Dispatch",
   "Emergency",
-  "End emergency"
+  "End emergency",
+  "Line as",
+  "Phase",
+  "Leg"
 ]

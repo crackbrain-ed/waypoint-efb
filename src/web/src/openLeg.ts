@@ -55,7 +55,7 @@ const titles: Record<StageId | 'unknown', { title: string; icon: string }> = {
   climb: { title: 'Climbing', icon: 'stage-climb' }, cruise: { title: 'Cruise', icon: 'stage-cruise' },
   descent: { title: 'Descent', icon: 'stage-descent' }, approach: { title: 'Approach', icon: 'stage-approach' },
   taxiIn: { title: 'Taxi in', icon: 'stage-taxi-in' }, onStand: { title: 'On stand', icon: 'stage-on-stand' },
-  unknown: { title: 'Stage not known', icon: 'unknown' },
+  unknown: { title: 'Phase not known', icon: 'unknown' },
 };
 
 /** `used`: the aircraft was read on it. */

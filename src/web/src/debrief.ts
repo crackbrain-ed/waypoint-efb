@@ -106,7 +106,7 @@ export function debriefText(d: Debrief): DebriefText {
 
   return {
     sub,
-    times: { stops, legs, measure: told("wayPoint's recording of the sim", 'From the recorded samples and stages. Times are UTC.') },
+    times: { stops, legs, measure: told("wayPoint's recording of the sim", 'From the recorded samples and phases. Times are UTC.') },
     touchdown: {
       sub: f.landedAt ? `Landed ${formatTime(f.landedAt)}` : 'Landing time not recorded',
       measure: told(SOURCE, METHOD, at, FOOTER),

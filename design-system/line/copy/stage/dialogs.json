@@ -43,7 +43,7 @@
   "wayPoint stops recording and keeps this flight as incomplete. You can't resume it afterwards.",
   "wayPoint keeps this flight as it ended here, with its landing and debrief.",
   "End this flight",
-  "track, times and stages since {time}.",
+  "track, times and phases since {time}.",
   "Not there:",
   "the rest of the flight, and so no score.",
   {"says":"MSFS, {client} and {tracker}. wayPoint presses nothing there: disconnect and end the flight there yourself.","reads":"MSFS, vPilot and Pegasus. wayPoint presses nothing there: disconnect and end the flight there yourself."},

@@ -332,3 +332,21 @@ test('kept 2: a name with markup is text', async () => {
   assert.equal(page.all('[data-v="deb.path"] img').length, 0);
   end();
 });
+
+test('a press on a stop brings the line closer to it and opens its list, once; closing the list goes back, with the focus on the stop', async () => {
+  for (const view of [debriefViews.done(), debriefViews.stored()]) {
+    const { page, sent, end } = await openDebrief(view), stops = () => page.all('.wl-line__press').map((e) => e.dataset.stop), all = stops(), landing = () => page.find('[data-stop="ld"]'), lists = () => document.querySelectorAll('.wl-popover').length;
+    assert.ok(all.includes('gateOut') && page.all('[data-press="line.whole"]').length === 0);
+    for (const close of [() => key(document.activeElement!, 'Escape'), () => page.click(document.querySelector<HTMLElement>('.wl-scrim')!)]) {
+      page.click(landing());
+      await tick();
+      assert.deepEqual([lists(), landing().getAttribute('aria-expanded'), stops().includes('gateOut'), stops().includes('ld')], [1, 'true', false, true]);
+      close();
+      await tick();
+      assert.deepEqual([lists(), stops()], [0, all]);
+      assert.ok(document.activeElement === landing());
+    }
+    assert.deepEqual(sent, []);
+    end();
+  }
+});

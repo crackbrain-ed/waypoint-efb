@@ -51,7 +51,7 @@ export const rateNow = (s: Snapshot): number | null => { const r = live.simRate(
 
 /** Moved by hand, the aircraft has no stage: the one that stands there is the last one flown. */
 function slewed(s: Snapshot, said: StageSentence | null, keep: boolean): StageSentence | null {
-  const text = 'Slew is on. Stages are not judged.', slew = live.slew(s);
+  const text = 'Slew is on. Phases are not judged.', slew = live.slew(s);
   if (slew?.state !== 'ok' || slew.value !== true) return said;
   return !said || (said.tone === 'plain' && !keep) ? { tone: 'plain', icon: null, text } : { ...said, second: [said.second, text].filter(Boolean).join(' ') };
 }

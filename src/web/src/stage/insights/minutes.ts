@@ -85,7 +85,7 @@ export function nowOf(moments: FlightMoments, { row, at, ground, over, low }: Ro
   const landed = down && along !== null && across !== null && touchdown;
   const wind = landed ? { along, across } : !down && row.along !== null && row.across !== null ? { along: row.along, across: row.across } : null;
   const values: Value[] = [
-    timeAt(base, at), { id: 'stage', name: 'Stage', text: row.name ? MOMENT_NAMES[MOMENT[row.name]] : stageOf(moments.phases[row.phase] ?? { stage: null, step: null }) },
+    timeAt(base, at), { id: 'stage', name: 'Phase', text: row.name ? MOMENT_NAMES[MOMENT[row.name]] : stageOf(moments.phases[row.phase] ?? { stage: null, step: null }) },
     { id: 'height', name: 'Height', ...(down ? { text: 'on the ground' } : over === null ? { text: NOT_KNOWN } : { text: `about ${formatNumber(hundred(height!))} ft`, under: low === null ? 'above sea level' : `above sea level, ${formatNumber(low)} ft above the field` }) },
     { id: 'speed', name: 'Over the ground', text: speed === null ? NOT_KNOWN : speed ? `${formatNumber(speed)} kt` : 'standing' },
     landed ? { id: 'wind', name: 'Wind', text: partsText(along, across), under: 'at the touchdown' } : { id: 'wind', name: 'Wind', ...(down ? { text: 'on the ground' } : windOf(row)) },

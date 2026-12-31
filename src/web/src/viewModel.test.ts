@@ -89,7 +89,7 @@ test('rail: a finished approach, and on stand when the sim has closed', () => {
 test('rail: on stand reads Since, and can\'t tell has no current entry', () => {
   assert.equal(stageRail(snapshot({ stage: { id: 'onStand', since: now, reason: null } }))[7].fact, 'Since 11:00Z');
   assert.ok(stageRail(off()).every((e) => e.state === 'upcoming'));
-  assert.equal(cantTell(off()), "Stage not known · MSFS isn't running");
+  assert.equal(cantTell(off()), "Phase not known · MSFS isn't running");
   assert.equal(cantTell(snapshot()), null);
 });
 

@@ -127,6 +127,7 @@
   "dis.read",
   "emg.turn",
   "head.time",
+  "line.whole",
   "lock.input",
   "more.apps",
   "more.asks",

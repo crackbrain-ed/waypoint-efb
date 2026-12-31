@@ -172,7 +172,7 @@ export function questionOf(s: Snapshot, { kind }: Ending): Question {
   return {
     title: 'End this flight?', text: parked ? 'wayPoint keeps this flight as it ended here, with its landing and debrief.' : "wayPoint stops recording and keeps this flight as incomplete. You can't resume it afterwards.", keep: 'Keep the flight', go: 'End this flight',
     limits: [
-      { icon: 'record', head: 'Kept:', text: `track, times and stages since ${formatTime(live.startedAt(s)!)}.`, wire: 'more.kept' },
+      { icon: 'record', head: 'Kept:', text: `track, times and phases since ${formatTime(live.startedAt(s)!)}.`, wire: 'more.kept' },
       ...(parked ? [] : [{ icon: 'minus', head: 'Not there:', text: 'the rest of the flight, and so no score.' }]),
       { icon: 'info', head: 'Stays as it is:', text: say(untouched) },
     ],

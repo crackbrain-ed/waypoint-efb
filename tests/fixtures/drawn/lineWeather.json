@@ -87,6 +87,7 @@
  "presses": [
   "away.leave",
   "head.time",
+  "line.whole",
   "lock.input",
   "more.open",
   "more.stop",

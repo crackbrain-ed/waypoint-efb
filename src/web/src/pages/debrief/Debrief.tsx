@@ -10,6 +10,7 @@ import { debriefTop, type DebriefTop } from '../../stage/debrief/debrief.ts';
 import { freeAt, slotsOf, type Slot } from '../../stage/debrief/held.ts';
 import { measured } from '../../stage/insights/measured.ts';
 import { seenTimes } from '../../stage/debrief/path.ts';
+import { legTo } from '../../stage/leg.ts';
 import { offlineAt } from '../../stage/offline.ts';
 import { momentOf, nowOf } from '../../stage/model.ts';
 import type { Debrief as Recorded, MuteTopic } from '../../state.ts';
@@ -155,7 +156,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           actions: own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
           moment,
-          line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment}
+          line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment ?? { flight, stage: 'kept' }} look={legTo(nodes, more.at)}
             steps={top.steps && { under: hangs, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
           below: debrief && below && <DebriefRows below={below} approach={debrief} approachWords={approachWords} ends={{ from: dep, to: arr }} names={{ from: dep && nameOf(dep), to: arr && nameOf(arr) }} words={headings} measured={measured}
             read={(at) => readAt(debrief, below.path.chart, at)} busy={busy} lost={lost} onMute={(topic, forGood) => void mute(topic as MuteTopic, forGood)} onCompare={() => void compare()} />,

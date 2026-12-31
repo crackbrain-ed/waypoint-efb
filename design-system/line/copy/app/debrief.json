@@ -40,7 +40,7 @@
   "{offBlocksAt} from Dispatch to off blocks",
   "From pressing Dispatch to off blocks, the first movement seen.",
   "wayPoint's recording of the sim",
-  "From the recorded samples and stages. Times are UTC.",
+  "From the recorded samples and phases. Times are UTC.",
   "Landed {landedAt}",
   "Landing time not recorded",
   "Altitude against time. Top of climb is the first level-off at cruise. Top of descent is the start of the final descent.",

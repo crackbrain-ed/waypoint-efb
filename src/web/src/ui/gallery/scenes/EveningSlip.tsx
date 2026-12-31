@@ -9,7 +9,7 @@ const evening = slip(EVENING_1);
 /** The aircraft at a minute of the first evening. */
 const along = (now: number, ground: boolean, stage = ground ? 'Taxi out' : 'Cruise'): Pick<EveningSlipProps, 'moves' | 'now'> => ({
   moves: { at: Array.from({ length: 186 }, (_, i) => i), now, name: 'The minutes of this flight', words: 'Example', press: 'example.move', onPick: () => {} },
-  now: { wire: 'example', wind: null, values: [['Time', '08:10Z'], ['Stage', stage], ['Height', ground ? 'on the ground' : 'about 36,000 ft', 'above sea level'], ['Over the ground', ground ? '14 kt' : '413 kt'], ['Wind', ground ? 'on the ground' : '16 kt ahead, 7 kt from the left', 'told 18 kt ahead'], ['ATC where you were', 'Example Centre']].map(([name, text, under]) => ({ id: name, name, text, ...(under && !ground && { under }) })) },
+  now: { wire: 'example', wind: null, values: [['Time', '08:10Z'], ['Phase', stage], ['Height', ground ? 'on the ground' : 'about 36,000 ft', 'above sea level'], ['Over the ground', ground ? '14 kt' : '413 kt'], ['Wind', ground ? 'on the ground' : '16 kt ahead, 7 kt from the left', 'told 18 kt ahead'], ['ATC where you were', 'Example Centre']].map(([name, text, under]) => ({ id: name, name, text, ...(under && !ground && { under }) })) },
 });
 const VIEWS: Record<string, [name: string, evening: Shown, pressed?: EveningSlipProps['value']]> = {
   descent: ['a late start of descent stood out: no part is filled', { ...evening, here: null, mark: LATE_DOWN }],

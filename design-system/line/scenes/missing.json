@@ -118,7 +118,7 @@
      },
      {
       "wire": "more.why",
-      "label": "Stage, not read now",
+      "label": "Phase, not read now",
       "text": "MSFS isn't running."
      },
      {
@@ -1985,7 +1985,7 @@
     "rows": [
      {
       "wire": "more.why",
-      "label": "Stage, not read now",
+      "label": "Phase, not read now",
       "text": "The aircraft doesn't say."
      },
      {

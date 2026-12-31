@@ -472,3 +472,56 @@ test('the line asks for the room its small steps need, the same however high the
     assert.equal(draw(line(STAGES.cruise.model)).find('.wl-line__room').style.minHeight, '');
   } finally { room.height = 384; }
 });
+
+const WHOLE = { from: -1.3, to: 16, rise: 1.05, part: 'whole' as const };
+test('a look at the whole flight and back is each one soft move, at once in still mode, and the room of the line stays', () => {
+  const c = clocked(), more = (look: object | null, still = false) => ({ clock: c.clock, moment: at('a'), look, still, steps: { ...STAGES.book.steps!, under: 'aircraft' } }), leg = onLeg(6, 4.4, 8.2), { place, again } = draw(line(leg, more(null))), was = planeAt(place), high = () => place.querySelector<HTMLElement>('.wl-line__room')!.style.minHeight, room = high();
+  const near = (ms: number) => assert.ok(Math.abs(ms - MOVE) <= 80, `${ms}`);
+  again(line(leg, more(WHOLE)));
+  assert.equal(planeAt(place), was);
+  near(run(c));
+  assert.notEqual(planeAt(place), was);
+  assert.ok(room);
+  assert.equal(high(), room);
+  again(line(leg, more(null)));
+  near(run(c));
+  assert.equal(planeAt(place), was);
+  again(line(leg, more(WHOLE, true)));
+  assert.ok(planeAt(place) !== was && !c.waits());
+});
+
+const presses = { id: 'more.stop', open: false, run: () => {} }, able = (m: LinePicture) => ({ ...m, nodes: m.nodes.map((n) => ({ ...n, press: presses })) });
+test('every stop is a button or stands in the list, once, and a stop that leaves with the focus gives it to the nearest', () => {
+  const c = clocked(), m = able(onLeg(6, 4.4, 8.2)), more = (look: object | null) => ({ clock: c.clock, moment: at('a'), look }), { place, again } = draw(line(m, more(WHOLE)));
+  const stops = () => [...place.querySelectorAll<HTMLElement>('.wl-line__press')], heard = () => [...stops().map((b) => b.getAttribute('aria-label')!), ...[...place.querySelectorAll('.wl-line__said ul:last-child li, ul.wl-said li')].map((e) => e.textContent!)].map((s) => s.split(',')[0]).sort();
+  const all = m.nodes.map((n) => n.label).sort();
+  assert.deepEqual(heard(), all);
+  stops()[0].focus();
+  again(line(m, more(null)));
+  run(c);
+  assert.deepEqual(heard(), all);
+  assert.ok(stops().includes(document.activeElement as HTMLElement) && stops().length < m.nodes.length);
+});
+
+test('a look has the whole flight also while a stop is at work, which else is drawn with its neighbours alone', () => {
+  const at = (own: string | null) => { const { place } = draw(line({ ...onLeg(0.5, 0, 1), own }, { look: WHOLE, still: true })); return planeAt(place); };
+  assert.equal(at('taxiOut'), at(null));
+});
+
+test('in the closer look a stop has its button at once where it goes to', () => {
+  const c = clocked(), m = able({ ...onLeg(13.9, -1.3, 16, 'whole') }), more = (look: object | null) => ({ clock: c.clock, moment: at('a'), look }), { place, again } = draw(line(m, more(null))), left = () => place.querySelector<HTMLElement>('[data-stop="ld"]')!.style.left, was = left();
+  again(line(m, more({ from: 2, to: 12.5, rise: 0.75, part: 'leg' })));
+  const goes = left();
+  run(c);
+  assert.deepEqual([goes === was, left()], [false, goes]);
+});
+
+test('the small steps of a stop that a closer look leaves out stand under no other', () => {
+  const steps = { ...STAGES.book.steps!, under: 'toc' }, m = onLeg(13.9, -1.3, 16, 'whole'), shown = (from: number, to: number) => draw(line(m, { steps, still: true, look: { from, to, rise: 0.75, part: 'leg' } })).place.querySelectorAll('.wl-line__steps').length;
+  assert.deepEqual([shown(2, 12.5), shown(12.5, 15.5)], [1, 0]);
+});
+
+test('the choice of the view comes before the stops, as it is drawn', () => {
+  const { place } = draw(line(able(onLeg(6, 4.4, 8.2)), { still: true, views: h('button', { className: 'example' }) }));
+  assert.ok(place.querySelector('.example')!.compareDocumentPosition(place.querySelector('.wl-line__press')!) & Node.DOCUMENT_POSITION_FOLLOWING);
+});

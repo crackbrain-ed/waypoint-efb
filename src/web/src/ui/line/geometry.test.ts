@@ -5,7 +5,7 @@ import type { LineModel } from '../../stage/linePlace.ts';
 import { widthOf } from '../lib/letters.ts';
 import { flight, STAGES, WORDS } from '../gallery/flight.ts';
 import { besideAircraft, between, drawnOf, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, crowds, HIT, evenly, lifted, paceOf } from './geometry.ts';
-import { BACK, GLIDE, MOVE, STEADY } from './move.ts';
+import { BACK, GLIDE, MOVE, STEADY, WIDE } from './move.ts';
 
 /** The room of the line in the page at the five sizes, and one narrower than any phone. */
 const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }, { width: 1304, height: 398 }, { width: 712, height: 864 }, { width: 390, height: 364 }, { width: 320, height: 364 }];
@@ -63,6 +63,7 @@ test('risk 1: another stage takes the whole move also back, a correction back is
   assert.deepEqual([pace(6.1), pace(6.3), paceOf(was, { ...was, pitch: 9 }, { placed: true, width: 1000 })], [{ ms: BACK }, { ms: STEADY, even: true }, { ms: GLIDE }]);
   const leg = { ...was, from: 4, to: 8, part: 'leg' as const };
   assert.deepEqual([1.5, 2.5].map((px) => paceOf(leg, { ...leg, at: leg.at + px / 250 }, { placed: true, width: 1000 })), [null, { ms: STEADY, even: true }], 'a step of the larger aircraft that nobody sees asks for no frame');
+  assert.deepEqual([true, false].map((looks) => paceOf(leg, { ...leg, from: -1, to: 16, part: 'whole' }, { placed: true, width: 1000, turned: true, looks })?.ms), [MOVE, WIDE]);
   assert.deepEqual([pace(6.9, { placed: false, turned: true }), pace(6.2001), pace(6.9, { width: 0 })], [null, null, null]);
 });
 

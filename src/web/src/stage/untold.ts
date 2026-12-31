@@ -37,7 +37,7 @@ export function untold(s: Snapshot, page: Page): StageDrawing {
   const says: StageSentence = off ? { tone: 'plain', icon: 'plug', text: 'Sim not connected.' } : { tone: 'plain', icon: 'info', text: why };
   const d = drawingOf(s, page, {
     says: [says], none: NO_LEVEL, place: { at: last?.at ?? at, placed: false }, shape: { ground, along: null },
-    list: { title: 'Flight', rows: [...simState(s), row('more.why', 'Stage, not read now', why)] },
+    list: { title: 'Flight', rows: [...simState(s), row('more.why', 'Phase, not read now', why)] },
     values: off ? [way(s), offBlocks(s)] : [level(s, page), groundSpeed(s, page), wind(s, page)],
   });
   if (!off) return d;
