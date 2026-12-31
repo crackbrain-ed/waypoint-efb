@@ -167,7 +167,8 @@ public sealed class ForgetAppTests
         using var folder = WithApps([Added(pc, "x-invented", program, close: true)]);
         (byte[], DateTime, DateTime, int) Now() => (File.ReadAllBytes(program), File.GetLastWriteTimeUtc(program), File.GetCreationTimeUtc(program), Directory.GetFileSystemEntries(elsewhere.Path).Length);
         var before = Now();
-        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, folder: folder, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         using var reached = new SemaphoreSlim(0);
         using var go = new ManualResetEventSlim(!startUnderWay);
         // The start stands between its look at the settings and the start itself.
@@ -188,6 +189,7 @@ public sealed class ForgetAppTests
         await Turn(host, pc);
         Assert.Equal([program], pc.Pc.Started);
 
+        await AppsHostTests.Fly(host, source);
         await ClosingHostTests.Gone(host, tools);
         await ClosingHostTests.Countdown(host, tools);
         Assert.Empty(pc.Pc.Asked);
@@ -292,10 +294,12 @@ public sealed class ForgetAppTests
         var pc = new InventedPc();
         var tools = new Tooling();
         using var folder = WithApps([Added(pc, close: true)]);
-        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, folder: folder, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         await host.Ok("/api/flights", Calls.Free);
         await Turn(host, pc);
         pc.Pc.KeepsOpen = true;
+        await AppsHostTests.Fly(host, source);
         await ClosingHostTests.Gone(host, tools);
         await ClosingHostTests.Countdown(host, tools);
         Assert.Equal("Example Tool", Assert.Single((await host.State()).GetProperty("closing").GetProperty("tools").EnumerateArray()).GetProperty("name").GetString());
