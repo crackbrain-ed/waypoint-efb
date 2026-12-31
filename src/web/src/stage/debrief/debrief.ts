@@ -5,7 +5,7 @@ import { answers, homeNotes } from '../../insightsHome.ts';
 import type { Debrief, Snapshot } from '../../state.ts';
 import { storedFlight } from '../../storedFlight.ts';
 import { isOnline } from '../../viewModel.ts';
-import { formatNumber } from '../../wire/format.ts';
+import { formatNumber, formatTime } from '../../wire/format.ts';
 import { READ_AGAIN } from '../../phrases.ts';
 import { say } from '../../wire/names.ts';
 import { live } from '../../wire/select.ts';
@@ -31,6 +31,7 @@ import { waysOf, type StageWays } from '../ways.ts';
 import { pathOf } from './path.ts';
 import { slewLine } from './sim.ts';
 import { ASK } from '../../oldNames.ts';
+import { reportSaid, reportSeen, type EndAbove } from './endSaid.ts';
 import { disconnectOf, MAY_BE_SENT, reportOf, reportWord, type Left, type Maps } from './report.ts';
 
 export interface Asked {
@@ -47,6 +48,8 @@ export interface DebriefQuestion { key: 'trouble' | 'slew' | 'report' | 'disconn
 export interface DebriefTop {
   /** The flight as a snapshot has it: the open one, or the stored one put into its shape. */
   told: Snapshot;
+  /** What "How it ended" need not say again. */
+  above: EndAbove;
   sentence: StageSentence | null;
   values: StageValue[];
   buttons: StageButtons;
@@ -77,6 +80,7 @@ export interface DebriefTop {
   open: NonNullable<Left['ask']>[];
 }
 
+const startedAgain = (at: string): StageSentence => ({ tone: 'plain', icon: 'info', text: `wayPoint started again at ${formatTime(at)}.`, second: 'Nothing is sent or pressed twice.' });
 const SAVED = 'The flight is saved.', NO_LANDING = 'The landing was not recorded.', NOT_FLOWN = "This flight didn't take off.", NONE = 'Nothing was recorded for it.';
 /** The landing: G with its word and the rate, else the rate and where it stands in the pilot's band. Null: none was recorded, so there is no large figure. */
 function landing(s: Snapshot, d: Debrief | null): StageValue | null {
@@ -139,7 +143,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
 
   const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say(MAY_BE_SENT) : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.'), ...(may.held && { second: may.held }) } : null;
   const sends: StageSentence | null = sending && !end && !first?.stop ? { tone: 'working', icon: null, text: say('Sending the report in {tracker}. Press Done once it is sent.') } : null;
-  const found = finding(d, recorded, flew), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
+  const restarted = own ? live.startedAgainAt(s) : null, found = restarted ? startedAgain(restarted) : finding(d, recorded, flew), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
   // A question, and a countdown, come before what else there is to say.
   const now = counts ? { ...first!.sentence!, ...(question && { second: question.text }) } : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
   const second = off && !asking && (!ending || ending.folded) ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', off) : null;
@@ -164,7 +168,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const besideRows: StageButtons = each.length && !ending ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;
   const sentence = lost ? notAnswering(s, page) : ending ? under(ending.sentence) : questions ? null : wrong ? under(wrong) : now && under(now);
 
-  const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], word = own ? reportWord(s) : null;
+  const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], corrected = reportSaid(d?.end), word = own ? corrected ? { figure: corrected === 'sent' ? 'Sent' : 'None', under: 'you said so', why: reportSeen(d!.end!) } : reportWord(s) : null;
   const all = [
     lead, flew ? stable(d) : null,
     ...timesFlown(told),
@@ -176,9 +180,10 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   ];
   // The list of the flight hangs on the large value, and on the first one where no landing was recorded.
   const list: StageList = { title: 'Debrief', rows }, values = all.map((v, i) => (v === lead ? { ...v, lead: true as const, more: { title: list.title, rows: [...rows, ...v.more.rows] } } : i === 0 ? { ...v, more: { ...v.more, rows: [...v.more.rows, ...rows] } } : v));
+  const above: EndAbove = { own, end: !!d?.ended && !ending && !questions && !wrong && now?.text === `${endedSay(d.ended)}.` };
   const drawn = left.flatMap((x) => x.steps), picture = pictureOf(line, headOf(told), null), lands = drawnAt(line.fork)(gateAt.ld);
   return {
-    told, sentence, buttons: questions ? besideRows : buttons, rows: { questions: each.length || ending || !sentence ? each : [{ key: 'said', sentence, presses: [] }], buttons: besideRows }, ending, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture, list, planSource: planSource(told), questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
+    told, above, sentence, buttons: questions ? besideRows : buttons, rows: { questions: each.length || ending || !sentence ? each : [{ key: 'said', sentence, presses: [] }], buttons: besideRows }, ending, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture, list, planSource: planSource(told), questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),
     values: values.length ? values : [{ wire: 'deb.land', label: 'Flight', figure: null, state: 'sign', sign: d || !own ? NONE : 'not read yet', lead: true, more: { title: list.title, rows } }],
     net: netAfter(told, own, lost), ways: own ? waysOf(s, page) : { outs: [], menu: [] },
     act: first?.act ?? null, steps: drawn.length ? { steps: drawn, work: !lost && left.some((x) => x.state === 'work') } : null,

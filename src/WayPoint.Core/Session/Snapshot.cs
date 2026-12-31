@@ -319,6 +319,9 @@ public sealed record FlightView(
     public string? StaysOpen { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EndQuestionView? EndQuestion { get; init; }
+    /// <summary>When wayPoint started again in the middle of this flight's end, which goes on. Null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? StartedAgainAt { get; init; }
     /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
     [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
     /// <summary>The flight is over, and its report is still open. Left out when false.</summary>
@@ -402,6 +405,9 @@ public sealed record DebriefView(
     /// <summary>Null where it ended as planned, where nobody can say, and for a flight an older version ended.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EndedView? Ended { get; init; }
+    /// <summary>What was seen of its end and what the pilot corrected. Null while the question at its end is open.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndTold? End { get; init; }
     /// <summary>Of a flight that did not end as planned, without what the plan says of its destination.</summary>
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>

@@ -37,6 +37,10 @@ public sealed record ClosingFacts(
     public IReadOnlyList<string> AdministratorApps { get; init; } = [];
 }
 
+/// <summary>What the flight's file is to say of the round: null in <paramref name="Is"/> while the sim runs.</summary>
+/// <param name="Asked">The tools asked to close since the sim went.</param>
+public sealed record ClosingKept(Session.AppsAt? Is, IReadOnlyList<string> Asked);
+
 /// <summary>
 /// Decides when the tools are asked to close, once per exit of the sim. Single-threaded, with no clock and no IO of
 /// its own.
@@ -80,6 +84,26 @@ public sealed class ToolClosing
     private bool _simRuns;
     /// <summary>The pilot kept them open while the sim still ran: its next exit closes nothing either.</summary>
     private bool _kept;
+
+    /// <summary>The tools asked since the sim went, also before a restart: none is asked again.</summary>
+    private readonly List<string> _went = [];
+
+    /// <summary>Null: the round says nothing of the flight before it.</summary>
+    public ClosingKept? Kept => _phase switch
+    {
+        Phase.Running when _simRuns => new(null, []),
+        Phase.Counting or Phase.EndWaits or Phase.Closing => new(Session.AppsAt.Open, [.. _went]),
+        Phase.Used when !_flightSince && _over is { } over => new(over == Session.StepCase.LeftOut ? Session.AppsAt.KeptOpen : Session.AppsAt.Closed, [.. _went]),
+        _ => null,
+    };
+
+    /// <summary>After a restart in a round that was not over: the sim is looked for first, and the countdown begins in full.</summary>
+    public void GoOn(IReadOnlyList<string> asked)
+    {
+        if (_phase != Phase.Unseen) return;
+        Reset(Phase.Running);
+        _went.AddRange(asked);
+    }
 
     /// <summary>How the round ended where <see cref="View"/> says nothing more; null while it runs, and before one.</summary>
     public Session.StepCase? Over => _phase switch
@@ -332,6 +356,7 @@ public sealed class ToolClosing
         _leftApps.Clear();
         _askApps.Clear();
         _waiting.Clear();
+        if (phase is Phase.Unseen or Phase.Running or Phase.Asking) _went.Clear();
         _held = false;
         (_over, _flightSince, _byPress) = (null, false, false);
         // The first look after the setting goes on, or the sim comes back, is made at once.
@@ -361,12 +386,14 @@ public sealed class ToolClosing
         {
             var running = facts.Running.GetValueOrDefault(tool);
             if (running == false) continue;
-            if (running is null) _left.Add((tool, Word(LeftOpen.CantTell), false));
+            // Asked before a restart, and it still runs: it is not asked twice.
+            if (running is null || _went.Contains(tool)) _left.Add((tool, Word(running is null ? LeftOpen.CantTell : LeftOpen.StillOpen), false));
             // Only on what was said in this very look.
             else if (HeldBack(facts, tool) is { } why) _waiting.Add((tool, why));
             else ask.Add(tool);
         }
         _pending.AddRange(ask);
+        _went.AddRange(ask);
         // A program that waits never holds an app back.
         foreach (var app in facts.AppsToClose)
         {
@@ -408,6 +435,7 @@ public sealed class ToolClosing
             _waiting.Clear();
         }
         _pending.AddRange(ask);
+        _went.AddRange(ask);
         Settle();
         return ask;
     }

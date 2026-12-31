@@ -78,11 +78,18 @@ function rejectedThenParked(): DebriefView {
 function went(kind: 'back' | 'elsewhere'): DebriefView {
   const airport = kind === 'back' ? 'XEXA' : 'XEXC', debrief = whole((d) => {
     const saidAt = minutesFrom(d.topOfClimbAt!, 4);
-    Object.assign(d, { ended: { kind: kind === 'back' ? 'returned' : 'diverted', airport }, goingTo: { kind, airport, name: 'Example Field', booked: 'XEXB', seenAt: minutesFrom(saidAt, -1), saidAt } });
+    Object.assign(d, { ended: { kind: kind === 'back' ? 'returned' : 'diverted', airport }, end: { seen: { kind: kind === 'back' ? 'returned' : 'diverted', airport, report: 'sent', reportBy: 'trackerLog' }, to: 'XEXB', reportToo: true }, goingTo: { kind, airport, name: 'Example Field', booked: 'XEXB', seenAt: minutesFrom(saidAt, -1), saidAt } });
     d.keptPlaces = [{ stage: 'onStand', at: d.figures.onBlocksAt, name: 'Stand 12', airport, rollBegan: null }];
   });
   return { told: ended('pegasus-send', (s) => { over(s); Object.assign(s.flight!, { figures: debrief.figures, keptPlaces: debrief.keptPlaces, goingTo: debrief.goingTo }); }), debrief, own: true };
 }
+/** Its end was read wrong, and the pilot has said so. */
+function corrected(): DebriefView {
+  const debrief = whole((d) => { d.end = { seen: { kind: 'diverted', airport: 'XEXC', report: 'none', reportBy: 'pilot' }, to: 'XEXB', reportToo: true, said: { kind: 'arrived', airport: 'XEXB', report: 'sent', at: '2026-01-10T10:55:00+00:00' } }; });
+  return { told: load('vatsim-cruise'), debrief, own: false };
+}
+/** While its end is asked there is nothing to correct. */
+const unanswered = (view: DebriefView): DebriefView => { delete view.debrief.end; return view; };
 /** Around once before the landing. */
 function wentAround(): DebriefView {
   const debrief = whole((d) => { d.goArounds = [minutesFrom(d.figures.landedAt!, -5)]; });
@@ -123,10 +130,10 @@ export const debriefViews = {
   /** A compared flight after its 30 days: the answer is cleared, and what wayPoint worked out itself stays. */
   cleared: () => ({ told: load('vatsim-cruise'), debrief: whole((d) => { Object.assign(d.real!, { source: 'fr24', number: null, type: null, day: null, summary: null, profile: null, attribution: null }); }), own: false }),
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
-  rejected: rejectedOnce, 'rejected, parked': rejectedThenParked, returned: neverFlown, back: () => went('back'), elsewhere: () => went('elsewhere'), around: wentAround,
-  asked: () => ({ told: ended('pegasus-send', ending()), debrief: whole(), own: true }),
-  folded: () => ({ told: ended('pegasus-send', ending({ later: true })), debrief: whole(), own: true }),
-  submit: () => { const view = went('elsewhere'); ending({ why: 'diverted', landed: 'XEXC', sendItAt: '2026-01-10T10:50:00Z', connected: false, canDisconnect: false })(view.told); return view; },
+  rejected: rejectedOnce, 'rejected, parked': rejectedThenParked, returned: neverFlown, back: () => went('back'), elsewhere: () => went('elsewhere'), around: wentAround, corrected,
+  asked: () => unanswered({ told: ended('pegasus-send', ending()), debrief: whole(), own: true }),
+  folded: () => unanswered({ told: ended('pegasus-send', ending({ later: true })), debrief: whole(), own: true }),
+  submit: () => { const view = went('elsewhere'); ending({ why: 'diverted', landed: 'XEXC', sendItAt: '2026-01-10T10:50:00Z', connected: false, canDisconnect: false })(view.told); return unanswered(view); },
   unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
 } satisfies Record<string, () => DebriefView>;
 /** The debrief was not read while something is left to do, and with nothing left. */
@@ -136,4 +143,4 @@ export const unreadViews = {
   unread: () => ({ told: ended('pegasus-send', over), debrief: null, own: true, unread: 'No answer.' }),
 } satisfies Record<string, () => UnreadView>;
 /** Those the gallery draws. */
-export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded', 'rejected', 'rejected, parked', 'returned', 'back', 'elsewhere', 'around', 'asked', 'folded', 'submit'] as const;
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded', 'rejected', 'rejected, parked', 'returned', 'back', 'elsewhere', 'around', 'corrected', 'asked', 'folded', 'submit'] as const;

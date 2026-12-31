@@ -4,6 +4,7 @@ import { useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore 
 import type { OpenDebrief } from '../../debriefPage.ts';
 import type { StageButton } from '../../stage/buttons.ts';
 import { approachWords } from '../../approachWords.ts';
+import { endOf } from '../../flightEnd.ts';
 import { READ_AGAIN } from '../../phrases.ts';
 import { belowOf, headings, muted, readAt } from '../../stage/debrief/below.ts';
 import { debriefTop, type DebriefTop } from '../../stage/debrief/debrief.ts';
@@ -31,6 +32,7 @@ import type { Actions } from '../../wire/actions.ts';
 import { activities as maps } from '../../wire/activities.ts';
 import { may } from '../../wire/place.ts';
 import type { SentId } from '../../wire/presses/index.ts';
+import { useEndFix } from './useEndFix.tsx';
 import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head, HeadLines } from '../Frame.tsx';
 import { useAround } from '../fly/airports.tsx';
@@ -48,13 +50,13 @@ const REPORT_OPEN = 'report-open';
 const AGAIN = 5000;
 
 /** The recording, read once and again after a press that changes it. What is on the page stays when it can't be read again. */
-function useRecorded(flight: string, load: OpenDebrief['load']) {
+function useRecorded(flight: string, load: OpenDebrief['load'], stands: string) {
   const [read, setRead] = useState<{ debrief: Recorded | null; error: string | null }>({ debrief: null, error: null }), [turn, setTurn] = useState(0), again = () => setTurn((n) => n + 1);
   useEffect(() => {
     let left = false;
     load(flight).then((debrief) => { if (!left) setRead({ debrief, error: null }); }, (e: Error) => { if (!left) setRead((now) => ({ debrief: now.debrief, error: e.message })); });
     return () => { left = true; };
-  }, [flight, turn]);
+  }, [flight, turn, stands]);
   const waits = read.error !== null && read.debrief === null;
   useEffect(() => { if (!waits) return; const timer = setTimeout(again, AGAIN); return () => clearTimeout(timer); }, [waits, turn]);
   return { ...read, again };
@@ -65,7 +67,7 @@ export const wholly = (p: ValueProps): ValueProps => (p.under ? { ...p, under: {
 
 export interface DebriefProps extends PageProps { from: OpenDebrief; flight: string; own: boolean }
 export function Debrief({ from, flight, own, ...page }: DebriefProps) {
-  const { told, lost } = page, { debrief, error, again } = useRecorded(flight, from.load), [asked, setAsked] = useState(false), [sent, setSent] = useState(false);
+  const { told, lost } = page, { debrief, error, again } = useRecorded(flight, from.load, own ? `${endOf(told)}` : ''), [asked, setAsked] = useState(false), [sent, setSent] = useState(false);
   // The names in its sentences come with the catalogue, after the first picture.
   const names = useTools(), top = useMemo(() => debriefTop(told, debrief, own, { lost, asked, sent, unread: error, maps }, debrief ? offlineAt(debrief.aways ?? [], seenTimes(debrief)) : []), [told, debrief, own, lost, asked, sent, error, names]);
   // From a list there is nothing to show before it is read.
@@ -135,6 +137,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [button(b, kind)] : []; });
   const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };
   const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
+  const fix = useEndFix(flight, debrief?.end ?? null, { actions, lost, again, above: top.above });
   // A name that is not known yet comes once the core has answered.
   const nameOf = useNames(), dep = debrief?.start?.from ?? null, arr = debrief?.start?.to ?? null;
   const { figures } = top, slewAbove = !!top.questions?.some((q) => q.key === 'slew'), below = useMemo(() => debrief && belowOf(debrief, figures, slewAbove), [debrief, figures, slewAbove]);
@@ -165,9 +168,9 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment ?? { flight, stage: 'kept' }} look={legTo(nodes, more.at)}
             steps={top.steps && { under: hangs, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
           below: debrief && below && <DebriefRows below={below} approach={debrief} approachWords={approachWords} ends={{ from: dep, to: arr }} names={{ from: dep && nameOf(dep), to: arr && nameOf(arr) }} words={headings} measured={measured}
-            read={(at) => readAt(debrief, below.path.chart, at)} busy={busy} lost={lost} onMute={(topic, forGood) => void mute(topic as MuteTopic, forGood)} onCompare={() => void compare()} />,
+            read={(at) => readAt(debrief, below.path.chart, at)} busy={busy} lost={lost} onMute={(topic, forGood) => void mute(topic as MuteTopic, forGood)} onCompare={() => void compare()} end={fix.end} />,
         }} />
-      {more.drawn}{around.drawn}
+      {more.drawn}{around.drawn}{fix.ask}
       {online.menu}
     </div>
   );

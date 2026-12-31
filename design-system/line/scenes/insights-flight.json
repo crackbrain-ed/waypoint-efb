@@ -1126,6 +1126,18 @@
      }
     }
    },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
+   },
    "told": [
     {
      "id": "wind",
@@ -2825,6 +2837,18 @@
      }
     }
    },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
+   },
    "told": [
     {
      "id": "wind",
@@ -4114,6 +4138,18 @@
       "words": "Time 08:59Z. Phase Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
      }
     }
+   },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
    },
    "told": [
     {
@@ -6097,6 +6133,18 @@
      }
     }
    },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
+   },
    "told": [
     {
      "id": "wind",
@@ -7295,6 +7343,18 @@
       "words": "Time 08:39Z. Phase Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
+   },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
    },
    "told": [
     {
@@ -8973,6 +9033,18 @@
       "words": "Time 08:39Z. Phase Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
+   },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
    },
    "told": [
     {
@@ -10687,6 +10759,18 @@
      }
     }
    },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
+   },
    "told": [
     {
      "id": "wind",
@@ -12387,6 +12471,18 @@
      }
     }
    },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
+   },
    "told": [
     {
      "id": "wind",
@@ -13655,6 +13751,18 @@
       "words": "Time 08:39Z. Phase Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
      }
     }
+   },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
    },
    "told": [
     {
@@ -15186,6 +15294,18 @@
       }
      ]
     }
+   },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
    },
    "told": [
     {
@@ -16946,6 +17066,18 @@
      "notes": [],
      "rows": []
     }
+   },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
    },
    "told": [
     {
@@ -18883,6 +19015,18 @@
      }
     }
    },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
+   },
    "told": [
     {
      "id": "wind",
@@ -20356,6 +20500,18 @@
       "again": "Read again"
      }
     }
+   },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
    },
    "told": [
     {
@@ -22087,6 +22243,18 @@
       }
      ]
     }
+   },
+   "end": {
+    "title": "How it ended",
+    "rows": [
+     {
+      "id": "end",
+      "name": "Arrived at XEXA",
+      "seen": null
+     }
+    ],
+    "said": null,
+    "fix": "This is not right"
    },
    "told": [
     {

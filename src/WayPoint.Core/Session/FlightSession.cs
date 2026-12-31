@@ -17,7 +17,7 @@ public enum CommandResult
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff, PluginOff, FilingOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
-    PlanUnread, OpenedJustNow, UnknownAnswer, AnswerNotYet, UnknownType, UnknownCount, UnknownSet, UnknownChoice, OtherHasHand, HandBusy, HandSilent, NoEmergency, HeldByEmergency, GoingOver,
+    PlanUnread, OpenedJustNow, UnknownAnswer, AnswerNotYet, UnknownType, UnknownCount, UnknownSet, UnknownChoice, OtherHasHand, HandBusy, HandSilent, NoEmergency, HeldByEmergency, GoingOver, AnswerFirst,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -233,6 +233,7 @@ public sealed partial class FlightSession
     private void LogbookChanged(params string[] finished)
     {
         (_recentDue, _lastFlownDue, _arrivalDue, _airportsDue, _bookListed) = (true, true, true, true, false);
+        _readAtStart = null;
         ForgetFlown();
         _airportIds.AddRange(finished);
     }
@@ -278,7 +279,7 @@ public sealed partial class FlightSession
     /// </summary>
     private LastFlown? LastFlownInLogbook()
     {
-        var flight = _recorder.Store.LoadNewest(_source, 10).FirstOrDefault(f => f.Status == FlightStatus.Completed
+        var flight = NewestFew().FirstOrDefault(f => f.Status == FlightStatus.Completed
             || f.Stages.Any(s => s.Segment == 0 && s.Stage is not (null or FlightStage.Prepare))
             || f.State.Flown.Any(m => m.Segment == 0));
         if (flight is null) return null;
@@ -297,7 +298,7 @@ public sealed partial class FlightSession
         _arrivalUnread = false;
         // One that was stopped after its landing is completed for no query; the newest few hold it when it is the last.
         if ((_recorder.Store.LoadNewest(_source, 10).FirstOrDefault(EndJudge.Landed) ?? _recorder.Store.LoadNewest(_source, 1, completedOnly: true).FirstOrDefault()) is not { } flight) return null;
-        if (EndJudge.NotAsPlanned(flight.State.End) is { Airport: { } landed }) return landed;
+        if (EndJudge.Told(flight) is { Airport: { } landed } told && (told.AirportBy == SaidBy.Pilot || EndJudge.NotAsPlanned(told) is not null)) return landed;
         (double Lat, double Lon) stop;
         if (flight.State.Detector is { Latitude: { } lat, Longitude: { } lon }) stop = (lat, lon);
         // A flight split off at Resume has an empty detector.
@@ -514,6 +515,7 @@ public sealed partial class FlightSession
     /// <summary>Takes a flight that has no stage yet.</summary>
     private void Hold(StoredFlight flight, DateTimeOffset at, FlightStage? stage = null, bool renew = false)
     {
+        if (!renew) LeaveStand(at, another: true);
         _flight = flight;
         ForgetTold();
         (_rowsUnread, _readBackTriedAt, _readBackLogged) = (false, null, false);
@@ -524,7 +526,7 @@ public sealed partial class FlightSession
         _figures = new FlightFigures();
     }
 
-    /// <summary>The way back from a completed flight. Nothing stored changes, and nothing is sent.</summary>
+    /// <summary>The way back from a completed flight. Only that it is put away is stored, and nothing is sent.</summary>
     /// <param name="without">"Finish without it", also at Fly's reminder: there is no report for this flight, and nothing reminds of one.</param>
     public CommandResult Done(string id, DateTimeOffset now, bool without = false)
     {
@@ -542,6 +544,8 @@ public sealed partial class FlightSession
     private void PutDown(StoredFlight flight, DateTimeOffset now)
     {
         LeaveReport(now);
+        LeaveStand(now);
+        _recorder.Flush(now, stamp: false);
         ForgetFlown();
         _doneId = flight.Id;
         _bookListed = false;
@@ -673,7 +677,8 @@ public sealed partial class FlightSession
         try
         {
             _recent = _recorder.Store.LoadRecent(RecentCount).Select(f => new RecentFlightView(
-                f.Id, f.Status, f.Start?.From, f.Start?.To, f.AircraftTitle, f.StartedAt, f.OnBlocksAt, f.EndedAt, f.LastStage)
+                // One that was stopped, and arrived as the pilot says, keeps its debrief.
+                f.Id, f.End is { FinalBy: SaidBy.Pilot, Kind: EndKind.Arrived or EndKind.EndedAt } ? FlightStatus.Completed : f.Status, f.Start?.From, f.Start?.To, f.AircraftTitle, f.StartedAt, f.OnBlocksAt, f.EndedAt, f.LastStage)
                 { Scenario = f.Start?.Scenario, Ended = EndedView.Of(f.End) }).ToList();
         }
         catch (StoreException)
@@ -1039,13 +1044,14 @@ public sealed partial class FlightSession
         else if (Finished)
         {
             // How long it has stood parked, whether or not the sample would begin anything.
-            if (OnStand(_flight) && !ReportOnly)
+            if (OnStand(_flight) && !HeldForReport)
             {
                 if (FlightPresence.ParkedEnginesOff(sample, _enginesRead)) Network?.Parked(true, at);
                 else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)) Network?.Parked(false, at);
             }
             // On stand stays until an engine starts, the aircraft moves or another flight is loaded.
             if (!usable) return;
+            if (!_presence.MainMenu) SeeStand(_flight, sample);
             if (_loadedSinceEnd) Begin(at, sample, null);
             else if (sample.Slew != true && (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)))
                 Begin(at, sample, wasParked && sample.OnGround == true ? FlightStage.Prepare : null);
@@ -1446,6 +1452,7 @@ public sealed partial class FlightSession
 
     public void Shutdown(DateTimeOffset now)
     {
+        StampStand(now);
         _recorder.Flush(now);
         KeepReport();
     }
@@ -1919,7 +1926,7 @@ public sealed partial class FlightSession
             CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
-            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight), EndQuestion = EndQuestionOf(flight),
+            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight), EndQuestion = EndQuestionOf(flight), StartedAgainAt = StartedAgainAt(flight),
             Emergency = emergency,
             Alerts = Alerts.View(quiet, all: emergency is not null),
             Messages = _messages.View(),

@@ -46,7 +46,7 @@ public sealed record LogbookFlight
     public DateTimeOffset? TakeOff { get; init; }
     public DateTimeOffset? Landed { get; init; }
     public DateTimeOffset? OnBlocks { get; init; }
-    /// <summary>How it ended, as it was judged. Null: an older version ended it.</summary>
+    /// <summary>How it ended, as <see cref="EndJudge.Told"/> has it. Null: an older version ended it.</summary>
     public FlightEnd? Judged { get; init; }
     public double? PlannedBlockMinutes { get; init; }
     public bool HasPlan { get; init; }
@@ -86,7 +86,7 @@ public sealed record LogbookFlight
     public static LogbookFlight From(StoredFlight flight, PlanSummary? plan, TrackEnds ends, IReadOnlyList<Metric> metrics,
         IReadOnlyList<EventRow> events, NetworkRows network, FlightPlugins on, DateTimeOffset? planPickedAt, DateTimeOffset? servicesSince)
     {
-        metrics = MetricKeys.AsEnded(metrics, flight.State.End);
+        metrics = MetricKeys.AsEnded(metrics, EndJudge.Told(flight));
         var (offBlocks, takeOff, landed, onBlocks) = FlightFigures.Times(flight.Stages);
         static string? Code(params string?[] codes) =>
             codes.FirstOrDefault(c => !string.IsNullOrEmpty(c)) is { } code && KnownAirports.IsCode(code) ? code : null;
@@ -110,7 +110,7 @@ public sealed record LogbookFlight
             Scenario = flight.Start?.Scenario,
             On = on,
             StartAt = flight.Start?.At,
-            Judged = flight.State.End,
+            Judged = EndJudge.Told(flight),
             OffBlocks = offBlocks, TakeOff = takeOff, Landed = landed, OnBlocks = onBlocks,
             PlannedBlockMinutes = times is { EstOut: { } estOut, EstIn: { } estIn } && estIn > estOut ? (estIn - estOut).TotalMinutes : null,
             HasPlan = plan is not null,

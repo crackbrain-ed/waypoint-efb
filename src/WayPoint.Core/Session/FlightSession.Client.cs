@@ -51,12 +51,15 @@ public sealed partial class FlightSession
     /// <param name="onPress">The pilot's own disconnect, which a flight held for its report alone has too.</param>
     private ClientHandling? Connecting(bool onPress = false)
     {
-        if (ActsHeld || _rowsUnread || (ReportOnly && !onPress) || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (ActsHeld || _rowsUnread || (HeldForReport && !onPress) || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !On.Online || OnNetwork.Roles is null) return null;
         // Off the network, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
         if (_client?.FlightId != flight.Id)
-            _client = new(flight.Id, flight.State.Client?.ConnectUsedAt is not null, flight.State.Client?.DisconnectUsedAt is not null, OnNetwork.Names);
+        {
+            var used = flight.State.Client;
+            _client = new(flight.Id, used?.ConnectUsedAt is not null, used is { DisconnectUsedAt: not null } or { OffAt: not null }, OnNetwork.Names) { AskedOffBefore = used is { DisconnectUsedAt: not null, LeftOn: false, OffAt: null } };
+        }
         return _client;
     }
 
@@ -110,7 +113,9 @@ public sealed partial class FlightSession
     {
         // The pipe closes a moment after the tick is gone: what it still says is not used.
         if (ClientTakenOff) link = new ClientState.None();
-        _link = link;
+        var before = _link;
+        (_link, _linkRead) = (link, true);
+        SeeClientOff(before, now);
         _anyLogon.Look(link is ClientState.Connected { Type: not null }, now);
         // The client closed ends the connection too.
         if (_stillConnected is { } still && (link is ClientState.None || Ended(link, still))) _stillConnected = null;
@@ -153,6 +158,7 @@ public sealed partial class FlightSession
         else if (handling.Held || handling.Waits) plan.RaiseClient(true, now);
         else if (handling.ConnectUsed && !connected && facts.BeforeOffBlocks) plan.RaiseClient(true, now);
         else plan.WithdrawClient(!handling.ConnectUsed, !handling.DisconnectUsed);
+        if (handling.At(false) == ClientAt.NoEvent) plan.RaiseClient(false, now);
         Apply(handling.Disconnected ? plan.ClientDisconnected(now) : PlanEffects.None, now);
     }
 
@@ -204,10 +210,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>Marks the step used and saves; a save that fails stays queued.</summary>
-    private bool MarkClientUsed(StoredFlight flight, bool connect, DateTimeOffset now)
+    private bool MarkClientUsed(StoredFlight flight, bool connect, DateTimeOffset now, bool stopped = false)
     {
         var was = flight.State.Client ?? new(null, null);
-        flight.State.Client = connect ? was with { ConnectUsedAt = now } : was with { DisconnectUsedAt = now };
+        flight.State.Client = connect ? was with { ConnectUsedAt = now } : was with { DisconnectUsedAt = now, LeftOn = stopped };
         _recorder.Touch();
         return _recorder.Flush(now);
     }
@@ -276,7 +282,7 @@ public sealed partial class FlightSession
         if (_flight is not { } flight || flight.Id != id || Connecting() is not { } handling || Plan is not { } plan
             || handling.Counting is not { } counting || !handling.Stop(round)) return CommandResult.ClientOver;
         // Nothing is sent, so a save that fails is no reason to forget the stop: it is marked and saved when it can be.
-        MarkClientUsed(flight, counting.Connect, now);
+        MarkClientUsed(flight, counting.Connect, now, stopped: true);
         // Raised already with the countdown: it stays, with the line that says what to do.
         plan.RaiseClient(counting.Connect, now);
         return CommandResult.Ok;

@@ -106,6 +106,7 @@ export const live = {
   keptPlaces: (s: Snapshot) => s.flight?.keptPlaces,
   staysOpen: (s: Snapshot) => s.flight?.staysOpen,
   endQuestion: (s: Snapshot) => s.flight?.endQuestion,
+  startedAgainAt: (s: Snapshot) => s.flight?.startedAgainAt,
   start: (s: Snapshot) => s.flight?.start,
   active: (s: Snapshot) => s.flight?.active,
   stages: (s: Snapshot) => s.flight?.stages,
@@ -400,6 +401,7 @@ export const events = {
 };
 
 export const debrief = {
+  end: (d: Debrief) => d.end,
   touchdown: (d: Debrief) => d.figures.touchdown,
   touchdownRate: (d: Debrief) => d.figures.touchdown?.rateFpm,
   touchdownG: (d: Debrief) => d.figures.touchdown?.g,

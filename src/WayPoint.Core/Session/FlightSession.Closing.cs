@@ -42,8 +42,10 @@ public sealed partial class FlightSession
 
     /// <summary>What the pages are told about closing the tools. It is no part of the flight.</summary>
     /// <param name="closes">The programs that would be closed.</param>
-    public void ClosingSeen(Closing.ClosingView? view, StepCase? at = null, bool holds = false, IReadOnlyList<string>? closes = null)
+    /// <param name="kept">What the flight's file is to say of the round.</param>
+    public void ClosingSeen(Closing.ClosingView? view, StepCase? at = null, bool holds = false, IReadOnlyList<string>? closes = null, Closing.ClosingKept? kept = null)
     {
+        KeepApps(kept, _clockNow);
         if (view is { State: "asks" } && _tonight is { } stopped) view = view with { Stays = new(stopped.Booking, stopped.FlightPlan, Disconnects(stopped.Client, closes)) };
         (_closing, _closingAt, _closingHolds) = (view, at, holds);
         // In the same work item, so two countdowns never stand side by side.
