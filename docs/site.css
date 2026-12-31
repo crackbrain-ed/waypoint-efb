@@ -604,12 +604,17 @@ html:not(.js) .pressit {
   display: block;
   width: 100%;
 }
-.turn .hot:not(:focus-visible, [aria-checked="true"])::after {
+.turn .hot::after {
   content: "";
   position: absolute;
-  inset: 17% 2%;
-  border: 2px dashed var(--yellow);
+  inset: 20% 2%;
   border-radius: 6px;
+}
+.turn .hot:hover::after {
+  background: rgba(140, 203, 255, .24);
+}
+.turn .clear::after {
+  background: rgba(140, 203, 255, .14);
 }
 .turn .clear {
   left: 3.6%;
@@ -2778,5 +2783,54 @@ html:not(.js) .when {
 @media (min-width: 720px) and (max-width: 1239px) {
   .turn {
     align-self: flex-start;
+  }
+}
+.closing {
+  position: relative;
+  width: fit-content;
+  margin-top: 16px;
+}
+.closing ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.closing li::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border: 2px solid #7fd99a;
+  border-radius: 50%;
+  background: #7fd99a;
+}
+.closing .shut {
+  color: #a3acb8;
+  text-decoration: line-through;
+}
+.closing .shut::before {
+  border-color: #a3acb8;
+  background: none;
+}
+.closing p {
+  min-height: 1.5em;
+  margin: 6px 0 8px;
+}
+.closing .next {
+  margin: 0;
+}
+@media (min-width: 1040px) {
+  .within {
+    width: min(25vw, 480px);
+  }
+  .within h2 {
+    font-size: clamp(38px, 3.8vw, 72px);
+  }
+  .card {
+    left: 46%;
   }
 }

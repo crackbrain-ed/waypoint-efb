@@ -1,6 +1,6 @@
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], calm = matchMedia("(prefers-reduced-motion: reduce)");
 const FL = JSON.parse($("#flight").textContent);
-const SCENES = { cover: "scenes/cover.js?v=1cb470ce", seat: "scenes/seat.js?v=539afc8f", blocks: "scenes/blocks.js?v=ce5d0bff", call: "scenes/call.js?v=a1195e37", touchdown: "scenes/touchdown.js?v=65a7c575", room: "scenes/room.js?v=b3694b94", seams: "scenes/seams.js?v=f37a402a", takeoff: "scenes/takeoff.js?v=ce7e41b6", tablet: "scenes/tablet.js?v=8ff06a6c", line: "scenes/line.js?v=8b7a84e3" };
+const SCENES = { cover: "scenes/cover.js?v=1cb470ce", seat: "scenes/seat.js?v=539afc8f", blocks: "scenes/blocks.js?v=ce5d0bff", call: "scenes/call.js?v=a1195e37", touchdown: "scenes/touchdown.js?v=65a7c575", room: "scenes/room.js?v=b3694b94", seams: "scenes/seams.js?v=f37a402a", takeoff: "scenes/takeoff.js?v=ce7e41b6", tablet: "scenes/tablet.js?v=34dd1b1d", line: "scenes/line.js?v=8b7a84e3" };
 const got = {}, load = (n) => got[n] ??= new Promise((ok, no) => {
   const s = document.createElement("script");
   s.src = SCENES[n];
@@ -197,8 +197,8 @@ const waits = [], arrive = (host, sec, file, name, start, done, from) => near($(
   r.addEventListener(start, () => e.classList.add("inair"));
   load(file).then(() => {
     o.words = () => {
-      const a = $(sec + " p").getBoundingClientRect(), b = r.getBoundingClientRect();
-      return { right: a.right - b.left, bottom: a.bottom - b.top + 8 };
+      const a = $(sec + " p").getBoundingClientRect(), under = $(sec + " .closing ul")?.getBoundingClientRect() ?? a, b = r.getBoundingClientRect();
+      return { right: a.right - b.left, bottom: under.bottom - b.top + 8 };
     };
     const s = window[name].mount(r, o);
     if (!calm.matches) {
@@ -220,12 +220,44 @@ const waits = [], arrive = (host, sec, file, name, start, done, from) => near($(
     }
   });
 });
-for (const [b, h] of [["#landagain", "#runway"], ["#parkagain", "#stand"]]) {
-  $(b).hidden = false;
-  $(b).onclick = () => {
-    const y = topOf($(h)) - 52;
-    if (y < 0) scrollBy({ top: y, behavior: "instant" });
-    requestAnimationFrame(() => requestAnimationFrame(() => $(h + " canvas")?.click()));
+$("#landagain").hidden = false;
+$("#landagain").onclick = () => {
+  const y = topOf($("#runway")) - 52;
+  if (y < 0) scrollBy({ top: y, behavior: "instant" });
+  requestAnimationFrame(() => requestAnimationFrame(() => $("#runway canvas")?.click()));
+};
+{
+  // The first sentence and "Keep them open" are the app's own.
+  const box = $("#closing"), apps = $$("li", box), line = $("[role=status]", box), left = $("#closein"), button = $("button", box);
+  let state = "open", timer;
+  const to = (next, words, label) => {
+    state = next;
+    line.textContent = words;
+    left.textContent = "";
+    button.textContent = label;
+  }, shut = (i) => {
+    apps[i].classList.add("shut");
+    if (i == apps.length - 1) to("done", "Your apps are closed.", "Once more");
+    else timer = setTimeout(shut, 450, i + 1);
+  }, count = (s) => {
+    left.textContent = ` in ${s} s`;
+    timer = setTimeout(() => {
+      if (s > 1) return count(s - 1);
+      to("count", "MSFS closed. Closing your apps.", "Keep them open");
+      shut(1);
+    }, 1e3);
+  };
+  button.onclick = () => {
+    clearTimeout(timer);
+    if (state == "open") {
+      apps[0].classList.add("shut");
+      to("count", "MSFS closed. Closing your apps", "Keep them open");
+      count(5);
+    } else if (state == "count") to("done", "The others stay open.", "Once more");
+    else {
+      for (const a of apps) a.classList.remove("shut");
+      to("open", "", "Close MSFS");
+    }
   };
 }
 arrive("#runway", "#landing", "touchdown", "wayPointTouchdown", "landing", "onTouchdown", 3.4);
@@ -672,7 +704,7 @@ function another(picture, wideSrc, src, alt, then = () => {}) {
   const AT = [
     ["stand", "stand", "16:38", "Off blocks in 7 min. 156 of 156 on board.", "green", "Ready at the stand", "Boarding and fuelling are done."],
     ["climb", "climb", "17:02", "12,600 ft, QNH 1018 marked as wrong. Set standard.", "red", "Wrong altimeter setting", "Set standard. You are above the transition level."],
-    ["cruise", "cruise", "17:36", "752 NM to go. Severe turbulence near BABIT in about 5 min.", "blue", "ATC ahead in about 10 min", "LHCC_CTR · Budapest Control · 120.380. Likely: sector levels aren't known."],
+    ["cruise", "cruise", "17:36", "752 NM to go. Severe turbulence near BABIT in about 5 min.", "blue", "ATC ahead in about 5 min", "LHCC_CTR · Budapest Control · 120.380. Likely: sector levels aren't known."],
     ["descent", "descent", "19:10", "Contact on 134.375. Runway 18R in 106 NM.", "blue", "EHAA_ALL_CTR on 134.375", "XMP123, contact me on 134.375 please."],
     ["landing", "taxi", "19:36", "On blocks about 19:47Z. Landing 150 ft/min.", "green", "Your landing", "Landing rate 150 ft/min, 1.2 G."]
   ], card = $("#card");

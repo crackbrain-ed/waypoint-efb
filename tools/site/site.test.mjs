@@ -448,6 +448,14 @@ test('the tablet in the cockpit shows the phase chosen, with a card in the words
     for (const one of words) { assert.ok(d.one('#card').textContent.includes(one), one); assert.ok(told.includes(one), one); }
   }
 });
+test('closing MSFS closes the other apps after a countdown, in the words of the app, and "Keep them open" stops it', async () => {
+  const d = await demoIn(), words = () => d.one('#closing [role=status]').textContent, shut = () => d.all('#closing .shut').map((e) => e.textContent), app = read('src/web/src/viewModel.ts');
+  assert.deepEqual(shut(), []);
+  await d.press('#closing button'); assert.equal(words(), 'MSFS closed. Closing your apps'); assert.equal(d.one('#closein').textContent, ' in 5 s'); assert.deepEqual(shut(), ['MSFS 2024']);
+  for (const one of [words(), d.one('#closing button').textContent]) assert.ok(app.includes(one), one);
+  await d.press('#closing button'); assert.equal(words(), 'The others stay open.'); assert.equal(d.one('#closein').textContent, ''); assert.deepEqual(shut(), ['MSFS 2024']);
+  await d.press('#closing button'); assert.deepEqual([shut(), words(), d.one('#closing button').textContent], [[], '', 'Close MSFS']);
+});
 test('the questions to the logbook open one at a time, and without the script every answer stands open', async () => {
   const asks = [...parsed(page).querySelectorAll('#asks .ask')]; assert.equal(asks.length, 6);
   for (const e of asks) assert.ok(e.querySelector('h3') && e.querySelector('.seen p, .seen img') && !e.querySelector('[hidden]'));
