@@ -224,7 +224,8 @@ test('the way back to a lost network stands exactly once, on the page or in the 
   let seen = 0, ended = 0;
   for (const [name, first] of scenes) for (const quiet of [false, true]) for (const call of [false, true]) for (const lost of [false, true]) {
     const s = structuredClone(first);
-    if (!s.flight?.network || s.flight.status !== 'open') continue;
+    // An emergency holds it with everything else that acts.
+    if (!s.flight?.network || s.flight.status !== 'open' || s.flight.emergency) continue;
     droppedOut(s);
     s.flight.away!.quiet = quiet;
     if (call) calling(s);

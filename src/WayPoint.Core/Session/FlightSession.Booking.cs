@@ -197,7 +197,7 @@ public sealed partial class FlightSession
     /// <param name="site">Where the window that asks is: the press is for the airline saved now, or for none.</param>
     public bool MayBook(string id, BookingSite site, BookingValues read, DateTimeOffset now)
     {
-        if (!BookingWanted(id) || _flight is not { } flight) return false;
+        if (EmergencyOn || !BookingWanted(id) || _flight is not { } flight) return false;
         if (OnlyLooks || PilotBooked) return Held(BookingAt.CantTell);
         // Switched off since the window opened: the press is the pilot's.
         if (!BooksForMe) return Held(BookingAt.Yours);

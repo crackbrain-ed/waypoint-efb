@@ -105,8 +105,12 @@ public sealed partial class FlightSession
     private static bool StaysOpen(StoredFlight flight) => flight.Status == FlightStatus.Open && EndJudge.StaysOpen(flight.State.End);
 
     /// <summary>The one place that gives a flight a finished status.</summary>
-    private static void Finish(StoredFlight flight, FlightStatus status, DateTimeOffset? at, FlightEnd? end) =>
+    private static void Finish(StoredFlight flight, FlightStatus status, DateTimeOffset? at, FlightEnd? end)
+    {
         (flight.Status, flight.EndedAt, flight.State.End) = (status, at, end);
+        // What the pilot is offered on the debrief works again with it.
+        CloseEmergency(flight, at ?? flight.State.Detector.LastAt ?? default);
+    }
 
     private void Park(StoredFlight flight, FlightEnd? end, DateTimeOffset at, DateTimeOffset? since = null)
     {

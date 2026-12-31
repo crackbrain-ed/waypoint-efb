@@ -56,6 +56,8 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
     switch (b.press) {
       case 'more.bring': return front.bring(b.args.ask as string);
       case 'dis.later': return front.putAway(b.args.flight as string);
+      case 'emg.next': return front.look({ near: b.args.icao as string });
+      case 'emg.all': return front.look({ everything: b.args.flight as string | null, near: null });
       case 'plg.toPlugins': return go('settings', { plugin: b.args.plugin as string });
       case 'report.open': return report('problem');
       default: return chain.run(b);

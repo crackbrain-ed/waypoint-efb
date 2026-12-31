@@ -40,6 +40,8 @@ export interface Drawn {
   places: Place[];
   header: { callsign?: string; from: string; to: string; meta: string; clock: string; old: boolean };
   net: NetStateProps;
+  /** How the flight goes, where that is not as planned. */
+  sign?: { icon: string; text: string; tone: string };
   sentence: (Omit<SentenceProps, 'children'> & { words: string; ends?: boolean }) | null;
   lead?: ValueProps & { word?: boolean };
   /** The action of the step in front, its small steps under their stop in a wide window and on a phone, and what moves on the line. */
@@ -121,7 +123,7 @@ let bare: ((on: boolean) => void) | null = null;
 export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note } = drawn;
   const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
@@ -141,7 +143,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
     <div className="wl-root" data-act={act}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...over} />}
-        header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
+        header={<Header {...header} sign={sign && { ...sign, wire: 'emg.sign', press: 'emg.sign', open: false, onPress: nothing }} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),

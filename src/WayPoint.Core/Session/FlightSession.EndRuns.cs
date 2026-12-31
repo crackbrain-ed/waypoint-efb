@@ -17,7 +17,7 @@ public sealed partial class FlightSession
         && ((flight.State.End is { } end ? end.Final : EndedAsPlanned(flight, Plan?.Picked) != false) || (!EndJudge.StaysOpen(flight.State.End) && OpenReport() is null));
 
     /// <summary>It did not end as planned, and the pilot is asked: to end the flight, or about its report. No program is closed before that.</summary>
-    public bool EndWaits => _flight is { } flight && (StaysOpen(flight) || (OnStand(flight) && !EndRuns(flight)));
+    public bool EndWaits => EmergencyOn || _flight is { } flight && (StaysOpen(flight) || (OnStand(flight) && !EndRuns(flight)));
 
     /// <summary>The flight the pilot ended last, while no other began.</summary>
     private (string FlightId, string Tracker, FlightReport? Report)? _ended;

@@ -43,6 +43,7 @@ public sealed partial class FlightSession
         }
         Add(plan?.Origin.Icao ?? flight.Start?.From, plan?.Origin.Lat, plan?.Origin.Lon);
         Add(plan?.Destination.Icao ?? flight.Start?.To, plan?.Destination.Lat, plan?.Destination.Lon);
+        if (flight.State.Going?.To is { } to && !near.Contains(to.Airport)) Add(to.Airport, null, null);
         if (onGround && HasLanded(flight) && Directory?.Near(at.Lat, at.Lon, AtcSpans.AtAirportNm).Take(2).ToList() is [var landed]) near.Add(landed);
         return near;
     }

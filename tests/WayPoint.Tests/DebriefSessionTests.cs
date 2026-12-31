@@ -21,7 +21,7 @@ public sealed class DebriefSessionTests : IDisposable
 
     /// <summary>A completed flight of the approach fixture, copied into <paramref name="store"/> under another id.</summary>
     internal static void Store(IFlightStore store, string id, int daysEarlier, string source = "real",
-        FlightStatus status = FlightStatus.Completed, string? title = null, string? type = null, Func<SimSample, SimSample>? change = null, IReadOnlyList<EventRow>? events = null, Func<int, bool>? keeps = null)
+        FlightStatus status = FlightStatus.Completed, string? title = null, string? type = null, Func<SimSample, SimSample>? change = null, IReadOnlyList<EventRow>? events = null, Func<int, bool>? keeps = null, IReadOnlyList<Emergency>? emergencies = null)
     {
         var flown = Flown.From(Approach);
         var shift = TimeSpan.FromDays(-daysEarlier);
@@ -33,7 +33,7 @@ public sealed class DebriefSessionTests : IDisposable
             {
                 // As an older version left it: nobody judged how it ended.
                 End = null,
-                Values = null, Pick = type is null ? null : new("X-EXMP", type, null, At(0)),
+                Values = null, Emergencies = emergencies, Pick = type is null ? null : new("X-EXMP", type, null, At(0)),
             },
         };
         store.Save(new(flight,
@@ -211,24 +211,27 @@ public sealed class DebriefSessionTests : IDisposable
     }
 
     [Fact]
-    public void A_rejected_take_off_is_a_fact_of_the_debrief_and_changes_no_score_no_note_and_no_goal()
+    public void A_rejected_take_off_and_an_emergency_are_facts_of_the_debrief_and_change_no_score_no_note_and_no_goal()
     {
         var rows = Flown.From(Approach).Rows;
         var (began, ended) = (rows[100].At, rows[140].At);
         EventRow Event(int seq, RejectedRoll roll, int segment = 0) => new(seq, ended.AddSeconds(seq), EventKind.TakeOffRejected, roll.ToDetail(), segment);
         IReadOnlyList<EventRow> events = [Event(0, new(began, 143.4, "Runway 27", "XEXA")), Event(1, new(null, 90, null, null)), Event(2, new(began, 80, null, null), 1)];
 
-        (DebriefView Debrief, string Home) Told(IReadOnlyList<EventRow>? kept, Func<SimSample, SimSample>? change = null, Func<int, bool>? keeps = null)
+        (DebriefView Debrief, string Home) Told(IReadOnlyList<EventRow>? kept, Func<SimSample, SimSample>? change = null, Func<int, bool>? keeps = null, IReadOnlyList<Emergency>? emergencies = null)
         {
             using var folder = new TempFolder();
             using var store = QuickStore.Open(folder.Db);
             for (var day = 9; day >= 1; day--) Store(store, "f" + day, day);
-            Store(store, "a", 0, events: kept, change: change, keeps: keeps);
+            Store(store, "a", 0, events: kept, change: change, keeps: keeps, emergencies: emergencies);
             var session = Session(store);
             Assert.Equal(CommandResult.Ok, session.SaveGoals([new("stable")], "", At(3000), TimeZoneInfo.Utc).Result);
             return (Debrief(session, "a"), Json(session.Insights(At(3000), TimeZoneInfo.Utc).View));
         }
         var (without, with) = (Told(null), Told(events));
+        var called = Told(null, emergencies: [new(began, ended, EmergencyBy.Network)]);
+        Assert.Equal([new(began, ended, EmergencyBy.Network)], called.Debrief.Emergencies!);
+        Assert.Equal((Json(without.Debrief), without.Home), (Json(called.Debrief with { Emergencies = null }), called.Home));
         Assert.Null(without.Debrief.Rejected);
         Assert.Equal([new(ended, 143.4, "Runway 27"), new(ended.AddSeconds(1), null, null)], with.Debrief.Rejected!);
         Assert.Equal(Json(without.Debrief), Json(with.Debrief with { Rejected = null }));

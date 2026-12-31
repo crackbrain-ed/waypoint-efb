@@ -50,6 +50,12 @@
   "dis.step",
   "dis.type",
   "dis.without",
+  "emg.near",
+  "emg.runway",
+  "emg.runway.length",
+  "emg.sign",
+  "emg.wind",
+  "emg.wind.age",
   "evt.foot",
   "evt.link",
   "first.found",
@@ -202,6 +208,10 @@
   "dis.startAnyway",
   "dis.startRest",
   "dis.values",
+  "emg.all",
+  "emg.next",
+  "emg.sign",
+  "emg.turn",
   "evt.open",
   "evt.site",
   "first.done",
@@ -337,8 +347,8 @@
   ]
  },
  "scenes": {
-  "pc": 489,
-  "device": 510,
+  "pc": 491,
+  "device": 512,
   "book": 0
  }
 }

@@ -74,6 +74,10 @@ public sealed record SavedState
     /// </summary>
     public List<FlownMark> Flown { get; set; } = [];
 
+    /// <summary>The flight's emergencies, oldest first. Null in older files and without one.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Emergency>? Emergencies { get; set; }
+
     /// <summary>What is passed on to the planner. Null in older files: it then reads as the typed airports alone.</summary>
     public Session.FlightValues? Values { get; set; }
 
@@ -150,6 +154,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public LandedBefore? FirstLanding { get; set; }
 
+    /// <summary>Whether it goes back or to another airport than booked: what was asked and what the pilot said. Null in older files and while neither was.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.GoingRecord? Going { get; set; }
+
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 
@@ -182,6 +190,17 @@ public sealed record BlocksPlace(double Lat, double Lon);
 public sealed record StagePlace(long Seq, string Name,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Airport = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? RollBegan = null);
+
+/// <summary>Who said that it is an emergency: the pilot's press, or the code sent to the network.</summary>
+public enum EmergencyBy { Pilot, Network }
+
+/// <param name="To">Null while it is on, and where its end was not seen.</param>
+public sealed record Emergency(DateTimeOffset From, DateTimeOffset? To, EmergencyBy By)
+{
+    /// <summary>The network showed its code last, or the pilot ended it, and no other code was seen since.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Coded { get; init; }
+}
 
 /// <summary>The detail of <see cref="EventKind.TakeOffRejected"/>, whose time is when the aircraft was slow again.</summary>
 /// <param name="TopKt">Over the ground; null when the roll was not read from its beginning.</param>
@@ -508,6 +527,9 @@ public sealed record ApproachRecord(
 /// </summary>
 public sealed record BriefingRecord
 {
+    /// <summary>Whose <see cref="Storms"/>, <see cref="Report"/> and <see cref="AtLanding"/> are: the airport the pilot said. Null: the booked one's.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Airport { get; init; }
     /// <summary>Thunderstorms forecast at the destination around the arrival.</summary>
     public StormSpell? Storms { get; init; }
     /// <summary>The stretch of the route a turbulence warning covered.</summary>

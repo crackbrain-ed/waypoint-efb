@@ -63,6 +63,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     public bool Fresh(DateTimeOffset now) => _feedAt is { } at && now - at <= FreshFor;
     public bool OnlineNow(DateTimeOffset now) => Fresh(now) && _pilot is not null;
     public string? NetworkCallsign => _pilot?.Callsign;
+    /// <summary>What the pilot's own connection sends; null where that is not told.</summary>
+    public string? Transponder => _pilot?.Transponder;
     /// <summary>The ATC online by the last feed, and whether it is known where they are.</summary>
     public IReadOnlyList<Station> Atc { get; private set; } = [];
     public PlacesTold Places { get; private set; }
@@ -459,8 +461,9 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     };
 
     /// <param name="closed">Done was pressed: nothing is read any more, so nothing is said about now.</param>
+    /// <param name="flown">The plan with the airport flown to, for the arrival alone: the filing is compared with the plan itself. Null: the plan.</param>
     public NetworkView View(
-        PlanSummary? plan, StartInfo start, string? filingAsk, bool briefing, bool closed, ConnectOffer offer, DateTimeOffset now)
+        PlanSummary? plan, StartInfo start, string? filingAsk, bool briefing, bool closed, ConnectOffer offer, DateTimeOffset now, PlanSummary? flown = null)
     {
         var fresh = !closed && Fresh(now);
         var filed = FiledFor(plan);
@@ -469,14 +472,15 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
             filingAsk == "skipped" ? "skipped" : filed is null ? "none" : "seen", false,
             CheckPending, filed?.FiledAt, filed is null ? null : _seenAt, filed?.Callsign, verdict?.Differences ?? [],
             verdict is not null && verdict.CantTell.Count == 0 && verdict.Differences.All(d => d.Field == "level"));
-        var destination = plan?.Destination.Icao ?? start.To;
+        flown ??= plan;
+        var destination = flown?.Destination.Icao ?? start.To;
         return new(
             !fresh ? "unknown" : _pilot is null ? "notConnected" : "online", fresh ? null : Why(), _feedAt, fresh ? _pilot?.Callsign : null,
             filing, offer,
             fresh && _pilot is { } p
                 ? new(p.AssignedTransponder is { } code && code.Trim('0').Length > 0 ? code : null, p.Transponder) : null,
             Airport(plan?.Origin.Icao ?? start.From, true, plan?.OriginRunway, closed ? DateTimeOffset.MaxValue : now),
-            destination is null ? null : Airport(destination, false, plan?.DestinationRunway, closed ? DateTimeOffset.MaxValue : now),
+            destination is null ? null : Airport(destination, false, flown?.DestinationRunway, closed ? DateTimeOffset.MaxValue : now),
             briefing);
     }
 }

@@ -13,7 +13,7 @@ namespace WayPoint.Tests;
 public sealed class AirportDirectoryTests
 {
     // Invented airports in the generator's own format.
-    private const string Sample = """
+    internal const string Sample = """
         # wayPoint airports from OurAirports (ourairports.com/data), Public Domain. Source date 2026-01-01. 6 airports.
         # countries
         XA	Exampleland
