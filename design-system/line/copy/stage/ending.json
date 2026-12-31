@@ -14,6 +14,7 @@
   "The flight was interrupted in MSFS.",
   "MSFS sent nothing for a while.",
   {"says":"{tracker} started tracking after off blocks.","reads":"Pegasus started tracking after off blocks."},
+  {"says":"{tracker} was not running for a while.","reads":"Pegasus was not running for a while."},
   "wayPoint doesn't know if you landed at {plan}.",
   "wayPoint doesn't know where you landed.",
   "Send the report?",

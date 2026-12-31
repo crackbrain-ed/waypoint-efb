@@ -372,7 +372,9 @@ public sealed partial class FlightSession
     {
         (_running, _runningAt) = (running, at);
         SimProgram(running.GetValueOrDefault(ProgramList.Sim));
-        if (now is { } moment) SimPolled(running.GetValueOrDefault(ProgramList.Sim), moment);
+        if (now is not { } moment) return;
+        SimPolled(running.GetValueOrDefault(ProgramList.Sim), moment);
+        TrackerLooked(running, moment);
     }
 
     public void ToolsFound(IReadOnlyDictionary<string, bool> found) => (_found, _foundRead) = (found, true);
