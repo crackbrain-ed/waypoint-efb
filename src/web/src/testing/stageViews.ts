@@ -130,6 +130,13 @@ function late(s: Snapshot): Snapshot {
   Object.assign(s.flight!.loading!, { refuel: { state: 'done', words: 'Done' }, fuelNowKg: s.flight!.loading!.fuelPlanKg });
   return s;
 }
+/** Nothing called yet, while the loading app gets the aircraft ready. */
+function waiting(s: Snapshot): Snapshot {
+  const item = { state: 'notYet', words: 'Not yet' } as const;
+  Object.assign(s.flight!.loading!, { boarding: item, refuel: item, boarded: null, fuelNowKg: null, cargoPercent: null, any2Gsx: { answering: true, phase: 'Preparation' }, preparing: true });
+  return s;
+}
+const called = (s: Snapshot): Snapshot => { s.flight!.loading!.pushback = 'called'; return s; };
 const unloaded = (s: Snapshot): Snapshot => { Object.assign(s.flight!.loading!, { boarded: null, fuelNowKg: null, cargoPercent: null }); return s; };
 /** At the stand: the departure's Tower first, and Control soon after the take-off, so that the next sector is in the picture. */
 function leaving(s: Snapshot): Snapshot {
@@ -149,7 +156,9 @@ export const stageViews = {
     stand: () => [onStand(load('plan-loading')), false], late: () => [late(load('plan-loading')), false],
     // All loaded: with its values, and with nothing read of them.
     loaded: () => [load('plan-ready'), false], unread: () => [unloaded(load('plan-ready')), false],
-    taxiOut: () => [left(out(), 'taxiway', 'Taxiway J', 'taxiOut'), false], climb: () => [stations(load('vatsim-climb')), false],
+    preparing: () => [waiting(load('plan-loading')), false], called: () => [called(load('plan-ready')), false],
+    taxiOut: () => [left(out(), 'taxiway', 'Taxiway J', 'taxiOut'), false], along: () => { const s = left(out(), 'taxiway', 'Taxiway B', 'taxiOut'); s.flight!.ground!.way = 0.62; return [s, false]; },
+    climb: () => [stations(load('vatsim-climb')), false],
     pushback: () => [pushed(out()), false], tug: () => [left(out(), 'none', null, 'pushback'), false],
     linedUp: () => { const s = left(out(), 'runway', 'Runway 16', 'linedUp'); s.values.groundSpeed!.value = 0; return [s, false]; }, rejected: () => [rejected(left(out(), 'runway', 'Runway 16', 'taxiOut')), false],
     descent: () => [stations(load('vatsim-descent')), false], approach: () => [only(load('vatsim-approach')), false], taxiIn: () => [left(landed(only(load('vatsim-taxi-in'))), 'taxiway', 'Taxiway H', 'taxiIn', 'XEXB'), false],

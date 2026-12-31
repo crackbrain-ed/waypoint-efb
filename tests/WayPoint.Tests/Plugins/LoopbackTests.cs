@@ -249,6 +249,7 @@ public sealed class LoopbackTests : IDisposable
     [InlineData("""{"phase":"Departure","ofpId":"900000002"}""", "Departure", "900000002")]
     [InlineData("""{"phase":"Departure","ofpId":0}""", "Departure", null)]
     [InlineData("""{"phase":"Departure","ofpId":null}""", "Departure", null)]
+    [InlineData("""{"phase":"Preparation","ofpId":0,"waitsFor":"Boarding","servicesQueued":["Refuel"]}""", "Preparation", null)]
     [InlineData("""{"phase":7}""", "", null)]
     [InlineData("""{"phase":"Departure","ofpId":"a text"}""", null, null)]
     [InlineData("""{"phase":"Departure","ofpId":[1]}""", null, null)]
@@ -263,7 +264,7 @@ public sealed class LoopbackTests : IDisposable
         using var server = new Server(body);
         var plugin = Plugin(On(server.Port));
         var said = await plugin.AskAsync((p, ct) => p.ReadAsync(ct), default);
-        Assert.Equal(phase is null ? null : new LoadingStatus(phase, plan), said.Is(out var status) ? status : null);
+        Assert.Equal(phase is null ? null : new LoadingStatus(phase, plan) { Preparing = phase == "Preparation" }, said.Is(out var status) ? status : null);
         Assert.Equal(phase is null ? "not a status" : null, said.CantTell);
         Assert.Equal(0, plugin.Plugin.Counts.Values.Sum(c => c.Failures));
     }

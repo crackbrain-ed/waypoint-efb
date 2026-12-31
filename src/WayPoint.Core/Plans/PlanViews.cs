@@ -156,4 +156,13 @@ public sealed record LoaderView(bool Answering, string? Phase);
 /// <param name="CargoPercent">The cargo, 1 to 100, while boarding runs; 100 once boarding is done; else null (can't tell).</param>
 public sealed record LoadingView(
     LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, [property: System.Text.Json.Serialization.JsonPropertyName(OldNames.Loader)] LoaderView? Loader,
-    double? FuelNowKg = null, int? CargoPercent = null);
+    double? FuelNowKg = null, int? CargoPercent = null)
+{
+    /// <summary>What the ground handling says of its pushback: called or running, else null.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Plugins.Contracts.HandlingState? Pushback { get; init; }
+
+    /// <summary>The loading program gets the aircraft ready and has not begun to load it. Left out when false.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Preparing { get; init; }
+}

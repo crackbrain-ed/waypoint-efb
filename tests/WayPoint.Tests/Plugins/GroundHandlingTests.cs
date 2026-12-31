@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Text.Json;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
@@ -37,7 +38,7 @@ public sealed class GroundHandlingTests
         }
     }
 
-    /// <summary>What the flow holds of the last sample. No view shows the catering or the pushback.</summary>
+    /// <summary>What the flow holds of the last sample. No view shows the catering.</summary>
     private static HandlingStatus? Held(PlanFlow flow) =>
         (HandlingStatus?)typeof(PlanFlow).GetField("_handled", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(flow);
 
@@ -80,6 +81,21 @@ public sealed class GroundHandlingTests
             HandlingState? Of(string one) => one == part ? state : null;
             Assert.Equal((Of("refuel"), Of("boarding"), Of("catering"), Of("pushback")), (status.Refuel, status.Boarding, status.Catering, status.Pushback));
         }
+    }
+
+    [Fact]
+    public void The_page_gets_a_pushback_that_is_called_or_runs_and_no_other_word_of_it()
+    {
+        var flow = Flow(new GsxPlugin());
+        foreach (var number in Enumerable.Range(0, 8))
+        {
+            flow.Sample(Ground().Own("gsx.pushback", number), true, At(number));
+            var sent = JsonSerializer.SerializeToElement(flow.Loading(), WayPoint.Core.Session.Snapshot.Json);
+            Assert.Equal(number switch { 4 => "called", 5 => "running", _ => null }, sent.TryGetProperty("pushback", out var word) ? word.GetString() : null);
+        }
+        flow.Sample(Ground().Own("gsx.pushback", 5), true, At(9));
+        flow.Sample(Ground(), true, At(10));
+        Assert.Null(flow.Loading()!.Pushback);
     }
 
     /// <summary>K4, risk 2: variables that are not in this sim read 0.</summary>
