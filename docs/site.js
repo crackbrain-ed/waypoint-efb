@@ -181,6 +181,11 @@ near($("#lake"), () => load("call").then(() => {
   const s = wayPointCall.mount($("#lake"), { still: false, words: () => Math.max(...$$(".freq,.calling h2").map((e) => e.getBoundingClientRect().bottom)) - $("#call").getBoundingClientRect().top });
   plays($("#lake"), s);
 }));
+near($("#line"), () => Promise.all([load("line"), document.fonts.load("13px B612")]).then(() => {
+  const e = $("#line"), foot = $(".ln-foot"), s = wayPointLine.mount(e, { still: calm.matches, flight: FL, line: $(".ln-room", e), says: $(".ln-says", e), views: $$(".ln-views button", e), phases: $$(".ln-phases button", foot), play: $(".ln-play", foot) });
+  $(".ln-play", foot).hidden = calm.matches;
+  if (!calm.matches) plays(e, s);
+}));
 const waits = [], arrive = (host, sec, file, name, start, done, from) => near($(host), () => {
   const e = $(sec), r = $(host), o = { still: !calm.matches, t: calm.matches ? void 0 : from, [done]() {
     e.classList.remove("inair");

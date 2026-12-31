@@ -287,6 +287,24 @@ test('the scene of the line moves as the app does, and stays small', () => {
   assert.ok(wrongInLine(MOVES, PLACES, plant(PITCH, '[2.25, 8]', '[2.25, 9]')).length);
 });
 
+const DARK = read('design-system/line/tokens.css').split('/* space')[0];
+/** The parts of the line on the page: what is pressed there, how it is started, and its colours. */
+function wrongAroundLine(html = page, js = scripts['site.js'], style = css) {
+  const wrong = [], item = parsed(html).querySelector('.item.line'), names = (at) => [...item.querySelectorAll(at)].map((e) => e.textContent).join(), group = item.querySelector('[role="radiogroup"][aria-label]');
+  if (!group || names('[role="radiogroup"] > button[role="radio"][aria-checked]') !== 'Phase,Leg') wrong.push('the switch');
+  if (names('.ln-phases button') !== 'Off blocks,Taxi out,Take-off,Climb,Cruise,Descent,Approach,Landing,Taxi in,On blocks,Diversion' || names('.ln-play') !== 'Pause') wrong.push('the phases');
+  if (/\bstages?\b/i.test(item.textContent)) wrong.push('another word for a phase');
+  if (!/near\(\$\("#line"\)[\s\S]{0,400}?wayPointLine\.mount\(e, \{ still: calm\.matches,[\s\S]{0,400}?if \(!calm\.matches\) plays\(e, s\)/.test(js)) wrong.push('how it starts');
+  const raw = (name) => { const v = new RegExp(`--wl-${name}: (?:var\\(--wl-([\\w-]+)\\)|(#\\w{6}))`).exec(DARK); return v[2] ?? raw(v[1]); };
+  for (const name of ['ground', 'panel', 'picked', 'edge', 'text', 'muted', 'accent', 'on-accent', 'caution']) if (!style.includes(`--ln-${name}:${raw(`color-${name}`)};`)) wrong.push(`the colour ${name}`);
+  return wrong;
+}
+test('the line has its switch, its phases and the colours of the app, and stands still where less motion is asked for', () => {
+  assert.deepEqual(wrongAroundLine(), []);
+  for (const [is, put] of [['role="radio" aria-checked="false"', 'aria-checked="false"'], ['>Taxi in</button>', '>Taxi</button>'], ['aria-label="Line as"', ''], ['shows the phase you are in', 'shows the stage you are in']]) assert.ok(wrongAroundLine(plant(page, is, put)).length, put);
+  for (const [is, put] of [['wayPointLine.mount(e, { still: calm.matches', 'wayPointLine.mount(e, { still: false'], ['near($("#line")', 'now($("#line")']]) assert.ok(wrongAroundLine(page, plant(scripts['site.js'], is, put)).length, put);
+  assert.ok(wrongAroundLine(page, scripts['site.js'], plant(css, '--ln-accent:#8ccbff', '--ln-accent:#8ccbfe')).length);
+});
 
 /** The script asks for both stops with the words of the page, and ends before it writes. */
 const script = read('src/web/scripts/sitePictures.mjs'), STOP = "wrongs.push(...saidWrong(await page.evaluate('document.body.innerText'))", END = 'if (wrongs.length) break;', WRITE = 'writeFileSync(';
