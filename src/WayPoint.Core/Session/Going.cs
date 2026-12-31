@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using WayPoint.Core.Stages;
 
 namespace WayPoint.Core.Session;
 
@@ -26,10 +27,16 @@ public sealed record GoingRecord(
 
 /// <param name="SeenAt">When wayPoint saw it go there; null when the pilot said it first.</param>
 /// <param name="Neared">It was seen to come nearer: only then does flying on to the booked destination take it back.</param>
-public sealed record GoingTo(GoingKind Kind, string Airport, DateTimeOffset? SeenAt, DateTimeOffset SaidAt, bool Neared);
+public sealed record GoingTo(GoingKind Kind, string Airport, DateTimeOffset? SeenAt, DateTimeOffset SaidAt, bool Neared)
+{
+    /// <summary>The leg it was in then; the descent also while it climbs again after one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public FlightStage? Stage { get; init; }
+}
 
 /// <param name="Name">Null where nobody names it.</param>
 public sealed record GoingAskView(GoingKind Kind, string Airport, string? Name, DateTimeOffset At, IReadOnlyList<GoingPress> Answers);
 
 /// <summary>Where the pilot said it goes: the arrival's weather, runway, estimate and ATC of the flight are this airport's, not the booked one's.</summary>
-public sealed record GoingToView(GoingKind Kind, string Airport, string? Name, string Booked, DateTimeOffset? SeenAt, DateTimeOffset SaidAt);
+public sealed record GoingToView(GoingKind Kind, string Airport, string? Name, string Booked, DateTimeOffset? SeenAt, DateTimeOffset SaidAt,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] FlightStage? Stage = null);

@@ -1,5 +1,6 @@
 // Where a flight leaves its line. Every stage works with the canonical places of linePlace.ts; here they become the places that are drawn, so that the aircraft always goes on to the right.
-import type { Ended, Snapshot } from '../state.ts';
+import type { GateId } from '../flightBand.ts';
+import type { Ended, GoingTo, Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import { planned } from './going.ts';
 import { along, AT_STAND, BEFORE, drawn, gateAt, heightsOf, kept, TAXI_OUT, type LineModel, type LineNode, type LineStretch, type Place } from './linePlace.ts';
@@ -11,7 +12,7 @@ export interface Leaves {
   kind: 'around' | 'back' | 'elsewhere'; at: number; time: string | null;
   /** Where it goes, and what was booked. */
   to?: string; booked?: string;
-  /** Nobody said it: only the landing tells it, and the time is the one of its highest point. */
+  /** Nobody said it: only the landing tells it, and not when. */
   unsaid?: true;
 }
 
@@ -20,6 +21,8 @@ export interface Fork {
   base: number;
   /** When each take-off was rejected since the aircraft left its stand. */
   rejected: string[];
+  /** For a flight that is over: what it did before it left its last stand, on the same line. */
+  before?: { rejected: string[]; stand: string };
   /** The stand it came back to after that, by its name. */
   stand: string | null;
   /** What it left in the air, in the order it did. */
@@ -28,7 +31,7 @@ export interface Fork {
   plan: Heights;
   /** The heights of the line are those that were recorded, not the plan's. */
   recorded?: boolean;
-  /** The aircraft was drawn here before the flight left its line, and does not go back behind it. */
+  /** The aircraft was drawn here with the reading before, and does not go back behind it. Only the page has it: while the flight does not head for the booked airport no place is told, so the core can't tell where it stood. */
   least?: number;
 }
 
@@ -39,7 +42,7 @@ const PAST = 1.3, LANDS = 3.4, ROUND = 4.3, BEFORE_RUNWAY = 0.9, LEVEL: [number,
 /** So far along its branch the aircraft is at once, for the branch to be seen behind it. */
 const CLEAR = 1;
 /** From the take-off of a line that ended at a stand to the one of the line that begins there. */
-const LAP = 3.2;
+const LAP = AGAIN + 3.2;
 /** Each rejection has its own canonical place before the take-off: the order of the places is the order of the flight. */
 const rejectedAt = (i: number): number => gateAt.to - 2 ** -(i + 1);
 /** Where the taxi goes on after so many rejections. */
@@ -54,35 +57,47 @@ export function rejections(s: Snapshot): { earlier: string[]; rejected: string[]
 export const forksOf = (s: Snapshot): number => (live.rejections(s)?.length ?? 0) + leavesOf(s).length;
 
 const ms = (at: string | null | undefined): number => Date.parse(at ?? '');
-/** Where on the plan the flight was when the pilot said it, by the leg it was in and the plan's time for that leg. */
-function saidAt(s: Snapshot, said: string): number {
-  const times = live.plan(planned(s))?.times, of = (id: string) => live.stages(s)?.find((e) => e.id === id)?.at, level = of('cruise'), down = of('descent'), was = (at: string | null | undefined) => ms(at) <= ms(said);
-  const [from, to, since, a, b] = was(down) ? [gateAt.tod, gateAt.ld, down, times?.topOfDescent, times?.landing] : was(level) ? [gateAt.toc, gateAt.tod, level, times?.topOfClimb, times?.topOfDescent] : [gateAt.to, gateAt.toc, live.figures(s)?.takeOffAt, times?.takeOff, times?.topOfClimb];
-  const share = (ms(said) - ms(since)) / (ms(b) - ms(a));
-  return from + (Number.isFinite(share) ? Math.min(0.95, Math.max(0.1, share)) : 0.5) * (to - from);
+const LEGS: Record<string, readonly [GateId, GateId]> = { climb: ['to', 'toc'], cruise: ['toc', 'tod'], descent: ['tod', 'ld'], approach: ['tod', 'ld'] };
+/** Where on the plan the flight was when the pilot said it: in the leg it had then, by its time since the take-off against the plan's. No top that is told or taken back later moves it. */
+function saidAt(s: Snapshot, { saidAt: said, stage }: GoingTo): number {
+  const times = live.plan(planned(s))?.times, all = { to: times?.takeOff, toc: times?.topOfClimb, tod: times?.topOfDescent, ld: times?.landing }, gone = ms(said) - ms(live.takeOffAt(s)), after = (id: keyof typeof all) => ms(all[id]) - ms(all.to);
+  const [from, to] = LEGS[stage ?? ''] ?? (gone >= after('tod') ? LEGS.descent : gone >= after('toc') ? LEGS.cruise : LEGS.climb), share = (gone - after(from as 'to')) / (after(to as 'to') - after(from as 'to'));
+  // The landing on its branch is then past every place of that leg.
+  return gateAt[from] + (Number.isFinite(share) ? Math.min(0.9, Math.max(0.15, share)) : 0.5) * (gateAt[to] - gateAt[from]);
 }
+/** So near its airport a flight counts as arrived there, whatever airport the ground under it is said to be of. In NM, as the core has it. */
+const ARRIVED = 10;
 /** The landing at another airport than the booked one, with no word before it. */
 function unsaid(s: Snapshot, ended: Ended | null | undefined): Leaves | null {
-  const f = live.figures(s), booked = live.planTo(s) ?? live.start(s)?.to, now = live.stage(s) === 'taxiIn' ? live.airportPlace(s)?.airport : null, to = ended?.airport ?? kept(s, 'onStand')?.airport ?? kept(s, 'taxiIn')?.airport ?? now;
-  if (live.goingTo(s) || !f?.landedAt || !to || !booked || to === booked) return null;
-  const points = live.profile(s)?.flatMap(({ at, heightFt: height }) => (height !== null && ms(at) < ms(f.landedAt) ? [{ at, height }] : [])) ?? [], top = points.reduce((a, b) => (b.height >= a.height ? b : a), { at: null as string | null, height: 0 });
+  const f = live.figures(s), booked = live.planTo(s) ?? live.start(s)?.to, now = live.stage(s) === 'taxiIn', to = ended?.airport ?? kept(s, 'onStand')?.airport ?? kept(s, 'taxiIn')?.airport ?? (now ? live.airportPlace(s)?.airport : null);
+  // The debrief knows how it ended, and a flight parked elsewhere stays open.
+  const elsewhere = ended !== undefined ? ended?.kind === 'returned' || ended?.kind === 'diverted' : now ? !((live.toGo(s) ?? Infinity) <= ARRIVED) : !!live.staysOpen(s);
+  if (live.goingTo(s) || !f?.landedAt || !to || !booked || to === booked || !elsewhere) return null;
+  const top = Math.max(0, ...live.profile(s)?.flatMap(({ at, heightFt }) => (heightFt !== null && ms(at) < ms(f.landedAt) ? [heightFt] : [])) ?? []);
   // One that never came to its level left the plan in the climb.
-  const level = live.plan(s)?.initialAltitudeFt, climbed = !live.stages(s)?.some((e) => e.id === 'cruise') && level && top.height ? Math.min(0.95, top.height / level) : null;
-  return { kind: to === (live.planFrom(s) ?? live.start(s)?.from) ? 'back' : 'elsewhere', at: climbed === null ? gateAt.tod - 0.1 : gateAt.to + climbed * (gateAt.toc - gateAt.to), time: top.at, to, booked, unsaid: true };
+  const level = live.plan(s)?.initialAltitudeFt, climbed = !live.stages(s)?.some((e) => e.id === 'cruise') && level && top ? Math.min(0.95, top / level) : null;
+  return { kind: to === (live.planFrom(s) ?? live.start(s)?.from) ? 'back' : 'elsewhere', at: climbed === null ? gateAt.tod - 0.1 : gateAt.to + climbed * (gateAt.toc - gateAt.to), time: null, to, booked, unsaid: true };
 }
 /** Every fork in the air, each later than the one before it, so that the place of the flight never goes back. */
 export function leavesOf(s: Snapshot, ended?: Ended | null): Leaves[] {
   const going = live.goingTo(s), all: Leaves[] = (live.goArounds(s) ?? []).map((time) => ({ kind: 'around', at: gateAt.ld - BEFORE_RUNWAY, time })), last = unsaid(s, ended);
-  if (going) all.splice(all.filter((x) => !(ms(x.time) > ms(going.saidAt))).length, 0, { kind: going.kind, at: saidAt(s, going.saidAt), time: going.saidAt, to: going.airport, booked: going.booked });
+  if (going) all.splice(all.filter((x) => !(ms(x.time) > ms(going.saidAt))).length, 0, { kind: going.kind, at: saidAt(s, going), time: going.saidAt, to: going.airport, booked: going.booked });
   if (last) all.push(last);
   let before = 0;
   return all.map((x) => ({ ...x, at: before = x.at > before ? x.at : (before + gateAt.ld) / 2 }));
+}
+/** Where the aircraft is at once on a branch. */
+const begun = (x: Leaves): number => x.at + (CLEAR / (x.kind === 'around' ? ROUND : LANDS)) * (gateAt.ld - x.at);
+/** Where a flight stands that is only known by its last stage: not before what it did. */
+export function restsAt(s: Snapshot, at: number): number {
+  const x = leavesOf(s).at(-1), { length } = rejections(s).rejected;
+  return x && at > gateAt.to && at < gateAt.ld ? Math.max(at, begun(x)) : length && at > gateAt.off && at < gateAt.to ? Math.max(at, taxiAfter(length)) : at;
 }
 /** On its branch: by the time since the fork and the time left. Null where the flight has not left its line in the air. */
 export function branchPlace(s: Snapshot, last: number | null): Place | null {
   const x = leavesOf(s).at(-1);
   if (!x || x.unsaid) return null;
-  const left = live.toGoMinutes(s), from = x.at + (CLEAR / (x.kind === 'around' ? ROUND : LANDS)) * (gateAt.ld - x.at), been = Math.max(0, ms(live.simReadAt(s) ?? live.now(s)) - ms(x.time)) || 0;
+  const left = live.toGoMinutes(s), from = begun(x), been = Math.max(0, ms(live.simReadAt(s) ?? live.now(s)) - ms(x.time)) || 0;
   if (left == null) return { at: Math.min(gateAt.ld, Math.max(from, last ?? from)), placed: false };
   const whole = been + left * 60000;
   return { at: from + (whole > 0 ? been / whole : 1) * (gateAt.ld - from), placed: true };
@@ -95,12 +110,15 @@ export function standAfter(s: Snapshot, rejected: readonly string[]): string | n
   const stand = kept(s, 'prepare');
   return stand?.at && rejected.length && Date.parse(stand.at) > Date.parse(rejected.at(-1)!) ? stand.name : null;
 }
+/** It was rejected and never flew. */
+export const neverFlew = (s: Snapshot): boolean => { const f = live.figures(s); return !!live.rejections(s)?.length && !f?.takeOffAt && !f?.landedAt; };
 /** `parked`: it is back at a stand, whether its name was read or not. */
 export function forkOf(s: Snapshot, parked: boolean, { page, ended }: { page?: Page; ended?: Ended | null } = {}): Fork | null {
   const { earlier, rejected } = rejections(s), air = leavesOf(s, ended), last = page?.last && page.last.flight === live.flightId(s) ? page.last : null, was = last?.forks ?? 0, now = forksOf(s);
   if (!earlier.length && !rejected.length && !air.length) return null;
-  const left = live.keptPlaces(s)?.filter((p) => p.stage === 'taxiOut') ?? [], laps = new Set(earlier.map((at) => left.filter((p) => Date.parse(p.at ?? '') <= Date.parse(at)).length)).size;
-  return { base: laps * LAP + earlier.length * AGAIN, rejected, stand: parked && rejected.length ? standAfter(s, rejected) ?? 'Parked' : null, air, plan: heightsOf(planned(s)), least: !last || was > now ? undefined : was === now ? last.least : last.drawn ?? last.at };
+  // Where its stands were not read nobody knows which of them were between two stands: each has a line of its own.
+  const stand = live.keptPlaces(s)?.find((p) => p.stage === 'taxiOut' && Date.parse(p.at ?? '') <= Date.parse(earlier[0]))?.name ?? 'Parked';
+  return { base: earlier.length * LAP, rejected, stand: parked && rejected.length ? standAfter(s, rejected) ?? 'Parked' : null, air, plan: heightsOf(planned(s)), least: !last || was > now ? undefined : last.drawn ?? last.at, ...(ended !== undefined && earlier.length && { before: { rejected: earlier, stand } }) };
 }
 
 /** Each canonical place that has one of its own in the drawing, with that. `lands`: where each fork in the air had the landing before it. */
@@ -141,16 +159,17 @@ export function forked(line: LineModel): LineModel {
   const to = (x: number) => (x === here ? at : x < here ? Math.min(on(x), at) : Math.max(on(x), at));
   let arounds = 0;
   const stops = [
+    ...(f.before ? [stop('stand', AT_STAND, 'stand', f.before.stand), ...f.before.rejected.map((time, i) => stop(`rejected${n + i + 1}`, gateAt.to + i * LAP, 'x', 'Rejected', { time: seen(time) }))] : []),
     ...f.rejected.map((time, i) => stop(`rejected${i + 1}`, on(rejectedAt(i)), 'x', 'Rejected', { time: seen(time) })),
-    ...f.air.map((x) => stop(x.kind === 'around' ? `around${++arounds}` : 'turn', on(x.at), SAYS[x.kind][0], SAYS[x.kind][1], { time: x.unsaid && x.kind !== 'back' ? null : seen(x.time), above: x.kind !== 'around' })),
+    ...f.air.map((x) => stop(x.kind === 'around' ? `around${++arounds}` : 'turn', on(x.at), SAYS[x.kind][0], SAYS[x.kind][1], { time: seen(x.time), above: x.kind !== 'around' })),
     ...(back ? [stop('stand', at, 'stand', f.stand!, { state: 'at' })] : []),
   ];
   const behind = open ? line.nodes.filter((x) => x.at >= AT_STAND && x.at <= TAXI_OUT) : line.nodes, nodes = [...behind.map((x) => ({ ...x, at: on(x.at), ...(going && x.id === 'ld' && { note: going.to! }) })), ...stops].sort((a, b) => a.at - b.at);
-  const start = on(open ? Math.max(line.start, back ? BEFORE : line.start) : line.start);
+  const start = f.before ? AT_STAND : on(open ? Math.max(line.start, back ? BEFORE : line.start) : line.start);
   const stretches = open ? [
     { from: start, to: at, kind: 'flown' as const, label: null }, ...line.stretches.filter((x) => x.kind === 'flownOffline').map((x) => ({ ...x, from: to(x.from), to: to(x.to) })),
     ...(back ? [] : [{ from: at, to: at + OPEN, kind: 'aheadUnknown' as const, label: null }]),
-  ] satisfies LineStretch[] : line.stretches.map((x) => ({ ...x, from: to(x.from), to: to(x.to) }));
+  ] satisfies LineStretch[] : line.stretches.map((x) => ({ ...x, from: x.from === line.start ? start : to(x.from), to: to(x.to) }));
   // What was planned at the last fork. A rejected take-off is on its plan again with the next one, a go-around with its landing.
   // Elsewhere it stays, whatever comes after that.
   const off = going ?? (flies ? last : undefined), leaves = off ? on(off.at) : fork, by = !off ? fork - gateAt.to : off === f.air[0] && going ? leaves - off.at : f.base + lands[f.air.indexOf(off)] - gateAt.ld;
@@ -170,7 +189,7 @@ export function forked(line: LineModel): LineModel {
     branches: recorded || !f.plan.length ? [] : f.air.map((x) => { const y = on(x.at); return { at: y, heights: x.kind === 'around' ? [[y + LEVEL[0], 0.55], [y + LEVEL[1], 0.55], [y + ROUND, 0]] : [...(height < 0.3 ? [[y + CLEAR, 0.3] as [number, number]] : []), [y + LANDS, 0]] }; }),
     own: back ? 'stand' : open ? `rejected${n}` : last && flies ? (last.kind === 'around' ? `around${arounds}` : 'turn') : line.own,
     camera: back ? camera(rise, [fork - 3.5, fork + 3.9], [fork - 0.8, fork + 3.2]) : open ? camera(rise, [fork - 3.4, fork + 3.9], [fork - 2.3, fork + 2])
-      : whole ? { from: on(from), to: Math.max(on(until), going && left ? booked + PAST : 0), rise }
+      : whole ? { from: f.before ? from : on(from), to: Math.max(on(until), going && left ? booked + PAST : 0), rise }
         : last && last.kind !== 'around' ? camera(rise, [fork - 4.3, fork + 7], flies ? [fork - 1.6, fork + 4.4] : [fork - 0.7, fork + 6.8]) : last && flies ? camera(rise, [fork - 3.5, fork + 7.7], [fork - 1.1, fork + 5.1])
           : n && here === gateAt.to ? camera(rise, [at - 4.7, at + 4], [at - 2.7, at + 1.8]) : { from: from + shift, to: until + shift, rise },
   };
@@ -180,5 +199,5 @@ const often = (n: number, one: string, many: string): string[] => (n ? [`after $
 /** What the branches are, for who can't see them. `to`: the airport the line is said to go to already. */
 export function forkSaid(f: Fork | null | undefined, from: string | null, to: string | null): string {
   const going = f?.air.find((x) => x.kind !== 'around'), told = going?.to === to, said = !going || (told && going.kind === 'back' && from === to) ? [] : [`${going.kind === 'back' ? 'turned back' : 'diverted'}${told ? '' : ` to ${going.to}`}`];
-  return !f ? '' : [...often(f.rejected.length, 'a rejected take-off', 'rejected take-offs'), ...often(f.air.filter((x) => x.kind === 'around').length, 'a go-around', 'go-arounds'), ...said].map((x) => `, ${x}`).join('');
+  return !f ? '' : [...often(f.rejected.length + (f.before?.rejected.length ?? 0), 'a rejected take-off', 'rejected take-offs'), ...often(f.air.filter((x) => x.kind === 'around').length, 'a go-around', 'go-arounds'), ...said].map((x) => `, ${x}`).join('');
 }

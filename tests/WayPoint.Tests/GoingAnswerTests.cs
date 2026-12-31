@@ -30,6 +30,7 @@ public sealed partial class GoingTests
     {
         var ask = AskedBack();
         Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXA", ask.At));
+        Assert.Equal(FlightStage.Descent, Going!.Stage);
         Fly(0.2, 270, -1500);
         var flight = Flight(_t);
         Assert.Null(flight.GoingAsk);
@@ -51,6 +52,16 @@ public sealed partial class GoingTests
         Assert.Equal((null, null, null, null), (flown.DestinationRunway, flown.DestinationZone, flown.Alternate, flown.Times.EstOn));
         // The plan, the start and the record have the booked one as before.
         Assert.Equal(("XEXB", flight.Plan!.RequestId), (flight.Plan.To, _store.LoadPlan(_session.FlightId!)!.RequestId));
+    }
+
+    [Fact]
+    public void The_leg_of_the_yes_is_the_descent_when_it_climbs_again_after_one()
+    {
+        AskedBack();
+        Fly(5, 270, 2500);
+        Assert.Equal(FlightStage.Climb, Flight(_t).Stages[^1].Id);
+        Press(GoingPress.Other, "XEXA");
+        Assert.Equal(FlightStage.Descent, Going!.Stage);
     }
 
     [Fact]
@@ -124,7 +135,7 @@ public sealed partial class GoingTests
         Connect(_t);
         Fly(0.2, 270);
         if (Flight(_t).Status == FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
-        Assert.Equal("XEXA", Going!.Airport);
+        Assert.Equal(("XEXA", FlightStage.Descent), (Going!.Airport, Going.Stage));
         Fly(2.5, 90);
         Assert.NotNull(Going);
         Fly(2, 90);

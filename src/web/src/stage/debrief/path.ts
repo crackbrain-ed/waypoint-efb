@@ -3,7 +3,7 @@ import type { Debrief, Snapshot } from '../../state.ts';
 import { formatTime } from '../../wire/format.ts';
 import { live } from '../../wire/select.ts';
 import { storedFlight } from '../../storedFlight.ts';
-import { forkOf, forkTimes, goingLine, rejections, standAfter, taxiAfter } from '../fork.ts';
+import { forkOf, forkTimes, goingLine, neverFlew, rejections, standAfter, taxiAfter } from '../fork.ts';
 import { flown as asFlown, planned } from '../going.ts';
 import { along, AT_STAND, gateAt, heightsOf, nodesOf, type LineModel, type LineStretch } from '../linePlace.ts';
 
@@ -12,7 +12,7 @@ type Points = [time: number, at: number][];
 const alone = (d: Debrief): Snapshot => storedFlight({ sim: {}, stage: {}, values: {} } as Snapshot, d);
 /** The times of the flight that were seen, with their places on the line, in their order. A time between two of them lies between their places. */
 export function seenTimes(d: Debrief): Points {
-  const f = d.figures, all: [string | null, number][] = [[f.offBlocksAt, gateAt.off], [f.takeOffAt, gateAt.to], [d.topOfClimbAt, gateAt.toc], [d.topOfDescentAt, gateAt.tod], [f.landedAt, gateAt.ld], [f.onBlocksAt, gateAt.on], ...forkTimes(alone(d), d.ended)];
+  const f = d.figures, all: [string | null, number][] = [[f.offBlocksAt, gateAt.off], [f.takeOffAt, gateAt.to], [d.topOfClimbAt, gateAt.toc], [d.topOfDescentAt, gateAt.tod], [f.landedAt, gateAt.ld], [f.onBlocksAt, gateAt.on], ...forkTimes(alone(d), d.ended ?? null)];
   return all.flatMap(([at, place]): Points => (at ? [[Date.parse(at), place]] : [])).sort((a, b) => a[1] - b[1]).filter(([time], i, points) => points.slice(0, i).every(([before]) => before < time));
 }
 
@@ -33,16 +33,16 @@ export const missedAt = (d: Debrief, times: Points): LineStretch[] => d.profile.
 
 /** `offline`: the parts that were flown off the network, by the same places (`seenTimes`). */
 export function pathOf(told: Snapshot, d: Debrief | null, lost: boolean, offline: readonly LineStretch[] = []): LineModel {
-  const s = d ? asFlown({ ...planned(told), flight: { ...planned(told).flight!, rejections: d.rejected?.map((r) => r.at), goArounds: d.goArounds, goingTo: d.goingTo } }) : told, seen = !!(d?.figures ?? live.figures(s))?.onBlocksAt, times = d ? seenTimes(d) : [];
+  const s = d ? asFlown({ ...planned(told), flight: { ...planned(told).flight!, figures: d.figures, rejections: d.rejected?.map((r) => r.at), goArounds: d.goArounds, goingTo: d.goingTo } }) : told, seen = !!(d?.figures ?? live.figures(s))?.onBlocksAt, times = d ? seenTimes(d) : [];
   // One that was stopped in the air ends at the last place that was seen of it.
-  const f = d?.figures ?? live.figures(s), { rejected } = rejections(s), flew = !rejected.length || !!f?.takeOffAt || !!f?.landedAt, parked = !flew && standAfter(s, rejected) !== null;
+  const { rejected } = rejections(s), flew = !rejected.length || !neverFlew(s), parked = !flew && standAfter(s, rejected) !== null;
   const at = !flew ? parked ? AT_STAND : taxiAfter(rejected.length) : !seen && d?.ended?.kind === 'stoppedInFlight' ? times.at(-1)?.[1] ?? gateAt.to : gateAt.on,
     nodes = nodesOf(s, lost, at, true, d), start = nodes[0]?.at ?? gateAt.off;
   // Without one point there is no gap to be told either: none of it was recorded.
   const missed: LineStretch[] = !d ? [] : d.profile.points.length === 0 ? [{ from: start, to: at, kind: 'aheadUnknown', label: 'not recorded' }] : missedAt(d, times);
   // The line is solid only where the flight was recorded.
   const edges = [start, ...missed.flatMap((m) => [m.from, m.to]), at], flown = edges.flatMap((from, i): LineStretch[] => (i % 2 === 0 && edges[i + 1] > from ? [{ from, to: edges[i + 1], kind: 'flown', label: null }] : []));
-  const fork = forkOf(s, parked, { ended: d?.ended }), recorded = d && flownHeights(d, times);
+  const fork = forkOf(s, parked, { ended: d ? d.ended ?? null : undefined }), recorded = d && flownHeights(d, times);
   return goingLine({
     nodes, start, own: null, away: null, heights: recorded ?? heightsOf(planned(s)), marks: [], winds: [],
     stretches: [...flown, ...missed, ...offline],

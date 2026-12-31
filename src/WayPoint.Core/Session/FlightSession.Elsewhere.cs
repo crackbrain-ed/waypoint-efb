@@ -4,6 +4,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 
 namespace WayPoint.Core.Session;
 
@@ -80,7 +81,7 @@ public sealed partial class FlightSession
 
     private GoingToView? GoingToNow(StoredFlight flight, PlanSummary? plan) =>
         flight.State.Going?.To is { } to && (plan?.Destination.Icao ?? flight.Start?.To) is { } booked
-            ? new(to.Kind, to.Airport, Directory?.Find(to.Airport)?.Name ?? (to.Airport == plan?.Origin.Icao ? plan.Origin.Name : null), booked, to.SeenAt, to.SaidAt) : null;
+            ? new(to.Kind, to.Airport, Directory?.Find(to.Airport)?.Name ?? (to.Airport == plan?.Origin.Icao ? plan.Origin.Name : null), booked, to.SeenAt, to.SaidAt, to.Stage) : null;
 
     /// <summary>What the pilot says of the way. It changes what is shown, and nothing that is filed, booked, sent or pressed.</summary>
     /// <param name="at">Which question a yes or a no answers.</param>
@@ -113,7 +114,7 @@ public sealed partial class FlightSession
         }
 
         CommandResult Said(GoingKind kind, string to, DateTimeOffset? seen, bool neared) =>
-            Keep(going with { Open = null, Refused = null, To = new(kind, to, seen, now, neared) });
+            Keep(going with { Open = null, Refused = null, To = new(kind, to, seen, now, neared) { Stage = LegNow(flight) } });
 
         CommandResult Keep(GoingRecord next)
         {
@@ -124,6 +125,9 @@ public sealed partial class FlightSession
             return CommandResult.StoreUnavailable;
         }
     }
+
+    private FlightStage? LegNow(StoredFlight flight) => _detector?.Stage is not FlightStage.Climb and var stage ? stage
+        : flight.Stages.Standing().Any(r => r is { Segment: 0, Stage: FlightStage.Descent or FlightStage.Approach }) ? FlightStage.Descent : FlightStage.Climb;
 
     /// <summary>Flown on to the booked destination after all, or landed at a third airport: what was said is over.</summary>
     private void FollowGoing(StoredFlight flight, GoingRecord going, GoingTo to, PlanSummary plan, SimSample sample, DateTimeOffset now)

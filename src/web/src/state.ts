@@ -39,7 +39,7 @@ export type GoingPress = 'yes' | 'no' | 'other' | 'undo';
 /** `at`: when it was seen. It names the question that a yes or a no answers. */
 export interface GoingAsk { kind: GoingKind; airport: string; name: string | null; at: string; answers: ('yes' | 'other' | 'no')[] }
 /** Where the pilot said it goes. `seenAt` is null where they said it first. */
-export interface GoingTo { kind: GoingKind; airport: string; name: string | null; booked: string; seenAt: string | null; saidAt: string }
+export interface GoingTo { kind: GoingKind; airport: string; name: string | null; booked: string; seenAt: string | null; saidAt: string; /** The stage it was in then. */ stage?: string }
 
 export interface LastSeen {
   at: string;
