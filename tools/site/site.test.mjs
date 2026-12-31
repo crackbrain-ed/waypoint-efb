@@ -276,6 +276,8 @@ function wrongInLine(moves = MOVES, places = PLACES, pitch = PITCH, scene = scri
   for (const name of ['TAXI_OUT', 'TAXI_IN']) if (f[name] !== of(places, name)) wrong.push(name);
   const table = JSON.parse(/table:[^=]*= (\[[\s\S]*?\]),?\n?;/.exec(pitch)[1].replace(/,\s*\]$/, ']'));
   if (`${f.pitch}` !== `${[2, 2.25, 5.4, 9.2, 11.8, 12.6].map((at) => table.find(([x]) => x === at)?.[1])}`) wrong.push('the pitch');
+  // The app knows no gear in the air: up is the story's own place, down is where the app's pitch begins to flare.
+  if (f.GEAR.up !== 2.3 || !table.some(([at]) => at === f.GEAR.down) || f.GEAR.down !== 11.8) wrong.push('the gear');
   if (f.END > 45 || f.LASTS.length !== 11) wrong.push('the story');
   return wrong;
 }
@@ -285,6 +287,43 @@ test('the scene of the line moves as the app does, and stays small', () => {
   for (const [is, put] of [['MOVE = 1200', 'MOVE = 900'], ['WIDE = 2400', 'WIDE = 2000'], ['OUT = 350', 'OUT = 300']]) assert.ok(wrongInLine(plant(MOVES, is, put)).length, put);
   for (const [is, put] of [['toc: 5.4', 'toc: 5.6'], ['TAXI_IN = 13.5', 'TAXI_IN = 13']]) assert.ok(wrongInLine(MOVES, plant(PLACES, is, put)).length, put);
   assert.ok(wrongInLine(MOVES, PLACES, plant(PITCH, '[2.25, 8]', '[2.25, 9]')).length);
+  for (const [is, put] of [['up:2.3', 'up:2.9'], ['down:11.8', 'down:11']]) assert.ok(wrongInLine(MOVES, PLACES, PITCH, plant(scripts['scenes/line.js'], is, put)).length, put);
+});
+
+/** The scene in the page, with pens that draw nothing. `later(n)`: so many pictures later, as a browser asks for them. */
+function sceneIn(scene = scripts['scenes/line.js']) {
+  const { window } = new JSDOM(page, { runScripts: 'outside-only' }), { document } = window, all = (at) => [...document.querySelectorAll(at)], one = (at) => document.querySelector(at), pen = new Proxy(function () {}, { get: (_, name) => (name === Symbol.toPrimitive ? () => 0 : pen), apply: () => pen, construct: () => pen, set: () => true });
+  let asked = null, now = 0;
+  Object.assign(window, { Path2D: pen, ResizeObserver: class { observe() {} }, requestAnimationFrame: (f) => { asked = f; return 1; }, cancelAnimationFrame: () => { asked = null; } });
+  Object.defineProperty(window.performance, 'now', { value: () => now });
+  Object.defineProperty(document, 'hidden', { value: false });
+  window.HTMLCanvasElement.prototype.getContext = () => pen;
+  Object.assign(window.Element.prototype, { scrollTo() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 450 }) });
+  window.eval(`${scene.replace('"use strict";', '')};window.scene=wayPointLine`);
+  const s = window.scene.mount(one('#line'), { flight: JSON.parse(one('#flight').textContent), line: one('.ln-room'), says: one('.ln-says'), views: all('.ln-views button'), phases: all('.ln-phases button'), play: one('.ln-play') });
+  return { s, all, press: (at, n = 0) => all(at)[n].click(), asks: () => !!asked, later: (n) => { for (let i = 0; i < n && asked; i++) { const f = asked; asked = null; f((now += 50)); } },
+    fades: () => Number(one('.ln-ghost').getAttribute('opacity')) > 0,
+    tells: () => `${one('.ln-play').textContent}, ${one('.ln-phases [aria-current]').textContent}, ${one('.ln-views [aria-checked="true"]').textContent}` };
+}
+test('the line rests while it is not on the screen, and after a press it goes on only with Play', () => {
+  const { s, all, press, asks, later, fades, tells } = sceneIn(), [phase, leg] = [0, 1];
+  later(4); s.pause(); assert.ok(!asks());
+  press('.ln-phases button', 3); assert.ok(!asks()); s.play(); assert.ok(asks()); later(60);
+  assert.equal(tells(), 'Play, Climb, Phase'); assert.ok(!asks());
+  press('.ln-views button', leg); later(100); assert.equal(tells(), 'Play, Climb, Leg');
+  later(400); assert.equal(tells(), 'Play, Climb, Phase'); assert.ok(!asks());
+  press('.ln-phases button', 1); assert.ok(fades()); later(40);
+  press('.ln-phases button', 2); assert.ok(!fades()); later(40);
+  // In steady cruise, and where the story itself shows the whole flight: the label at once, and Phase leaves the aircraft where it is.
+  for (const [at, name] of [[13.9, 'Cruise'], [16.5, 'Cruise'], [43, 'Diversion']]) {
+    press('.ln-play'); s.at(at); later(1); press('.ln-play'); assert.match(tells(), new RegExp(`^Play, ${name}`));
+    const said = all('.ln-says')[0].textContent; press('.ln-views button', phase); later(60);
+    assert.equal(tells(), `Play, ${name}, Phase`); assert.equal(all('.ln-says')[0].textContent, said);
+    press('.ln-phases button', name === 'Cruise' ? 4 : 10); assert.ok(fades()); later(40);
+  }
+  s.at(34.6); assert.equal(all('.ln-says')[0].textContent, 'If you divert');
+  s.at(38); assert.match(all('.ln-says')[0].textContent, /^To EDDL\./);
+  assert.ok(all('.ln-left').some((path) => Number(path.getAttribute('stroke-opacity')) > 0.5));
 });
 
 const DARK = read('design-system/line/tokens.css').split('/* space')[0];
@@ -297,6 +336,12 @@ function wrongAroundLine(html = page, js = scripts['site.js'], style = css) {
   if (!/near\(\$\("#line"\)[\s\S]{0,400}?wayPointLine\.mount\(e, \{ still: calm\.matches,[\s\S]{0,400}?if \(!calm\.matches\) plays\(e, s\)/.test(js)) wrong.push('how it starts');
   const raw = (name) => { const v = new RegExp(`--wl-${name}: (?:var\\(--wl-([\\w-]+)\\)|(#\\w{6}))`).exec(DARK); return v[2] ?? raw(v[1]); };
   for (const name of ['ground', 'panel', 'picked', 'edge', 'text', 'muted', 'accent', 'on-accent', 'caution']) if (!style.includes(`--ln-${name}:${raw(`color-${name}`)};`)) wrong.push(`the colour ${name}`);
+  // The rule for hidden text reads only what holds the warnings; the drawing of the line has its own here.
+  postcss.parse(style).walkDecls((d) => {
+    const { selector } = d.parent; if (!/\.ln\b/.test(selector ?? '')) return;
+    if (/^(color|fill|stroke|background|border)/.test(d.prop) && !/^(?:(?:[\d.]+(?:px)?|solid|collapse|none|currentColor|transparent|round|var\(--[\w-]+\)) ?)+$/.test(d.value)) wrong.push(`${selector} { ${d} }`);
+    if (/\.ln-left\b/.test(selector) && /opacity/.test(d.prop) && Number(d.value) <= 0.5) wrong.push('the plan beside a branch is too faint');
+  });
   return wrong;
 }
 test('the line has its switch, its phases and the colours of the app, and stands still where less motion is asked for', () => {
@@ -304,6 +349,7 @@ test('the line has its switch, its phases and the colours of the app, and stands
   for (const [is, put] of [['role="radio" aria-checked="false"', 'aria-checked="false"'], ['>Taxi in</button>', '>Taxi</button>'], ['aria-label="Line as"', ''], ['shows the phase you are in', 'shows the stage you are in']]) assert.ok(wrongAroundLine(plant(page, is, put)).length, put);
   for (const [is, put] of [['wayPointLine.mount(e, { still: calm.matches', 'wayPointLine.mount(e, { still: false'], ['near($("#line")', 'now($("#line")']]) assert.ok(wrongAroundLine(page, plant(scripts['site.js'], is, put)).length, put);
   assert.ok(wrongAroundLine(page, scripts['site.js'], plant(css, '--ln-accent:#8ccbff', '--ln-accent:#8ccbfe')).length);
+  for (const rule of ['.ln-word { fill: #fff; }', '.ln-flown { stroke: red; }', '.ln-left { opacity: .5; }']) assert.ok(wrongAroundLine(page, scripts['site.js'], `${css}\n${rule}`).length, rule);
 });
 
 /** The script asks for both stops with the words of the page, and ends before it writes. */

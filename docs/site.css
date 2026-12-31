@@ -2197,6 +2197,12 @@ html:not(.js) .when {
   max-width: none;
   margin: 0;
 }
+@media (max-width: 1239px) {
+  .item .ln-still img {
+    max-width: 600px;
+    margin-inline: auto;
+  }
+}
 .item .ln-text p {
   max-width: 64em;
 }
@@ -2351,6 +2357,9 @@ html:not(.js) .when {
   content: "";
   position: absolute;
   inset: -12px 0;
+}
+.ln-views button:last-child::after {
+  right: -10px;
 }
 .ln-foot {
   display: flex;
