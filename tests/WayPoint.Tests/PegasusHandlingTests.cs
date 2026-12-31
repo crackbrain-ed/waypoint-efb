@@ -2227,7 +2227,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         var id = _session.FlightId!;
         _session.Shutdown(_now);
         var flight = _store.Load(id)!;
-        flight.State.End = null;
+        (flight.State.End, flight.State.Ended) = (null, null);
         _store.Save(new(flight, [], [], []));
         OpenAgain();
         SimThere();

@@ -814,7 +814,9 @@ public sealed class StartTests : IDisposable
         Assert.Equal(CommandResult.Ok, _rig.Session.Done(_rig.Id, At(_rig.T)));
 
         Assert.True(_rig.Now.Flight!.Closed);
-        Assert.Equal(before, _rig.Query("SELECT * FROM flights"));
+        // Only that it is put away, so that a restart does not bring it back.
+        var putAway = before.Select(row => row.Select(v => v is string text ? text.Replace("\"OnStand\":true", "\"OnStand\":false") : v));
+        Assert.Equal(putAway, _rig.Query("SELECT * FROM flights"));
     }
 
     [Fact]

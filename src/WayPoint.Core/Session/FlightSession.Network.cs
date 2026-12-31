@@ -29,7 +29,7 @@ public sealed partial class FlightSession
     /// interrupted, and not once the next flight has begun.
     /// </summary>
     public NetworkTicket? NetworkRequest() =>
-        _flight is { } flight && (flight.Status == FlightStatus.Open || OnStand(flight)) && !ReportOnly
+        _flight is { } flight && (flight.Status == FlightStatus.Open || OnStand(flight)) && !HeldForReport
         && Network is { } network && Plan is { } plan && Member is { } id && On.Network is { } on && !KeptOut(on)
         && (!Finished || network.BoundTo(id))
             ? new(flight.Id, _generation, on, id,
@@ -98,7 +98,7 @@ public sealed partial class FlightSession
 
     private void JudgeDisconnect(DateTimeOffset now)
     {
-        if (_flight is not { } flight || !OnStand(flight) || ReportOnly
+        if (_flight is not { } flight || !OnStand(flight) || HeldForReport
             || Network is not { } network || Plan is not { } plan) return;
         Apply(plan.Parked(network.ParkedSince, network.OnlineNow(now), now), now);
     }
