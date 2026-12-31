@@ -49,7 +49,7 @@ export interface Asks {
   panels: ReactNode;
 }
 
-export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
+export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
   const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), low = useLowPhone(), smallPc = useSmallPc(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const run = (b: AskPress) => {
@@ -73,7 +73,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, ways: { outs }
   const asked = askedOf({ sentence, buttons, step }, here), many = !!step?.questions;
   // Without a step nothing is asked: what stands there then is no answer.
   const answers = asked.map((q) => (!step ? [] : [q.filled, q.quiet, ...q.ways]).filter((b) => b !== null));
-  useAsked(JSON.stringify([step?.act, asked.map((q, i) => [q.key, answers[i].map((b) => [b.press, b.args])])]), new Set(step ? [...answers.flat().map((b) => b.press), VALUES.press, 'report.open'] : []));
+  useAsked(JSON.stringify([step?.act, going?.key, asked.map((q, i) => [q.key, answers[i].map((b) => [b.press, b.args])])]), new Set(step ? [...answers.flat().map((b) => b.press), VALUES.press, 'report.open'] : going ? [...going.presses.map((b) => b.press), 'fly.airports.find'] : []));
   const isOpen = (panel: Open['panel'], of: string) => open?.panel === panel && open.of === of;
   /** A button in its own question. */
   const at = (of: string, id: string) => ([...document.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].find((e) => e.dataset.ask === of) ?? document).querySelector<HTMLElement>(`[data-press="${id}"]`);

@@ -8,7 +8,7 @@ import { live } from '../wire/select.ts';
 import { localAt } from '../wire/zone.ts';
 import { factAt, factsOfAll, type AirportFact, type Fact, type Kind } from './facts.ts';
 import { listOf, shearOf, type AirportList } from './footList.ts';
-import { headOf } from './head.ts';
+import { endsOf } from '../flightPage.ts';
 import { heightAt, isDark, notBefore, type Ends } from './light.ts';
 import { gateAt, landsAt, leavesAt, type LineModel } from './linePlace.ts';
 import { oldText } from './old.ts';
@@ -135,10 +135,11 @@ function timesOf(s: Snapshot, zone: number | undefined, spot: Spot | null, landi
 export interface FootOptions { lost?: boolean; /** The values at the top of the page. */ top?: readonly StageValue[]; /** How the pilot has each airport told. */ modes?: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } }
 /** The airports of the foot. Both are given; where one alone has room it is the one that is `first`. */
 export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: Ends, names: { from: string | null; to: string | null }, { lost = false, top = [], modes = {} }: FootOptions = {}): FootAirport[] {
-  const { from, to } = headOf(s), onGround = stage === 'prepare' || stage === 'taxiOut', landed = stage === 'taxiIn', now = ms(live.now(s)), facts = factsOfAll(top);
+  const { from, to } = endsOf(s), onGround = stage === 'prepare' || stage === 'taxiOut', landed = stage === 'taxiIn', now = ms(live.now(s)), facts = factsOfAll(top);
   // One that is over is no landing to come.
   const lands = landsAt(s), expected = ms(lands?.at), landing = landed || expected === null || (now !== null && expected < now) ? null : expected;
-  const left = airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, (stage === 'prepare' ? ms(leavesAt(s)) : null) ?? now)), { lost, top: facts, raw: modes.from === 'metar' });
+  // Going back both ends are one airport: it is told once, with the landing.
+  const left = live.goingTo(s)?.kind === 'back' ? null : airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, (stage === 'prepare' ? ms(leavesAt(s)) : null) ?? now)), { lost, top: facts, raw: modes.from === 'metar' });
   const right = airportAt(s, 'to', to, names.to, isDark(heightAt(s, ends.to, landed ? now : notBefore(now, expected ?? ms(live.planLanding(s))))), { lost, top: facts, raw: modes.to === 'metar', landed });
   const one = (view: AirportView | null, first: boolean, gate: number, parked: boolean, times: Times): FootAirport[] => (view ? [{
     ...view, times, first, city: parked ? 'bright' : 'off', onLine: parked ? null : gate, picture: stage !== 'unknown' && (parked || (gate >= line.camera.from && gate <= line.camera.to)) ? view.picture : {},

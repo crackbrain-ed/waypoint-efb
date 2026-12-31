@@ -158,7 +158,8 @@ export function runwayAhead(s: Snapshot, page: Page): StageValue | null {
 export function fuel(s: Snapshot, page: Page): StageValue | null {
   const kg = live.plannedFuelHere(s);
   // A free flight has no plan that could tell it: its place closes.
-  if (!live.plan(s) && !hasPlan(live.start(s)?.scenario)) return null;
+  // Elsewhere than booked the plan says nothing of the fuel.
+  if ((!live.plan(s) && !hasPlan(live.start(s)?.scenario)) || live.goingTo(s)) return null;
   const more = ownList.fuel(s, kg == null);
   return kg == null ? { wire: 'air.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more }
     : { wire: 'air.fuel', label: 'Fuel, plan', ...planFigure(s, kg), ...placedNow(s, page), more };

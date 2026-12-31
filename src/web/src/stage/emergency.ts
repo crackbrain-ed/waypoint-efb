@@ -9,6 +9,7 @@ import { callOf } from './atc.ts';
 import { awayOf, canAnswer } from './away.ts';
 import { question } from './drawing.ts';
 import { dropped } from './dropped.ts';
+import { goingMore, type GoingMore } from './going.ts';
 import { headOf } from './head.ts';
 import { gateAt, TAXI_OUT, type LineModel } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
@@ -98,12 +99,14 @@ export function withEmergency(s: Snapshot, page: Page, d: StageDrawing): StageDr
 }
 
 /** How the flight goes, where that is not as planned: a sign and a word in the head, with who said it and when. */
-export interface StageSign { icon: string; text: string; tone: 'wrong'; list: StageList; end: { flight: string } }
+export type StageSign = { icon: string; text: string } & ({ tone: 'wrong'; list: StageList; end: { flight: string } } | { tone: 'plain'; going: GoingMore });
 export function signOf(s: Snapshot): StageSign | null {
-  const e = live.emergency(s), flight = live.flightId(s), wire = 'emg.sign';
+  const e = live.emergency(s), flight = live.flightId(s), wire = 'emg.sign', to = live.goingTo(s), going = to ? goingMore(s) : null;
+  if (!e && going) return { icon: to!.kind === 'back' ? 'return' : 'divert', text: going.title, tone: 'plain', going };
   return e && flight ? {
     icon: 'error', text: 'Emergency', tone: 'wrong', end: { flight }, list: { title: 'Emergency', rows: [
       row(wire, e.by === 'pilot' ? 'You said it' : say('{network} showed squawk 7700'), formatTime(e.from)), row(wire, 'Ends', 'With your press, with the flight, or 2 min after the aircraft is parked.'),
+      ...(going ? [row(wire, going.title, `You said it ${formatTime(to!.saidAt)}`)] : []),
     ] },
   } : null;
 }

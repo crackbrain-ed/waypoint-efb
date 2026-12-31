@@ -197,6 +197,8 @@ export const live = {
   topOfDescentAbout: (s: Snapshot) => placed(s)?.todAbout,
   landingAbout: (s: Snapshot) => placed(s)?.landingAbout,
   notHeadingThere: (s: Snapshot) => s.flight?.notHeadingThere,
+  goingAsk: (s: Snapshot) => s.flight?.goingAsk,
+  goingTo: (s: Snapshot) => s.flight?.goingTo,
   plannedLevel: (s: Snapshot) => placed(s)?.plannedLevelFt,
   plannedFuelHere: (s: Snapshot) => placed(s)?.planFuelHereKg,
   nextPoint: (s: Snapshot) => placed(s)?.next,
@@ -555,6 +557,8 @@ export const tablet = { state: (t: TabletView) => t.state, reason: (t: TabletVie
 
 /** Every reader, by the answer it reads. */
 /** Where the notifications can go now, and where the test went. */
+/** The same answer with the flight to another plan, for the stages. */
+export const withPlan = (s: Snapshot, plan: NonNullable<Snapshot['flight']>['plan']): Snapshot => ({ ...s, flight: { ...s.flight!, plan } });
 export const notify = { sim: (n: NotifySim) => n.state, windowsOff: (n: NotifySim) => n.windowsOff ?? false, sent: (n: NotifySent) => n };
 export const readers = { live, lists, setup, plugins, events, debrief, insights, flight, flightSet, moments, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet, notify };
 type Readers = typeof readers;

@@ -11,6 +11,7 @@ import { formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { pressOf } from './emergency.ts';
+import { flown, goingMore, type GoingMore } from './going.ts';
 import { headOf } from './head.ts';
 import { gateOf } from './linePlace.ts';
 import type { AppSign, StageList } from './more.ts';
@@ -39,6 +40,8 @@ export interface More {
   apps: List;
   /** The asks that wait behind the one in front. */
   count: { n: number; words: string } | null;
+  /** Null: not in the air, without a plan, or said already: then it stands behind the sign in the head, but for an emergency, which has that place. */
+  going: GoingMore | null;
   record: List | null;
   charts: { flight: string; href: string } | null;
   /** Dispatch runs: the start order is kept in Flows. */
@@ -137,7 +140,7 @@ export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
   const apps = live.flightId(s) ? appRows(s, lost) : [], head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
   return {
     callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, real: realRow(s), figures: !!live.figuresBrief(s),
-    ...asks(s, shown), apps: { title: 'Apps', rows: [...apps, trackingRow(s, lost)] }, record: record(s),
+    ...asks(s, shown), apps: { title: 'Apps', rows: [...apps, trackingRow(s, lost)] }, going: lost || (live.goingTo(s) && !live.emergency(s)) ? null : goingMore(s), record: record(flown(s)),
     charts: flight && href && live.chartsButton(s) && live.status(s) !== 'completed' ? { flight, href } : null,
     flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s), emergency: pressOf(s, lost),
   };
