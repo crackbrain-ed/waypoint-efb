@@ -61,6 +61,34 @@ public sealed class EmergencyTests : PlanSessionSetUp
         Assert.Equal(loud.Concat(other).Order(), Raised());
     }
 
+    [Theory, InlineData(false), InlineData(true)]
+    public void A_private_message_is_told_at_once_in_it_and_never_again(bool locked)
+    {
+        InTheAir();
+        var (rules, shown) = (new ToastRules(), new List<string>());
+        List<ToastChange> Look(bool shut)
+        {
+            var changes = rules.Look(At_(_t), new(), inFront: false, shut).ToList();
+            shown.AddRange(changes.OfType<ToastChange.Show>().Where(c => c.Toast.Kind == ToastKind.AtcMessage).Select(c => c.Toast.Title));
+            return changes;
+        }
+        Look(locked);
+        Says(true);
+        _session.MessageArrived(new(MessageKind.Radio, "XEXA_TWR", 20805, "XAMPLE1 on frequency"), At(_t));
+        _session.MessageArrived(new(MessageKind.Selcal, "XEXA_CTR", 26130), At(_t));
+        Assert.Empty(Look(locked));
+        Assert.True(_session.MessageArrived(new(MessageKind.Private, "XEXA_APP", null, "hello"), At(_t)));
+        Assert.IsType<ToastChange.Show>(Assert.Single(Look(locked)));
+        Assert.Equal([locked ? "1 message is waiting" : "XEXA_APP is calling you"], shown);
+        Assert.Empty(Look(locked));
+        Says(false);
+        shown.Clear();
+        Look(false);
+        Look(false);
+        // Behind the lock its words were not told, but that it came was.
+        Assert.Equal(["SELCAL from XEXA_CTR", "XEXA_TWR on 120.805"], shown.Order());
+    }
+
     [Fact]
     public void No_ask_countdown_or_word_on_the_end_becomes_a_notification_and_what_shows_goes()
     {
