@@ -194,6 +194,15 @@ public partial class StageDetectorTests
     [InlineData("41 =310", "Climb Cruise")]
     [InlineData("plan360 60 =310", "Climb Cruise")]
     [InlineData("fpm1000 120 =150", "Climb Cruise")]
+    // Near the field and the ground it is none, however long, but where one of the two is far below or not read.
+    [InlineData("ground500 14 =1800", "Climb")]
+    [InlineData("plan30 ground500 14 =400", "Climb")]
+    [InlineData("fpm60000 ground500 15 =310", "Climb")]
+    [InlineData("fpm60000 ground500 15.1 =310", "Climb Cruise")]
+    [InlineData("ground500 20 =310", "Climb Cruise")]
+    [InlineData("ground500 20 =310 13 =900", "Climb Cruise")]
+    [InlineData("ground500 unread 14 =310", "Climb Cruise")]
+    [InlineData("ground-2000 14 =310", "Climb Cruise")]
     public void The_first_level_is_the_cruise_near_the_planned_one_or_high_and_late_or_held_long(string flown, string rows) => Gives(rows, new(flown));
 
     [Fact]

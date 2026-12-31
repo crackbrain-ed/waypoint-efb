@@ -29,6 +29,8 @@ public sealed record StageRules
     public double UnplannedCruiseFt { get; init; } = 10_000;
     /// <summary>Held for so long, any level is the cruise of a short flight.</summary>
     public double LongLevelSeconds { get; init; } = 5 * 60;
+    /// <summary>A first level no higher than this over the field and over the ground is no cruise, however long it is held.</summary>
+    public double LowLevelFt { get; init; } = 1_000;
     public double CruiseToClimbFt { get; init; } = 4_000;
     public double DescentDropFt { get; init; } = 1_000;
     /// <summary>How far under the highest level held a level still counts as cruise.</summary>
