@@ -399,7 +399,7 @@ public sealed partial class FlightSession
     {
         var picked = plan.Picked;
         object? place = picked is null ? null
-            : PlaceOf(picked, _sample, _lastSampleAt ?? flight.StartedAt);
+            : PlaceOf(PlanFlown!, _sample, _lastSampleAt ?? flight.StartedAt);
         var read = plan.ReadView;
         plan.Taken = TakenCallsign(flight, plan, now);
         var asks = Timed(flight.Id, plan.Asks(flight is { Status: FlightStatus.Open } && flight.Stages.Any(s => s.Stage == Stages.FlightStage.TaxiOut)), now);
@@ -409,7 +409,7 @@ public sealed partial class FlightSession
             // The asks live in Prepare: a flight that moves, ends or waits for an answer has none to read for.
             // The loading program is no longer read then, so there is no status to give.
             PlanRead = flight is { Status: FlightStatus.Open, Active: false } ? read : read with { Status = null },
-            Place = place, NotHeadingThere = picked is not null && _heading.NotThere, Asks = asks, Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
+            Place = place, NotHeadingThere = picked is not null && _heading.NotThere, GoingTo = GoingToNow(flight, picked), Asks = asks, Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
             Network = NetworkViewOf(flight, plan, now),
             TrackedIn = TrackerName,
             OfPlugins = flight.Status == FlightStatus.Open ? plan.OfTracker(asks) : null,

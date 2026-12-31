@@ -1,0 +1,274 @@
+using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>Going back, or to another airport than booked: when it is asked, and when it never is.</summary>
+public sealed partial class GoingTests : PlanSessionSetUp
+{
+    // Along 35 degrees south, where a degree east is about 49 NM. XEXC lies beside the way, XEXD is a strip under it.
+    private const string Airports = """
+        # Invented airports
+        # countries
+        XA	Exampleland
+        XB	Westland
+        # airports: icao iata name city country lat lon type
+        XEXA	EXA	Example International Airport	Exampleton	XA	-35	-25	L
+        XEXB	EXB	Harbour Field	Exampleton	XA	-35	-7.226	L
+        XEXC	EXC	Middle Field	Exampleton	XB	-35	-16	M
+        XEXD		Lakeside Strip	Lakeside	XA	-35.05	-16.2	S
+
+        """;
+
+    private double _lat = -35, _lon = -25, _feet = 500;
+
+    public GoingTests()
+    {
+        _t = 2;
+        _directory = AirportDirectoryTests.Read(Airports);
+        _localTimes = new(_directory, new Zones());
+        _session = New(_store);
+    }
+
+    private sealed class Zones : WayPoint.Core.Airports.ICountryZones
+    {
+        public IReadOnlyList<TimeZoneInfo> Of(string country) =>
+            [TimeZoneInfo.CreateCustomTimeZone($"Example/{country}", TimeSpan.FromHours(country == "XB" ? 3 : -2), country, country)];
+    }
+
+    private static PlanSummary Booked(PlanSummary p, double toLon = -7.226) => p with
+    {
+        Origin = new("XEXA", -35, -25) { ElevationFt = 500 }, Destination = new("XEXB", -35, toLon) { ElevationFt = 500 }, Alternate = null, InitialAltitudeFt = 35000,
+        Fixes = [new("XAAAA", -35, -24.9, 1500, 40, null), new("XAAAB", -35, -24.9 + (toLon + 24.9) / 2, 35000, 4000, null), new("XAAAC", -35, toLon, 3000, 8100, null)],
+    };
+
+    private void Begin(Func<PlanSummary, PlanSummary>? change = null, bool plan = true)
+    {
+        Connect(0);
+        _change = p => (change ?? (b => b))(Booked(p));
+        if (plan) Picked();
+        Run(_t, 5, _ => Ground());
+        Run(_t += 5, 10, t => Ground(10, true, lon: -25 + t * 1e-5));
+        _t += 10;
+    }
+
+    /// <summary>Two seconds a step along a true track.</summary>
+    private void Fly(double minutes, double track, double fpm = 0, double kt = 420, Func<int, SimSample, SimSample?>? read = null)
+    {
+        for (var i = 0; i < minutes * 30; i++, _t += 2)
+        {
+            _lat += kt / 1800 * Math.Cos(track * Math.PI / 180) / 60;
+            _lon += kt / 1800 * Math.Sin(track * Math.PI / 180) / 60 / Math.Cos(_lat * Math.PI / 180);
+            _feet = Math.Max(1000, _feet + fpm / 30);
+            var sample = Air(_feet, _t, _feet - 500) with { Latitude = _lat, Longitude = _lon, GroundSpeedKt = kt, VerticalSpeedFpm = fpm };
+            if ((read is null ? sample : read(i, sample)) is { } seen) _session.Handle(new SimSampled(At(_t), seen));
+            _session.Tick(At(_t));
+            if (Flight(_t).GoingAsk is { } ask) _asked.Add($"{ask.Kind} {ask.Airport}");
+        }
+    }
+
+    private readonly HashSet<string> _asked = [];
+    private GoingAskView? Ask => Flight(_t).GoingAsk;
+    private void UpTo(double feet) => Fly((feet - _feet) / 2500, 90, 2500);
+
+    [Fact]
+    public void Turned_back_and_coming_down_it_asks_whether_it_goes_back()
+    {
+        Begin();
+        UpTo(35000);
+        Fly(5, 90);
+        Fly(2, 270, -1500);
+        Assert.Null(Ask);
+        Fly(2, 270, -1500);
+        Assert.Equal((GoingKind.Back, "XEXA", "Example International Airport"), (Ask!.Kind, Ask.Airport, Ask.Name));
+        Assert.Equal([GoingPress.Yes, GoingPress.No], Ask.Answers);
+        // It tells nothing: no notification, and nothing in the list of what the evening asks.
+        Assert.DoesNotContain(Flight(_t).Alerts ?? [], a => a.Title.Contains("XEXA") || a.Body.Contains("XEXA"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Coming_down_to_another_airport_ahead_or_beside_the_way_it_asks_whether_it_goes_there(bool beside)
+    {
+        Begin();
+        UpTo(35000);
+        Fly((Middle - _lon) * 49.15 / 7 - (beside ? 0 : 12), 90);
+        if (beside) Fly(12, 0);
+        Assert.Empty(_asked);
+        Fly(9.5, beside ? 180 : 90, -2500);
+        Assert.Equal(["Elsewhere XEXC"], _asked);
+        Assert.Equal([GoingPress.Yes, GoingPress.Other, GoingPress.No], Ask!.Answers);
+    }
+
+    private const double Middle = -16;
+
+    /// <summary>Each of them looks like a turn back for a while, or can't be read.</summary>
+    [Theory]
+    [InlineData("departure turn")]
+    [InlineData("level-off")]
+    [InlineData("hold")]
+    [InlineData("vectors")]
+    [InlineData("step descent")]
+    [InlineData("to its own origin")]
+    [InlineData("short")]
+    [InlineData("no plan")]
+    [InlineData("position not read")]
+    [InlineData("gaps")]
+    [InlineData("slew")]
+    [InlineData("jumps")]
+    [InlineData("pauses")]
+    [InlineData("planned level, level")]
+    [InlineData("low")]
+    [InlineData("climbs")]
+    public void It_is_not_asked(string flown)
+    {
+        Begin(flown switch
+        {
+            "to its own origin" => p => p with { Destination = p.Origin },
+            "short" => p => Booked(p, -25 + 30 / 49.15),
+            _ => null,
+        }, flown != "no plan");
+        switch (flown)
+        {
+            case "departure turn":
+                Fly(6, 270, 2300);
+                Fly(12, 90);
+                break;
+            case "level-off":
+                UpTo(13000);
+                Fly(8, 90);
+                break;
+            case "hold":
+                UpTo(14000);
+                for (var i = 0; i < 5; i++) { Fly(1.5, 270); Fly(0.5, 0); Fly(1.5, 90); Fly(0.5, 180); }
+                break;
+            case "vectors":
+                UpTo(35000);
+                Fly(56, 90);
+                Fly(4, 40, -1200);
+                Fly(4, 140, -1200);
+                break;
+            case "step descent":
+                UpTo(35000);
+                Fly(37, 90);
+                Fly(3, 90, -1500);
+                Fly(10, 90);
+                break;
+            case "planned level, level":
+                UpTo(35000);
+                Fly(8, 270);
+                break;
+            case "climbs":
+                UpTo(12000);
+                Fly(8, 270, 1200);
+                break;
+            case "low":
+                UpTo(9000);
+                Fly(4, 90);
+                Fly(8, 270);
+                break;
+            case "short":
+                Fly(5, 270, 2300);
+                Fly(5, 90);
+                break;
+            default:
+                UpTo(30000);
+                Fly(4, 90);
+                Fly(8, 270, -1000, read: (i, s) => flown switch
+                {
+                    "position not read" => i % 45 == 0 ? s with { Latitude = null } : s,
+                    "gaps" => i % 60 < 26 ? null : s,
+                    "slew" => s with { Slew = true },
+                    // Put 10 NM ahead each minute.
+                    "jumps" => s with { Longitude = s.Longitude - i / 30 * 0.2 },
+                    "pauses" => Paused(i, s),
+                    _ => s,
+                });
+                break;
+        }
+        Assert.Empty(_asked);
+        Assert.Null(_store.LoadUnfinished()?.State.Going);
+
+        SimSample Paused(int i, SimSample s)
+        {
+            if (i % 60 is 0 or 10) _session.Handle(new SimPaused(At(_t), i % 60 == 0 ? 1u : 0));
+            return s;
+        }
+    }
+
+    /// <summary>From the turn it is quiet after a go-around; asked it is hidden as soon as the quiet of the way down begins.</summary>
+    [Fact]
+    public void In_the_quiet_nothing_is_asked_and_the_question_is_not_shown()
+    {
+        Begin();
+        UpTo(14000);
+        Fly(3, 90);
+        Fly(6, 270);
+        Assert.NotNull(Ask);
+        Fly(2, 270, -2500);
+        Assert.True(_feet < 10500 && Flight(_t).Status == FlightStatus.Open);
+        Assert.Null(Ask);
+        Assert.NotNull(_session.OpenGoing);
+    }
+
+    [Fact]
+    public void It_goes_when_the_aircraft_flies_on_and_is_not_asked_again()
+    {
+        Begin();
+        UpTo(30000);
+        Fly(8, 90);
+        Fly(4, 270, -1000);
+        Assert.NotNull(Ask);
+        Fly(4, 90);
+        Assert.Null(Ask);
+        Fly(5, 270, -1000);
+        Assert.Null(Ask);
+    }
+
+    [Fact]
+    public void After_a_restart_in_the_air_it_is_the_same_question_and_asked_once()
+    {
+        OnTheProgramsFile();
+        Begin();
+        UpTo(30000);
+        Fly(8, 90);
+        Fly(4, 270, -1000);
+        var (ask, id) = (Ask!, _session.FlightId!);
+        Reopen();
+        Connect(_t);
+        Fly(0.2, 270);
+        if (Flight(_t).Status == FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Fly(0.5, 270);
+        Assert.Equal((id, ask with { Answers = [] }), (_session.FlightId, Ask! with { Answers = [] }));
+        Fly(4, 90);
+        Fly(5, 270, -1000);
+        Assert.Null(Ask);
+    }
+
+    /// <summary>Flown at about 2,300 ft: the way back is never high enough to be asked about.</summary>
+    [Fact]
+    public void The_flight_that_came_back_low_is_not_asked()
+    {
+        Connect(0);
+        _change = p => Booked(p);
+        Picked();
+        var signals = Flown.Fixture("returned-flight.jsonl").Signals().ToList();
+        var shift = At(5) - signals[0].At;
+        var descends = false;
+        foreach (var signal in signals.OfType<SimSampled>())
+        {
+            _session.Handle(new SimSampled(signal.At + shift, signal.Sample));
+            _session.Tick(signal.At + shift);
+            var now = _session.Snapshot(signal.At + shift);
+            descends |= now.Stage.Id is FlightStage.Descent or FlightStage.Approach;
+            Assert.Null(now.Flight?.GoingAsk);
+        }
+        Assert.True(descends);
+    }
+}

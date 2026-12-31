@@ -50,7 +50,7 @@ public sealed partial class FlightSession
     {
         if (_detector?.Stage is FlightStage.Prepare or FlightStage.TaxiOut) return (false, null);
         if (_flight is not { } flight || Ends(flight) is not var (from, to) || sample is not { Latitude: { } lat, Longitude: { } lon }) return null;
-        var plan = Plan?.Picked;
+        var plan = PlanFlown;
         return Far(from, plan?.Origin.Lat, plan?.Origin.Lon) is { } departure && Far(to, plan?.Destination.Lat, plan?.Destination.Lon) is { } arrival
             ? (arrival < departure, Math.Min(arrival, departure)) : null;
 

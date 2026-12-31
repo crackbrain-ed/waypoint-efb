@@ -356,6 +356,7 @@ test('every route that changes something has a press, or a reason why the page h
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
     '/api/page/fault': 'a part of the page that can\'t be drawn tells it by itself; there is nothing to press',
+    '/api/flights/{id}/going/{press}': 'the page draws no question about the way',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));
