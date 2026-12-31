@@ -429,7 +429,12 @@ public sealed record EmergencyView(DateTimeOffset From, EmergencyBy By, IReadOnl
 
 /// <param name="Runway">Both ends of the longest one, "16/34"; null where no length is known.</param>
 /// <param name="Wind">Null without a report that says when it was made.</param>
-public sealed record NearAirport(string Icao, string? Name, double Nm, string? Runway, double? LengthFt, NearWind? Wind);
+public sealed record NearAirport(string Icao, string? Name, double Nm, string? Runway, double? LengthFt, NearWind? Wind)
+{
+    /// <summary>An airfield: neither a large nor a medium airport.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Small { get; init; }
+}
 
 /// <param name="FromDeg">Null for a calm or variable wind.</param>
 public sealed record NearWind(int? FromDeg, int Kt, int? GustKt, DateTimeOffset At);

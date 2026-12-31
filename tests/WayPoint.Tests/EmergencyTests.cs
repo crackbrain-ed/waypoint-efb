@@ -288,6 +288,7 @@ public sealed class EmergencyTests : PlanSessionSetUp
         Says(true);
         Go(6, t => Air(2600, t) with { Longitude = -25 + t * 1e-5 });
         Assert.Equal(["XEXA", "XEXB", "XEXD"], On!.Nearest.Select(a => a.Icao));
+        Assert.Equal([true, false, false], On.Nearest.Select(a => a.Small));
         Assert.Equal([(null, null), ("16/34", 10500d), (null, null)], On.Nearest.Select(a => (a.Runway, a.LengthFt)));
         Assert.InRange(On.Nearest[1].Nm, 11.5, 12.5);
         Assert.All(On.Nearest, a => Assert.Null(a.Wind));

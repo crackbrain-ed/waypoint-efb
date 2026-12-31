@@ -128,6 +128,6 @@ public sealed partial class FlightSession
         var weather = AirportWeather.At(airport.Icao, Network?.AtisText(airport.Icao, false, now), WeatherProgram, _sky, WeatherRuns, null, now);
         return new(airport.Icao, airport.Name, nm, longest.One is { } one ? $"{one.Name}/{longest.Other.Name}" : null, longest.One?.LengthFt,
             // Without its own time a report's age is not known, and an old wind would read as the one of now.
-            weather is { Given: true, At: { } at, Report: { WindKt: { } kt } report } ? new(report.WindFromDeg, kt, report.GustKt, at) : null);
+            weather is { Given: true, At: { } at, Report: { WindKt: { } kt } report } ? new(report.WindFromDeg, kt, report.GustKt, at) : null) { Small = airport.Size > 1 };
     }
 }

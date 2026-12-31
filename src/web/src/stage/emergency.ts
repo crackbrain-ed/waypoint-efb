@@ -22,13 +22,20 @@ import type { Good, Page, StageValue } from './values.ts';
 
 type Near = NonNullable<ReturnType<typeof live.emergency>>['nearest'][number];
 export const NOTHING_SENT = 'Nothing is sent, closed or disconnected.';
-const NEAREST = 'Nearest airport', HERE = 7.3;
+const NEAREST = 'Nearest airport', LARGER = 'Nearest larger airport', HERE = 7.3;
 const none = {
   noPlace: { sign: 'Not known', why: "wayPoint doesn't know where the aircraft is." }, noList: { sign: 'Not known', why: 'wayPoint has no list of airports.' },
   noneNear: { sign: 'None within 500 NM', why: undefined },
 } as const;
 
 const miles = (nm: number): string => (nm < 1 ? 'under 1 NM' : `${formatNumber(Math.round(nm))} NM`);
+/** Those that lead, one after another: the small ones stand in the list alone, and only with no other near does the nearest of them lead. */
+const leading = (all: Near[]): Near[] => { const larger = all.filter((a) => !a.small); return larger.length ? larger : all.slice(0, 1); };
+/** With a small one nearer, the first that leads is not the nearest. */
+const nearestLabel = (all: Near[]): string => (all[0] === leading(all)[0] ? NEAREST : LARGER);
+/** Where a small one is near, one that is not told may lie between two that lead. */
+const nextLabel = (all: Near[], { icao }: Near, first: Near): string => (icao !== first.icao ? (all.some((a) => a.small) ? `Next, ${icao}` : `Next nearest, ${icao}`)
+  : first === all[0] ? `Nearest, ${icao}` : `Nearest larger, ${icao}`);
 const metres = (ft: number): string => `${formatNumber(Math.round((ft * 0.3048) / 10) * 10)} m`;
 const runwayText = ({ runway, lengthFt }: Near): string => (runway && lengthFt ? `runway ${runway}, ${metres(lengthFt)}` : 'runway length not known');
 
@@ -71,16 +78,16 @@ const NO_BUTTONS = { filled: null, quiet: null, link: null };
 const said = (s: Snapshot, page: Page, second?: string): StageSentence => (page.lost ? notAnswering(s, page) : { tone: 'plain', icon: 'info', text: NOTHING_SENT, ...(second && { second }) });
 
 function nearest(s: Snapshot, page: Page): StageDrawing {
-  const { nearest: all, none: missing } = live.emergency(s)!, i = Math.max(0, all.findIndex((a) => a.icao === page.near)), a = all[i], next = all[(i + 1) % all.length], good: Good = page.lost ? { state: 'stale', at: null, said: true } : { state: 'ok' };
-  const list: StageList = { title: 'Airports near you', rows: [...(callOf(s)?.rows ?? []), ...all.map((x) => row('emg.near', x.icao, [x.name, miles(x.nm), runwayText(x)].filter(Boolean).join(', ')))] }, why = missing ? none[missing] : null;
-  const lead: StageValue = a ? { wire: 'emg.near', label: i ? 'Airport' : NEAREST, figure: a.icao, unit: miles(a.nm), code: true, lead: true, ...good, more: list }
+  const { nearest: all, none: missing } = live.emergency(s)!, leads = leading(all), i = Math.max(0, leads.findIndex((a) => a.icao === page.near)), a = leads[i], next = leads[(i + 1) % leads.length], good: Good = page.lost ? { state: 'stale', at: null, said: true } : { state: 'ok' };
+  const list: StageList = { title: 'Airports near you', rows: [...(callOf(s)?.rows ?? []), ...all.map((x) => row('emg.near', x.icao, [x.name, x.small && 'small airfield', miles(x.nm), runwayText(x)].filter(Boolean).join(', ')))] }, why = missing ? none[missing] : null;
+  const lead: StageValue = a ? { wire: 'emg.near', label: i ? 'Airport' : nearestLabel(all), figure: a.icao, unit: miles(a.nm), code: true, lead: true, ...good, more: list }
     : { wire: 'emg.near', label: NEAREST, figure: null, state: 'sign', sign: why?.sign ?? none.noPlace.sign, lead: true, more: list };
   const line = lineOf(s, page, a?.icao ?? null), picture = pictureOf(line, headOf(s), null);
   return {
     sentence: said(s, page, why?.why), values: a ? [lead, runwayOf(a, good), windOf(a, s, good)] : [lead], list, planSource: planSource(s), stops: line.nodes.length ? { ld: list } : {}, buttons: NO_BUTTONS, line,
     picture: a ? { ...picture, label: `The way to ${a.icao} as one line` } : picture, net: netOf(s, page), atc: null, calls: false, clear: null, ways: { outs: [], menu: [] }, activity: null, bare: true as const,
     step: beside(
-      all.length > 1 ? { press: 'emg.next', label: next === all[0] ? `Nearest, ${next.icao}` : `Next nearest, ${next.icao}`, icon: 'arrow-right', args: { icao: next.icao }, disabled: false } : null,
+      leads.length > 1 ? { press: 'emg.next', label: nextLabel(all, next, leads[0]), icon: 'arrow-right', args: { icao: next.icao }, disabled: false } : null,
       { press: 'emg.all', label: 'Show everything', icon: 'undo', args: { flight: live.flightId(s) }, disabled: false },
     ),
   };
@@ -94,7 +101,7 @@ export function withEmergency(s: Snapshot, page: Page, d: StageDrawing): StageDr
   const { apps: _, over: __, stop: ___, ...rest } = d;
   return withMessage(s, page, {
     ...rest, sentence: said(s, page), buttons: NO_BUTTONS, calls: false, clear: null, activity: null, ways: { ...d.ways, menu: [] },
-    step: beside({ press: 'emg.all', label: NEAREST, icon: 'map-pin', args: { flight: null }, disabled: false }),
+    step: beside({ press: 'emg.all', label: nearestLabel(live.emergency(s)!.nearest), icon: 'map-pin', args: { flight: null }, disabled: false }),
   });
 }
 
