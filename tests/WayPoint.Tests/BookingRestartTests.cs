@@ -1589,6 +1589,28 @@ public sealed class BookingRestartTests : IDisposable
     }
 
     [Fact]
+    public void A_skipped_flight_dropped_beside_one_under_way_does_not_fill_Fly_after_it()
+    {
+        var skipped = Start();
+        Assert.True(Press(skipped));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(skipped, AskId.MakePlan, At(2)));
+        _store.Dispose();
+        var locked = true;
+        using var late = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_folder.Db));
+        _session = New(late);
+        Connect(100);
+        Run(101, 5, _ => Ground(engines: true));
+        var flown = Flight(106)!.Id;
+        locked = false;
+        _session.Tick(At(120));
+        Assert.Equal((flown, null), (Flight(120)!.Id, late.Load(skipped)));
+        Assert.Equal(CommandResult.Ok, _session.End(flown, At(121)));
+        var offer = _session.Snapshot(At(122)).Offer;
+        Assert.NotNull(offer);
+        Assert.Null(offer.Kept);
+    }
+
+    [Fact]
     public void An_overdue_restored_flight_is_ended_before_the_first_sample_is_recorded()
     {
         var id = Start();

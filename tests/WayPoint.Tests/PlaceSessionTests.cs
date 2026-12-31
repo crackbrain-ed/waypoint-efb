@@ -594,6 +594,25 @@ public sealed class PlaceSessionTests : IDisposable
         Assert.Equal((id, own, FlightStatus.Open), (_rig.Id, _rig.Now.Stage.Id, _rig.Now.Flight!.Status));
     }
 
+    [Fact]
+    public void A_taxi_out_taken_up_after_MSFS_closed_is_not_back_at_the_gate_by_a_stand_with_its_engines_running()
+    {
+        SimSample Runs(int second, bool engines = true) => Way[second].Sample with { EnginesRunning = [engines, engines, null, null] };
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 300, false);
+        var id = _rig.Id;
+        _rig.Close();
+        Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        _rig.Run(20, _ => Runs(640));
+        Assert.Equal((id, FlightStatus.Open, "Stand 4"), (_rig.Id, _rig.Now.Flight!.Status, _rig.Now.Flight.AirportPlace!.Name));
+        Assert.Equal((null, true), (_rig.Now.Stage.Id, _rig.Session.OffBlocksUnfinished()));
+        _rig.Run(20, _ => Runs(300));
+        Assert.Equal((S.TaxiOut, true), (_rig.Now.Stage.Id, _rig.Session.OffBlocksUnfinished()));
+    }
+
     [Theory]
     [InlineData("another flight is loaded")]
     [InlineData("the sim is started again")]

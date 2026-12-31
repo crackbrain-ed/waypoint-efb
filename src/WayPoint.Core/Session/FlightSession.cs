@@ -1187,7 +1187,8 @@ public sealed partial class FlightSession
         var was = _detector!.Stage;
         var changes = _detector.Process(at, sample, _pause != 0, open && (AwayFromDeparture(sample) || (_cameBack == flight.Id && _presence.IsUsable(sample))), open ? Plan?.Pushing : null,
             open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null,
-            open ? Plan?.Picked?.InitialAltitudeFt : null, _placeNow, AlongRunway(sample), HasFlown(flight));
+            open ? Plan?.Picked?.InitialAltitudeFt : null, _placeNow, AlongRunway(sample), HasFlown(flight),
+            flight.Stages.LastOrDefault(s => s.Stage is not null)?.Stage == FlightStage.TaxiOut);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
         if (!elsewhere) saveNow |= MarkMoves(flight, at, sample, changes);
