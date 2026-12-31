@@ -27,7 +27,7 @@ function Airports({ actions, press, disabled, bare, onPick }: { actions: Actions
 export function Answered({ going, lost, refused, actions, children }: { going: GoingQuestion; lost: boolean; refused: boolean; actions: Actions; children: ReactNode }) {
   const running = useSyncExternalStore(actions.subscribe, actions.running).map((r) => r.id), sent = running.some((id) => id.startsWith('going.'));
   return (
-    <div className="wl-page-fly__ask" data-many={going.presses.length > 2 || refused || undefined}>
+    <div className="wl-page-fly__ask" data-ask="going" data-many={going.presses.length > 2 || refused || undefined}>
       <div>{children}</div>
       <div className="wl-page-fly__answers" role="group" aria-label={going.words}>
         {going.presses.map((b) => (b.press === 'going.other'

@@ -1575,6 +1575,7 @@
  },
  "letter": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -2714,6 +2715,7 @@
  },
  "offline": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -3775,6 +3777,7 @@
  },
  "same": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -4907,6 +4910,7 @@
  },
  "whole": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -6084,6 +6088,7 @@
  },
  "metar": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -7216,6 +7221,7 @@
  },
  "long": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",

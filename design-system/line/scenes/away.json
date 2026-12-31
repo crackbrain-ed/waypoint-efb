@@ -23634,6 +23634,7 @@
  },
  "other": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -24748,6 +24749,7 @@
  },
  "later": {
   "title": "Descent",
+  "flying": true,
   "places": [
    {
     "id": "fly",

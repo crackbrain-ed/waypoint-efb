@@ -10,7 +10,7 @@ import { learn } from '../tools.ts';
 import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
 import { interruptedOf, lastStage } from './interrupted.ts';
 import { gateAt, nodesOf } from './linePlace.ts';
-import { stageModel, type StageDrawing } from './model.ts';
+import { momentOf, stageModel, type StageDrawing } from './model.ts';
 import { pictureOf } from './picture.ts';
 import { inParts } from './planPart.ts';
 import { runwayAside } from './runway.ts';
@@ -37,6 +37,15 @@ test('each stage leads with its own value and has its own sentence', () => {
     warned: ['Runway 34 in', 'Severe turbulence warned here near XAAAE.'], altimeter: ['Level', 'Set standard. You are above the transition level.'],
     inches: ['To go', 'Set standard. You are above the transition level.'], around: ['Level', 'Going around.'], pounds: ['Off blocks in', 'Boarding and refuelling.'],
   });
+});
+
+test('back from the runway is another moment of the flight, a further reading of the taxi is not, and an aircraft that is not placed has none', () => {
+  const of = (s: Snapshot) => { const m = stageModel(s, here); assert.ok(m.built); return momentOf(s, m.stage, m.line); }, moment = (view: View) => of(stageViews.stages[view]()[0]);
+  assert.deepEqual(moment('taxiOut'), moment('along'));
+  const all = (['stand', 'pushback', 'taxiOut', 'linedUp', 'climb', 'descent', 'approach', 'taxiIn'] as const).map((v) => moment(v)!);
+  assert.deepEqual([new Set(all.map((m) => m.stage)).size, new Set(all.map((m) => m.flight)).size], [all.length, 1]);
+  assert.deepEqual(moment('rejected'), moment('taxiOut'));
+  assert.equal(of(stageViews.cruise.offroute()[0]), null);
 });
 
 test('the landing is its G with its word, and without a G the rate alone', () => {

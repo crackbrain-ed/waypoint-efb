@@ -1,6 +1,7 @@
 {
  "back": {
   "title": "Climb",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -1054,6 +1055,7 @@
  },
  "elsewhere": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -2177,6 +2179,7 @@
  },
  "afterBack": {
   "title": "Climb",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -2878,6 +2881,7 @@
  },
  "afterElsewhere": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -3704,6 +3708,7 @@
  },
  "afterDescent": {
   "title": "Descent",
+  "flying": true,
   "places": [
    {
     "id": "fly",

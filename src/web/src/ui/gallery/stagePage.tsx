@@ -47,6 +47,8 @@ export interface Drawn {
   lead?: ValueProps & { word?: boolean };
   /** The action of the step in front, its small steps under their stop in a wide window and on a phone, and what moves on the line. */
   act?: string;
+  /** Between the stands: the words over the line keep their places from stage to stage. */
+  flying?: boolean;
   steps?: Record<'wide' | 'phone', UnderStop | null> & { /** On a small PC, where it is another list. */ small?: UnderStop | null };
   /** The signs of the apps under Launch. */
   apps?: StripApp[];
@@ -124,9 +126,9 @@ let bare: ((on: boolean) => void) | null = null;
 export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
-  const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around, notes, note, going } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note, going } = drawn;
   const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
-  const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
+  const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground), tight = !!steps?.wide || !!questions || (phone && !!act && !!atc);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
@@ -148,11 +150,11 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
         header={<Header {...header} sign={sign && { ...sign, ...(sign.tone === 'wrong' ? { wire: 'emg.sign', press: 'emg.sign' } : { wire: 'going.sign', press: 'going.sign' }), open: false, onPress: nothing }} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: going ? <div className="wl-page-fly__ask" data-many={going.presses.length > 2 || undefined}><div>{asked}</div><div className="wl-page-fly__answers" role="group" aria-label={going.words}>{going.presses.map((b) => (b.press === 'going.other' ? <SelectBox key={b.press} label={b.label} placeholder={b.label} bare options={[]} words={NO_WORDS} press={b.press} onPick={nothing} /> : <Button key={b.press} kind="quiet" press={b.press} onPress={nothing}>{b.label}</Button>))}</div></div> : asked, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
-          tight: !!steps?.wide || !!questions || (phone && !!atc && !!note),
+          sentence: going ? <div className="wl-page-fly__ask" data-ask="going" data-many={going.presses.length > 2 || undefined}><div>{asked}</div><div className="wl-page-fly__answers" role="group" aria-label={going.words}>{going.presses.map((b) => (b.press === 'going.other' ? <SelectBox key={b.press} label={b.label} placeholder={b.label} bare options={[]} words={NO_WORDS} press={b.press} onPick={nothing} /> : <Button key={b.press} kind="quiet" press={b.press} onPress={nothing}>{b.label}</Button>))}</div></div> : asked, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
+          tight, flying, network: net.state !== 'offline' && !(phone && calls),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
-          atc: atc && <Value {...opens(atc)} call />,
-          next: next && <Value wire="atc.next" next={next} />,
+          atc: atc && <Value {...opens(atc)} call whole={!tight} />,
+          next: next && <Value wire="atc.next" whole={!tight} next={next} />,
           actions: actions.length > 0 && actions,
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(phone ? steps?.phone : (smallPc && steps?.small) || steps?.wide)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && waiting) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),

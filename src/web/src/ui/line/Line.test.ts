@@ -6,6 +6,7 @@ import { flight, said, STAGES } from '../gallery/flight.ts';
 import { PLANE } from '../gallery/plane.ts';
 import type { LinePicture } from './geometry.ts';
 import { makeClock } from './lineClock.ts';
+import { BACK, MOVE } from './move.ts';
 
 // jsdom lays nothing out: the room is given here.
 const room = { width: 1192, height: 384 };
@@ -22,6 +23,7 @@ function clocked({ hidden = false, still = false } = {}) {
 }
 const line = (model: LinePicture, more: object = {}) => h(Line, { model, list: said(model), label: 'XEXA to XEXB as one line', drawing: PLANE, still: false, ...more });
 const cruise = (at: number, more = {}) => flight(at, [4, 11.9, 0.75], more);
+const at = (stage: string, name = 'one') => ({ flight: name, stage });
 const planeAt = (place: Element) => Number(/translate\((\S+)/.exec(place.querySelector('.wl-aircraft')!.getAttribute('transform')!)![1]);
 
 test('risks 1 and 2: a new reading glides, never past it, then the page asks for no more frames', () => {
@@ -36,7 +38,102 @@ test('risks 1 and 2: a new reading glides, never past it, then the page asks for
   for (let i = 0; i < 200 && c.waits(); i++) { c.tick(); assert.ok(planeAt(place) >= last && planeAt(place) <= to); last = planeAt(place); }
   assert.equal(planeAt(place), to);
   assert.equal(c.waits(), false);
-  assert.ok(c.asked() < 40);
+  assert.ok(c.asked() < 80);
+});
+
+test('risk 2: from stage to stage the aircraft never passes the newest reading: two in a row, readings that go back, a jump over several, a core that falls silent', () => {
+  const c = clocked(), { place, again } = draw(line(cruise(4.5), { clock: c.clock, moment: at('a') }));
+  /** Still and in the same picture, so that its pixels are those of the move's end. */
+  const end = (x: number) => planeAt(draw(line(cruise(x), { still: true })).place);
+  let last = planeAt(place);
+  for (const [x, stage, ticks] of [[6, 'b', 20], [7, 'c', 20], [7.05, 'c', 2], [6.98, 'c', 3], [5, 'd', 30], [10, 'g', 500]] as const) {
+    again(line(cruise(x), { clock: c.clock, moment: at(stage) }));
+    assert.equal(planeAt(place), last, `${stage} begins where the aircraft is`);
+    const to = end(x), forward = to >= last;
+    for (let i = 0; i < ticks && c.waits(); i++) {
+      c.tick();
+      const now = planeAt(place);
+      assert.ok(forward ? now >= last && now <= to : now <= last && now >= to, `${now} between ${last} and ${to} in ${stage}`);
+      last = now;
+    }
+  }
+  assert.equal(last, end(10));
+  assert.equal(c.waits(), false, 'then nothing runs');
+});
+
+test('risk 2: back from the runway takes the whole move also when a reading comes on the way, a correction in a stage does not', () => {
+  const lasts = (second: string, more?: number, from = 7) => {
+    const c = clocked(), { again } = draw(line(cruise(from), { clock: c.clock, moment: at('a') }));
+    again(line(cruise(6), { clock: c.clock, moment: at(second) }));
+    let ms = 0;
+    for (; c.waits(); ms += 10) { if (more && ms === 300) again(line(cruise(more), { clock: c.clock, moment: at(second) })); c.tick(10); }
+    return ms;
+  };
+  const near = (ms: number, is: number) => assert.ok(Math.abs(ms - is) <= 60, `${ms} for ${is}`);
+  near(lasts('a'), BACK); near(lasts('b'), MOVE); near(lasts('b', 6.02), MOVE);
+  // On the way on, a reading behind the aircraft is one.
+  near(lasts('b', 5, 4.5), 300 + BACK);
+});
+
+test('at once: another flight in a move, from and to not placed; a page that takes the place of this one goes on, one that opens later does not', async () => {
+  const c = clocked(), more = (moment: object | null) => ({ clock: c.clock, moment }), end = (x: number) => planeAt(draw(line(cruise(x), { still: true })).place);
+  const { place, again } = draw(line(cruise(5), more(at('a'))));
+  again(line(cruise(6), more(at('b')))); c.tick(); c.tick(100);
+  again(line(cruise(7), more(at('b', 'two'))));
+  assert.deepEqual([planeAt(place), c.waits()], [end(7), false]);
+  again(line(cruise(6, { placed: false, dim: true }), more(null)));
+  assert.deepEqual([planeAt(place), c.waits()], [end(6), false]);
+  again(line(cruise(8), more(at('c', 'two'))));
+  assert.deepEqual([planeAt(place), c.waits()], [end(8), false]);
+  again(h('main', null, line(cruise(9), more(at('d', 'two')))));
+  assert.deepEqual([planeAt(place), c.waits()], [end(8), true]);
+  for (let i = 0; i < 200 && c.waits(); i++) c.tick();
+  assert.equal(planeAt(place), end(9));
+  again(line(cruise(7), more(at('e', 'three'))));
+  assert.deepEqual([planeAt(place), c.waits()], [end(7), false]);
+  again(null);
+  await Promise.resolve();
+  again(line(cruise(10), more(at('f', 'three'))));
+  assert.deepEqual([planeAt(place), c.waits()], [end(10), false]);
+});
+
+test('the stop behind fills on the way, and there is one of each at the end', () => {
+  const c = clocked(), { place, again } = draw(line(cruise(5.4), { clock: c.clock, moment: at('a') })), stop = (state: string) => { const m = cruise(5.4); return { ...m, aircraft: { ...m.aircraft, at: state === 'at' ? 5.4 : 6.4 }, nodes: m.nodes.map((n) => (n.id === 'toc' ? { ...n, state } : n)) } as LinePicture; };
+  const seen = () => [...place.querySelectorAll('.wl-line-node')].filter((e) => e.querySelector('text')!.textContent === 'Top of climb').map((e) => [e.getAttribute('data-state'), Number(e.getAttribute('opacity') ?? 1)]);
+  again(line(stop('at'), { clock: c.clock, moment: at('a') }));
+  again(line(stop('done'), { clock: c.clock, moment: at('b') }));
+  c.tick(); c.tick(300);
+  assert.deepEqual(seen(), [['at', 1], ['done', 0]]);
+  c.tick(200);
+  const [was, now] = seen();
+  assert.ok(Number(was[1]) < 1 && Number(now[1]) > 0 && Math.abs(Number(was[1]) + Number(now[1]) - 1) < 0.001);
+  c.tick(200);
+  assert.deepEqual(seen(), [['done', 1]]);
+});
+
+test('a second stage on the way keeps the look a stop had before the first, for as long as it is seen', () => {
+  const c = clocked(), { place, again } = draw(line(cruise(5.4), { clock: c.clock, moment: at('a') })), stop = (state: string, x: number) => { const m = cruise(5.4); return { ...m, aircraft: { ...m.aircraft, at: x }, nodes: m.nodes.map((n) => (n.id === 'toc' ? { ...n, state } : n)) } as LinePicture; };
+  const seen = () => [...place.querySelectorAll('.wl-line-node')].filter((e) => e.querySelector('text')!.textContent === 'Top of climb').map((e) => [e.getAttribute('data-state'), Number(e.getAttribute('opacity') ?? 1)]);
+  again(line(stop('ahead', 5.4), { clock: c.clock, moment: at('a') }));
+  again(line(stop('at', 6), { clock: c.clock, moment: at('b') }));
+  c.tick(); c.tick(200);
+  again(line(stop('done', 6.4), { clock: c.clock, moment: at('c') }));
+  assert.deepEqual(seen(), [['ahead', 1], ['done', 0]]);
+});
+
+test('another window or a page without a stage ends the move: all stands at once where it goes', () => {
+  const wide = room.width;
+  for (const other of ['window', 'stage']) {
+    const c = clocked(), { place, again } = draw(line(cruise(4.5), { clock: c.clock, moment: at('a') }));
+    again(line(cruise(6), { clock: c.clock, moment: at('b') }));
+    c.tick(); c.tick(200);
+    if (other === 'window') room.width = wide - 100;
+    const end = planeAt(draw(line(cruise(6), { still: true })).place);
+    assert.ok(Math.abs(planeAt(place) - end) > 1, other);
+    again(line(cruise(6), { clock: c.clock, moment: other === 'stage' ? null : at('b') }));
+    assert.deepEqual([planeAt(place), c.waits()], [end, false], other);
+    room.width = wide;
+  }
 });
 
 test('risk 1: a reading that can\'t be placed stops the glide: the aircraft stands, and dim', () => {

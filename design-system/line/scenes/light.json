@@ -1,6 +1,7 @@
 {
  "sunset": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -1109,6 +1110,7 @@
  },
  "sunrise": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -2217,6 +2219,7 @@
  },
  "night": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -3320,6 +3323,7 @@
  },
  "snow": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -4418,6 +4422,7 @@
  },
  "fog": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -5512,6 +5517,7 @@
  },
  "storms": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -6606,6 +6612,7 @@
  },
  "old": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",

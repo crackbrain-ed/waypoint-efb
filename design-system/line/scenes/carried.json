@@ -1223,6 +1223,7 @@
  },
  "warnings": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -2380,6 +2381,7 @@
  },
  "unread": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",

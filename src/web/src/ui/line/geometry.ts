@@ -1,6 +1,7 @@
 // Where everything of the line stands, in pixels, for a picture it is given and the room it has. Pure: nothing here knows the time,
 // asks for a frame or reads the page. The picture is the page's; what is not in it is not drawn.
 import { widthOf } from '../lib/letters.ts';
+import { BACK, GLIDE, MOVE, STEADY, type Pace } from './move.ts';
 
 export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms' | 'untold';
 export interface LineStretch { from: number; to: number; kind: StretchKind; label?: string | null }
@@ -122,26 +123,34 @@ export function heightOf(points: LinePicture['heights']): (at: number) => number
 export interface Drawn { at: number; pitch: number; from: number; to: number; rise: number }
 export const drawnOf = ({ aircraft, camera }: LinePicture): Drawn => ({ at: aircraft.at, pitch: heldPitch(aircraft.pitch), ...camera });
 
+const mix = (a: number, b: number, along: number) => (along >= 1 ? b : a + (b - a) * Math.max(0, along));
 /** On the way from one reading to the next, 0 to 1. It ends on the newest and never goes past it. */
-export function between(was: Drawn, now: Drawn, way: number): Drawn {
-  const k = 1 - (1 - clamp(way, 0, 1)) ** 3, mix = (a: number, b: number) => (k >= 1 ? b : a + (b - a) * k);
-  return { at: mix(was.at, now.at), pitch: mix(was.pitch, now.pitch), from: mix(was.from, now.from), to: mix(was.to, now.to), rise: mix(was.rise, now.rise) };
-}
+export const between = (was: Drawn, now: Drawn, along: number): Drawn => ({ at: mix(was.at, now.at, along), pitch: mix(was.pitch, now.pitch, along), from: mix(was.from, now.from, along), to: mix(was.to, now.to, along), rise: mix(was.rise, now.rise, along) });
 
+/** One reading alone does not take the aircraft so far, in pixels: that is a step of the flight, or what was missed. */
+const FAR = 32;
 /**
- * Whether the aircraft glides to a new reading. Not back: on the way it would be ahead of the newest reading. Not where it can't be
- * placed: it stands where it is held. And not for less than a pixel, which nobody sees.
+ * How the aircraft goes to a new reading; null: at once. That is where it can't be placed, as it stands where it is held, and for less than a pixel,
+ * which nobody sees. `turned`: the flight is at another stage. Without that the way back is a correction, and short.
  */
-export function glides(was: Drawn, now: Drawn, placed: boolean, width: number): boolean {
-  if (!placed || now.at < was.at || width <= 0) return false;
-  const px = width / (now.to - now.from);
-  return (now.at - was.at) * px >= 1 || Math.abs(now.from - was.from) * px >= 1 || Math.abs(now.to - was.to) * px >= 1 || Math.abs(now.pitch - was.pitch) >= 0.5 || now.rise !== was.rise;
+export function paceOf(was: Drawn, now: Drawn, { placed, width, turned = false }: { placed: boolean; width: number; turned?: boolean }): Pace | null {
+  if (!placed || width <= 0) return null;
+  if (turned) return { ms: MOVE };
+  const px = width / (now.to - now.from), far = (now.at - was.at) * px;
+  if (Math.abs(far) < 1 && Math.abs(now.from - was.from) * px < 1 && Math.abs(now.to - was.to) * px < 1 && Math.abs(now.pitch - was.pitch) < 0.5 && now.rise === was.rise) return null;
+  if (far >= FAR) return { ms: MOVE };
+  return far < 0 ? { ms: BACK } : far >= 1 ? { ms: STEADY, even: true } : { ms: GLIDE };
 }
 
 /** The small steps hang under a stop, by its id, or under the aircraft. */
 export interface Hanging { under: string; height: number; width: number }
 
+/** The part of the line that is really in the picture, where its ground lies, how tall it is and how much of the aircraft is there. */
+export interface Frame { from: number; to: number; ground: number; tall: number; plane: number }
 export interface View extends Size {
+  frame: Frame;
+  /** The same picture with another part of the line in it. */
+  framed: (frame: Frame) => View;
   small: boolean;
   x: (at: number) => number;
   y: (at: number) => number;
@@ -157,6 +166,10 @@ export interface View extends Size {
   /** Null where the ends stand as they come: without an edge, or where something the pilot reads would go away for it. */
   ends: Ends | null;
 }
+
+/** The picture on the way from what was drawn to where it goes. */
+export const viewBetween = (was: Frame, { frame: to, framed }: View, along: number): View =>
+  framed({ from: mix(was.from, to.from, along), to: mix(was.to, to.to, along), ground: mix(was.ground, to.ground, along), tall: mix(was.tall, to.tall, along), plane: mix(was.plane, to.plane, along) });
 
 const FADE = 64, FADE_SMALL = 32;
 /** Between what stands on the line and the edge of its room. */
@@ -306,12 +319,15 @@ function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge
       if (flying > 0 && highest < OVER) tall = Math.max(0, ground - OVER);
     }
   }
-  const fadesIn = first < from, fadesOut = last > to;
-  return {
-    width, height, edge, small, ground, plane, fadesIn, fadesOut, ends,
-    x: (at) => (at - from) * px, y: (at) => ground - height01(at) * tall,
-    inn: (fadesIn ? fade : 0) + EDGE, end: width - (fadesOut ? fade : 0) - EDGE,
+  const framed = (frame: Frame): View => {
+    const px = width / (frame.to - frame.from), fadesIn = first < frame.from, fadesOut = last > frame.to;
+    return {
+      width, height, edge, small, ground: frame.ground, plane: frame.plane, fadesIn, fadesOut, ends, frame, framed,
+      x: (at) => (at - frame.from) * px, y: (at) => frame.ground - height01(at) * frame.tall,
+      inn: (fadesIn ? fade : 0) + EDGE, end: width - (fadesOut ? fade : 0) - EDGE,
+    };
   };
+  return framed({ from, to, ground, tall, plane });
 }
 
 /** The line from one place to another, as far as it is in the picture; a warning's as a wave, which ends on the line. */
