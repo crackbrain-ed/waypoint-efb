@@ -40,8 +40,7 @@ export interface More {
   apps: List;
   /** The asks that wait behind the one in front. */
   count: { n: number; words: string } | null;
-  /** Null: not in the air, or without a plan. */
-  /** What was said already stands behind the sign in the head, but for an emergency, which has that place. */
+  /** Null: not in the air, without a plan, or said already: then it stands behind the sign in the head, but for an emergency, which has that place. */
   going: GoingMore | null;
   record: List | null;
   charts: { flight: string; href: string } | null;
