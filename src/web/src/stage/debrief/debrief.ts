@@ -5,7 +5,7 @@ import { answers, homeNotes } from '../../insightsHome.ts';
 import type { Debrief, Snapshot } from '../../state.ts';
 import { storedFlight } from '../../storedFlight.ts';
 import { isOnline } from '../../viewModel.ts';
-import { formatNumber } from '../../wire/format.ts';
+import { formatNumber, formatTime } from '../../wire/format.ts';
 import { READ_AGAIN } from '../../phrases.ts';
 import { say } from '../../wire/names.ts';
 import { live } from '../../wire/select.ts';
@@ -77,6 +77,7 @@ export interface DebriefTop {
   open: NonNullable<Left['ask']>[];
 }
 
+const startedAgain = (at: string): StageSentence => ({ tone: 'plain', icon: 'info', text: `wayPoint started again at ${formatTime(at)}.`, second: 'Nothing is sent or pressed twice.' });
 const SAVED = 'The flight is saved.', NO_LANDING = 'The landing was not recorded.', NOT_FLOWN = "This flight didn't take off.", NONE = 'Nothing was recorded for it.';
 /** The landing: G with its word and the rate, else the rate and where it stands in the pilot's band. Null: none was recorded, so there is no large figure. */
 function landing(s: Snapshot, d: Debrief | null): StageValue | null {
@@ -138,7 +139,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
 
   const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say(MAY_BE_SENT) : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.'), ...(may.held && { second: may.held }) } : null;
   const sends: StageSentence | null = sending && !end && !first?.stop ? { tone: 'working', icon: null, text: say('Sending the report in {tracker}. Press Done once it is sent.') } : null;
-  const found = finding(d, recorded, flew), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
+  const restarted = own ? live.startedAgainAt(s) : null, found = restarted ? startedAgain(restarted) : finding(d, recorded, flew), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
   // A question, and a countdown, come before what else there is to say.
   const now = counts ? { ...first!.sentence!, ...(question && { second: question.text }) } : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
   const second = off && !asking && (!ending || ending.folded) ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', off) : null;

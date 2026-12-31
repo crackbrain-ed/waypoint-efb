@@ -316,6 +316,9 @@ public sealed record FlightView(
     public string? StaysOpen { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EndQuestionView? EndQuestion { get; init; }
+    /// <summary>When wayPoint started again in the middle of this flight's end, which goes on. Null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? StartedAgainAt { get; init; }
     /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
     [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
     /// <summary>The flight is over, and its report is still open. Left out when false.</summary>

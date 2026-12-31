@@ -38,14 +38,14 @@ public sealed partial class FlightSession
     /// <summary>A flight that ended longer ago than this comes back as Fly's reminder only, not with its question.</summary>
     private static readonly TimeSpan ReportAskedFor = TimeSpan.FromDays(7);
 
-    /// <summary>The flight held was finished before this run. Nothing of it goes on but its report.</summary>
+    /// <summary>The flight held was finished before this run. Its report is pressed for only after "Send it".</summary>
     private bool ReportOnly => _takenForReport is { } kept && kept.FlightId == _flight?.Id;
 
     /// <summary>The interrupted flight that an older version left parked, with only Resume missing to finish it. Null once it goes on.</summary>
     private string? _stoodBefore;
 
     /// <summary>Finished before this run, or its end was read by an older version alone: nothing is pressed for its report before "Send it".</summary>
-    private bool EndedBefore => ReportOnly || (_stoodBefore is { } id && id == _flight?.Id);
+    private bool EndedBefore => ReportOnly || EndGoesOn || (_stoodBefore is { } id && id == _flight?.Id);
 
     /// <summary>The report of the finished flight on screen while it is not seen as sent; null otherwise.</summary>
     private (string FlightId, string Callsign)? OpenReport()
@@ -232,16 +232,19 @@ public sealed partial class FlightSession
     /// <summary>
     /// After a start: the newest completed flight comes back when its report was left open, for the report only. When
     /// another flight is held, or it can't be read or ended too long ago, the reminder on Fly is what is left. So it is of every other.
+    /// It comes back too while another step of its end is left, for that one.
     /// </summary>
     private void TakeUpReport(DateTimeOffset now)
     {
         _reportUnread = _recorder.Store is ReopeningStore { IsOpen: false };
-        if (_reports is null || _reportUnread) return;
-        var all = StillOpen(_reports.Load());
+        if (_reportUnread) return;
+        var all = _reports is null ? [] : StillOpen(_reports.Load());
         // Without its tracker there is no question to ask and nothing to press: Fly's line alone is true.
         // An aircraft that only stands in the sim is no flight yet.
-        if (all.Find(k => k is { Left: false, Away: false }) is not { } kept || _flight is not (null or { Status: FlightStatus.Open, Active: false, Start: null })
-            || Newest(kept.FlightId) is not { } flight || now - (flight.EndedAt ?? flight.LastSavedAt ?? flight.StartedAt) > ReportAskedFor)
+        var newest = _flight is null or { Status: FlightStatus.Open, Active: false, Start: null } ? Newest() : null;
+        var kept = newest is null || now - (newest.EndedAt ?? newest.LastSavedAt ?? newest.StartedAt) > ReportAskedFor ? null : all.Find(k => k is { Left: false, Away: false } && k.FlightId == newest.Id);
+        var goesOn = newest is not null && all.All(k => k == kept || k.FlightId != newest.Id || (k.Left && newest.State.Ended is { OnStand: false })) && EndLeft(newest, kept is not null, now);
+        if (newest is not { } flight || (kept is null && !goesOn))
         {
             Remind(all);
             return;
@@ -254,8 +257,15 @@ public sealed partial class FlightSession
             LetGo();
         }
         _takenForReport = kept;
+        (_goesOn, _standUnseen) = (goesOn ? (flight.Id, now) : null, goesOn);
         _recorder.Begin(flight, saved, stored: true);
         _flight = flight;
+        if (goesOn)
+        {
+            // Put away before: only what was closing goes on, and Fly stays as it is.
+            if (flight.State.Ended is { OnStand: false }) _doneId = flight.Id;
+            if (flight.State.Ended is { Apps: not null }) _loadedSinceEnd = true;
+        }
         _detector = Stages.StageDetector.Restore(flight.State.Detector, _stageRules);
         RebuildFigures();
         RestorePlan(flight);
@@ -267,7 +277,7 @@ public sealed partial class FlightSession
     /// <summary>The flight taken up for its report goes when the report was answered, or seen as sent, just before the end.</summary>
     private bool LeaveAnswered()
     {
-        if (!ReportOnly || OpenReport() is not null) return false;
+        if (!ReportOnly || OpenReport() is not null || (EndGoesOn && EndLeft(_flight!, report: false, _goesOn!.Value.At))) return false;
         _recorder.Release();
         LetGo();
         _takenForReport = null;
@@ -296,9 +306,9 @@ public sealed partial class FlightSession
         catch (StoreException) { return false; }
     }
 
-    private StoredFlight? Newest(string id)
+    private StoredFlight? Newest()
     {
-        try { return _recorder.Store.LoadNewest(_source, 1, completedOnly: true) is [{ } newest] && newest.Id == id ? newest : null; }
+        try { return _recorder.Store.LoadNewest(_source, 1, completedOnly: true) is [{ } newest] ? newest : null; }
         catch (StoreException) { return null; }
     }
 }

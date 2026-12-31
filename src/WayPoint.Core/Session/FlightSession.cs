@@ -514,6 +514,7 @@ public sealed partial class FlightSession
     /// <summary>Takes a flight that has no stage yet.</summary>
     private void Hold(StoredFlight flight, DateTimeOffset at, FlightStage? stage = null, bool renew = false)
     {
+        if (!renew) LeaveStand(at, another: true);
         _flight = flight;
         ForgetTold();
         (_rowsUnread, _readBackTriedAt, _readBackLogged) = (false, null, false);
@@ -542,6 +543,8 @@ public sealed partial class FlightSession
     private void PutDown(StoredFlight flight, DateTimeOffset now)
     {
         LeaveReport(now);
+        LeaveStand(now);
+        _recorder.Flush(now, stamp: false);
         ForgetFlown();
         _doneId = flight.Id;
         _bookListed = false;
@@ -1039,13 +1042,14 @@ public sealed partial class FlightSession
         else if (Finished)
         {
             // How long it has stood parked, whether or not the sample would begin anything.
-            if (OnStand(_flight) && !ReportOnly)
+            if (OnStand(_flight) && !HeldForReport)
             {
                 if (FlightPresence.ParkedEnginesOff(sample, _enginesRead)) Network?.Parked(true, at);
                 else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)) Network?.Parked(false, at);
             }
             // On stand stays until an engine starts, the aircraft moves or another flight is loaded.
             if (!usable) return;
+            if (!_presence.MainMenu) SeeStand(_flight, sample);
             if (_loadedSinceEnd) Begin(at, sample, null);
             else if (sample.Slew != true && (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)))
                 Begin(at, sample, wasParked && sample.OnGround == true ? FlightStage.Prepare : null);
@@ -1446,6 +1450,7 @@ public sealed partial class FlightSession
 
     public void Shutdown(DateTimeOffset now)
     {
+        StampStand(now);
         _recorder.Flush(now);
         KeepReport();
     }
@@ -1919,7 +1924,7 @@ public sealed partial class FlightSession
             CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
-            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight), EndQuestion = EndQuestionOf(flight),
+            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight), EndQuestion = EndQuestionOf(flight), StartedAgainAt = StartedAgainAt(flight),
             Emergency = emergency,
             Alerts = Alerts.View(quiet, all: emergency is not null),
             Messages = _messages.View(),

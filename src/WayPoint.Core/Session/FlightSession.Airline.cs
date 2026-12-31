@@ -131,6 +131,7 @@ public sealed partial class FlightSession
     /// <summary>A completed flight not yet Done: the asks of the stand are judged.</summary>
     private void JudgeOnStand(DateTimeOffset now)
     {
+        KeepOnStand();
         if (_rowsUnread || _flight is not { } flight || !OnStand(flight) || Plan is not { } plan) return;
         Apply(plan.OnStand(now), now);
     }
