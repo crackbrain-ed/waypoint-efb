@@ -182,8 +182,8 @@ export interface Debrief {
 
 export interface Emergency {
   from: string; by: 'pilot' | 'network'; none?: 'noPlace' | 'noList' | 'noneNear' | null;
-  /** The nearest first. The wind has the time of its report. */
-  nearest: { icao: string; name: string | null; nm: number; runway: string | null; lengthFt: number | null; wind: { fromDeg: number | null; kt: number; gustKt: number | null; at: string } | null }[];
+  /** The nearest first. The wind has the time of its report. `small`: neither a large nor a medium airport. */
+  nearest: { icao: string; name: string | null; nm: number; small?: true; runway: string | null; lengthFt: number | null; wind: { fromDeg: number | null; kt: number; gustKt: number | null; at: string } | null }[];
 }
 
 /** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */

@@ -156,6 +156,20 @@ public sealed partial class GoingTests
         Assert.Equal("XEXB", Flight(_t).Weather!.Arrival!.Icao);
     }
 
+    [Fact]
+    public void Past_the_airport_said_and_on_to_the_booked_one_it_is_taken_back_30_NM_from_it()
+    {
+        Begin();
+        UpTo(35000);
+        Fly((Middle - _lon) * 49.15 / 7 - 15, 90);
+        for (var i = 0; i < 130 && Ask is null; i++) Fly(0.1, 90, -2230);
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Yes, "XEXC", Ask!.At));
+        Fly(((Middle - _lon) * 49.15 + 28) / 7, 90);
+        Assert.Equal("XEXC", Going!.Airport);
+        Fly(1, 90);
+        Assert.Null(Going);
+    }
+
     /// <summary>The whole flight twice, once with the answer: what is judged, asked, checked and kept at its end is the same.</summary>
     [Theory]
     [InlineData("XEXA")]

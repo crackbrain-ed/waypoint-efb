@@ -42,7 +42,7 @@ public sealed class EmergencyTests : PlanSessionSetUp
         void Look() => told.AddRange(rules.Look(At_(_t), new(), inFront: false).OfType<ToastChange.Show>().Select(c => c.Toast.Kind));
         Look();
         Assert.Equal(CommandResult.Ok, Says(true));
-        ToastKind[] loud = [ToastKind.AtcMessage, ToastKind.WrongAltimeter, ToastKind.Away], other = [ToastKind.AtcAhead, ToastKind.OffNetwork, ToastKind.ArrivalChanged, ToastKind.StandReady];
+        ToastKind[] loud = [ToastKind.WrongAltimeter, ToastKind.Away], other = [ToastKind.AtcAhead, ToastKind.OffNetwork, ToastKind.ArrivalChanged, ToastKind.StandReady];
         foreach (var kind in loud.Concat(other)) _session.Alerts.Raise(new($"{kind}", kind, "Title", "Body", At(_t), Loud: loud.Contains(kind)));
         Go(400, t => Air(25000, t));
         Look();
@@ -59,6 +59,34 @@ public sealed class EmergencyTests : PlanSessionSetUp
         Look();
         Look();
         Assert.Equal(loud.Concat(other).Order(), Raised());
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void A_controller_who_calls_is_told_at_once_in_it_and_never_again(bool locked)
+    {
+        InTheAir();
+        var (rules, shown) = (new ToastRules(), new List<string>());
+        List<ToastChange> Look(bool shut)
+        {
+            var changes = rules.Look(At_(_t), new(), inFront: false, shut).ToList();
+            shown.AddRange(changes.OfType<ToastChange.Show>().Where(c => c.Toast.Kind == ToastKind.AtcMessage).Select(c => c.Toast.Title));
+            return changes;
+        }
+        Look(locked);
+        Says(true);
+        WayPoint.Core.Plugins.Contracts.AtcSaid[] calls = [new(MessageKind.Private, "XEXA_APP", null, "hello"), new(MessageKind.Radio, "XEXA_TWR", 20805, "XAMPLE1 on frequency"), new(MessageKind.Selcal, "XEXA_CTR", 26130)];
+        foreach (var call in calls)
+        {
+            Assert.True(_session.MessageArrived(call, At(_t)));
+            Assert.Single(Look(locked).OfType<ToastChange.Show>());
+            Assert.Empty(Look(locked));
+        }
+        Assert.Equal(locked ? ["1 message is waiting", "2 messages are waiting", "3 messages are waiting"] : ["XEXA_APP is calling you", "XEXA_TWR on 120.805", "SELCAL from XEXA_CTR"], shown);
+        Says(false);
+        shown.Clear();
+        Look(locked);
+        Look(false);
+        Assert.Empty(shown);
     }
 
     [Fact]
@@ -288,6 +316,7 @@ public sealed class EmergencyTests : PlanSessionSetUp
         Says(true);
         Go(6, t => Air(2600, t) with { Longitude = -25 + t * 1e-5 });
         Assert.Equal(["XEXA", "XEXB", "XEXD"], On!.Nearest.Select(a => a.Icao));
+        Assert.Equal([true, false, false], On.Nearest.Select(a => a.Small));
         Assert.Equal([(null, null), ("16/34", 10500d), (null, null)], On.Nearest.Select(a => (a.Runway, a.LengthFt)));
         Assert.InRange(On.Nearest[1].Nm, 11.5, 12.5);
         Assert.All(On.Nearest, a => Assert.Null(a.Wind));

@@ -78,7 +78,7 @@ public abstract record ToastPress
 /// <summary>
 /// Which notifications the snapshots call for: an ask only the pilot can answer, a countdown before
 /// wayPoint acts by itself, the flight done once its report went out, and the flight's own alerts. Each is told once; it shows only with its switch on
-/// and the wayPoint window not in front, and goes again once it no longer holds, or when an emergency begins. The flight's own alerts are a toast on
+/// and the wayPoint window not in front, and goes again once it no longer holds, or when an emergency begins, which lets only a controller who calls through. The flight's own alerts are a toast on
 /// every page of a window in front; on the lock screen they are not, so there the notification tells them. What is already there at the first
 /// look is never told: a restart says nothing old.
 /// </summary>
@@ -103,14 +103,9 @@ public sealed class ToastRules
     public IReadOnlyList<ToastChange> Look(Snapshot snapshot, NotificationSettings on, bool inFront, bool locked = false, PlaceFacts facts = default)
     {
         facts = facts with { OursInFront = inFront };
-        // Nothing is told, and what shows goes. After it, what was not told yet and still holds is.
-        if (_looked && snapshot.Flight?.Emergency is not null)
-        {
-            var gone = _shown.Select(tag => (ToastChange)new ToastChange.Hide(tag)).ToList();
-            _shown.Clear();
-            return gone;
-        }
-        var now = Wanted(snapshot).ToList();
+        // Only a controller who calls is told, and what else shows goes. After it, what was not told yet and still holds is.
+        var emergency = _looked && snapshot.Flight?.Emergency is not null;
+        var now = Wanted(snapshot).Where(t => !emergency || t.Kind == ToastKind.AtcMessage).ToList();
         var changes = new List<ToastChange>();
         if (locked && now.Where(t => t.Kind == ToastKind.AtcMessage).ToList() is { Count: > 0 } messages)
         {
@@ -123,16 +118,18 @@ public sealed class ToastRules
             else _told.Add(LockedMessages);
         }
         var idle = snapshot.Flight is not { } flight ? [] : flight.Asks.Where(a => _looked ? Rests(a) : a.State == "current" && Rests(a)).Select(a => NeedsTag(flight, a)).ToList();
-        if (_looked) _foundOpen.IntersectWith(idle);
+        if (emergency) { }
+        else if (_looked) _foundOpen.IntersectWith(idle);
         else _foundOpen.UnionWith(idle);
         // Gone: the ask answered, the countdown over or stopped.
         foreach (var tag in _shown.Where(t => now.All(w => w.Tag != t)).ToList())
         {
             _shown.Remove(tag);
-            if (_unproven.Remove(tag)) _takenBack.Add(tag);
+            // Hidden by an emergency it still holds, and is not told a second time.
+            if (!emergency && _unproven.Remove(tag)) _takenBack.Add(tag);
             changes.Add(new ToastChange.Hide(tag));
         }
-        var old = OldReport(snapshot.Flight);
+        var old = emergency ? null : OldReport(snapshot.Flight);
         foreach (var toast in now)
         {
             if (toast.Tag == old) continue;

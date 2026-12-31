@@ -267,6 +267,139 @@ public sealed partial class GroundPartTests
         Assert.Equal((S.Climb, null), (m.Fly(5).Detector.Stage, m.Now));
     }
 
+    // ---- a fast taxi on the runway and a roll
+
+    /// <summary>Knots, one reading a second; at -1 the speed is not read, below it the heading.</summary>
+    private static Mover Along(Mover m, string knots, double rate = 1)
+    {
+        foreach (var kt in knots.Split(' ').Select(k => double.Parse(k, System.Globalization.CultureInfo.InvariantCulture)))
+            m.Go(1, Math.Abs(kt), read: s => s with { SimRate = rate, GroundSpeedKt = kt == -1 ? null : Math.Abs(kt), HeadingTrueDeg = kt < -1 ? null : s.HeadingTrueDeg });
+        return m;
+    }
+
+    [Fact]
+    public void A_fast_taxi_after_a_rejected_take_off_is_no_second_one_and_a_second_roll_is()
+    {
+        var m = Taxiing();
+        m.Place = Strip;
+        var from = m.T;
+        Along(m, "22.7 23.5 24.6 25.8 27.2 29.0 31.6 35.9 42.6 51.1 59.7 68.3 76.7 84.3 89.5 90.6 83.7 74.0 62.3 52.0 41.8 31.7 21.6 13.0 6.8 8.3 11.1 15.2 20.7 26.2 30.5 33.8 36.4 38.2 "
+            + "39.3 40.0 40.5 40.8 41.0 41.0 41.0 40.8 40.8 40.8 40.7 40.7 40.7 40.6 40.5 40.5 40.4 40.4 40.3 40.2 40.2 40.1 40.1 40.1 40.1 40.0 40.0 40.0 38.4 36.0 31.3 24.3 17.1");
+        var once = new RejectedTakeOff(At(from + 8), At(from + 22));
+        m.Go(10, 10);
+        Tells(m, (15, P.TaxiOut), (from + 11, P.TakeOffRoll), (from + 27, P.TaxiOut));
+        Assert.Equal(once, m.Detector.Save().Ground!.Rejected);
+        // From where it stands, without having left the runway.
+        var again = m.Go(10, 0).T;
+        m.Gain(20, 40, 3).Go(6, 10);
+        Assert.Equal(new RejectedTakeOff(At(again), At(again + 20)), m.Detector.Save().Ground!.Rejected);
+    }
+
+    [Theory]
+    [InlineData("holds 45", 1, "20 25 30 35 40 45")]
+    [InlineData("holds 50", 1, "20 25 30 35 40 45 50")]
+    [InlineData("eases to 50", 1, "20.3 24.8 30.3 35.8 40.1 43.4 46 47.8 48.9 49.6 50")]
+    [InlineData("a second not read", 1, "20 30 40 42 -1 44 45")]
+    [InlineData("a fast sim", 4, "10 21 32 43 50")]
+    [InlineData("seconds without a speed", 1, "20 30 40 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 50 50.2 50.4 50.5 50.6")]
+    [InlineData("seconds without a heading", 1, "20 30 40 -42 -45 -48 -49 50 50.2 50.4 50.5 50.6")]
+    [InlineData("a sprint, slow again, then 45", 1, "20 30 40 46 53 35 30 38 45")]
+    public void Risk9_a_fast_taxi_along_the_runway_is_no_roll(string what, double rate, string knots)
+    {
+        foreach (var stands in new[] { 0, 10 })
+        {
+            var m = Taxiing();
+            m.Place = Strip;
+            m.Go(stands, 0);
+            var last = knots[(knots.LastIndexOf(' ') + 1)..];
+            Along(m, knots + string.Concat(Enumerable.Repeat($" {last}", 60)), rate).Go(10, 10);
+            Assert.False(m.Told.Any(t => t.Part == P.TakeOffRoll), what);
+            Assert.Null(m.Detector.Save().Ground!.Rejected);
+        }
+    }
+
+    /// <param name="after">Seconds from its beginning at 40 kt until it is told.</param>
+    [Theory]
+    [InlineData("gains 5", 3, 1, "40 45 50 55")]
+    [InlineData("gains 3 and is rejected at 49", 3, 1, "40 43 46 49 44 38")]
+    [InlineData("gains 2", 6, 1, "40 42 44 46 48 50 52")]
+    [InlineData("gains 1.5", 8, 1, "40 41.5 43 44.5 46 47.5 49 50.5 52")]
+    [InlineData("gains 2 at twice the time", 3, 2, "40 44 48 52")]
+    [InlineData("gains 2 at four times the time", 3, 4, "40 48 56 64")]
+    [InlineData("rejected before it is told", 3, 1, "42 47 52 47")]
+    [InlineData("a second not read", 4, 1, "40 43 -1 49 51 45")]
+    [InlineData("hovers and goes on", 9, 1, "40 42 45 43 41 44 42 45 48 51")]
+    public void A_roll_is_told_soon_and_from_its_beginning(string what, int after, double rate, string knots)
+    {
+        var m = Taxiing();
+        m.Place = Strip;
+        var rolls = m.Go(10, 0).Go(3, 30).T;
+        Along(m, knots, rate);
+        Assert.True((rolls + after, P.TakeOffRoll) == m.Told[^1], $"{what}: {m.Told[^1]}");
+        Assert.Equal(Of(P.TakeOffRoll, rolls), m.Now);
+    }
+
+    /// <param name="after">Null where no roll is told.</param>
+    [Theory]
+    [InlineData("low and steady", "24 24", "24 24", "40 41 41 41 41 41 41", null)]
+    [InlineData("low and the speed gains", "24 24", "24 24", "40 45 50 55", 3)]
+    [InlineData("high and it gains slowly", "24 24", "76 78", "40 40.5 41 41.5 42", 0)]
+    [InlineData("a turboprop's, high", "65 66", "95 95", "40 40.5 41 41.5 42", 0)]
+    [InlineData("a turboprop's taxi", "65 66", "74 75", "40 41 41 41 41 41 41", null)]
+    [InlineData("not read, steady", "- -", "- -", "40 41 41 41 41 41 41", null)]
+    [InlineData("not read, gaining", "- -", "- -", "40 45 50 55", 3)]
+    [InlineData("not read in the taxi", "- -", "76 78", "40 41 41 41 41 41 41", null)]
+    [InlineData("0 with the engines running, steady", "0 0", "0 0", "40 41 41 41 41 41 41", null)]
+    [InlineData("0 with the engines running, gaining", "0 0", "0 0", "40 45 50 55", 3)]
+    [InlineData("0 in the taxi, then high and steady", "0 0", "76 78", "40 41 41 41 41 41 41", null)]
+    [InlineData("one engine at 0", "24 0", "78 0", "40 45 50 55", 3)]
+    [InlineData("one engine at idle, steady", "24 24", "78 24", "40 41 41 41 41 41 41", null)]
+    [InlineData("one engine at idle, gaining", "24 24", "78 24", "40 45 50 55", 3)]
+    [InlineData("one engine started in the taxi", "40 5", "60 60", "40 41 41 41 41 41 41", null)]
+    public void The_thrust_only_adds_to_what_tells_a_roll(string what, string taxi, string along, string knots, int? after)
+    {
+        static Func<SimSample, SimSample> Reads(string engines, double? kt = null) => s => s with
+        {
+            GroundSpeedKt = kt ?? s.GroundSpeedKt, EnginesRunning = [true, true, false, false],
+            ThrustPct = [.. engines.Split(' ').Select(n => n == "-" ? (double?)null : int.Parse(n)), 0, 0],
+        };
+        var m = Taxiing().Go(10, 10, read: Reads(taxi));
+        m.Place = Strip;
+        var rolls = m.Go(5, 30, read: Reads(along)).T;
+        foreach (var kt in knots.Split(' ').Select(k => double.Parse(k, System.Globalization.CultureInfo.InvariantCulture))) m.Go(1, kt, read: Reads(along, kt));
+        Assert.True((after is { } s ? (rolls + s, P.TakeOffRoll) : (15, P.TaxiOut)) == m.Told[^1], $"{what}: {m.Told[^1]}");
+        if (after is not null) Assert.Equal(Of(P.TakeOffRoll, rolls), m.Now);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_roll_seen_from_its_middle_is_told_without_its_beginning(bool restart)
+    {
+        var m = Taxiing();
+        m.Place = Strip;
+        m.Go(10, 0).Go(2, 45);
+        if (restart) m.Detector = StageDetector.Restore(JsonSerializer.Deserialize<DetectorState>(JsonSerializer.Serialize(m.Detector.Save()))!, new StageRules());
+        else m.T += 60;
+        Assert.Equal(Of(P.TakeOffRoll, null), m.Go(4, 70).Now);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_roll_told_before_a_gap_is_still_rejected_after_it(bool restart)
+    {
+        var m = Taxiing();
+        m.Place = Strip;
+        Along(m.Go(10, 0), "40 45 50 51");
+        Assert.Equal(P.TakeOffRoll, m.Now!.Part);
+        if (restart) m.Detector = StageDetector.Restore(JsonSerializer.Deserialize<DetectorState>(JsonSerializer.Serialize(m.Detector.Save()))!, new StageRules());
+        else m.T += 60;
+        var slow = Along(m, "51 50 49 46 43 41 36").T;
+        Along(m, "28 20 20 20 20 20");
+        Assert.Equal(new RejectedTakeOff(null, At(slow)), m.Detector.Save().Ground!.Rejected);
+    }
+
     // ---- the roll where no place is read
 
     [Fact]

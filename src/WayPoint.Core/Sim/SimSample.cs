@@ -108,6 +108,16 @@ public sealed record SimSample
 
     /// <summary>Engines 1 to 4.</summary>
     public bool?[] EnginesRunning { get; init; } = new bool?[4];
+
+    /// <summary>N1 of engines 1 to 4. Not stored with the track.</summary>
+    public double?[] ThrustPct { get; init; } = new double?[4];
+
+    /// <summary>The least and the most of the engines that run; null when one of them is not read or stands at 0.</summary>
+    public (double Least, double Most)? Thrust()
+    {
+        var running = ThrustPct.Where((_, i) => EnginesRunning.ElementAtOrDefault(i) == true).ToList();
+        return running.Count > 0 && running.All(n => n > 0) ? (running.Min()!.Value, running.Max()!.Value) : null;
+    }
 }
 
 public static class Geo

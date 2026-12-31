@@ -37,7 +37,7 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
 
     /// <summary>Optional too, with when each was read: one the sim stopped sending is not read any more.</summary>
     private readonly Dictionary<SimField, (double? Value, DateTimeOffset At)> _dated = [];
-    private static bool IsDated(SimField field) => field is >= SimField.Altimeter and <= SimField.AbsoluteTime or >= SimField.OnRunway and <= SimField.HeadingTrue;
+    private static bool IsDated(SimField field) => field is >= SimField.Altimeter and <= SimField.AbsoluteTime or >= SimField.OnRunway and <= SimField.Thrust4;
 
     private static readonly SimField[] AtcFields =
         [SimField.AtcModel, SimField.AtcType, SimField.AtcId, SimField.AtcAirline, SimField.AtcFlightNumber];
@@ -174,6 +174,7 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
             TouchdownLatitude = N(SimField.TouchdownLatitude),
             TouchdownLongitude = N(SimField.TouchdownLongitude),
             EnginesRunning = [B(SimField.Engine1), B(SimField.Engine2), B(SimField.Engine3), B(SimField.Engine4)],
+            ThrustPct = [Dated(SimField.Thrust1), Dated(SimField.Thrust2), Dated(SimField.Thrust3), Dated(SimField.Thrust4)],
             PeakG = Peak(SimField.GForce),
             FlapsIndex = N(SimField.FlapsIndex) is { } flaps ? (int)Math.Round(flaps) : null,
             FlapPositions = N(SimField.FlapPositions) is { } positions ? (int)Math.Round(positions) : null,
