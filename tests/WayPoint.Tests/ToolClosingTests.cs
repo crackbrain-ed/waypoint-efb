@@ -17,7 +17,16 @@ public sealed class ToolClosingTests
     /// <summary>One turn a second, with the facts as they are now.</summary>
     private sealed class World
     {
-        public ToolClosing Closing { get; } = new();
+        public ToolClosing Closing { get; private set; } = new();
+
+        /// <summary>wayPoint started again: it has what the flight's file kept of the round.</summary>
+        public World Restarted()
+        {
+            var kept = Closing.Kept!;
+            Closing = new();
+            if (kept.Is == AppsAt.Open) Closing.GoOn(kept.Asked);
+            return this;
+        }
         public bool On = true;
         public bool Linked;
         public List<string> ToClose = [Sky, Pilot];
@@ -228,6 +237,41 @@ public sealed class ToolClosingTests
         Assert.Null(w.View);
         w.Turns(60);
         Assert.Equal([Sky, Pilot], w.Asked);
+    }
+
+    [Fact]
+    public void A_round_cut_by_a_restart_counts_in_full_and_asks_nobody_twice()
+    {
+        var w = new World { ToClose = [Sky, Pilot, Pega], Pegasus = PegasusVerdict.NotReported }.Exit();
+        w.Turns(20);
+        w.Restarted().Turns(29);
+        Assert.Empty(w.Asked);
+        w.Turns(3);
+        Assert.Equal([Sky, Pilot], w.Asked);
+        // The report is neither proven nor answered: its tracker is not asked, before the restart or after it.
+        w.Restarted().Turns(40);
+        Assert.Equal([Sky, Pilot], w.Asked);
+        Assert.Equal(AppsAt.Open, w.Closing.Kept!.Is);
+        w.Pegasus = PegasusVerdict.NoFlight;
+        w.Turns(3);
+        Assert.Equal([Sky, Pilot, Pega], w.Asked);
+        w.Answer(Pega);
+        Assert.Equal(AppsAt.Closed, w.Closing.Kept!.Is);
+        w.Restarted().Turns(60);
+        Assert.Equal(3, w.Asked.Count);
+    }
+
+    [Fact]
+    public void After_a_restart_a_sim_that_runs_again_and_a_question_that_stands_come_first()
+    {
+        var w = new World().Exit().Restarted();
+        w.EndWaits = true;
+        w.Turns(60);
+        Assert.Equal((AppsAt.Open, null), (w.Closing.Kept!.Is, w.State));
+        w.Msfs = true;
+        w.Restarted().Turns(60);
+        Assert.Empty(w.Asked);
+        Assert.Null(w.Closing.Kept!.Is);
     }
 
     [Fact]

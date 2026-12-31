@@ -85,6 +85,8 @@ public sealed class FlownAgainTests : ReportKeptSetUp
         if (end == "It's sent") Assert.Equal(CommandResult.Ok, _session.ReportSent(id, At(_now)));
         if (end == "left open") Assert.Equal(CommandResult.Ok, FlyOn(id));
         if (end == "Finish without it") Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        // A file that is behind is caught up when the next flight ends this one's time at the stand.
+        var first = Row(id);
         if (end.EndsWith("behind", StringComparison.Ordinal))
         {
             var file = _store.Load(id)!;
@@ -92,7 +94,6 @@ public sealed class FlownAgainTests : ReportKeptSetUp
             _store.Save(new(file, [], [], []));
         }
 
-        var first = Row(id);
         Assert.Equal(again ? FoundCase.PlanProven : FoundCase.PlanMissing, Again());
         Holds(id, again);
         if (again)
@@ -100,7 +101,8 @@ public sealed class FlownAgainTests : ReportKeptSetUp
             Restart();
             Holds(id, again);
         }
-        Assert.Equal(first, Row(id));
+        // The next flight ends its time at the stand, and changes nothing else of it.
+        Assert.Equal(first.Replace("\"OnStand\":true", "\"OnStand\":false"), Row(id));
     }
 
     /// <summary>The value as it is kept, also what no press of this flight leaves by itself.</summary>

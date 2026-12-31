@@ -435,7 +435,7 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         var planner = new KeepingPlanner { Down = true };
         _plugins = TrackerAnd(() => planner);
         // An older version left no more than its closed ask.
-        Restart(change: f => f.State.Report = null);
+        Restart(change: f => (f.State.Report, f.State.Ended) = (null, null));
         Assert.Equal(id, Snap().Flight!.Id);
         planner.Down = false;
         _clock.Advance(TimeSpan.FromSeconds(10));

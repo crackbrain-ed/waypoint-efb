@@ -266,9 +266,10 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         // Lines of the tracker that nobody understood may say that another report is open.
         bool Proven(FlightSession s) => s.TrackerReportProven && _plans?.Tracking.Any(t => t.Behind) != true;
         bool On(FlightSession s, int apps) => _hasHand && !NotDispatchedHere(s) && (setup.Settings.CloseTools || apps > 0);
-        var (needs, look, apps, names, proven) = await Command((s, _) =>
+        var (needs, look, apps, names, proven) = await Command((s, now) =>
         {
             var apps = AppsToClose();
+            if (On(s, apps.Count) && s.TakeAppsLeft(now) is { } asked) _closing.GoOn(asked);
             var needs = _closing.Needs(On(s, apps.Count), Elapsed());
             var view = _closing.View();
             SeeClosing(s);
