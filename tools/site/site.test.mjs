@@ -415,6 +415,13 @@ function wrongAroundLine(html = page, js = scripts['site.js'], style = css) {
   });
   return wrong;
 }
+test('the questions to the logbook open one at a time, and without the script every answer stands open', async () => {
+  const asks = [...parsed(page).querySelectorAll('#asks .ask')]; assert.equal(asks.length, 6);
+  for (const e of asks) assert.ok(e.querySelector('h3') && e.querySelector('.seen p, .seen img') && !e.querySelector('[hidden]'));
+  const d = await demoIn(), open = () => d.all('#asks .seen').flatMap((e, i) => (e.hidden ? [] : [i])), told = () => d.all('#asks button').flatMap((e, i) => (e.getAttribute('aria-expanded') === 'true' ? [i] : []));
+  assert.deepEqual([open(), told()], [[0], [0]]);
+  await d.press('#asks .ask:nth-child(4) button'); assert.deepEqual([open(), told()], [[3], [3]]);
+});
 test('the line has its switch, its phases and the colours of the app, and stands still where less motion is asked for', () => {
   assert.deepEqual(wrongAroundLine(), []);
   for (const [is, put] of [['role="radio" aria-checked="false"', 'aria-checked="false"'], ['>Taxi in</button>', '>Taxi</button>'], ['aria-label="Line as"', ''], ['shows the phase you are in', 'shows the stage you are in']]) assert.ok(wrongAroundLine(plant(page, is, put)).length, put);

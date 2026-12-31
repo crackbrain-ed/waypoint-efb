@@ -582,6 +582,23 @@ function where() {
   bar.classList.toggle("shown", s);
   bar.inert = !s;
 }
+// One question open at a time; without the script all answers stand open.
+{
+  const asks = $$("#asks .ask"), show = (one) => asks.forEach((e) => {
+    const on = e == one;
+    e.classList.toggle("now", on);
+    e.querySelector("button").setAttribute("aria-expanded", on);
+    e.querySelector(".seen").hidden = !on;
+  });
+  asks.forEach((e, i) => {
+    const h = e.querySelector("h3"), b = Object.assign(document.createElement("button"), { type: "button", textContent: h.textContent });
+    e.querySelector(".seen").id = "seen" + i;
+    b.setAttribute("aria-controls", "seen" + i);
+    b.addEventListener("click", () => show(e));
+    h.replaceChildren(b);
+  });
+  show(asks[0]);
+}
 demo.start();
 away(true);
 place();
