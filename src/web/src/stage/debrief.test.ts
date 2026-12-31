@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { debriefViews, whole } from '../testing/debriefViews.ts';
+import { homeNotes } from '../insightsHome.ts';
 import { load, loadDebrief, type Name } from '../testing/snapshots.ts';
 import type { Debrief, PlanAsk, Reason, Snapshot } from '../state.ts';
 import { activities as maps } from '../wire/activities.ts';
@@ -47,6 +48,8 @@ test('after a restart in the middle of the end the plain line says so, and every
   for (const name of ['pegasus-send', 'pegasus-cant-tell', 'pegasus-submit-countdown'] as const)
     assert.ok(!JSON.stringify(top(with_(name, again)).rows.questions).includes('started again'), name);
   assert.ok(!JSON.stringify(top(with_('on-stand', again), {}, whole(), false).sentence).includes('started again'), 'a flight of the Logbook');
+  // With no step left the core takes the time away, and the finding stands again.
+  assert.deepEqual(top('on-stand').sentence!.text, homeNotes(whole()).map((n) => n.text).join(' '));
 });
 
 test('slew between the take-off and the landing is said above the countdown of the report, and in the debrief', () => {

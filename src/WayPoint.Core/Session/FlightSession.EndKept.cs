@@ -19,18 +19,26 @@ public sealed partial class FlightSession
     /// <summary>No reading has yet said whether its aircraft still stands there.</summary>
     private bool _standUnseen;
     private bool _appsTaken;
+    /// <summary>The network client was asked how it stands in this run.</summary>
+    private bool _linkRead;
+
+    /// <summary>A PC clock set back makes an age negative: beyond a small correction nobody knows how old it is.</summary>
+    private static bool Within(TimeSpan age, TimeSpan limit) => age >= -TimeSpan.FromMinutes(5) && age <= limit;
 
     private bool EndGoesOn => _goesOn is { } its && its.FlightId == _flight?.Id;
 
     /// <summary>Taken up for its report, and nothing else of it goes on: not yet, or not at all.</summary>
     private bool HeldForReport => ReportOnly && (!EndGoesOn || OpenReport() is not null);
 
-    private DateTimeOffset? StartedAgainAt(StoredFlight flight) => EndGoesOn && flight.Id != _doneId ? _goesOn!.Value.At : null;
+    /// <summary>When wayPoint started again, while a step of the end is still to come.</summary>
+    private DateTimeOffset? StartedAgainAt(StoredFlight flight) => EndGoesOn && flight.Id != _doneId && (OpenReport() is not null || flight.State.Ended?.Apps is { Is: AppsAt.Open }
+        || (ClientLeft(flight) && (!_linkRead || NetworkClient.ClientHandling.Ours(_link, Plan?.Picked?.Callsign)))) ? _goesOn!.Value.At : null;
 
     private void KeepOnStand()
     {
-        if (_rowsUnread || ReportOnly || _flight is not { State.Ended: null } flight || !OnStand(flight)) return;
-        flight.State.Ended = new(true);
+        // MSFS may have closed before the pilot ended the flight: then what became of the programs is kept already.
+        if (_rowsUnread || ReportOnly || _flight is not { State.Ended: not { OnStand: true } } flight || !OnStand(flight)) return;
+        flight.State.Ended = (flight.State.Ended ?? new(true)) with { OnStand = true };
         _recorder.Touch();
     }
 
@@ -71,11 +79,11 @@ public sealed partial class FlightSession
         return _flight is { State.Ended: { } end } flight && (EndGoesOn || StaysOpen(flight)) && ClosingLeft(end, now) ? end.Apps!.Asked : null;
     }
 
-    private static bool ClosingLeft(EndKept end, DateTimeOffset now) => end.Apps is { Is: AppsAt.Open } apps && now - apps.At <= ClosingGoesOnFor;
+    private static bool ClosingLeft(EndKept end, DateTimeOffset now) => end.Apps is { Is: AppsAt.Open } apps && Within(now - apps.At, ClosingGoesOnFor);
 
     /// <summary>Something of its end is still to be made or looked at.</summary>
     private bool EndLeft(StoredFlight flight, bool report, DateTimeOffset now) => flight.State.Ended is { } end && (ClosingLeft(end, now)
-        || (end.OnStand && now - (flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt) <= EndGoesOnFor
+        || (end.OnStand && Within(now - (flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt), EndGoesOnFor)
             && (report || ClientLeft(flight) || (end.Apps is null && Settings.CloseTools))));
 
     private bool ClientLeft(StoredFlight flight) => Scenarios.Of(flight.Start) is { Online: true, Client: { } client }

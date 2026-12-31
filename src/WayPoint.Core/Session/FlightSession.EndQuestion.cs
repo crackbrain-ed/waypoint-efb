@@ -63,14 +63,15 @@ public sealed partial class FlightSession
         var parked = StaysOpen(flight);
         if (parked && !KeepPress() && !GoesWithPress) return CommandResult.StoreUnavailable;
         var state = flight.State;
-        var was = (flight.Status, flight.EndedAt, state.End, state.Emergencies, state.Report);
+        var was = (flight.Status, flight.EndedAt, state.End, state.Emergencies, state.Report, state.Ended);
         if (parked) Finish(flight, FlightStatus.Completed, ParkedAt(flight) ?? now, state.End);
         if (said == EndSaid.NoReport) Say(flight, ReportIs.None, SaidBy.Pilot, now);
         KeepAnswer(flight, said, now);
+        KeepOnStand();
         _recorder.Touch();
         if (!_recorder.Flush(now))
         {
-            (flight.Status, flight.EndedAt, state.End, state.Emergencies, state.Report) = was;
+            (flight.Status, flight.EndedAt, state.End, state.Emergencies, state.Report, state.Ended) = was;
             state.EndAnswer = null;
             _recorder.Touch();
             return CommandResult.StoreUnavailable;

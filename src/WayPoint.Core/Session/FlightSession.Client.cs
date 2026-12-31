@@ -114,7 +114,7 @@ public sealed partial class FlightSession
         // The pipe closes a moment after the tick is gone: what it still says is not used.
         if (ClientTakenOff) link = new ClientState.None();
         var before = _link;
-        _link = link;
+        (_link, _linkRead) = (link, true);
         SeeClientOff(before, now);
         _anyLogon.Look(link is ClientState.Connected { Type: not null }, now);
         // The client closed ends the connection too.

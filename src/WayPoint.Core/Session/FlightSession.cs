@@ -233,6 +233,7 @@ public sealed partial class FlightSession
     private void LogbookChanged(params string[] finished)
     {
         (_recentDue, _lastFlownDue, _arrivalDue, _airportsDue, _bookListed) = (true, true, true, true, false);
+        _readAtStart = null;
         ForgetFlown();
         _airportIds.AddRange(finished);
     }
@@ -278,7 +279,7 @@ public sealed partial class FlightSession
     /// </summary>
     private LastFlown? LastFlownInLogbook()
     {
-        var flight = _recorder.Store.LoadNewest(_source, 10).FirstOrDefault(f => f.Status == FlightStatus.Completed
+        var flight = NewestFew().FirstOrDefault(f => f.Status == FlightStatus.Completed
             || f.Stages.Any(s => s.Segment == 0 && s.Stage is not (null or FlightStage.Prepare))
             || f.State.Flown.Any(m => m.Segment == 0));
         if (flight is null) return null;
@@ -525,7 +526,7 @@ public sealed partial class FlightSession
         _figures = new FlightFigures();
     }
 
-    /// <summary>The way back from a completed flight. Nothing stored changes, and nothing is sent.</summary>
+    /// <summary>The way back from a completed flight. Only that it is put away is stored, and nothing is sent.</summary>
     /// <param name="without">"Finish without it", also at Fly's reminder: there is no report for this flight, and nothing reminds of one.</param>
     public CommandResult Done(string id, DateTimeOffset now, bool without = false)
     {

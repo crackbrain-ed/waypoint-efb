@@ -306,9 +306,30 @@ public sealed partial class FlightSession
         catch (StoreException) { return false; }
     }
 
+    /// <summary>What <see cref="Newest"/> read or why it could not, for the first look at the logbook after it.</summary>
+    private (IReadOnlyList<StoredFlight> Flights, StoreException? Failed)? _readAtStart;
+
     private StoredFlight? Newest()
     {
-        try { return _recorder.Store.LoadNewest(_source, 1, completedOnly: true) is [{ } newest] ? newest : null; }
-        catch (StoreException) { return null; }
+        try
+        {
+            var few = _recorder.Store.LoadNewest(_source, Few);
+            _readAtStart = (few, null);
+            return few.FirstOrDefault(RecordingOver) ?? (few.Count < Few ? null : _recorder.Store.LoadNewest(_source, 1, completedOnly: true).FirstOrDefault());
+        }
+        catch (StoreException e)
+        {
+            _readAtStart ??= ([], e);
+            return null;
+        }
+    }
+
+    private const int Few = 10;
+
+    private IReadOnlyList<StoredFlight> NewestFew()
+    {
+        var read = _readAtStart;
+        _readAtStart = null;
+        return read is not { } its ? _recorder.Store.LoadNewest(_source, Few) : its.Failed is { } why ? throw why : its.Flights;
     }
 }
