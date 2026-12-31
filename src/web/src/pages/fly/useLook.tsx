@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { newsOf } from '../../stage/leg.ts';
 import type { StageDrawing } from '../../stage/model.ts';
 import { wholeOf, type LinePicture } from '../../ui/line/geometry.ts';
-import { LineViews } from '../../ui/line/LineViews.tsx';
+import { LineViews } from '../../ui/line/Line.tsx';
 
 /** After so long the part is there again, in milliseconds. */
 export const LOOKS_MS = 20000;

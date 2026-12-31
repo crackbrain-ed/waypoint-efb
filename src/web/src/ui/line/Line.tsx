@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useQuiet } from '../lib/quiet.ts';
+import { Choice } from '../form/Choice.tsx';
 import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
@@ -104,6 +105,11 @@ function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, p
   useLayoutEffect(() => () => left.leave(way), [way]);
   return way;
 }
+
+/** How much of the line is in the picture: the part the flight is on, or all of it from one airport to the next. */
+export const LineViews = ({ leg, words, onPick }: { leg: boolean; words: { label: string; phase: string; leg: string }; onPick: (leg: boolean) => void }) => (
+  <Choice small label={words.label} value={leg ? 'leg' : 'phase'} press="line.whole" onPick={(id) => onPick(id === 'leg')} options={[{ id: 'phase', text: words.phase }, { id: 'leg', text: words.leg }]} />
+);
 
 /** The whole flight as one line, from Book to the gate at the arrival, with the aircraft, ATC, warnings and the steps of what is at work. */
 export function Line(given: LineProps) {
