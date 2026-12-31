@@ -168,7 +168,7 @@ internal static class Program
                     Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.Plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), TimeProvider.System, services.ClosingRound),
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
                     Handling = new(services.TrackerWindow, TimeProvider.System),
-                    Apps = apps, Front = services.Front,
+                    Apps = apps, CameBack = options.Back, Front = services.Front,
                     // Of the real sim's wayPoints alone: an example or a test run acts on nothing they share.
                     Hand = options.Sim == SimSourceKind.Real && !UnseenWindows.Test ? new(new HandMark(HandMark.Name), TimeProvider.System) : null,
                 });

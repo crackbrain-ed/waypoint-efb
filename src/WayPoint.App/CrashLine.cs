@@ -32,7 +32,7 @@ internal static partial class CrashLine
         Try(() => log($"Crashed: {NoUser($"{exception}")}"));
     }
 
-    [GeneratedRegex(@"(?<=[\\/]Users[\\/])[^\\/:*?""'<>|\r\n]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"(?<=[\\/]Users[\\/])[^\\/:*?""<>|\r\n]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UserFolder();
 
     /// <summary>A path in an exception's words may hold the pilot's Windows name.</summary>

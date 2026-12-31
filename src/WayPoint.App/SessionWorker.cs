@@ -14,6 +14,8 @@ namespace WayPoint.App;
 /// <summary>What the plan flow needs beside the session. Without it the worker is Step 2's.</summary>
 public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopback, IProgramWatch Watch, IUrlOpener Opener, SetupService Setup)
 {
+    /// <summary>wayPoint started itself again after a crash: the apps that start with it had their start, and one that is closed was closed since.</summary>
+    public bool CameBack { get; init; }
     /// <summary>The flying network with this id; null for one that is not in use. Without it no network is read.</summary>
     public Func<string, INetworkSource?>? Networks { get; init; }
     /// <summary>The program with this id that gives the sim its weather; without one there is none to read.</summary>
@@ -146,7 +148,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _startingFrom = plans?.Starting?.Clock.GetTimestamp() ?? 0;
         _handlingFrom = plans?.Handling?.Clock.GetTimestamp() ?? 0;
         _clientFrom = plans?.Client?.Clock.GetTimestamp() ?? 0;
-        if (plans?.Apps is not null) _appStarts.WayPointStarted();
+        if (plans is { Apps: not null, CameBack: false }) _appStarts.WayPointStarted();
         if (plans is not null)
         {
             plans.Opener.Airline = () => plans.Setup.Of(session.AirlineId).Site;

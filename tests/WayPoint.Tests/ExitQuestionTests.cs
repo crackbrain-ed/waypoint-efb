@@ -9,7 +9,7 @@ public sealed class ExitQuestionTests
     private readonly List<string> _log = [];
     private int _exits, _kept;
 
-    private ExitQuestion Question(Func<IReadOnlyList<string>, bool> answer, params Func<Task<string?>>[] reasons) =>
+    private ExitQuestion Question(Func<IReadOnlyList<string>, bool?> answer, params Func<Task<string?>>[] reasons) =>
         new(reasons, lost => { _asked.Add(lost); return answer(lost); }, () => _exits++, _log.Add);
 
     private static Func<Task<string?>> Says(string? text) => () => Task.FromResult(text);
@@ -17,7 +17,8 @@ public sealed class ExitQuestionTests
     [Theory]
     [InlineData(true, 1, 0)]
     [InlineData(false, 0, 1)]
-    public void Several_reasons_are_one_question_and_its_answer_holds(bool answer, int exits, int kept)
+    [InlineData(null, 0, 0)]
+    public void Several_reasons_are_one_question_and_its_answer_holds(bool? answer, int exits, int kept)
     {
         Question(_ => answer, Says("One."), Says(null), Says("Two.")).Press(() => _kept++);
         Assert.Equal(["One.", "Two."], Assert.Single(_asked));
@@ -51,8 +52,8 @@ public sealed class ExitQuestionTests
     public void It_says_since_when_what_is_lost_and_that_it_is_for_good()
     {
         var now = new DateTimeOffset(2026, 9, 28, 10, 45, 0, TimeSpan.Zero);
-        Assert.Equal("Your flight was last saved at 10:42Z, and wayPoint keeps trying. What came after is lost when you exit. That can't be taken back.", ExitQuestion.NotSaved(now.AddMinutes(-3), now));
+        Assert.Equal("Your flight was last saved at 10:42Z, and wayPoint keeps trying to save it. What came after is lost when you exit. That can't be taken back.", ExitQuestion.NotSaved(now.AddMinutes(-3), now));
         Assert.StartsWith("Your flight was last saved at 27 Sep, 23:50Z,", ExitQuestion.NotSaved(now.AddHours(-10).AddMinutes(-55), now));
-        Assert.Equal("Your flight is not saved yet, and wayPoint keeps trying. It is lost when you exit. That can't be taken back.", ExitQuestion.NotSaved(null, now));
+        Assert.Equal("Your flight is not saved yet, and wayPoint keeps trying to save it. It is lost when you exit. That can't be taken back.", ExitQuestion.NotSaved(null, now));
     }
 }

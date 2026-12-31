@@ -186,15 +186,16 @@ public sealed class DesktopWindowTests : IDisposable
         Assert.Equal((1, "wayPoint keeps running in the tray and goes on tracking. Open it or exit from its icon there."), (_rig.Exits, _rig.Told[^1]));
     }
 
-    /// <summary>C2.4: a notification pressed while the first window is still loading, as after a start in the tray, opens what it is about.</summary>
     /// <summary>An update and Windows end it as they end every window: nothing in it holds them.</summary>
     [RuntimeFact]
     public async Task The_question_before_an_exit_keeps_wayPoint_open_by_every_key_and_holds_no_end()
     {
-        foreach (var (press, exits) in new (Action<Form>, bool)[]
+        foreach (var (press, exits) in new (Action<Form>, bool?)[]
         {
             (f => f.AcceptButton!.PerformClick(), false), (f => f.CancelButton!.PerformClick(), false), (f => f.Close(), false),
             (f => Buttons(f).Single(b => b.Text == "Exit wayPoint").PerformClick(), true),
+            // Windows asks whether it may close, then closes.
+            (f => { DesktopRig.PostMessage(f.Handle, 0x11, 0, 0); DesktopRig.PostMessage(f.Handle, 0x10, 0, 0); }, null),
         })
         {
             var asked = Task.Run(() => _rig.On(() => ExitWindow.Ask(["What came after is lost."])));
@@ -214,6 +215,7 @@ public sealed class DesktopWindowTests : IDisposable
         static IEnumerable<Button> Buttons(Control c) => All(c).OfType<Button>();
     }
 
+    /// <summary>C2.4: a notification pressed while the first window is still loading, as after a start in the tray, opens what it is about.</summary>
     [RuntimeFact]
     public async Task What_the_page_is_told_waits_until_it_is_drawn()
     {

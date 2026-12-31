@@ -631,6 +631,16 @@ public sealed class WiringTests : IDisposable
     [Fact]
     public void Only_two_places_open_the_registry_for_programs() => Only(@"new WindowsRegistry\b", "Services.cs", "WindowsProgramDetector.cs");
 
+    /// <summary>Who watches for a crash is told of every wanted end, and the pilot's own exits ask first.</summary>
+    [Theory]
+    [InlineData("the dialog's Quit", @"CrashLine\.Watch\(log\.Write, \(\) => _splash\?\.End\(\), \(\) => _comeback\?\.Leave\(\)\);")]
+    [InlineData("Windows' end", @"tray\.WindowsEnds = \(\) =>\s+\{\s+_comeback\?\.Leave\(\);")]
+    [InlineData("the tray's Exit", @"new TrayIcon\(\(\) => window\?\.Open\(\), \(\) => exit\.Press\(\), log\.Write, pin\)")]
+    [InlineData("a closed window", @"Exit = \(\) => exit\.Press\(kept: \(\) => window\?\.Open\(\)\)")]
+    [InlineData("the apps that start with wayPoint", @"CameBack = options\.Back,")]
+    public void An_end_and_a_start_after_a_crash_are_wired(string which, string wired) =>
+        Assert.True(Regex.IsMatch(Sources().Single(s => s.Name == "Program.cs").Text, wired), which);
+
     [Fact]
     public void Only_the_tray_ends_the_program()
     {
