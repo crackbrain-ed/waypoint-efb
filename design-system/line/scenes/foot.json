@@ -2357,9 +2357,11 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg",
+    "needs": 7.4496404248833175
    },
    "words": {
     "states": {
@@ -2623,23 +2625,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -3433,9 +3419,11 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg",
+    "needs": 7.4496404248833175
    },
    "words": {
     "states": {
@@ -3685,23 +3673,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -4559,9 +4531,11 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg",
+    "needs": 7.4496404248833175
    },
    "words": {
     "states": {
@@ -4823,23 +4797,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -5692,9 +5650,11 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg",
+    "needs": 7.4496404248833175
    },
    "words": {
     "states": {
@@ -5958,23 +5918,7 @@
      "sentAs": "ATIS",
      "caution": "Wind shear reported: runway 34",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "few",
-        "baseFt": 800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 1800
-       }
-      ],
-      "fog": "mist",
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -6870,9 +6814,11 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg",
+    "needs": 7.4496404248833175
    },
    "words": {
     "states": {
@@ -7089,23 +7035,7 @@
      "sentAs": "ATIS",
      "caution": "Wind shear reported: runway 34",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "few",
-        "baseFt": 800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 1800
-       }
-      ],
-      "fog": "mist",
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -8003,9 +7933,11 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg",
+    "needs": 7.4496404248833175
    },
    "words": {
     "states": {
@@ -8176,23 +8108,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. TAXIWAY A CLOSED BETWEEN STAND 10 AND STAND 20, EXPECT DELAYS AND FOLLOW THE MARSHALLER. TAXIWAY B CLOSED BETWEEN STAND 11 AND STAND 21, EXPECT DELAYS AND FOLLOW THE MARSHALLER. TAXIWAY C CLOSED BETWEEN STAND 12 AND STAND 22, EXPECT DELAYS AND FOLLOW THE MARSHALLER. TAXIWAY D CLOSED BETWEEN STAND 13 AND STAND 23, EXPECT DELAYS AND FOLLOW THE MARSHALLER. TAXIWAY E CLOSED BETWEEN STAND 14 AND STAND 24, EXPECT DELAYS AND FOLLOW THE MARSHALLER. TAXIWAY F CLOSED BETWEEN STAND 15 AND STAND 25, EXPECT DELAYS AND FOLLOW THE MARSHALLER. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [

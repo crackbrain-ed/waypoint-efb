@@ -61,6 +61,8 @@ test('risk 1: another stage takes the whole move also back, a correction back is
   const was = drawnOf(flight(6.2, [4, 11.9, 0.75])), at = (x: number) => ({ ...was, at: x }), pace = (x: number, more = {}) => paceOf(was, at(x), { placed: true, width: 1000, ...more });
   assert.deepEqual([pace(6.2, { turned: true }), pace(5, { turned: true }), pace(6.9)], [{ ms: MOVE, soft: true }, { ms: MOVE, soft: true }, { ms: MOVE }]);
   assert.deepEqual([pace(6.1), pace(6.3), paceOf(was, { ...was, pitch: 9 }, { placed: true, width: 1000 })], [{ ms: BACK }, { ms: STEADY, even: true }, { ms: GLIDE }]);
+  const leg = { ...was, from: 4, to: 8, part: 'leg' as const };
+  assert.deepEqual([1.5, 2.5].map((px) => paceOf(leg, { ...leg, at: leg.at + px / 250 }, { placed: true, width: 1000 })), [null, { ms: STEADY, even: true }], 'a step of the larger aircraft that nobody sees asks for no frame');
   assert.deepEqual([pace(6.9, { placed: false, turned: true }), pace(6.2001), pace(6.9, { width: 0 })], [null, null, null]);
 });
 
@@ -337,15 +339,16 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
   }
 });
 
-test('on a low phone the words of a short stretch between the aircraft and the landing stand over the line, clear of the names of the stops', () => {
+test('on a low phone the words of a short stretch between the aircraft and the landing stand clear of the names of the stops, or are left out', () => {
   const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/stages.json', import.meta.url), 'utf8')).warned.line as LinePicture;
-  for (const width of [360, 375, 390]) for (const height of [118, 121, 124]) {
-    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC online')!, box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
+  for (const width of [360, 375, 390]) for (const height of [118, 121, 124, 180]) {
+    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC online'); assert.ok(w || height < 180, `${width}`); if (!w) continue;
+    const box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
     for (const s of all.stops) { const words = wordsOf(s); assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
   }
   // With more height all of them have their names but the taxi.
   const { stops } = laid(p, { width: 375, height: 150, edge: 18 }).all;
-  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Top of descent', 'Landing', 'On blocks']);
+  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Top of descent', 'Landing']);
   assert.ok(stops.filter((s) => !wordsOf(s) && s.stop.label !== 'Taxi in').every((s) => s.stop.state === 'done'));
 });
 

@@ -78,7 +78,7 @@ export function stageModel(told: Snapshot, page: Page): StageModel {
   if (!drawn) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
   const all = withEmergency(s, page, withGoing(s, page, withMenu(s, page, withCall(early ?? withStep(s, page, drawn))))), { picture } = all, { model } = picture, camera = heldView(s, model, all.line.fork, page.last);
-  return { built: true, stage, ...all, picture: camera === model.camera ? picture : { ...picture, model: { ...model, camera } } };
+  return { built: true, stage, ...all, picture: { ...picture, model: { ...model, camera } } };
 }
 
 /** The snapshot's own time, for the age of what is old. */
@@ -99,5 +99,5 @@ export function remember(s: Snapshot, m: StageModel, before: LastPlace | null): 
   if (!flight) return null;
   const was = before?.flight === flight ? before : null, { forks, drawn } = was ?? {}, no = nearLanding(s, was), near: { near?: number } = no === null ? {} : { near: no };
   if (m.built && (m.line.aircraft.placed || (!was && no !== null))) return { flight, at: m.line.aircraft.at, view: viewKept(s, m.picture.model, was), ...near, ...(forksOf(s) && { forks: forksOf(s), drawn: m.picture.model.aircraft.at }) };
-  return !was || was.near === near.near ? was : { ...was, flight, at: was.at, ...near, ...(forks && { forks, drawn }) };
+  return !was || was.near === near.near ? was : { ...was, flight, ...near, ...(forks && { forks, drawn }) };
 }

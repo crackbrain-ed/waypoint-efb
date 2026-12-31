@@ -42,6 +42,8 @@ const LOOKS: Partial<Record<StretchKind, string>> = { flown: 'flown', flownOffli
 
 /** So much of a stop that stays of the plan is seen. */
 const LEFT = 0.8;
+/** On a leg the picture is wider than the leg, and two pixels are little for the larger aircraft: a still one then moves by them. */
+const NEAR = 3.2;
 const sameFrame = (a: Frame, b: Frame) => a.from === b.from && a.to === b.to && a.ground === b.ground && a.tall === b.tall && a.plane === b.plane;
 const same = (a: Drawn, b: Drawn) => a.at === b.at && a.pitch === b.pitch && a.from === b.from && a.to === b.to && a.rise === b.rise;
 
@@ -55,6 +57,8 @@ interface Way extends Stood { window: string; to: Drawn; placed: boolean; pace: 
 
 const windowNow = () => { const { clientWidth, clientHeight } = document.documentElement; return `${clientWidth} ${clientHeight}`; };
 
+/** How much of the old words and of the new ones is there on the way. */
+const wordsOf = ({ turn, whole }: Way) => wordsAt(turn === null ? MOVE : (turn * MOVE) / whole);
 /** The way from what was drawn to the newest reading. What is drawn at once is drawn once. */
 function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, placed: boolean, width: number, still: boolean, clock: LineClock, height: (at: number) => number): Way {
   const [, again] = useState(0), kept = useRef<Way>(undefined);
@@ -63,16 +67,16 @@ function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, p
     kept.current = { ...was, window: windowNow(), to: was.drawn, start: was.drawn, placed, pace: null, run: 0, from: null, along: 1, turn: null, whole: MOVE, lift: 0, back: false, old: new Map(), before: null };
   }
   // Another leg is a move of its own, also within a stage.
-  const way = kept.current, turned = turns(way.moment, moment) || (!!now.part && !!moment && way.moment?.flight === moment.flight && moves(way.to, now)), view = windowNow(), on = way.turn !== null && !turned && placed && way.moment?.flight === moment?.flight && now.at >= way.drawn.at && !moves(way.to, now);
+  const way = kept.current, one = way.moment?.flight === moment?.flight, moved = moves(way.to, now), turned = turns(way.moment, moment) || (!!now.part && !!moment && one && moved), view = windowNow(), on = way.turn !== null && !turned && placed && one && now.at >= way.drawn.at && !moved;
   if (on && !same(way.to, now)) {
     // A reading on the way to another stage: the move goes on, to where the aircraft is now, and from where it is drawn.
     const from = (drawn: number, to: number) => (drawn - to * way.along) / (1 - way.along);
     Object.assign(way, { to: now, start: { ...way.start, at: from(way.drawn.at, now.at), pitch: from(way.drawn.pitch, now.pitch) } });
   } else if (turned || !same(way.to, now)) {
-    const goes = placed && way.placed && (!way.moment || !moment || way.moment.flight === moment.flight), pace = paceOf(way.drawn, now, { placed: goes, width, turned });
+    const goes = placed && way.placed && (!way.moment || !moment || one), pace = paceOf(way.drawn, now, { placed: goes, width, turned });
     way.pace = goes && !turned && way.turn !== null && way.back ? { ms: Math.max(BACK, way.whole - way.turn) } : pace;
     if (turned) {
-      const half = way.turn !== null && wordsAt((way.turn * MOVE) / way.whole).fills < 0.5, { old } = way;
+      const half = wordsOf(way).fills < 0.5, { old } = way;
       way.old = new Map(way.stops.map((s) => [s.id, (half && old.get(s.id)) || s]));
       Object.assign(way, { turn: 0, whole: pace?.ms ?? MOVE, back: now.at < way.drawn.at, before: half ? way.before : way.laid });
     }
@@ -142,7 +146,7 @@ function leastFor({ model, steps, drawing = null }: LineProps, { width, edge }: 
   let height = 0;
   for (let pass = 0; pass < 8; pass++) {
     // The line is lifted for the steps where it has to be, but not so far that the aircraft on it is cut off.
-    const view = viewOf(model, now, { width, height, edge }, hanging), low = Math.max(0, Math.min(Math.max(view.small ? HEADROOM.small : HEADROOM.wide, model.camera.part === 'leg' ? planeLength(view, unitsOf(drawing) || 376) * view.plane * 0.28 : 0), viewOf(model, now, { width, height, edge }).ground) - view.ground);
+    const room = { width, height, edge }, view = viewOf(model, now, room, hanging), low = Math.max(0, Math.min(Math.max(view.small ? HEADROOM.small : HEADROOM.wide, planeLength(view, unitsOf(drawing) || 376) * view.plane * 0.28), viewOf(model, now, room).ground) - view.ground);
     const at = layoutOf(model, now, view, hanging, unitsOf(drawing) || undefined).steps, need = at ? Math.ceil(at.top + low + hanging.height + EDGE) : 0;
     if (need <= height) break;
     height = need;
@@ -162,8 +166,8 @@ function useCome(stretches: LinePicture['stretches']): Come[] {
 
 function Picture({ model: told, label, drawing = null, steps: given, apps, activity, route, moment = null, still = isStill(), clock = lineClock, children, size }: LineProps & { size: Size & { axis: number } }) {
   // Its stops are always the new ones: they carry the presses.
-  const { nodes, ...rest } = told, model: LinePicture = { ...useQuiet(rest, still && size.width > 0 ? (rest.camera.to - rest.camera.from) / size.width : 0), nodes };
-  const { aircraft } = model, way = useWay(drawnOf(model), nodes, moment, aircraft.placed, size.width, still, clock, flownHeight(model)), now = way.drawn, turn = way.turn === null ? null : wordsAt((way.turn * MOVE) / way.whole), fills = turn?.fills ?? 1;
+  const { nodes, ...rest } = told, model: LinePicture = { ...useQuiet(rest, still && size.width > 0 ? ((rest.camera.to - rest.camera.from) * (rest.camera.part === 'leg' ? NEAR : 1)) / size.width : 0), nodes };
+  const { aircraft } = model, way = useWay(drawnOf(model), nodes, moment, aircraft.placed, size.width, still, clock, flownHeight(model)), now = way.drawn, turn = wordsOf(way), { fills } = turn;
   const units = unitsOf(drawing) || undefined, laid = (steps: LineProps['steps']) => {
     const hanging = steps ? { under: steps.under, ...stepsSize(steps) } : null, view = viewOf(model, way.to, size, hanging), all = layoutOf(model, way.to, view, hanging, units, apps && (!view.small || apps.apps.some((a) => a.state === 'failed')) ? { under: apps.id, ...stripSize(apps.apps, apps.max) } : null);
     return { steps, hanging, view, all, over: !!all.steps && !!hanging && all.steps.top + hanging.height > size.height };
@@ -174,8 +178,8 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
   const view = way.pace && way.from && !clock.stands('camera') && !sameFrame(way.from, goes.frame) ? viewBetween(way.from, goes, way.along) : goes, all = carried(goal, goes, view);
   Object.assign(way, { frame: view.frame, laid: { model, view: goes, all: goal } });
   // The old words go where they stood, and then the new ones come. What reads the same at the same side of its mark stays.
-  const was = turn && way.before && carried(way.before.all, way.before.view, view), late = !was || turn.out === 0, shown = late ? all : was, said = !was || !turn ? undefined : late ? turn.in : turn.out;
-  const asBefore = (s: PlacedStop) => [was, all].every((l) => l?.stops.some((o) => o.stop.id === s.stop.id && o.look === s.look && o.look !== 'dot' && o.last === s.last && o.stop.label === s.stop.label && Math.abs(o.wordY - o.y - s.wordY + s.y) < 1 && Math.abs(o.wordsX - o.x - s.wordsX + s.x) < 1));
+  const was = way.before && carried(way.before.all, way.before.view, view), late = !was || !turn.out, shown = late ? all : was, other = late ? was : all, shows = !was ? undefined : late ? turn.in : turn.out;
+  const asBefore = (s: PlacedStop) => other?.stops.some((o) => o.stop.id === s.stop.id && o.look === s.look && o.look !== 'dot' && o.last === s.last && o.stop.label === s.stop.label && Math.abs(o.wordY - o.y - s.wordY + s.y) < 1 && Math.abs(o.wordsX - o.x - s.wordsX + s.x) < 1);
   const { x, y } = view, come = useCome(model.stretches), newKey = keysOf();
   const lines = model.stretches.map((s, i) => ({ ...besideAircraft(stretchNow(s, aircraft.at, now.at), now.at, view, view.plane > 0 ? aircraftBox(model, view, now.at, units) : null, all.stops), words: late ? all.stretches.get(i) : undefined, i }));
   const begins = !view.fadesIn && !!view.ends?.left, ending = Math.max(...model.stretches.map((s) => s.to), ...model.nodes.map((n) => n.at)), on = (at: number) => ({ x: x(at), y: y(at) }), startX = x(model.start), grounded = groundedAt(model, view, now.at);
@@ -195,14 +199,14 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
         {startX >= 0 && startX <= view.width && <circle className="wl-line__start" data-done={now.at > model.start} cx={Math.max(startX, 7)} cy={y(model.start)} r="5" data-align={begins && !model.nodes.some((n) => n.at === model.start) ? 'left' : undefined} />}
         {!!route && foot - under > 28 && <LineActivity kind="route" share={route} drawing={drawing} work={false} still={still} lift={room} from={{ x: side, y: foot }} to={{ x: end, y: foot }} />}
         {activity && <LineActivity {...activity} still={still} from={on(activity.from)} to={on(activity.to)} doneAt={activity.doneAt == null ? null : on(activity.doneAt)} />}
-        {shown.points.map(({ mark, x: px, y: py, words }) => mark.at > now.at && <g opacity={said} key={`${mark.at} ${mark.label}`}><circle className="wl-line__point" cx={px} cy={py} r="3" />{words && <text className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>}</g>)}
-        {[...shown.stops, ...(was ? (late ? was : all).stops.filter((o) => !shown.stops.some((s) => s.stop.id === o.stop.id)).map((s) => ({ ...s, gone: true })) : [])].flatMap((s: PlacedStop & { gone?: boolean }) => {
-          const align = begins && s.stop.at === model.start ? 'left' : !view.fadesOut && view.ends?.right && s.stop.at === ending && now.at < ending ? 'right' : undefined, old = late && fills < 1 && way.old.get(s.stop.id), share = was && !was.stops.some((o) => o.stop.id === s.stop.id) ? fills : s.gone ? 1 - fills : s.faint && LEFT, words = s.gone ? 0 : asBefore(s) ? undefined : said;
-          if (!old || old.state === s.stop.state) return [<LineNode key={s.stop.id} {...s} align={align} share={share} said={words} />];
-          return [<LineNode key={`${s.stop.id} was`} {...s} stop={old} last={lastLine(old, model.words)} align={align} share={1 - fills} said={words} />, <LineNode key={s.stop.id} {...s} align={align} share={fills} said={words} />];
+        {shown.points.map(({ mark, x: px, y: py, words }) => mark.at > now.at && <g opacity={shows} key={`${mark.at} ${mark.label}`}><circle className="wl-line__point" cx={px} cy={py} r="3" />{words && <text className="wl-line__word" x={words.x} y={words.y}>{words.text}</text>}</g>)}
+        {[...shown.stops, ...(other?.stops.filter((o) => !shown.stops.some((s) => s.stop.id === o.stop.id)) ?? [])].flatMap((s) => {
+          const align = begins && s.stop.at === model.start ? 'left' : !view.fadesOut && view.ends?.right && s.stop.at === ending && now.at < ending ? 'right' : undefined, old = late && fills < 1 && way.old.get(s.stop.id), gone = !shown.stops.includes(s), said = gone ? 0 : asBefore(s) ? undefined : shows, node = (more: Partial<Parameters<typeof LineNode>[0]>) => <LineNode key={s.stop.id + (more.stop ? ' ' : '')} {...s} align={align} said={said} {...more} />;
+          if (old && old.state !== s.stop.state) return [node({ stop: old, last: lastLine(old, model.words), share: 1 - fills }), node({ share: fills })];
+          return [node({ share: gone ? 1 - fills : was && !was.stops.some((o) => o.stop.id === s.stop.id) ? fills : s.faint && LEFT })];
         })}
-        {lines.map(({ kind, words, i }) => words && !isWarning(kind) && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y} opacity={said}>{words.text}</text>))}
-        {shown.sectors.map((s) => s.mark.at > now.at && <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} said={said} />)}
+        {lines.map(({ kind, words, i }) => words && !isWarning(kind) && (kind === 'flownOffline' ? <Stretch key={i} kind="offline" words={words} /> : <text key={i} className="wl-line__word" x={words.x} y={words.y} opacity={shows}>{words.text}</text>))}
+        {shown.sectors.map((s) => s.mark.at > now.at && <SectorMark key={`${s.mark.at} ${s.mark.label}`} {...s} said={shows} />)}
         {all.away && <AwayMark {...all.away} soon={model.away?.soon} />}
         {lines.map(({ kind, from, to, words, i }) => isWarning(kind) && <Stretch key={i} kind={kind as 'turbulence' | 'storms'} path={track(view, from, to, true)} words={words} />)}
         {view.plane > 0 && (

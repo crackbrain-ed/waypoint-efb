@@ -2,12 +2,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Snapshot } from '../state.ts';
+import { storedFlight } from '../storedFlight.ts';
+import { debriefViews } from '../testing/debriefViews.ts';
 import { emergencyViews } from '../testing/emergencyViews.ts';
 import { goes } from '../testing/goingViews.ts';
 import { silence } from '../testing/missingViews.ts';
 import { around, rejected, returned, stageViews } from '../testing/stageViews.ts';
 import { aircraftBox, drawnOf, layoutOf, meet, viewOf, wide } from '../ui/line/geometry.ts';
+import { pathOf } from './debrief/path.ts';
 import { remember, stageModel } from './model.ts';
+import { pictureOf } from './picture.ts';
 import type { LastPlace } from './values.ts';
 
 Object.assign(globalThis, { __TABLET__: false });
@@ -82,6 +86,7 @@ test('after a rejected take-off, and after a second one, the line goes on out of
     const p = picture(s), { v, all } = seen(p, size), stop = p.nodes.find((n) => n.id === id)!;
     assert.deepEqual([p.camera.from, +(p.camera.to - stop.at).toFixed(2), v.fadesOut], [stop.at, 2.2, true], `${id} at ${size[0]}`);
     assert.ok(all.stops.some((x) => x.stop.id === id && x.look !== 'dot') && v.x(p.aircraft.at) < size[0] / 2);
+    assert.ok(v.x(p.stretches.find((x) => x.kind === 'aheadUnknown')!.to) > size[0], 'dotted to the edge, not to an end');
   }
   const lined = picture(change(stages.again()[0], () => {})).camera;
   assert.equal(+(lined.to - lined.from).toFixed(2), 2.2, 'lined up again it is the same leg');
@@ -96,9 +101,16 @@ test('the largest and the smallest aircraft lie over no name and no step on thei
       assert.ok(plane.top >= -1 && plane.left >= 0 && plane.right <= size[0] && plane.bottom <= size[1], `${name} at ${size[0]}, ${length}: ${JSON.stringify(plane)}`);
       for (const s of all.stops) if (s.look !== 'dot') { const half = Math.max(wide(s.stop.label), wide(s.last)) / 2 - 2; assert.ok(!meet(plane, { left: s.wordsX - half, right: s.wordsX + half, top: s.wordY - 10, bottom: (s.last ? s.timeY : s.wordY) + 3 }), `${s.stop.label} in ${name} at ${size[0]}, ${length}, ${at.toFixed(2)}`); }
     }
+    const [first, last] = [from, to].map((at) => aircraftBox(p, v, at));
+    assert.ok((!v.fadesIn || first.left >= v.inn) && (!v.fadesOut || last.right <= v.end), `${name} at ${size[0]}: at both stops it is clear of the fade`);
     const hanging = { under: 'aircraft', width: 210, height: 84 }, now = drawnOf(p), view = viewOf(p, now, { width: size[0], height: size[1], edge: 18 }, hanging), { steps, aircraft } = layoutOf(p, now, view, hanging, length);
     assert.ok(steps!.top >= aircraft!.bottom, `the steps in ${name} at ${size[0]}, ${length}`);
   }
+});
+
+test('the debrief of a flight that never flew has its line from the stand on, and no leg', () => {
+  const { told, debrief } = debriefViews.returned(), { camera, nodes } = pictureOf(pathOf(storedFlight(told, debrief), debrief, false), { from: 'XEXA', to: 'XEXB' }, null).model;
+  assert.ok(camera.part === 'whole' && camera.from < nodes[0].at && camera.to > nodes.at(-1)!.at);
 });
 
 test('two views never follow each other within half a minute, but for a warning and the pilot\'s own word', () => {

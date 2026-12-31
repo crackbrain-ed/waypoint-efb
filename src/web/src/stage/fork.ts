@@ -188,7 +188,9 @@ export function forked(line: LineModel): LineModel {
     nodes: PLANNED.filter((id) => gateAt[id] + by > leaves + 0.05 && (!off || (going ? id !== 'on' : id === 'ld'))).map((id) => ({ ...stop(`left-${id}`, beyond(gateAt[id]), drawn[id].icon, drawn[id].label), above: drawn[id].above, note: id === 'ld' ? off?.booked ?? null : null, state: 'ahead' as const })),
   };
   const recorded = f.recorded && line.heights.length > 0, height = along(f.plan, going?.at ?? 0) ?? 0, was = recorded && going ? along(line.heights, going.at) : null, scale = was ? Math.min(1, height / was) : 1;
-  const leg = back || part === 'leg' ? legOf(nodes, at, needs && to(needs), open ? AGAIN : 0) : null;
+  const leg = part !== 'whole' && (back || part === 'leg') && legOf(nodes, at, needs && to(needs), open ? AGAIN : 0);
+  // A flight that never flew has its line from the stand on; the line of one that is over has room for the booked airport.
+  const [a, b] = leg || (part !== 'whole' ? [from + at - here, until + at - here] : back || open ? [fork - 3.5, fork + 3.9] : [f.before ? from : on(from), Math.max(on(until), going && left ? booked + PAST : 0)]);
   return {
     ...line, nodes, start, stretches, left, aircraft: { ...line.aircraft, at }, away: line.away && { ...line.away, at: to(line.away.at) },
     marks: open ? [] : line.marks.map((m) => ({ ...m, at: to(m.at) })),
@@ -196,7 +198,7 @@ export function forked(line: LineModel): LineModel {
     heights: open ? [[start, 0], [beyondView, 0]] : (recorded ? line.heights : f.plan).map(([x, h]) => [recorded || !last ? on(x) : x <= f.air[0].at ? on(x) : x + on(f.air[0].at) - f.air[0].at, h * scale]),
     branches: recorded || !f.plan.length ? [] : f.air.map((x) => { const y = on(x.at); return { at: y, heights: x.kind === 'around' ? [[y + LEVEL[0], 0.55], [y + LEVEL[1], 0.55], [y + ROUND, 0]] : [...(height < 0.3 ? [[y + CLEAR, 0.3] as [number, number]] : []), [y + LANDS, 0]] }; }),
     own: back ? 'stand' : open ? `rejected${n}` : last && flies ? (last.kind === 'around' ? `around${arounds}` : 'turn') : line.own,
-    camera: leg ? { ...line.camera, from: leg[0], to: leg[1], part: 'leg' } : part === 'whole' ? { ...line.camera, from: f.before ? from : on(from), to: Math.max(on(until), going && left ? booked + PAST : 0) } : { ...line.camera, from: from + at - here, to: until + at - here },
+    camera: { ...line.camera, from: a, to: b, part: leg ? 'leg' : part },
   };
 }
 

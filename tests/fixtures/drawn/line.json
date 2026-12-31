@@ -45,7 +45,6 @@
   "line.places",
   "line.position",
   "line.profile",
-  "line.start",
   "line.stop.more",
   "line.times",
   "more.air",
@@ -166,8 +165,8 @@
   "": []
  },
  "scenes": {
-  "pc": 209,
-  "device": 194,
+  "pc": 198,
+  "device": 183,
   "book": 0
  }
 }
