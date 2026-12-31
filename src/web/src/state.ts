@@ -1349,7 +1349,7 @@ export interface Snapshot {
 export interface PegasusCountdown { flightId: string; step: 'continue' | 'refresh' | 'next' | 'start' | 'forward' | 'complete' | 'submit'; round: number; secondsLeft: number }
 
 export type LeftOpen = 'notReported' | 'reportUnproven' | 'pegasusCantTell' | 'stillOpen' | 'noWindow' | 'asking' | 'otherPlace' | 'noPath'
-  | 'cantRead' | 'refused' | 'cantTell' | 'declined';
+  | 'cantRead' | 'refused' | 'cantTell' | 'declined' | 'noHelper';
 
 export interface ClosingView {
   state: 'countdown' | 'held' | 'closing' | 'left' | 'flightCantTell';
@@ -1357,7 +1357,9 @@ export interface ClosingView {
   round: number;
   secondsLeft: number | null;
   /** `name` is set for an app of the pilot's: the page has no table of those. */
-  tools: { id: string; name?: string; state: 'closing' | 'waiting' | 'leftOpen'; why: LeftOpen | null }[];
+  tools: { id: string; name?: string; state: 'closing' | 'waiting' | 'leftOpen'; why: LeftOpen | null; /** Left open, and seen to run as administrator. */ administrator?: true }[];
+  /** In the countdown: the apps last seen to run as administrator. One that is not known is not in it. */
+  administrator?: { id: string; name?: string }[];
 }
 
 // The Insights view (WayPoint.Core/Insights/InsightsView.cs). Dates are "yyyy-MM-dd", the PC's local ones.

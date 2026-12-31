@@ -361,12 +361,14 @@ public sealed class WindowsToolCloserTests : IDisposable
         Assert.False(one.HasExited || two.HasExited);
     }
 
-    [Fact]
-    public async Task A_failed_launch_stays_refused()
+    [Theory]
+    [InlineData(ElevatedAnswer.Failed, LeftOpen.Refused)]
+    [InlineData(ElevatedAnswer.NoHelper, LeftOpen.NoHelper)]
+    public async Task A_failed_launch_stays_refused_and_one_without_its_helper_says_so(ElevatedAnswer answer, LeftOpen why)
     {
         await Start("normal");
-        var launcher = new Launcher(ElevatedAnswer.Failed);
-        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.Refused), await Ask(Closer(calls: Elevated(), elevated: launcher.Close())));
+        var launcher = new Launcher(answer);
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, why), await Ask(Closer(calls: Elevated(), elevated: launcher.Close())));
         Assert.Equal(1, launcher.Launches);
     }
 
@@ -398,6 +400,27 @@ public sealed class WindowsToolCloserTests : IDisposable
         Assert.Equal(LeftOpen.StillOpen, (await Ask(closer)).Why);
         Assert.Equal(2, launcher.Launches);
         Assert.Equal([first.Id, first.Id], launcher.Ids);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public async Task The_look_before_the_close_counts_not_the_one_at_the_countdown(bool? then)
+    {
+        var process = await Start("normal");
+        bool? now = then == true ? false : true;
+        var looks = 0;
+        var closer = Closer(TimeSpan.Zero, Elevated() with { NeedsRights = _ => { looks++; return now; } }, new Launcher(ElevatedAnswer.Declined).Close());
+        WayPoint.Core.Apps.AppRun run;
+        using (var handle = ToolProcess.Open(process.Id, out _)) run = new(process.Id, ToolProcess.MadeAt(handle)!.Value, Exe);
+        Assert.Equal((now, now), (closer.NeedsRights(ProgramId.VPilot, Exe), closer.NeedsRights(run)));
+        // Another path or another run of that id is not the pilot's app: nothing is looked at.
+        Assert.Null(closer.NeedsRights(ProgramId.VPilot, Exe + ".other.exe"));
+        Assert.Null(closer.NeedsRights(run with { MadeAt = run.MadeAt + 1 }));
+        Assert.Equal(2, looks);
+        now = then;
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.Declined) { Administrator = then == true }, await Ask(closer));
     }
 
     /// <summary>

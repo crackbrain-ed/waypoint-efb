@@ -149,6 +149,7 @@ export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true
   return out.slice(0, 2);
 }
 
+const REFUSED = "Windows didn't let wayPoint ask it; it may run as administrator";
 export const leftOpenReasons: Record<LeftOpen, string> = {
   notReported: "its flight isn't reported yet",
   reportUnproven: "its log doesn't show that the report went through",
@@ -159,7 +160,8 @@ export const leftOpenReasons: Record<LeftOpen, string> = {
   otherPlace: 'runs from another folder',
   noPath: "wayPoint doesn't know where it is installed",
   cantRead: "wayPoint can't read it; it may run as administrator",
-  refused: "Windows didn't let wayPoint ask it; it may run as administrator",
+  refused: REFUSED,
+  noHelper: REFUSED,
   cantTell: 'not known if it is running',
   declined: "runs as administrator, and Windows' question wasn't answered with yes",
 };

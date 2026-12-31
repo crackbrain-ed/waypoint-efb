@@ -14,7 +14,7 @@ internal static class ToolProcess
 {
     private const uint QueryLimited = 0x1000, Synchronize = 0x0010_0000, TokenQuery = 0x0008;
     private const uint Owner = 4;
-    private const int TokenIntegrityLevel = 25;
+    private const int TokenElevation = 20, TokenIntegrityLevel = 25;
     public const int ErrorInvalidParameter = 87;
 
     /// <summary>Held, the handle keeps the process id from passing to another program.</summary>
@@ -85,6 +85,24 @@ internal static class ToolProcess
         return Level(handle) is { } theirs && Level(own.SafeHandle) is { } ours ? theirs > ours : null;
     }
 
+    /// <summary>
+    /// Whether Windows must be asked before this process can be closed: it runs as administrator and wayPoint does not. Null
+    /// when Windows doesn't say. It only reads.
+    /// </summary>
+    public static bool? NeedsRights(SafeProcessHandle handle)
+    {
+        using var own = Process.GetCurrentProcess();
+        return NeedsRights(Elevated(handle), Elevated(own.SafeHandle));
+    }
+
+    internal static bool? NeedsRights(bool? theirs, bool? ours) => theirs == false || ours == true ? false : theirs & !ours;
+
+    private static bool? Elevated(SafeProcessHandle process)
+    {
+        if (process.IsInvalid || !OpenProcessToken(process, TokenQuery, out var token)) return null;
+        using (token) return GetTokenInformation(token, TokenElevation, out var elevated, sizeof(int), out _) ? elevated != 0 : null;
+    }
+
     private static uint? Level(SafeProcessHandle process)
     {
         if (!OpenProcessToken(process, TokenQuery, out var token)) return null;
@@ -123,6 +141,9 @@ internal static class ToolProcess
 
     [DllImport("advapi32.dll", SetLastError = true)]
     private static extern bool GetTokenInformation(SafeAccessTokenHandle token, int what, nint into, uint length, out uint needed);
+
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool GetTokenInformation(SafeAccessTokenHandle token, int what, out int into, uint length, out uint needed);
 
     [DllImport("advapi32.dll")]
     private static extern nint GetSidSubAuthorityCount(nint sid);

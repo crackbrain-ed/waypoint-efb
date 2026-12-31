@@ -25,6 +25,10 @@ public sealed record ClosingFacts(
 
     /// <summary>Whether the very run wayPoint started is still there; null means can't tell.</summary>
     public IReadOnlyDictionary<string, bool?> AppsRunning { get; init; } = new Dictionary<string, bool?>();
+
+    /// <summary>The tools and the apps this look saw to run as administrator, for the countdown.</summary>
+    public IReadOnlyList<string> Administrators { get; init; } = [];
+    public IReadOnlyList<string> AdministratorApps { get; init; } = [];
 }
 
 /// <summary>
@@ -55,9 +59,10 @@ public sealed class ToolClosing
     private readonly List<string> _pending = [];
     /// <summary>Since when the programs that wait do, without the pilot being asked.</summary>
     private TimeSpan _waitsSince;
-    private readonly List<(string Tool, string Why)> _left = [];
+    private readonly List<(string Tool, string Why, bool Administrator)> _left = [];
     private readonly List<string> _pendingApps = [];
-    private readonly List<(string App, LeftOpen Why)> _leftApps = [];
+    private readonly List<(string App, LeftOpen Why, bool Administrator)> _leftApps = [];
+    private List<AdministratorView> _administrators = [];
     private readonly List<string> _askApps = [];
 
     /// <summary>How the round ended where <see cref="View"/> says nothing more; null while it runs, and before one.</summary>
@@ -116,6 +121,8 @@ public sealed class ToolClosing
             Reset(Phase.Running);
             return [];
         }
+        _administrators = [.. facts.Administrators.Where(facts.ToClose.Contains).Select(t => new AdministratorView(t)),
+            .. facts.AdministratorApps.Where(facts.AppsToClose.Contains).Select(a => new AdministratorView(a) { App = true })];
         _guarded = facts.Guards.Keys.Any(g => facts.ToClose.Contains(g) && facts.Running.GetValueOrDefault(g) != false);
         switch (_phase)
         {
@@ -196,7 +203,7 @@ public sealed class ToolClosing
     public void Answered(int round, string tool, ToolClosed answer)
     {
         if (_phase != Phase.Closing || round != _round || !_pending.Remove(tool)) return;
-        if (answer.Result == CloseResult.LeftOpen) _left.Add((tool, Word(answer.Why ?? LeftOpen.CantTell)));
+        if (answer.Result == CloseResult.LeftOpen) _left.Add((tool, Word(answer.Why ?? LeftOpen.CantTell), answer.Administrator));
         Settle();
     }
 
@@ -212,7 +219,7 @@ public sealed class ToolClosing
     public void AnsweredApp(int round, string id, ToolClosed answer)
     {
         if (_phase != Phase.Closing || round != _round || !_pendingApps.Remove(id)) return;
-        if (answer.Result == CloseResult.LeftOpen) _leftApps.Add((id, answer.Why ?? LeftOpen.CantTell));
+        if (answer.Result == CloseResult.LeftOpen) _leftApps.Add((id, answer.Why ?? LeftOpen.CantTell, answer.Administrator));
         Settle();
     }
 
@@ -222,7 +229,7 @@ public sealed class ToolClosing
         {
             case Phase.Counting:
                 var left = (int)Math.Ceiling((ClosingRules.Gone - _counted).TotalSeconds);
-                return new(_held ? "held" : "countdown", _round, left, []);
+                return new(_held ? "held" : "countdown", _round, left, []) { Administrator = _administrators.Count > 0 ? _administrators : null };
             case Phase.Blocked:
                 return _flightCantTell ? new("flightCantTell", _round, null, []) : null;
             case Phase.Closing:
@@ -230,8 +237,8 @@ public sealed class ToolClosing
                 List<ClosingToolView> tools = [.. _pending.Select(t => new ClosingToolView(t, "closing", null))];
                 tools.AddRange(_waiting.Select(w => new ClosingToolView(w.Tool, "waiting", w.Why)));
                 tools.AddRange(_pendingApps.Select(a => new ClosingToolView(a, "closing", null) { App = true }));
-                tools.AddRange(_left.Select(l => new ClosingToolView(l.Tool, "leftOpen", l.Why)));
-                tools.AddRange(_leftApps.Select(l => new ClosingToolView(l.App, "leftOpen", Word(l.Why)) { App = true }));
+                tools.AddRange(_left.Select(l => new ClosingToolView(l.Tool, "leftOpen", l.Why) { Administrator = l.Administrator }));
+                tools.AddRange(_leftApps.Select(l => new ClosingToolView(l.App, "leftOpen", Word(l.Why)) { App = true, Administrator = l.Administrator }));
                 return tools.Count == 0 ? null : new(_pending.Count + _pendingApps.Count > 0 ? "closing" : "left", _round, null, tools);
             default:
                 return null;
@@ -278,7 +285,7 @@ public sealed class ToolClosing
         {
             var running = facts.Running.GetValueOrDefault(tool);
             if (running == false) continue;
-            if (running is null) _left.Add((tool, Word(LeftOpen.CantTell)));
+            if (running is null) _left.Add((tool, Word(LeftOpen.CantTell), false));
             // Only on what was said in this very look.
             else if (facts.Guards.TryGetValue(tool, out var said) && ClosingRules.Because(tool, said) is { } why) _waiting.Add((tool, why));
             else ask.Add(tool);
@@ -289,7 +296,7 @@ public sealed class ToolClosing
         {
             var running = facts.AppsRunning.GetValueOrDefault(app);
             if (running == false) continue;
-            if (running is null) _leftApps.Add((app, LeftOpen.CantTell));
+            if (running is null) _leftApps.Add((app, LeftOpen.CantTell, false));
             else
             {
                 _pendingApps.Add(app);
@@ -321,7 +328,7 @@ public sealed class ToolClosing
         if (facts.EndWaits) _waitsSince = at;
         else if (at - _waitsSince >= ClosingRules.ReportWait)
         {
-            _left.AddRange(_waiting);
+            _left.AddRange(_waiting.Select(w => (w.Tool, w.Why, false)));
             _waiting.Clear();
         }
         _pending.AddRange(ask);

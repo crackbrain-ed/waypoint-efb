@@ -75,4 +75,7 @@ public interface IAppWatch
 public interface IAppCloser
 {
     Task<ToolClosed> CloseAsync(AppRun run, CancellationToken ct);
+
+    /// <summary>Whether Windows must be asked for administrator rights before this run can be closed; null when not known. It only reads.</summary>
+    bool? NeedsRights(AppRun run) => null;
 }

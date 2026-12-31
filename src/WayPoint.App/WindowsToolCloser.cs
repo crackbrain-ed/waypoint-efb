@@ -14,12 +14,16 @@ public enum PostOutcome { Posted, Refused, Gone }
 /// <param name="ProcessOf">The id of the process a window belongs to; 0 for a window that is gone.</param>
 /// <param name="Higher">Whether the process runs above wayPoint's own level; null when unreadable.</param>
 internal sealed record WindowCalls(
-    Func<SafeProcessHandle, string?> PathOf, Func<nint, PostOutcome> Post, Func<nint, int> ProcessOf, Func<SafeProcessHandle, bool?> Higher);
+    Func<SafeProcessHandle, string?> PathOf, Func<nint, PostOutcome> Post, Func<nint, int> ProcessOf, Func<SafeProcessHandle, bool?> Higher)
+{
+    /// <summary>Whether the process runs as administrator and wayPoint does not; null when Windows doesn't say.</summary>
+    public Func<SafeProcessHandle, bool?> NeedsRights { get; init; } = ToolProcess.NeedsRights;
+}
 
 /// <summary>
 /// Asks a tool's windows to close, as pressing X does. It ends no process, types nothing and answers no question: a
 /// tool that stays open is left open with the reason. The only file with the window calls. A tool that runs as
-/// administrator, whose close Windows refused, is handed to Windows' own close, which Windows asks the pilot about.
+/// administrator, whose close Windows refused, is handed to wayPoint's helper, which Windows asks the pilot about.
 /// </summary>
 public sealed class WindowsToolCloser : IToolCloser, IAppCloser
 {
@@ -37,7 +41,7 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
         WindowsElevatedClose elevated)
         : this(kind, programs, answerWait, clock, null, elevated) { }
 
-    /// <param name="elevated">Windows' own close for a tool that runs as administrator; without it such a tool is left open.</param>
+    /// <param name="elevated">The helper's close for a tool that runs as administrator; without it such a tool is left open.</param>
     internal WindowsToolCloser(SimSourceKind kind, ProgramList programs, TimeSpan answerWait, TimeProvider clock,
         WindowCalls? calls, WindowsElevatedClose? elevated = null)
     {
@@ -86,6 +90,31 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
         catch (ArgumentException) { return new(CloseResult.NotRunning); }
     }
 
+    public bool? NeedsRights(string tool, string? executable)
+    {
+        if (!_programs.Closable.Contains(tool) || _programs.ProcessName(tool) is not { } name || executable is null) return null;
+        var processes = Process.GetProcessesByName(name);
+        try
+        {
+            var seen = processes.Select(p => RightsOf(p.Id, null, executable)).ToList();
+            return seen.Contains(true) ? true : seen.Count == 0 || seen.Contains(null) ? null : false;
+        }
+        finally
+        {
+            foreach (var process in processes) process.Dispose();
+        }
+    }
+
+    public bool? NeedsRights(AppRun run) => RightsOf(run.ProcessId, run.MadeAt, run.Path);
+
+    /// <summary>The look, only at the very process that may be asked to close.</summary>
+    private bool? RightsOf(int id, long? madeAt, string executable)
+    {
+        using var handle = ToolProcess.Open(id, out _);
+        if (handle.IsInvalid || ToolProcess.Ended(handle) || (madeAt is { } made && ToolProcess.MadeAt(handle) != made)) return null;
+        return _calls.PathOf(handle) is { } path && ToolProcess.SamePath(path, executable) ? _calls.NeedsRights(handle) : null;
+    }
+
     private async Task<ToolClosed> One(Process process, string? executable, CancellationToken ct)
     {
         // Held to the end, so the process id can't pass to another program between the check and the post.
@@ -101,6 +130,8 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
         if (!ToolProcess.SamePath(path, executable))
             return new(CloseResult.LeftOpen, LeftOpen.OtherPlace);
 
+        // Looked at again on the very process: it may have been started anew, with or without rights, since the countdown.
+        var administrator = _calls.NeedsRights(handle) == true;
         // Listed once: a question that appears later is never touched.
         var (windows, asking) = ToolProcess.Windows(process, _calls.ProcessOf);
         LeftOpen? why = asking ? LeftOpen.Asking : windows.Count == 0 ? LeftOpen.NoWindow : null;
@@ -118,6 +149,7 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
             {
                 ElevatedAnswer.Asked => null,
                 ElevatedAnswer.Declined => LeftOpen.Declined,
+                ElevatedAnswer.NoHelper => LeftOpen.NoHelper,
                 _ => LeftOpen.Refused,
             };
         }
@@ -126,7 +158,7 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
         var from = _clock.GetTimestamp();
         while (!ToolProcess.Ended(handle))
         {
-            if (_clock.GetElapsedTime(from) >= _answerWait) return new(CloseResult.LeftOpen, why ?? LeftOpen.StillOpen);
+            if (_clock.GetElapsedTime(from) >= _answerWait) return new(CloseResult.LeftOpen, why ?? LeftOpen.StillOpen) { Administrator = administrator };
             await Task.Delay(Look, _clock, ct);
         }
         return new(CloseResult.Closed);

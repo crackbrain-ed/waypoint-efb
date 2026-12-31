@@ -296,7 +296,7 @@ public sealed record Services(
         var networks = PluginNetwork.Of(plugins, TimeProvider.System);
         var reads = PluginPlans.Of(plugins);
         var member = networks(network);
-        var elevated = new WindowsElevatedClose(o.Sim, log);
+        var elevated = new WindowsElevatedClose(o.Sim, allowed: () => false, log);
         var closer = new WindowsToolCloser(o.Sim, programs, ClosingRules.AnswerWait, TimeProvider.System, elevated);
         var starter = new WindowsToolStarter(o.Sim, programs, detector.Executable, new WindowsSimStart(o.Sim));
         var sources = new WindowsAppSources(o.Sim);

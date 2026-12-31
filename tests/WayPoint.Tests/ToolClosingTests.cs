@@ -29,6 +29,7 @@ public sealed class ToolClosingTests
         public double At { get; private set; }
         public Dictionary<string, bool?> Apps { get; } = [];
         public List<string> AskedApps { get; } = [];
+        public List<string> Administrators { get; } = [];
 
         public IReadOnlyList<string> Turn(double after = 1)
         {
@@ -37,6 +38,7 @@ public sealed class ToolClosingTests
             var ask = Closing.Step(new(On ? ToClose : [], On || Apps.Count > 0, Msfs, OffBlocks, Running, Guards(Pegasus, Proven))
             {
                 SimLinked = Linked, EndWaits = EndWaits, AppsToClose = Apps.Keys.ToList(), AppsRunning = new Dictionary<string, bool?>(Apps),
+                Administrators = [.. Administrators], AdministratorApps = [.. Administrators],
             }, TimeSpan.FromSeconds(At));
             Asked.AddRange(ask);
             AskedApps.AddRange(Closing.TakeApps());
@@ -65,6 +67,30 @@ public sealed class ToolClosingTests
             Closing.Answered(View!.Round, tool, new(result, why));
             if (result != CloseResult.LeftOpen) Running[tool] = false;
         }
+    }
+
+    [Fact]
+    public void The_countdown_names_what_the_last_look_saw_and_the_end_what_the_close_saw()
+    {
+        var w = new World { Apps = { ["app"] = true } };
+        w.Exit();
+        w.Turns(3);
+        Assert.Null(w.View!.Administrator);
+        w.Administrators.AddRange([Sky, "app", "notToClose"]);
+        w.Turn();
+        Assert.Equal([(Sky, false), ("app", true)], w.View!.Administrator!.Select(a => (a.Id, a.App)));
+        // Started anew without rights, and another one with them.
+        w.Administrators.Clear();
+        w.Administrators.Add(Pilot);
+        w.Turn();
+        Assert.Equal([Pilot], w.View!.Administrator!.Select(a => a.Id));
+        w.Turns(30);
+        Assert.Null(w.View!.Administrator);
+        var round = w.View.Round;
+        w.Closing.Answered(round, Sky, new(CloseResult.LeftOpen, LeftOpen.Refused) { Administrator = true });
+        w.Closing.Answered(round, Pilot, new(CloseResult.LeftOpen, LeftOpen.Refused));
+        w.Closing.AnsweredApp(round, "app", new(CloseResult.LeftOpen, LeftOpen.Declined) { Administrator = true });
+        Assert.Equal([(Sky, true), (Pilot, false), ("app", true)], w.View!.Tools.Select(t => (t.Id, t.Administrator)));
     }
 
     [Theory]

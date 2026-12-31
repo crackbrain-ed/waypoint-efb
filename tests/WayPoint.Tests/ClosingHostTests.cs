@@ -16,6 +16,9 @@ internal sealed class NotingCloser : IToolCloser
 {
     public List<(string Tool, string? Executable)> Asked { get; } = [];
     public Func<string, ToolClosed> Answer { get; set; } = _ => new(CloseResult.Closed);
+    /// <summary>What a look says of a tool's rights; null: not known.</summary>
+    public Func<string, bool?> Rights { get; set; } = _ => null;
+    public bool? NeedsRights(string tool, string? executable) => Rights(tool);
     /// <summary>While set, an asked tool has not answered.</summary>
     public TaskCompletionSource? Held { get; set; }
 
@@ -107,6 +110,23 @@ public sealed class ClosingHostTests
         Assert.Null(await Closing(host));
         // Nothing of Pegasus, which is not ticked, was read.
         Assert.Equal(0, tools.Pegasus.Reads);
+    }
+
+    [Fact]
+    public async Task The_page_is_sent_which_apps_were_seen_to_run_as_administrator()
+    {
+        var tools = new Tooling { Closer = { Rights = t => t == ProgramId.VPilot ? true : null, Answer = t => new(CloseResult.LeftOpen, LeftOpen.Refused) { Administrator = t == ProgramId.VPilot } } };
+        await using var host = await Host.Start(new QuietSource(), closing: tools.Parts);
+        await On(host);
+        await Gone(host, tools);
+        await Countdown(host, tools, 2);
+        var seen = Assert.Single((await Closing(host))!.Value.GetProperty("administrator").EnumerateArray());
+        Assert.Equal(ProgramId.VPilot, seen.GetProperty("id").GetString());
+        await Countdown(host, tools, 28);
+        var left = (await Closing(host))!.Value;
+        Assert.False(left.TryGetProperty("administrator", out _));
+        Assert.Equal([ProgramId.VPilot], left.GetProperty("tools").EnumerateArray().Where(t => t.TryGetProperty("administrator", out var is_) && is_.GetBoolean())
+            .Select(t => t.GetProperty("id").GetString()));
     }
 
     [Fact]
