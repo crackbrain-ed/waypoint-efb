@@ -64,5 +64,9 @@
   {"name":"PUSHBACK ATTACHED","unit":"bool","read":"every second","optional":true,"from":0,"to":1,"field":"PushbackAttached"},
   {"name":"PUSHBACK STATE","unit":"enum","read":"every second","optional":true,"from":0,"to":3,"field":"PushbackState"},
   {"name":"VELOCITY BODY Z","unit":"knots","read":"every second","optional":true,"from":-2000,"to":2000,"field":"ForwardSpeed"},
-  {"name":"PLANE HEADING DEGREES TRUE","unit":"degrees","read":"every second","optional":true,"from":-360,"to":360,"field":"HeadingTrue"}
+  {"name":"PLANE HEADING DEGREES TRUE","unit":"degrees","read":"every second","optional":true,"from":-360,"to":360,"field":"HeadingTrue"},
+  {"name":"TURB ENG N1:1","unit":"percent","read":"every second","optional":true,"from":0,"to":200,"field":"Thrust1"},
+  {"name":"TURB ENG N1:2","unit":"percent","read":"every second","optional":true,"from":0,"to":200,"field":"Thrust2"},
+  {"name":"TURB ENG N1:3","unit":"percent","read":"every second","optional":true,"from":0,"to":200,"field":"Thrust3"},
+  {"name":"TURB ENG N1:4","unit":"percent","read":"every second","optional":true,"from":0,"to":200,"field":"Thrust4"}
 ]
