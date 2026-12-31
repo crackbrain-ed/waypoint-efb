@@ -81,6 +81,7 @@ public sealed class EndKeptTests : EndRunsSetUp
         Look(20, Looks.Empty.Told());
         Assert.Equal(["Disconnect"], _acts);
         Assert.NotNull(Kept.Client!.OffAt);
+        Assert.Equal((_id, null), (Now.Flight!.Id, Now.Flight.StartedAgainAt));
         // Nothing is left of it.
         Again();
         Assert.Null(_session.FlightId);
@@ -124,23 +125,45 @@ public sealed class EndKeptTests : EndRunsSetUp
         Assert.Equal((0, null), (_acts.Count, Leave?.Countdown));
     }
 
+    [Fact]
+    public void With_the_client_closed_while_wayPoint_was_away_no_step_is_left_to_name_the_restart()
+    {
+        Land(scenario: Tools.SimBriefVatsim);
+        Look(2, AtItsEnd);
+        Again();
+        Assert.Equal(_started, Now.Flight!.StartedAgainAt);
+        _client = new ClientState.None();
+        Look(2, AtItsEnd);
+        Assert.Equal((_id, null), (Now.Flight!.Id, Now.Flight.StartedAgainAt));
+    }
+
     [Theory]
     [InlineData("put away")]
     [InlineData("another evening")]
+    [InlineData("the clock set back")]
     [InlineData("another place")]
+    [InlineData("MSFS started again")]
     public void What_is_no_longer_this_flights_end_does_not_go_on(string what)
     {
         Land(scenario: Tools.SimBriefVatsim);
         Look(2, AtItsEnd);
         if (what == "put away") Assert.Equal(CommandResult.Ok, _session.Done(_id, _now));
-        if (what == "another evening")
+        if (what is "another evening" or "the clock set back" or "MSFS started again")
         {
             _session.Shutdown(_now);
-            _now = _now.AddHours(3);
+            var began = _now.AddHours(-4);
+            if (what == "MSFS started again")
+            {
+                var file = _store.Load(_id)!;
+                file.State.SimStartedAt = began;
+                _store.Save(new(file, [], [], []));
+                began = _now;
+            }
+            _now = what == "another evening" ? _now.AddHours(3) : what == "the clock set back" ? _now.AddDays(-1) : _now;
             _store.Dispose();
             _store = QuickStore.Open(_folder.Db);
             _session = Open();
-            _session.Handle(new SimConnected(_now, "Example sim"));
+            _session.Handle(new SimConnected(_now, "Example sim") { StartedAt = began });
         }
         else Again();
         if (what == "another place") _last = _last with { Latitude = _last.Latitude + 1 };
@@ -193,6 +216,7 @@ public sealed class EndKeptTests : EndRunsSetUp
     [InlineData("kept open")]
     [InlineData("a new Dispatch")]
     [InlineData("too long ago")]
+    [InlineData("the clock set back")]
     public void Apps_that_stay_open_stay_open_after_a_restart(string what)
     {
         Land();
@@ -207,9 +231,11 @@ public sealed class EndKeptTests : EndRunsSetUp
             Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysVatsim), _now));
             Assert.Equal(CommandResult.Ok, _session.Cancel(Id, _now));
         }
-        if (what != "too long ago") Assert.Equal(AppsAt.KeptOpen, Kept.Ended!.Apps!.Is);
-        Again(sim: false);
+        if (what is "kept open" or "a new Dispatch") Assert.Equal(AppsAt.KeptOpen, Kept.Ended!.Apps!.Is);
+        _session.Shutdown(_now);
         if (what == "too long ago") _now = _now.AddMinutes(31);
+        if (what == "the clock set back") _now = _now.AddDays(-1);
+        Again(sim: false);
         Closing(60);
         Assert.Empty(_closed);
     }
@@ -231,6 +257,35 @@ public sealed class EndKeptTests : EndRunsSetUp
         Again(sim: false);
         Closing(60);
         Assert.Equal((2, EndSaid.NoReport), (_closed.Count, Kept.EndAnswer!.Said));
+    }
+
+    [Theory]
+    [InlineData(EndSaid.SendIt, false)]
+    [InlineData(EndSaid.SendIt, true)]
+    [InlineData(EndSaid.NoReport, false)]
+    [InlineData(EndSaid.NoReport, true)]
+    public void Answered_after_MSFS_closed_the_flight_comes_back_on_its_stand(EndSaid said, bool closed)
+    {
+        Land("returned-flight");
+        Closing(1);
+        MsfsCloses();
+        Closing(40);
+        Assert.Equal(CommandResult.Ok, _session.AnswerEnd(_id, said, _now));
+        if (closed && said == EndSaid.SendIt) Assert.Equal(CommandResult.Ok, _session.ReportSent(_id, _now));
+        if (closed) Closing(40);
+        Assert.Equal((true, closed ? AppsAt.Closed : AppsAt.Open), (Kept.Ended!.OnStand, Kept.Ended.Apps!.Is));
+        Again(sim: false);
+        var open = said == EndSaid.SendIt && !closed;
+        Assert.Equal((_id, false, open, open), (Now.Flight!.Id, Now.Flight.Closed, _session.EndWaits, Now.Flight.Report is not null));
+        Closing(60);
+        Look(10, AtItsEnd);
+        Assert.Equal((open ? 0 : 2, 0), (_closed.Count, _acts.Count));
+        // The client is still connected as this flight, and the page's way on takes it off.
+        Assert.Equal(!open, Now.Flight!.DisconnectsOnNext);
+        if (!open) return;
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(_id, _now));
+        Closing(40);
+        Assert.Equal([Sky, Pega], _closed);
     }
 
     [Theory, InlineData(true), InlineData(false)]

@@ -5,7 +5,7 @@ import { answers, homeNotes } from '../../insightsHome.ts';
 import type { Debrief, Snapshot } from '../../state.ts';
 import { storedFlight } from '../../storedFlight.ts';
 import { isOnline } from '../../viewModel.ts';
-import { durationText, formatNumber, formatTime } from '../../wire/format.ts';
+import { formatNumber, formatTime } from '../../wire/format.ts';
 import { READ_AGAIN } from '../../phrases.ts';
 import { say } from '../../wire/names.ts';
 import { live } from '../../wire/select.ts';
