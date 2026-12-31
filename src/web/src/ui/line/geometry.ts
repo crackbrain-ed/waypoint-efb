@@ -368,7 +368,7 @@ function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge
     }
   }
   // The largest aircraft is whole also at the top of a short leg.
-  if (leg) tall = clamp(ground - leg.plane * usual(width) * 1.25 * TAIL, 0, tall);
+  if (leg) tall = clamp((ground - leg.plane * usual(width) * 1.25 * TAIL) / Math.max(height01(now.from), height01(now.to), 0.01), 0, tall);
   const framed = (frame: Frame): View => {
     const px = width / (frame.to - frame.from), fadesIn = first < frame.from, fadesOut = last > frame.to;
     return {
