@@ -28,11 +28,16 @@ internal static class ToolProcess
 
     public static bool Ended(SafeProcessHandle handle) => WaitForSingleObject(handle, 0) == 0;
 
-    public static string? PathOf(SafeProcessHandle handle)
+    public static string? PathOf(SafeProcessHandle handle) => ImageOf(handle, 0);
+
+    /// <summary>The same file by Windows' own device name, which no drive letter of one sign-in can turn elsewhere.</summary>
+    public static string? DevicePathOf(SafeProcessHandle handle) => ImageOf(handle, 1);
+
+    private static string? ImageOf(SafeProcessHandle handle, uint flags)
     {
         var text = new StringBuilder(32 * 1024);
         var size = text.Capacity;
-        return QueryFullProcessImageName(handle, 0, text, ref size) ? text.ToString() : null;
+        return QueryFullProcessImageName(handle, flags, text, ref size) ? text.ToString() : null;
     }
 
     public static bool SamePath(string one, string other) =>
