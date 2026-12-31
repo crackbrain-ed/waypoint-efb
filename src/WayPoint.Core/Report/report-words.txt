@@ -1181,6 +1181,7 @@ ttf
 tue
 turbulence
 turn
+turned
 twice
 twin
 two

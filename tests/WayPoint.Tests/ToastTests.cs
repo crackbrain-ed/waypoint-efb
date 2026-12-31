@@ -389,19 +389,28 @@ public class ToastTests
         Assert.Empty(Started(Quiet()).Rules.Look(stopped with { Flight = stopped.Flight! with { Asks = [.. stopped.Flight.Asks.Select(a => a with { StoppedByPilot = true })] } }, AllOn, false));
     }
 
+    /// <summary>A locked screen shows it, so it has no callsign; and with the ask for the report open it is still the only one.</summary>
     [Theory]
-    [InlineData("Parked at XEXC, not XEXB.")]
-    [InlineData("Parked away from any airport.")]
-    public void A_flight_parked_elsewhere_is_told_once_with_the_press_that_ends_it(string where)
+    [InlineData(EndWhy.Diverted, true, "XEXC", "Send the report?", "You landed at XEXC, not at XEXB. Until you answer, nothing is sent.")]
+    [InlineData(EndWhy.Returned, true, "XEXA", "Send the report?", "You turned back to XEXA. Until you answer, nothing is sent.")]
+    [InlineData(EndWhy.AwayFromAirport, false, null, "End this flight?", "You landed away from any airport. Until you answer, nothing is closed or disconnected.")]
+    [InlineData(EndWhy.LandingUnseen, true, "XEXB", "Send the report?", "Until you answer, nothing is sent, closed or disconnected.")]
+    public void The_question_at_the_end_is_told_once_without_the_callsign_and_goes_with_any_answer(EndWhy why, bool asksReport, string? landed, string title, string body)
     {
-        var parked = Quiet() is var s ? s with { Flight = s.Flight! with { StaysOpen = $"{where} The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing." } } : null!;
-        var (rules, sent) = Started(Quiet());
-        for (var i = 0; i < 2; i++) Apply(rules.Look(parked, AllOn, false), sent);
-        var toast = Assert.Single(sent.Shown);
-        Assert.Equal((ToastKind.NeedsYou, "This flight stays open", $"{where} When it is over, press End this flight under More."), (toast.Kind, toast.Title, toast.Body));
-        Assert.Equal($"{where} Open wayPoint.", Cards.Of(toast).Text);
-        Apply(rules.Look(Quiet(), AllOn, false), sent);
-        Assert.Equal([toast.Tag], sent.Hidden);
+        Snapshot With(EndQuestionView? end) => Connect(a => { a["id"] = "completePegasus"; a["title"] = "Complete the flight in Pegasus"; }) is var s
+            ? s with { Flight = s.Flight! with { StaysOpen = "Parked at XEXC, not XEXB.", EndQuestion = end } } : null!;
+        EndQuestionView asked = new(why, asksReport, false) { Landed = landed, Planned = "XEXB", Tracker = "Pegasus" };
+        foreach (var after in new[] { asked with { Later = true }, asked with { SendItAt = DateTimeOffset.UnixEpoch } })
+        {
+            var (rules, sent) = Started(Quiet());
+            for (var i = 0; i < 2; i++) Apply(rules.Look(With(asked), AllOn, false), sent);
+            var toast = Assert.Single(sent.Shown);
+            Assert.Equal((ToastKind.NeedsYou, title, body), (toast.Kind, toast.Title, toast.Body));
+            Assert.DoesNotContain(With(null).Flight!.Values!.Callsign!.Value!, $"{toast.Title} {toast.Body} {Cards.Of(toast)}");
+            Apply(rules.Look(With(after), AllOn, false), sent);
+            Assert.Equal([toast.Tag], sent.Hidden);
+            Assert.Single(sent.Shown);
+        }
     }
 
     private static Snapshot Alerted(params FlightAlert[] alerts) => Quiet() is { } s ? s with { Flight = s.Flight! with { Alerts = alerts } } : null!;

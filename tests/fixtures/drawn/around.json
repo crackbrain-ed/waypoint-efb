@@ -38,6 +38,10 @@
   "backup.notice",
   "close.count",
   "crash.ask",
+  "deb.air",
+  "deb.block",
+  "deb.land",
+  "deb.report",
   "dis.apps",
   "dis.apps.failed",
   "dis.apps.row",
@@ -217,6 +221,10 @@
   "emg.next",
   "emg.sign",
   "emg.turn",
+  "end.disconnect",
+  "end.later",
+  "end.noReport",
+  "end.sendIt",
   "evt.open",
   "evt.site",
   "first.done",
@@ -364,8 +372,8 @@
   ]
  },
  "scenes": {
-  "pc": 509,
-  "device": 529,
+  "pc": 513,
+  "device": 533,
   "book": 0
  }
 }

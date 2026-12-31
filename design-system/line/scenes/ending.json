@@ -1,0 +1,2713 @@
+{
+ "asked": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "Taxi in",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:50Z",
+   "old": false
+  },
+  "net": {
+   "state": "online",
+   "text": "On VATSIM",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "hand",
+   "words": "You landed at XEXC, not at XEXB. Send the report?",
+   "second": "Until you answer, nothing is sent, closed or disconnected.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "note": {
+   "quiet": {
+    "press": "end.disconnect",
+    "label": "Disconnect vPilot now",
+    "icon": "x",
+    "disabled": false
+   },
+   "answers": [
+    {
+     "press": "end.sendIt",
+     "label": "Send it in Pegasus",
+     "icon": "external",
+     "disabled": false
+    },
+    {
+     "press": "end.noReport",
+     "label": "No report",
+     "icon": "skipped",
+     "disabled": false
+    }
+   ],
+   "outs": {
+    "on": [],
+    "without": [
+     {
+      "press": "end.later",
+      "label": "Later",
+      "icon": "clock",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
+  },
+  "lead": {
+   "wire": "deb.land",
+   "label": "Landing",
+   "tag": {
+    "wire": "deb.land",
+    "text": "good",
+    "muted": false
+   },
+   "figure": "1.24",
+   "unit": "G, 150 ft/min",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "deb.air",
+    "label": "Air time",
+    "under": {
+     "wire": "deb.air",
+     "text": "1 min over plan"
+    },
+    "figure": "0:36",
+    "unit": "h",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "deb.block",
+    "label": "Block time",
+    "under": {
+     "wire": "deb.block",
+     "text": "2 min over plan"
+    },
+    "figure": "0:46",
+    "unit": "h",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "deb.report",
+    "label": "Report",
+    "figure": "Not sent",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   }
+  ],
+  "menu": [],
+  "lists": {
+   "deb.land": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "air.flaps",
+      "label": "Flaps",
+      "text": "Position 3 of 5"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the flaps are read",
+      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.touch.limit",
+      "label": "Limit",
+      "text": "Hard from 1.75 G, a general limit: wayPoint has no figure for this type."
+     },
+     {
+      "wire": "more.touch.wind",
+      "label": "Wind at touchdown",
+      "text": "250°, 10 kt"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, recorded by wayPoint at touchdown, 6 min ago"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
+     },
+     {
+      "wire": "more.method",
+      "label": "Beside other apps",
+      "text": "Your airline's tracker may show a different figure: it measures in its own way."
+     }
+    ]
+   },
+   "deb.air": {
+    "title": "Air time",
+    "rows": [
+     {
+      "wire": "more.airTime",
+      "label": "Air time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "From the take-off to the landing, as wayPoint saw them."
+     }
+    ]
+   },
+   "deb.block": {
+    "title": "Block time",
+    "rows": [
+     {
+      "wire": "more.airTime",
+      "label": "Block time",
+      "text": "44 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
+     }
+    ]
+   },
+   "deb.report": {
+    "title": "Report",
+    "rows": [
+     {
+      "wire": "deb.report",
+      "label": "Not sent",
+      "text": "wayPoint sends nothing before you say so."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "gateOut": {
+    "title": "Parked",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "4 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:07Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:19Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:44Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "1 min late"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "34",
+      "tag": "plan"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "5 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:49Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "2 min late"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "gateOut",
+     "at": -1,
+     "icon": "stand",
+     "label": "Parked",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 1,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 2,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 5.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    },
+    {
+     "id": "turn",
+     "at": 9.1,
+     "icon": "divert",
+     "label": "Diverted",
+     "note": null,
+     "time": null,
+     "state": "done",
+     "above": true
+    },
+    {
+     "id": "ld",
+     "at": 12.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": "XEXC",
+     "time": "10:44Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiIn",
+     "at": 13.5,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "on",
+     "at": 15.5,
+     "icon": "on-blocks",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:49Z",
+     "state": "at"
+    }
+   ],
+   "start": -1,
+   "own": "on",
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3.387755102040817,
+     0.3469387755102041
+    ],
+    [
+     5.4,
+     1
+    ],
+    [
+     7.511111111111111,
+     1
+    ],
+    [
+     8.739393939393938,
+     1
+    ],
+    [
+     9.199999999999998,
+     1
+    ],
+    [
+     10.79310344827586,
+     0.3469387755102041
+    ],
+    [
+     11.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     12.500000000000002,
+     0
+    ],
+    [
+     15.500000000000002,
+     0
+    ]
+   ],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -1,
+     "to": 15.5,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 15.5,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -1.3,
+    "to": 19.700000000000003,
+    "rise": 1.05,
+    "part": "whole"
+   },
+   "branches": [
+    {
+     "at": 9.1,
+     "heights": [
+      [
+       12.5,
+       0
+      ]
+     ]
+    }
+   ],
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line, diverted to XEXC, 0 NM to go",
+  "list": [
+   "The aircraft is here: On blocks"
+  ],
+  "around": {
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": false,
+   "airports": [],
+   "events": {
+    "from": null,
+    "to": null
+   },
+   "modes": {}
+  }
+ },
+ "noReport": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "Taxi in",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:50Z",
+   "old": false
+  },
+  "net": {
+   "state": "online",
+   "text": "On VATSIM",
+   "work": true
+  },
+  "sentence": {
+   "tone": "turn",
+   "icon": "hand",
+   "words": "You landed at XEXC, not at XEXB. End this flight?",
+   "second": "Until you answer, nothing is closed or disconnected.",
+   "tag": "Your turn",
+   "work": true
+  },
+  "note": {
+   "quiet": {
+    "press": "end.disconnect",
+    "label": "Disconnect vPilot now",
+    "icon": "x",
+    "disabled": false
+   },
+   "answers": [
+    {
+     "press": "more.end",
+     "label": "End this flight",
+     "icon": "check",
+     "disabled": false
+    }
+   ],
+   "outs": {
+    "on": [],
+    "without": [
+     {
+      "press": "end.later",
+      "label": "Later",
+      "icon": "clock",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
+  },
+  "lead": {
+   "wire": "deb.land",
+   "label": "Landing",
+   "tag": {
+    "wire": "deb.land",
+    "text": "good",
+    "muted": false
+   },
+   "figure": "1.24",
+   "unit": "G, 150 ft/min",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "deb.air",
+    "label": "Air time",
+    "under": {
+     "wire": "deb.air",
+     "text": "1 min over plan"
+    },
+    "figure": "0:36",
+    "unit": "h",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "deb.block",
+    "label": "Block time",
+    "under": {
+     "wire": "deb.block",
+     "text": "2 min over plan"
+    },
+    "figure": "0:46",
+    "unit": "h",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   }
+  ],
+  "menu": [],
+  "lists": {
+   "deb.land": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "air.flaps",
+      "label": "Flaps",
+      "text": "Position 3 of 5"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the flaps are read",
+      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.touch.limit",
+      "label": "Limit",
+      "text": "Hard from 1.75 G, a general limit: wayPoint has no figure for this type."
+     },
+     {
+      "wire": "more.touch.wind",
+      "label": "Wind at touchdown",
+      "text": "250°, 10 kt"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, recorded by wayPoint at touchdown, 6 min ago"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
+     },
+     {
+      "wire": "more.method",
+      "label": "Beside other apps",
+      "text": "Your airline's tracker may show a different figure: it measures in its own way."
+     }
+    ]
+   },
+   "deb.air": {
+    "title": "Air time",
+    "rows": [
+     {
+      "wire": "more.airTime",
+      "label": "Air time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "From the take-off to the landing, as wayPoint saw them."
+     }
+    ]
+   },
+   "deb.block": {
+    "title": "Block time",
+    "rows": [
+     {
+      "wire": "more.airTime",
+      "label": "Block time",
+      "text": "44 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "gateOut": {
+    "title": "Parked",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "4 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:07Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:19Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:44Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "1 min late"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "34",
+      "tag": "plan"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "5 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:49Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "2 min late"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "gateOut",
+     "at": -1,
+     "icon": "stand",
+     "label": "Parked",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 1,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 2,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 5.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    },
+    {
+     "id": "turn",
+     "at": 9.1,
+     "icon": "divert",
+     "label": "Diverted",
+     "note": null,
+     "time": null,
+     "state": "done",
+     "above": true
+    },
+    {
+     "id": "ld",
+     "at": 12.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": "XEXC",
+     "time": "10:44Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiIn",
+     "at": 13.5,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "on",
+     "at": 15.5,
+     "icon": "on-blocks",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:49Z",
+     "state": "at"
+    }
+   ],
+   "start": -1,
+   "own": "on",
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3.387755102040817,
+     0.3469387755102041
+    ],
+    [
+     5.4,
+     1
+    ],
+    [
+     7.511111111111111,
+     1
+    ],
+    [
+     8.739393939393938,
+     1
+    ],
+    [
+     9.199999999999998,
+     1
+    ],
+    [
+     10.79310344827586,
+     0.3469387755102041
+    ],
+    [
+     11.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     12.500000000000002,
+     0
+    ],
+    [
+     15.500000000000002,
+     0
+    ]
+   ],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -1,
+     "to": 15.5,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 15.5,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -1.3,
+    "to": 19.700000000000003,
+    "rise": 1.05,
+    "part": "whole"
+   },
+   "branches": [
+    {
+     "at": 9.1,
+     "heights": [
+      [
+       12.5,
+       0
+      ]
+     ]
+    }
+   ],
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line, diverted to XEXC, 0 NM to go",
+  "list": [
+   "The aircraft is here: On blocks"
+  ],
+  "around": {
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": false,
+   "airports": [],
+   "events": {
+    "from": null,
+    "to": null
+   },
+   "modes": {}
+  }
+ },
+ "folded": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "Taxi in",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:50Z",
+   "old": false
+  },
+  "net": {
+   "state": "online",
+   "text": "On VATSIM",
+   "work": true
+  },
+  "sentence": {
+   "tone": "plain",
+   "icon": "clock",
+   "words": "The report waits for your answer.",
+   "work": true
+  },
+  "note": {
+   "quiet": {
+    "press": "end.disconnect",
+    "label": "Disconnect vPilot now",
+    "icon": "x",
+    "disabled": false
+   },
+   "outs": {
+    "on": [
+     {
+      "press": "end.sendIt",
+      "label": "Send it in Pegasus",
+      "icon": "external",
+      "disabled": false
+     }
+    ],
+    "without": [
+     {
+      "press": "end.noReport",
+      "label": "No report",
+      "icon": "skipped",
+      "disabled": false
+     }
+    ],
+    "stop": []
+   }
+  },
+  "lead": {
+   "wire": "deb.land",
+   "label": "Landing",
+   "tag": {
+    "wire": "deb.land",
+    "text": "good",
+    "muted": false
+   },
+   "figure": "1.24",
+   "unit": "G, 150 ft/min",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "deb.air",
+    "label": "Air time",
+    "under": {
+     "wire": "deb.air",
+     "text": "1 min over plan"
+    },
+    "figure": "0:36",
+    "unit": "h",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "deb.block",
+    "label": "Block time",
+    "under": {
+     "wire": "deb.block",
+     "text": "2 min over plan"
+    },
+    "figure": "0:46",
+    "unit": "h",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "deb.report",
+    "label": "Report",
+    "figure": "Not sent",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   }
+  ],
+  "menu": [],
+  "lists": {
+   "deb.land": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "air.flaps",
+      "label": "Flaps",
+      "text": "Position 3 of 5"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the flaps are read",
+      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.touch.limit",
+      "label": "Limit",
+      "text": "Hard from 1.75 G, a general limit: wayPoint has no figure for this type."
+     },
+     {
+      "wire": "more.touch.wind",
+      "label": "Wind at touchdown",
+      "text": "250°, 10 kt"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, recorded by wayPoint at touchdown, 6 min ago"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
+     },
+     {
+      "wire": "more.method",
+      "label": "Beside other apps",
+      "text": "Your airline's tracker may show a different figure: it measures in its own way."
+     }
+    ]
+   },
+   "deb.air": {
+    "title": "Air time",
+    "rows": [
+     {
+      "wire": "more.airTime",
+      "label": "Air time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "From the take-off to the landing, as wayPoint saw them."
+     }
+    ]
+   },
+   "deb.block": {
+    "title": "Block time",
+    "rows": [
+     {
+      "wire": "more.airTime",
+      "label": "Block time",
+      "text": "44 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
+     }
+    ]
+   },
+   "deb.report": {
+    "title": "Report",
+    "rows": [
+     {
+      "wire": "deb.report",
+      "label": "Not sent",
+      "text": "wayPoint sends nothing before you say so."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "gateOut": {
+    "title": "Parked",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "4 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:07Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:19Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:44Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "1 min late"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "34",
+      "tag": "plan"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "5 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:49Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "2 min late"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "gateOut",
+     "at": -1,
+     "icon": "stand",
+     "label": "Parked",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 1,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 2,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 5.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    },
+    {
+     "id": "turn",
+     "at": 9.1,
+     "icon": "divert",
+     "label": "Diverted",
+     "note": null,
+     "time": null,
+     "state": "done",
+     "above": true
+    },
+    {
+     "id": "ld",
+     "at": 12.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": "XEXC",
+     "time": "10:44Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiIn",
+     "at": 13.5,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "on",
+     "at": 15.5,
+     "icon": "on-blocks",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:49Z",
+     "state": "at"
+    }
+   ],
+   "start": -1,
+   "own": "on",
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3.387755102040817,
+     0.3469387755102041
+    ],
+    [
+     5.4,
+     1
+    ],
+    [
+     7.511111111111111,
+     1
+    ],
+    [
+     8.739393939393938,
+     1
+    ],
+    [
+     9.199999999999998,
+     1
+    ],
+    [
+     10.79310344827586,
+     0.3469387755102041
+    ],
+    [
+     11.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     12.500000000000002,
+     0
+    ],
+    [
+     15.500000000000002,
+     0
+    ]
+   ],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -1,
+     "to": 15.5,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 15.5,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -1.3,
+    "to": 19.700000000000003,
+    "rise": 1.05,
+    "part": "whole"
+   },
+   "branches": [
+    {
+     "at": 9.1,
+     "heights": [
+      [
+       12.5,
+       0
+      ]
+     ]
+    }
+   ],
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line, diverted to XEXC, 0 NM to go",
+  "list": [
+   "The aircraft is here: On blocks"
+  ],
+  "around": {
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": false,
+   "airports": [],
+   "events": {
+    "from": null,
+    "to": null
+   },
+   "modes": {}
+  }
+ },
+ "unsaved": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "Taxi in",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:50Z",
+   "old": false
+  },
+  "net": {
+   "state": "online",
+   "text": "On VATSIM",
+   "work": true
+  },
+  "sentence": {
+   "tone": "failed",
+   "icon": "failed",
+   "words": "wayPoint can't save the flight.",
+   "second": "It keeps trying.",
+   "work": true
+  },
+  "questions": [
+   {
+    "key": "beside",
+    "sentence": {
+     "tone": "failed",
+     "icon": "failed",
+     "words": "wayPoint can't save the flight.",
+     "second": "It keeps trying.",
+     "work": true
+    },
+    "note": {
+     "outs": {
+      "on": [],
+      "without": [],
+      "stop": []
+     }
+    }
+   },
+   {
+    "key": "stage",
+    "sentence": {
+     "tone": "turn",
+     "icon": "hand",
+     "words": "You landed at XEXC, not at XEXB. Send the report?",
+     "second": "Until you answer, nothing is sent, closed or disconnected.",
+     "tag": "Your turn",
+     "work": true
+    },
+    "note": {
+     "quiet": {
+      "press": "end.disconnect",
+      "label": "Disconnect vPilot now",
+      "icon": "x",
+      "disabled": false
+     },
+     "answers": [
+      {
+       "press": "end.sendIt",
+       "label": "Send it in Pegasus",
+       "icon": "external",
+       "disabled": false
+      },
+      {
+       "press": "end.noReport",
+       "label": "No report",
+       "icon": "skipped",
+       "disabled": false
+      }
+     ],
+     "outs": {
+      "on": [],
+      "without": [
+       {
+        "press": "end.later",
+        "label": "Later",
+        "icon": "clock",
+        "disabled": false
+       }
+      ],
+      "stop": []
+     }
+    }
+   }
+  ],
+  "lead": {
+   "wire": "deb.land",
+   "label": "Landing",
+   "tag": {
+    "wire": "deb.land",
+    "text": "good",
+    "muted": false
+   },
+   "figure": "1.24",
+   "unit": "G, 150 ft/min",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "deb.air",
+    "label": "Air time",
+    "under": {
+     "wire": "deb.air",
+     "text": "1 min over plan"
+    },
+    "figure": "0:36",
+    "unit": "h",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "deb.block",
+    "label": "Block time",
+    "under": {
+     "wire": "deb.block",
+     "text": "2 min over plan"
+    },
+    "figure": "0:46",
+    "unit": "h",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "deb.report",
+    "label": "Report",
+    "figure": "Not sent",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [
+   {
+    "text": "Charts",
+    "press": "out.charts",
+    "href": "#",
+    "icon": "map",
+    "outside": "Opens in Navigraph Charts"
+   },
+   {
+    "text": "Radar",
+    "press": "net.track",
+    "icon": "target",
+    "outside": "Opens VATSIM Radar"
+   }
+  ],
+  "menu": [],
+  "lists": {
+   "deb.land": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "air.flaps",
+      "label": "Flaps",
+      "text": "Position 3 of 5"
+     },
+     {
+      "wire": "more.method",
+      "label": "How the flaps are read",
+      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.touch.limit",
+      "label": "Limit",
+      "text": "Hard from 1.75 G, a general limit: wayPoint has no figure for this type."
+     },
+     {
+      "wire": "more.touch.wind",
+      "label": "Wind at touchdown",
+      "text": "250°, 10 kt"
+     },
+     {
+      "wire": "more.source",
+      "label": "Read from",
+      "text": "the sim, recorded by wayPoint at touchdown, 6 min ago"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
+     },
+     {
+      "wire": "more.method",
+      "label": "Beside other apps",
+      "text": "Your airline's tracker may show a different figure: it measures in its own way."
+     }
+    ]
+   },
+   "deb.air": {
+    "title": "Air time",
+    "rows": [
+     {
+      "wire": "more.airTime",
+      "label": "Air time",
+      "text": "35 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "From the take-off to the landing, as wayPoint saw them."
+     }
+    ]
+   },
+   "deb.block": {
+    "title": "Block time",
+    "rows": [
+     {
+      "wire": "more.airTime",
+      "label": "Block time",
+      "text": "44 min",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
+     }
+    ]
+   },
+   "deb.report": {
+    "title": "Report",
+    "rows": [
+     {
+      "wire": "deb.report",
+      "label": "Not sent",
+      "text": "wayPoint sends nothing before you say so."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "gateOut": {
+    "title": "Parked",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "done"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Airport",
+      "text": "XEXA",
+      "tag": "plan"
+     }
+    ]
+   },
+   "off": {
+    "title": "Off blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:03Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "taxiOut": {
+    "title": "Taxi out",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "5 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "4 min"
+     }
+    ]
+   },
+   "to": {
+    "title": "Take-off",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:07Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "16",
+      "tag": "plan"
+     }
+    ]
+   },
+   "toc": {
+    "title": "Top of climb",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:19Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     }
+    ]
+   },
+   "ld": {
+    "title": "Landing",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:44Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "1 min late"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "not known"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Runway",
+      "text": "34",
+      "tag": "plan"
+     }
+    ]
+   },
+   "taxiIn": {
+    "title": "Taxi in",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "4 min"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "5 min"
+     }
+    ]
+   },
+   "on": {
+    "title": "On blocks",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Plan",
+      "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Actual",
+      "text": "10:49Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "2 min late"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "gateOut",
+     "at": -1,
+     "icon": "stand",
+     "label": "Parked",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "above": false,
+     "note": null,
+     "time": "10:03Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiOut",
+     "at": 1,
+     "icon": "stage-taxi-out",
+     "label": "Taxi out",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "to",
+     "at": 2,
+     "icon": "takeoff",
+     "label": "Take-off",
+     "above": false,
+     "note": null,
+     "time": "10:07Z",
+     "state": "done"
+    },
+    {
+     "id": "toc",
+     "at": 5.4,
+     "icon": "stage-cruise",
+     "label": "Top of climb",
+     "above": true,
+     "note": null,
+     "time": "10:19Z",
+     "state": "done"
+    },
+    {
+     "id": "turn",
+     "at": 9.1,
+     "icon": "divert",
+     "label": "Diverted",
+     "note": null,
+     "time": null,
+     "state": "done",
+     "above": true
+    },
+    {
+     "id": "ld",
+     "at": 12.5,
+     "icon": "landing",
+     "label": "Landing",
+     "above": false,
+     "note": "XEXC",
+     "time": "10:44Z",
+     "state": "done"
+    },
+    {
+     "id": "taxiIn",
+     "at": 13.5,
+     "icon": "stage-taxi-in",
+     "label": "Taxi in",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "done"
+    },
+    {
+     "id": "on",
+     "at": 15.5,
+     "icon": "on-blocks",
+     "label": "On blocks",
+     "above": false,
+     "note": null,
+     "time": "10:49Z",
+     "state": "at"
+    }
+   ],
+   "start": -1,
+   "own": "on",
+   "heights": [
+    [
+     0,
+     0
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     3.387755102040817,
+     0.3469387755102041
+    ],
+    [
+     5.4,
+     1
+    ],
+    [
+     7.511111111111111,
+     1
+    ],
+    [
+     8.739393939393938,
+     1
+    ],
+    [
+     9.199999999999998,
+     1
+    ],
+    [
+     10.79310344827586,
+     0.3469387755102041
+    ],
+    [
+     11.931034482758621,
+     0.12244897959183673
+    ],
+    [
+     12.500000000000002,
+     0
+    ],
+    [
+     15.500000000000002,
+     0
+    ]
+   ],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -1,
+     "to": 15.5,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 15.5,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -1.3,
+    "to": 19.700000000000003,
+    "rise": 1.05,
+    "part": "whole"
+   },
+   "branches": [
+    {
+     "at": 9.1,
+     "heights": [
+      [
+       12.5,
+       0
+      ]
+     ]
+    }
+   ],
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line, diverted to XEXC, 0 NM to go",
+  "list": [
+   "The aircraft is here: On blocks"
+  ],
+  "around": {
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": false,
+   "airports": [],
+   "events": {
+    "from": null,
+    "to": null
+   },
+   "modes": {}
+  }
+ }
+}

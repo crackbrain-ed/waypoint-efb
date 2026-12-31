@@ -18,6 +18,7 @@ import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
+import { hasPresses, StepNote, type StepPress } from '../../ui/base/StepNote.tsx';
 import { Value, type ValueProps } from '../../ui/base/Value.tsx';
 import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
 import { endOfLine } from '../../ui/line/geometry.ts';
@@ -34,13 +35,14 @@ import { useAircraftDrawing } from '../aircraftDrawing.ts';
 import { Head, HeadLines } from '../Frame.tsx';
 import { useAround } from '../fly/airports.tsx';
 import { stepWords } from '../fly/steps.ts';
+import { inOrder } from '../../stage/stepNote.ts';
 import { useNames } from '../logbook/useNames.ts';
 import type { PageProps } from '../registry.ts';
-import { drawSentence, useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
+import { drawSentence, sentenceProps, useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
 
 export const BACK = 'Back';
 /** Every press of this page whose refusal is said in the place of its sentence. */
-const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'deb.mute', 'deb.compare'];
+const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'fly.reportSent', 'end.sendIt', 'end.noReport', 'end.later', 'end.disconnect', 'deb.mute', 'deb.compare'];
 /** Done was refused because the report is open: the page asks, and that is the answer. */
 const REPORT_OPEN = 'report-open';
 const AGAIN = 5000;
@@ -98,7 +100,7 @@ function useSlots(rows: DebriefTop['rows']): Slot[] | null {
 function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debrief, top, again, onAsk, onSent }: PageProps & Omit<DebriefProps, keyof PageProps> & {
   debrief: Recorded | null; top: DebriefTop; again: () => void; onAsk: () => void; onSent: () => void;
 }) {
-  const slots = useSlots(top.rows), { values, picture, ways, asking } = top, { sentence, questions, buttons } = slots ? { ...top.rows, sentence: null } : top, now = nowOf(top.told), show = useContext(ToastContext), refused = useRefused(actions), running = useSyncExternalStore(actions.subscribe, actions.running);
+  const slots = useSlots(top.rows), { values, picture, ways, asking } = top, { sentence, questions, buttons } = slots ? { ...top.rows, sentence: top.ending && top.sentence } : top, now = nowOf(top.told), show = useContext(ToastContext), refused = useRefused(actions), running = useSyncExternalStore(actions.subscribe, actions.running);
   const send = actions.press as (id: SentId, args: unknown) => ReturnType<Actions['press']>, busy = (id: string) => running.some((r) => r.id === id);
   // A second press of a button would be refused after one that worked.
   const at = useRef(false), said = useRef<HTMLDivElement>(null), asks = useRef(false);
@@ -141,8 +143,12 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
     return { key, name: q?.sentence.text ?? '', sentence: gone ? <div className="wl-page-around__held"><div className="wl-page-around__held-was" aria-hidden="true">{drawSentence(gone.q.sentence, true)}</div><div className="wl-page-around__held-now">{words}</div></div> : words,
       presses: mine.map((b) => (gone ? <Button kind={b.kind} icon={b.icon ?? undefined} press={b.press} onPress={() => {}} gone key={b.press}>{b.label}</Button> : button(b, b.kind))) };
   });
-  const drawn = refused && !lost ? <Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>
-    : sentence && drawSentence(sentence, lost);
+  const pressOf = (b: StageButton): StepPress => ({ press: b.press, label: b.label, icon: b.icon, disabled: b.disabled, busy: busy(b.press), onPress: () => void press(b) });
+  const its = (all: StageButton[]) => all.filter((b) => may(b.press as SentId, place)).map(pressOf), order = top.ending && inOrder(top.ending.ways), [filled, quiet] = [buttons.filled, buttons.quiet].map((b) => (b ? its([b])[0] : null));
+  const note = order && { filled, quiet, answers: its(top.ending!.answers), outs: { on: its(order.on), without: its(order.without), stop: its(order.stop) } }, asks_ = note && sentence && <StepNote {...sentenceProps(sentence, lost)} {...note} part="words" />;
+  // The question stays with its presses under what was refused.
+  const drawn = refused && !lost ? <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{asks_}</>
+    : asks_ ?? (sentence && drawSentence(sentence, lost));
   // Without the core its own sentence says all that the line over the head would. Until it is drawn the line stands.
   const lines = useContext(HeadLines);
   return (
@@ -154,7 +160,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
           sentence: drawn && <div data-v="deb.say" ref={said} tabIndex={-1}>{drawn}</div>,
           asks: stand,
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
-          actions: own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
+          actions: note ? hasPresses(note, phone) && <StepNote {...note} part="presses" /> : own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
           moment,
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment ?? { flight, stage: 'kept' }} look={legTo(nodes, more.at)}
             steps={top.steps && { under: hangs, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
