@@ -33,6 +33,8 @@ public enum StepCase
     /// <summary>The flight did not end as planned, so the pilot is asked before anything of its end runs.</summary>
     NotAsPlanned,
     FlightNotFinished,
+    /// <summary>The tracker was waited for to run, and does not.</summary>
+    NotRunning,
 }
 
 /// <param name="Limit">How long the state lasts at most. Null: until something else ends it.</param>
@@ -245,7 +247,11 @@ public static class StepTable
             // Refreshed, and its ask still stands: the booking has not shown yet.
             Row(step, step == StepId.TrackerRefresh ? new(Waiting, StepOn.TrackerBooking) { Outs = outs } : new(Done), Handling.Done);
             Needs(step, outs, (Handling.Stopped, StepWhy.TrackerStopped), (StepCase.NotBegun, StepWhy.NotBegun));
-            if (outs == before) PressOut(step);
+            if (outs == before)
+            {
+                PressOut(step);
+                Needs(step, [StartNow, StartMyself, GoOnWithoutTracker], (StepCase.NotRunning, StepWhy.NotSeen));
+            }
             else Needs(step, [LookAgain, ItsSent], (StepCase.PressUnknown, StepWhy.PressUnknown));
             Over(step);
         }

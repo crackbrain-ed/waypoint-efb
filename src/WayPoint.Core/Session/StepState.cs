@@ -40,7 +40,7 @@ public enum StepWhy
 public enum StepOut
 {
     LookAgain, GoOn, DidItMyself, NotThere, NotThisTime, SignIn, MakeAgain, ReadAgain, FileMyself, SkipFiling,
-    StartWithout, StartNow, StartedIt, StartAppsNow, KeepWaiting, OpenTracker, GoOnWithoutTracker, ConnectNow, Connected, FlyOffline,
+    StartWithout, StartNow, StartedIt, StartAppsNow, KeepWaiting, OpenTracker, StartMyself, GoOnWithoutTracker, ConnectNow, Connected, FlyOffline,
     Crashed, Resume, EndFlight, SendAsItIs, NoReport, Later, ItsSent, DoIt, LeaveIt,
 }
 

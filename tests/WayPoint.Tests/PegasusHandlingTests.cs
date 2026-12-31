@@ -1556,8 +1556,12 @@ public sealed class PegasusHandlingTests
     public void Refresh_waits_for_the_window_after_Pegasus_started()
     {
         var run = new Run(Prepare with { Running = false, StartAsk = false });
-        run.Turns(new(WindowReach.NotRunning), 100);
+        run.Turns(new(WindowReach.NotRunning), 60);
         Assert.Equal("Waiting for Pegasus to run. Then wayPoint refreshes Pegasus.", run.Line);
+        // The wait ends in a question, and goes on by itself once it runs.
+        run.Turn(new(WindowReach.NotRunning));
+        Assert.Equal(new TrackerOwnWords(null, "Pegasus is not running.", LeftTo.Pilot) { NotRunning = true }, run.Handling.Words.Refresh);
+        Assert.True(run.Handling.Words.RefreshStands!.NotRunning);
         run.Facts = run.Facts with { Running = true };
         // Said at once, and only the pilot opens it.
         run.Turn(new(WindowReach.TrayOnly));
@@ -1566,6 +1570,69 @@ public sealed class PegasusHandlingTests
         Assert.Equal(Hidden, run.Line);
         Assert.Empty(run.Presses);
         Assert.True(run.Until(TrackerStep.Refresh, Empty));
+    }
+
+    [Fact]
+    public void Started_by_the_pilots_press_the_wait_begins_anew_and_a_second_press_starts_nothing()
+    {
+        var run = new Run(Prepare with { Running = false });
+        void Away(int seconds) => run.Turns(new(WindowReach.NotRunning), seconds);
+        bool Asks() => run.Handling.Words.Refresh!.NotRunning;
+        Away(61);
+        Assert.True(Asks());
+        Assert.True(run.Handling.MayStartProgram());
+        Assert.False(run.Handling.MayStartProgram());
+        Assert.False(Asks());
+        Away(30);
+        // A look that could not tell lets no second start through.
+        run.Facts = run.Facts with { Running = null };
+        run.Turn(null);
+        run.Facts = run.Facts with { Running = false };
+        Away(28);
+        Assert.False(run.Handling.MayStartProgram());
+        Assert.False(Asks());
+        Away(1);
+        Assert.True(Asks());
+        Assert.True(run.Handling.MayStartProgram());
+        // A start that failed may be tried again at once.
+        run.Handling.ProgramNotStarted();
+        Assert.True(Asks());
+        Assert.True(run.Handling.MayStartProgram());
+        // It ran and was closed: that is a wait of its own.
+        run.Facts = run.Facts with { Running = true };
+        run.Turn(new(WindowReach.CantRead));
+        run.Facts = run.Facts with { Running = false };
+        Away(1);
+        Assert.False(Asks());
+        Assert.True(run.Handling.MayStartProgram());
+    }
+
+    [Fact]
+    public void While_the_programs_are_still_being_started_the_wait_has_no_limit_of_its_own()
+    {
+        var run = new Run(Prepare with { Running = false, ComesWithApps = true });
+        run.Turns(new(WindowReach.NotRunning), 200);
+        Assert.False(run.Handling.Words.Refresh!.NotRunning);
+        run.Facts = run.Facts with { ComesWithApps = false };
+        run.Turns(new(WindowReach.NotRunning), 60);
+        Assert.False(run.Handling.Words.Refresh!.NotRunning);
+        run.Turn(new(WindowReach.NotRunning));
+        Assert.True(run.Handling.Words.Refresh!.NotRunning);
+    }
+
+    [Fact]
+    public void Start_the_flight_myself_leaves_every_press_before_the_flight_to_the_pilot()
+    {
+        var run = new Run(Prepare with { Running = false });
+        Assert.False(run.Handling.PilotStarts());
+        run.Turns(new(WindowReach.NotRunning), 61);
+        Assert.True(run.Handling.PilotStarts());
+        Assert.True(run.Handling.Words.Refresh is { LeftTo: LeftTo.Pilot, NotRunning: false, Works: false });
+        run.Facts = run.Facts with { Running = true };
+        run.Turns(Empty, 40);
+        run.Turns(Booking, 40);
+        Assert.Empty(run.Presses);
+        Assert.False(run.Handling.PilotStarts());
     }
 
     [Theory]

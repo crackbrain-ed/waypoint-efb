@@ -53,7 +53,7 @@ export const fly = {
   'fly.reportSent': { on: 'Button "It\'s sent"', does: 'end the reminder', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'reportSent' }) },
   'fly.withoutReport': { on: 'Link "Finish without it" at the reminder', does: 'end the reminder: that flight has no report', who: 'all', snapshot: true, send: ({ flight }: { flight: string }) => postDone(flight, true) },
   'fly.recent.all': { on: 'Link "All flights"', does: 'open the Logbook', who: 'all' },
-  'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }) },
+  'fly.openTracker': { on: "Button that opens the tracker", does: "bring the tracker's window forward, or start it", who: 'all', opens: 'yes', snapshot: true, send: ({ flight }: { flight: string }) => postPlan(flight, { type: 'trackerOpen' }) },
   'fly.apps.show': { on: 'Link "Show in Flows" at the line about newer versions of the apps', does: "open the first one's row in Flows", who: 'pc' },
   'fly.apps.later': { on: 'Link "Not now" at that line', does: "hide it for this flow's newer versions until the next start", who: 'all', snapshot: true, send: ({ scenario }: { scenario: string }) => postAppsLater(scenario) },
 
