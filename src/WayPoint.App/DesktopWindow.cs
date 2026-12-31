@@ -615,6 +615,13 @@ public sealed class DesktopWindow : IDisposable
         return key?.GetValue("AppsUseLightTheme") is 0;
     }
 
+    /// <summary>The frame Windows draws, dark or light.</summary>
+    internal static void DarkFrame(IntPtr window, bool dark)
+    {
+        var on = dark ? 1 : 0;
+        _ = DwmSetWindowAttribute(window, 20, ref on, sizeof(int));
+    }
+
     private static BarColours.Set Colours() => WindowsIsDark() ? BarColours.Dark : BarColours.Light;
 
     /// <summary>Where the splash stands for a kept place: on the screen this window will open on.</summary>
@@ -662,6 +669,9 @@ public sealed class DesktopWindow : IDisposable
     };
 
     private const int Restore = 9;
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 
     [DllImport("user32.dll")]
     private static extern bool IsIconic(IntPtr window);
@@ -1012,11 +1022,7 @@ public sealed class DesktopWindow : IDisposable
             FrameChanged();
         }
 
-        private void DarkFrame()
-        {
-            var dark = _colours == BarColours.Dark ? 1 : 0;
-            _ = DwmSetWindowAttribute(Handle, 20, ref dark, sizeof(int));
-        }
+        private void DarkFrame() => DesktopWindow.DarkFrame(Handle, _colours == BarColours.Dark);
 
         /// <summary>Asks Windows to measure the frame again: not to move, size or raise the window.</summary>
         private void FrameChanged() => SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x0020 | 0x0001 | 0x0002 | 0x0004 | 0x0010);
@@ -1095,9 +1101,6 @@ public sealed class DesktopWindow : IDisposable
 
         [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
-
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
     }
 
     private enum Glyph { Minimise, Full, Close }

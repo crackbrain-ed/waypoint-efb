@@ -22,6 +22,25 @@ if (args is ["hand", var mark])
     Thread.Sleep(Timeout.Infinite);
     GC.KeepAlive(held);
 }
+// And asks before an exit, and wayPoint's own end comes over the question: exit-overtaken.
+if (args is ["exit-overtaken"])
+{
+    var windows = new Thread(() =>
+    {
+        var post = new WindowsFormsSynchronizationContext();
+        using var looks = new System.Windows.Forms.Timer { Interval = 20 };
+        looks.Tick += (_, _) => { if (Application.OpenForms.OfType<ExitWindow>().Any(w => w.Visible)) { looks.Stop(); Application.Exit(); } };
+        looks.Start();
+        var question = new ExitQuestion([() => Task.FromResult<string?>("Example.")], ExitWindow.Ask, () => Console.WriteLine("exit"), Console.WriteLine);
+        post.Post(_ => question.Press(() => Console.WriteLine("kept")), null);
+        Application.Run();
+        Console.WriteLine("over");
+    });
+    windows.SetApartmentState(ApartmentState.STA);
+    windows.Start();
+    windows.Join();
+    return 0;
+}
 if (args is ["crash", var at, var where, var watch, var press]) return CrashCase.Run(at, where, watch, press);
 if (args.Length != 3 || !int.TryParse(args[2], out var rounds)) return 2;
 var (folder, name) = (args[0], args[1]);

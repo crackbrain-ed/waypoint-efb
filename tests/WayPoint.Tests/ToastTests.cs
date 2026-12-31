@@ -429,6 +429,8 @@ public class ToastTests
             Assert.Equal([toast.Tag], sent.Hidden);
             Assert.Single(sent.Shown);
         }
+        // Asked before wayPoint came back after a crash: no second sound.
+        Assert.Empty(Started(With(asked)).Rules.Look(With(asked), AllOn, false));
     }
 
     private static Snapshot Alerted(params FlightAlert[] alerts) => Quiet() is { } s ? s with { Flight = s.Flight! with { Alerts = alerts } } : null!;

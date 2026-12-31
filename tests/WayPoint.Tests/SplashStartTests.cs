@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Net;
+using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.Reset;
 
@@ -66,6 +68,16 @@ public sealed class SplashStartTests : IDisposable
         public List<Win.Found> Windows => Win.On(_desktop);
         public Win.Found? SplashWindow => Windows.FirstOrDefault(w => w.Title == Splash.Title && w.Seen);
         public void Order(string what) => File.WriteAllText(Path.Combine(_orders, what), "");
+        /// <summary>The programs of this start in the order they came, or the runs that watch them. Each is held from its first look on.</summary>
+        public List<Process> Runs(string kind = "")
+        {
+            foreach (var file in new DirectoryInfo(_orders).GetFiles().OrderBy(f => f.CreationTimeUtc))
+                if (file.Name.StartsWith(kind, StringComparison.Ordinal) && int.TryParse(file.Name[kind.Length..], out var id) && !_runs.ContainsKey(file.Name))
+                    try { _runs.Add(file.Name, Process.GetProcessById(id)); _ = _runs[file.Name].SafeHandle; }
+                    catch (ArgumentException) { }
+            return [.. _runs.Where(r => r.Key.StartsWith(kind, StringComparison.Ordinal) && int.TryParse(r.Key[kind.Length..], out _)).Select(r => r.Value)];
+        }
+        private readonly Dictionary<string, Process> _runs = [];
         public Process Program => Process.GetProcessById(int.Parse(Path.GetFileName(Directory.GetFiles(_orders).Single(f => int.TryParse(Path.GetFileName(f), out _)))));
 
         public async Task<int> Ended()
@@ -79,11 +91,19 @@ public sealed class SplashStartTests : IDisposable
         {
             _stop = true;
             _watch.Join();
+            // Those that watch first, or what is ended here comes back.
+            foreach (var run in _runs.OrderBy(r => r.Key.StartsWith("watch-", StringComparison.Ordinal) ? 0 : 1).Select(r => r.Value))
+            {
+                if (!run.HasExited) run.Kill();
+                run.Dispose();
+            }
             if (!Launcher.HasExited) Launcher.Kill(entireProcessTree: true);
             Launcher.Dispose();
         }
     }
 
+    /// <summary>The starts from here on are watched, as the installed program is.</summary>
+    private bool _comesBack;
     private string? _data;
     private string Data => _data ?? Path.Combine(_folder.Path, "data");
     /// <summary>Where a fake start keeps its files.</summary>
@@ -102,6 +122,7 @@ public sealed class SplashStartTests : IDisposable
         start.Environment[UnseenWindows.Variable] = unseen ? "1" : UnseenWindows.Drawn;
         start.Environment["DOTNET_STARTUP_HOOKS"] = Path.Combine(AppContext.BaseDirectory, "WayPoint.WindowRounds.dll");
         start.Environment["WAYPOINT_TEST_ORDERS"] = orders;
+        if (_comesBack) start.Environment[Comeback.TestVariable] = "1";
         var started = new Started(start, orders);
         _starts.Add(started);
         return started;
@@ -339,6 +360,75 @@ public sealed class SplashStartTests : IDisposable
         Assert.DoesNotContain(start.Windows, w => w.Title == Splash.Title);
         Assert.Contains("Crashed: System.InvalidOperationException: example crash", Log);
     }
+
+    private static Task Exited(Process run, string what) => DesktopRig.Until(() => run.HasExited, $"the end of {what}");
+
+    /// <summary>Killed from outside, the whole program comes back: in the tray, with no window and no page opened, and beside it nothing else does. The next crash is the last.</summary>
+    [RuntimeFact]
+    public Task Ended_from_outside_it_comes_back_once_and_quietly() => WithLog(async () =>
+    {
+        _comesBack = true;
+        // A sim that says nothing, so the only flight is the one that is dispatched here.
+        var quiet = Path.Combine(_folder.Path, "quiet.jsonl");
+        File.WriteAllLines(quiet, File.ReadLines(Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight.jsonl")).Take(2));
+        var port = FreePort();
+        string[] args = ["--sim", "fake", "--fixture", quiet, "--port", $"{port}", "--data", Data];
+        var start = Run(false, args);
+        await AppSeen(start);
+        await DesktopRig.Until(() => !start.Moments[^1].Splash && start.Runs("watch-").Count == 1, "the start");
+        using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+        using (var sent = await http.PostAsJsonAsync("api/flights", new { scenario = "justFly", from = "XEXA" })) Assert.True(sent.IsSuccessStatusCode);
+        async Task<string?> Flight() => (await http.GetFromJsonAsync<JsonElement>("api/state")).GetProperty("flight").GetProperty("id").GetString();
+        var flight = await Flight();
+
+        var first = Assert.Single(start.Runs());
+        first.Kill();
+        await start.Ended();
+        var before = start.Moments.Count;
+        await DesktopRig.Until(() => Log.Split("Started at ").Length == 3, "wayPoint to come back");
+        Assert.Equal(flight, await Flight());
+        // The one that watched has let go of the program's files, and the new one has its own.
+        await Exited(start.Runs("watch-")[0], "the watching");
+        await DesktopRig.Until(() => start.Runs("watch-").Count == 2, "the next to watch");
+        // One more that comes back asks for no window either.
+        var beside = Run(false, [.. args, AppOptions.BackSwitch]);
+        Assert.Equal(0, await beside.Ended());
+        var second = start.Runs()[1];
+        start.Order($"crash-{second.Id}");
+        await Exited(second, "the second");
+        await Exited(start.Runs("watch-")[1], "the watching of the second");
+
+        Assert.Equal(2, start.Runs().Count);
+        Assert.All(start.Moments.Skip(before + 1), m => Assert.True(m is { Splash: false, AppMade: false } && m.Listed.Length == 0, $"{m}"));
+        Assert.DoesNotContain("Would open", Log.Split("Started at ")[2]);
+        var told = Log.Split('\n').Where(l => l.Contains("without being asked to")).ToList();
+        Assert.Equal(2, told.Count);
+        Assert.Contains("starts again", told[0]);
+        Assert.Contains("stays closed", told[1]);
+        Assert.All(told, l => Assert.DoesNotContain('\\', l));
+    });
+
+    /// <summary>A reset starts the next one itself, and an exit starts none: who watches leaves with each.</summary>
+    [RuntimeFact]
+    public Task A_reset_and_an_exit_are_no_crash() => WithLog(async () =>
+    {
+        _comesBack = true;
+        var port = FreePort();
+        var start = Start(port, more: AppOptions.TraySwitch);
+        await DesktopRig.Until(() => start.Runs("watch-").Count == 1 && start.Runs().Count == 1, "the start");
+        using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
+        using (var sent = await http.PostAsJsonAsync("api/reset", new { kind = "settings" })) Assert.Equal(HttpStatusCode.Accepted, sent.StatusCode);
+        await Exited(start.Runs("watch-")[0], "the watching");
+        Assert.Equal(0, await start.Ended());
+        await DesktopRig.Until(() => start.Runs("watch-").Count == 2, "the next start");
+        start.Order("end");
+        await Exited(start.Runs("watch-")[1], "the watching of the second");
+        await Exited(start.Runs()[1], "the second");
+        Assert.Equal(2, start.Runs().Count);
+        Assert.Equal(2, Log.Split("Stopped.").Length - 1);
+        Assert.DoesNotContain("without being asked to", Log);
+        Assert.False(File.Exists(Path.Combine(Kept, Comeback.FileName)));
+    });
 
     /// <summary>The updater's hooks run before anything else: the splash's one call stands behind them, the instance and the refused reset.</summary>
     [Fact]

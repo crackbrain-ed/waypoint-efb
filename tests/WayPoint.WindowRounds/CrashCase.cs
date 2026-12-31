@@ -17,7 +17,7 @@ internal static class CrashCase
         {
             CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
             var log = new FileLog(folder);
-            if (watch != "off") CrashLine.Watch(watch == "fails" ? _ => throw new IOException("The example disk is full.") : log.Write);
+            if (watch != "off") CrashLine.Watch(watch == "fails" ? _ => throw new IOException("The example disk is full.") : log.Write, quit: () => Console.WriteLine("quit is wanted"));
             Console.WriteLine($"dpi {Application.SetHighDpiMode(HighDpiMode.PerMonitorV2)}");
             log.Write("Started at http://127.0.0.1:0/");
             var post = new WindowsFormsSynchronizationContext();

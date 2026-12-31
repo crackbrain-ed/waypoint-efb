@@ -18,7 +18,9 @@ public sealed class CrashLineTests : IDisposable
         public string? Dialog => Said.Split('\n').Select(l => l.TrimEnd('\r')).SingleOrDefault(l => l.StartsWith("dialog ", StringComparison.Ordinal));
     }
 
-    private async Task<Ended> Run(string where, string watch, string press = "continue")
+    private Task<Ended> Run(string where, string watch, string press = "continue") => Child(watch, "crash", Path.Combine(_folder.Path, watch), where, watch, press);
+
+    private async Task<Ended> Child(string watch, params string[] args)
     {
         var folder = Path.Combine(_folder.Path, watch);
         var rounds = Path.Combine(AppContext.BaseDirectory, "WayPoint.WindowRounds.exe");
@@ -26,7 +28,7 @@ public sealed class CrashLineTests : IDisposable
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         };
-        foreach (var arg in new[] { "hidden", rounds, "crash", folder, where, watch, press }) start.ArgumentList.Add(arg);
+        foreach (var arg in new[] { "hidden", rounds }.Concat(args)) start.ArgumentList.Add(arg);
         using var child = Process.Start(start)!;
         var (said, errors) = (child.StandardOutput.ReadToEndAsync(), child.StandardError.ReadToEndAsync());
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(60));
@@ -35,7 +37,7 @@ public sealed class CrashLineTests : IDisposable
         {
             // Only the process this test started.
             child.Kill(entireProcessTree: true);
-            Assert.Fail($"{where} {watch} {press} did not end: {await said}");
+            Assert.Fail($"{string.Join(' ', args)} did not end: {await said}");
         }
         return new(child.ExitCode, await said, await errors, new FileLog(folder).Tail());
     }
@@ -47,7 +49,9 @@ public sealed class CrashLineTests : IDisposable
     {
         var (before, after) = (await Run(where, "off", "quit"), await Run(where, "on", "quit"));
         Assert.Contains("example crash", before.Dialog);
-        Assert.Equal((before.Code, before.Dialog, before.Said), (after.Code, after.Dialog, after.Said));
+        Assert.Equal((before.Code, before.Dialog, before.Said), (after.Code, after.Dialog, after.Said.Replace($"quit is wanted{Environment.NewLine}", "")));
+        // The pilot's own end: wayPoint stays closed.
+        Assert.Contains("quit is wanted", after.Said);
         Assert.DoesNotContain("Crashed", before.Log);
         Assert.False(LastRun.Parse(before.Log).Crashed);
         Assert.Contains("Crashed: System.InvalidOperationException: example crash", after.Log);
@@ -99,6 +103,22 @@ public sealed class CrashLineTests : IDisposable
         Assert.Contains("example crash", window.Dialog);
         Assert.Equal(0, window.Code);
         Assert.DoesNotContain("Stopped.", window.Log);
+    }
+
+    /// <summary>An update or a reset ends wayPoint over the question before an exit: that is neither of its answers.</summary>
+    [Fact]
+    public async Task The_programs_end_over_the_question_keeps_nothing_open() =>
+        Assert.Equal((0, "over"), await Child("none", "exit-overtaken") is var ended ? (ended.Code, ended.Said.Trim()) : default);
+
+    [Theory]
+    [InlineData('\\')]
+    [InlineData('/')]
+    public void A_path_in_a_crash_names_no_user(char slash)
+    {
+        var own = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        var log = new List<string>();
+        CrashLine.Written(new IOException($@"'{own}\AppData\a.txt' and " + @"'D:\Users\Zorvak Q\b.txt' and D:\users\zorvak\c.txt and D:\Users\O'Zorvak\d.txt are in use.".Replace('\\', slash)), log.Add, null);
+        Assert.Equal(@"Crashed: System.IO.IOException: '%USERPROFILE%\AppData\a.txt' and " + @"'D:\Users\...\b.txt' and D:\users\...\c.txt and D:\Users\...\d.txt are in use.".Replace('\\', slash), Assert.Single(log));
     }
 
     /// <summary>Windows Forms touched before the DPI mode must not cost the program its own.</summary>

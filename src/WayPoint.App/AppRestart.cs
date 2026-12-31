@@ -10,7 +10,8 @@ internal static class AppRestart
     internal static IEnumerable<string> Again(string[] args) =>
         args.Where(a => !a.Equals("--reset", StringComparison.OrdinalIgnoreCase) && !AppOptions.IsTray(a));
 
-    public static void Restart(string[] args, Action<Action> post, Action<string> log)
+    /// <param name="end">wayPoint's own end, which first says that it is wanted.</param>
+    public static void Restart(string[] args, Action end, Action<string> log)
     {
         try
         {
@@ -23,6 +24,6 @@ internal static class AppRestart
             // The reset is still done at the next start the pilot makes.
             log($"Reset: wayPoint could not start itself again ({e.GetType().Name}); it is done at the next start.");
         }
-        post(TrayIcon.End);
+        end();
     }
 }

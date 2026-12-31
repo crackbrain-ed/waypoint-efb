@@ -6,7 +6,7 @@ namespace WayPoint.App;
 /// <summary>The tray icon with Open and Exit. The icon is drawn here, so no asset is shipped.</summary>
 public sealed class TrayIcon : IDisposable
 {
-    /// <summary>The program's one end: the tray's Exit, and the restart after a reset.</summary>
+    /// <summary>The program's one end. Only Program calls it, after it has said that the end is wanted.</summary>
     internal static void End() => Application.Exit();
 
     private readonly NotifyIcon _icon;
@@ -14,7 +14,8 @@ public sealed class TrayIcon : IDisposable
     private readonly Form _owner;
 
     /// <param name="open">Open and double click: show wayPoint.</param>
-    public TrayIcon(Action open, Action<string> log, PinLock pin)
+    /// <param name="exit">Exit in the menu.</param>
+    public TrayIcon(Action open, Action exit, Action<string> log, PinLock pin)
     {
         _drawing = Draw();
         // A small invisible window of wayPoint's own: Windows' confirmation needs a window to belong to.
@@ -22,7 +23,7 @@ public sealed class TrayIcon : IDisposable
         _ = _owner.Handle;
         OnWindowsEnd(_owner, () => WindowsEnds?.Invoke());
         var menu = new ContextMenuStrip();
-        var items = new TrayMenu(pin, new WindowsConfirmation(() => _owner.Handle), Tell, open, End);
+        var items = new TrayMenu(pin, new WindowsConfirmation(() => _owner.Handle), Tell, open, exit);
         void Fill()
         {
             menu.Items.Clear();

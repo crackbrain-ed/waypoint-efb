@@ -631,6 +631,16 @@ public sealed class WiringTests : IDisposable
     [Fact]
     public void Only_two_places_open_the_registry_for_programs() => Only(@"new WindowsRegistry\b", "Services.cs", "WindowsProgramDetector.cs");
 
+    /// <summary>Who watches for a crash is told of every wanted end, and the pilot's own exits ask first.</summary>
+    [Theory]
+    [InlineData("the dialog's Quit", @"CrashLine\.Watch\(log\.Write, \(\) => _splash\?\.End\(\), \(\) => _comeback\?\.Leave\(\)\);")]
+    [InlineData("Windows' end", @"tray\.WindowsEnds = \(\) =>\s+\{\s+_comeback\?\.Leave\(\);")]
+    [InlineData("the tray's Exit", @"new TrayIcon\(\(\) => window\?\.Open\(\), \(\) => exit\.Press\(\), log\.Write, pin\)")]
+    [InlineData("a closed window", @"Exit = \(\) => exit\.Press\(kept: \(\) => window\?\.Open\(\)\)")]
+    [InlineData("the apps that start with wayPoint", @"CameBack = options\.Back,")]
+    public void An_end_and_a_start_after_a_crash_are_wired(string which, string wired) =>
+        Assert.True(Regex.IsMatch(Sources().Single(s => s.Name == "Program.cs").Text, wired), which);
+
     [Fact]
     public void Only_the_tray_ends_the_program()
     {
@@ -640,6 +650,10 @@ public sealed class WiringTests : IDisposable
         Assert.Equal(["Application.Exit", "Environment.Exit"], Regex.Matches(Sources().Single(s => s.Name == "CrashLine.cs").Text, ends).Select(m => m.Value));
         Assert.Single(Regex.Matches(Sources().Single(s => s.Name == "TrayIcon.cs").Text, ends));
         Only(@"Application\.Restart");
+        // Exit, an update, a reset and Windows go one way, which first tells the run that watches for a crash.
+        Assert.Matches(@"_comeback\?\.Leave\(\);\s+post\(TrayIcon\.End\);", Assert.Single(Sources(), s => s.Name == "Program.cs").Text);
+        Only(@"TrayIcon\.End\b", "Program.cs");
+        Assert.Single(Regex.Matches(Assert.Single(Sources(), s => s.Name == "Program.cs").Text, @"TrayIcon\.End\b"));
         // With a form the program would end when the form closes.
         // The one form with a loop is the splash: on a background thread of its own, which ends with it and holds no program open.
         Only(@"Application\.Run\((?!\))", "Splash.cs");
@@ -655,7 +669,11 @@ public sealed class WiringTests : IDisposable
     public void Nothing_starts_or_writes_programs()
     {
         // AppRestart starts wayPoint itself again after a reset.
-        Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs", "WindowsElevatedClose.cs", "BackupService.cs");
+        Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs", "WindowsElevatedClose.cs", "BackupService.cs", "Comeback.cs");
+        // Both of them start this run's own file and nothing that is named or looked for.
+        Assert.Equal(2, Regex.Matches(Sources().Single(s => s.Name == "Comeback.cs").Text, @"Process\.Start").Count);
+        Assert.Equal(["new ProcessStartInfo(program!)", "new ProcessStartInfo(program)"], Regex.Matches(Sources().Single(s => s.Name == "Comeback.cs").Text, @"new ProcessStartInfo\([^)]*\)").Select(m => m.Value));
+        Assert.Contains("Again(Environment.ProcessPath!, its)", Sources().Single(s => s.Name == "Comeback.cs").Text);
         // The backups: Windows' own Explorer on their folder, once in the file and nothing else.
         var backups = Sources().Single(s => s.Name == "BackupService.cs").Text;
         Assert.Single(Regex.Matches(backups, @"Process\.Start"));

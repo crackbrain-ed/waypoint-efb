@@ -1457,6 +1457,9 @@ public sealed partial class FlightSession
         KeepReport();
     }
 
+    /// <summary>After <see cref="Shutdown"/>: the flight whose save failed. Its last rows are in memory only.</summary>
+    public StoredFlight? NotSaved => _recorder.NotSaved;
+
     private static FlightStage? ConfirmedStage(StoredFlight flight) =>
         flight.Stages.LastOrDefault(s => s.Segment == 0 && s.Stage is not null)?.Stage;
 

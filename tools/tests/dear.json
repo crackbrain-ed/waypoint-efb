@@ -71,7 +71,7 @@
       "src/WayPoint.Core/Apps/", "src/WayPoint.Core/Updates/", "src/WayPoint.Core/Reset/", "src/WayPoint.Core/Lock/", "src/WayPoint.Core/Notifications/",
       "src/WayPoint.Core/Session/FlightAlerts", "src/WayPoint.Core/Session/KeepAwakeRule", "src/WayPoint.Core/Session/FlightSession.Closing",
       "src/WayPoint.Core/Session/FlightSession.Starting", "src/WayPoint.App/SessionWorker.Apps", "src/WayPoint.App/SessionWorker.Starting",
-      "src/WayPoint.App/Phone", "src/WayPoint.App/Lock", "src/WayPoint.App/AppRestart", "src/WayPoint.App/AppUpdatesService", "src/WayPoint.App/AppsService",
+      "src/WayPoint.App/Phone", "src/WayPoint.App/Lock", "src/WayPoint.App/AppRestart", "src/WayPoint.App/Comeback", "src/WayPoint.App/ExitQuestion", "src/WayPoint.App/AppUpdatesService", "src/WayPoint.App/AppsService",
       "src/WayPoint.App/DesktopWindow", "src/WayPoint.App/KeepAwake", "src/WayPoint.App/Notify", "src/WayPoint.App/ProcessWatch",
       "src/WayPoint.App/ResetService", "src/WayPoint.App/SecondStart", "src/WayPoint.App/SetupAnswers", "src/WayPoint.App/SetupService",
       "src/WayPoint.App/SimCards", "src/WayPoint.App/Splash", "src/WayPoint.App/StartFailure", "src/WayPoint.App/StartMoments",
