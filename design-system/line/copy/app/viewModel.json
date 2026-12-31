@@ -58,7 +58,7 @@
   "Windows didn't let wayPoint ask it",
   "wayPoint's helper didn't start",
   "not known if it is running",
-  "Windows' question got no yes; close it yourself",
+  "you didn't say Yes to Windows; close it yourself",
   "runs as administrator",
   "Windows wasn't asked about it this time; close it yourself",
   "{reason}; close it yourself",

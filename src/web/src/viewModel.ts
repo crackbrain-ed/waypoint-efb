@@ -162,7 +162,7 @@ export const leftOpenReasons: Record<LeftOpen, string> = {
   refused: "Windows didn't let wayPoint ask it",
   noHelper: "wayPoint's helper didn't start",
   cantTell: 'not known if it is running',
-  declined: "Windows' question got no yes; close it yourself",
+  declined: "you didn't say Yes to Windows; close it yourself",
 };
 export const AS_ADMINISTRATOR = 'runs as administrator';
 /** Why an app stays open. `asks`: with the setting on, Windows may be asked about one that runs as administrator. */

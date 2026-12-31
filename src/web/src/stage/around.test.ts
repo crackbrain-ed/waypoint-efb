@@ -182,7 +182,7 @@ test('the setting is offered on the PC while it is off, and only for an app it w
 test('with the setting on, an app left open says why and what to do, and what is wrong with the helper is said once', () => {
   const at = (why: (typeof refused)[number]['why'], on = true) => { const s = start(closing('left', refused.map((t) => ({ ...t, why })))), [line] = linesOf({ ...s, setup: { ...s.setup, ...(on && { closeAdministrators: true }) } }, pc); return [line.body, ...new Set(line.apps!.map((a) => a.text))]; };
   assert.deepEqual(at('refused'), [undefined, "Left open: Windows wasn't asked about it this time; close it yourself"]);
-  assert.deepEqual(at('declined'), [undefined, "Left open: Windows' question got no yes; close it yourself"]);
+  assert.deepEqual(at('declined'), [undefined, "Left open: you didn't say Yes to Windows; close it yourself"]);
   assert.deepEqual(at('stillOpen'), [undefined, "Left open: didn't close; close it yourself"]);
   assert.deepEqual(at('noHelper'), ["wayPoint's helper for closing apps is missing or was changed. Install wayPoint again.", "Left open: wayPoint's helper didn't start"]);
   assert.equal(at('refused', false)[1], 'Left open: runs as administrator');
