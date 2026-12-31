@@ -19,7 +19,7 @@ const LATER = { 'start-picture': 'the picture while the program starts, without 
 const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'drawn from a page scene that is held itself' : null);
 
 /** The stages of a flight on the way, and the windows they are held in. */
-const FLIGHT = ['pushback', 'tug', 'taxiOut', 'along', 'linedUp', 'rejected', 'climb', 'altimeter', 'inches', 'warned', 'descent', 'approach', 'around', 'taxiIn'].map((view) => ['stages', view]).concat([['cruise', 'flying'], ['cruise', 'offroute'], ['cruise', 'lost'], ['atc', 'offroute'], ['atc', 'unplaced']]);
+const FLIGHT = ['pushback', 'tug', 'taxiOut', 'along', 'linedUp', 'rejected', 'climb', 'altimeter', 'inches', 'warned', 'descent', 'approach', 'around', 'taxiIn'].map((view) => ['stages', view]).concat([['cruise', 'flying'], ['cruise', 'offroute'], ['cruise', 'lost'], ['atc', 'offroute'], ['atc', 'unplaced'], ['going', 'back'], ['going', 'elsewhere']]);
 const HELD = [[1440, 850], [1280, 800], [1024, 768], [800, 1280], [390, 844], [375, 812]];
 const PLACES = { 'the sentence': '.wl-app-shell__said', 'the frequency': '.wl-app-shell__call .wl-digits', 'the press': '.wl-app-shell__side .wl-button', 'the line': '.wl-app-shell__line', 'the foot': '.wl-app-shell__foot' };
 /** Their left and upper edges, and how far the page scrolls. Not there: nothing to hold. */
@@ -31,6 +31,8 @@ async function moving(page, address, views, sizes, errors, css = '') {
     await openGallery(page, address, { scene, view, theme: 'dark', still: '' }, errors);
     if (css) await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }))`);
     for (const [width, height] of sizes) {
+      // Three answers have a row of their own on a phone.
+      if (view === 'elsewhere' && width <= 700) continue;
       await page.size(width, height, width <= 700);
       await page.evaluate('new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)');
       const { at, down } = await page.evaluate(placesNow);

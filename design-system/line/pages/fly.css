@@ -3,5 +3,5 @@
   /* The answers beside the question: its row is no higher for them. */
   .wl-page-fly__ask, .wl-page-fly__answers { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-3); }
   .wl-page-fly__answers { margin-block: calc(var(--wl-space-2) * -1); }
-  @media (max-width: 700px) { .wl-page-fly__ask[data-many] { grid-auto-flow: row; } .wl-page-fly__ask[data-many] > .wl-page-fly__answers { margin: 0; } }
+  @media (max-width: 700px) { .wl-page-fly__ask[data-many] { grid-auto-flow: row; row-gap: var(--wl-space-2); } .wl-page-fly__ask[data-many] > .wl-page-fly__answers { margin: 0; } }
 }
