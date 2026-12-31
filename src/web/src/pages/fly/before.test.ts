@@ -48,6 +48,21 @@ test('risk 5: Dispatch posts what the page before posted, field by field, once, 
   }
 });
 
+test('the head of the form never says the type that is only remembered, and leaves no gap or comma for it, wide and on a phone', async () => {
+  const views: Record<string, [BeforeView, string[], string?]> = {
+    'a free flight with a remembered type and no From': [before('simbriefOffline', { ...own, from: '', to: null, callsign: null }, { from: null }), [], 'Free flight'],
+    'my own route': [whole('simbriefVatsim'), ['XAMPLE1', 'XEXA to XEXB']], 'an airline': [whole('vamsysVatsim'), ['XAMPLE1', 'XEXA to XEXB', 'Example Air']],
+  };
+  for (const phone of [false, true]) for (const [name, [view, says, way]] of Object.entries(views)) {
+    media.phone = phone;
+    const b = await openBefore(view);
+    try {
+      if (way) { await b.take('fly.pick.way', way); assert.deepEqual([b.value('fly.pick.from'), b.page.all('[data-press="fly.pick.craft"], [data-press="fly.pick.type"]').length], ['Choose', 0]); }
+      assert.deepEqual(b.page.all('.wl-header :is([data-v="head.callsign"], [data-v="head.route"], [data-v="head.meta"])').map((e) => e.textContent), says, `${name}, phone ${phone}`);
+    } finally { b.end(); media.phone = false; }
+  }
+});
+
 test('risk 2: the network that is shown is the one that is sent, for all five ways, and also after a press on the other', async () => {
   for (const way of ways) {
     const b = await openBefore(whole(way)), online = way.endsWith('Vatsim');
