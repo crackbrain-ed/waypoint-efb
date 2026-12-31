@@ -7,7 +7,7 @@ import { silence } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { around, inPounds, stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
-import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
+import { crowds, drawnOf, forWidth, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
 import { interruptedOf, lastStage } from './interrupted.ts';
 import { gateAt, nodesOf } from './linePlace.ts';
 import { momentOf, stageModel, type StageDrawing } from './model.ts';
@@ -198,19 +198,19 @@ test('after a go-around the aircraft climbs near the end of the line, and what i
   s.flight!.place = null;
   const held = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: 12 } });
   assert.ok(held.built);
-  assert.ok(held.picture.model.aircraft.at >= 12 && !held.line.aircraft.placed);
+  assert.deepEqual([held.picture.model.aircraft.at.toFixed(2), held.line.aircraft.placed], ['12.60', false]);
 });
 
 test('each stage has its own stop with its words in every width, beside the aircraft too', () => {
   const own: Partial<Record<View, string>> = { stand: 'off', late: 'off', loaded: 'off', unread: 'off', preparing: 'off', called: 'off', pounds: 'off', taxiOut: 'taxiOut', along: 'taxiOut', pushback: 'off', tug: 'off', linedUp: 'to', rejected: 'rejected1', again: 'to', returned: 'stand', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'around1' };
   for (const view of all) {
-    const model = pictureOf(at(view).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
+    const whole = pictureOf(at(view).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
 
     for (const [width, height] of [[1304, 398], [1192, 384], [936, 352], [712, 864], [390, 364], [360, 364]]) for (const length of [230, 376, 700]) {
-      const now = drawnOf(model), stops = layoutOf(model, now, viewOf(model, now, { width, height, edge: width < 600 ? 18 : 40 }), null, length).stops, there = stops.find((x) => x.stop.id === own[view]);
+      const model = forWidth(whole, width), now = drawnOf(model), stops = layoutOf(model, now, viewOf(model, now, { width, height, edge: width < 600 ? 18 : 40 }), null, length).stops, there = stops.find((x) => x.stop.id === own[view]);
       assert.ok(there && there.look !== 'dot', `${view} at ${width}: ${own[view]} is ${there?.look ?? 'not there'}`);
       // The whole ground part has its words, on a phone too, and the taxiway leaves its neighbours their names.
-      const ground = ['stand', 'late', 'loaded', 'unread', 'preparing', 'called', 'taxiOut', 'along', 'pushback', 'tug', 'linedUp'].includes(view) ? ['gateOut', 'off', 'taxiOut', 'to'] : view === 'taxiIn' ? ['ld', 'taxiIn', 'on'] : [];
+      const ground = ['stand', 'late', 'loaded', 'unread', 'preparing', 'called', 'taxiOut', 'along', 'pushback', 'tug', 'linedUp'].includes(view) ? ['gateOut', 'off', 'taxiOut', 'to'] : view === 'returned' ? [...(width < 600 ? [] : ['gateOut', 'off', 'taxiOut']), 'rejected1', 'stand'] : view === 'again' ? ['rejected2', 'to'] : view === 'taxiIn' ? ['ld', 'taxiIn', 'on'] : [];
       for (const id of length < 700 ? ground : []) assert.ok(stops.some((x) => x.stop.id === id && x.look !== 'dot'), `${view} at ${width}: ${id}`);
     }
   }

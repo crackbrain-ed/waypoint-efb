@@ -198,6 +198,7 @@ These depend on the meaning, so the reviewer holds them.
 |---|---|---|
 | not read | error, failed | a source did not answer |
 | take-off rejected | aborted, failed, RTO | a take-off roll that ended on the runway: a fact with its time, never told as a fault |
+| turned back | returned, went back | a flight that goes back to its departure: the stop on the line with its time, and how the flight ended |
 | emergency | mayday, distress | the pilot said it or the network showed squawk 7700: a fact with its times, in no score |
 | not recorded | missing | it is past and was not kept |
 | plan (tag) | planned value, expected | the value comes from the plan |

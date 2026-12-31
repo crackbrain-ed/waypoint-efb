@@ -15,7 +15,7 @@ import type { StageButton, StageButtons } from '../buttons.ts';
 import { endedSay } from '../ended.ts';
 import { headOf } from '../head.ts';
 import { touchOf } from '../insights/touch.ts';
-import { drawnAt } from '../fork.ts';
+import { drawnAt, neverFlew } from '../fork.ts';
 import { gateAt, type LineModel, type LineStretch } from '../linePlace.ts';
 import { measured, planRow, planWeight, row, type StageList, type StageRow } from '../more.ts';
 import { netOf, type StageNet } from '../net.ts';
@@ -74,7 +74,7 @@ export interface DebriefTop {
   open: NonNullable<Left['ask']>[];
 }
 
-const SAVED = 'The flight is saved.', NO_LANDING = 'The landing was not recorded.', NONE = 'Nothing was recorded for it.';
+const SAVED = 'The flight is saved.', NO_LANDING = 'The landing was not recorded.', NOT_FLOWN = "This flight didn't take off.", NONE = 'Nothing was recorded for it.';
 const lasts = (from: string | null | undefined, to: string | null | undefined) => (from && to && Date.parse(to) >= Date.parse(from) ? Math.round((Date.parse(to) - Date.parse(from)) / 60000) : null);
 const clock = (minutes: number) => `${Math.floor(minutes / 60)}:${`${minutes % 60}`.padStart(2, '0')}`;
 /** How long it took against the plan. Under the time, as a line of its own. */
@@ -101,9 +101,10 @@ function stable(d: Debrief | null): StageValue | null {
 }
 
 /** The page's one finding, from the notes of the core: what went well, then the one thing to try. */
-function finding(d: Debrief | null, recorded: boolean): StageSentence | null {
+function finding(d: Debrief | null, recorded: boolean, flew: boolean): StageSentence | null {
   if (!d) return null;
   const notes = homeNotes(d), text = notes.map((n) => n.text).join(' ');
+  if (!flew) return { tone: 'plain', icon: 'takeoff', text: NOT_FLOWN, ...(text && { second: text }) };
   if (d.ended) return { tone: 'plain', icon: 'landing', text: `${endedSay(d.ended)}.`, ...(text && { second: text }) };
   if (!recorded) return { tone: 'plain', icon: 'landing', text: NO_LANDING, ...(text && { second: text }) };
   return text ? { tone: 'plain', icon: notes[0].kind === 'good' ? 'award' : 'target', text } : null;
@@ -123,7 +124,7 @@ function netAfter(s: Snapshot, own: boolean, lost: boolean): StageNet {
 export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost, asked, sent, unread, maps }: Asked, offline: readonly LineStretch[] = []): DebriefTop | null {
   if (!own && !d) return null;
   const told = own ? s : storedFlight(s, d!), page = { lost }, flight = live.flightId(told)!, f = live.figures(told), plan = live.plan(told)?.times, line = pathOf(told, d, lost, offline);
-  const lead = landing(told, d), recorded = lead !== null || (!d && !f?.landedAt), callsign = callsignOf(told);
+  const flew = !neverFlew(told), lead = landing(told, d), recorded = lead !== null || (!d && !f?.landedAt), callsign = callsignOf(told);
   const report = own ? reportOf(s, lost, maps) : null, leave = own ? disconnectOf(s, lost, maps) : null, left = [report, leave].filter((x) => x !== null);
   const first = left.find((x) => x.stop) ?? left.find((x) => x.state !== 'done') ?? null;
 
@@ -143,7 +144,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
 
   const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say(MAY_BE_SENT) : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.'), ...(may.held && { second: may.held }) } : null;
   const sends: StageSentence | null = sending && !first?.stop ? { tone: 'working', icon: null, text: say('Sending the report in {tracker}. Press Done once it is sent.') } : null;
-  const found = finding(d, recorded), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
+  const found = finding(d, recorded, flew), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
   // A question, and a countdown, come before what else there is to say.
   const now = counts ? { ...first!.sentence!, ...(question && { second: question.text }) } : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
   const second = off && !asking ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', off) : null;
@@ -170,7 +171,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
 
   const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], word = own ? reportWord(s) : null;
   const all = [
-    lead, stable(d),
+    lead, flew ? stable(d) : null,
     lasted('deb.air', 'Air time', lasts(f?.takeOffAt, f?.landedAt), lasts(plan?.takeOff, plan?.landing), 'From the take-off to the landing, as wayPoint saw them.'),
     lasted('deb.block', 'Block time', lasts(f?.offBlocksAt, f?.onBlocksAt), lasts(plan?.offBlocks, plan?.onBlocks), 'From the first movement to the stop at the stand, as wayPoint saw them.'),
     word && ({ wire: 'deb.report', label: 'Report', figure: word.figure, state: 'ok', ...(word.under && { under: { wire: 'deb.report', text: word.under } }), more: { title: 'Report', rows: [row('deb.report', [word.figure, word.under].filter(Boolean).join(' '), word.why), ...saved] } } satisfies StageValue),
