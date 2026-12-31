@@ -1,4 +1,5 @@
 // What the flight page goes by: the stage it draws, the shapes of a value and a row, and what stands over the flight.
+import { parkedAtEnd } from './flightEnd.ts';
 import type { Snapshot, StageId } from './state.ts';
 import type { ReadingId } from './reading.ts';
 
@@ -12,7 +13,7 @@ export const isFlying = (stage: ScreenStage) => stage !== 'prepare' && stage !==
  */
 export function screenStage(s: Snapshot): ScreenStage {
   if (s.flight?.interruption?.resumeWaiting) return 'resume';
-  if (s.flight?.status === 'completed' || s.flight?.staysOpen) return 'onStand';
+  if (parkedAtEnd(s)) return 'onStand';
   if (s.flight?.status === 'open' && s.flight.start && !s.flight.active) return 'prepare';
   return s.stage.id ?? 'unknown';
 }
