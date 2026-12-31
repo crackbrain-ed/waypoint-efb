@@ -2,6 +2,7 @@ using System.Text.Json;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Plans;
@@ -142,6 +143,22 @@ public sealed partial class PlanFlow
         catch (Exception e) when (e is JsonException or InvalidOperationException) { }
     }
 
+    /// <summary>The pilot left out the start in the tracker. A tracking that its log shows later closes that ask as seen, and this stays.</summary>
+    public bool StartLeftOut { get; private set; }
+
+    /// <summary>The tracker does not run and the pilot goes on without it: its refresh and its start are left out, also one not raised yet.</summary>
+    public (CommandResult Result, PlanEffects Effects) WithoutTracker(AskId id, DateTimeOffset now)
+    {
+        if (!_asks.TryGetValue(id, out var ask)) return (CommandResult.NoAsk, PlanEffects.None);
+        if (ask.Done) return (CommandResult.AskClosed, PlanEffects.None);
+        List<PlanEvent> events = [];
+        if (!_asks.ContainsKey(AskId.TrackerStart)) _asks[AskId.TrackerStart] = new() { RaisedAt = now };
+        foreach (var both in new[] { AskId.TrackerRefresh, AskId.TrackerStart })
+            if (IsOpen(both)) Close(events, both, "skipped", null, now);
+        Advance(now, events);
+        return (CommandResult.Ok, new(events));
+    }
+
     /// <summary>Closes an ask on what wayPoint saw its own press come to.</summary>
     public PlanEffects CloseHandled(AskId id, string fact, DateTimeOffset now)
     {
@@ -180,7 +197,7 @@ public sealed partial class PlanFlow
         // Nobody can tell yet, or the tracker asks: that it has not started the flight is not known.
         if (_looksAgain && !LogTracks && Handling is { On: true, Still: null or StillTracks.CantTell or StillTracks.Asks } again)
             return again.Still == StillTracks.Asks ? again.Start?.Line : again.Unsure;
-        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || _seenRunning || start == "seen"
+        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || _seenRunning || start == "seen" || StartLeftOut
             || StateOf(AskId.MakePlan) != "seen" || StateOf(AskIds.Of(TrackerStep.Complete)) is not null) return null;
         // Off blocks the start goes before a refresh still open.
         var open = asks.Where(a => (a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Refresh)) || a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Start))) && a.State is "current" or "waiting").OrderByDescending(a => a.Amber).FirstOrDefault();

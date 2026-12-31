@@ -6,6 +6,7 @@
   "Saved",
   "Waiting",
   "It stops when you are parked with engines off.",
+  "It stops once the flight is over.",
   "Again since {time}. {ends}",
   "wayPoint tracks from engine start.",
   "Since {time}. {ends}",

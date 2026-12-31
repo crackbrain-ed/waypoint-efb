@@ -1,6 +1,6 @@
 // The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
 import {
-  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postGoing, postHung, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postEnd, postGoing, postHung, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
   reportCalls, type UpdatePress,
 } from '../../answer.ts';
 import type { ReportKind } from '../../report.ts';
@@ -98,13 +98,18 @@ export const flight = {
   'deb.flyOn': { ...ofFlight, on: 'Button "Fly on from here"', does: 'close, and start at this airport', send: ({ flight, disconnect }: Flight & { disconnect: boolean }) => postNext(flight, disconnect) },
   'deb.reportSend': { ...ofFlight, on: 'Button "Send it"', does: 'wayPoint presses it in the tracker', works: 'act.report', send: ({ flight }: Flight) => postPlan(flight, { type: 'reportSend' }) },
   'deb.leave': {
-    on: 'Link "Leave it to me"', does: "stop the tracker's countdown", who: 'all', snapshot: true, each: ofRound, newest: true,
+    on: 'Link "Leave it to me"; "Start the flight myself"', does: "stop the tracker's countdown, or its steps while it does not run", who: 'all', snapshot: true, each: ofRound, newest: true,
     // It is refused because its countdown is over, so the refusal outlives it: until another countdown, or another flight.
     over: (s: Snapshot, args: Round) => another(s, args) || (live.trackerCountdown(s) !== undefined && live.trackerRound(s) !== args.round),
     send: ({ flight, round }: Round) => postLeave(flight, round),
   },
   'deb.compare': { on: 'Button "Compare with the real flight"', does: 'fetch the real track once', who: 'all', works: 'act.real', send: ({ flight }: Flight) => postCompare(flight) },
   'deb.mute': { on: 'Link "Don\'t tell me this"', does: 'mute a note', who: 'all', send: ({ topic, forGood }: { topic: MuteTopic; forGood: boolean }) => postMute(topic, forGood) },
+
+  'end.sendIt': { ...ofFlight, on: 'Button "Send it in" the tracker, under the question at the end', does: 'keep the answer and open the tracker; the report stays for the pilot to send', opens: 'yes', send: ({ flight }: Flight) => postEnd(flight, 'send') },
+  'end.noReport': { ...ofFlight, on: 'Button "No report" beside it', does: 'end the flight without a report', send: ({ flight }: Flight) => postEnd(flight, 'no-report') },
+  'end.later': { ...ofFlight, on: 'Link "Later" under it', does: 'fold the question; all that waits goes on waiting', send: ({ flight }: Flight) => postEnd(flight, 'later') },
+  'end.disconnect': { ...ofFlight, on: 'Button "Disconnect", with the name of the client, beside it', does: 'disconnect now; the question stays', send: ({ flight }: Flight) => postEnd(flight, 'disconnect') },
 
   'more.cancel': { ...ofFlight, on: '"Cancel this flight", then its dialog', does: 'drop the flight; never a booking', send: ({ flight }: Flight) => postCancel(flight) },
   'more.end': { ...ofFlight, on: '"End this flight", then its dialog', does: 'keep it as incomplete', send: ({ flight }: Flight) => postPlan(flight, { type: 'endNow' }) },

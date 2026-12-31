@@ -90,6 +90,16 @@ test('a step has the ways out its table gives it, each once, and none the core r
   assert.ok(seen > 100, String(seen));
 });
 
+test('a tracker that does not run is started, left to the pilot or gone on without, and nothing else is offered', () => {
+  for (const step of ['trackerRefresh', 'trackerStart'] as const) for (const takes of [true, false]) {
+    const { m, presses } = inState(rowIn(step, 'notRunning'), takes);
+    assert.deepEqual(presses.map((p) => [p.press, p.label]), [['fly.openTracker', 'Start it now'], ['deb.leave', 'Start the flight myself'], ['dis.skip', 'Go on without Pegasus']], step);
+    assert.equal(m.buttons.filled?.press, 'fly.openTracker');
+    assert.equal(presses[1].args?.round, 0, 'no countdown runs');
+    assert.match(m.sentence!.second!, /Without Pegasus, no report will be sent\.$/);
+  }
+});
+
 test('what waits for the world has no filled button, and without the core no press of a step goes out', () => {
   for (const word of ['stillConnected', 'limited']) {
     const { m, s } = inState(rowIn('file', word), true);

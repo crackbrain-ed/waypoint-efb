@@ -66,7 +66,7 @@ public abstract class EndRunsSetUp : IDisposable
 
     /// <summary>From XEXA towards XEXB, 873 NM away, to its stand.</summary>
     /// <param name="trackedLate">The tracker began only in the air, so the report is the pilot's.</param>
-    protected void Fly(string name, bool trackedLate = false, string scenario = Tools.VamsysVatsim, Action? inTheAir = null)
+    protected void Fly(string name, bool trackedLate = false, string scenario = Tools.VamsysVatsim, Action? inTheAir = null, Action? atTheGate = null)
     {
         var tracked = !trackedLate;
         foreach (var signal in Flown.Fixture(name + ".jsonl").Signals().TakeWhile(s => s is not SimClosed))
@@ -86,6 +86,7 @@ public abstract class EndRunsSetUp : IDisposable
                     MadeAt = _now.AddSeconds(30), Callsign = "XAMPLE1", Origin = got.Plan.Origin with { Icao = "XEXA", Lat = -35, Lon = -25 }, Destination = got.Plan.Destination with { Icao = "XEXB", Lat = -35, Lon = -7.226111 },
                 } }, _now);
                 Assert.NotNull(Now.Flight!.Plan);
+                atTheGate?.Invoke();
                 Log(tracked ? [TrackerSign.TrackingStarted] : []);
             }
             else if (!tracked && read.Sample.OnGround == false)
@@ -184,6 +185,30 @@ public sealed class EndRunsTests : EndRunsSetUp
         Assert.Equal(CommandResult.Ok, _session.End(id, _now));
         Assert.Equal(ReportIs.MayBeSent, _store.Load(id)!.State.Report!.Is);
         Assert.Null(_session.ReportSettled);
+    }
+
+    [Fact]
+    public void Gone_on_without_the_tracker_a_flight_it_tracked_is_asked_about_and_nothing_is_pressed()
+    {
+        Fly("returned-flight-second", atTheGate: () =>
+        {
+            string Said() => string.Join(" ", Now.Flight!.Asks.Select(a => a.Line));
+            foreach (var later in new[] { TimeSpan.Zero, TrackerRules.RunWait })
+            {
+                Assert.DoesNotContain("Pegasus is not running.", Said());
+                Assert.Null(_session.TrackerTurn(_now, _now - T0 + later, true, false, new PegasusLook(WindowReach.NotRunning).Told(), _session.TrackerLogNow()));
+            }
+            Assert.Contains("Pegasus is not running.", Said());
+            Assert.Contains(Now.Steps!, s => s is { Step: StepId.TrackerRefresh, Why: StepWhy.NotSeen } && s.Outs.SequenceEqual([StepOut.StartNow, StepOut.StartMyself, StepOut.GoOnWithoutTracker]));
+            Assert.Equal(CommandResult.Ok, _session.SkipAsk(Id, AskId.TrackerRefresh, _now));
+            // Said once for the tracker: its start is not asked for again.
+            Assert.Equal(["skipped", "skipped"], Now.Flight!.Asks.Where(a => a.Id is "refreshPegasus" or "startPegasus").Select(a => a.State));
+        });
+        Look(60, AtItsEnd);
+        Assert.DoesNotContain("Complete", _acts);
+        Assert.DoesNotContain("Submit", _acts);
+        var ask = Now.Flight!.Asks.Single(a => a.Id == "completePegasus");
+        Assert.Equal(("current", "wayPoint needs you: press Complete Flight, then Submit in Pegasus."), (ask.State, ask.Line));
     }
 
     [Fact]

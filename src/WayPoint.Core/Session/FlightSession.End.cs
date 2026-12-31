@@ -218,13 +218,12 @@ public sealed partial class FlightSession
         ReportToCome(flight);
     }
 
-    /// <summary>What the page says of it, in one line. Null: it is not so.</summary>
+    /// <summary>Where it is parked, for a page without the question. Null: it is not so.</summary>
     private string? StaysOpenLine(StoredFlight flight)
     {
         if (!StaysOpen(flight) || flight.State.End is not { } end) return null;
         var to = Plan?.Picked?.Destination.Icao ?? flight.Start?.To;
-        var where = end.Airport is { } at ? $"Parked at {at}, not {to}." : "Parked away from any airport.";
-        return $"{where} The flight stays open until you press End this flight under More. wayPoint {(HasReport(On) ? "sends, disconnects" : "disconnects")} and closes nothing.";
+        return end.Airport is { } at ? $"Parked at {at}, not {to}." : "Parked away from any airport.";
     }
 
     /// <summary>A flight that others were recorded after, or that was never resumed: its last place is in its own rows.</summary>

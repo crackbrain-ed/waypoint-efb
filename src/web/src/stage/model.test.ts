@@ -201,7 +201,7 @@ test('the most urgent is said', () => {
 /** Parked at another airport, by the line the core sends with it. */
 const stays = (): Snapshot => {
   const s = load('vatsim-taxi-in');
-  s.flight!.staysOpen = 'Parked at XEXC, not XEXB. The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.';
+  s.flight!.staysOpen = 'Parked at XEXC, not XEXB.';
   s.stage.id = 'onStand';
   return s;
 };
@@ -226,7 +226,7 @@ test('parked elsewhere the page of the flight stays, with the line that says so,
   for (const at of [s, gone]) {
     const m = stageModel(at, here);
     assert.ok(m.built);
-    assert.deepEqual([m.sentence!.text, m.sentence!.second], ['Parked at XEXC, not XEXB.', 'The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.']);
+    assert.deepEqual([m.sentence!.text, m.sentence!.second], ['Parked at XEXC, not XEXB.', undefined]);
   }
   const { text, limits } = questionOf(s, { kind: 'end' } as Ending);
   assert.equal(text, 'wayPoint keeps this flight as it ended here, with its landing and debrief.');

@@ -104,6 +104,7 @@
   "Report not confirmed",
   { "says": "Look in {tracker} before you press anything.", "reads": "Look in Pegasus before you press anything." },
   "Not sent yet",
+  "Not sent",
   "emergency {span}",
   "Emergency {span}.",
   "Emergency from {time}. wayPoint did not see its end."

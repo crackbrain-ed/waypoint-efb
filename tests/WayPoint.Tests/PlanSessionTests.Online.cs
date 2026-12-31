@@ -141,6 +141,8 @@ public sealed partial class PlanSessionTests
         Assert.Null(Flight(0).Network);
         _session.Shutdown(At(1));
         Reopen();
+        Assert.Null(_session.NetworkRequest());
+        Assert.Equal(CommandResult.Ok, _session.Cancel(Flight(1).Id, At(1)));
 
         var id = Online();
         Assert.True(_session.NetworkRequest()!.WantsFilings);

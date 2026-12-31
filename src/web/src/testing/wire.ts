@@ -60,6 +60,7 @@ export const samples: Record<string, unknown[]> = {
   ...Object.fromEntries(['yes', 'no', 'other', 'say', 'undo'].map((press) => [`going.${press}`, [{ flight, airport: 'XEXA', at: '2026-01-02T10:00:00Z', now: '2026-01-02T10:00:10Z' }]])),
   'deb.mute': [{ topic: 'descentLate', forGood: true }], 'ins.unmute': [{ topic: 'descentLate' }],
   'hung.wait': [{ flight, since: '2026-01-02T10:00:00Z' }], 'hung.crashed': [{ flight, since: '2026-01-02T10:00:00Z' }],
+  ...Object.fromEntries(['sendIt', 'noReport', 'later', 'disconnect'].map((press) => [`end.${press}`, [{ flight }]])),
   'int.resume': [{ flight, question }], 'int.end': [{ flight, question }],
   'app.answer': [{ key: 'k1', start: true }],
   'lock.unlock': [{ pin: '2468' }],

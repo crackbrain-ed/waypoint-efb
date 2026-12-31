@@ -225,14 +225,17 @@ public sealed partial class SessionWorker
         if (!(await Command((s, _) => s.TrackerToOpen(id))).Known) return await Command((_, _) => CommandResult.NoFlight);
         // Asked once more, last before anything is brought: "It's sent" or a Start may have come in between. Counted with the yes: the
         // hand is not given until it is over.
-        var (refused, tracker, called, held) = await Command((s, _) =>
+        var (refused, starts, tracker, called, held) = await Command((s, _) =>
         {
             var (known, tracker, called) = s.TrackerToOpen(id);
             CommandResult? no = NoAct is { } not ? not : !known ? CommandResult.NoFlight : _plans?.Front is null || tracker is null ? CommandResult.ToolNotFound : null;
-            if (no is null) Interlocked.Increment(ref _acts);
-            return (no, tracker, called, s.HoldsFlight(id));
+            var starts = no is null && !s.MayStartTracker(id);
+            if (no is null && !starts) Interlocked.Increment(ref _acts);
+            return (no, starts, tracker, called, s.HoldsFlight(id));
         });
         if (refused is { } why) return await Command((_, _) => why);
+        // It is on its way already: a second one is never started.
+        if (starts) return await Command((_, _) => CommandResult.Ok);
         FrontResult result;
         try { result = await _plans!.Front!.BringAsync(tracker!, _stop.Token); }
         catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
@@ -244,13 +247,17 @@ public sealed partial class SessionWorker
         finally { Interlocked.Decrement(ref _acts); }
         if (result == FrontResult.Hidden) _log?.Invoke($"Opening {called}: it runs with its window hidden, nothing started.");
         // A cancel committed during the action answers as no flight, not as a success. A reminder answered meanwhile is no fault.
-        return await Command((s, _) => held && !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
+        return await Command((s, _) =>
         {
-            FrontResult.NotFound => CommandResult.ToolNotFound,
-            FrontResult.Failed => CommandResult.ToolNotStarted,
-            // Running with its window in the tray: nothing was started or shown, and the pilot opens it there.
-            FrontResult.Hidden => CommandResult.ToolHidden,
-            _ => CommandResult.Ok,
+            if (result is FrontResult.NotFound or FrontResult.Failed) s.TrackerNotStarted(id);
+            return held && !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
+            {
+                FrontResult.NotFound => CommandResult.ToolNotFound,
+                FrontResult.Failed => CommandResult.ToolNotStarted,
+                // Running with its window in the tray: nothing was started or shown, and the pilot opens it there.
+                FrontResult.Hidden => CommandResult.ToolHidden,
+                _ => CommandResult.Ok,
+            };
         });
     }
 

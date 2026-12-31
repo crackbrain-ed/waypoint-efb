@@ -105,6 +105,7 @@ export const live = {
   airportPlace: (s: Snapshot) => s.flight?.airportPlace,
   keptPlaces: (s: Snapshot) => s.flight?.keptPlaces,
   staysOpen: (s: Snapshot) => s.flight?.staysOpen,
+  endQuestion: (s: Snapshot) => s.flight?.endQuestion,
   startedAgainAt: (s: Snapshot) => s.flight?.startedAgainAt,
   start: (s: Snapshot) => s.flight?.start,
   active: (s: Snapshot) => s.flight?.active,
