@@ -111,6 +111,23 @@ public sealed partial class GoingTests : PlanSessionSetUp
 
     private const double Middle = -16;
 
+    /// <summary>XEXC, a medium one, lies straight ahead, and XEXE, a large one, 40 or 5 degrees off.</summary>
+    [Theory]
+    [InlineData(29, null, "XEXC")]
+    [InlineData(29, "XEXE", "XEXC")]
+    [InlineData(3, null, "XEXE")]
+    [InlineData(3, "XEXC", "XEXC")]
+    public void Of_several_ahead_the_direction_comes_before_the_alternate_and_the_size(double offNm, string? alternate, string asked)
+    {
+        _directory = AirportDirectoryTests.Read(Airports.TrimEnd() + FormattableString.Invariant($"\nXEXE\t\tNorth Field\tExampleton\tXA\t{-35 + offNm / 60}\t{Middle - 0.46}\tL\n"));
+        _session = New(_store);
+        Begin(p => Booked(p) with { Alternate = alternate });
+        UpTo(35000);
+        Fly((Middle - _lon) * 49.15 / 7 - 15, 90);
+        for (var i = 0; i < 130 && Ask is null; i++) Fly(0.1, 90, -2230);
+        Assert.Equal([$"Elsewhere {asked}"], _asked);
+    }
+
     /// <summary>Comes down to its own destination, about 120 NM past XEXC.</summary>
     [Theory]
     [InlineData(0)]

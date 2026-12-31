@@ -20,6 +20,8 @@ public sealed class TurnWatch
     public const double LowOnTheWayFt = 20_000, FarBelowPlannedFt = 10_000;
     /// <summary>Of each mile flown so much has to go to a place, or away from it: within 60 degrees of it.</summary>
     private const double Share = 0.5;
+    /// <summary>By the way of the last three minutes.</summary>
+    private const double AboutAsAheadDeg = 15;
     private const double LevelWithinFt = 100, DescendsFt = 300;
     /// <summary>Nothing flies so far in a second: it was moved.</summary>
     private const double JumpNm = 0.4;
@@ -89,9 +91,12 @@ public sealed class TurnWatch
         if (share >= Share && !(comesDown && level < LowOnTheWayFt && level < plan.InitialAltitudeFt - FarBelowPlannedFt)) return null;
         // Nothing says how high the field is: over the ground is never higher.
         if (stage is not (FlightStage.Descent or FlightStage.Approach) || sample.HeightAboveGroundFt < AboveFt) return null;
-        return near(NearNm).Where(a => a.Icao != plan.Origin.Icao && a.Icao != plan.Destination.Icao && (a.Size <= 1 || a.Icao == plan.Alternate))
+        var ahead = near(NearNm).Where(a => a.Icao != plan.Origin.Icao && a.Icao != plan.Destination.Icao && (a.Size <= 1 || a.Icao == plan.Alternate))
             .Select(a => (Airport: a, Place: placeOf(a.Icao))).Where(a => a.Place is { } p && Nears(p))
-            .OrderByDescending(a => a.Airport.Icao == plan.Alternate).ThenBy(a => a.Airport.Size).ThenByDescending(a => Towards(a.Place!.Value))
+            .Select(a => (a.Airport, Off: Math.Acos(Math.Clamp(Towards(a.Place!.Value) ?? 0, -1, 1)) * 180 / Math.PI)).OrderBy(a => a.Off).ToList();
+        // The direction comes first: only among those about as straight ahead as the straightest do the alternate and the size count.
+        return ahead.Where(a => a.Off - ahead[0].Off <= AboutAsAheadDeg)
+            .OrderByDescending(a => a.Airport.Icao == plan.Alternate).ThenBy(a => a.Airport.Size)
             .Select(a => ((bool, string)?)(false, a.Airport.Icao)).FirstOrDefault();
     }
 }
