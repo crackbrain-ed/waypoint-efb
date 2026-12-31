@@ -269,11 +269,11 @@ public sealed partial class GroundPartTests
 
     // ---- a fast taxi on the runway and a roll
 
-    /// <summary>Knots, one reading a second; one below zero is not read.</summary>
+    /// <summary>Knots, one reading a second; at -1 the speed is not read, below it the heading.</summary>
     private static Mover Along(Mover m, string knots, double rate = 1)
     {
         foreach (var kt in knots.Split(' ').Select(k => double.Parse(k, System.Globalization.CultureInfo.InvariantCulture)))
-            m.Go(1, Math.Max(kt, 0), read: s => s with { SimRate = rate, GroundSpeedKt = kt < 0 ? null : kt });
+            m.Go(1, Math.Abs(kt), read: s => s with { SimRate = rate, GroundSpeedKt = kt == -1 ? null : Math.Abs(kt), HeadingTrueDeg = kt < -1 ? null : s.HeadingTrueDeg });
         return m;
     }
 
@@ -301,6 +301,9 @@ public sealed partial class GroundPartTests
     [InlineData("eases to 50", 1, "20.3 24.8 30.3 35.8 40.1 43.4 46 47.8 48.9 49.6 50")]
     [InlineData("a second not read", 1, "20 30 40 42 -1 44 45")]
     [InlineData("a fast sim", 4, "10 21 32 43 50")]
+    [InlineData("seconds without a speed", 1, "20 30 40 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 50 50.2 50.4 50.5 50.6")]
+    [InlineData("seconds without a heading", 1, "20 30 40 -42 -45 -48 -49 50 50.2 50.4 50.5 50.6")]
+    [InlineData("a sprint, slow again, then 45", 1, "20 30 40 46 53 35 30 38 45")]
     public void Risk9_a_fast_taxi_along_the_runway_is_no_roll(string what, double rate, string knots)
     {
         foreach (var stands in new[] { 0, 10 })
@@ -348,6 +351,7 @@ public sealed partial class GroundPartTests
     [InlineData("not read in the taxi", "- -", "76 78", "40 41 41 41 41 41 41", null)]
     [InlineData("0 with the engines running, steady", "0 0", "0 0", "40 41 41 41 41 41 41", null)]
     [InlineData("0 with the engines running, gaining", "0 0", "0 0", "40 45 50 55", 3)]
+    [InlineData("0 in the taxi, then high and steady", "0 0", "76 78", "40 41 41 41 41 41 41", null)]
     [InlineData("one engine at 0", "24 0", "78 0", "40 45 50 55", 3)]
     [InlineData("one engine at idle, steady", "24 24", "78 24", "40 41 41 41 41 41 41", null)]
     [InlineData("one engine at idle, gaining", "24 24", "78 24", "40 45 50 55", 3)]
@@ -378,6 +382,22 @@ public sealed partial class GroundPartTests
         if (restart) m.Detector = StageDetector.Restore(JsonSerializer.Deserialize<DetectorState>(JsonSerializer.Serialize(m.Detector.Save()))!, new StageRules());
         else m.T += 60;
         Assert.Equal(Of(P.TakeOffRoll, null), m.Go(4, 70).Now);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_roll_told_before_a_gap_is_still_rejected_after_it(bool restart)
+    {
+        var m = Taxiing();
+        m.Place = Strip;
+        Along(m.Go(10, 0), "40 45 50 51");
+        Assert.Equal(P.TakeOffRoll, m.Now!.Part);
+        if (restart) m.Detector = StageDetector.Restore(JsonSerializer.Deserialize<DetectorState>(JsonSerializer.Serialize(m.Detector.Save()))!, new StageRules());
+        else m.T += 60;
+        var slow = Along(m, "51 50 49 46 43 41 36").T;
+        Along(m, "28 20 20 20 20 20");
+        Assert.Equal(new RejectedTakeOff(null, At(slow)), m.Detector.Save().Ground!.Rejected);
     }
 
     // ---- the roll where no place is read
