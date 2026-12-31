@@ -2,7 +2,7 @@
 import { document } from '../dom.ts';
 import type { Scene } from '../coverage.ts';
 import { openLine, shown } from '../line.ts';
-import { settingsGone, simOff, unsaved } from '../missingViews.ts';
+import { hung, settingsGone, simOff, unsaved } from '../missingViews.ts';
 import { load } from '../snapshots.ts';
 
 export default async function missing(): Promise<Scene[]> {
@@ -18,6 +18,11 @@ export default async function missing(): Promise<Scene[]> {
     scenes.push({ name: `${name}, on ${place}`, place, markup: document.body.innerHTML });
     end();
   }
+  const { page, end } = await openLine(hung(load('vatsim-cruise')));
+  page.click(page.button('Fly'));
+  await shown(page);
+  scenes.push({ name: 'a flight whose sim is silent for long', place: 'pc', markup: page.app.outerHTML });
+  end();
   for (const [name, told, at] of [["the start page, settings that can't be read", settingsGone(load('start-empty')), 'Fly'], ["Flows, a flight file that can't be used", unsaved(load('start-empty')), 'Flows']] as const) {
     const { page, end } = await openLine(told);
     page.click(page.button(at));

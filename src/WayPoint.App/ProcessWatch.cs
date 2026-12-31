@@ -39,6 +39,23 @@ public sealed class ProcessWatch(Func<string, string?> processName) : IProgramWa
         catch (Exception e) when (e is InvalidOperationException or Win32Exception or ArgumentException or NotSupportedException) { return null; }
     }
 
+    public bool AsAdministrator(string path)
+    {
+        try
+        {
+            var seen = false;
+            foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(path)))
+                using (process)
+                {
+                    using var handle = ToolProcess.Open(process.Id, out _);
+                    if (handle.IsInvalid || ToolProcess.Ended(handle)) continue;
+                    seen |= ToolProcess.PathOf(handle) is { } at && ToolProcess.SamePath(at, path) && ToolProcess.NeedsRights(handle) == true;
+                }
+            return seen;
+        }
+        catch (Exception e) when (e is InvalidOperationException or Win32Exception or ArgumentException or NotSupportedException) { return false; }
+    }
+
     public bool? Alive(AppRun run)
     {
         using var handle = ToolProcess.Open(run.ProcessId, out var error);

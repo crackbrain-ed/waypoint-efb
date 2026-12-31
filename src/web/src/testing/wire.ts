@@ -59,6 +59,7 @@ export const samples: Record<string, unknown[]> = {
   'deb.done': [{ flight }, { flight, without: true }], 'deb.flyOn': [{ flight, disconnect: true }],
   ...Object.fromEntries(['yes', 'no', 'other', 'say', 'undo'].map((press) => [`going.${press}`, [{ flight, airport: 'XEXA', at: '2026-01-02T10:00:00Z', now: '2026-01-02T10:00:10Z' }]])),
   'deb.mute': [{ topic: 'descentLate', forGood: true }], 'ins.unmute': [{ topic: 'descentLate' }],
+  'hung.wait': [{ flight, since: '2026-01-02T10:00:00Z' }], 'hung.crashed': [{ flight, since: '2026-01-02T10:00:00Z' }],
   'int.resume': [{ flight, question }], 'int.end': [{ flight, question }],
   'app.answer': [{ key: 'k1', start: true }],
   'lock.unlock': [{ pin: '2468' }],

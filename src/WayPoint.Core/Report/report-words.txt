@@ -546,6 +546,7 @@ heavy
 held
 hello
 help
+helper
 here
 hex
 hidden
@@ -956,6 +957,7 @@ rights
 ring
 rising
 robot
+room
 route
 routes
 routeset

@@ -45,6 +45,7 @@ Airport names and search use a trimmed copy of the OurAirports data (https://our
 - Windows 10 or 11, x64.
 - .NET 10 SDK for Windows. From WSL use `dotnet.exe`, never a Linux `dotnet`.
 - MSFS 2024 SDK. The build looks at `-p:SimConnectSdk=...`, then `MSFS2024_SDK`, then `C:\MSFS 2024 SDK`. Without the SDK, `-p:SimConnectStandIn=true` builds with a small stand-in (`tests/WayPoint.SimStandIn`) that never finds a sim: for running tests only, never for flying.
+- The helper that closes apps that run as administrator is compiled with the clang in the MSFS 2024 SDK, else with LLVM in `C:\Program Files\LLVM` (or pass `-p:CloseHelperLlvm=...`). Without either it is left out.
 - Node.js for Windows in `C:\Program Files\nodejs` (or pass `-p:NodeDir=...`).
 - The first build needs nuget.org for the .NET Framework reference assemblies the vPilot plugin is built against.
 - For the vPilot plugin: vPilot installed (`%LOCALAPPDATA%\vPilot`, or pass `-p:VPilotDir=...`). Without it wayPoint builds and works, and says in **Settings, Plugins** that the build holds no plugin.

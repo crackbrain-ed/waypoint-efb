@@ -30,7 +30,7 @@ export const always = {
   },
   'out.radar.show': { shows: 'Whether Radar is offered', reads: ['live.online', 'live.mayTrack'], shape: ['stage/ways.ts'], missing: { says: 'not offered' }, stale: { says: 'not offered' }, pace: 'snap' },
   'say.text': {
-    shows: 'The one sentence', reads: ['live.asks', 'live.goingAsk', 'live.goingTo', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.slew', 'live.simRate', 'live.staysOpen', 'live.afterRejected', 'live.loading', 'live.active'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
+    shows: 'The one sentence', reads: ['live.asks', 'live.goingAsk', 'live.hungAsk', 'live.goingTo', 'live.warning', 'live.offSince', 'live.brief', 'live.sim', 'live.simReadAt', 'live.slew', 'live.simRate', 'live.staysOpen', 'live.afterRejected', 'live.loading', 'live.active'], shape: ['stage/sentence.ts', 'brief.briefBox', 'brief.warningSay'],
     missing: { says: 'no sentence' }, stale: { says: "wayPoint isn't answering." }, pace: 'step',
   },
   'going.sign': { shows: 'That the flight goes back or elsewhere', reads: ['live.goingTo'], shape: ['stage/going.ts'], missing: 'hide', pace: 'step' },
@@ -71,7 +71,7 @@ export const always = {
   'int.level': { shows: 'The level it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
   'int.heading': { shows: 'The heading it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
   'int.speed': { shows: 'The ground speed it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
-  'close.count': { shows: 'The countdown to closing the apps, and what was left open', reads: ['live.closing', 'live.closingState', 'live.closingTools'], shape: ['viewModel.closingBanner'], missing: 'hide', pace: 'snap' },
+  'close.count': { shows: 'The countdown to closing the apps, and what was left open', reads: ['live.closing', 'live.closingState', 'live.closingTools', 'live.closesAdministrators'], shape: ['viewModel.closingBanner'], missing: 'hide', pace: 'snap' },
   'gate.kept': { shows: 'That MSFS closed at the gate and the flight is kept', reads: ['live.atGate', 'live.interruption', 'live.startingSim'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'trk.count': { shows: "The countdown to a press in the tracker's window", reads: ['live.trackerCountdown'], shape: ['viewModel.countdownBanner'], missing: 'hide', pace: 'snap' },
   'app.notice': { shows: 'A changed or failed app', reads: ['live.appNotices'], shape: ['viewModel.appBanner'], missing: 'hide', pace: 'step' },

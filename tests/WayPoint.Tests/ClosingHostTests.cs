@@ -16,6 +16,9 @@ internal sealed class NotingCloser : IToolCloser
 {
     public List<(string Tool, string? Executable)> Asked { get; } = [];
     public Func<string, ToolClosed> Answer { get; set; } = _ => new(CloseResult.Closed);
+    /// <summary>What a look says of a tool's rights; null: not known.</summary>
+    public Func<string, bool?> Rights { get; set; } = _ => null;
+    public bool? NeedsRights(string tool, string? executable) => Rights(tool);
     /// <summary>While set, an asked tool has not answered.</summary>
     public TaskCompletionSource? Held { get; set; }
 
@@ -110,6 +113,26 @@ public sealed class ClosingHostTests
     }
 
     [Fact]
+    public async Task The_page_is_sent_which_apps_were_seen_to_run_as_administrator()
+    {
+        var tools = new Tooling { Closer = { Rights = t => t == ProgramId.VPilot ? true : null, Answer = t => new(CloseResult.LeftOpen, LeftOpen.Refused) { Administrator = t == ProgramId.VPilot } } };
+        await using var host = await Host.Start(new QuietSource(), closing: tools.Parts);
+        await On(host);
+        Assert.False((await host.State()).GetProperty("setup").TryGetProperty("closeAdministrators", out _));
+        await host.Setup("closing/administrator", new { on = true });
+        Assert.True((await host.State()).GetProperty("setup").GetProperty("closeAdministrators").GetBoolean());
+        await Gone(host, tools);
+        await Countdown(host, tools, 2);
+        var seen = Assert.Single((await Closing(host))!.Value.GetProperty("administrator").EnumerateArray());
+        Assert.Equal(ProgramId.VPilot, seen.GetProperty("id").GetString());
+        await Countdown(host, tools, 28);
+        var left = (await Closing(host))!.Value;
+        Assert.False(left.TryGetProperty("administrator", out _));
+        Assert.Equal([ProgramId.VPilot], left.GetProperty("tools").EnumerateArray().Where(t => t.TryGetProperty("administrator", out var is_) && is_.GetBoolean())
+            .Select(t => t.GetProperty("id").GetString()));
+    }
+
+    [Fact]
     public async Task Off_reads_and_closes_nothing()
     {
         var tools = new Tooling();
@@ -183,7 +206,7 @@ public sealed class ClosingHostTests
     [Fact]
     public async Task A_flight_at_the_gate_keeps_the_tools_until_the_pilot_stops_for_tonight_and_closes_them()
     {
-        var tools = new Tooling();
+        var tools = new Tooling { Closer = { Rights = t => t == ProgramId.VPilot } };
         var source = new GatedSource(40, stands: [60]);
         await using var host = await Host.Start(source, closing: tools.Parts);
         await On(host);
@@ -198,6 +221,7 @@ public sealed class ClosingHostTests
         await host.Ok($"/api/flights/{state.GetProperty("flight").GetProperty("id").GetString()}/tonight");
         await host.PollClosing();
         Assert.Equal("asks", await State(host));
+        Assert.Equal(ProgramId.VPilot, Assert.Single((await Closing(host))!.Value.GetProperty("administrator").EnumerateArray()).GetProperty("id").GetString());
         await Countdown(host, tools, 60);
         Assert.Empty(tools.Closer.Asked);
         var round = (await Closing(host))!.Value.GetProperty("round").GetInt32();

@@ -118,7 +118,7 @@ export const flowsViews: Record<string, () => FlowsView> = {
   line: () => make(),
   booking: () => make({}, ({ view }) => { view.bookForMe = false; view.pegasus.submit = true; change(view, 'site', { byWayPoint: false, does: 'You book in Example Air' }); change(view, 'report', { byWayPoint: true }); }),
   apps: () => make({ step: 'start' }),
-  app: () => make({ step: 'start', app: 'x-1' }, ({ view }) => { view.suggestedOrder = false; }),
+  app: () => make({ step: 'start', app: 'x-1' }, ({ view }) => { view.suggestedOrder = false; versions(view, { 'x-1': { state: 'running', administrator: true } }); }),
   add: () => make({ step: 'start', found: [{ id: 'inst-1', name: 'Example Radar' }, { id: 'inst-2', name: 'Example Extended Ground Service Tracker and Loader' }] }),
   report: () => make({ step: 'report' }),
   off: () => make({ step: 'start' }, (v) => { plugOff(v, 'track'); plugOff(v, 'chat'); plugOff(v, 'live'); }),

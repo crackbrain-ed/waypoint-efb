@@ -787,6 +787,7 @@ public sealed partial class FlightSession
         switch (signal)
         {
             case SimConnected c:
+                _calledCrashed = false;
                 _atClose = default;
                 // Before the first connection there is nothing to clear but the position a restart left.
                 if (_connected)
@@ -801,6 +802,7 @@ public sealed partial class FlightSession
                 (_connected, _simName, _since, _simStartedAt) = (true, c.SimName, c.At, c.StartedAt);
                 break;
             case SimClosed c:
+                _calledCrashed = false;
                 if (!_connected) break;
                 // Before anything is cleared or interrupted.
                 if (!_seenParked) KeepUnderWay();
@@ -836,6 +838,7 @@ public sealed partial class FlightSession
                 _maps = a.Airports;
                 break;
             case SimSampled s:
+                AnswersAgain(s.At);
                 // Judged before anything of this sample is recorded.
                 LookAtOverdue(s.At, _presence.IsUsable(s.Sample) && (FlightPresence.Moves(s.Sample) || s.Sample.EnginesRunning.Contains(true)));
                 Sampled(s.At, s.Sample);
@@ -1309,6 +1312,7 @@ public sealed partial class FlightSession
         _recorder.SaveIfDue(now);
         MarkFreeze(now);
         KeepSilence(now);
+        LookAtSilence(now);
         RetryReadBack(now);
         LateArrival(now);
         LookAtOverdue(now, moves: false);
@@ -1932,7 +1936,7 @@ public sealed partial class FlightSession
             Twin = TwinOf(flight.Id),
             AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
-        view = view with { Weather = WeatherOf(flight, now), GoingAsk = GoingAskNow(flight, quiet, now) };
+        view = view with { Weather = WeatherOf(flight, now), GoingAsk = GoingAskNow(flight, quiet, now), HungAsk = HungAskNow(flight, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
         view = view with { EndOpen = RecordingOver(flight) && (view.Report is not null || view.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State is "current" or "waiting")) };
         view = view with { Weather = Fuller(view, flight, now) };

@@ -1,0 +1,26 @@
+<Project>
+  <!-- For the program that starts the helper (WayPoint.App): builds it, puts it beside the program, and gives the program its digest. -->
+  <PropertyGroup>
+    <!-- clang-cl, llvm-ar and LLVM's linker: the MSFS 2024 SDK brings them, or LLVM by itself. -->
+    <CloseHelperLlvm Condition="'$(CloseHelperLlvm)' == '' and '$(MSFS2024_SDK)' != ''">$([MSBuild]::EnsureTrailingSlash('$(MSFS2024_SDK)'))WASM\llvm\bin</CloseHelperLlvm>
+    <CloseHelperLlvm Condition="!Exists('$(CloseHelperLlvm)\clang-cl.exe')">C:\MSFS 2024 SDK\WASM\llvm\bin</CloseHelperLlvm>
+    <CloseHelperLlvm Condition="!Exists('$(CloseHelperLlvm)\clang-cl.exe')">$(ProgramW6432)\LLVM\bin</CloseHelperLlvm>
+    <CloseHelperIncluded Condition="Exists('$(CloseHelperLlvm)\clang-cl.exe')">true</CloseHelperIncluded>
+    <CloseHelperDir>$(MSBuildThisFileDirectory)</CloseHelperDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(CloseHelperIncluded)' == 'true'">
+    <None Include="$(IntermediateOutputPath)close-helper\WayPoint.CloseHelper.exe" Link="WayPoint.CloseHelper.exe" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="$(IntermediateOutputPath)close-helper\WayPoint.CloseHelper.exe.sha256" LogicalName="close-helper.sha256" />
+  </ItemGroup>
+
+  <Target Name="BuildCloseHelper" DependsOnTargets="CheckNode" BeforeTargets="BeforeBuild" Condition="'$(CloseHelperIncluded)' == 'true'"
+          Inputs="$(CloseHelperDir)close-helper.c;$(CloseHelperDir)build.mjs;$(MSBuildProjectDirectory)\wayPoint.ico;$(MSBuildThisFileDirectory)..\..\Directory.Build.props"
+          Outputs="$(IntermediateOutputPath)close-helper\WayPoint.CloseHelper.exe;$(IntermediateOutputPath)close-helper\WayPoint.CloseHelper.exe.sha256">
+    <Exec Command="&quot;$(NodeDir)\node.exe&quot; &quot;$(CloseHelperDir)build.mjs&quot; &quot;$(CloseHelperLlvm)&quot; &quot;$(MSBuildProjectDirectory)\$(IntermediateOutputPath)close-helper\WayPoint.CloseHelper.exe&quot; $(FileVersion)" />
+  </Target>
+
+  <Target Name="SayCloseHelperLeftOut" BeforeTargets="BeforeBuild" Condition="'$(CloseHelperIncluded)' != 'true'">
+    <Message Importance="high" Text="The helper that closes apps was left out: no clang-cl in the MSFS 2024 SDK or in LLVM. Pass -p:CloseHelperLlvm=..." />
+  </Target>
+</Project>
