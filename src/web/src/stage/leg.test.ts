@@ -10,7 +10,7 @@ import { silence } from '../testing/missingViews.ts';
 import { around, rejected, returned, stageViews } from '../testing/stageViews.ts';
 import { aircraftBox, drawnOf, layoutOf, meet, viewOf, wholeOf, wide } from '../ui/line/geometry.ts';
 import { pathOf } from './debrief/path.ts';
-import { legTo } from './leg.ts';
+import { legTo, WHOLE } from './leg.ts';
 import { remember, stageModel } from './model.ts';
 import { pictureOf } from './picture.ts';
 import type { LastPlace } from './values.ts';
@@ -187,5 +187,22 @@ test('on a phase the aircraft is at most 150 px long, 66 on a phone, and never s
   for (const [name, [of]] of Object.entries(legs)) for (const size of SIZES) {
     const { v } = seen(picture(of()), size), { left, right } = aircraftBox(picture(of()), v, 0), [least, most] = v.small ? [46, 66] : [60, 150];
     assert.ok(right - left >= least - 0.01 && right - left <= most + 0.01, `${name} ${size[0]}: ${right - left}`);
+  }
+});
+
+test('the whole flight has a smaller aircraft than the phase it is looked at from, on a phone none that is larger', () => {
+  for (const [name, [of]] of Object.entries(legs)) for (const size of [...SIZES, [1000, 420]] as const) {
+    const p = picture(of()), camera = wholeOf(p);
+    if (!camera) continue;
+    const [phase, leg] = [p, { ...p, camera }].map((x) => { const { left, right } = aircraftBox(x, seen(x, size).v, 0); return right - left; });
+    assert.ok(size[0] === 390 ? leg <= phase : leg < phase, `${name} ${size[0]}: ${leg} on the leg, ${phase} on the phase`);
+  }
+});
+
+test('from the whole flight on the taxi in, over On blocks, to the debrief the aircraft keeps its size', () => {
+  const { told, debrief } = debriefViews.done(), on = picture(stages.taxiIn()[0]), over = pictureOf(pathOf(storedFlight(told, debrief), debrief, false), { from: 'XEXA', to: 'XEXB' }, null).model;
+  for (const size of SIZES) {
+    const [leg, parked, after] = [{ ...on, camera: wholeOf(on)! }, { ...on, camera: WHOLE }, over].map((p) => { const { left, right } = aircraftBox(p, seen(p, size).v, 0); return right - left; });
+    assert.ok(Math.abs(leg - parked) < 4 && Math.abs(parked - after) < 2, `${size[0]}: ${leg}, ${parked}, then ${after}`);
   }
 });

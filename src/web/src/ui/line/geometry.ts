@@ -315,16 +315,17 @@ function onEdges(p: LinePicture, ends: Ends, was: { from: number; to: number; fi
   return [from, to];
 }
 
-/** The aircraft on a leg: so much for the root of a place's pixels, held between the two lengths. Then the room beside the leg where the line goes on, as a share of the leg. */
+/** The aircraft in flight: so much for the root of a place's pixels, held between the two lengths, so it is smaller on the whole line than on a leg. Then the room beside the leg where the line goes on, as a share of the leg. */
 const GROWS = 7.4, LEG = { wide: [60, 150, 0.3], small: [PLANE_LEAST, 66, 0.15] } as const;
+const grownTo = (px: number, width: number) => { const [low, high] = LEG[width < SMALL ? 'small' : 'wide']; return clamp(GROWS * Math.sqrt(px), low, high); };
 /** A leg in the room there is. Nothing that changes with a reading goes into it, so it stands still from one stop to the next. */
 function legIn(p: LinePicture, { from, to }: Drawn, width: number, edge: number, last: number) {
-  const small = width < SMALL, fade = (small ? FADE_SMALL : FADE) + EDGE, [low, high, beside] = LEG[small ? 'small' : 'wide'], ends = [from <= p.start, to >= last], plane = (px: number) => clamp(GROWS * Math.sqrt(px), low, high);
+  const small = width < SMALL, fade = (small ? FADE_SMALL : FADE) + EDGE, beside = LEG[small ? 'small' : 'wide'][2], ends = [from <= p.start, to >= last];
   // At the least what the name of the stop needs, with the longest time.
   const least = [from, to].map((at, i) => { const n = p.nodes.find((x) => x.at === at); return (ends[i] ? edge : fade) + (n ? roomOf({ ...n, time: null }, p.words) + wide(n.note ? `${n.note}, ` : '') / 2 + 3 : MARK); });
   // The leg has what the two sides leave, and the aircraft at a stop is clear of the fade.
-  const long = least.reduce((left, l, i) => left - (ends[i] ? l : 0), width) / ends.reduce((all, end) => all + (end ? 0 : beside), 1), [a, b] = least.map((l, i) => (ends[i] ? l : Math.max(l, beside * long, fade + 0.55 * plane(long / (to - from))))), px = (width - a - b) / (to - from);
-  return { from: from - a / px, to: to + b / px, plane: plane(px) / usual(width), ends: { left: ends[0] ? 'words' : null, right: ends[1] ? 'words' : null } satisfies Ends };
+  const long = least.reduce((left, l, i) => left - (ends[i] ? l : 0), width) / ends.reduce((all, end) => all + (end ? 0 : beside), 1), [a, b] = least.map((l, i) => (ends[i] ? l : Math.max(l, beside * long, fade + 0.55 * grownTo(long / (to - from), width)))), px = (width - a - b) / (to - from);
+  return { from: from - a / px, to: to + b / px, plane: grownTo(px, width) / usual(width), ends: { left: ends[0] ? 'words' : null, right: ends[1] ? 'words' : null } satisfies Ends };
 }
 /** A large aircraft reaches further under the line than the room that stops and steps leave there. */
 const DEEP = 0.16, TAIL = 0.28, WHEELS = 0.115, deeper = (long: number) => Math.max(0, Math.ceil(long * DEEP) - 26);
@@ -375,6 +376,7 @@ function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge
   if (small && p.camera.few) { const ends = last < now.to, side = edge + MARK, scale = (width - side * (ends ? 2 : 1)) / ((ends ? last : now.to) - first); from = first - side / scale; to = from + width / scale; }
   }
   const px = width / (to - from);
+  if (now.part === 'whole') plane *= grownTo(px, width) / usual(width);
 
   // The room that is there only for the small steps lies under the line: it is drawn as without them, so it stands still when they come and go.
   const height01 = flownHeight(p), left01 = leftHeight(p, height01), deep = small ? height : Math.min(height, free), room = Math.max(0, deep - OVER - UNDER), climb = !p.heights.length ? 0 : Math.min(room, px * now.rise * (small ? 1.35 : 1));
