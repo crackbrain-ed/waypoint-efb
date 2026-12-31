@@ -6,14 +6,14 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { saidWrong } from '../../src/web/scripts/saidWrong.mjs';
-import { marked } from './marks.mjs';
+import { marked, markedPolicy } from './marks.mjs';
 
 const web = createRequire(new URL('../../src/web/package.json', import.meta.url)), { JSDOM } = web('jsdom'), postcss = web('postcss');
 
 const root = new URL('../../', import.meta.url), docs = new URL('docs/', root);
 const read = (path) => readFileSync(new URL(path, root), 'utf8').replaceAll('\r\n', '\n'), bytesOf = (name) => readFileSync(new URL(name, docs));
 const files = readdirSync(docs, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => `${f.parentPath}/${f.name}`.replace(/[\\/]+/g, '/').split('/docs/').at(-1));
-const page = read('docs/index.html'), css = read('docs/site.css'), readme = read('README.md');
+const page = read('docs/index.html'), policy = read('docs/signing.html'), css = read('docs/site.css'), readme = read('README.md');
 const scripts = Object.fromEntries(files.filter((f) => f.endsWith('.js')).map((f) => [f, read(`docs/${f}`)]));
 
 const PROJECT = 'https://github.com/crackbrain-ed/waypoint-efb', LATEST = `${PROJECT}/releases/latest/download/wayPointEFB-win`, NEWEST = `${PROJECT}/releases/latest`, HOME = 'https://waypoint-efb.app/', MAIL = 'waypoint@nano-box.net';
@@ -31,7 +31,7 @@ function wrongLinks(html) {
   if (zip.length !== 1) wrong.push(`the portable zip: ${zip.length}`);
   for (const { to, says } of links) {
     if (/Download/.test(says) && to !== `${LATEST}-Setup.exe`) wrong.push(`a button "Download" to ${to}`);
-    if (![`${LATEST}-Setup.exe`, `${LATEST}-Portable.zip`, PROJECT, NEWEST, `mailto:${MAIL}`].includes(to) && !(/^#\w+$/.test(to) && html.includes(`id="${to.slice(1)}"`))) wrong.push(`not a known place: ${to}`);
+    if (![`${LATEST}-Setup.exe`, `${LATEST}-Portable.zip`, PROJECT, NEWEST, 'signing.html', `mailto:${MAIL}`].includes(to) && !(/^#\w+$/.test(to) && html.includes(`id="${to.slice(1)}"`))) wrong.push(`not a known place: ${to}`);
   }
   for (const [address] of html.matchAll(/(?:\b[a-z][a-z0-9+.-]*:)?\/\/[^\s"'<>)]+/gi)) if (address !== PROJECT && address !== NEWEST && !address.startsWith(`${LATEST}-`) && ![HOME, `${HOME}img/og.jpg`, 'https://schema.org'].includes(address)) wrong.push(`another address: ${address}`);
   // One address to write to, in the last section, which says where it leads.
@@ -220,6 +220,7 @@ test('the marks of the style and the scripts fit their content, so a browser tak
   const fit = marked(page, css, scripts), say = 'run: node tools/site/marks.mjs';
   assert.equal(scripts['site.js'], fit.js, say);
   assert.equal(page, fit.html, say);
+  assert.equal(policy, markedPolicy(policy, css), say);
   assert.equal(page.match(/"site\.(?:css|js)\?v=[0-9a-f]{8}"/g).length, 2);
   assert.equal(scripts['site.js'].match(/"scenes\/\w+\.js\?v=[0-9a-f]{8}"/g).length, files.filter((f) => f.startsWith('scenes/')).length);
   assert.notEqual(marked(page, `${css} `, scripts).html, page);
@@ -228,7 +229,7 @@ test('the marks of the style and the scripts fit their content, so a browser tak
 
 const README_PICTURES = ['img/cruise.png', 'img/insights.png', 'img/winds.png'];
 test('nothing lies in the folder that the page does not use, and Flows has a picture for every position of its switches', () => {
-  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'CNAME', ...FOR_SEARCH, 'fonts/.gitattributes', 'img/og.jpg', ...README_PICTURES];
+  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'signing.html', 'CNAME', ...FOR_SEARCH, 'fonts/.gitattributes', 'img/og.jpg', ...README_PICTURES];
   assert.ok(page.includes(`${HOME}img/og.jpg`) && README_PICTURES.every((f) => readme.includes(`](docs/${f})`)));
   assert.deepEqual(files.filter((f) => !used.includes(f)), []);
   // GitHub Pages leaves out names with _ or . in front, and rewrites a file that begins with ---.
@@ -237,6 +238,30 @@ test('nothing lies in the folder that the page does not use, and Flows has a pic
   assert.deepEqual(FLOWS.filter((f) => !files.includes(f)), []);
   const { flows } = JSON.parse(parsed(page).querySelector('#flight').textContent);
   for (const size of ['w', 'p']) assert.deepEqual(Object.keys(flows[size]).map((k) => `img/flows/${size}${k}.webp`).sort(), FLOWS.filter((f) => f.startsWith(`img/flows/${size}`)).sort());
+});
+
+/** Where the page of the code signing policy may lead: the project, SignPath, and the privacy policies of the sites wayPoint works with. */
+const POLICY_LINKS = ['index.html', 'index.html#get', PROJECT, 'https://github.com/crackbrain-ed', `${PROJECT}/blob/main/THIRD-PARTY-NOTICES.md`, `mailto:${MAIL}`, 'https://about.signpath.io', 'https://signpath.org',
+  'https://vamsys.co.uk/legal/privacy-policy', 'https://navigraph.com/legal/privacy-policy', 'https://vatsim.net/docs/policy/data-protection-and-handling-policy/', 'https://www.weather.gov/privacy', 'https://www.flightradar24.com/privacy-policy',
+  'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'https://www.microsoft.com/privacy/privacystatement'];
+/** SignPath Foundation's own words, which its conditions ask for, and only as what holds once it accepts wayPoint. */
+const SIGNED_BY = 'Once SignPath Foundation accepts wayPoint, this holds for every signed release: Free code signing provided by SignPath.io, certificate by SignPath Foundation.';
+const POLICY_LOADS = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
+function wrongPolicy(html) {
+  const wrong = [], doc = parsed(html), text = wordsOf(html);
+  for (const words of ['Code signing policy', SIGNED_BY, 'Committer and reviewer:', 'Approver:', 'Privacy policy', 'Nothing about you is sent to us.', 'What it changes on your PC', 'Uninstall']) if (!text.includes(words)) wrong.push(`without: ${words}`);
+  if (text.includes('are not signed yet') !== wordsOf(page).includes('The file is not signed')) wrong.push('it and the start page differ on whether the download is signed');
+  for (const a of doc.querySelectorAll('a')) if (!POLICY_LINKS.includes(a.getAttribute('href'))) wrong.push(`not a known place: ${a.getAttribute('href')}`);
+  if (doc.querySelector('script, style, iframe, object, embed, form, base, [style], [hidden]') || /\son[a-z]+\s*=\s*"/i.test(html)) wrong.push('a part that runs, loads or hides');
+  if (doc.querySelector('meta[http-equiv]')?.getAttribute('content') !== POLICY_LOADS) wrong.push('the policy of what it loads');
+  for (const [, at] of html.matchAll(/\ssrc="([^"]*)"/g)) if (!files.includes(at)) wrong.push(`not a file of this folder: ${at}`);
+  return [...wrong, ...saidWrong(text)];
+}
+test('the code signing policy says what SignPath Foundation asks for, claims no signature that is not there, and is linked by its name', () => {
+  assert.deepEqual(wrongPolicy(policy), []);
+  assert.ok(wordsOf(page).includes('Code signing policy.') && page.includes('<a href="signing.html">') && readme.includes(`[Code signing policy](${HOME}signing.html)`));
+  for (const [is, put] of [['Once SignPath Foundation accepts wayPoint, this holds for every signed release: ', ''], ['are not signed yet', 'are signed'], ['Approver:', 'Helper:'], ['href="https://signpath.org"', 'href="https://example.test"'], ['</main>', '<script src="site.js"></script></main>']])
+    assert.ok(wrongPolicy(plant(policy, is, put)).length, `${put || is} is not seen`);
 });
 
 test('the fonts are the checked ones, with their licences', () => {
