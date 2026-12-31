@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { Snapshot } from '../state.ts';
 import { close } from '../testing/dom.ts';
+import { asked } from '../testing/goingViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { moreOf } from './dialogs.ts';
+import { stageModel } from './model.ts';
 import { trackingRow } from './tracking.ts';
 
 after(close);
@@ -27,4 +29,18 @@ test('it stands last in the list of the apps, also where no app is, and without 
   const lost = trackingRow(load('vatsim-cruise'), true).text;
   assert.match(lost, /^Tracking, .*\d\d:\d\dZ/);
   assert.ok(!/ago/.test(lost), 'an age would stand still');
+});
+
+test('a tracker that is gone stands on every stage with its one press, gives way to the question of the way, and says nothing without the PC', () => {
+  const gone = (s: Snapshot) => { s.flight!.trackerGone = { since: '2026-01-10T11:02:00Z' }; return s; };
+  const draw = (s: Snapshot, lost = false) => { const m = stageModel(s, { lost }); assert.ok(m.built); return m; };
+  const presses = (s: Snapshot, lost = false) => { const m = draw(s, lost); return [m.buttons.filled, ...(m.step?.questions ?? []).map((q) => q.filled)].filter((b) => b?.press === 'fly.openTracker'); };
+  for (const name of ['vatsim-taxi-out', 'vatsim-climb', 'vatsim-cruise', 'vatsim-descent', 'vatsim-taxi-in', 'cruise', 'climb'] as const) {
+    const s = gone(load(name)), m = draw(s);
+    assert.ok([m.sentence!.text, ...(m.step?.questions ?? []).map((q) => q.sentence.text)].some((x) => / is not running since 11:02Z\.$/.test(x)), name);
+    assert.deepEqual(presses(s).map((b) => b!.args), [{ flight: s.flight!.id }], name);
+    assert.deepEqual([presses(s, true), presses(load(name))], [[], []], name);
+  }
+  const both = gone(asked('back'));
+  assert.deepEqual([!!draw(both).going, presses(both)], [true, []]);
 });

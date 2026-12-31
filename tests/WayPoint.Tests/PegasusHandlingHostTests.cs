@@ -323,6 +323,27 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Fact]
+    public async Task Pegasus_gone_in_flight_is_told_and_nothing_is_looked_at_pressed_started_or_logged()
+    {
+        await using var run = await HandledRun.Start();
+        var (looks, log) = (0, 0);
+        await run.Fly(() =>
+        {
+            var gone = run.Host.Latest is { Flight: { } flight, Stage.Id: Core.Stages.FlightStage.Cruise } && flight.Status == Core.Recording.FlightStatus.Open;
+            if (gone && !run.Watch.States.ContainsKey(ProgramId.Pegasus)) (run.Watch.States[ProgramId.Pegasus], looks, log) = (false, run.Window.Looks, run.Host.Log.Count);
+            return run.Host.Latest.Flight?.TrackerGone is not null;
+        });
+        Assert.NotNull(run.Host.Latest.Flight!.TrackerGone);
+        Assert.Equal(looks, run.Window.Looks);
+        Assert.DoesNotContain(run.Host.Log.Skip(log), l => l.Contains("Pegasus", StringComparison.Ordinal));
+        Assert.Empty(run.Pressed);
+        Assert.Empty(run.Host.Front.Asked);
+        // The pilot's own press brings it.
+        await run.Host.Ok($"/api/flights/{run.Host.Latest.Flight.Id}/pegasus/open");
+        Assert.Equal([ProgramId.Pegasus], run.Host.Front.Asked);
+    }
+
+    [Fact]
     public async Task A_handled_flight_is_completed_submitted_and_Pegasus_closes_after_it()
     {
         var tools = new Tooling();
