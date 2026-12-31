@@ -1,8 +1,9 @@
 // The one sky behind every page: which places and which times its light is taken from.
 import type { Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
-import { headOf } from './head.ts';
+import { endsOf } from '../flightPage.ts';
 import { heightAt, heightsAtStand, heightsInFlight, NO_LIGHT, sunMark, wayOf, nightAt, type Ends, type Heights, type SunAt } from './light.ts';
+import { drawnAt, isOpen } from './fork.ts';
 import type { LineModel } from './linePlace.ts';
 import type { ScreenStage } from '../flightScreen.ts';
 import type { LastPlace } from './values.ts';
@@ -17,14 +18,15 @@ export function lightOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: 
   // Where nobody can tell the stage the aircraft has no place, so there is no light of it either.
   if (stage === 'unknown') return { heights: NO_LIGHT, mark: null, stars: nightAt(null) };
   const way = wayOf(s, line);
-  const heights = stage === 'prepare' ? heightsAtStand(s, ends) : way ? heightsInFlight(s, way, line.camera) : allOver(heightAt(s, stage === 'taxiOut' ? ends.from : stage === 'taxiIn' ? ends.to : null, now(s)));
-  // By a time of the plan that can't hold any more nobody knows where the sun will be.
-  return { heights, mark: way && !line.nodes.some((n) => n.time?.passed) && !line.away && stage !== 'prepare' && !heights.includes(null) ? sunMark(s, way, line) : null, stars: nightAt(heights[1]) };
+  const heights = stage === 'prepare' ? heightsAtStand(s, ends) : way ? heightsInFlight(s, way, line.camera) : allOver(heightAt(s, stage === 'taxiOut' ? ends.from : stage === 'taxiIn' || live.goingTo(s) ? ends.to : null, now(s)));
+  // By a time of the plan that can't hold any more nobody knows where the sun will be, nor on a branch whose end is open.
+  const mark = way && !isOpen(line) && !line.nodes.some((n) => n.time?.passed) && !line.away && stage !== 'prepare' && !heights.includes(null) ? sunMark(s, way, line) : null;
+  return { heights, mark: mark && { ...mark, at: drawnAt(line.fork)(mark.at) }, stars: nightAt(heights[1]) };
 }
 
 /** The airports whose places the sky of any page needs: of the open flight, else where the last one began. */
 export const skyAirports = (s: Snapshot): { from: string | null; to: string | null } => {
-  if (live.flightId(s)) { const { from, to } = headOf(s); return { from, to }; }
+  if (live.flightId(s)) return endsOf(s);
   return { from: live.recent(s)?.[0]?.from ?? null, to: null };
 };
 /** The sky of a page that shows no flight: now, at the last known place. That is the aircraft's on its route, else the departure's. */

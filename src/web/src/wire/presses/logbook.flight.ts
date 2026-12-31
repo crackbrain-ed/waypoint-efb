@@ -8,7 +8,7 @@ export const logbookFlight = {
   'fl.after': { on: '"Flight after"', does: 'show the flight after it in its place', who: 'all' },
   'fl.open': { on: '"Open debrief"', does: "open the flight's debrief, which reads itself", who: 'all' },
   'fl.again': { on: '"Read again"', does: 'read the flight again', who: 'all', send: ({ id }) => getFlightPage(id) },
-  'fl.part': { on: 'The parts of the evening', does: 'fill the part and say it', who: 'all' },
+  'fl.part': { on: 'The parts of the evening', does: 'move the aircraft to the middle of the part, and open or close what is inside', who: 'all' },
   'fl.value': { on: 'The seven values of a flight', does: 'make it the large figure, mark its place, and show the flights before it', who: 'all' },
   'fl.different': { on: '"Back to what was different"', does: 'show again what led at first', who: 'all' },
   'fl.ask': { on: 'The question of the pressed value', does: 'go one step down to its page', who: 'all' },

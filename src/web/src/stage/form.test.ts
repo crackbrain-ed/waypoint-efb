@@ -24,6 +24,11 @@ test('how many apps start is said, and not when it is not known', () => {
   assert.deepEqual([null, 0, 1, 4].map(note), ['your apps', 'no apps', '1 app', '4 apps']);
 });
 
+test('the remembered type draws the aircraft of the line, and the head does not say it', () => {
+  const { type, line, head } = aroundForm({ s: told(), fly: { ...(fly as object), kind: 'free' } as never, form: form({ from: null, to: null }), apps: null, ends: { from: null, to: null } as never, town: () => null });
+  assert.deepEqual([type, line.aircraft?.type, head], ['XTWN', 'XTWN', { callsign: null, from: null, to: null, free: null, meta: '' }]);
+});
+
 test('no weather is claimed before a flight, and an airport that is not whole is not drawn', () => {
   const foot = (more = {}) => aroundForm({ s: told(), fly, form: form(more), apps: null, ends: { from: null, to: null } as never, town: () => 'Town' }).foot;
   assert.deepEqual(foot().map((a) => [a.icao, a.word, a.none, a.sent, a.city]), [['XEXA', 'Town', 'Weather comes after Dispatch', null, 'dim'], ['XEXB', 'Town', null, null, 'dim']]);

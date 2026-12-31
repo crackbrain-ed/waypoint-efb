@@ -40,7 +40,7 @@ public sealed partial class SessionWorker
                 if (!plans.Setup.Loaded) return;
                 var due = await Command((_, _) =>
                 {
-                    var starts = _hasHand ? _appStarts.Step(apps.Stored, _busyApps) : [];
+                    var starts = Acts ? _appStarts.Step(apps.Stored, _busyApps) : [];
                     Interlocked.Add(ref _acts, starts.Count);
                     return starts;
                 });
@@ -175,7 +175,7 @@ public sealed partial class SessionWorker
         (string Id, string? Hash, string? Flight, CancellationToken Token)? wanted = null;
         var answer = await Command((s, now) =>
         {
-            if (start && !_hasHand) return CommandResult.OtherHasHand;
+            if (start && NoAct is { } not) return not;
             var said = _appStarts.Answer(key, start);
             if (said.Over) return CommandResult.NoticeOver;
             if (said is { Start: null, Again: false })

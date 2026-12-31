@@ -418,6 +418,8 @@ function switchOf(f: FormFly): { text: string; tone: 'plain' | 'working' | 'fail
 /** A case that is not in front: under the boxes, with all its presses. */
 const lineOf = (c: BeforeCase): FormLine => ({ key: c.id, text: [c.sentence.text, c.sentence.second].filter(Boolean).join(' '), ...(c.wire && { wire: c.wire }), ...(c.sentence.tone === 'working' ? { work: true as const } : c.sentence.tone !== 'plain' && { tone: 'caution' as const }), links: [...(c.press ? [c.press] : []), ...c.links] });
 
+/** Four letters that are no airport wayPoint knows, or that nobody looked up. */
+export const notFound = (code: string, none: boolean): StageSentence => ({ tone: 'caution', icon: 'needs-you', text: none ? `wayPoint knows no airport ${code}.` : `wayPoint could not look up ${code}.`, second: 'Type its four letters again, or choose it from a list.' });
 export function formOf(told: FormTold): Form {
   const { s, fly: f, lost, asked, unknown, name } = told, off = wayOff(s, f.kind), net = f.online && netOff(s, f.kind), turn = switchOf(f), bad = turn?.tone === 'failed' || turn?.tone === 'caution';
   const needs = off ? { text: say(f.airline ? 'This flight needs {airline}, which is off.' : 'This flight needs {planner}, which is off.'), plugin: withRole(f.airline ? 'airline' : 'planner') }
@@ -446,7 +448,7 @@ export function formOf(told: FormTold): Form {
     : none ? caution(`${airlineOf(f)} has no flight ${f.leaves ? `from ${f.leaves} ` : ''}to ${asked}.`, [f.lists.view?.cut && 'The list is longer than wayPoint keeps.', own ? say('Take one of these, or fly it with {planner}.') : 'Take one of these.'].filter(Boolean).join(' '))
     : unknown?.why === 'looking' ? { tone: 'working', icon: null, text: `Looking up ${unknown.code}` }
     : unknown?.why === 'short' ? plain('Type all four letters, or leave it empty.')
-    : unknown ? caution(unknown.why === 'none' ? `wayPoint knows no airport ${unknown.code}.` : `wayPoint could not look up ${unknown.code}.`, 'Type its four letters again, or choose it from a list.')
+    : unknown ? notFound(unknown.code, unknown.why === 'none')
       // The line of the place stands under it. What became of a switch takes its room.
       : greets ? plain(greeting(name), turn ? undefined : tip(s, flyLines[f.kind]))
         : f.same ? caution(say('From and To are the same airport. {planner} needs two.'))

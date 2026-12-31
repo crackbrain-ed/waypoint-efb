@@ -49,7 +49,7 @@ public sealed class EndRunsTests : IDisposable
 
     /// <summary>From XEXA towards XEXB, 873 NM away, to its stand.</summary>
     /// <param name="trackedLate">The tracker began only in the air, so the report is the pilot's.</param>
-    private void Fly(string name, bool trackedLate = false, string scenario = Tools.VamsysVatsim)
+    private void Fly(string name, bool trackedLate = false, string scenario = Tools.VamsysVatsim, Action? inTheAir = null)
     {
         var tracked = !trackedLate;
         foreach (var signal in Flown.Fixture(name + ".jsonl").Signals().TakeWhile(s => s is not SimClosed))
@@ -76,6 +76,7 @@ public sealed class EndRunsTests : IDisposable
                 Log(TrackerSign.TrackingStarted, TrackerSign.Flying);
                 tracked = true;
             }
+            if (read.Sample.OnGround == false) inTheAir?.Invoke();
         }
         Log(TrackerSign.Flying, TrackerSign.Completed);
     }
@@ -197,6 +198,36 @@ public sealed class EndRunsTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Done(Id, _now));
     }
 
+    [Theory, InlineData(false), InlineData(true)]
+    public void An_emergency_ends_with_the_flight_or_two_minutes_at_another_stand_and_nothing_of_the_end_runs_in_it(bool elsewhere)
+    {
+        Fly(elsewhere ? "returned-flight" : "returned-flight-second", inTheAir: () => _session.Emergency(Id, true, _now));
+        Assert.Equal(elsewhere ? FlightStatus.Open : FlightStatus.Completed, Now.Flight!.Status);
+        var held = 0;
+        for (; _session.EmergencyOn; held++)
+        {
+            Assert.True(held < 125, "it never ends");
+            Assert.True(_session.EndWaits);
+            Assert.False(_session.TrackerWants(_now, _now - T0));
+            Assert.False(Now.Flight!.DisconnectsOnNext);
+            Look(1, AtItsEnd);
+            Assert.Empty(_acts);
+        }
+        Assert.Equal(elsewhere, held > 0);
+        Assert.False(Now.Flight!.Quiet);
+        Assert.Equal(CommandResult.NoEmergency, _session.Emergency(Id, true, _now));
+        Look(60, AtItsEnd);
+        if (elsewhere)
+        {
+            Assert.Empty(_acts);
+            Assert.NotNull(Now.Flight!.StaysOpen);
+            return;
+        }
+        if (!_acts.Contains("Complete")) Look(60, AtItsEnd);
+        Look(30, Looks.Summary.Told());
+        Assert.Equal(["Complete", "Disconnect", "Submit"], _acts.Order());
+    }
+
     /// <summary>Only its tracker waits for the report, and that by its own word.</summary>
     [Theory]
     [InlineData(false)]
@@ -275,7 +306,7 @@ public sealed class EndRunsTests : IDisposable
         foreach (var line in lines)
         {
             if (Regex.Match(line, @"^    (?:public|private|internal|protected)\b(?:[^=({]|\([^)]*\)\??\s)*?\b(?!static\b)(\w+)\s*(?:[(={]|$)") is { Success: true } its) member = its.Groups[1].Value;
-            if (member != "" && Regex.IsMatch(Regex.Replace(line, "//.*", ""), @"(?<!AskIds\.|plan\.|FlightStage\.|bool |PlanEffects )\bOnStand\b(?! = |:)|(?<!bool )\bRecordingOver\(")) yield return member;
+            if (member != "" && Regex.IsMatch(Regex.Replace(line, "//.*", ""), @"(?<!AskIds\.|plan\.|FlightStage\.|MomentName\.|bool |PlanEffects )\bOnStand\b(?! = |:)|(?<!bool )\bRecordingOver\(")) yield return member;
         }
     }
 

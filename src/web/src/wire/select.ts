@@ -95,6 +95,13 @@ export const live = {
   startedAt: (s: Snapshot) => s.flight?.startedAt,
   mayCancel: (s: Snapshot) => s.flight?.canCancel,
   raisesNothing: (s: Snapshot) => s.flight?.quiet,
+  rejections: (s: Snapshot) => s.flight?.rejections,
+  goArounds: (s: Snapshot) => s.flight?.goArounds,
+  afterRejected: (s: Snapshot) => s.flight?.afterRejected,
+  emergency: (s: Snapshot) => s.flight?.emergency,
+  afterEmergency: (s: Snapshot) => s.flight?.afterEmergency,
+  airportPlace: (s: Snapshot) => s.flight?.airportPlace,
+  keptPlaces: (s: Snapshot) => s.flight?.keptPlaces,
   staysOpen: (s: Snapshot) => s.flight?.staysOpen,
   start: (s: Snapshot) => s.flight?.start,
   active: (s: Snapshot) => s.flight?.active,
@@ -190,6 +197,9 @@ export const live = {
   topOfDescentMinutes: (s: Snapshot) => placed(s)?.todMinutes,
   topOfDescentAbout: (s: Snapshot) => placed(s)?.todAbout,
   landingAbout: (s: Snapshot) => placed(s)?.landingAbout,
+  notHeadingThere: (s: Snapshot) => s.flight?.notHeadingThere,
+  goingAsk: (s: Snapshot) => s.flight?.goingAsk,
+  goingTo: (s: Snapshot) => s.flight?.goingTo,
   plannedLevel: (s: Snapshot) => placed(s)?.plannedLevelFt,
   plannedFuelHere: (s: Snapshot) => placed(s)?.planFuelHereKg,
   nextPoint: (s: Snapshot) => placed(s)?.next,
@@ -289,6 +299,8 @@ export const live = {
   autopilot: (s: Snapshot) => s.values.autopilot,
   pitch: (s: Snapshot) => s.values.pitchDeg,
   simTime: (s: Snapshot) => s.values.simTime,
+  slew: (s: Snapshot) => s.values.slew,
+  simRate: (s: Snapshot) => s.values.simRate,
 };
 
 /** The airline's lists. */
@@ -397,6 +409,8 @@ export const debrief = {
   planFixes: (d: Debrief) => d.plan?.fixes,
   profile: (d: Debrief) => d.profile.points,
   aways: (d: Debrief) => d.aways,
+  slew: (d: Debrief) => d.figures.slew,
+  simRate: (d: Debrief) => d.figures.simRate,
   summary: (d: Debrief) => d.summary,
   notes: (d: Debrief) => d.notes,
   landing: (d: Debrief) => d.landing,
@@ -544,6 +558,8 @@ export const tablet = { state: (t: TabletView) => t.state, reason: (t: TabletVie
 
 /** Every reader, by the answer it reads. */
 /** Where the notifications can go now, and where the test went. */
+/** The same answer with the flight to another plan, for the stages. */
+export const withPlan = (s: Snapshot, plan: NonNullable<Snapshot['flight']>['plan']): Snapshot => ({ ...s, flight: { ...s.flight!, plan } });
 export const notify = { sim: (n: NotifySim) => n.state, windowsOff: (n: NotifySim) => n.windowsOff ?? false, sent: (n: NotifySent) => n };
 export const readers = { live, lists, setup, plugins, events, debrief, insights, flight, flightSet, moments, approaches, history, profiles, airports, lock, pin, phone, reset, backup, tablet, notify };
 type Readers = typeof readers;

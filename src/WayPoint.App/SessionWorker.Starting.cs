@@ -63,7 +63,7 @@ public sealed partial class SessionWorker
     /// <summary>One look for starting the tools. The program it starts is not waited for.</summary>
     public async Task PollStartingAsync()
     {
-        if (_plans is not { Starting: { } parts } plans || !_hasHand) return;
+        if (_plans is not { Starting: { } parts } plans || !Acts) return;
         try
         {
             await _startingTurn.WaitAsync(_stop.Token);
@@ -83,7 +83,7 @@ public sealed partial class SessionWorker
                         if (runs == true && _runningLogged.Add((s.FlightId, tool))) _log?.Invoke($"Starting {tool}: already running.");
                     s.AppFilesThere(there);
                     foreach (var (id, runs) in apps) if (runs == true && !_busyApps.Contains(id)) _appStarts.Seen(id);
-                    if (!_hasHand || s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps, apps) is not { } give) return default;
+                    if (!Acts || s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps, apps) is not { } give) return default;
                     Interlocked.Increment(ref _acts);
                     if (give.Entry.Tool is null) _appStarts.Attempting(give.Entry.Id);
                     return (give.FlightId, give.Entry, Token: (CancellationToken?)Wanted(give.FlightId, give.Entry.Id));

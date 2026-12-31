@@ -21,8 +21,10 @@ export function watched(s: Snapshot): Map<string, Known> {
   const out = new Map<string, Known>(), flight = live.flightId(s) ?? '', read = (v: Value | undefined) => (v?.state === 'ok' ? v.value : undefined);
   const add = (id: string, text: string | null | undefined, whose: unknown = '', words = true) => { if (text) out.set(id, { of: `${flight} ${whose}`, text, words }); };
   for (const end of ['from', 'to'] as const) {
-    const place = (end === 'from' ? live.from(s) : live.to(s))?.value;
-    add(`${end}.runway`, inUse(s, end).runway, place);
+    const place = end === 'from' ? live.from(s)?.value : live.goingTo(s)?.airport ?? live.to(s)?.value;
+    const { runway, from } = inUse(s, end);
+    // The plan's stands beside the one that is used.
+    if (from !== 'used') add(`${end}.runway`, runway, place);
     add(`${end}.qnh`, reportAt(s, end)?.qnhHpa?.toString(), place);
   }
   add('squawk', live.online(s) === 'unknown' ? null : live.squawk(s));

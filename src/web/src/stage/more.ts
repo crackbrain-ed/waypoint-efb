@@ -5,7 +5,7 @@ import { FUEL_UNPROVEN } from '../plan.ts';
 import type { Snapshot, Value } from '../state.ts';
 import { noseWords, temperatureWords } from '../weatherWords.ts';
 import { hasPlan, reasonText } from '../viewModel.ts';
-import { degreesText, durationText, formatNumber, formatTime, weight, weightText } from '../wire/format.ts';
+import { degreesText, durationText, formatNumber, formatTime, inAbout, weight, weightText } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { altimeterRows } from './altimeter.ts';
@@ -41,12 +41,12 @@ export const saidAbove = (s: Snapshot, page: Page, at: string | null): boolean =
 /** What is made of several readings is as old as the first old one of them. */
 const ofSim = (s: Snapshot, page: Page, ...all: Read[]): StageRow[] => { const r = all.find((x) => x.good.state === 'stale' && !saidAbove(s, page, x.at)); return r ? fromOld(s, 'the sim', r.at, true) : []; };
 const old = (s: Snapshot, page: Page) => page.lost || live.sim(s) !== 'running';
-const ofPlace = (s: Snapshot, page: Page): StageRow[] => fromOld(s, "the planned route and the sim's position", live.simReadAt(s), old(s, page) && !saidAbove(s, page, live.simReadAt(s)));
+const ofPlace = (s: Snapshot, page: Page): StageRow[] => fromOld(s, live.goingTo(s) ? "the sim's position" : "the planned route and the sim's position", live.simReadAt(s), old(s, page) && !saidAbove(s, page, live.simReadAt(s)));
 
 /** The facts behind each value: what belongs to it, how it is worked out, and when it was read if that is old. */
 export const ownList = {
   toGo: (s: Snapshot, page: Page): StageList => ({
-    title: 'To go', rows: [...ofPlace(s, page), measured("Along the planned route, from where you are.")],
+    title: 'To go', rows: [...ofPlace(s, page), measured(live.goingTo(s) ? 'Straight there, from where you are.' : 'Along the planned route, from where you are.')],
   }),
   level: (s: Snapshot, page: Page, read: Read, down: boolean): StageList => ({
     title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ...ofSim(s, page, read)],
@@ -145,18 +145,18 @@ export const pointsAhead = (s: Snapshot) => (live.upcoming(s) ?? []).filter(({ i
 /** So many of them are told. */
 const POINTS = 3;
 const points = (s: Snapshot): StageRow[] => pointsAhead(s).slice(0, POINTS).flatMap((p) =>
-  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} NM`, p.minutes !== null && (p.minutes < 1 ? 'under 1 min' : `${Math.round(p.minutes)} min`), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
+  planRow('air.next', p.ident, [`${formatNumber(p.distanceNm)} NM`, p.minutes !== null && inAbout(Math.round(p.minutes)), levelText(p.altitudeFt)].filter(Boolean).join(', ')));
 
 /** The list of a stage in the air: what the large value stands for first, then what has no value of its own on the screen, last what only this stage has. */
 export function airList(s: Snapshot, page: Page, title: string, { cruise = false, ahead = cruise, more = [] }: { cruise?: boolean; /** With what the sector ahead has: in the climb and the cruise. */ ahead?: boolean; more?: StageRow[] } = {}): StageList {
-  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} NM`, minutes == null ? null : `in ${durationText(minutes * 60000)}`].filter(Boolean).join(', '),
+  const nm = live.toGo(s), minutes = live.toGoMinutes(s), way = [cruise || nm == null ? null : `${formatNumber(nm)} NM`, minutes == null ? null : inAbout(minutes)].filter(Boolean).join(', '),
     took = live.takeOffAt(s), track = live.track(s), flown = live.flown(s), air = live.outsideAir(s), degrees = number(air), placed = nm != null;
   const planned = !!live.plan(s) || hasPlan(live.start(s)?.scenario);
   return {
     title, rows: [
       ...(way ? [simRow(s, page, 'more.togo.in', 'To go', way)] : []),
       ...(!placed && planned ? [row('more.why', 'To go, not read now', notPlaced(s))] : []),
-      ...(ahead ? sectorRows(s, page) : []), ...autopilot(s, page),
+      ...(ahead && !live.goingTo(s) ? sectorRows(s, page) : []), ...autopilot(s, page),
       ...(track == null ? [] : [simRow(s, page, 'more.track', 'Track, true', degreesText(track))]),
       ...(took ? [simRow(s, page, 'more.air', 'In the air', durationText(runsUntil(s) - Date.parse(took)))] : []),
       ...(placed || flown == null ? [] : [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)]),

@@ -2,15 +2,16 @@
 // what stands still while the sim does, and whose names are in the sentences.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import type { GroundPart, PluginCatalogue, Snapshot, Value } from '../state.ts';
+import type { GroundPart, KeptPlace, PluginCatalogue, Snapshot, Value } from '../state.ts';
 import { silence } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { around, inPounds, stageViews } from '../testing/stageViews.ts';
 import { learn } from '../tools.ts';
 import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
 import { interruptedOf, lastStage } from './interrupted.ts';
+import { partAt } from './leg.ts';
 import { gateAt, nodesOf } from './linePlace.ts';
-import { stageModel, type StageDrawing } from './model.ts';
+import { momentOf, stageModel, type StageDrawing } from './model.ts';
 import { pictureOf } from './picture.ts';
 import { inParts } from './planPart.ts';
 import { runwayAside } from './runway.ts';
@@ -32,11 +33,20 @@ afterEach(() => learn(wholeCatalogue()));
 test('each stage leads with its own value and has its own sentence', () => {
   const said = Object.fromEntries(all.map((v) => { const d = at(v); return [v, [lead(d)!.label, d.sentence!.text]]; }));
   assert.deepEqual(said, {
-    stand: ['Off blocks in', 'Boarding and refuelling.'], late: ['Not off blocks yet', 'Still boarding.'], loaded: ['Off blocks in', 'Loaded. Push back when cleared.'], unread: ['Off blocks in', 'Loaded. Push back when cleared.'], taxiOut: ['Runway', 'Taxi to the runway.'], pushback: ['Runway', 'GSX pushes you back.'], climb: ['Level', 'Top of climb in 4 min.'],
+    stand: ['Off blocks in', 'Boarding and refuelling.'], late: ['Not off blocks yet', 'Still boarding.'], loaded: ['Off blocks in', 'Loaded. Push back when cleared.'], unread: ['Off blocks in', 'Loaded. Push back when cleared.'], preparing: ['Off blocks in', 'Any2GSX is preparing.'], called: ['Off blocks in', 'GSX is called for the pushback.'], taxiOut: ['Runway', 'Taxi to the runway.'], along: ['Runway', 'Taxi to the runway.'], pushback: ['Runway', 'GSX pushes you back.'], tug: ['Runway', 'Pushback.'], linedUp: ['Runway', 'Ready for take-off.'], rejected: ['Runway', 'Take-off rejected.'], again: ['Runway', 'Ready for take-off.'], returned: ['Off blocks in', 'Loaded. Push back when cleared.'], climb: ['Level', 'Top of climb in about 5 min.'],
     descent: ['Runway 34 in', '1,700 ft above the planned descent.'], approach: ['Runway 34 in', 'Approach to runway 34.'], taxiIn: ['On blocks', 'Taxi to the stand.'],
     warned: ['Runway 34 in', 'Severe turbulence warned here near XAAAE.'], altimeter: ['Level', 'Set standard. You are above the transition level.'],
     inches: ['To go', 'Set standard. You are above the transition level.'], around: ['Level', 'Going around.'], pounds: ['Off blocks in', 'Boarding and refuelling.'],
   });
+});
+
+test('back from the runway is another moment of the flight, a further reading of the taxi is not, and an aircraft that is not placed has none', () => {
+  const of = (s: Snapshot) => { const m = stageModel(s, here); assert.ok(m.built); return momentOf(s, m.stage, m.line); }, moment = (view: View) => of(stageViews.stages[view]()[0]);
+  assert.deepEqual(moment('taxiOut'), moment('along'));
+  const all = (['stand', 'pushback', 'taxiOut', 'linedUp', 'climb', 'descent', 'approach', 'taxiIn'] as const).map((v) => moment(v)!);
+  assert.deepEqual([new Set(all.map((m) => m.stage)).size, new Set(all.map((m) => m.flight)).size], [all.length, 1]);
+  assert.ok(moment('rejected')!.stage !== moment('taxiOut')!.stage && moment('again')!.stage !== moment('linedUp')!.stage, 'a rejection is one move of its own');
+  assert.equal(of(stageViews.cruise.offroute()[0]), null);
 });
 
 test('the landing is its G with its word, and without a G the rate alone', () => {
@@ -60,8 +70,8 @@ test('risk 1: a wind ahead is the plan\'s and says so, and without a plan there 
 
 test('risk 3: where the lead cannot be read the next value leads or a short sign stands, never an empty place', () => {
   const missing: Record<View, ((s: Snapshot) => void)[]> = {
-    stand: [(s) => { s.flight!.plan!.scheduledOut = null; }, noPlan], late: [noPlan], loaded: [noPlan], unread: [noPlan], pounds: [noPlan],
-    taxiOut: [(s) => { s.flight!.network = null; s.flight!.plan!.originRunway = null; s.flight!.weather = null; }, noPlan], pushback: [noPlan],
+    stand: [(s) => { s.flight!.plan!.scheduledOut = null; }, noPlan], late: [noPlan], loaded: [noPlan], unread: [noPlan], preparing: [noPlan], called: [noPlan], along: [noPlan], pounds: [noPlan],
+    taxiOut: [(s) => { s.flight!.network = null; s.flight!.plan!.originRunway = null; s.flight!.weather = null; }, noPlan], pushback: [noPlan], tug: [noPlan], linedUp: [noPlan], rejected: [noPlan], again: [noPlan], returned: [noPlan],
     climb: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan],
     descent: [(s) => { s.flight!.place = null; }, noPlan], approach: [(s) => { s.flight!.place = null; }, noPlan], warned: [(s) => { s.flight!.place = null; }, noPlan], altimeter: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan], inches: [(s) => { s.flight!.place = null; }, noPlan], around: [(s) => gone(s, 'altitude', 'pressureAltitude'), noPlan],
     taxiIn: [(s) => { s.flight!.plan!.scheduledIn = null; }, noPlan],
@@ -177,10 +187,10 @@ test('at the stand the plan\'s time stands while the core is lost', () => {
 });
 
 test('after a go-around the aircraft climbs near the end of the line, and what it passed is behind it', () => {
-  const down = at('approach').line, { line, stops } = at('approach', around);
-  assert.ok(Math.abs(line.aircraft.at - down.aircraft.at) < 0.1, `${line.aircraft.at} and ${down.aircraft.at}`);
+  const down = at('approach').picture.model.aircraft.at, { line, stops, picture } = at('approach', around), now = picture.model.aircraft.at;
+  assert.ok(now > down && now < down + 1, `${now} after ${down}`);
   assert.ok(line.aircraft.placed && line.camera.from < line.aircraft.at && line.camera.to > line.aircraft.at);
-  assert.deepEqual(line.nodes.filter((n) => n.state === 'ahead').map((n) => n.id), ['ld', 'taxiIn', 'on', 'gateIn']);
+  assert.deepEqual(line.nodes.filter((n) => n.state === 'ahead').map((n) => n.id), ['ld', 'taxiIn', 'on']);
   assert.equal(line.nodes.find((n) => n.id === 'tod')!.time!.kind, 'seen');
   assert.ok(stops.tod.rows.some((r) => r.label === 'Actual'));
   // Not placed any more it is held there, and does not go back to the top of climb.
@@ -189,19 +199,19 @@ test('after a go-around the aircraft climbs near the end of the line, and what i
   s.flight!.place = null;
   const held = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: 12 } });
   assert.ok(held.built);
-  assert.deepEqual([held.line.aircraft.at, held.line.aircraft.placed], [12, false]);
+  assert.deepEqual([held.picture.model.aircraft.at.toFixed(2), held.line.aircraft.placed], ['12.60', false]);
 });
 
 test('each stage has its own stop with its words in every width, beside the aircraft too', () => {
-  const own: Partial<Record<View, string>> = { stand: 'off', late: 'off', loaded: 'off', unread: 'off', pounds: 'off', taxiOut: 'taxiOut', pushback: 'off', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'ld' };
-  for (const view of all) for (const told of view === 'pushback' ? ['handling', 'movement'] as const : [null]) {
-    const model = pictureOf(at(view, (s) => { if (told) part(s, 'pushback', told); }).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
+  const own: Partial<Record<View, string>> = { stand: 'off', late: 'off', loaded: 'off', unread: 'off', preparing: 'off', called: 'off', pounds: 'off', taxiOut: 'taxiOut', along: 'taxiOut', pushback: 'off', tug: 'off', linedUp: 'to', rejected: 'rejected1', again: 'to', returned: 'stand', climb: 'toc', descent: 'ld', approach: 'ld', taxiIn: 'taxiIn', warned: 'ld', altimeter: 'toc', inches: 'tod', around: 'around1' };
+  for (const view of all) {
+    const model = pictureOf(at(view).line, { from: 'XEXA', to: 'XEXB' } as never, null).model;
 
     for (const [width, height] of [[1304, 398], [1192, 384], [936, 352], [712, 864], [390, 364], [360, 364]]) for (const length of [230, 376, 700]) {
       const now = drawnOf(model), stops = layoutOf(model, now, viewOf(model, now, { width, height, edge: width < 600 ? 18 : 40 }), null, length).stops, there = stops.find((x) => x.stop.id === own[view]);
       assert.ok(there && there.look !== 'dot', `${view} at ${width}: ${own[view]} is ${there?.look ?? 'not there'}`);
-      // The whole ground part has its words, on a phone too, and a pushback under its stop leaves the taxi its name.
-      const ground = ['stand', 'late', 'loaded', 'unread', 'taxiOut', 'pushback'].includes(view) ? ['gateOut', 'off', 'taxiOut', 'to'] : view === 'taxiIn' ? ['ld', 'taxiIn', 'on', 'gateIn'] : [];
+      // The whole ground part has its words, on a phone too, and the taxiway leaves its neighbours their names.
+      const ground = ['stand', 'late', 'loaded', 'unread', 'preparing', 'called'].includes(view) ? ['gateOut', 'off', 'taxiOut', 'to'] : ['taxiOut', 'along', 'pushback', 'tug', 'linedUp'].includes(view) ? ['off', 'taxiOut', 'to'] : view === 'returned' ? ['rejected1', 'stand'] : view === 'again' ? ['rejected2', 'to'] : view === 'taxiIn' ? ['ld', 'taxiIn', 'on'] : [];
       for (const id of length < 700 ? ground : []) assert.ok(stops.some((x) => x.stop.id === id && x.look !== 'dot'), `${view} at ${width}: ${id}`);
     }
   }
@@ -225,12 +235,11 @@ test('on the ground the aircraft is never drawn past a gate that no reading has 
   assert.deepEqual([node(at('climb'), 'taxiOut').state, node(at('taxiIn'), 'taxiOut').state], ['done', 'done']);
 });
 
-test('a pushback is said once: in the sentence where the handling does it, under the stop where only the movement tells it, and never unread', () => {
-  const said = (now: GroundPart['part'] | undefined, from?: GroundPart['from']) => { const d = at('taxiOut', (s) => part(s, now, from)); return [/pushes/.test(d.sentence?.text ?? ''), node(d, 'off').note]; };
+test('a pushback is said once, in the sentence, by whoever tells it, and never unread', () => {
+  const said = (now: GroundPart['part'] | undefined, from?: GroundPart['from']) => { const d = at('taxiOut', (s) => part(s, now, from)); return [d.sentence!.text, node(d, 'off').note]; };
   learn(null);
   assert.equal(at('taxiOut', (s) => part(s, 'pushback', 'handling')).sentence!.text, 'The ground handling pushes you back.');
-  assert.deepEqual([said('pushback', 'handling'), said('pushback'), said(undefined), said('unknown' as never), said('taxiOut')], [[true, null], [false, 'pushback'], [false, null], [false, null], [false, null]]);
-  assert.doesNotMatch(at('taxiOut', (s) => part(s, 'pushback')).sentence?.text ?? '', /Taxi/);
+  assert.deepEqual([said('pushback', 'handling'), said('pushback'), said(undefined), said('unknown' as never), said('taxiOut')], [['The ground handling pushes you back.', null], ['Pushback.', null], ...Array(3).fill(['Taxi to the runway.', null])]);
   for (const width of [360, 390, 1304]) {
     const [still, told] = ([undefined, 'pushback'] as const).map((now) => { const { model } = at('taxiOut', (s) => part(s, now)).picture; return viewOf(model, drawnOf(model), { width, height: 364 }).x(0); });
     assert.equal(told, still, `the word does not move the line at ${width}`);
@@ -251,8 +260,134 @@ test('on the ground the aircraft goes only forward, and a silent sim leaves it w
   assert.deepEqual([placed(null), placed(-1), placed(0), placed(1)], [1, 1, 0, 1]);
 });
 
+test('in the take-off roll the speed leads and the aircraft is at Take-off with no time seen; rejected, it taxies on from there', () => {
+  const d = at('taxiOut', (s) => part(s, 'takeOffRoll'));
+  assert.deepEqual([d.sentence!.text, lead(d)!.wire, d.line.own, d.line.aircraft.at, d.line.aircraft.pitch], ['Take-off roll.', 'txo.gs', 'to', gateAt.to, 0]);
+  assert.deepEqual([node(d, 'taxiOut').state, node(d, 'to').state, node(d, 'to').time?.kind === 'seen'], ['done', 'at', false]);
+  for (const now of ['taxiOut', undefined] as const) {
+    const s = stageViews.stages.taxiOut()[0];
+    part(s, now);
+    s.flight!.rejections = [s.now];
+    const m = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: gateAt.to } });
+    assert.ok(m.built);
+    assert.deepEqual([m.line.aircraft.at, m.sentence!.text, node(m, 'to').state], [1.625, 'Taxi to the runway.', 'ahead']);
+  }
+});
+
+/** The plan has 27 at both ends. `where`: the airport the runway was read at, when it is not the plan's. */
+const ranOn = (name: string | null, where?: string) => (s: Snapshot) => {
+  const { plan, figures } = s.flight!, runway = (airport: string) => ({ name: `Runway ${name}`, airport: where ?? airport });
+  Object.assign(plan!, { originRunway: '27', destinationRunway: '27' });
+  s.flight!.keptPlaces = [{ stage: 'taxiOut', at: figures.offBlocksAt!, name: 'Stand 4', airport: null, rollBegan: null }];
+  if (!name) return;
+  s.flight!.airportPlace = { kind: 'runway', ...runway(plan!.from) };
+  s.flight!.keptPlaces = [{ stage: 'climb', at: figures.takeOffAt, ...runway(plan!.from), rollBegan: null }, { stage: 'taxiIn', at: figures.landedAt, ...runway(plan!.to), rollBegan: null }];
+};
+const runwayOn = (d: StageDrawing) => { const v = d.values.find((x) => x.wire === 'std.rwy'); return v && [v.figure, v.under?.text ?? null, v.tag?.text ?? null]; };
+
+test('the runway the aircraft is on stands in place of the planned one, and another one is told beside the plan and as no fault', () => {
+  const on = (now: GroundPart['part'], name: string | null, where?: string) => at('taxiOut', (s) => { part(s, now); s.flight!.network = null; ranOn(name, where)(s); });
+  const planned = [['27', null, 'plan'], 'Taxi to the runway.'], ready = [['27', null, 'plan'], 'Ready for take-off.'];
+  for (const [d, told] of [
+    [on('linedUp', '09'), [['09', 'plan 27', null], 'Lined up on another runway than planned.']], [on('takeOffRoll', '09'), [['09', 'plan 27', null], 'Take-off roll.']],
+    [on('linedUp', '27'), [['27', null, null], 'Ready for take-off.']],
+    // Crossed, at another airport, or not read: the plan's stays the plan's.
+    [on('taxiOut', '09'), planned], [on('linedUp', '09', 'XEXC'), ready], [on('linedUp', null), ready],
+  ] as const) {
+    assert.deepEqual([runwayOn(d), d.sentence!.text], told);
+    assert.equal(d.sentence!.tone, 'plain');
+  }
+});
+
+test('after the take-off and the landing the runway used stays with its gate, and one nobody read is not known', () => {
+  for (const [view, gate, said] of [['climb', 'to', 'Took off from 09. The plan says 27.'], ['taxiIn', 'ld', 'Landed on 09. The plan says 27.']] as const) {
+    const told = (name: string | null, where?: string) => { const d = at(view, ranOn(name, where)); return [d.sentence!.second ?? null, ...d.stops[gate].rows.filter((r) => r.label === 'Runway').map((r) => [r.text, r.tag ?? null])]; };
+    assert.deepEqual(told('09'), [said, ['09', null], ['27', 'plan']]);
+    assert.deepEqual(told('27'), [null, ['27', null]]);
+    assert.deepEqual(told('09', 'XEXC'), [null, ['09', null]]);
+    assert.deepEqual(told(null), [null, ['not known', null], ['27', 'plan']]);
+    // One from before places were kept says nothing of its runway.
+    const old = at(view, (s) => { ranOn(null)(s); delete s.flight!.keptPlaces; });
+    assert.deepEqual(old.stops[gate].rows.filter((r) => r.label === 'Runway'), []);
+    assert.equal(at(view, ranOn('09')).sentence!.tone, 'plain');
+  }
+});
+
+test('a runway is never taken for a stand, nor a stand for a runway', () => {
+  const told = (...stages: KeptPlace['stage'][]) => {
+    const d = at('taxiIn', (s) => {
+      const { plan, figures: f } = s.flight!;
+      const all: KeptPlace[] = [
+        { stage: 'taxiOut', at: f.offBlocksAt, name: 'Stand 4', airport: plan!.from, rollBegan: null }, { stage: 'climb', at: f.takeOffAt, name: 'Runway 09', airport: plan!.from, rollBegan: null },
+        { stage: 'taxiIn', at: f.landedAt, name: 'Runway 34', airport: plan!.to, rollBegan: null }, { stage: 'onStand', at: s.now, name: 'Stand 7', airport: plan!.to, rollBegan: null },
+      ];
+      s.flight!.keptPlaces = all.filter((p) => stages.includes(p.stage));
+    });
+    const runway = (gate: string) => d.stops[gate].rows.find((r) => r.label === 'Runway')!.text;
+    return [node(d, 'gateOut').label, runway('to'), runway('ld')];
+  };
+  assert.deepEqual(told('taxiOut', 'climb', 'taxiIn', 'onStand'), ['Stand 4', '09', '34']);
+  assert.deepEqual(told('climb', 'taxiIn'), ['Parked', '09', '34']);
+  assert.deepEqual(told('taxiOut', 'onStand'), ['Stand 4', 'not known', 'not known']);
+});
+
+test('every time ahead in the air says about, and far from the destination without coming nearer none is told', () => {
+  for (const view of ['climb', 'descent', 'approach'] as const) {
+    const d = at(view), way = Object.values(d.stops).flatMap((l) => l.rows).filter((r) => r.label === 'Distance');
+    assert.ok(way.length > 0, view);
+    for (const r of way) assert.match(r.text, / NM, in (about \d|under 1 min)/, view);
+    assert.match(d.values.find((v) => v.wire === 'air.eta')!.figure!, /^about /, view);
+  }
+  for (const view of ['climb', 'descent'] as const) {
+    const d = at(view, (s) => { s.flight!.notHeadingThere = true; Object.assign(s.flight!.place!, { toGoMinutes: null, landingAbout: null, todMinutes: null, todAbout: null, tocMinutes: null, tocAbout: null }); });
+    const eta = d.values.find((v) => v.wire === 'air.eta')!, rows = d.stops.ld.rows.filter((r) => r.label === 'Estimate').map((r) => r.text);
+    assert.deepEqual([eta.figure, eta.sign, rows], [null, 'not known', ['not known']], view);
+    assert.deepEqual(d.line.nodes.filter((n) => n.time && n.state === 'ahead').map((n) => n.id), [], view);
+    assert.doesNotMatch(d.sentence?.text ?? '', /Top of/, view);
+  }
+});
+
+test('lined up the aircraft is at Take-off, and once it taxis again it is back at the taxi', () => {
+  const d = at('linedUp');
+  assert.deepEqual([d.line.aircraft.at, d.line.own, node(d, 'to').state, node(d, 'to').time?.kind === 'seen', lead(d)!.label], [gateAt.to, 'to', 'at', false, 'Runway']);
+  const s = stageViews.stages.taxiOut()[0], m = stageModel(s, { lost: false, last: { flight: s.flight!.id, at: gateAt.to } });
+  assert.ok(m.built);
+  assert.deepEqual([m.line.aircraft.at, node(m, 'to').state], [1, 'ahead']);
+});
+
+test('risk 5: a stand and a taxiway have their name only as it was read, and never the one of another airport', () => {
+  const first = (view: View, change?: (s: Snapshot) => void) => node(at(view, change), 'gateOut').label, there = (s: Snapshot, change: object) => { Object.assign(s.flight!.airportPlace!, change); };
+  assert.deepEqual([first('stand'), first('unread')], ['Parking 25', 'Parked']);
+  for (const [why, change] of Object.entries({ 'no name': { name: null }, 'a taxiway': { kind: 'taxiway', name: 'Taxiway J' }, 'another airport': { airport: 'XEXC' }, 'no airport': { airport: null } })) assert.equal(first('stand', (s) => there(s, change)), 'Parked', why);
+  assert.equal(first('stand', (s) => { noPlan(s); s.flight!.start!.from = null; there(s, { airport: 'XEXC' }); }), 'Parking 25', 'no airport is planned');
+
+  // What it left is told by the stage that began then: an earlier one is no longer the stand it left.
+  const climbs = (s: Snapshot, airport: string, stand: string | null = null) => { s.flight!.keptPlaces = [...stageViews.stages.taxiOut()[0].flight!.keptPlaces!, { stage: 'climb', at: s.now, name: 'Runway 16', airport, rollBegan: null }]; Object.assign(s.flight!.keptPlaces[0], { at: s.flight!.figures.offBlocksAt, airport: stand }); };
+  assert.deepEqual([first('taxiOut'), first('climb'), first('climb', (s) => climbs(s, 'XEXA')), first('climb', (s) => climbs(s, 'XEXC'))], ['Parking 25', 'Parked', 'Parking 25', 'Parked']);
+  assert.equal(first('taxiOut', (s) => { s.flight!.keptPlaces![0].at = later(s.flight!.figures.offBlocksAt!, -20); }), 'Parked', 'returned, and left again unread');
+  const whose = (airport: string | null, now?: string) => first('taxiOut', (s) => { s.flight!.keptPlaces![0].airport = airport; if (now) there(s, { airport: now }); else delete s.flight!.airportPlace; });
+  assert.deepEqual([whose('XEXA'), whose('XEXC'), whose('XEXC', 'XEXA'), whose(null), whose(null, 'XEXA'), whose(null, 'XEXC')], ['Parking 25', 'Parked', 'Parked', 'Parked', 'Parking 25', 'Parked']);
+  assert.deepEqual([first('climb', (s) => climbs(s, 'XEXA', 'XEXC')), first('climb', (s) => { climbs(s, 'XEXA', 'XEXC'); noPlan(s); s.flight!.start!.from = null; })], ['Parked', 'Parking 25'], 'its own airport first');
+
+  for (const [view, stop, name] of [['taxiOut', 'taxiOut', 'Taxiway J'], ['taxiIn', 'taxiIn', 'Taxiway H']] as const) {
+    const note = (change?: (s: Snapshot) => void) => node(at(view, change), stop).note;
+    assert.deepEqual([note(), note((s) => there(s, { name: null })), note((s) => there(s, { kind: 'none', name: null })), note((s) => { delete s.flight!.airportPlace; }), note((s) => there(s, { airport: 'XEXC' })), note((s) => part(s, undefined))], [name, null, null, null, null, null], view);
+    const silent = stageModel(stageViews.stages[view]()[0], { lost: true, last: null });
+    assert.equal(silent.built && node(silent, stop).note, null, `${view}, and the core is silent`);
+  }
+});
+
+test('a sim that falls silent in the take-off roll leaves the aircraft at Take-off', () => {
+  const s = stageViews.stages.taxiOut()[0], last = { flight: s.flight!.id, at: gateAt.to };
+  part(s, undefined);
+  silence(s);
+  const m = stageModel(s, { lost: false, last });
+  assert.ok(m.built);
+  assert.deepEqual([m.line.aircraft.at, node(m, 'to').state], [gateAt.to, 'at']);
+});
+
 test('from the taxi the aircraft moves on by the planned taxi less the pushback, and never past four fifths of the way', () => {
-  for (const [view, now, from, next, key, a, b] of [['taxiOut', 'taxiOut', 1, 2, 'offBlocksAt', 'offBlocks', 'takeOff'], ['taxiIn', 'taxiIn', 13.5, 14.5, 'landedAt', 'landing', 'onBlocks']] as const) for (const late of [30, 0, -10]) {
+  for (const [view, now, from, next, key, a, b] of [['taxiOut', 'taxiOut', 1, 2, 'offBlocksAt', 'offBlocks', 'takeOff'], ['taxiIn', 'taxiIn', 13.5, 15.5, 'landedAt', 'landing', 'onBlocks']] as const) for (const late of [30, 0, -10]) {
     const drawn = (minutes: number, before = 2, planned = 12, change: (s: Snapshot) => void = () => {}) => at(view, (s) => {
       const { times } = s.flight!.plan!, gate = later(times[a]!, late), since = later(gate, before);
       times[b] = later(times[a]!, planned);
@@ -262,14 +397,57 @@ test('from the taxi the aircraft moves on by the planned taxi less the pushback,
       change(s);
     });
     const share = (...how: Parameters<typeof drawn>) => Math.round(((drawn(...how).line.aircraft.at - from) / (next - from)) * 1000) / 1000;
-    assert.deepEqual([share(0), share(1), share(3.5), share(6), share(9), share(90)], [0, 0, 0.25, 0.5, 0.8, 0.8], `${view}, ${late} min late`);
+    assert.deepEqual([share(0), share(1), share(3.5), share(6), share(9), share(90)], [0, 0, 0.2, 0.4, 0.64, 0.8], `${view}, ${late} min late`);
     assert.equal(share(6, 7), 0.8, 'a longer pushback leaves less');
     assert.deepEqual([share(6, 12), share(6, 2, 12, noPlan), share(6, 2, 12, (s) => { s.flight!.ground!.since = null; }), share(6, 2, 12, (s) => { s.flight!.figures[key] = null; })], [0, 0, 0, 0], 'nothing to go by');
-    assert.equal(share(6, 2, 12, (s) => { s.sim.state = 'paused'; s.sim.since = later(s.now, -2.5); }), 0.25, 'paused it stands');
+    assert.equal(share(6, 2, 12, (s) => { s.sim.state = 'paused'; s.sim.since = later(s.now, -2.5); }), 0.2, 'paused it stands');
     const d = drawn(6), [here, ahead] = view === 'taxiOut' ? ['taxiOut', 'to'] : ['taxiIn', 'on'];
     assert.deepEqual([node(d, here).state, node(d, ahead).state, d.picture.list[0]], ['done', 'ahead', `The aircraft is between ${node(d, here).label} and ${node(d, ahead).label}`]);
     for (const width of [1304, 390]) { const { model } = d.picture, v = drawnOf(model), stops = layoutOf(model, v, viewOf(model, v, { width, height: 364 })).stops; assert.ok(stops.some((x) => x.stop.id === here && x.look !== 'dot'), `${here} at ${width}`); }
   }
+});
+
+test('on the taxi out the aircraft stands by the way left to the runway, whatever the clock says, and never at Take-off before it is lined up', () => {
+  const placed = (way: number | undefined, last: number | null = null, change: (s: Snapshot) => void = () => {}) => {
+    const s = stageViews.stages.taxiOut()[0], f = s.flight!, { times } = f.plan!;
+    [f.figures.offBlocksAt, times.takeOff] = [times.offBlocks, later(times.offBlocks!, 12)];
+    part(s, 'taxiOut', 'movement', later(times.offBlocks!, 2));
+    s.now = s.sim.lastSampleAt = later(times.offBlocks!, 30);
+    if (way !== undefined) f.ground!.way = way;
+    change(s);
+    const m = stageModel(s, { lost: false, last: last === null ? null : { flight: f.id, at: last } });
+    assert.ok(m.built);
+    return [Math.round(m.line.aircraft.at * 100) / 100, node(m, 'to').state];
+  };
+  assert.deepEqual([undefined, 0, 0.3, 0.62, 1].map((way) => placed(way)[0]), [1.8, 1, 1.24, 1.5, 1.8]);
+  assert.deepEqual([0.8, 0.9, 0.96].map((way) => placed(way)[0]), [1.64, 1.72, 1.77], 'it moves on until the end');
+  assert.deepEqual([placed(1)[1], placed(1, 1.8)[1]], ['ahead', 'ahead']);
+  assert.equal(placed(undefined, 1.4, (s) => part(s, 'linedUp'))[0], gateAt.to, 'from an intersection the line-up brings it to Take-off');
+  assert.equal(placed(0.3, 1.5)[0], 1.5, 'where it was shown stays behind it');
+  assert.deepEqual(placed(undefined, 1.3, (s) => { delete s.flight!.ground; silence(s); }), [1.3, 'ahead'], 'a silent sim holds it');
+  assert.deepEqual(placed(undefined, gateAt.to, (s) => { s.flight!.ground!.since = s.now; s.flight!.rejections = [s.now]; }), [1.63, 'ahead'], 'a rejected take-off taxies on from there');
+  const s = stageViews.stages.taxiIn()[0], before = stageModel(s, here);
+  s.flight!.ground!.way = 0.7;
+  const after = stageModel(s, here);
+  assert.ok(before.built && after.built && before.line.aircraft.at === after.line.aircraft.at, 'after the landing nothing tells the way to a stand');
+});
+
+test('at the stand the sentence tells what the handling says, and nothing it did not say', () => {
+  const says = (view: View, change?: (s: Snapshot) => void) => { const { sentence } = at(view, change); return [sentence?.text, sentence?.second]; };
+  const call = 'Call GSX in the sim when you are ready to load.', ask = 'If GSX asks, answer it in the sim.';
+  assert.deepEqual(says('preparing'), ['Any2GSX is preparing.', call]);
+  const less: Record<string, (s: Snapshot) => void> = {
+    'another phase, silent, or none in the flow': (s) => { delete s.flight!.loading!.preparing; }, 'said before the aircraft moved': (s) => { s.flight!.active = true; },
+    'a field nobody knows': (s) => { s.flight!.loading!.any2Gsx = { answering: true, phase: 'Preparation', waitsFor: 'the doors' } as never; delete s.flight!.loading!.preparing; },
+  };
+  for (const [why, change] of Object.entries(less)) assert.deepEqual(says('preparing', change), [call, undefined], why);
+  assert.deepEqual(says('called'), ['GSX is called for the pushback.', ask]);
+  assert.deepEqual(says('called', (s) => { s.flight!.loading!.pushback = 'running'; }), ['GSX has begun the pushback.', ask]);
+  assert.equal(says('called', (s) => { delete s.flight!.loading!.pushback; })[0], 'Loaded. Push back when cleared.');
+  // The values say that it still boards; the sentence has what was asked for last.
+  for (const [pushback, text] of [['called', 'GSX is called for the pushback.'], ['running', 'GSX has begun the pushback.']] as const) assert.deepEqual(says('stand', (s) => { s.flight!.loading!.pushback = pushback; }), [text, ask]);
+  const d = at('called', (s) => { s.flight!.loading!.pushback = 'running'; });
+  assert.deepEqual([d.line.aircraft.at, node(d, 'off').state], [-1, 'ahead'], 'the aircraft has not left');
 });
 
 test('pushed again after it has moved on, the aircraft stays and the sentence tells the pushback', () => {
@@ -376,7 +554,8 @@ test('an estimate on the line says about, and what was seen does not', () => {
   let estimates = 0;
   for (const view of all) {
     const d = at(view);
-    for (const { id, time } of d.line.nodes) if (time) {
+    // On a branch what was planned stands beside it without its times.
+    for (const { id, time } of d.line.nodes) if (time && d.picture.model.nodes.some((n) => n.id === id)) {
       assert.equal(timeOf(d, id)!.startsWith('about '), time.kind === 'estimate', `${id} in ${view}`);
       estimates += Number(time.kind === 'estimate');
     }
@@ -463,25 +642,24 @@ test('a plan made in pounds reads as it was written, and the unit goes with the 
   assert.equal(told(stand, 'std.fuel')[0], '5,350 kg');
 });
 
-test('the line has a gate at both ends, without a time, and every timed gate keeps its place', () => {
-  const places = { off: 0, to: 2, toc: 5.4, tod: 9.2, ld: 12.5, on: 14.5 };
+test('the line has the stand it leaves at one end and On blocks at the other, and every timed gate keeps its place', () => {
+  const places = { off: 0, to: 2, toc: 5.4, tod: 9.2, ld: 12.5, on: 15.5 };
   assert.deepEqual(gateAt, places);
   for (const view of all) {
-    const { line, stops } = at(view), { nodes, heights } = line, ends = nodes.filter((n) => n.label === 'At the gate');
+    const { line, stops } = at(view), { nodes, heights } = line, stands = nodes.filter((n) => n.icon === 'stand');
     assert.deepEqual(nodes.filter((n) => n.id in places).map((n) => [n.id, n.at]), Object.entries(places), view);
-    assert.deepEqual([heights[0][0], heights.at(-1)![0]], [0, 14.5], view);
-    assert.deepEqual(ends.map((n) => [n.id, n.icon, n.time, n.note]), [['gateOut', 'stand', null, null], ['gateIn', 'stand', null, null]], view);
-    assert.ok(ends[0].at < 0 && ends[1].at > 14.5 && nodes.at(-1) === ends[1], view);
+    assert.deepEqual([heights[0][0], heights.at(-1)![0]], [0, 15.5], view);
+    assert.deepEqual(stands.map((n) => [n.id, n.time, n.note]), [['gateOut', null, null]], view);
+    assert.ok(stands[0].at < 0 && nodes.at(-1)!.id === 'on', view);
     assert.deepEqual(['off', 'on'].map((id) => nodes.find((n) => n.id === id)!.icon), ['off-blocks', 'on-blocks'], view);
-    // No stand is named, and the airport is the plan's.
-    assert.deepEqual(ends.map((n) => stops[n.id].rows.filter((r) => r.label === 'Airport').map((r) => [r.text, r.tag])), [[['XEXA', 'plan']], [['XEXB', 'plan']]], view);
+    assert.deepEqual(stops.gateOut.rows.filter((r) => r.label === 'Airport').map((r) => [r.text, r.tag]), [['XEXA', 'plan']], view);
   }
 });
 
-test('the aircraft at the stand is at the gate, and one that is only held there is not said to be', () => {
+test('the aircraft before the flight is on its stand, and one that is only held there is not said to be', () => {
   const { line, picture } = at('stand'), gate = line.nodes.find((n) => n.id === 'gateOut')!;
   assert.ok(gate.state === 'at' && gate.at === line.aircraft.at && line.own === 'gateOut');
-  assert.ok(picture.list.includes('The aircraft is here: At the gate'));
+  assert.ok(picture.list.includes('The aircraft is here: Parking 25'));
   assert.ok(at('taxiOut').line.nodes.find((n) => n.id === 'gateOut')!.state === 'done');
   const held = at('stand', (s) => { s.flight!.active = true; s.stage = { ...s.stage, id: null }; });
   assert.ok(!held.line.aircraft.placed && held.line.nodes.every((n) => n.state !== 'at'));
@@ -526,7 +704,7 @@ test('the gate is behind the aircraft only where it was seen to leave it', () =>
 test('an interrupted flight stands between the stops of its last stage', () => {
   const { off, to, toc, tod, ld, on } = gateAt;
   for (const [stage, from, until] of [['taxiOut', off, to], ['climb', to, toc], ['cruise', toc, tod], ['descent', tod, ld], ['approach', tod, ld], ['taxiIn', ld, on]] as const) {
-    const { at, camera } = lastStage(stage);
+    const { at, ground } = lastStage(stage), camera = partAt(at, ground);
     assert.ok(at > from && at < until && at > camera[0] && at < camera[1], `${stage} at ${at}`);
   }
 });

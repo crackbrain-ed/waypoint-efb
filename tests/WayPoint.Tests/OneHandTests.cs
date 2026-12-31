@@ -106,6 +106,20 @@ public sealed class OneHandTests
         await Refused(run.Host, $"/api/flights/{run.Host.Latest.Flight!.Id}/pegasus/open", null, "other-has-hand");
     }
 
+    [Fact]
+    public async Task An_emergency_stays_with_the_hand_and_is_taken_nowhere_else()
+    {
+        await using var run = await HandledRun.Start(page: false, hand: Hand());
+        await using var other = await Host.Start(new QuietSource(), hand: Hand());
+        await run.Fly(() => run.Host.Latest.Stage.Id == WayPoint.Core.Stages.FlightStage.Climb);
+        var path = $"/api/flights/{run.Host.Latest.Flight!.Id}/emergency";
+        await run.Host.Ok($"{path}/on");
+        await Refused(other, "/api/hand", null, "hand-busy");
+        await run.Host.Ok($"{path}/off");
+        await other.Ok("/api/hand");
+        await Refused(run.Host, $"{path}/on", null, "other-has-hand");
+    }
+
     [Theory]
     [InlineData("due")]
     [InlineData("working")]

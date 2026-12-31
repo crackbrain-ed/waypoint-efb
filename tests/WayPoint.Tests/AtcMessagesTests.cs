@@ -13,7 +13,7 @@ public class AtcMessagesTests
         var messages = new AtcMessages();
         for (var i = 1; i <= 7; i++) messages.Add(Said($"text {i}"), At(i));
         Assert.Equal([2, 1], messages.Prune(At(8)));
-        Assert.Equal(["text 7", "text 6", "text 5", "text 4", "text 3"], messages.View(false)!.Select(m => m.Text!));
+        Assert.Equal(["text 7", "text 6", "text 5", "text 4", "text 3"], messages.View()!.Select(m => m.Text!));
     }
 
     [Fact]
@@ -25,18 +25,7 @@ public class AtcMessagesTests
         Assert.Empty(messages.Prune(At(599)));
         Assert.Equal([1], messages.Prune(At(600)));
         Assert.Equal([2], messages.Prune(At(660)));
-        Assert.Null(messages.View(false));
-    }
-
-    [Fact]
-    public void A_critical_phase_holds_a_new_row_and_keeps_one_shown_before()
-    {
-        var messages = new AtcMessages();
-        messages.Add(Said("before"), At(0));
-        Assert.Single(messages.View(false)!);
-        messages.Add(Said("during"), At(1));
-        Assert.Equal(["before"], messages.View(true)!.Select(m => m.Text!));
-        Assert.Equal(["during", "before"], messages.View(false)!.Select(m => m.Text!));
+        Assert.Null(messages.View());
     }
 
     [Theory]

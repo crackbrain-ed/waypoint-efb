@@ -38,6 +38,14 @@ test('an open ask is current after engine start, and waits while the core is qui
   }
 });
 
+test('a sign-in and a security check do not wait while the core is quiet', () => {
+  for (const at of ['signedOut', 'robotCheck', 'working']) {
+    const s = load('vatsim-climb-low-connect'), ask = s.flight!.asks!.find((a) => a.id === 'connect')!;
+    ask.activity = { at } as NonNullable<typeof ask.activity>;
+    assert.equal(askQueue(s, null).current?.id, at === 'working' ? undefined : 'connect', at);
+  }
+});
+
 test('an interrupted flight and a flight on stand raise no Prepare ask', () => {
   assert.equal(askQueue(load('interrupted-restart'), null).current, null);
   assert.equal(askQueue(load('vatsim-debrief'), null).current, null);

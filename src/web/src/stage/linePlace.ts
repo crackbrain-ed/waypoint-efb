@@ -1,13 +1,15 @@
 // The flight as one line, and what stands where on it: the gates with their times, the aircraft, the stretches, the height. A place on the
-// line is a figure of its own, the same for every flight: off blocks 0, taxi out 1, take-off 2, on blocks 14.5, a gate outside of each end. The words of a time are the page's.
+// line is a figure of its own, the same for every flight: off blocks 0, taxi out 1, take-off 2, on blocks 15.5, the stand it leaves before all of them. The words of a time are the page's.
 import { flightBand, type Gate, type GateId, type TimeKind } from '../flightBand.ts';
+import { endsOf } from '../flightPage.ts';
 import { screenStage } from '../flightScreen.ts';
 import { level as levelOf } from '../openLeg.ts';
 import { delayText } from '../plan.ts';
 import { outline } from '../planProfile.ts';
-import type { Snapshot } from '../state.ts';
+import type { Debrief, KeptPlace, Snapshot } from '../state.ts';
 import { formatNumber } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
+import { branchPlace, forksOf, rejections, taxiAfter, type Fork } from './fork.ts';
 import { pointsAhead, runsUntil } from './more.ts';
 import { unheard } from './sentence.ts';
 import type { Page } from './values.ts';
@@ -25,18 +27,14 @@ export function along(points: Points, at: number): number | null {
   return fromY + ((y - fromY) * (at - fromX)) / (x - fromX);
 }
 
-export const gateAt: Record<GateId, number> = { off: 0, to: 2, toc: 5.4, tod: 9.2, ld: 12.5, on: 14.5 };
-/** The part of the line in the picture on the way down. */
-export const DOWN: [number, number] = [8.7, 15.2];
-/** The ground part at either end, one distance between its stops and the gate, with the climb or the descent beside it. */
-export const OUT: [number, number] = [-1.4, 3], IN: [number, number] = [11.5, 15.9];
+export const gateAt: Record<GateId, number> = { off: 0, to: 2, toc: 5.4, tod: 9.2, ld: 12.5, on: 15.5 };
 export const TAXI_OUT = 1, TAXI_IN = 13.5;
 
 /** The steps before the flight, as stops of the same line. */
 export type StopId = 'book' | 'plan' | 'file' | 'start' | 'connect';
 export interface LineNode {
-  id: GateId | 'gateOut' | 'gateIn' | 'taxiOut' | 'taxiIn' | StopId; at: number; icon: string; label: string;
-  /** Under the label: that the gate was passed or not seen, or beside its time what goes on there. */
+  id: GateId | 'gateOut' | 'taxiOut' | 'taxiIn' | StopId | `rejected${number}` | `around${number}` | 'turn' | 'stand' | 'standBefore' | `left-${GateId}`; at: number; icon: string; label: string;
+  /** Under the label: that the gate was passed or not seen, the taxiway, or beside its time the stand. */
   note: string | null;
   /** When, and whether that was seen, is an estimate or is the plan's. `passed`: that time of the plan has gone by, or the one of a gate before it, or it can't be so beside a time that was seen or estimated. */
   time: { at: string; kind: 'seen' | 'estimate' | 'plan'; passed?: true } | null;
@@ -48,8 +46,6 @@ export interface LineNode {
 }
 /** Where the aircraft stands before it moves: a whole aircraft before the first gate. The line comes from the stops of the evening before it. */
 export const AT_STAND = -1, BEFORE = -2;
-/** The gate it is parked at after the flight: the end of the line, so far on that the aircraft leaves On blocks its words. */
-export const PARKED = 15.5;
 export type StretchKind = 'flown' | 'flownOffline' | 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown' | 'turbulence' | 'storms' | 'untold';
 /** A later one is drawn over an earlier one. */
 export interface LineStretch { from: number; to: number; kind: StretchKind; label: string | null }
@@ -73,11 +69,17 @@ export interface LineModel {
   winds: LineWind[];
   /** `placed`: a reading of where it is put it there. Otherwise it is held, and dim: it is not said to be there now. */
   aircraft: { at: number; placed: boolean; pitch: number; type: string | null; gear: boolean; dim: boolean };
-  /** The part of the line in the picture, and how much of the height the line takes. */
-  camera: { from: number; to: number; rise: number };
+  /** The part of the line in the picture, and how much of the height the line takes. `part`: the leg the flight is on, to which the picture adds the room beside it, or all of a flight that is over. `needs`: a place beyond the next stop that the pilot has to see (leg.ts). */
+  camera: { from: number; to: number; rise: number; part?: 'leg' | 'whole'; needs?: number };
+  /** Where the flight left its line (fork.ts). The places of this model are the canonical ones until the picture is made. */
+  fork?: Fork | null;
+  /** Where the flight left the line in the air, and the heights it goes on with from there. */
+  branches?: { at: number; heights: [number, number][] }[];
+  /** What stays of the plan beside the branch: its own heights and stops, faint. */
+  left?: { from: number; to: number; fades?: true; heights: [number, number][]; nodes: LineNode[] } | null;
 }
 
-const drawn: Record<GateId, { icon: string; label: string; above: boolean }> = {
+export const drawn: Record<GateId, { icon: string; label: string; above: boolean }> = {
   off: { icon: 'off-blocks', label: 'Off blocks', above: false }, to: { icon: 'takeoff', label: 'Take-off', above: false },
   toc: { icon: 'stage-cruise', label: 'Top of climb', above: true }, tod: { icon: 'stage-descent', label: 'Top of descent', above: true },
   ld: { icon: 'landing', label: 'Landing', above: false }, on: { icon: 'on-blocks', label: 'On blocks', above: false },
@@ -113,8 +115,11 @@ function afterTaxi(s: Snapshot, g: Gate, next: Ahead | null): Gate {
   return { ...g, ...next, note: '', difference: next.kind === 'estimate' ? g.plan && delayText(next.at, g.plan) : null };
 }
 
+/** Back at a stand after a rejected take-off the taxi is behind the aircraft all the same. */
+const passedOf = (s: Snapshot, at: number): number => { const { length } = rejections(s).rejected; return at === AT_STAND && length ? taxiAfter(length) : at; };
 /** The gates of the band. One that the band has ahead and the aircraft is past already is behind: seen, or passed. */
-export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
+export function gatesOf(s: Snapshot, lost: boolean, at: number): Gate[] {
+  const here = passedOf(s, at);
   const { stage, gates } = flightBand(s, lost), f = live.figures(s);
   return gates.map((g) => {
     if (g.state === 'done' || g.state === 'missed') return g;
@@ -123,7 +128,7 @@ export function gatesOf(s: Snapshot, lost: boolean, here: number): Gate[] {
     if (later) return afterTaxi(s, g, later);
     if (g.id === 'on' && g.at && g.kind === 'estimate' && stage === 'taxiIn') return afterTaxi(s, g, { at: g.at, kind: g.kind });
     if (gateAt[g.id] >= here) return g;
-    const seen = g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null : null;
+    const seen = g.id === 'off' ? f?.offBlocksAt : g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null : null;
     return seen ? { ...g, state: 'done', at: seen, kind: 'seen', note: '', difference: g.plan && delayText(seen, g.plan) } : { ...g, at: null, kind: null, note: 'passed', difference: null };
   });
 }
@@ -144,9 +149,31 @@ export function landsAt(s: Snapshot): { at: string; kind: TimeKind } | null {
   return at && kind ? { at, kind } : null;
 }
 
-/** The two ends, the gates and the two taxis; a taxi is done with the gate after it. `stands`: only then is it said to be at an end. Without a plan nothing is ahead: only what is behind stands there. */
-export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true): LineNode[] {
-  const gates = gatesOf(s, lost, here), planned = !!live.plan(s);
+/** Where the aircraft is now, by the sim's own name. Null where none is read, and at another airport than the one of that end. */
+function placeName(s: Snapshot, kind: 'stand' | 'taxiway', end: 'from' | 'to'): string | null {
+  const place = live.airportPlace(s), airport = endsOf(s)[end];
+  return place?.kind === kind && (!airport || place.airport === airport) ? place.name : null;
+}
+export const kept = (s: Snapshot, stage: KeptPlace['stage']) => live.keptPlaces(s)?.filter((p) => p.stage === stage).at(-1);
+/** The stand it is on before the flight, then the one it left last, also while it is back at another one. Without a name of its own it is only parked. */
+function firstStand(s: Snapshot): string {
+  if (screenStage(s) === 'prepare' && !rejections(s).rejected.length) return placeName(s, 'stand', 'from') ?? 'Parked';
+  const left = kept(s, 'taxiOut'), { from } = endsOf(s), airport = left?.airport ?? kept(s, 'climb')?.airport ?? (screenStage(s) === 'taxiOut' ? live.airportPlace(s)?.airport : null);
+  return left && left.at === live.figures(s)?.offBlocksAt && (!from || airport === from) ? left.name : 'Parked';
+}
+/** The stand it came to at that time, where it is of the airport the page tells: the one it ended at, the one it is parked at while it stays open, else the planned one. */
+function lastStand(s: Snapshot, at: string, d: Debrief | null): string | null {
+  const stand = kept(s, 'onStand'), to = live.goingTo(s)?.booked ?? endsOf(s).to, stays = live.staysOpen(s);
+  if (!stand || stand.at !== at) return null;
+  const { airport, name } = stand;
+  // Without its airport a stand is the planned one's only where the recording says that it ended as planned.
+  if (!airport) return d && !d.ended ? name : null;
+  return (d?.ended ? airport === d.ended.airport : stays ? airport !== to && stays.includes(airport) : !to || airport === to) ? name : null;
+}
+
+/** The stand, the gates and the two taxis; a taxi is done with the gate after it. `stands`: only then is it said to be at a stop. Without a plan nothing is ahead: only what is behind stands there. `d`: the debrief once it is read. */
+export function nodesOf(s: Snapshot, lost: boolean, at: number, stands = true, d: Debrief | null = null): LineNode[] {
+  const here = passedOf(s, at), gates = gatesOf(s, lost, here), planned = !!live.plan(s);
   let passed = false;
   const nodes = gates.map((g): LineNode => {
     // Past the top of descent in cruise the gate is still the next one of the band, and behind the aircraft.
@@ -160,22 +187,23 @@ export function nodesOf(s: Snapshot, lost: boolean, here: number, stands = true)
   const time = (n: LineNode | undefined) => (n?.time ? Date.parse(n.time.at) : NaN), told = nodes.filter((n) => n.time && n.time.kind !== 'plan');
   for (const n of nodes) if (n.time?.kind === 'plan' && told.some((x) => (x.at < n.at ? time(x) > time(n) : time(x) < time(n)))) n.time.passed = true;
   // Seen, and the aircraft still stands there.
-  const stop = nodes.find((n) => (n.id === 'off' || n.id === 'ld') && n.at === here && n.state === 'done'), ground = live.ground(s);
+  const stop = nodes.find((n) => (n.id === 'off' || n.id === 'ld' || (n.id === 'on' && n.time)) && n.at === here && n.state === 'done'), ground = live.ground(s);
   if (stop && stands) stop.state = 'at';
-  // The handling's own pushback is in the sentence.
-  if (stop?.id === 'off' && stop.time && ground?.part === 'pushback' && ground.from === 'movement') stop.note = 'pushback';
+  const end = nodes.find((n) => n.id === 'on')!;
+  if (end.time?.kind === 'seen') end.note = lastStand(s, end.time.at, d);
   const taxi = (at: number, until: GateId): LineNode['state'] => {
     const { state } = nodes.find((n) => n.id === until)!;
-    return state !== 'ahead' || here < at ? state : here > at ? 'done' : stands ? 'at' : state;
+    return state === 'at' ? 'done' : state !== 'ahead' || here < at ? state : here > at ? 'done' : stands ? 'at' : state;
   };
-  const left = !!live.figures(s)?.offBlocksAt, stand = { icon: 'stand', label: 'At the gate', above: false, note: null, time: null };
+  const left = !!live.figures(s)?.offBlocksAt, way = (part: 'taxiOut' | 'taxiIn', end: 'from' | 'to') => (!lost && ground?.part === part ? placeName(s, 'taxiway', end) : null);
   nodes.push(
     // Behind the aircraft only where it was seen to leave it: a flight joined in the air has none.
-    ...(left || here <= AT_STAND ? [{ id: 'gateOut' as const, at: AT_STAND, ...stand, state: here > AT_STAND ? 'done' as const : here === AT_STAND && stands ? 'at' as const : 'ahead' as const }] : []),
-    { id: 'gateIn', at: PARKED, ...stand, state: here === PARKED && stands ? 'at' : 'ahead' },
-    { id: 'taxiOut', at: TAXI_OUT, icon: 'stage-taxi-out', label: 'Taxi out', above: false, note: null, time: null, state: taxi(TAXI_OUT, 'to') },
-    { id: 'taxiIn', at: TAXI_IN, icon: 'stage-taxi-in', label: 'Taxi in', above: false, note: null, time: null, state: taxi(TAXI_IN, 'on') },
+    ...(left || here <= AT_STAND ? [{ id: 'gateOut' as const, at: AT_STAND, icon: 'stand', label: firstStand(s), above: false, note: null, time: null, state: here > AT_STAND ? 'done' as const : here === AT_STAND && stands ? 'at' as const : 'ahead' as const }] : []),
+    { id: 'taxiOut', at: TAXI_OUT, icon: 'stage-taxi-out', label: 'Taxi out', above: false, note: way('taxiOut', 'from'), time: null, state: taxi(TAXI_OUT, 'to') },
+    { id: 'taxiIn', at: TAXI_IN, icon: 'stage-taxi-in', label: 'Taxi in', above: false, note: way('taxiIn', 'to'), time: null, state: taxi(TAXI_IN, 'on') },
   );
+  // The band has the take-off ahead until the aircraft is in the air.
+  if ((ground?.part === 'takeOffRoll' || ground?.part === 'linedUp' || (!ground && live.stage(s) === 'taxiOut')) && here === gateAt.to && stands) nodes.find((n) => n.id === 'to')!.state = 'at';
   return nodes.filter((n) => planned || n.state === 'done' || n.state === 'at').sort((a, b) => a.at - b.at);
 }
 
@@ -193,6 +221,8 @@ const legs = {
  * route. Never by the plan's times: without its place it is held where it was last placed, or at the gate the leg began with.
  */
 export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place {
+  const branch = branchPlace(s, lastOf(s, page));
+  if (branch) return branch;
   const { from, to, past, minutes } = legs[leg], [a, b] = [gateAt[from], gateAt[to]];
   // After a go-around the flight climbs again with the top of descent behind it: it is where the descent would have it, by the same two times.
   const down = leg === 'descent' || live.toTopOfDescent(s) != null ? null : descentAt(s), left = live.toGoMinutes(s);
@@ -208,24 +238,29 @@ export function airPlace(s: Snapshot, page: Page, leg: keyof typeof legs): Place
   return { at: last ? Math.min(down ? gateAt.ld : b, Math.max(a, last.at)) : a, placed: false };
 }
 
-/** So long it stands at the taxi, in milliseconds, before it moves on; and so far it goes at most while the next gate is not seen. */
+/** Where this page has placed the aircraft on this line of the flight. */
+const lastOf = (s: Snapshot, page: Page): number | null => (page.last?.flight === live.flightId(s) && (page.last?.forks ?? 0) === forksOf(s) ? page.last!.at : null);
+
+/** So long it stands at the taxi, in milliseconds, before it moves on; and at the end of its way it is so far while the next gate is not seen, so that it moves until then. */
 const STANDS = 60000, MOST = 0.8;
 /** The share of the way to the next gate, by the time since the taxi began and the plan's for it, less what the pushback or the roll-out took. 0 where one of them is not known. */
 function taxied(s: Snapshot, left: string | null | undefined, from: string | null | undefined, to: string | null | undefined): number {
   const [began, gate, a, b] = [live.ground(s)?.since, left, from, to].map((t) => Date.parse(t ?? '')), whole = b - a - (began - gate);
-  return whole >= STANDS ? Math.min(MOST, Math.max(0, (runsUntil(s) - began - STANDS) / whole)) : 0;
+  return whole >= STANDS ? MOST * Math.min(1, Math.max(0, (runsUntil(s) - began - STANDS) / whole)) : 0;
 }
 
 /**
- * On the ground: at the gate that was seen until the taxi is told, then at the taxi, and on from there by the clock. Never back: a place this page has shown stays behind it.
- * A silent sim tells no part, so without such a place it stands at the taxi.
+ * On the ground: at the gate that was seen until the taxi is told, then at the taxi, and on from there by the way left to the runway, else by the clock. Never back, but from Take-off once the sim says that it taxis: a place this page has shown stays behind it. After a rejected take-off it goes on from there.
+ * A silent sim tells no part and no rejection, so without such a place it stands at the taxi.
  */
 export function taxiPlace(s: Snapshot, page: Page, leg: 'out' | 'in'): Place {
-  const out = leg === 'out', [gate, taxi, next] = out ? [gateAt.off, TAXI_OUT, gateAt.to] : [gateAt.ld, TAXI_IN, gateAt.on], f = live.figures(s), part = live.ground(s)?.part;
-  const was = page.last && page.last.flight === live.flightId(s) ? page.last.at : null, last = was !== null && was >= gate && was < next ? was : null;
-  const waits = part === (out ? 'pushback' : 'rollOut') || (!part && !!(out ? f?.offBlocksAt : f?.landedAt) && !unheard(s));
-  const times = live.plan(s)?.times, share = out ? taxied(s, f?.offBlocksAt, times?.offBlocks, times?.takeOff) : taxied(s, f?.landedAt, times?.landing, times?.onBlocks);
-  const at = waits ? gate : part ? taxi + share * (next - taxi) : last ?? taxi;
+  // Parked elsewhere, whatever its movement is told to be.
+  if (leg === 'in' && live.staysOpen(s)) return { at: gateAt.on, placed: true };
+  const out = leg === 'out', again = out ? rejections(s).rejected.length : 0, [gate, taxi, next] = out ? [gateAt.off, taxiAfter(again), gateAt.to] : [gateAt.ld, TAXI_IN, gateAt.on], f = live.figures(s), part = live.ground(s)?.part;
+  const was = lastOf(s, page), last = was !== null && was >= gate && was < next ? was : out && was === next ? (part ? taxi : next) : null;
+  const waits = !again && (part === (out ? 'pushback' : 'rollOut') || (!part && !!(out ? f?.offBlocksAt : f?.landedAt) && !unheard(s)));
+  const times = live.plan(s)?.times, way = out ? live.ground(s)?.way : undefined, share = way !== undefined ? MOST * way : out ? taxied(s, f?.offBlocksAt, times?.offBlocks, times?.takeOff) : taxied(s, f?.landedAt, times?.landing, times?.onBlocks);
+  const at = out && (part === 'takeOffRoll' || part === 'linedUp') ? next : waits ? gate : part ? taxi + share * (next - taxi) : last ?? taxi;
   return { at: Math.max(at, last ?? at), placed: true };
 }
 

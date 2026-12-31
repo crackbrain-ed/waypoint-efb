@@ -7,7 +7,7 @@ import { bareStatus, TOUCH_METHOD } from './phrases.ts';
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
 import { hasPlan, networkOf, reasonText, waitingForFlight } from './viewModel.ts';
-import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, inPlanUnit, staleWords, verticalSpeedText, weight, weightText } from './wire/format.ts';
+import { altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, inAbout, inPlanUnit, staleWords, verticalSpeedText, weight, weightText } from './wire/format.ts';
 import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from './weatherWords.ts';
 
 export interface Service {
@@ -55,10 +55,11 @@ const titles: Record<StageId | 'unknown', { title: string; icon: string }> = {
   climb: { title: 'Climbing', icon: 'stage-climb' }, cruise: { title: 'Cruise', icon: 'stage-cruise' },
   descent: { title: 'Descent', icon: 'stage-descent' }, approach: { title: 'Approach', icon: 'stage-approach' },
   taxiIn: { title: 'Taxi in', icon: 'stage-taxi-in' }, onStand: { title: 'On stand', icon: 'stage-on-stand' },
-  unknown: { title: 'Stage not known', icon: 'unknown' },
+  unknown: { title: 'Phase not known', icon: 'unknown' },
 };
 
-export interface RunwayInUse { runway: string | null; from: 'atis' | 'plan' | null; note: string }
+/** `used`: the aircraft was read on it. */
+export interface RunwayInUse { runway: string | null; from: 'atis' | 'plan' | 'used' | null; note: string }
 
 /** The runway the ATIS names, the plan's one where it names several; else the plan's, said to be the plan's. Off the network `offline` is the plan's. */
 export function runwayOf(airport: AirportNetwork | null | undefined, departing: boolean, offline: string | null = null): RunwayInUse {
@@ -348,7 +349,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     : silent && leg !== 'onStand' ? `${kept ? 'The flight is kept, and ' : ''}wayPoint keeps listening for the sim.` : null;
   const base = { stage, leg, title, icon, say: stopped, warn: null, group: null, also, here: null };
   const ahead = (place?.upcoming ?? []).filter((f) => !topIdents.includes(f.ident));
-  const toGoIn = place?.toGoMinutes == null ? undefined : `in ${durationText(place.toGoMinutes * 60000)}`;
+  const toGoIn = place?.toGoMinutes == null ? undefined : inAbout(place.toGoMinutes);
 
   const runwayPicture = (landing: boolean) => {
     const airport = landing ? network?.arrival : network?.departure;
@@ -449,7 +450,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const warning = planless || lost ? null : flight?.warning ?? null;
       const warned = warning && marks.length + (end ? 1 : 0) > 0 ? { fromNm: warning.fromNm, toNm: warning.toNm } : null;
       return {
-        ...base, here: here(), ...(warning && !base.say && { say: warningSay(warning, gs), warn: warning.kind }),
+        ...base, here: here(), ...(warning && !base.say && { say: warningSay(warning, gs, num('simRate') ?? 1), warn: warning.kind }),
         values: [
           ...(planless ? [] : [toGo]), altitude({ label: high ? 'Level' : 'Altitude', plan: planFt === null ? undefined : `plan ${level(planFt)}` }),
           ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', weighed(place?.planFuelHereKg), `The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`, landingFuel)]),

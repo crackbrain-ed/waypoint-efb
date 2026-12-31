@@ -19,4 +19,7 @@ public sealed record SimPaused(DateTimeOffset At, uint Flags) : SimSignal(At);
 /// <param name="Initial">The answer to our question at connect, not a load that just happened.</param>
 public sealed record SimFlightLoaded(DateTimeOffset At, bool IsMainMenu, bool Initial) : SimSignal(At);
 
+/// <summary>The airports read around the aircraft, all that still count: none after a flight load. A close of the sim forgets them too.</summary>
+public sealed record SimAirports(DateTimeOffset At, IReadOnlyList<AirportMap> Airports) : SimSignal(At);
+
 public sealed record SimRunning(DateTimeOffset At, bool Running) : SimSignal(At);

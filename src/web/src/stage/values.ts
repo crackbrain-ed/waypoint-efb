@@ -7,9 +7,10 @@ import { altitudeText, formatNumber, formatTime, verticalSpeedText } from '../wi
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
 import { altimeterTag } from './altimeter.ts';
+import type { LineModel } from './linePlace.ts';
 import { ownList, planFigure, underRows, type StageList } from './more.ts';
 import { inUse, planTag, runwayRows, type End } from './runway.ts';
-import { allOldSince } from './sentence.ts';
+import { allOldSince, rateNow } from './sentence.ts';
 
 /** How good a figure is. An old one can't be made without the time it was read; null: nobody can say when. */
 export type Good = { state: 'ok' } | { state: 'stale'; at: string | null; /** The sentence of the stage says it for all of them. */ said?: true };
@@ -36,8 +37,8 @@ interface Drawn {
 /** A figure, or a short sign in its place. */
 export type StageValue = Drawn & (({ figure: string; unit?: string; sign?: undefined } & Good) | { figure: null; unit?: undefined; state: 'sign'; sign: string });
 
-/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). `near`: the approach on which it has come near the landing. */
-export interface LastPlace { flight: string; at: number; near?: number }
+/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). `near`: the approach on which it has come near the landing. `forks`: how often the flight had left its line; `drawn`: where it was drawn then. `view`: the part of the line in the picture, and since when. */
+export interface LastPlace { flight: string; at: number; near?: number; forks?: number; drawn?: number; view?: Pick<LineModel['camera'], 'from' | 'to' | 'part'> & { since: string } }
 /** What the page knows beside the snapshot. `lost`: it has no connection to the core. */
 export interface Page {
   lost: boolean; last?: LastPlace | null;
@@ -45,6 +46,8 @@ export interface Page {
   front?: string | null;
   /** The flight for which the pilot put the page's own ask for the sim away. */
   later?: string | null;
+  /** In an emergency: the flight whose whole page the pilot asked for, and the airport they went on to. */
+  everything?: string | null; near?: string | null;
   /** The map of the activities. Without it a step has its name and no small steps. */
   acts?: Activities;
 }
@@ -109,9 +112,11 @@ export function airspeed(s: Snapshot, page: Page): StageValue | null {
   };
 }
 
+/** "x4". */
+export const rateText = (rate: number): string => `x${Math.round(rate * 100) / 100}`;
 export function groundSpeed(s: Snapshot, page: Page, wire: 'air.gs' | 'txo.gs' = 'air.gs'): StageValue | null {
-  const gs = reading(live.groundSpeed(s), page);
-  return gs && { wire, label: 'Ground speed', figure: formatNumber(gs.n), unit: 'kt', ...gs.good, more: ownList.groundSpeed(s, page, gs) };
+  const gs = reading(live.groundSpeed(s), page), rate = page.lost ? null : rateNow(s);
+  return gs && { wire, label: 'Ground speed', ...(rate !== null && { tag: { wire, text: rateText(rate), muted: false, said: 'sim rate' } }), figure: formatNumber(gs.n), unit: 'kt', ...gs.good, more: ownList.groundSpeed(s, page, gs) };
 }
 
 /** Where a wind blows to, against a direction: 0 is along it. */
@@ -154,7 +159,8 @@ export function runwayAhead(s: Snapshot, page: Page): StageValue | null {
 export function fuel(s: Snapshot, page: Page): StageValue | null {
   const kg = live.plannedFuelHere(s);
   // A free flight has no plan that could tell it: its place closes.
-  if (!live.plan(s) && !hasPlan(live.start(s)?.scenario)) return null;
+  // Elsewhere than booked the plan says nothing of the fuel.
+  if ((!live.plan(s) && !hasPlan(live.start(s)?.scenario)) || live.goingTo(s)) return null;
   const more = ownList.fuel(s, kg == null);
   return kg == null ? { wire: 'air.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more }
     : { wire: 'air.fuel', label: 'Fuel, plan', ...planFigure(s, kg), ...placedNow(s, page), more };
@@ -163,7 +169,7 @@ export function fuel(s: Snapshot, page: Page): StageValue | null {
 /** An estimate from where the aircraft is, and it says so. */
 export function landing(s: Snapshot, page: Page): StageValue | null {
   const at = live.landingAbout(s);
-  return at == null ? null : { wire: 'air.eta', label: 'Landing', figure: `about ${formatTime(at).slice(0, -1)}`, unit: 'Z', ...placedNow(s, page), more: ownList.landing(s, page) };
+  return at == null ? live.notHeadingThere(s) ? { wire: 'air.eta', label: 'Landing', figure: null, state: 'sign', sign: 'not known', more: ownList.landing(s, page) } : null : { wire: 'air.eta', label: 'Landing', figure: `about ${formatTime(at).slice(0, -1)}`, unit: 'Z', ...placedNow(s, page), more: ownList.landing(s, page) };
 }
 
 /** A value read so shortly before the others is as old as they are, in milliseconds. */

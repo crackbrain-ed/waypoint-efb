@@ -40,6 +40,11 @@ public sealed class FlightFigures
     private TouchdownView? _touchdown;
 
     private bool _airborneStage;
+    private FlightStage? _stage;
+    private SimStretch? _slew;
+    private bool _slewing;
+    private RateStretch? _rate;
+    private bool _rated;
     private double? _fuelOffBlocks;
     private double? _fuelOnBlocks;
 
@@ -112,6 +117,14 @@ public sealed class FlightFigures
         }
         Measure(row);
         Land(row);
+        var slews = row.Sample.Slew == true && _stage is FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent or FlightStage.Approach;
+        if (slews) _slew = _slew is null ? new(row.At, row.At) : _slew with { To = row.At, Broken = _slew.Broken || !_slewing };
+        _slewing = slews;
+        double? rate = row.Sample.SimRate is > 0 and not 1 and var x && _stage is not (null or FlightStage.Prepare or FlightStage.OnStand) ? x : null;
+        if (rate is { } now)
+            _rate = _rate is not { } was ? new(row.At, row.At, false, now, false)
+                : was with { To = row.At, Broken = was.Broken || !_rated, Rate = Math.Max(was.Rate, now), Varied = was.Varied || was.Rate != now };
+        _rated = rate is not null;
         if (_approaching) Lowest(row.Sample.HeightAboveGroundFt);
     }
 
@@ -120,6 +133,7 @@ public sealed class FlightFigures
         if (!_readable || row.Stage is not { } stage) return;
         row = Stored(row);
         _tops = null;
+        _stage = stage;
         _approaching = stage == FlightStage.Approach;
         if (_approaching)
         {
@@ -186,7 +200,7 @@ public sealed class FlightFigures
         var (offBlocks, takeOff, landed, onBlocks) = Times(flight.Stages);
         var used = _fuelOffBlocks - _fuelOnBlocks;
         return new(true, offBlocks, takeOff, landed, onBlocks, _distance, Track(), _approachLowest, _touchdown,
-            used >= 0 ? used : null);
+            used >= 0 ? used : null) { Slew = _slew, SimRate = _rate };
     }
 
     /// <param name="stages">The flight's stage rows as they stand.</param>
@@ -215,6 +229,10 @@ public sealed class FlightFigures
         _newest is null || (_points.Count > 0 && _points[^1] == _newest) ? _points.ToArray() : [.. _points, _newest],
         _gaps.ToArray());
 
+    /// <summary>The last two minutes of the track.</summary>
+    internal IReadOnlyList<TrackRow> Recent => [.. _recent];
+    /// <summary>Over the ground, from true north; null while it hardly moves.</summary>
+    internal double? TrackDeg => Track();
     public double? LastFuelKg { get; private set; }
     internal double? LastHeightFt => _last?.Sample.HeightAboveGroundFt;
 

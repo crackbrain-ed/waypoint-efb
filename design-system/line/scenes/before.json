@@ -28,7 +28,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -498,7 +498,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -967,7 +967,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -1480,7 +1480,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -1986,7 +1986,6 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "XTWN",
    "clock": "09:50Z"
   },
   "net": {
@@ -7539,7 +7538,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": null,
@@ -9010,7 +9009,6 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXA",
-   "meta": "XTWN",
    "clock": "09:50Z"
   },
   "net": {
@@ -9430,7 +9428,7 @@
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXA as one line",
+  "label": "The flight from XEXA back to XEXA as one line",
   "list": [],
   "sky": {
    "dark": {
@@ -12929,7 +12927,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -14626,7 +14624,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -15554,7 +15552,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -16961,7 +16959,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -17863,7 +17861,6 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "XTWN",
    "clock": "09:50Z"
   },
   "net": {
@@ -18415,7 +18412,6 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "XTWN",
    "clock": "09:50Z"
   },
   "net": {
@@ -19171,7 +19167,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -19697,7 +19693,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -20251,7 +20247,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": null,
@@ -20558,7 +20554,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -21476,7 +21472,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -21978,7 +21974,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -22476,7 +22472,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {
@@ -22974,7 +22970,7 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example Air, XTWN",
+   "meta": "Example Air",
    "clock": "09:50Z"
   },
   "net": {

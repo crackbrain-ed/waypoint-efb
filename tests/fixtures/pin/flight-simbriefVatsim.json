@@ -190,7 +190,8 @@
             "fuelPlanKg": 6500,
             "any2Gsx": {"answering":true,"phase":"Preparation"},
             "fuelNowKg": 5642.857142857143,
-            "cargoPercent": 40
+            "cargoPercent": 40,
+            "preparing": true
           },
           "network": {
             "state": "notConnected",
@@ -624,26 +625,26 @@
           ],
           "figures": {"takeOffAt":"2026-01-10T10:07:51+00:00","distanceNm":37.442091188371,"trackDeg":90.00487735068407},
           "place": {
-            "next": {"ident":"TOC","distanceNm":25.51116022390896,"minutes":4.254778266581933},
+            "next": {"ident":"TOC","distanceNm":25.51116022390896,"minutes":5.530337134853937},
             "toGoNm": 161.00808334116914,
-            "toGoMinutes": 26.853098319769458,
-            "landingAbout": "2026-01-10T10:41:51.1858991+00:00",
+            "toGoMinutes": 28.280337134853937,
+            "landingAbout": "2026-01-10T10:43:16.820228+00:00",
             "todNm": 83.54617134958343,
-            "todMinutes": 13.933918763176923,
-            "todAbout": "2026-01-10T10:28:56.0351257+00:00",
+            "todMinutes": 13.780337134853937,
+            "todAbout": "2026-01-10T10:28:46.820228+00:00",
             "tocNm": 25.51116022390896,
-            "tocMinutes": 4.254778266581933,
-            "tocAbout": "2026-01-10T10:19:15.2866959+00:00",
+            "tocMinutes": 5.530337134853937,
+            "tocAbout": "2026-01-10T10:20:31.820228+00:00",
             "plannedLevelFt": 12795.118047218899,
             "planFuelHereKg": 5900,
             "upcoming": [
-              {"ident":"TOC","distanceNm":25.51116022390896,"minutes":4.254778266581933,"altitudeFt":25000},
-              {"ident":"XAAAC","distanceNm":56.0041162908838,"minutes":9.34042570946106,"altitudeFt":25000},
-              {"ident":"XAAAD","distanceNm":75.67700960690635,"minutes":12.621491650293923,"altitudeFt":25000}
+              {"ident":"TOC","distanceNm":25.51116022390896,"minutes":5.530337134853937,"altitudeFt":25000},
+              {"ident":"XAAAC","distanceNm":56.0041162908838,"minutes":10.113670468187271,"altitudeFt":25000},
+              {"ident":"XAAAD","distanceNm":75.67700960690635,"minutes":12.780337134853937,"altitudeFt":25000}
             ]
           },
           "network": {"readAt":"2026-01-10T10:14:48+00:00","departure":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:14:48+00:00"}}},
-          "weather": {"departure":{"readAt":"2026-01-10T10:14:48+00:00"},"arrival":{"readAt":"2026-01-10T10:14:48+00:00","atLanding":{"for":"2026-01-10T10:44:00+00:00"}}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:14:48+00:00"},"arrival":{"readAt":"2026-01-10T10:14:48+00:00"}},
           "sector": {"gate":"topOfClimb","winds":[{"ident":"TOC","fromDeg":270,"kt":18}],"more":0,"warnings":[],"read":"whole","readAt":"2026-01-10T10:00:15+00:00"},
           "altimeter": {"hpa":1013.2,"kind":"std"},
           "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":162.0118011204704,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]},
@@ -692,11 +693,11 @@
           "place": {
             "next": {"ident":"XAAAC","distanceNm":1.7685715802936102,"minutes":0.25265308289908717},
             "toGoNm": 106.77253863057894,
-            "toGoMinutes": 15.253219804368419,
-            "landingAbout": "2026-01-10T10:39:25.1931882+00:00",
+            "toGoMinutes": 18.432497013142154,
+            "landingAbout": "2026-01-10T10:42:35.9498207+00:00",
             "todNm": 29.31062663899324,
-            "todMinutes": 4.1872323769990345,
-            "todAbout": "2026-01-10T10:28:21.2339426+00:00",
+            "todMinutes": 3.9324970131421537,
+            "todAbout": "2026-01-10T10:28:05.9498207+00:00",
             "tocNm": null,
             "tocMinutes": null,
             "tocAbout": null,
@@ -704,8 +705,8 @@
             "planFuelHereKg": 5400,
             "upcoming": [
               {"ident":"XAAAC","distanceNm":1.7685715802936102,"minutes":0.25265308289908717,"altitudeFt":25000},
-              {"ident":"XAAAD","distanceNm":21.441464896316162,"minutes":3.0630664137594517,"altitudeFt":25000},
-              {"ident":"TOD","distanceNm":29.31062663899324,"minutes":4.1872323769990345,"altitudeFt":25000}
+              {"ident":"XAAAD","distanceNm":21.441464896316162,"minutes":2.9193197495657537,"altitudeFt":25000},
+              {"ident":"TOD","distanceNm":29.31062663899324,"minutes":3.9193197495657537,"altitudeFt":25000}
             ]
           },
           "network": {"readAt":"2026-01-10T10:24:03+00:00","departure":{"atis":{"readAt":"2026-01-10T10:24:03+00:00"}},"arrival":{"atis":{"readAt":"2026-01-10T10:24:03+00:00"}}},
@@ -724,13 +725,7 @@
               "body": "126.700 · on your route, you are likely in it",
               "at": "2026-01-10T10:01:48+00:00"
             },
-            {
-              "id": "descent:900000002",
-              "kind": "topOfDescent",
-              "title": "Top of descent in 5 min",
-              "body": "By your plan and your speed now, about 10:28Z.",
-              "at": "2026-01-10T10:23:22+00:00"
-            }
+            {"id":"descent:900000002","kind":"topOfDescent","title":"Top of descent in about 5 min","body":"By your plan, about 10:28Z.","at":"2026-01-10T10:23:10+00:00"}
           ],
           "atc": {"spans":[{"kind":"station","fromNm":0,"toNm":107.59323533019837,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]},
           "canStepAway": true
@@ -912,20 +907,7 @@
             "foot": "Recorded flight, plan, last ATIS"
           },
           "alerts": [
-            {
-              "id": "atc:on:SUEO_FSS:1768039308",
-              "kind": "atcOnline",
-              "title": "SUEO_FSS is online",
-              "body": "126.700 · on your route, you are likely in it",
-              "at": "2026-01-10T10:01:48+00:00"
-            },
-            {
-              "id": "landing:1768041860000",
-              "kind": "landing",
-              "title": "Your landing",
-              "body": "Landing rate 150 ft/min. G: no reading.",
-              "at": "2026-01-10T10:44:57+00:00"
-            }
+            {"id":"landing:1768041860000","kind":"landing","title":"Your landing","body":"Landing rate 150 ft/min. G: no reading.","at":"2026-01-10T10:44:57+00:00"}
           ],
           "starting": "gone",
           "quiet": "gone",

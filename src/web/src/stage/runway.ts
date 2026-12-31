@@ -1,6 +1,7 @@
 // The runway in use at either end, where it is known from, and the wind against it. The directions are rough: a runway's number is magnetic,
 // the wind of a report is true.
 import { runwayDeg, runwayOf, type RunwayInUse } from '../openLeg.ts';
+import { screenStage } from '../flightScreen.ts';
 import type { AirportWeather, Snapshot } from '../state.ts';
 import { alongKt, approachWords, noseWords } from '../weatherWords.ts';
 import { formatAge } from '../wire/format.ts';
@@ -12,7 +13,32 @@ import { reading, type Page, type StageValue } from './values.ts';
 export type End = 'from' | 'to';
 export interface WindOf { fromDeg: number; kt: number; surface: boolean }
 const airport = (s: Snapshot, end: End) => (end === 'from' ? live.networkFrom(s) : live.networkTo(s)) ?? null;
-export const inUse = (s: Snapshot, end: End): RunwayInUse => runwayOf(airport(s, end), end === 'from', (end === 'from' ? live.planRunwayFrom(s) : live.planRunwayTo(s)) ?? null);
+const ofPlanAt = (s: Snapshot, end: End): string | null => (end === 'from' ? live.planRunwayFrom(s) : live.planRunwayTo(s)) ?? null;
+
+/** The runway the aircraft was read on: lined up or in the roll, then that of the take-off or the landing. `plan`: the plan's, where it has another one there. `planned`: it is at the airport of the plan. */
+export function usedAt(s: Snapshot, end: End): { runway: string; plan: string | null; planned: boolean } | null {
+  const out = end === 'from', f = live.figures(s), at = out ? f?.takeOffAt : f?.landedAt, now = live.airportPlace(s), part = live.ground(s)?.part, plan = ofPlanAt(s, end), airport = out ? live.planFrom(s) : live.planTo(s);
+  const read = at ? live.keptPlaces(s)?.find((k) => k.at === at && k.stage === (out ? 'climb' : 'taxiIn')) : out && now?.kind === 'runway' && (part === 'linedUp' || part === 'takeOffRoll') ? now : null;
+  const runway = read?.name?.replace(/^Runway /, ''), planned = !airport || read?.airport === airport;
+  return runway ? { runway, plan: planned && plan !== runway ? plan : null, planned } : null;
+}
+/** The runway used of a gate that is behind, with the plan's beside it only where that is another one or nothing was read. A flight that kept no place at all says nothing of it: its landing runway may stand in its debrief. */
+export function usedRows(s: Snapshot, wire: string, end: End): StageRow[] {
+  const used = usedAt(s, end);
+  return !live.keptPlaces(s) ? [] : [row(wire, 'Runway', used?.runway ?? 'not known'), ...(used ? planRow(wire, 'Runway', used.plan) : planRow(wire, 'Runway', ofPlanAt(s, end)))];
+}
+/** Said in the first climb and in the taxi in, and only of a runway that is not the plan's. A fact, in the words of no fault. */
+export function anotherRunway(s: Snapshot, end: End): string | null {
+  const plan = usedAt(s, end)?.plan, stage = screenStage(s);
+  if (!plan || (end === 'from' ? stage !== 'climb' || live.stages(s)?.some((e) => e.id === 'cruise' || e.id === 'approach') : stage !== 'taxiIn')) return null;
+  const { runway } = usedAt(s, end)!;
+  return end === 'from' ? `Took off from ${runway}. The plan says ${plan}.` : `Landed on ${runway}. The plan says ${plan}.`;
+}
+
+export function inUse(s: Snapshot, end: End): RunwayInUse {
+  const used = usedAt(s, end);
+  return used?.planned ? { runway: used.runway, from: 'used', note: '' } : runwayOf(airport(s, end), end === 'from', ofPlanAt(s, end));
+}
 export const reportAt = (s: Snapshot, end: End): AirportWeather['report'] => (end === 'from' ? live.weatherFrom(s) : live.weatherTo(s))?.report ?? null;
 
 /** The report's wind at the airport; without one the sim's at the aircraft, while it is read now. One from changing directions has none. */
@@ -58,6 +84,6 @@ export const planTag = (from: RunwayInUse['from'], wire: string): StageValue['ta
 /** The runway in use with the wind against it. */
 export function runway(s: Snapshot, page: Page, end: End = 'from'): StageValue | null {
   const wire = end === 'from' ? 'std.rwy' : 'air.run', { runway: name, from } = inUse(s, end), w = windAt(s, page, end), heading = runwayDeg(name), against = w && heading !== null ? againstRunway(w, heading) : null;
-  const tag = planTag(from, wire);
-  return name === null ? null : { wire, label: 'Runway', figure: name, code: true, ...(against && { unit: /wind/.test(against) ? against : `wind ${against}` }), ...(tag && { tag }), state: 'ok', more: { title: 'Runway', rows: runwayRows(s, page, end) } };
+  const tag = planTag(from, wire), plan = from === 'used' ? usedAt(s, end)!.plan : null;
+  return name === null ? null : { wire, label: 'Runway', figure: name, code: true, ...(plan && { under: { wire, text: `plan ${plan}` } }), ...(against && { unit: /wind/.test(against) ? against : `wind ${against}` }), ...(tag && { tag }), state: 'ok', more: { title: 'Runway', rows: runwayRows(s, page, end) } };
 }

@@ -111,6 +111,7 @@
   "dis.values",
   "fly.openTracker",
   "head.time",
+  "line.whole",
   "lock.input",
   "more.bring",
   "more.cancel",
@@ -140,8 +141,8 @@
   "": []
  },
  "scenes": {
-  "pc": 714,
-  "device": 777,
+  "pc": 713,
+  "device": 776,
   "book": 0
  }
 }

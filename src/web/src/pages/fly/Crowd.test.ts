@@ -8,7 +8,10 @@ import { load } from '../../testing/snapshots.ts';
 after(close);
 
 test('on a phone the list of a stop ends with a press for each one close beside it, and that opens its list', async () => {
-  const { page, end } = await openLine(load('vatsim-climb')), clientWidth = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, 'clientWidth')!;
+  // Not placed, the flight has more of its line in the picture, and closer.
+  const unplaced = load('vatsim-climb');
+  unplaced.flight!.place = null;
+  const { page, end } = await openLine(unplaced), clientWidth = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, 'clientWidth')!;
   const stops = () => page.all('[data-press="more.stop"]') as HTMLButtonElement[], beside = () => [...document.querySelectorAll<HTMLElement>('.wl-popover [data-press="more.beside"]')], title = () => document.querySelector('.wl-popover h2')?.textContent;
   assert.ok(stops().every((b) => !b.dataset.crowd), 'on the PC each has its own room');
   page.click(stops()[0]);

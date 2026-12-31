@@ -14,7 +14,7 @@ const withPin = { lock: { pinSet: true } };
 test('E11a.1: More holds what is one press away, and the way out of the flight last', async () => {
   let open = await openLine(load('vatsim-cruise'), withPin);
   openMore(open.page);
-  assert.deepEqual(entries(), ['Asks and steps in this flight', 'Apps', 'Flight record', 'Charts', 'Lock', 'End this flight']);
+  assert.deepEqual(entries(), ['Asks and steps in this flight', 'Apps', 'Land at another airport', 'Flight record', 'Charts', 'Lock', 'Emergency', 'End this flight']);
   assert.deepEqual([...panel()!.querySelectorAll('[role="radio"]')].map((e) => [e.textContent, e.getAttribute('aria-checked')]), [['Text', 'true'], ['Figures', 'false']]);
   open.end();
   open = await openLine(load('starting-tools'));
@@ -77,7 +77,7 @@ test('its lists: the asks and the record open in its place, and nothing is sent'
   openMore(page);
   pressThere('more.record');
   const record = [...panel()!.querySelectorAll('.wl-more-list__row')].map((r) => r.textContent);
-  assert.match(record.join('|'), /Cruise.*Now.*Descent.*Top of descent, about 10:28Z.*Landing, about 10:39Z/);
+  assert.match(record.join('|'), /Cruise.*Now.*Descent.*Top of descent, about 10:28Z.*Landing, about 10:42Z/);
   assert.deepEqual(sent, []);
   end();
 });

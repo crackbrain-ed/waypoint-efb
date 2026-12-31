@@ -8,11 +8,12 @@ import { live } from '../wire/select.ts';
 import { localAt } from '../wire/zone.ts';
 import { factAt, factsOfAll, type AirportFact, type Fact, type Kind } from './facts.ts';
 import { listOf, shearOf, type AirportList } from './footList.ts';
-import { headOf } from './head.ts';
+import { endsOf } from '../flightPage.ts';
 import { heightAt, isDark, notBefore, type Ends } from './light.ts';
+import { drawnAt } from './fork.ts';
 import { gateAt, landsAt, leavesAt, type LineModel } from './linePlace.ts';
 import { oldText } from './old.ts';
-import { inUse, type End } from './runway.ts';
+import { anotherRunway, inUse, usedAt, type End } from './runway.ts';
 import type { Spot } from './sun.ts';
 import { fromProgram, thenOf } from './then.ts';
 import type { StageValue } from './values.ts';
@@ -105,7 +106,7 @@ export function airportAt(s: Snapshot, end: End, icao: string | null, name: stri
     ...(wind ? [wind] : []),
     ...rowOf([cell('visibility', r && sightOf(r)), cell('cloud', r && { ...cloudOf(w, r), ...(forecast?.cloud && { then: `then ${forecast.cloud}` }) })]),
     ...rowOf([
-      cell('runway', end === 'to' && landed ? null : { wire: 'foot.rwy', icon: 'runway', label: 'Runway', text: runway && [runway, approach].filter(Boolean).join(', '), ...(from === 'plan' && { muted: 'plan' }) }),
+      cell('runway', end === 'to' && landed ? null : { wire: 'foot.rwy', icon: 'runway', label: 'Runway', text: anotherRunway(s, end) ? null : runway && [runway, approach].filter(Boolean).join(', '), ...(from === 'plan' ? { muted: 'plan' } : from === 'used' && usedAt(s, end)!.plan && { muted: `plan ${usedAt(s, end)!.plan}` }) }),
       cell('qnh', r && { wire: 'foot.qnh', icon: 'gauge', text: r.qnhHpa === null ? null : `QNH ${r.qnhHpa}${level}` }),
       // Only the network has an ATIS, and the letter is that of the report that stands here now.
       cell('atis', w.source === 'atis' && w.letter && !old && live.online(s) ? { wire: 'foot.atis', icon: 'radio', text: `ATIS ${w.letter}`, ...(w.was && { mark: 'new' }) } : null),
@@ -135,13 +136,14 @@ function timesOf(s: Snapshot, zone: number | undefined, spot: Spot | null, landi
 export interface FootOptions { lost?: boolean; /** The values at the top of the page. */ top?: readonly StageValue[]; /** How the pilot has each airport told. */ modes?: { from?: 'brief' | 'metar'; to?: 'brief' | 'metar' } }
 /** The airports of the foot. Both are given; where one alone has room it is the one that is `first`. */
 export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: Ends, names: { from: string | null; to: string | null }, { lost = false, top = [], modes = {} }: FootOptions = {}): FootAirport[] {
-  const { from, to } = headOf(s), onGround = stage === 'prepare' || stage === 'taxiOut', landed = stage === 'taxiIn', now = ms(live.now(s)), facts = factsOfAll(top);
+  const { from, to } = endsOf(s), onGround = stage === 'prepare' || stage === 'taxiOut', landed = stage === 'taxiIn', now = ms(live.now(s)), facts = factsOfAll(top);
   // One that is over is no landing to come.
   const lands = landsAt(s), expected = ms(lands?.at), landing = landed || expected === null || (now !== null && expected < now) ? null : expected;
-  const left = airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, (stage === 'prepare' ? ms(leavesAt(s)) : null) ?? now)), { lost, top: facts, raw: modes.from === 'metar' });
+  // Going back both ends are one airport: it is told once, with the landing.
+  const left = live.goingTo(s)?.kind === 'back' ? null : airportAt(s, 'from', from, names.from, isDark(heightAt(s, ends.from, (stage === 'prepare' ? ms(leavesAt(s)) : null) ?? now)), { lost, top: facts, raw: modes.from === 'metar' });
   const right = airportAt(s, 'to', to, names.to, isDark(heightAt(s, ends.to, landed ? now : notBefore(now, expected ?? ms(live.planLanding(s))))), { lost, top: facts, raw: modes.to === 'metar', landed });
   const one = (view: AirportView | null, first: boolean, gate: number, parked: boolean, times: Times): FootAirport[] => (view ? [{
-    ...view, times, first, city: parked ? 'bright' : 'off', onLine: parked ? null : gate, picture: stage !== 'unknown' && (parked || (gate >= line.camera.from && gate <= line.camera.to)) ? view.picture : {},
+    ...view, times, first, city: parked ? 'bright' : 'off', onLine: parked ? null : drawnAt(line.fork)(gate), picture: stage !== 'unknown' && (parked || (gate >= line.camera.from && gate <= line.camera.to)) ? view.picture : {},
   }] : []);
   return [
     ...one(left, onGround || !right, gateAt.to, stage === 'prepare', timesOf(s, live.zoneFrom(s), ends.from, null, lost)),

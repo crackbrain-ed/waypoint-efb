@@ -33,6 +33,14 @@ export interface Interruption {
   heldUntil?: string;
 }
 
+/** Going back to the departure, or to another airport than booked. */
+export type GoingKind = 'back' | 'elsewhere';
+export type GoingPress = 'yes' | 'no' | 'other' | 'undo';
+/** `at`: when it was seen. It names the question that a yes or a no answers. */
+export interface GoingAsk { kind: GoingKind; airport: string; name: string | null; at: string; answers: ('yes' | 'other' | 'no')[]; /** Elsewhere: those a yes can name, the likeliest first. */ airports?: { icao: string; name: string | null }[]; allAhead?: boolean }
+/** Where the pilot said it goes. `seenAt` is null where they said it first. */
+export interface GoingTo { kind: GoingKind; airport: string; name: string | null; booked: string; seenAt: string | null; saidAt: string; /** The stage it was in then. */ stage?: string }
+
 export interface LastSeen {
   at: string;
   latitude: number | null;
@@ -79,7 +87,14 @@ export interface Figures {
   approachLowestFt: number | null;
   touchdown: Touchdown | null;
   fuelUsedKg: number | null;
+  /** When slew was on between the take-off and the landing; left out where it never was. */
+  slew?: SimStretch;
+  /** When the sim ran at another rate than 1, from off blocks to on blocks. `rate`: the highest; `varied`: it had others too. */
+  simRate?: SimStretch & { rate: number; varied: boolean };
 }
+
+/** `broken`: not all the time from the one to the other. */
+export interface SimStretch { from: string; to: string; broken: boolean }
 
 export interface ProfilePoint {
   at: string;
@@ -154,6 +169,21 @@ export interface Debrief {
   /** Only on the first flight ever. */
   first?: { landedAt: string | null; registration: string | null; connected: boolean } | null;
   approach?: Approach | null;
+  /** The take-offs that were rejected, oldest first. `topKt` is null unless the whole roll was read, `runway` where it was not read. */
+  rejected?: { at: string; topKt: number | null; runway: string | null }[];
+  /** As `goArounds` of the flight. */
+  goArounds?: (string | null)[];
+  /** Null where its end was not seen. */
+  emergencies?: { from: string; to: string | null; by: Emergency['by'] }[];
+  /** As `keptPlaces` of the flight. */
+  keptPlaces?: KeptPlace[];
+  goingTo?: GoingTo;
+}
+
+export interface Emergency {
+  from: string; by: 'pilot' | 'network'; none?: 'noPlace' | 'noList' | 'noneNear' | null;
+  /** The nearest first. The wind has the time of its report. `small`: neither a large nor a medium airport. */
+  nearest: { icao: string; name: string | null; nm: number; small?: true; runway: string | null; lengthFt: number | null; wind: { fromDeg: number | null; kt: number; gustKt: number | null; at: string } | null }[];
 }
 
 /** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */
@@ -372,6 +402,10 @@ export interface Loading {
   paxPlanned: number | null;
   fuelPlanKg: number | null;
   any2Gsx: { answering: boolean; phase: string | null } | null;
+  /** The loading app gets the aircraft ready and has not begun to load it. */
+  preparing?: true;
+  /** What the handling says of its pushback; absent for any other state. */
+  pushback?: 'called' | 'running';
   /** The sim's fuel, only once a GSX refuel proved it rising; null: can't tell. */
   fuelNowKg: number | null;
   /** GSX's cargo, 1 to 100 while boarding runs, 100 once done; null: can't tell. */
@@ -404,6 +438,9 @@ export interface DebriefPlan {
   callsign: string | null;
   fuel: { blockKg: number | null; burnKg: number | null; landingKg: number | null; /** The plan was made in pounds. */ converted: boolean };
   fixes: PlanFix[];
+  /** The plan's own runways, where it names them. */
+  originRunway?: string;
+  destinationRunway?: string;
 }
 
 /** What SimBrief can be given as the type of an aircraft (GET /api/simbrief/profiles). */
@@ -888,7 +925,13 @@ export interface AltimeterSetting {
 }
 
 /** The part of the ground the aircraft is in and what tells it (WayPoint.Core/Stages/GroundPart.cs). `since` is null when its beginning was not seen. */
-export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn'; since: string | null; from: 'handling' | 'movement' }
+export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn' | 'linedUp' | 'takeOffRoll'; since: string | null; from: 'handling' | 'movement'; /** In the taxi to the runway, how much of the way to where the take-off begins is behind, 0 to 1; absent where nothing tells it. */ way?: number }
+
+/** Where on an airport the aircraft is (WayPoint.Core/Session/Snapshot.cs). `none`: on nothing the airport has. The name is the sim's own, null when it has none. */
+export interface AirportPlace { kind: 'none' | 'stand' | 'taxiway' | 'runway'; name: string | null; airport: string | null }
+
+/** The place a stage began at: the stand left (taxiOut), returned to (prepare) or parked on (onStand), or the runway of the take-off (climb), with when the roll began, or of the landing (taxiIn). `airport`: null where it is not known. */
+export interface KeptPlace { stage: 'prepare' | 'taxiOut' | 'climb' | 'taxiIn' | 'onStand'; at: string | null; name: string; airport: string | null; rollBegan: string | null }
 
 /** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
 export interface AtcRow { callsign: string; name: string | null; frequency: string; distanceNm: number | null; minutes: number | null; atArrival: boolean }
@@ -1185,7 +1228,7 @@ export interface Snapshot {
     active: boolean;
     /** The pilot may cancel it: it has not left the blocks. */
     canCancel?: boolean;
-    /** A critical phase of an active flight: the core raises nothing. */
+    /** A critical phase of an active flight: the core raises nothing that can wait. */
     quiet?: boolean;
     /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
     staysOpen?: string;
@@ -1208,6 +1251,28 @@ export interface Snapshot {
     altimeter?: AltimeterSetting;
     /** Absent while wayPoint doesn't know, at the stand, in the air and from an older core. */
     ground?: GroundPart;
+    /** The last take-off rejected in this taxi out: when its roll began and when it was slow again. */
+    rejected?: { began: string | null; ended: string | null };
+    /** When each take-off of the flight was rejected, oldest first. */
+    rejections?: string[];
+    /** When it climbed again out of each approach, oldest first; null where that was not seen. */
+    goArounds?: (string | null)[];
+    /** It is quiet as the minutes after a rejected take-off still run. */
+    afterRejected?: true;
+    /** While an emergency is on. `none`: why no airport is told. */
+    emergency?: Emergency;
+    /** It is quiet as the minutes after an emergency still run. */
+    afterEmergency?: true;
+    /** Absent while it is not read. */
+    airportPlace?: AirportPlace;
+    /** Far from the booked destination and not coming nearer: no time ahead is told. */
+    notHeadingThere?: true;
+    /** Absent while there is nothing to ask, low, and in the quiet. */
+    goingAsk?: GoingAsk;
+    /** Once the pilot said it the arrival's weather, runway, ATC and estimate are this airport's; the plan stays the booked one. */
+    goingTo?: GoingTo;
+    /** The places that were read, in the order they came. */
+    keptPlaces?: KeptPlace[];
     start: Start | null;
     /** Done was pressed. */
     closed: boolean;
@@ -1244,7 +1309,7 @@ export interface Snapshot {
     simBriefProfile?: string;
     twin?: Twin;
   };
-  /** `pitchDeg`: nose up is positive. `simTime`: the date and time in the sim, UTC, for the light only; while its clock stands or the sim is gone it goes on from the last reading. Both are null until read. */
+  /** `pitchDeg`: nose up is positive. `simTime`: the date and time in the sim, UTC, for the light only; while its clock stands or the sim is gone it goes on from the last reading. Both are null until read. `slew`: true, and only there while slew is on. `simRate`: only there while it is not 1. */
   values: Record<string, Value>;
   recorder: { state: 'idle' | 'recording' | 'waiting' | 'failed'; lastSavedAt: string | null; problem: string | null };
   /** At most three; null when the file can't be read. */
@@ -1589,10 +1654,12 @@ export interface FlightPage {
  * One minute of a flight. `minute` counts from `FlightMoments.from`. `phase` and `atc` say which of `FlightMoments.phases` and `.atc`, from 0, and stand without a sample too. The rest is of a sample, and null is "can't tell".
  * `height`: feet above sea level. `along` and `across`: the wind against the way flown, plus from behind and plus from the left; null where the way can't be told, on the stand say.
  * `plan`: the plan's wind along the way, null where it has none near.
+ * `name`: the row is this moment itself. A minute between them has none, a moment that was not seen has no row, and an older core sends no names.
  */
 export interface Moment {
   minute: number; phase: number; height: number | null; ground: boolean | null; speed: number | null;
   wind: number | null; along: number | null; across: number | null; plan: number | null; atc: number;
+  name?: 'offBlocks' | 'takeOff' | 'touchdown' | 'onStand' | null;
 }
 /** `step`: only between Dispatch and off blocks. */
 export interface MomentPhase { stage: StageId | null; step: 'waypoint' | 'tool' | 'services' | 'pilot' | 'unknown' | null }

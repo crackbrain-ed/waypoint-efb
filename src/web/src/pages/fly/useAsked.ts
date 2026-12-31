@@ -9,7 +9,8 @@ export const GUARD_MS = 400;
 /** `asks`: what is asked now, another text for another question. `presses`: the ids of the buttons it is answered with, those of its menus too. */
 export function useAsked(asks: string, presses: ReadonlySet<string>): void {
   const its = useRef(presses), since = useRef(0), from = useRef<HTMLElement | null>(null), within = useRef(false);
-  its.current = presses;
+  // Only once it is drawn: a list that goes with its question gives the focus back to a button that is about to go too.
+  useLayoutEffect(() => { its.current = presses; });
   const one = (e: EventTarget | null): HTMLElement | null => { const b = e instanceof Element ? e.closest<HTMLElement>('[data-press]') : null; return b && its.current.has(b.dataset.press!) ? b : null; };
   const back = () => {
     within.current = false;

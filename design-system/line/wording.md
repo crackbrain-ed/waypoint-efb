@@ -16,13 +16,13 @@ Where a fact stands. If it fits two places, the higher one keeps it.
 
 | Place | It says | It never says |
 |---|---|---|
-| Large word and figures on top | the stage and the values of now | what is being done |
+| Large word and figures on top | the phase and the values of now | what is being done |
 | The sentence | what is going on, or what the pilot must do | a figure or a state that stands elsewhere |
 | The line | where the flight is, what is behind and ahead | a value that stands on top |
 | Rows under a stop | the parts, with a sign for each state | the state in words, unless no sign can tell it |
 | An opened value | what explains it: from the plan, an estimate, old, a warning | what its name says already |
 
-A stage has one sentence. Of several, the most urgent is said: a fault, your turn, a caution, what is at work, then a plain fact. With nothing to say there is none.
+A phase has one sentence. Of several, the most urgent is said: a fault, your turn, a caution, what is at work, then a plain fact. With nothing to say there is none.
 
 **Four exceptions.** The sentence may name one of the rows ("vPilot is starting." above the row "vPilot"). A report that is read as a whole, such as an airport's weather, keeps its values. A warning, and what a press will do, may be said again where the pilot acts. Read aloud, every sign has its words.
 
@@ -35,7 +35,8 @@ Two things are fixed. The one greeting stands on the first screen: "Hi Captain, 
 | Moment | The pilot | wayPoint | Example |
 |---|---|---|---|
 | At the gate | has time, wants to see what is done and what is theirs | says each step once: what is at work, whose turn it is | "SimBrief generates the plan." |
-| Busy in the air | reads at a glance | shows values and says only what needs an act; from the take-off roll to 3,000 ft, and below 3,000 ft on the way down until the taxi in is over, it holds back what can wait and tells it afterwards; the landing comes once the pilot leaves the runway | "Top of descent in 2 min. Come back." |
+| Busy in the air | reads at a glance | shows values and says only what needs an act; from lining up to 10,000 ft, from 10,000 ft on the way down until the runway is left, and for 5 minutes after a rejected take-off or a go-around, it holds back what can wait and tells the newest of each kind afterwards. What can't wait comes at once: a controller's message, the top of descent, a wrong altimeter setting, a call back from a time away, a sign-in or a security check. Another runway or QNH at the destination on the way down comes at once too, on the page alone | "Top of descent in 2 min. Come back." |
+| Emergency | has no hand free | shows the nearest airport with what is known of it, and nothing that asks, counts or acts; a controller who calls is told at once, the rest after it, then for 5 minutes only what can't wait. It calls no airport suitable and says how old a wind is | "Nothing is sent, closed or disconnected." |
 | Something wrong | wants to know what failed, what still holds, what to do | says these three, in this order, and nothing else | "Pegasus didn't start. Without Pegasus, no report will be sent." |
 | Done | wants the result | gives the value, never "Done" | "Report sent through Pegasus. Landing 180 ft/min, air time 1 h 05 min." |
 
@@ -55,7 +56,7 @@ The levels of an alert are those of the flight deck. Colour is never the only si
 Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint.
 
 - **Button** `button`: `{verb} {object}`. A step of an action is named the same way: "Read the plan". It is named after what is done at that moment, never after what comes next.
-  - Must: the verb of section 4; what the press does. It may be the pilot's own words: "I've booked it". Never "OK" or "Yes". A dangerous answer is never the filled button.
+  - Must: the verb of section 4; what the press does. It may be the pilot's own words: "I've booked it". Never "OK" or "Yes", but for the question about the air (see Question). A dangerous answer is never the filled button.
   - Good: "Open Pegasus" · "Book it for me" · "Look for the booking" **Not:** "Stop the countdown" (names a step inside the app; "Stop" says it)
 - **After a press** `pressed`: `{result in one word}. {what happens next}.`
   - Must: the verb of the button; the value or the reference where there is one; what wayPoint will not do again where a press must not be made twice.
@@ -67,8 +68,8 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Must: the value in place of "Done". No praise, no "successfully". Nothing at all where a tick or a value shows it.
   - Good: "Back on VATSIM, plan attached." **Not:** "Done" as the state of a step that has a value
 - **Question** `question`: `{question}?` with its answers as buttons, each a verb or the thing itself.
-  - Must: asked only when the answer changes what wayPoint does. It names its object. Never "Yes" and "No".
-  - Good: "Jumpseat to which airport?" · "Is this your booking's plan?" with "Use this plan" **Not:** the answers "Yes, fly it" and "No, it is not"
+  - Must: asked only when the answer changes what wayPoint does. It names its object. Never "Yes" and "No", but for one: a question about what the pilot is doing in the air. It is answered in one glance, so its answers are "Yes" and "No".
+  - Good: "Jumpseat to which airport?" · "Is this your booking's plan?" with "Use this plan" · "Going back to XEXA?" with "Yes" and "No" · "Going to another airport?" with "where?", up to three codes and "No" **Not:** the answers "Yes, fly it" and "No, it is not"
 - **Before something that can't be taken back** `confirm`: title `{verb} {object}?`, then what is lost, what stays, and the buttons `{verb} {object}` and `Keep {object}`.
   - Must: what is lost, and that it can't be taken back; what wayPoint leaves alone elsewhere. The verb of the title is the verb of the button and of the text. The safe button is the filled one, and it is never "Cancel".
   - Good: "Cancel this flight?" "wayPoint discards this flight and what it recorded." with "Cancel this flight" and "Keep the flight" **Not:** "wayPoint deletes everything it keeps on this PC" under the button "Erase everything"
@@ -95,7 +96,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself." **Not:** "Each after a countdown you can stop."
 - **Notification** `notification`: title `{what happened, or what to do}`; body `{the value, or the one step}`; one button `{verb} {object}`; before wayPoint acts by itself two, "Stop" and "Open wayPoint".
   - Must: it stands alone and says nothing twice. No name of the app in the title: Windows shows it. Nothing private. It goes when its cause goes.
-  - Good: "Top of descent in 5 min" with "By your plan and your speed now, about 10:39Z." · "Refresh Pegasus" with "Your booking is ready." **Not:** "wayPoint needs you" with "Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows."
+  - Good: "Top of descent in about 5 min" with "By your plan, about 10:39Z." · "Refresh Pegasus" with "Your booking is ready." **Not:** "wayPoint needs you" with "Refresh Pegasus, your booking is ready. In Pegasus press refresh, so your booking shows."
 - **Label and heading** `label`: `{noun}`.
   - Must: the term of section 5. A time is named by its kind: Off blocks, Take-off, Landing, On blocks.
   - Good: "Off blocks" **Not:** "Departure" over a time
@@ -131,7 +132,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 
 | Act | Button | While it runs | Result |
 |---|---|---|---|
-| Begin the evening | Dispatch | the step at work | the stage |
+| Begin the evening | Dispatch | the step at work | the phase |
 | Book | Book it for me | Booking your flight | Booked |
 | Generate the plan | Generate it in SimBrief | Generating your plan | Plan read, made 10:00Z |
 | File the plan | File it myself | Filing your flight plan | Filed FL250 |
@@ -139,6 +140,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Connect | Connect now | Connecting as XAMPLE1 | Connected as XAMPLE1 |
 | Disconnect | Disconnect now | Disconnecting XAMPLE1 | Off VATSIM since 10:21Z |
 | Step away | Step away | Leaving VATSIM. | You are away. |
+| Look at the whole flight, for 20 s | Leg · Phase | | |
 | Come back | I'm back | Going back to VATSIM | Back on VATSIM |
 | Send the report | Send it | Sending your report in Pegasus | Report sent |
 | Refresh: the tracker's list only | none, or "press refresh in Pegasus" | wayPoint refreshes Pegasus | the booking shows |
@@ -190,12 +192,16 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | Press I've booked it | come back and press | the pilot was in another product |
 | wayPoint books nothing | only looks for the booking | beside the button "Look for the booking" |
 | Forecast | expected: | what a forecast says |
+| phase | stage, stages | a part of a flight, such as the climb. Never "leg" either: a leg is a flight from one airport to the next |
 
 These depend on the meaning, so the reviewer holds them.
 
 | Say | Never | When |
 |---|---|---|
 | not read | error, failed | a source did not answer |
+| take-off rejected | aborted, failed, RTO | a take-off roll that ended on the runway: a fact with its time, never told as a fault |
+| turned back | returned, went back | a flight that goes back to its departure: the stop on the line with its time, and how the flight ended |
+| emergency | mayday, distress | the pilot said it or the network showed squawk 7700: a fact with its times, in no score |
 | not recorded | missing | it is past and was not kept |
 | plan (tag) | planned value, expected | the value comes from the plan |
 | wayPoint doesn't know if | can't see whether | a sentence about what is not known; "Not known if" where room is short |
@@ -207,7 +213,7 @@ These depend on the meaning, so the reviewer holds them.
 | MSFS | the sim | the program: it starts, loads, closes |
 | the sim | MSFS | where the aircraft is: readings, pause, position |
 | ground handling | handling | the job; its name where the catalogue has one |
-| stand | gate, parking | the general word for where the aircraft parks. A place whose name the sim gives is called by that name, "Gate B12" or "Stand 214", and "Parked" when it is not read. A gate alone is a height on the approach |
+| stand | gate, parking | the general word for where the aircraft parks. A place whose name the sim gives is called by that name, "Gate B12" or "Stand 214", and "Parked" when it is not read. It stands under or over its stop on the line, never in the sentence. A gate alone is a height on the approach |
 | type | enter | letters and figures into a field; a PIN is entered |
 | paste | enter | what wayPoint copied for another product |
 | look in, correct, set | check | the pilot's own step |
@@ -320,7 +326,7 @@ A component of `src/web/src/ui` has no words of its own: the page gives them, la
 |---|---|
 | Fewer words, the key word first, sentence case | Microsoft Writing Style Guide |
 | A fault says what happened and a real fix; the title and length of a notification | Windows app writing style |
-| Buttons name the result; no "Yes" and "No"; a wait says what for | Apple Human Interface Guidelines |
+| Buttons name the result; no "Yes" and "No", but for the one question in the air; a wait says what for | Apple Human Interface Guidelines |
 | One text for each cause; no "sorry", no "an error occurred"; after a send: what was done and what comes next | GOV.UK Design System |
 | No "successfully"; a warning comes before the act; an empty place says why | Atlassian Design System |
 | Delete destroys, Remove takes out, Cancel stops | Carbon Design System |

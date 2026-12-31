@@ -7,7 +7,7 @@ import { booked } from '../testing/moreViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { learn } from '../tools.ts';
 import { answers } from '../testing/wire.ts';
-import type { Snapshot } from '../state.ts';
+import type { Snapshot, StageId } from '../state.ts';
 import { countdownOf, endingOf, moreOf, questionOf } from './dialogs.ts';
 
 learn(wholeCatalogue());
@@ -63,7 +63,27 @@ test('the record has each stage ahead when the line expects it: the plan\'s at t
   const ahead = (name: 'vatsim-ready' | 'vatsim-taxi-out' | 'vatsim-cruise', now: string, off?: string) => { const s = load(name); s.now = `2026-01-10T${now}:00Z`; if (off) s.flight!.figures.offBlocksAt = `2026-01-10T${off}:00Z`; return moreOf(s, false).record!.rows.flatMap((r) => (/Z$/.test(r.text ?? '') && /, (plan|about) /.test(r.text!) ? [r.text] : [])); };
   assert.deepEqual(ahead('vatsim-ready', '10:33'), ['Off blocks, plan 10:03Z', 'Take-off, plan 10:08Z', 'Top of climb, plan 10:20Z', 'Top of descent, plan 10:28Z', 'Landing, plan 10:43Z', 'On blocks, plan 10:47Z']);
   assert.deepEqual(ahead('vatsim-taxi-out', '10:34', '10:33'), ['Take-off, about 10:38Z', 'Top of climb, about 10:50Z', 'Top of descent, about 10:58Z', 'Landing, about 11:13Z', 'On blocks, about 11:17Z']);
-  assert.deepEqual(ahead('vatsim-cruise', '10:24'), ['Top of descent, about 10:28Z', 'Landing, about 10:39Z', 'On blocks, about 10:43Z']);
+  assert.deepEqual(ahead('vatsim-cruise', '10:24'), ['Top of descent, about 10:28Z', 'Landing, about 10:42Z', 'On blocks, about 10:46Z']);
+});
+
+test('the list of asks says which quiet it is', () => {
+  const why = (name: 'vatsim-taxi-out' | 'vatsim-ready' | 'vatsim-cruise', running: boolean, rejected = running) => {
+    const s = load(name);
+    Object.assign(s.flight!, { quiet: true, ...(running && { afterRejected: true }), ...(rejected && { rejected: { began: null, ended: new Date(Date.parse(s.now) - (running ? 1 : 60) * 60000).toISOString() } }) });
+    return moreOf(s, false).asks!.why;
+  };
+  const roll = 'Asks wait from lining up to 10,000 ft.', after = 'Asks wait for 5 minutes after a rejected take-off.';
+  assert.deepEqual([why('vatsim-taxi-out', true), why('vatsim-ready', true), why('vatsim-cruise', true, false)], [after, after, after]);
+  // The rejection stays told in the taxi out, its minutes do not.
+  assert.deepEqual([why('vatsim-taxi-out', false, true), why('vatsim-taxi-out', false), why('vatsim-ready', false)], [roll, roll, roll]);
+  const air = (id: StageId | null, before: StageId, minutes = 1) => {
+    const s = load('vatsim-climb');
+    s.stage.id = id;
+    Object.assign(s.flight!, { quiet: true, stages: [{ id: before, at: null, repeat: false }, { id: 'climb', at: new Date(Date.parse(s.now) - minutes * 60000).toISOString(), repeat: true }] });
+    return moreOf(s, false).asks!.why;
+  };
+  assert.deepEqual([air('climb', 'taxiOut'), air('climb', 'approach'), air('climb', 'approach', 5), air('cruise', 'approach'), air('cruise', 'taxiOut'), air('descent', 'taxiOut'), air(null, 'taxiOut')],
+    [roll, 'Asks wait for 5 minutes after a go-around.', roll, 'Asks wait for 5 minutes after a go-around.', 'Asks wait below 3,000 ft.', 'Asks wait from 10,000 ft until off the runway.', undefined]);
 });
 
 test('the countdown names its press and what it is sent with', () => {

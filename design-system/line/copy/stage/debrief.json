@@ -1,5 +1,11 @@
 [
   "Your first flight",
+  "Take-off rejected at {}{}.",
+  "top speed {} kt",
+  "Slew was on {}.",
+  "The sim ran at {}{} {}.",
+  "up to",
+  "{}from {} to {}",
   "How it went",
   "Notes",
   "Touchdown",
@@ -49,6 +55,7 @@
   "Profile",
   "Not on the plan",
   "The flight is saved.",
+  "This flight didn't take off.",
   "The landing was not recorded.",
   "Nothing was recorded for it.",
   "as planned",
@@ -94,5 +101,8 @@
   "May be sent",
   "Report not confirmed",
   { "says": "Look in {tracker} before you press anything.", "reads": "Look in Pegasus before you press anything." },
-  "Not sent yet"
+  "Not sent yet",
+  "emergency {span}",
+  "Emergency {span}.",
+  "Emergency from {time}. wayPoint did not see its end."
 ]

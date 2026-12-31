@@ -248,6 +248,15 @@ public sealed record FlightView(
     public PlanReadView? PlanRead { get; init; }
     /// <summary>A RoutePlace, a CantTellPlace, or null without a plan.</summary>
     public object? Place { get; init; }
+    /// <summary>The aircraft is far from the booked destination and does not come nearer: no time ahead is told. Left out else.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool NotHeadingThere { get; init; }
+    /// <summary>The question whether the aircraft goes back, or to another airport; null while there is none to show.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoingAskView? GoingAsk { get; init; }
+    /// <summary>Null while it goes to the booked destination, as far as anybody said.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoingToView? GoingTo { get; init; }
     public IReadOnlyList<AskView> Asks { get; init; } = [];
     /// <summary>The programs wayPoint starts for the flight; null without a run.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -280,9 +289,18 @@ public sealed record FlightView(
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CanCancel { get; init; }
-    /// <summary>A critical phase of an active flight: no ask is raised or shown, and no ask toast appears.</summary>
+    /// <summary>A critical phase of an active flight: no ask is raised or shown but a sign-in or a security check, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
+    /// <summary>The emergency that is on; null otherwise. Every ask, countdown and notification waits for its end.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EmergencyView? Emergency { get; init; }
+    /// <summary>It is quiet as the minutes after a rejected take-off still run.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AfterRejected { get; init; }
+    /// <summary>The same after an emergency.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AfterEmergency { get; init; }
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }
@@ -309,6 +327,21 @@ public sealed record FlightView(
     /// <summary>The part of the ground the aircraft is in; null while wayPoint doesn't know, at the stand and in the air.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GroundView? Ground { get; init; }
+    /// <summary>The last take-off rejected in this taxi out; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RejectedTakeOff? Rejected { get; init; }
+    /// <summary>When each take-off of the flight was rejected, oldest first, also in the air and without the sim; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DateTimeOffset>? Rejections { get; init; }
+    /// <summary>When it climbed again out of each approach, oldest first; a time that was not seen is null. Null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DateTimeOffset?>? GoArounds { get; init; }
+    /// <summary>Where on an airport it is, once that held, at the stand too; null while it is not read.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AirportPlaceView? AirportPlace { get; init; }
+    /// <summary>The stands and runways that were read, in the order they came; null without any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<KeptPlaceView>? KeptPlaces { get; init; }
     /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on a network.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Network.AtcAheadView? Atc { get; init; }
@@ -382,7 +415,46 @@ public sealed record DebriefView(
     /// <summary>The real flight of the booked route and how this one differed; null when none was looked for or found.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public RealDebriefView? Real { get; init; }
+    /// <summary>The take-offs that were rejected, oldest first; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<RejectedView>? Rejected { get; init; }
+    /// <summary>As <see cref="FlightView.GoArounds"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<DateTimeOffset?>? GoArounds { get; init; }
+    /// <summary>The flight's emergencies, oldest first; null without one. A fact alone: no value and no note is made of it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<EmergencySpan>? Emergencies { get; init; }
+    /// <summary>As <see cref="FlightView.KeptPlaces"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<KeptPlaceView>? KeptPlaces { get; init; }
+    /// <summary>As in <see cref="FlightView.GoingTo"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public GoingToView? GoingTo { get; init; }
 }
+
+/// <param name="Nearest">Nearest first, each with its longest runway. None is told as suitable: what the type needs is not known.</param>
+/// <param name="None">noPlace, noList or noneNear where there is nothing to tell.</param>
+public sealed record EmergencyView(DateTimeOffset From, EmergencyBy By, IReadOnlyList<NearAirport> Nearest, string? None);
+
+/// <param name="Runway">Both ends of the longest one, "16/34"; null where no length is known.</param>
+/// <param name="Wind">Null without a report that says when it was made.</param>
+public sealed record NearAirport(string Icao, string? Name, double Nm, string? Runway, double? LengthFt, NearWind? Wind)
+{
+    /// <summary>Neither a large nor a medium airport.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Small { get; init; }
+}
+
+/// <param name="FromDeg">Null for a calm or variable wind.</param>
+public sealed record NearWind(int? FromDeg, int Kt, int? GustKt, DateTimeOffset At);
+
+/// <param name="To">Null where its end was not seen.</param>
+public sealed record EmergencySpan(DateTimeOffset From, DateTimeOffset? To, EmergencyBy By);
+
+/// <param name="At">When the aircraft was slow again.</param>
+/// <param name="TopKt">Null unless the whole roll was read.</param>
+/// <param name="Runway">As the sim names it; null where it was not read.</param>
+public sealed record RejectedView(DateTimeOffset At, double? TopKt, string? Runway);
 
 /// <summary>The end of a flight that did not go as planned.</summary>
 /// <param name="Airport">Null: away from any airport, in the air, or not known.</param>
@@ -441,9 +513,20 @@ public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? Landin
 
 public sealed record DebriefPlan(
     PlannedTimes Times, PlanDurations Durations, double? InitialAltitudeFt, string? Callsign, DebriefFuel Fuel,
-    IReadOnlyList<PlanFixView> Fixes);
+    IReadOnlyList<PlanFixView> Fixes)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? OriginRunway { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? DestinationRunway { get; init; }
+}
 
 public sealed record StageEntry(FlightStage Id, DateTimeOffset? At, bool Repeat);
+
+/// <param name="Name">Null when the sim has no usable one.</param>
+/// <param name="Airport">Null only on a runway of no airport that was read.</param>
+public sealed record AirportPlaceView(Places.PlaceKind Kind, string? Name, string? Airport);
+
+/// <summary>A <see cref="StagePlace"/> with its stage and the time that began.</summary>
+public sealed record KeptPlaceView(FlightStage Stage, DateTimeOffset? At, string Name, string? Airport, DateTimeOffset? RollBegan);
 
 /// <param name="ResumeWaits">Resume would wait for the sim and a flight; else it takes effect at once.</param>
 /// <param name="ResumeSplits">The flight had landed: what was recorded after it stays as flights of their own.</param>
@@ -471,7 +554,20 @@ public sealed record ElsewhereView(string? Airport, int Nm, bool SeenInAir);
 /// <param name="Readable">False when the recorded track can't be read.</param>
 public sealed record FiguresView(
     bool Readable, DateTimeOffset? OffBlocksAt, DateTimeOffset? TakeOffAt, DateTimeOffset? LandedAt, DateTimeOffset? OnBlocksAt,
-    double? DistanceNm, double? TrackDeg, double? ApproachLowestFt, TouchdownView? Touchdown, double? FuelUsedKg);
+    double? DistanceNm, double? TrackDeg, double? ApproachLowestFt, TouchdownView? Touchdown, double? FuelUsedKg)
+{
+    /// <summary>When slew was on between the take-off and the landing; left out where it never was.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SimStretch? Slew { get; init; }
+    /// <summary>When the sim ran faster or slower than the pilot's time, from off blocks to on blocks; left out where it never did.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public RateStretch? SimRate { get; init; }
+}
+
+/// <param name="Rate">The highest.</param>
+/// <param name="Varied">It had other rates too.</param>
+public sealed record RateStretch(DateTimeOffset From, DateTimeOffset To, bool Broken, double Rate, bool Varied);
+
+/// <param name="Broken">Not all the time from the one to the other.</param>
+public sealed record SimStretch(DateTimeOffset From, DateTimeOffset To, bool Broken = false);
 
 /// <param name="RateFpm">The sim's touchdown velocity, positive. Null with pitch and bank when the values weren't seen to change.</param>
 public sealed record TouchdownView(

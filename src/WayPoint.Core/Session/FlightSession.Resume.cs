@@ -185,17 +185,17 @@ public sealed partial class FlightSession
         return _question.Value.Asked ? null : until;
     }
 
-    /// <summary>In a critical phase, below 10,000 ft other than level, or not known yet as the next reading is on its way. A sim that stays silent holds nothing back.</summary>
+    /// <summary>In a critical phase, or not known yet as the next reading is on its way. A sim that stays silent holds nothing back.</summary>
     private bool PilotBusy(StoredFlight flight, DateTimeOffset now)
     {
         if (now - (_lastSampleAt ?? _since) >= TrackerRules.FreezeLimit) return false;
         if (!_connected) return flight.InterruptionCause == InterruptionCause.CoreRestart && _unread && !_simLeft && Known(ProgramList.Sim) != false;
         if (_sample is not { } sample || !_readSinceLoad) return true;
         if (!_presence.IsUsable(sample) || (sample is { OnGround: true, GroundSpeedKt: < 1 } && !FlightPresence.EngineRuns(sample))) return false;
+        if (sample.OnGround == true && _fits == false && sample.GroundSpeedKt < _stageRules.TakeOffRollKt) return false;
         // Put on the ground at its destination, it is taxiing in.
         if (sample.OnGround == true && _fits == true && _replacedInAir) return true;
-        return CriticalPhase.Holds(_detector?.Stage, sample, _departureAltitudeFt, _stageRules)
-            || (FlightPresence.InAir(sample) && _detector?.Stage != FlightStage.Cruise && sample.HeightAboveGroundFt < _stageRules.InferCruiseHeightFt);
+        return RaisesNothing(now);
     }
 
     private ElsewhereView? ElsewhereNow(StoredFlight flight)

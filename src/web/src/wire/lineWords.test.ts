@@ -15,6 +15,7 @@ import { appCopies, bare, besidePages, componentWords, copyFrom, inventory, jobI
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
 import { awayOthers, awayViews } from '../testing/awayViews.ts';
+import { goingViews } from '../testing/goingViews.ts';
 import { answers, file, pageFiles } from '../testing/wire.ts';
 import { learn } from '../tools.ts';
 import { live } from './select.ts';
@@ -162,7 +163,7 @@ const pattern = (says: string): RegExp => {
   return kept;
 };
 const unlisted = (m: Built, copies: Copy[], s?: Snapshot): string[] => {
-  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || ['dispatch', 'stepNote', 'away', 'starting'].includes(c.name))).flatMap((c) => c.entries.flatMap((e) => [e.says, ...e.says.split(/(?<=\.) /).filter((one) => !one.includes('{'))].map(pattern)));
+  const there = copies.filter((c) => c.folder === 'stage' && (c.name === m.stage || c.name === 'shared' || ['dispatch', 'stepNote', 'away', 'going', 'starting'].includes(c.name))).flatMap((c) => c.entries.flatMap((e) => [e.says, ...e.says.split(/(?<=\.) /).filter((one) => !one.includes('{'))].map(pattern)));
   // The last line of a stop is the name of the program.
   const names = Object.values(UNTIL_TOLD) as string[], listed = (text: string) => there.some((p) => p.test(text));
   return drawn(m).filter((text) => !names.includes(text) && !listed(text) && !(s && ofCore(text, s, listed)));
@@ -188,7 +189,7 @@ test('what a stage draws is in its own file of the inventory or in the shared on
     seen++;
     assert.deepEqual(unlisted(m, all, s), [], name);
   }
-  for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers })) {
+  for (const [name, view] of Object.entries({ ...awayViews, ...awayOthers, ...goingViews })) {
     // What the core says itself is no text of the pages.
     const m = stageModel(view()[0], here) as Built, core = JSON.stringify([view()[0].flight!.away, view()[0].flight!.atc, view()[0].flight!.messages]);
     assert.deepEqual(unlisted(m, all, view()[0]).filter((text) => !core.includes(JSON.stringify(text).slice(1, -1))), [], name);
@@ -451,13 +452,13 @@ test('R5: no sentence of the pages says how often wayPoint looks, saves or asks'
 // One thing has one name, the one of flying: these are the words that went for it. Real pushback, by the handling program, is no movement of the pilot's evening and has none here.
 const RETIRED = /\b(touchdown rate|flight time|(on|from) the nose|from behind|that matters?|sky hidden|swinging|changing directions|along the runway|against the runway|across the runway|at the gate|left the blocks|to pushback|at pushback|before pushback|press of start|pressing start|plan('s)? route|last (point|fix) passed|above the field|tidy arrival|climb and descent|(your|last \d+) filings?|no filing, so|zulu)\b|^((at|on) the stand$|the height (that|of)|burn$)|\b(storm|towering) cloud\b|^call on\b|\b(flight|arrival) brief\b/i, SMALL = /(^|[\d}] )nm\b/;
 
-/** The name of the stops at both ends of the line. In a sentence it stays "on stand". */
-const STOP = 'stage/shared: At the gate';
+/** Beside the height above the sea of a flight near its field. */
+const BESIDE = 'stage/insights.minutes: above sea level, {} ft above the field';
 
 test('T1: a word of flying that was replaced does not come back', () => {
   for (const text of ['Touchdown rate', '12 kt on the nose', 'No clouds that matter', 'Dispatch to pushback', 'when your filing is on {network}', "on the plan's route", '{} Zulu', 'Burn', 'storm cloud', 'Flight brief']) assert.match(text, RETIRED, text);
   for (const [text, wrong] of [['{distance} nm', true], ['nm', true], ['{distance} NM', false], ['104 NM to go', false]] as const) assert.equal(SMALL.test(text), wrong, text);
   for (const text of ['Landing rate', 'headwind {} kt', 'to the stand', 'On stand', 'Skip filing', 'wayPoint is filing your plan', 'Fuel burn against the plan', 'height above the touchdown point', 'at the gates']) assert.doesNotMatch(text, RETIRED, text);
-  const all = inventory().flatMap((c) => c.entries.map((e) => `${c.folder}/${c.name}: ${e.says}`)).filter((text) => text !== STOP && [RETIRED, SMALL].some((old) => old.test(text.slice(text.indexOf(': ') + 2))));
+  const all = inventory().flatMap((c) => c.entries.map((e) => `${c.folder}/${c.name}: ${e.says}`)).filter((text) => text !== BESIDE && [RETIRED, SMALL].some((old) => old.test(text.slice(text.indexOf(': ') + 2))));
   assert.deepEqual(all, []);
 });

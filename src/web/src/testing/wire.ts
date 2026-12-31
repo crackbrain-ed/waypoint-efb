@@ -57,6 +57,7 @@ export const samples: Record<string, unknown[]> = {
   'net.track': [{ flight, at: '2026-01-02T10:00:00Z' }],
   'net.reconnect': [{ flight, press: 'back' }, { flight, press: 'connect' }],
   'deb.done': [{ flight }, { flight, without: true }], 'deb.flyOn': [{ flight, disconnect: true }],
+  ...Object.fromEntries(['yes', 'no', 'other', 'say', 'undo'].map((press) => [`going.${press}`, [{ flight, airport: 'XEXA', at: '2026-01-02T10:00:00Z', now: '2026-01-02T10:00:10Z' }]])),
   'deb.mute': [{ topic: 'descentLate', forGood: true }], 'ins.unmute': [{ topic: 'descentLate' }],
   'int.resume': [{ flight, question }], 'int.end': [{ flight, question }],
   'app.answer': [{ key: 'k1', start: true }],

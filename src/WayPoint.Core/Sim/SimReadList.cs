@@ -31,11 +31,11 @@ public sealed class SimReadList(IReadOnlyList<DeclaredVariable> declared)
         [.. SimVariables.All.Select(v => new SimRequest(v.Name, v.Unit, v.Peak)), .. declared.Select(v => new SimRequest(v.Variable.Name, v.Variable.Unit, false))];
 
     /// <summary>
-    /// The list in the order to ask in: the declared ones first. The sim answers in that order, and the last stock one ends
-    /// the round, so what a plugin declared goes with the sample of its own second.
+    /// The list in the order to ask in: the declared ones first, then the optional ones. The sim answers in that order, and
+    /// the last one a round waits for ends it, so what no round waits for goes with the sample of its own second.
     /// </summary>
     public IEnumerable<(int Number, SimRequest Variable)> ToAsk =>
-        All.Index().Skip(SimVariables.All.Count).Concat(All.Index().Take(SimVariables.All.Count));
+        All.Index().OrderBy(v => v.Index >= SimVariables.All.Count ? 0 : SimVariables.All[v.Index].Optional ? 1 : 2);
 
     public SimLinkMessage Value(int number, double value) =>
         Own(number) is { } own ? new LinkDeclared(own.Key, value) : new LinkValue(SimVariables.All[number].Field, value);

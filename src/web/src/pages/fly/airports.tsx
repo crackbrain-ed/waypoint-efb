@@ -49,7 +49,7 @@ export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told'
   const bare = useContext(BehindContext).drawn !== null, infos = useAirportsOf(told), ends = endsOf(told, infos.from, infos.to), { stage, line } = drawing;
   const light = lightOf(told, stage, line, ends), names = { from: placeLine(infos.from), to: placeLine(infos.to) };
   const modes = useSame({ from: useSyncExternalStore(subscribe, () => read('weatherFrom')) ?? 'brief', to: useSyncExternalStore(subscribe, () => read('weatherTo')) ?? 'brief' });
-  const foot = footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, cells: cellsWithWas(a, was), drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports, stage === 'prepare');
+  const foot = drawing.bare ? [] : footOf(told, stage, line, ends, names, { lost, top: drawing.values, modes }), airports = useSame(foot.map(({ list, ...a }): Airport => ({ ...a, cells: cellsWithWas(a, was), drawing: skylineOf(a.icao).slice('sky-'.length) }))), { shown, phone } = useShown(airports, stage === 'prepare');
   const [open, setOpen] = useState<Airport['end'] | null>(null), opener = useRef<HTMLElement>(null), there = shown.some((a) => a.end === open), list = there ? foot.find((a) => a.end === open)!.list : undefined;
   // Its airport is gone from the foot: coming back does not open it again.
   useEffect(() => { if (open !== null && !there) setOpen(null); }, [open, there]);
@@ -67,7 +67,7 @@ export function useAround({ told, lost, still, actions }: Pick<PageProps, 'told'
   }), [time, shown, phone, stage, modes, open, still, bare, event, crowded]);
   return {
     sky: <SkyOf heights={light.heights} />,
-    under: (view, steps, taken, at) => <UnderLine view={view} steps={steps} taken={taken} aircraft={at} light={light} winds={line.winds} airports={shown} still={still} />,
+    under: (view, steps, taken, at) => <UnderLine view={view} steps={steps} taken={taken} aircraft={at} light={light} winds={drawing.picture.model.winds} airports={shown} still={still} />,
     bands,
     drawn: <Popover anchor={opener} open={list !== undefined} onClose={() => setOpen(null)} title={list?.title ?? ''} heading close="Close">{list && <MoreList rows={[...list.rows, ...sun]} actions={list.ofp && <OfpLink ofp={list.ofp} actions={actions} />} />}</Popover>,
     said: light.mark ? [light.mark.time] : [],

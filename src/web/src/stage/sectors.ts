@@ -3,7 +3,7 @@
 import type { AtcSpan, Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import { fresh, nobodyMissed, stationKind } from './atc.ts';
-import { gateAt, milesAhead, PARKED, type LineMark, type LineStretch } from './linePlace.ts';
+import { gateAt, milesAhead, type LineMark, type LineStretch } from './linePlace.ts';
 import type { Page } from './values.ts';
 
 type Kind = 'aheadAtc' | 'aheadNoAtc' | 'aheadUnknown';
@@ -11,7 +11,7 @@ const has = (spans: AtcSpan[], kind: AtcSpan['kind'], nm: number) => spans.some(
 
 /** From the aircraft to on blocks, without a gap. */
 export function sectorsOf(s: Snapshot, page: Page, here: number): { stretches: LineStretch[]; marks: LineMark[] } {
-  const place = milesAhead(s, here), on = live.flownOn(s)?.value, spans = live.atcSpans(s) ?? [], unknown: LineStretch = { from: here, to: PARKED, kind: 'aheadUnknown', label: null };
+  const place = milesAhead(s, here), on = live.flownOn(s)?.value, spans = live.atcSpans(s) ?? [], unknown: LineStretch = { from: here, to: gateAt.on, kind: 'aheadUnknown', label: null };
   if (page.lost || !place || !on || on === 'offline' || !fresh(s) || !spans.length) return { stretches: [unknown], marks: [] };
   const toGo = live.toGo(s)!, sure = nobodyMissed(s, page);
   const cuts = [...new Set([0, toGo, ...spans.flatMap((x) => [x.fromNm, x.toNm])])].filter((nm) => nm >= 0 && nm <= toGo).sort((a, b) => a - b), stretches: LineStretch[] = [];
@@ -25,7 +25,7 @@ export function sectorsOf(s: Snapshot, page: Page, here: number): { stretches: L
     add(place(cuts[i]), place(to), has(spans, 'station', mid) ? 'aheadAtc' : sure && has(spans, 'noneSeen', mid) && !has(spans, 'unknown', mid) ? 'aheadNoAtc' : 'aheadUnknown');
   });
   // The route ends at the landing. Who has the taxi is told beside the numbers.
-  add(gateAt.ld, PARKED, 'aheadUnknown');
+  add(gateAt.ld, gateAt.on, 'aheadUnknown');
   const marks = spans.filter((x) => x.kind === 'station' && !x.here && x.fromNm > 0 && x.fromNm < toGo).map((x): LineMark => {
     const station = stationKind(x.callsign ?? '');
     return { at: place(x.fromNm), kind: 'sector', label: x.name ?? x.callsign ?? '', frequency: x.frequency, ...(station && { station }), likely: true };

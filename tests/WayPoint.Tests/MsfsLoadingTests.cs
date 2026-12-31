@@ -140,7 +140,7 @@ public sealed class MsfsLoadingTests : IDisposable
     }
 
     /// <summary>Pegasus and vPilot beside a sim that loads: a turn for each every second, as the program takes them.</summary>
-    private sealed class Programs(Rig rig)
+    internal sealed class Programs(Rig rig)
     {
         /// <summary>Each page and the button on it, in the order a press leads through them.</summary>
         private static readonly (PegasusLook Look, TrackerStep Press)[] Pages =

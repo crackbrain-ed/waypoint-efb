@@ -42,9 +42,9 @@
   "head.route",
   "line.aircraft",
   "line.pitch",
+  "line.places",
   "line.position",
   "line.profile",
-  "line.start",
   "line.stop.more",
   "line.times",
   "more.air",
@@ -125,7 +125,9 @@
   "away.leave",
   "close.keep",
   "dis.read",
+  "emg.turn",
   "head.time",
+  "line.whole",
   "lock.input",
   "more.apps",
   "more.asks",
@@ -134,6 +136,7 @@
   "more.end",
   "more.figures",
   "more.flows",
+  "more.going",
   "more.keep",
   "more.key",
   "more.lock",
@@ -163,8 +166,8 @@
   "": []
  },
  "scenes": {
-  "pc": 211,
-  "device": 196,
+  "pc": 198,
+  "device": 183,
   "book": 0
  }
 }

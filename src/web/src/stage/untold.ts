@@ -1,6 +1,7 @@
 // A flight whose stage nobody can tell: the sim is not connected, has no flight, or the aircraft does not say. The line stays with what was
 // seen, and the aircraft stands where it was last placed, dim. Nothing of now is made up.
 import type { Snapshot } from '../state.ts';
+import { endsOf } from '../flightPage.ts';
 import { cantTellReason } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
@@ -22,7 +23,7 @@ export function simState(s: Snapshot): StageRow[] {
 /** From and to in place of a figure: they are known without the sim. */
 function way(s: Snapshot): StageValue {
   const { from, to } = headOf(s);
-  return { wire: 'sim.route', label: 'Flight', figure: from && to ? `${from} to ${to}` : from ? `From ${from}` : 'Free flight', word: true, code: true, state: 'ok', more: { title: 'Flight', rows: ofPlan(s) } };
+  return { wire: 'sim.route', label: 'Flight', ...(live.goingTo(s) && { tag: { wire: 'sim.route', text: 'plan', muted: false } }), figure: from && to ? `${from} to ${to}` : from ? `From ${from}` : 'Free flight', word: true, code: true, state: 'ok', more: { title: 'Flight', rows: ofPlan(s) } };
 }
 /** When it left, else when the plan has it. */
 function offBlocks(s: Snapshot): StageValue | null {
@@ -32,15 +33,15 @@ function offBlocks(s: Snapshot): StageValue | null {
 }
 
 export function untold(s: Snapshot, page: Page): StageDrawing {
-  const off = live.sim(s) === 'off', { camera, at, ground } = lastStage(live.stages(s)?.at(-1)?.id), last = page.last?.flight === live.flightId(s) ? page.last : null, why = cantTellReason(s);
+  const off = live.sim(s) === 'off', { at, ground } = lastStage(live.stages(s)?.at(-1)?.id), last = page.last?.flight === live.flightId(s) ? page.last : null, why = cantTellReason(s);
   const says: StageSentence = off ? { tone: 'plain', icon: 'plug', text: 'Sim not connected.' } : { tone: 'plain', icon: 'info', text: why };
   const d = drawingOf(s, page, {
-    says: [says], none: NO_LEVEL, place: { at: last?.at ?? at, placed: false }, shape: { camera, ground, along: null },
-    list: { title: 'Flight', rows: [...simState(s), row('more.why', 'Stage, not read now', why)] },
+    says: [says], none: NO_LEVEL, place: { at: last?.at ?? at, placed: false }, shape: { ground, along: null },
+    list: { title: 'Flight', rows: [...simState(s), row('more.why', 'Phase, not read now', why)] },
     values: off ? [way(s), offBlocks(s)] : [level(s, page), groundSpeed(s, page), wind(s, page)],
   });
   if (!off) return d;
   // No sim, no wind and nobody to call: only what is known without it.
   const line = { ...d.line, winds: [], marks: [] };
-  return { ...d, line, picture: pictureOf(line, headOf(s), null), atc: null };
+  return { ...d, line, picture: pictureOf(line, endsOf(s), null), atc: null };
 }

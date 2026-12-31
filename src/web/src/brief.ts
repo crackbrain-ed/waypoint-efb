@@ -37,10 +37,10 @@ export function briefBox(s: Snapshot, also: AlsoRow[]): BriefBoxView | null {
 }
 
 /** The one line beside "Cruise". In steps of five minutes: it is not to change under the pilot's eyes. */
-export function warningSay(w: WarningAhead, groundSpeedKt: number | null): string {
+export function warningSay(w: WarningAhead, groundSpeedKt: number | null, simRate = 1): string {
   const what = w.kind === 'storms' ? 'Thunderstorms' : 'Severe turbulence';
   const near = w.near ? ` near ${w.near}` : '';
   if (w.fromNm <= 0) return `${what} warned here${near}.`;
-  const minutes = groundSpeedKt !== null && groundSpeedKt >= 100 ? Math.max(5, Math.round((w.fromNm / groundSpeedKt) * 12) * 5) : null;
+  const minutes = groundSpeedKt !== null && groundSpeedKt >= 100 ? Math.max(5, Math.round((w.fromNm / groundSpeedKt / simRate) * 12) * 5) : null;
   return `${what}${near || ' ahead'}${minutes === null ? '' : ` in about ${minutes} min`}.`;
 }

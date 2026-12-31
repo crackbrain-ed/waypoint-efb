@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { saidWrong } from '../../src/web/scripts/saidWrong.mjs';
 import { marked } from './marks.mjs';
 
@@ -260,6 +261,166 @@ test('the README has its pictures, each of example data and in the size of a win
     const png = readFileSync(new URL(path, root));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 800], path);
   }
+});
+
+/** The scene of the line holds figures and moves of the app: they are the ones in the app's own files. */
+const MOVES = read('src/web/src/ui/line/move.ts'), PLACES = read('src/web/src/stage/linePlace.ts'), PITCH = read('src/web/src/stage/pitch.ts');
+function wrongInLine(moves = MOVES, places = PLACES, pitch = PITCH, scene = scripts['scenes/line.js']) {
+  const there = { Path2D: class { moveTo() {} quadraticCurveTo() {} lineTo() {} closePath() {} } };
+  runInNewContext(scene.replace('"use strict";', ''), there);
+  const f = JSON.parse(JSON.stringify(there.wayPointLine.facts)), wrong = [], of = (text, name) => Number(new RegExp(`\\b${name} = (-?[\\d.]+)`).exec(text)[1]);
+  for (const name of ['MOVE', 'WIDE']) if (f[name] !== of(moves, name)) wrong.push(name);
+  const [out, filled, all] = ['OUT', 'FILLED', 'IN'].map((name) => of(moves, name)), part = (a, b, ms) => Math.min(1, Math.max(0, (ms - a) / (b - a)));
+  if (JSON.stringify(f.words) !== JSON.stringify([0, 350, 500, 650, 1000].map((ms) => ({ out: 1 - part(0, out, ms), in: part(out, all, ms), fills: part(out, filled, ms) })))) wrong.push('the words');
+  for (const [id, at] of Object.entries(f.gateAt)) if (!new RegExp(`gateAt:[^\\n]*[{ ]${id}: ${at}[, ]`).test(places)) wrong.push(id);
+  for (const name of ['TAXI_OUT', 'TAXI_IN']) if (f[name] !== of(places, name)) wrong.push(name);
+  const table = JSON.parse(/table:[^=]*= (\[[\s\S]*?\]),?\n?;/.exec(pitch)[1].replace(/,\s*\]$/, ']'));
+  if (`${f.pitch}` !== `${[2, 2.25, 5.4, 9.2, 11.8, 12.6].map((at) => table.find(([x]) => x === at)?.[1])}`) wrong.push('the pitch');
+  // The app knows no gear in the air: up is the story's own place, down is where the app's pitch begins to flare.
+  if (f.GEAR.up !== 2.3 || !table.some(([at]) => at === f.GEAR.down) || f.GEAR.down !== 11.8) wrong.push('the gear');
+  if (f.END > 45 || f.LASTS.length !== 11) wrong.push('the story');
+  return wrong;
+}
+test('the scene of the line moves as the app does, and stays small', () => {
+  assert.ok(Buffer.byteLength(scripts['scenes/line.js']) <= 200 * 1024);
+  assert.deepEqual(wrongInLine(), []);
+  for (const [is, put] of [['MOVE = 1200', 'MOVE = 900'], ['WIDE = 2400', 'WIDE = 2000'], ['OUT = 350', 'OUT = 300']]) assert.ok(wrongInLine(plant(MOVES, is, put)).length, put);
+  for (const [is, put] of [['toc: 5.4', 'toc: 5.6'], ['TAXI_IN = 13.5', 'TAXI_IN = 13']]) assert.ok(wrongInLine(MOVES, plant(PLACES, is, put)).length, put);
+  assert.ok(wrongInLine(MOVES, PLACES, plant(PITCH, '[2.25, 8]', '[2.25, 9]')).length);
+  for (const [is, put] of [['up:2.3', 'up:2.9'], ['down:11.8', 'down:11']]) assert.ok(wrongInLine(MOVES, PLACES, PITCH, plant(scripts['scenes/line.js'], is, put)).length, put);
+});
+
+/** The scene in the page, with pens that draw nothing. `later(n)`: so many pictures later, as a browser asks for them. */
+function sceneIn(scene = scripts['scenes/line.js']) {
+  const { window } = new JSDOM(page, { runScripts: 'outside-only' }), { document } = window, all = (at) => [...document.querySelectorAll(at)], one = (at) => document.querySelector(at), pen = new Proxy(function () {}, { get: (_, name) => (name === Symbol.toPrimitive ? () => 0 : pen), apply: () => pen, construct: () => pen, set: () => true });
+  let asked = null, now = 0;
+  Object.assign(window, { Path2D: pen, ResizeObserver: class { observe() {} }, requestAnimationFrame: (f) => { asked = f; return 1; }, cancelAnimationFrame: () => { asked = null; } });
+  Object.defineProperty(window.performance, 'now', { value: () => now });
+  Object.defineProperty(document, 'hidden', { value: false });
+  window.HTMLCanvasElement.prototype.getContext = () => pen;
+  Object.assign(window.Element.prototype, { scrollTo() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 450 }) });
+  window.eval(`${scene.replace('"use strict";', '')};window.scene=wayPointLine`);
+  const s = window.scene.mount(one('#line'), { flight: JSON.parse(one('#flight').textContent), line: one('.ln-room'), says: one('.ln-says'), views: all('.ln-views button'), phases: all('.ln-phases button'), play: one('.ln-play') });
+  return { s, all, press: (at, n = 0) => all(at)[n].click(), asks: () => !!asked, later: (n) => { for (let i = 0; i < n && asked; i++) { const f = asked; asked = null; f((now += 50)); } },
+    fades: () => Number(one('.ln-ghost').getAttribute('opacity')) > 0,
+    tells: () => `${one('.ln-play').textContent}, ${one('.ln-phases [aria-current]').textContent}, ${one('.ln-views [aria-checked="true"]').textContent}` };
+}
+test('the line rests while it is not on the screen, and after a press it goes on only with Play', () => {
+  const { s, all, press, asks, later, fades, tells } = sceneIn(), [phase, leg] = [0, 1];
+  later(4); s.pause(); assert.ok(!asks());
+  press('.ln-phases button', 3); assert.ok(!asks()); s.play(); assert.ok(asks()); later(60);
+  assert.equal(tells(), 'Play, Climb, Phase'); assert.ok(!asks());
+  press('.ln-views button', leg); later(100); assert.equal(tells(), 'Play, Climb, Leg');
+  later(400); assert.equal(tells(), 'Play, Climb, Phase'); assert.ok(!asks());
+  press('.ln-phases button', 1); assert.ok(fades()); later(40);
+  press('.ln-phases button', 2); assert.ok(!fades()); later(40);
+  // In steady cruise, and where the story itself shows the whole flight: the label at once, and Phase leaves the aircraft where it is.
+  for (const [at, name] of [[13.9, 'Cruise'], [16.5, 'Cruise'], [43, 'Diversion']]) {
+    press('.ln-play'); s.at(at); later(1); press('.ln-play'); assert.match(tells(), new RegExp(`^Play, ${name}`));
+    const said = all('.ln-says')[0].textContent; press('.ln-views button', phase); later(60);
+    assert.equal(tells(), `Play, ${name}, Phase`); assert.equal(all('.ln-says')[0].textContent, said);
+    press('.ln-phases button', name === 'Cruise' ? 4 : 10); assert.ok(fades()); later(40);
+  }
+  s.at(34.6); assert.equal(all('.ln-says')[0].textContent, 'If you divert');
+  s.at(38); assert.match(all('.ln-says')[0].textContent, /^To EDDL\./);
+  assert.ok(all('.ln-left').some((path) => Number(path.getAttribute('stroke-opacity')) > 0.5));
+});
+
+/** The demo "One press" in the page, with a clock and pictures of its own. `later(s)`: so many seconds later. `keep`: this picture does not come before `come()`. `fail`: this one fails until `mend()`. */
+async function demoIn({ calm = false, keep = null, fail = null, js = scripts['site.js'] } = {}) {
+  const { window } = new JSDOM(page, { runScripts: 'outside-only', url: HOME }), { document } = window, one = (at) => document.querySelector(at), all = (at) => [...document.querySelectorAll(at)];
+  let asked = [], now = 0, top = 100, come = () => {}; const settle = async () => { for (let i = 0; i < 12; i++) await null; };
+  Object.assign(window, { matchMedia: (q) => ({ matches: q.includes('reduced-motion') ? calm : q.includes('max-width:1039px'), addEventListener() {} }), IntersectionObserver: class { observe() {} disconnect() {} }, requestAnimationFrame: (go) => asked.push(go), scrollTo() {}, scrollBy() {} });
+  Object.defineProperty(window.performance, 'now', { value: () => now });
+  window.Element.prototype.getBoundingClientRect = function () { const y = this.id === 'screen' ? top : 5000; return { left: 0, right: 390, width: 390, top: y, bottom: y + 578, height: 578 }; };
+  window.HTMLImageElement.prototype.decode = function () { return !this.getAttribute('src') || (fail && this.src.includes(fail)) ? Promise.reject(new Error('no picture')) : keep && this.src.includes(keep) ? new Promise((ok) => { come = async () => { keep = null; ok(); await settle(); }; }) : Promise.resolve(); };
+  window.eval(js);
+  const frame = async () => { const all = asked; asked = []; now += 50; for (const go of all) go(now); await settle(); };
+  await frame();
+  return { one, all, frame, come: () => come(), mend: () => { fail = null; }, press: async (at) => { one(at).click(); await settle(); }, later: async (s) => { for (let i = 0; i < s * 20; i++) await frame(); },
+    see: async (there) => { top = there ? 100 : 5000; window.dispatchEvent(new window.Event('scroll')); await frame(); await new Promise((ok) => setTimeout(ok, 200)); await frame(); },
+    tells: () => `${Number(one('#screen').dataset.step) + 1} ${one('#next').textContent}, ${one('#press').dataset.clock}, ${all('.shot.on').map((e) => e.querySelector('img').getAttribute('src').slice(4, -7))}` };
+}
+test('one press on Dispatch plays the story to the stand, it rests off the screen, and after a press it goes on only with Play', async () => {
+  const d = await demoIn();
+  assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready'); await d.later(20); assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready');
+  await d.press('.dispatch'); await d.later(2); assert.equal(d.tells(), '2 Pause, 16:13, booking');
+  await d.see(false); await d.later(20); assert.equal(d.tells(), '2 Pause, 16:13, booking');
+  await d.see(true); await d.later(3.2); assert.equal(d.tells(), '3 Pause, 16:16, planning');
+  await d.press('#screen .shot.on'); await d.later(20); assert.equal(d.tells(), '3 Play, 16:16, planning');
+  await d.press('#next'); await d.later(4); assert.equal(d.tells(), '4 Pause, 16:18, launch'); await d.later(2.6); assert.equal(d.tells(), '4 Pause, 16:21, starting');
+  await d.later(3); assert.equal(d.tells(), '5 Start again, 16:26, stand'); assert.equal(d.one('#said a').getAttribute('href'), '#flows');
+  await d.press('#steps li:nth-child(3) button'); await d.later(20); assert.equal(d.tells(), '3 Play, 16:16, planning');
+});
+test('a step of the demo waits for its picture, so the monitor is never empty', async () => {
+  const waits = async (js) => { const d = await demoIn({ keep: 'booking-', js }); await d.press('.dispatch'); await d.later(9); const held = d.tells() === '1 Press Dispatch, 16:12, ready'; await d.come(); await d.later(1); return held && d.tells() === '2 Pause, 16:13, booking'; };
+  assert.ok(await waits());
+  assert.ok(!(await waits(plant(scripts['site.js'], 'return $("img", e).decode()', 'return Promise.resolve()'))));
+});
+test('the last picture coming late after Play still ends the story, with its own clock', async () => {
+  const d = await demoIn({ keep: 'stand-' });
+  await d.press('.dispatch'); await d.press('#steps li:last-child button'); await d.press('#next'); await d.come(); await d.later(3);
+  assert.equal(d.tells(), '5 Start again, 16:26, stand');
+});
+test('a picture that fails stops the story at the one shown, and the next press asks for it again', async () => {
+  const d = await demoIn({ fail: 'planning-' });
+  await d.press('.dispatch'); await d.later(9); assert.equal(d.tells(), '2 Play, 16:13, booking'); assert.match(d.one('#said').textContent, /^wayPoint books it/);
+  d.mend(); await d.press('#next'); await d.later(5); assert.equal(d.tells(), '3 Pause, 16:16, planning');
+  const o = await demoIn({ fail: 'ready-off' });
+  await o.press('#nets button:last-child'); assert.equal(o.tells(), '1 Press Dispatch, 16:12, ready'); assert.equal(o.one('#nets [aria-checked="true"]').textContent, 'VATSIM');
+  await o.press('.dispatch'); await o.later(2); assert.equal(o.tells(), '2 Pause, 16:13, booking');
+});
+test('with less motion the demo moves only with Next', async () => {
+  const d = await demoIn({ calm: true }), seen = [];
+  await d.press('.dispatch'); await d.later(20);
+  for (let i = 0; i < 5; i++) { seen.push(d.tells()); assert.equal(d.all('.shot.was').length, 0); await d.press('#next'); }
+  assert.deepEqual(seen, ['2 Next, 16:13, booking', '3 Next, 16:16, planning', '4 Next, 16:18, launch', '4 Next, 16:21, starting', '5 Start again, 16:26, stand']);
+});
+test('Offline never names VATSIM, vPilot, filing or connecting, and the network is no choice after Dispatch', async () => {
+  const d = await demoIn(), said = [], ONLY = /vatsim|vpilot|\bfil(?:e|ed|ing)\b|connect/i;
+  await d.press('#nets button:last-child'); assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready-off'); assert.equal(d.one('#nets [aria-checked="true"]').textContent, 'Offline');
+  await d.press('.dispatch'); assert.ok(d.one('#nets').hidden && d.one('.dispatch').hidden);
+  for (let i = 0; i < 14; i++) { await d.later(1); said.push(`${d.one('#said').textContent} ${d.one('.shot.on img').alt}`); await d.press('#nets button:first-child'); }
+  assert.equal(d.tells(), '5 Start again, 16:26, stand-off'); assert.deepEqual(said.filter((t) => ONLY.test(t)), []);
+  await d.press('#next'); assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready-off'); assert.ok(!d.one('#nets').hidden);
+  await d.press('#nets button:first-child'); assert.equal(d.tells(), '1 Press Dispatch, 16:12, ready');
+});
+test('every press and picture of the demo has its place on the monitor, and the form is one row there', () => {
+  const { press } = JSON.parse(parsed(page).querySelector('#flight').textContent), inside = ([x, y, w, h]) => x >= 0 && y >= 0 && w > 5 && h > 5 && x + w <= 100 && y + h <= 100;
+  for (const size of ['w', 'p']) { assert.equal(press[size].length, 2); for (const net of press[size]) { assert.deepEqual(Object.keys(net), ['go', 'online', 'offline']); assert.ok(Object.values(net).every(inside), size); assert.ok(Math.abs(net.online[0] + net.online[2] - net.offline[0]) < 0.1 && net.online[1] === net.offline[1]); } }
+  const shots = [...parsed(page).querySelectorAll('#screen .shot')].map((e) => [...e.children].map((x) => x.getAttribute('srcset') ?? x.dataset.srcset ?? x.getAttribute('src') ?? x.dataset.src)), story = ['ready', 'booking', 'planning', 'launch', 'starting', 'stand'];
+  assert.deepEqual(shots, [...story, ...story.map((n) => `${n}-off`)].map((n) => [`img/${n}-w.webp`, `img/${n}-p.webp`]));
+  // Dispatch and the network end at the same edge of the app's page.
+  for (const net of [...press.w, ...press.p]) assert.ok(Math.abs(net.go[0] + net.go[2] - net.offline[0] - net.offline[2]) < 2);
+  // On two rows the network would stand at 45 % of the height.
+  assert.ok(press.w.every((net) => net.online[1] < 40));
+  assert.ok(press.p.every((net) => Object.values(net).every((b) => b[3] * 5.78 >= 43.9)));
+});
+
+const DARK = read('design-system/line/tokens.css').split('/* space')[0];
+/** The parts of the line on the page: what is pressed there, how it is started, and its colours. */
+function wrongAroundLine(html = page, js = scripts['site.js'], style = css) {
+  const wrong = [], item = parsed(html).querySelector('.item.line'), names = (at) => [...item.querySelectorAll(at)].map((e) => e.textContent).join(), group = item.querySelector('[role="radiogroup"][aria-label]');
+  if (!group || names('[role="radiogroup"] > button[role="radio"][aria-checked]') !== 'Phase,Leg') wrong.push('the switch');
+  if (names('.ln-phases button') !== 'Off blocks,Taxi out,Take-off,Climb,Cruise,Descent,Approach,Landing,Taxi in,On blocks,Diversion' || names('.ln-play') !== 'Pause') wrong.push('the phases');
+  if (/\bstages?\b/i.test(item.textContent)) wrong.push('another word for a phase');
+  if (!/near\(\$\("#line"\)[\s\S]{0,400}?wayPointLine\.mount\(e, \{ still: calm\.matches,[\s\S]{0,400}?if \(!calm\.matches\) plays\(e, s\)/.test(js)) wrong.push('how it starts');
+  const raw = (name) => { const v = new RegExp(`--wl-${name}: (?:var\\(--wl-([\\w-]+)\\)|(#\\w{6}))`).exec(DARK); return v[2] ?? raw(v[1]); };
+  for (const name of ['ground', 'panel', 'picked', 'edge', 'text', 'muted', 'accent', 'on-accent', 'caution']) if (!style.includes(`--ln-${name}:${raw(`color-${name}`)};`)) wrong.push(`the colour ${name}`);
+  // The rule for hidden text reads only what holds the warnings; the drawing of the line has its own here.
+  postcss.parse(style).walkDecls((d) => {
+    const { selector } = d.parent; if (!/\.ln\b/.test(selector ?? '')) return;
+    if (/^(color|fill|stroke|background|border)/.test(d.prop) && !d.value.split(' ').every((v) => /^(?:[\d.]+(?:px)?|solid|collapse|none|currentColor|transparent|round|var\(--[\w-]+\))$/.test(v))) wrong.push(`${selector} { ${d} }`);
+    if (/\.ln-left\b/.test(selector) && /opacity/.test(d.prop) && Number(d.value) <= 0.5) wrong.push('the plan beside a branch is too faint');
+  });
+  return wrong;
+}
+test('the line has its switch, its phases and the colours of the app, and stands still where less motion is asked for', () => {
+  assert.deepEqual(wrongAroundLine(), []);
+  for (const [is, put] of [['role="radio" aria-checked="false"', 'aria-checked="false"'], ['>Taxi in</button>', '>Taxi</button>'], ['aria-label="Line as"', ''], ['shows the phase you are in', 'shows the stage you are in']]) assert.ok(wrongAroundLine(plant(page, is, put)).length, put);
+  for (const [is, put] of [['wayPointLine.mount(e, { still: calm.matches', 'wayPointLine.mount(e, { still: false'], ['near($("#line")', 'now($("#line")']]) assert.ok(wrongAroundLine(page, plant(scripts['site.js'], is, put)).length, put);
+  assert.ok(wrongAroundLine(page, scripts['site.js'], plant(css, '--ln-accent:#8ccbff', '--ln-accent:#8ccbfe')).length);
+  for (const rule of ['.ln-word { fill: #fff; }', '.ln-flown { stroke: red; }', '.ln-left { opacity: .5; }']) assert.ok(wrongAroundLine(page, scripts['site.js'], `${css}\n${rule}`).length, rule);
 });
 
 /** The script asks for both stops with the words of the page, and ends before it writes. */

@@ -10,6 +10,8 @@ import { countdownBanner, hasPlan, isAirline, isOnline, stageRail } from '../vie
 import { formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { pressOf } from './emergency.ts';
+import { flown, goingMore, type GoingMore } from './going.ts';
 import { headOf } from './head.ts';
 import { gateOf } from './linePlace.ts';
 import type { AppSign, StageList } from './more.ts';
@@ -38,16 +40,36 @@ export interface More {
   apps: List;
   /** The asks that wait behind the one in front. */
   count: { n: number; words: string } | null;
+  /** Null: not in the air, without a plan, or said already: then it stands behind the sign in the head, but for an emergency, which has that place. */
+  going: GoingMore | null;
   record: List | null;
   charts: { flight: string; href: string } | null;
   /** Dispatch runs: the start order is kept in Flows. */
   flows: boolean;
   ending: Ending | null;
+  /** The press that switches it on or ends it, while there is one. */
+  emergency: ReturnType<typeof pressOf>;
 }
 
 const LATER = 'Later';
 /** What the pilot changed of it: the ask in front, and the flight whose ask for the sim they put away. */
 type Shown = Pick<Page, 'front' | 'later'>;
+
+const AFTER_MS = 5 * 60000;
+/** The climb began out of an approach, less than five minutes ago. */
+function wentAround(s: Snapshot): boolean {
+  const rows = live.stages(s) ?? [], climb = rows.findIndex((r) => r.id === 'climb'), at = rows[climb]?.at;
+  return rows[climb - 1]?.id === 'approach' && !!at && Date.parse(live.now(s)) - Date.parse(at) < AFTER_MS;
+}
+/** Which quiet it is; null where the stage is not known. */
+function quietWhy(s: Snapshot, stage: ReturnType<typeof live.stage>): string | null {
+  if (live.emergency(s)) return 'Asks wait until the emergency ends.';
+  if (live.afterEmergency(s)) return 'Asks wait for 5 minutes after an emergency.';
+  if (live.afterRejected(s)) return 'Asks wait for 5 minutes after a rejected take-off.';
+  if (!stage) return null;
+  if ((stage === 'climb' || stage === 'cruise') && wentAround(s)) return 'Asks wait for 5 minutes after a go-around.';
+  return stage === 'prepare' || stage === 'taxiOut' || stage === 'climb' ? 'Asks wait from lining up to 10,000 ft.' : stage === 'cruise' ? 'Asks wait below 3,000 ft.' : 'Asks wait from 10,000 ft until off the runway.';
+}
 
 function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' | 'count'> {
   if (live.interruption(s)) return { asks: null, count: null };
@@ -64,14 +86,14 @@ function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' 
     ...(away ? [{ wire: 'more.ask', label: away.title, text: first ? 'Now, on this page' : 'Later, for you', tag: first ? 'Now' : LATER }] : []),
     ...queue.items.map(row),
   ];
-  const later = [...behind, ...queue.later], mine = later.filter((i) => !i.byWayPoint).length + (away && !first ? 1 : 0), stage = live.stage(s);
+  const later = [...behind, ...queue.later], mine = later.filter((i) => !i.byWayPoint).length + (away && !first ? 1 : 0), why = live.raisesNothing(s) ? quietWhy(s, live.stage(s)) : null;
   const n = mine || later.length;
   return {
     asks: rows.length ? {
       title: 'Asks and steps in this flight', rows,
-      ...(live.raisesNothing(s) ? { why: stage === 'taxiOut' || stage === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.' : 'On the approach, until off the runway, wayPoint raises nothing.' } : {}),
+      ...(why && { why }),
     } : null,
-    count: n ? { n, words: mine ? 'more for you' : 'more by wayPoint' } : null,
+    count: n && !live.emergency(s) ? { n, words: mine ? 'more for you' : 'more by wayPoint' } : null,
   };
 }
 
@@ -118,9 +140,9 @@ export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
   const apps = live.flightId(s) ? appRows(s, lost) : [], head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
   return {
     callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, real: realRow(s), figures: !!live.figuresBrief(s),
-    ...asks(s, shown), apps: { title: 'Apps', rows: [...apps, trackingRow(s, lost)] }, record: record(s),
+    ...asks(s, shown), apps: { title: 'Apps', rows: [...apps, trackingRow(s, lost)] }, going: lost || (live.goingTo(s) && !live.emergency(s)) ? null : goingMore(s), record: record(flown(s)),
     charts: flight && href && live.chartsButton(s) && live.status(s) !== 'completed' ? { flight, href } : null,
-    flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s),
+    flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s), emergency: pressOf(s, lost),
   };
 }
 
@@ -150,7 +172,7 @@ export function questionOf(s: Snapshot, { kind }: Ending): Question {
   return {
     title: 'End this flight?', text: parked ? 'wayPoint keeps this flight as it ended here, with its landing and debrief.' : "wayPoint stops recording and keeps this flight as incomplete. You can't resume it afterwards.", keep: 'Keep the flight', go: 'End this flight',
     limits: [
-      { icon: 'record', head: 'Kept:', text: `track, times and stages since ${formatTime(live.startedAt(s)!)}.`, wire: 'more.kept' },
+      { icon: 'record', head: 'Kept:', text: `track, times and phases since ${formatTime(live.startedAt(s)!)}.`, wire: 'more.kept' },
       ...(parked ? [] : [{ icon: 'minus', head: 'Not there:', text: 'the rest of the flight, and so no score.' }]),
       { icon: 'info', head: 'Stays as it is:', text: say(untouched) },
     ],

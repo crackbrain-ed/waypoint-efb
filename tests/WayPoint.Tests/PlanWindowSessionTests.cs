@@ -102,6 +102,19 @@ public sealed class PlanMakingSessionTests : IDisposable
     }
 
     [Fact]
+    public void In_an_emergency_no_plan_is_made()
+    {
+        var id = Start();
+        Load(1);
+        for (var t = 3; t < 60; t++) _session.Handle(new SimSampled(At(t), Ground(t < 10 ? 0 : 12, t >= 10, lon: -25 + t * 1e-5)));
+        Assert.Equal(CommandResult.Ok, _session.Emergency(id, true, At(60)));
+        Assert.True(_session.WindowWanted(id));
+        Assert.False(_session.MayPress(id, At(60)));
+        _session.Emergency(id, false, At(61));
+        Assert.True(_session.MayPress(id, At(61)));
+    }
+
+    [Fact]
     public void A_press_that_cannot_be_saved_is_refused_and_stays_used()
     {
         var id = Start();

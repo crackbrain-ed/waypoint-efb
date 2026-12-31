@@ -84,7 +84,6 @@
   "wx.brief",
   "wx.city",
   "wx.cloud",
-  "wx.fog",
   "wx.light.arr",
   "wx.light.dep",
   "wx.metar",
@@ -100,6 +99,7 @@
   "away.stay",
   "dis.read",
   "head.time",
+  "line.whole",
   "lock.input",
   "more.open",
   "more.stop",
@@ -121,8 +121,8 @@
   "": []
  },
  "scenes": {
-  "pc": 251,
-  "device": 241,
+  "pc": 239,
+  "device": 229,
   "book": 0
  }
 }

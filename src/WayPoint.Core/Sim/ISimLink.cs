@@ -13,6 +13,19 @@ public sealed record LinkRunning(bool Running) : SimLinkMessage;
 public sealed record LinkFlightLoaded(bool IsMainMenu, bool Initial) : SimLinkMessage;
 public sealed record LinkQuit : SimLinkMessage;
 
+/// <param name="Request">The number given with the question.</param>
+public abstract record LinkAirport(uint? Request) : SimLinkMessage;
+public sealed record AirportNear(string Ident, double Latitude, double Longitude);
+/// <param name="Last">The sim may cut its list into several.</param>
+public sealed record LinkAirports(uint? Request, IReadOnlyList<AirportNear> Near, bool Last) : LinkAirport(Request);
+/// <param name="Row">A record of <see cref="AirportMap"/>, a taxi name as text, or the <see cref="AirportHead"/>.</param>
+public sealed record LinkAirportRow(uint? Request, uint Index, object Row) : LinkAirport(Request);
+public sealed record LinkAirportEnd(uint? Request) : LinkAirport(Request);
+/// <param name="Request">Null when the sim refused a field, which every airport needs.</param>
+public sealed record LinkAirportRefused(uint? Request) : LinkAirport(Request);
+/// <summary>Where the airport is, and how many rows each of its lists has.</summary>
+public sealed record AirportHead(double Latitude, double Longitude, int Runways, int Stands, int Points, int Paths, int Names);
+
 public sealed class SimNotRunningException(string message = "The sim is not running.", Exception? inner = null) : Exception(message, inner);
 public sealed class SimLinkLostException(string message = "The link to the sim broke.", Exception? inner = null) : Exception(message, inner);
 
@@ -23,6 +36,12 @@ public interface ISimLink : IDisposable
 
     /// <summary>A harmless state request.</summary>
     void CheckAlive();
+
+    /// <summary>Asks which airports are near. Answered by <see cref="LinkAirports"/>, or refused.</summary>
+    void AskAirports(uint request);
+
+    /// <summary>Asks for one part of an airport's map. Answered by its rows and one end, or refused.</summary>
+    void AskAirport(uint request, AirportPart part, string ident);
 }
 
 public interface ISimLinkFactory

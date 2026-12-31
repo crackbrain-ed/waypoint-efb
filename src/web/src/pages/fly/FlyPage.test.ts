@@ -43,7 +43,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
   const { page, end } = await openLine(load('vatsim-cruise'));
   const stage = readable(page, 'air.togo');
   assert.equal(panel()!.querySelector('h2')!.textContent, 'Cruise');
-  assert.match(stage['To go'], /^in \d+ (h|min)/);
+  assert.match(stage['To go'], /^in about \d+ (h|min)/);
   assert.match(stage.Autopilot, /^(On|Off|Not seen on yet in this flight\.|This aircraft doesn't report its autopilot\.)$/);
   assert.match(stage['Track, true'], /^\d{3}°$/);
   assert.match(stage['In the air'], /\d/);
@@ -248,7 +248,8 @@ test('what the core refused stands in the sentence, with what to do', async () =
 
 test('an aircraft that cannot be placed any more stands where it was last, and dim', async () => {
   const s = load('vatsim-cruise'), { page, end } = await openLine(s);
-  const at = () => /translate\(([\d.]+)/.exec(page.find('.wl-aircraft').getAttribute('transform')!)![1], was = at();
+  // Its share of the way between the two tops: another part of the line is in the picture then.
+  const x = (id: string) => parseFloat(page.find(`[data-stop="${id}"]`).style.left), at = () => ((Number(/translate\(([\d.]+)/.exec(page.find('.wl-aircraft').getAttribute('transform')!)![1]) - x('toc')) / (x('tod') - x('toc'))).toFixed(2), was = at();
   const off = structuredClone(s);
   off.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
   page.update(off);
@@ -418,4 +419,114 @@ test('risk 2: the page stands still where the address or the setting says so, an
     assert.deepEqual(sent, []);
     end();
   }
+});
+
+const view = (page: Page, id: 'phase' | 'leg') => page.find(`[data-press="line.whole"][value="${id}"]`), stopsOf = (page: Page) => page.all('.wl-line__press').map((e) => e.dataset.stop), open = (page: Page) => [page.text('[data-press="line.whole"][aria-checked="true"]'), stopsOf(page).includes('off')];
+const PHASE = ['Phase', false], LEG = ['Leg', true];
+const whole = (page: Page) => view(page, page.find('[data-press="line.whole"][aria-checked="true"]').getAttribute('value') === 'leg' ? 'phase' : 'leg');
+
+test('the whole flight for a look: chosen for 20 s or until the phase is chosen, also with readings on the way, and nothing is sent', async (t) => {
+  const s = stageViews.cruise.flying()[0], { page, sent, end } = await openLine(s);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  assert.deepEqual(open(page), PHASE);
+  page.click(whole(page));
+  assert.deepEqual(open(page), LEG);
+  act(() => t.mock.timers.tick(19000));
+  page.update({ ...structuredClone(s) });
+  assert.deepEqual(open(page), LEG);
+  act(() => t.mock.timers.tick(1000));
+  assert.deepEqual(open(page), PHASE);
+  page.click(whole(page));
+  page.click(whole(page));
+  assert.deepEqual(open(page), PHASE);
+  // The time of the one that was closed does not end the next.
+  page.click(whole(page));
+  act(() => t.mock.timers.tick(15000));
+  page.click(whole(page)); page.click(whole(page));
+  act(() => t.mock.timers.tick(15000));
+  assert.deepEqual(open(page), LEG);
+  // An arrow takes the one beside it, and the one that is chosen does nothing.
+  key('ArrowLeft', view(page, 'leg'));
+  assert.deepEqual([open(page), document.activeElement?.textContent], [PHASE, 'Phase']);
+  page.click(view(page, 'phase'));
+  assert.deepEqual(open(page), PHASE);
+  assert.deepEqual(sent, []);
+  end();
+  act(() => t.mock.timers.tick(60000));
+  t.mock.timers.reset();
+  const later = await openLine(s);
+  assert.deepEqual(open(later.page), PHASE, 'a page that is opened anew begins with the phase');
+  later.end();
+});
+
+test('a new warning, a station to call, a call, another leg, another flight, a new airport and the question about it end the look at once; one that was there does not', async () => {
+  const s = () => stageViews.cruise.flying()[0], change = (how: (s: Snapshot) => void) => { const now = s(); how(now); return now; };
+  const calm = change((n) => { n.flight!.warning = null; }), soon = (n: Snapshot, minutes: number) => { const { atc } = n.flight!; atc!.next = [{ ...(atc!.next[0] ?? atc!.here[0]), callsign: 'XEXD_CTR', distanceNm: 40, minutes }]; };
+  const gone = () => stageViews.going.afterElsewhere()[0], other = gone(); other.flight!.goingTo!.airport = 'XEXD';
+  const approaching = stageViews.stages.descent()[0]; approaching.stage.id = 'approach';
+  const warned = change((n) => { n.flight!.warning!.near = 'XAAAD'; });
+  const far = change((n) => soon(n, 30)), near = change((n) => soon(n, 4));
+  for (const [name, was, now] of [['warning', calm, s()], ['station', far, near], ['call', s(), calling(s())], ['leg', s(), stageViews.stages.descent()[0]], ['flight', s(), change((n) => { n.flight!.id = 'another'; })],
+    ['the warning comes near another place', s(), warned], ['new airport', gone(), other], ['going question', calm, stageViews.going.elsewhere()[0]],
+    ['descent to approach', stageViews.stages.descent()[0], approaching], ['a question', stageViews.away.away()[0], stageViews.away.planChanged()[0]], ['two questions', stageViews.away.away()[0], stageViews.away.called()[0]]] as const) {
+    const { page, end } = await openLine(was);
+    page.click(whole(page));
+    assert.deepEqual(open(page), LEG, name);
+    page.update(structuredClone(was)); await tick();
+    assert.deepEqual(open(page), LEG, name);
+    page.update(now); await tick();
+    assert.deepEqual(open(page), PHASE, name);
+    page.update(was); await tick();
+    assert.deepEqual(open(page), PHASE, `${name}: it does not open by itself`);
+    end();
+  }
+});
+
+test('the choice is there where a phase hides a part of the flight, over the line on every width and beside several questions, and a list that is open keeps its stop', async (t) => {
+  for (const [name, s, there] of [['stand', stageViews.stages.stand()[0], 'no'], ['taxi', stageViews.stages.taxiOut()[0], 'press'], ['not placed', stageViews.cruise.offroute()[0], 'no'], ['no plan', stageViews.cruise.free()[0], 'no'], ['emergency', stageViews.emergency.small()[0], 'no']] as const) {
+    const { page, end } = await openLine(s);
+    assert.equal(page.all('[data-press="line.whole"]').length ? 'press' : 'no', there, name);
+    end();
+  }
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const { page, end } = await openLine(stageViews.cruise.flying()[0]);
+    assert.equal(page.find('.wl-line__views [role="radiogroup"]').getAttribute('aria-label'), 'Line as');
+    assert.deepEqual(page.all('.wl-line__views button').map((b) => b.textContent), ['Phase', 'Leg']);
+    end();
+  }
+  media.phone = false;
+  const { page, end } = await openLine(stageViews.cruise.flying()[0]);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  page.click(whole(page));
+  page.click(page.find('[data-stop="off"]'));
+  act(() => t.mock.timers.tick(60000));
+  assert.ok(panel() && stopsOf(page).includes('off'));
+  page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  act(() => t.mock.timers.tick(20000));
+  assert.deepEqual(open(page), PHASE);
+  t.mock.timers.reset();
+  end();
+});
+
+test('the focus goes from a stop that has left to the choice, and from a choice that goes to the heading of the page', async () => {
+  const s = () => stageViews.cruise.flying()[0], { page, end } = await openLine(s());
+  page.click(view(page, 'leg'));
+  page.click(page.find('[data-stop="off"]'));
+  page.update(calling(s())); await tick();
+  page.click(document.querySelector<HTMLElement>('.wl-scrim')!); await tick();
+  assert.ok(document.activeElement === view(page, 'phase'), document.activeElement?.outerHTML);
+  end();
+  for (const [name, now] of [['emergency', stageViews.emergency.small()[0]], ['no place', stageViews.cruise.offroute()[0]]] as const) {
+    const { page, end } = await openLine(s());
+    view(page, 'phase').focus();
+    page.update(now); await tick();
+    assert.ok(document.activeElement === page.find('main h1'), `${name}: ${document.activeElement?.outerHTML.slice(0, 200)}`);
+    end();
+  }
+  // Nobody was at the choice: the focus stays where it is.
+  const other = await openLine(s());
+  other.page.update(stageViews.emergency.small()[0]); await tick();
+  assert.ok(document.activeElement === document.body);
+  other.end();
 });

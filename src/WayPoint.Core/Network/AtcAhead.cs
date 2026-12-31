@@ -29,15 +29,15 @@ public sealed class AtcAhead
     private readonly IReadOnlyList<RoutePoint>? _route;
     private readonly PlanSummary? _plan;
     private readonly (double Lat, double Lon)? _at;
-    private readonly double? _speedKt;
-    private readonly bool _beforeTakeOff;
+    private readonly double? _speedKt, _simRate;
+    private readonly bool _beforeTakeOff, _descending;
 
     /// <param name="areas">Where the network has sectors at all. Without them a stretch with nobody online is unknown.</param>
     /// <param name="airportAt">Where an airport lies, by its ICAO code: an approach without an outline is near it.</param>
     public AtcAhead(IReadOnlyList<Station> stations, PlanSummary? plan, double? lat, double? lon, double? groundSpeedKt, bool beforeTakeOff,
-        IReadOnlyList<Outline>? areas = null, Func<string, (double Lat, double Lon)?>? airportAt = null)
+        IReadOnlyList<Outline>? areas = null, Func<string, (double Lat, double Lon)?>? airportAt = null, double? simRate = null, bool descending = false)
     {
-        (_plan, _speedKt, _beforeTakeOff, Stations) = (plan, groundSpeedKt, beforeTakeOff, stations);
+        (_plan, _speedKt, _simRate, _beforeTakeOff, _descending, Stations) = (plan, groundSpeedKt, simRate, beforeTakeOff, descending, stations);
         if (lat is not { } y || lon is not { } x)
         {
             View = AtcAheadView.CantTell(PlanRoute.NoPosition);
@@ -72,7 +72,8 @@ public sealed class AtcAhead
     /// <summary>How often the spans asked an outline for a place.</summary>
     internal int Asked { get; }
 
-    private double? Minutes(double nm) => _speedKt >= PlanRoute.SlowKt ? nm / _speedKt * 60 : null;
+    private double? Minutes(double nm) => _beforeTakeOff || _plan is null ? PlanRoute.Minutes(nm, _speedKt, _simRate)
+        : PlanRoute.MinutesAhead(_plan, _at?.Lat, _at?.Lon, nm, _speedKt, _simRate, _descending);
 
     private double? Entry(Station station)
     {
@@ -83,17 +84,17 @@ public sealed class AtcAhead
     }
 
     /// <summary>What a station is to this flight, in the words of its alert; null when it is of no interest.</summary>
-    public (string Place, string? When)? Concerns(Station station)
+    public (string Place, string? When, bool There)? Concerns(Station station)
     {
         if (station.Airport is { } airport && _plan is { } plan)
         {
             bool Is(string? icao) => icao is { Length: > 0 } && airport.Equals(icao, StringComparison.OrdinalIgnoreCase);
             var role = _beforeTakeOff && Is(plan.Origin.Icao) ? "departure" : Is(plan.Destination.Icao) ? "destination"
                 : Is(plan.Alternate) ? "alternate" : null;
-            if (role is not null) return ($"at {airport}, your {role}", null);
+            if (role is not null) return ($"at {airport}, your {role}", null, Is(plan.Destination.Icao) || Is(plan.Alternate));
         }
         if (_route is null || Entry(station) is not { } nm) return null;
         return ("on your route", station.Holds(_at!.Value.Lat, _at.Value.Lon) ? "you are likely in it"
-            : Minutes(nm) is { } minutes ? $"likely in {Math.Round(minutes):0} min" : null);
+            : Minutes(nm) is { } minutes ? $"likely in {Math.Round(minutes):0} min" : null, false);
     }
 }

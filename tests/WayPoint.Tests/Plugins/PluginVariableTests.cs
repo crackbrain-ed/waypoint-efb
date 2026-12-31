@@ -185,8 +185,8 @@ public sealed class PluginVariableTests
     public void What_comes_under_a_number_is_the_variable_that_was_asked_for_by_it()
     {
         Assert.Equal(SimVariables.All.Count + 11, Reads.All.Count);
-        // The declared ones have the last numbers and are asked for first; none is left out.
-        Assert.Equal(Enumerable.Range(0, Reads.All.Count).OrderBy(n => n < SimVariables.All.Count), Reads.ToAsk.Select(a => a.Number));
+        // The declared ones have the last numbers and are asked for first, then the optional ones; none is left out.
+        Assert.Equal(Enumerable.Range(0, Reads.All.Count).OrderBy(n => n < SimVariables.All.Count).ThenBy(n => n < SimVariables.All.Count && !SimVariables.All[n].Optional), Reads.ToAsk.Select(a => a.Number));
         Assert.All(Reads.ToAsk, a => Assert.Same(Reads.All[a.Number], a.Variable));
         for (var number = 0; number < Reads.All.Count; number++)
         {
@@ -222,6 +222,8 @@ public sealed class PluginVariableTests
                     if (variable.Unit is not null && answer(number, variable) is { } value) deliver(asked.Value(number, value));
         }
         public void CheckAlive() { }
+        public void AskAirports(uint request) { }
+        public void AskAirport(uint request, AirportPart part, string ident) { }
         public void Dispose() { }
     }
 
@@ -253,7 +255,7 @@ public sealed class PluginVariableTests
     /// <summary>Each its own value, within its range; a declared one's says its place.</summary>
     private static double? Known(int number, SimRequest variable) =>
         variable.Name is "L:S_MIP_PARKING_BRAKE" or "L:A22X Parking Brake" ? 1 : variable.Name.StartsWith("L:") ? number - SimVariables.All.Count + 11
-        : variable.Name switch { "PLANE LATITUDE" => 12.5, "PLANE LONGITUDE" => 13.5, "AMBIENT WIND VELOCITY" => 14, "AIRSPEED MACH" => 0.5, "FLAPS NUM HANDLE POSITIONS" => 6, _ => 0 };
+        : variable.Name switch { "PLANE LATITUDE" => 12.5, "PLANE LONGITUDE" => 13.5, "AMBIENT WIND VELOCITY" => 14, "AIRSPEED MACH" => 0.5, "FLAPS NUM HANDLE POSITIONS" => 6, "VELOCITY BODY Z" => -2.5, "PLANE HEADING DEGREES TRUE" => 274.6, _ => 0 };
 
     private static readonly Dictionary<string, double> Expected = new()
     {
@@ -270,6 +272,7 @@ public sealed class PluginVariableTests
         {
             Assert.Equal(Expected.OrderBy(d => d.Key), s.Declared.OrderBy(d => d.Key));
             Assert.Equal((12.5, 13.5, 14d, 0.5, 6, true), (s.Latitude, s.Longitude, s.WindSpeedKt, s.Mach, s.FlapPositions, s.ParkingBrakeSet));
+            Assert.Equal((false, false, false, 0, -2.5, 274.6), (s.OnRunway, s.OnParkingSpot, s.PushbackAttached, s.PushbackState, s.ForwardSpeedKt, s.HeadingTrueDeg));
         });
         Assert.Equal(2, samples.Count);
         Assert.DoesNotContain(log, l => l.Contains("rejected"));
@@ -336,7 +339,7 @@ public sealed class PluginVariableTests
     {
         static IEnumerable<string> Members(Type type) => type.GetMembers().Select(m => m.Name).Order(StringComparer.Ordinal);
         Assert.Empty(Members(typeof(ISimReader)));
-        Assert.Equal(["CheckAlive", "Pump"], Members(typeof(ISimLink)));
+        Assert.Equal(["AskAirport", "AskAirports", "CheckAlive", "Pump"], Members(typeof(ISimLink)));
         Assert.Equal(["Open"], Members(typeof(ISimLinkFactory)));
     }
 
@@ -348,6 +351,9 @@ public sealed class PluginVariableTests
         ".ctor", "AddToDataDefinition", "Dispose", "GetLastSentPacketID", "ReceiveMessage", "RegisterDataDefineStruct", "RequestDataOnSimObject", "RequestSystemState",
         "SIMCONNECT_OBJECT_ID_USER", "SIMCONNECT_UNUSED", // two numbers it names
         "SubscribeToSystemEvent", "add_OnRecvEvent", "add_OnRecvEventFilename", "add_OnRecvException", "add_OnRecvOpen", "add_OnRecvQuit", "add_OnRecvSimobjectData", "add_OnRecvSystemState",
+        // The airport's map, read: the list, the fields of a row, the rows, and their three answers.
+        "RequestFacilitiesList_EX1", "AddToFacilityDefinition", "RegisterFacilityDataDefineStruct", "RequestFacilityData",
+        "add_OnRecvAirportList", "add_OnRecvFacilityData", "add_OnRecvFacilityDataEnd",
     ];
 
     /// <summary>From the built file, where a call names the type it is made on: what the source calls the object is nothing to it.</summary>

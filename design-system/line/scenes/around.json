@@ -315,6 +315,41 @@
       {
        "type": "button",
        "class": "wl-menu__item",
+       "data-press": "more.going"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-divert",
+           "xlink:href": "#wl-i-divert"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Land at another airport"
+        ]
+       ]
+      ]
+     ],
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
        "data-press": "more.record"
       },
       [
@@ -431,6 +466,49 @@
         {},
         [
          "Lock"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
+       "data-press": "emg.turn"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-error",
+           "xlink:href": "#wl-i-error"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Emergency"
         ]
        ]
       ]
@@ -869,7 +947,7 @@
            "data-v": "more.record"
           },
           [
-           "Landing, about 10:39Z"
+           "Landing, about 10:42Z"
           ]
          ]
         ]
@@ -896,7 +974,7 @@
            "data-v": "more.record"
           },
           [
-           "On blocks, about 10:43Z"
+           "On blocks, about 10:46Z"
           ]
          ]
         ]
@@ -2354,6 +2432,49 @@
       {
        "type": "button",
        "class": "wl-menu__item",
+       "data-press": "emg.turn"
+      },
+      [
+       [
+        "svg",
+        {
+         "class": "wl-icon",
+         "viewBox": "0 0 24 24",
+         "aria-hidden": "true"
+        },
+        [
+         [
+          "use",
+          {
+           "href": "#wl-i-error",
+           "xlink:href": "#wl-i-error"
+          },
+          []
+         ]
+        ]
+       ],
+       [
+        "span",
+        {},
+        [
+         "Emergency"
+        ]
+       ]
+      ]
+     ]
+    ]
+   ],
+   [
+    "div",
+    {
+     "class": "wl-menu wl-page-around__entries"
+    },
+    [
+     [
+      "button",
+      {
+       "type": "button",
+       "class": "wl-menu__item",
        "data-press": "more.end"
       },
       [
@@ -2784,7 +2905,7 @@
           ]
          ],
          " ",
-         "track, times and stages since 10:00Z."
+         "track, times and phases since 10:00Z."
         ]
        ]
       ]

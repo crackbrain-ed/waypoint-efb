@@ -77,6 +77,8 @@ export interface ChartProps<D> {
   short?: (data: D) => D;
   /** What stands under the drawing and follows from its room, as the words that have none in it. */
   under?: (data: D, box: Box) => ReactNode;
+  /** The words of the drawing are read before what stands under it: for one with more than words there. */
+  tableFirst?: boolean;
   edges?: (data: D, width: number, height: number) => Edges;
   height?: (width: number) => number;
   /** Stands in place of the drawing where there is nothing to draw. */
@@ -95,7 +97,7 @@ const REACH = 22;
 const USUAL = 700;
 
 /** The frame of every chart: it measures, draws once for each change of its data or its width, and gives the drawing its name, its table, its key and its keys. */
-export function Chart<D>({ label: named, data: given, draw, over, table, short, under: below, edges, height: high = usual, empty, signs: told = [], pick, turn }: ChartProps<D>) {
+export function Chart<D>({ label: named, data: given, draw, over, table, short, under: below, tableFirst = false, edges, height: high = usual, empty, signs: told = [], pick, turn }: ChartProps<D>) {
   const [place, measured] = useWidth<HTMLDivElement>(), [entered, setEntered] = useState(isStill), all = useSame(given), keysAt = useId();
   // What a finger or a key has chosen. The flight that is chosen from the start is not in it: the first tap never leaves the chart.
   const settled = useRef<string | undefined>(undefined), second = useRef<{ id: string; x: number } | null>(null), finger = useRef<{ x: number; y: number; along: boolean } | null>(null);
@@ -188,9 +190,10 @@ export function Chart<D>({ label: named, data: given, draw, over, table, short, 
         </div>
       )}
       {signs.length > 0 && <ChartKey signs={signs} />}
-      {rest}
+      {!tableFirst && rest}
       {((pick && !pick.pressed) || turn) && <p className="wl-chart__said" role="status">{pick ? point?.said : turn!.said}</p>}
       {inWords}
+      {tableFirst && rest}
     </div>
   );
 }

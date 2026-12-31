@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import type { LineModel } from '../../stage/linePlace.ts';
 import { widthOf } from '../lib/letters.ts';
 import { flight, STAGES, WORDS } from '../gallery/flight.ts';
-import { besideAircraft, between, drawnOf, glides, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, crowds, HIT, evenly, lifted } from './geometry.ts';
+import { besideAircraft, between, drawnOf, hang, heightOf, heldPitch, layoutOf, meet, stretchNow, track, viewOf, type Box, type Hanging, type LinePicture, type PlacedStop, type Size, crowds, HIT, evenly, lifted, paceOf } from './geometry.ts';
+import { BACK, GLIDE, MOVE, STEADY, WIDE } from './move.ts';
 
 /** The room of the line in the page at the five sizes, and one narrower than any phone. */
 const ROOMS: Size[] = [{ width: 1192, height: 384 }, { width: 936, height: 352 }, { width: 1304, height: 398 }, { width: 712, height: 864 }, { width: 390, height: 364 }, { width: 320, height: 364 }];
@@ -56,13 +57,14 @@ test('risk 1: on its way to a reading the aircraft is never ahead of the newest 
   assert.deepEqual(between(was, now, 7), now);
 });
 
-test('risk 1: no glide back, none for an aircraft that is not placed, none for what nobody sees', () => {
-  const was = drawnOf(flight(6.2, [4, 11.9, 0.75])), at = (x: number) => ({ ...was, at: x });
-  assert.equal(glides(was, at(6.9), true, 1000), true);
-  assert.equal(glides(was, at(6.1), true, 1000), false);
-  assert.equal(glides(was, at(6.9), false, 1000), false);
-  assert.equal(glides(was, at(6.2001), true, 1000), false);
-  assert.equal(glides(was, at(6.9), true, 0), false);
+test('risk 1: another stage takes the whole move also back, a correction back is short, a reading goes at one pace; not placed, and what nobody sees, is at once', () => {
+  const was = drawnOf(flight(6.2, [4, 11.9, 0.75])), at = (x: number) => ({ ...was, at: x }), pace = (x: number, more = {}) => paceOf(was, at(x), { placed: true, width: 1000, ...more });
+  assert.deepEqual([pace(6.2, { turned: true }), pace(5, { turned: true }), pace(6.9)], [{ ms: MOVE, soft: true }, { ms: MOVE, soft: true }, { ms: MOVE }]);
+  assert.deepEqual([pace(6.1), pace(6.3), paceOf(was, { ...was, pitch: 9 }, { placed: true, width: 1000 })], [{ ms: BACK }, { ms: STEADY, even: true }, { ms: GLIDE }]);
+  const leg = { ...was, from: 4, to: 8, part: 'leg' as const };
+  assert.deepEqual([1.5, 2.5].map((px) => paceOf(leg, { ...leg, at: leg.at + px / 250 }, { placed: true, width: 1000 })), [null, { ms: STEADY, even: true }], 'a step of the larger aircraft that nobody sees asks for no frame');
+  assert.deepEqual([true, false].map((looks) => paceOf(leg, { ...leg, from: -1, to: 16, part: 'whole' }, { placed: true, width: 1000, turned: true, looks })?.ms), [MOVE, WIDE]);
+  assert.deepEqual([pace(6.9, { placed: false, turned: true }), pace(6.2001), pace(6.9, { width: 0 })], [null, null, null]);
 });
 
 test('what was flown ends at the aircraft while it glides', () => {
@@ -257,8 +259,8 @@ test('two stops closer than a finger is wide have their buttons one above the ot
 
 test('a stop makes room for a neighbour only where that one stays on the line', () => {
   const stop = (id: string, x: number): PlacedStop => ({ stop: { id, at: x, icon: 'stand', label: id, note: null, state: 'done' }, last: '', x, y: 0, look: 'full', wordsX: x, wordY: 0, timeY: 0 });
-  assert.deepEqual(lifted([stop('ld', 0), stop('on', 30), stop('gateIn', 60)]), [false, true, false]);
-  assert.deepEqual(lifted([stop('on', 0), stop('gateIn', 30)]), [false, true]);
+  assert.deepEqual(lifted([stop('ld', 0), stop('taxiIn', 30), stop('on', 60)]), [false, true, false]);
+  assert.deepEqual(lifted([stop('gateOut', 0), stop('off', 30)]), [true, false]);
 });
 
 test('the sign of the gate stands clear of the ring around the stop at work', () => {
@@ -338,15 +340,16 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
   }
 });
 
-test('on a low phone the words of a short stretch between the aircraft and the landing stand over the line, clear of the names of the stops', () => {
+test('on a low phone the words of a short stretch between the aircraft and the landing stand clear of the names of the stops, or are left out', () => {
   const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/stages.json', import.meta.url), 'utf8')).warned.line as LinePicture;
-  for (const width of [360, 375, 390]) for (const height of [118, 121, 124]) {
-    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC online')!, box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
+  for (const width of [360, 375, 390]) for (const height of [118, 121, 124, 180]) {
+    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC online'); assert.ok(w || height < 180, `${width}`); if (!w) continue;
+    const box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
     for (const s of all.stops) { const words = wordsOf(s); assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
   }
   // With more height all of them have their names but the taxi.
   const { stops } = laid(p, { width: 375, height: 150, edge: 18 }).all;
-  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Top of descent', 'Landing', 'On blocks', 'At the gate']);
+  assert.deepEqual(stops.filter(wordsOf).map((s) => s.stop.label), ['Top of descent', 'Landing']);
   assert.ok(stops.filter((s) => !wordsOf(s) && s.stop.label !== 'Taxi in').every((s) => s.stop.state === 'done'));
 });
 

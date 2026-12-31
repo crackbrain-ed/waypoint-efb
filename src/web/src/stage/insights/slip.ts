@@ -1,22 +1,25 @@
 // The last evening from Dispatch to on stand, for its drawing: the plan's times over the flown ones, the heights over both, the four parts
 // and their sum. The minutes against the plan are the core's (Insights/EveningAccount.cs); here they become places and sentences.
 import { PIECE_WORDS } from '../../insights.ts';
-import { planNodes } from '../../insightsHome.ts';
 import { REASON_WORDS } from '../../score.ts';
 import type { Account, AccountPart, Debrief, Measure, MeasureId, Reason } from '../../state.ts';
 import { formatTime } from '../../wire/format.ts';
 import { lower } from './conditions.ts';
+import { flownOver, planOver, type Field, type Height } from './heights.ts';
 import { countSay, lateBy, measures, signed } from './measures.ts';
 
 export type PartId = 'before' | 'out' | 'air' | 'in';
+/** A part, or the stand after them. */
+export type Part = PartId | 'stand';
+/** Where the aircraft is sent: to a minute after Dispatch, or into a part. */
+export type Stop = number | Part;
 export interface Moment { name: string; plan: number | null; flown: number | null; planTime: string; time: string }
-export interface Height { at: number; height: number | null }
 /** Where what stood out is on the drawing. */
 export type Mark =
   | { kind: 'stretch'; plan: number; flown: number; height: number; text: string; said: string }
   | { kind: 'point'; at: number; height: number; said: string }
   | { kind: 'part'; part: PartId };
-interface PartWords { name: string; figure: string; difference?: string; say: string }
+interface PartWords { name: string; figure?: string; difference?: string; say: string }
 export interface Slip {
   label: string;
   /** Minutes after Dispatch; without its time, after the first moment that is known. */
@@ -25,12 +28,14 @@ export interface Slip {
   base: number;
   /** The last minute that was recorded. */
   end: number | null;
-  flown: Height[]; plan: Height[]; mark?: Mark;
+  /** Over the fields, of which `fields` holds each that is known: that of the take-off first, that of the landing last. */
+  flown: Height[]; plan: Height[]; fields: Field[]; mark?: Mark;
   parts: Record<PartId, PartWords> & { stand: PartWords | null };
   /** What the mark is, where a value was pressed. */
   signs?: { flown: string; plan: string; mark: string };
+  /** The part farthest from the plan. */
   farthest: PartId | null;
-  /** The stretches without a recording, and that no height was recorded. */
+  /** The stretches without a recording, and that no altitude was recorded. */
   notes: string[];
 }
 
@@ -40,7 +45,9 @@ export const slipWords = {
   noHeight: 'The altitude of this flight was not recorded.',
 };
 export const NAMES: Record<PartId, string> = { before: 'Dispatch to off blocks', out: 'Taxi out', air: 'Air time', in: 'Taxi in' };
-const ORDER = ['before', 'out', 'air', 'in'] as const, unknown = 'not known';
+/** The five moments of an evening, in order. */
+export const MOMENT_NAMES = ['Dispatch', 'Off blocks', 'Take-off', 'Landing', 'On stand'] as const;
+const ORDER = ['before', 'out', 'air', 'in'] as const, PARTS = [...ORDER, 'stand'] as const, unknown = 'not known';
 const two = (n: number) => `${n}`.padStart(2, '0');
 /** "64 min", "1:41 h". Air time is always in hours. */
 const long = (minutes: number, hours: boolean) => (hours || minutes >= 100 ? `${Math.floor(minutes / 60)}:${two(minutes % 60)} h` : `${minutes} min`);
@@ -57,10 +64,16 @@ export function farthestOf(account: Account): PartId | null {
   const parts = partsOf(account);
   return ORDER.filter((id) => parts[id].shown !== null).reduce<PartId | null>((far, id) => (far && Math.abs(parts[far].shown!) >= Math.abs(parts[id].shown!) ? far : id), null);
 }
-/** "Off blocks was 15 min late.", "Taxi out took 2 min more than planned." */
-export function againstPlan(account: Account, id: PartId): string {
-  const { shown, reason } = partsOf(account)[id];
-  if (shown === null) return `wayPoint doesn't know how ${id === 'before' ? 'off blocks' : lower(NAMES[id])} compares with the plan.${reason ? ` ${whyNot(reason)}` : ''}`;
+const since = (why: string | null | undefined, said?: string | null) => (why && !said?.includes(why) ? ` ${why}` : '');
+/** On stand without the minutes against the plan, and the first reason there is. */
+function standUnknown({ parts }: Account, said?: string | null): string {
+  const reason = parts.find((p) => p.reason)?.reason;
+  return `wayPoint doesn't know how late you were on stand.${since(reason && whyNot(reason), said)}`;
+}
+/** "Off blocks was 15 min late.", "Taxi out took 2 min more than planned." `said`: a line on the same page, whose reason is not said again. */
+export function againstPlan(account: Account, id: PartId, said?: string | null): string {
+  const { shown, reason } = partsOf(account)[id], why = reason && whyNot(reason);
+  if (shown === null) return `wayPoint doesn't know how ${id === 'before' ? 'off blocks' : lower(NAMES[id])} compares with the plan.${since(why, said)}`;
   if (id === 'before') return `Off blocks was ${lateBy(shown, 'on time')}.`;
   return shown ? `${NAMES[id]} ${id === 'air' ? 'was' : 'took'} ${Math.abs(shown)} min ${shown > 0 ? 'more' : 'less'} than planned.` : `${NAMES[id]} was as planned.`;
 }
@@ -86,7 +99,7 @@ function markOf(id: MeasureId | null, value: number | null, said: string, d: Deb
     const from = d.metrics['flight.topOfDescent']?.value ?? null, planned = d.metrics['flight.topOfDescentPlan']?.value ?? null;
     if (d.topOfDescentAt === null || from === null || planned === null) return undefined;
     const flown = minute(d.topOfDescentAt), height = known.filter((p) => p.at <= flown).at(-1)?.height;
-    if (height === undefined) return undefined;
+    if (height === undefined || flown > known.at(-1)!.at) return undefined;
     // On the plan there is no stretch, only its point.
     return value === 0 ? { kind: 'point', at: flown, height, said } : { kind: 'stretch', plan: flown - (from - planned), flown, height, text: measures.descent.figure(value, true), said };
   }
@@ -99,27 +112,28 @@ function markOf(id: MeasureId | null, value: number | null, said: string, d: Deb
   return { kind: 'point', at: a.at + ((a.height - GATE) / (a.height - b.height)) * (b.at - a.at), height: GATE, said };
 }
 
-/** Where the aircraft stands first, in minutes after Dispatch: at what is marked, at the touchdown where the landing leads, else at the end of the part. Null: its time is not known, or with `only` nothing is marked. */
-export function momentOf({ moments, mark, farthest }: Slip, landing: boolean, only = false): number | null {
-  // The gate lies between two minutes: it stands at the nearest. What begins or ends is so from the next minute on.
-  if (mark && mark.kind !== 'part') return mark.kind === 'stretch' ? Math.ceil(mark.flown) : mark.height === GATE ? Math.round(mark.at) : Math.ceil(mark.at);
-  if (!mark && landing) return endOf(moments, 'air');
+/** Where the aircraft stands first: at what is marked on the way, at the landing where that leads, else in a part. Null: that is not known, or with `only` nothing is marked. */
+export function standsFirst({ moments, mark, farthest }: Slip, landing: boolean, only = false): Stop | null {
+  if (mark && mark.kind !== 'part') return mark.kind === 'stretch' ? mark.flown : mark.at;
+  if (!mark && landing) return moments[3].flown;
   if (!mark && only) return null;
-  return mark?.part === 'air' ? middleOf(moments) : endOf(moments, mark?.part ?? farthest ?? 'stand');
-}
-const middleOf = ([, , up, down]: Slip['moments']) => (up.flown === null || down.flown === null ? null : Math.round((up.flown + down.flown) / 2));
-export function endOf(moments: Slip['moments'], part: PartId | 'stand'): number | null {
-  const end = moments[part === 'stand' ? 4 : ORDER.indexOf(part) + 1].flown;
-  return end === null ? null : Math.ceil(end);
+  const part = mark?.part ?? farthest ?? 'stand';
+  return spanOf(moments, part) ? part : null;
 }
 
-/** From where to where a part goes. Null: its end is not known. The sum is the stand itself. */
-export function spanOf(moments: Slip['moments'], part: PartId | 'stand'): { from: number; end: number } | null {
-  const i = part === 'stand' ? 4 : ORDER.indexOf(part) + 1, end = moments[i].flown;
-  return end === null ? null : { from: part === 'stand' ? end : moments[i - 1].flown ?? -Infinity, end };
+/** From where to where a part goes. Null: its beginning or its end is not known. The stand is one moment. */
+export function spanOf(moments: Slip['moments'], part: Part): { from: number; end: number } | null {
+  const i = PARTS.indexOf(part), from = moments[i].flown, end = moments[Math.min(i + 1, 4)].flown;
+  return from === null || end === null ? null : { from, end };
 }
-/** On the ground, as far as the times of the evening say. */
-export const isDown = ([, , up, down]: Slip['moments'], at: number) => (up.flown !== null && at < up.flown) || (down.flown !== null && at >= down.flown);
+/** One moment of the flight, in minutes after Dispatch. `part`: the last one that has begun, null where no beginning is known. `ground`: null where it is not known. */
+export interface Place { at: number; part: Part | null; ground: boolean | null }
+/** What is so of the aircraft at a minute; every reader asks here. `read`: whether the sim said it was on the ground. Without that the times of the evening say it. */
+export function placeAt(moments: Slip['moments'], at: number, read: boolean | null = null): Place {
+  const begun = (i: number) => moments[i].flown !== null && at >= moments[i].flown!, part = PARTS.reduce<Part | null>((last, id, i) => (begun(i) ? id : last), null);
+  const before = [1, 2].some((i) => moments[i].flown !== null && !begun(i)), down = part === 'in' || part === 'stand' || before;
+  return { at, part, ground: read ?? (down || (part === 'air' && moments[3].flown !== null ? false : null)) };
+}
 
 /** `led`: the measure that leads the page, its value and its words, and the line under them. A part does not say that line again. */
 export function slipOf(d: Debrief, account: Account, pushback: Measure | undefined, led: { id: MeasureId | null; value: number | null; said: string; under?: string | null }): Slip {
@@ -129,33 +143,27 @@ export function slipOf(d: Debrief, account: Account, pushback: Measure | undefin
   // A plan that is not the one the flight left with has no place beside it, and one to another airport none after take-off.
   const other = ['planReadLate', 'planOfAnotherDay', 'planUnread'].includes(all.before.reason ?? ''), times = other ? null : d.plan?.times ?? null;
   const planned = times ? [at[0], times.offBlocks, times.takeOff, ...(away ? [null, null] : [times.landing, times.onBlocks])] : at.map(() => null);
-  const moments = ['Dispatch', 'Off blocks', 'Take-off', 'Landing', 'On stand'].map((name, i): Moment => ({
+  const moments = MOMENT_NAMES.map((name, i): Moment => ({
     name, plan: planned[i] ? minute(planned[i]!) : null, flown: at[i] ? minute(at[i]!) : null, planTime: !planned[i] ? unknown : i ? formatTime(planned[i]!) : 'as yours', time: at[i] ? formatTime(at[i]!) : unknown,
   })) as Slip['moments'];
 
-  const up = moments[2].flown, down = moments[3].flown, { points } = d.profile;
-  const inAir = up === null || down === null ? [] : points.map((p) => ({ at: minute(p.at), height: p.heightFt })).filter((p) => p.at >= up && p.at <= down);
-  const known = inAir.flatMap((p) => (p.height === null ? [] : [{ at: p.at, height: p.height }])), drawn = known.length > 1;
-  const gaps = drawn ? d.profile.gaps.filter((g) => minute(g.to) > up! && minute(g.from) < down!) : [];
-  // Nothing is drawn over a gap: the line ends before it and begins after it.
-  const flown = drawn ? [...inAir, ...gaps.map((g) => ({ at: Math.max(up!, minute(g.from)), height: null }))].sort((a, b) => a.at - b.at) : [];
-  // The plan's heights are over the sea and the flown ones over the field.
-  const field = points.find((p) => p.altitudeFt !== null && p.heightFt !== null), ground = field ? field.altitudeFt! - field.heightFt! : 0;
-  const plan = times?.takeOff && d.plan ? planNodes(d.plan).map(([m, feet]) => ({ at: minute(times.takeOff!) + m, height: Math.max(0, feet - ground) })) : [];
+  const [up, down] = [moments[2].flown, moments[3].flown], { points } = d.profile, { flown, fields, gaps, recorded } = flownOver(d, up, down, minute);
+  const known = flown.flatMap((p) => (p.height === null ? [] : [{ at: p.at, height: p.height }])), field = (at: number | null) => fields.find((f) => f.at === at)?.feet ?? null;
+  const plan = times?.takeOff ? planOver(d, minute(times.takeOff), field(up), away ? null : field(down)) : [];
 
   const difference = (id: PartId) => (all[id].shown === null ? undefined : all[id].shown === 0 ? 'as planned' : signed(all[id].shown!));
   const words = (id: PartId, took: number | null, ...more: (string | null | undefined | false)[]): PartWords => ({
-    name: NAMES[id], figure: took === null ? unknown : long(took, id === 'air'), ...(took !== null && difference(id) && { difference: difference(id) }), say: [againstPlan(account, id), ...more].filter((s) => s && s !== led.under).join(' '),
+    name: NAMES[id], figure: took === null ? unknown : long(took, id === 'air'), ...(took !== null && difference(id) && { difference: difference(id) }), say: [againstPlan(account, id, led.under), ...more].filter((s) => s && s !== led.under).join(' '),
   });
   const { atStand } = account;
   return {
     label: `The evening from Dispatch to on stand, yours under the plan.${atStand === null ? '' : ` ${lateBy(atStand, 'On time').replace(/^./, (c) => c.toUpperCase())} on stand.`}`,
-    base, end: moments[4].flown ?? (points.length ? minute(points.at(-1)!.at) : null), moments, flown, plan, mark: markOf(led.id, led.value, led.said, d, minute, known), farthest: farthestOf(account),
+    base, end: moments[4].flown ?? (points.length ? minute(points.at(-1)!.at) : null), moments, flown, plan, fields, mark: markOf(led.id, led.value, led.said, d, minute, known), farthest: farthestOf(account),
     parts: {
       before: words('before', account.evening, largestSay(account), led.id !== 'pushback' && pushback && countSay(pushback, 1, ' evenings')),
       out: words('out', all.out.took), air: words('air', all.air.took, airSay(all.air)), in: words('in', all.in.took),
-      stand: atStand === null ? null : { name: 'On stand', figure: lateBy(atStand, 'on time'), say: `${ORDER.map((id, i) => `${i ? NAMES[id].toLowerCase() : NAMES[id]} ${signed(all[id].shown!)}`).join(', ')}: ${lateBy(atStand, 'on time')} on stand.` },
+      stand: moments[4].flown === null ? null : atStand === null ? { name: MOMENT_NAMES[4], say: standUnknown(account, led.under) } : { name: 'On stand', figure: lateBy(atStand, 'on time'), say: `${ORDER.map((id, i) => `${i ? NAMES[id].toLowerCase() : NAMES[id]} ${signed(all[id].shown!)}`).join(', ')}: ${lateBy(atStand, 'on time')} on stand.` },
     },
-    notes: [...(drawn ? [] : [slipWords.noHeight]), ...gaps.map((g) => `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.`)],
+    notes: [...(recorded ? [] : [slipWords.noHeight]), ...gaps.map((g) => `Not recorded ${formatTime(g.from)} to ${formatTime(g.to)}.`)],
   };
 }

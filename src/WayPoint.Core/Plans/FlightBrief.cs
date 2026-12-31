@@ -62,7 +62,8 @@ public static class FlightBrief
     }
 
     /// <param name="landing">The estimate; it picks the part of the forecast and is not shown, so the line stays still.</param>
-    public static BriefView Arriving(PlanSummary plan, DateTimeOffset? planReadAt, DateTimeOffset landing, AirportWeatherView? weather, BriefRunway? runway, RealWeatherRead? read)
+    /// <param name="ofPlan">False for another airport than the planned one: nothing of it is the plan's.</param>
+    public static BriefView Arriving(PlanSummary plan, DateTimeOffset? planReadAt, DateTimeOffset landing, AirportWeatherView? weather, BriefRunway? runway, RealWeatherRead? read, bool ofPlan = true)
     {
         List<BriefLine> lines = [];
         List<BriefRow> rows = [];
@@ -104,8 +105,8 @@ public static class FlightBrief
             _ => null,
         };
         var issued = forecast?.IssuedAt is { } made ? $"real-world forecast {Clock(made)}" : null;
-        var planned = source is null && issued is null && planReadAt is { } p ? $"Plan {Clock(p)}" : source is null ? "Plan" : "plan";
-        return new("arrival", lines, rows, string.Join(" · ", new[] { source, planned, issued }.OfType<string>()));
+        var planned = !ofPlan ? null : source is null && issued is null && planReadAt is { } p ? $"Plan {Clock(p)}" : source is null ? "Plan" : "plan";
+        return new("arrival", lines, rows, string.Join(" · ", new[] { source, planned, issued }.OfType<string>()) is { Length: > 0 } foot ? foot : null);
     }
 
     /// <summary>The one line of cruise: the nearest warned stretch that is not behind yet.</summary>

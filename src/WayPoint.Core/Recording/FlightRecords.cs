@@ -13,6 +13,7 @@ public enum EventKind
 {
     PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep,
     [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.TrackerPressed)] TrackerPressed,
+    TakeOffRejected,
 }
 
 /// <summary>What interrupts a flight. A pause is an event of the flight, and never a row of its own.</summary>
@@ -73,6 +74,10 @@ public sealed record SavedState
     /// </summary>
     public List<FlownMark> Flown { get; set; } = [];
 
+    /// <summary>The flight's emergencies, oldest first. Null in older files and without one.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Emergency>? Emergencies { get; set; }
+
     /// <summary>What is passed on to the planner. Null in older files: it then reads as the typed airports alone.</summary>
     public Session.FlightValues? Values { get; set; }
 
@@ -129,6 +134,14 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public BlocksPlace? LeftFrom { get; set; }
 
+    /// <summary>The stands it left and came to, and the runway of each take-off and landing; read them through <see cref="StoredFlight.PlacesKept"/>. Null in older files and while none was read.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<StagePlace>? Places { get; set; }
+
+    /// <summary>How far the taxi to the runway has come. Null in older files, outside of that taxi and while nothing tells it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Places.TaxiWay? Way { get; set; }
+
     /// <summary>How and where the flight ended, and who said so. Null while it goes on, where nobody judged it, and in older files.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightEnd? End { get; set; }
@@ -140,6 +153,10 @@ public sealed record SavedState
     /// <summary>Where it had landed and parked before it flew on. Null in older files and for a flight with one landing.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public LandedBefore? FirstLanding { get; set; }
+
+    /// <summary>Whether it goes back or to another airport than booked: what was asked and what the pilot said. Null in older files and while neither was.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.GoingRecord? Going { get; set; }
 
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
@@ -157,20 +174,66 @@ public sealed record SavedState
 }
 
 /// <param name="Airport">Null: away from any airport, or not known.</param>
-/// <param name="FlownOn">It was in the air again after that. A taxi to another stand is no other landing.</param>
+/// <param name="FlownOn">It was in the air again after that, or was next read at its destination. A taxi to another stand is no other landing.</param>
 public sealed record LandedBefore(string? Airport, DateTimeOffset? At,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool FlownOn = false);
 
 public sealed record BlocksPlace(double Lat, double Lon);
 
+/// <summary>
+/// The place at which a stage began, as the sim names it: the stand left (TaxiOut), returned to (Prepare) or parked on (OnStand), or the
+/// runway of the take-off (Climb). The time is the row's own.
+/// </summary>
+/// <param name="Seq">Of the stage row.</param>
+/// <param name="Airport">Null: not known, as for a stand of an older file.</param>
+/// <param name="RollBegan">Of a runway only; null when that was not seen.</param>
+public sealed record StagePlace(long Seq, string Name,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Airport = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] DateTimeOffset? RollBegan = null);
+
+/// <summary>Who said that it is an emergency: the pilot's press, or the code sent to the network.</summary>
+public enum EmergencyBy { Pilot, Network }
+
+/// <param name="To">Null while it is on, and where its end was not seen.</param>
+public sealed record Emergency(DateTimeOffset From, DateTimeOffset? To, EmergencyBy By)
+{
+    /// <summary>The network showed its code last, or the pilot ended it, and no other code was seen since.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Coded { get; init; }
+}
+
+/// <summary>The detail of <see cref="EventKind.TakeOffRejected"/>, whose time is when the aircraft was slow again.</summary>
+/// <param name="TopKt">Over the ground; null when the roll was not read from its beginning.</param>
+/// <param name="Runway">Null where it was not read, as the airport.</param>
+public sealed record RejectedRoll(DateTimeOffset? Began, double? TopKt, string? Runway, string? Airport)
+{
+    public string ToDetail() => System.Text.Json.JsonSerializer.Serialize(this, System.Text.Json.JsonSerializerOptions.Web);
+
+    /// <summary>Null for an event of another kind, or one that can't be read.</summary>
+    public static RejectedRoll? Of(EventRow row)
+    {
+        if (row is not { Kind: EventKind.TakeOffRejected, Detail: { } detail }) return null;
+        try { return System.Text.Json.JsonSerializer.Deserialize<RejectedRoll>(detail, System.Text.Json.JsonSerializerOptions.Web); }
+        catch (System.Text.Json.JsonException) { return null; }
+    }
+}
+
 /// <summary>Only what was seen: a fact that could not be read sets none.</summary>
-/// <param name="SlewedDown">Taken back when the aircraft flies again.</param>
+/// <param name="SlewedDown">Only read, for older flights: see <see cref="Slewed"/>.</param>
 /// <param name="Interrupted">The sim closed, or its flight was replaced. wayPoint's own restart is none.</param>
 public sealed record ReportMarks(bool TrackedLate = false, bool SlewedDown = false, bool Interrupted = false, bool Froze = false)
 {
+    /// <summary>The first slew after the take-off, but for one that corrects the parking at the destination. It is never taken back.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public SlewStart? Slewed { get; init; }
+
     public static ReportMarks? Both(ReportMarks? a, ReportMarks? b) => a is null || b is null ? a ?? b
-        : new(a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze);
+        : new(a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze) { Slewed = a.Slewed ?? b.Slewed };
 }
+
+/// <param name="Lat">Null: not known.</param>
+/// <param name="LandedElsewhere">It had landed before, and not at its destination.</param>
+public sealed record SlewStart(double? Lat, double? Lon, bool LandedElsewhere);
 
 /// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>
 /// <param name="PressedAt">Written before the click of File Plan.</param>
@@ -371,6 +434,8 @@ public sealed record StoredFlight
 
     /// <summary>Filled when loaded and kept up to date by the session; rows are written through batches.</summary>
     public List<StageRow> Stages { get; init; } = [];
+    /// <summary>The places that were read, each with its stage row, in the order they came.</summary>
+    public IEnumerable<(StageRow Row, StagePlace Place)> PlacesKept() => (State.Places ?? []).Join(Stages, p => p.Seq, r => r.Seq, (place, row) => (row, place));
     /// <summary>Its times away from the network and without contact with the sim. Replaced whole on a change, as <see cref="External"/> is.</summary>
     public IReadOnlyList<GapRow> Gaps { get; set; } = [];
     /// <summary>When the services at the stand and the pushback ran, a row for each run. Replaced whole on a change, as <see cref="Gaps"/> is.</summary>
@@ -462,6 +527,9 @@ public sealed record ApproachRecord(
 /// </summary>
 public sealed record BriefingRecord
 {
+    /// <summary>Whose <see cref="Storms"/>, <see cref="Report"/> and <see cref="AtLanding"/> are: the airport the pilot said. Null: the booked one's.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Airport { get; init; }
     /// <summary>Thunderstorms forecast at the destination around the arrival.</summary>
     public StormSpell? Storms { get; init; }
     /// <summary>The stretch of the route a turbulence warning covered.</summary>

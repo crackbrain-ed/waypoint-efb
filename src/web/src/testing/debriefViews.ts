@@ -29,6 +29,7 @@ function ended(name: Parameters<typeof load>[0], change: (s: Snapshot) => void =
   const s = load(name), d = whole(), f = s.flight!;
   Object.assign(f, { closed: false, start: { ...f.start, ...d.start, scenario: VATSIM } });
   Object.assign(f.figures.touchdown!, d.figures.touchdown);
+  f.keptPlaces = [['taxiOut', f.figures.offBlocksAt, 'Parking 25', 'XEXA'] as const, ['onStand', f.figures.onBlocksAt, 'Stand 4', 'XEXB'] as const].map(([stage, at, name, airport]) => ({ stage, at, name, airport, rollBegan: null }));
   change(s);
   return s;
 }
@@ -52,6 +53,45 @@ function disconnecting(s: Snapshot): void {
 function byHand(s: Snapshot): void {
   disconnecting(s);
   Object.assign(ask(s, 'disconnect'), { countdown: undefined, activity: undefined, window: undefined }, load('vatsim-disconnect').flight!.asks!.find((a) => a.id === 'disconnect'));
+}
+
+const minutesFrom = (at: string, n: number) => new Date(Date.parse(at) + n * 60000).toISOString();
+/** A take-off was rejected before the one that was flown. */
+function rejectedOnce(): DebriefView {
+  const debrief = whole((d) => { d.rejected = [{ at: minutesFrom(d.figures.offBlocksAt!, 2), topKt: 88, runway: 'Runway 16' }]; });
+  return { told: ended('pegasus-send', (s) => { over(s); s.flight!.figures = debrief.figures; s.flight!.keptPlaces!.forEach((k, i) => { k.at = i ? debrief.figures.onBlocksAt : debrief.figures.offBlocksAt; }); s.flight!.rejections = debrief.rejected!.map((r) => r.at); }), debrief, own: true };
+}
+/** Rejected, back at a stand, and flown from there. */
+function rejectedThenParked(): DebriefView {
+  const view = rejectedOnce(), { debrief } = view, off = debrief.figures.offBlocksAt!, place = (stage: 'taxiOut' | 'prepare', n: number, name: string) => ({ stage, at: minutesFrom(off, n), name, airport: 'XEXA', rollBegan: null });
+  debrief.rejected![0].at = minutesFrom(off, -20);
+  debrief.keptPlaces = [place('taxiOut', -29, 'Parking 25'), place('prepare', -10, 'Parking 12'), { ...place('taxiOut', 0, 'Parking 12'), at: off }, { ...place('taxiOut', 0, 'Stand 4'), stage: 'onStand', at: debrief.figures.onBlocksAt, airport: 'XEXB' }];
+  Object.assign(view.told.flight!, { rejections: debrief.rejected!.map((r) => r.at), keptPlaces: debrief.keptPlaces });
+  return view;
+}
+/** Said on the way: it goes to another airport, and ends there. */
+function went(kind: 'back' | 'elsewhere'): DebriefView {
+  const airport = kind === 'back' ? 'XEXA' : 'XEXC', debrief = whole((d) => {
+    const saidAt = minutesFrom(d.topOfClimbAt!, 4);
+    Object.assign(d, { ended: { kind: kind === 'back' ? 'returned' : 'diverted', airport }, goingTo: { kind, airport, name: 'Example Field', booked: 'XEXB', seenAt: minutesFrom(saidAt, -1), saidAt } });
+    d.keptPlaces = [{ stage: 'onStand', at: d.figures.onBlocksAt, name: 'Stand 12', airport, rollBegan: null }];
+  });
+  return { told: ended('pegasus-send', (s) => { over(s); Object.assign(s.flight!, { figures: debrief.figures, keptPlaces: debrief.keptPlaces, goingTo: debrief.goingTo }); }), debrief, own: true };
+}
+/** Around once before the landing. */
+function wentAround(): DebriefView {
+  const debrief = whole((d) => { d.goArounds = [minutesFrom(d.figures.landedAt!, -5)]; });
+  return { told: load('vatsim-cruise'), debrief, own: false };
+}
+/** Rejected, and back at a stand: nothing was flown. */
+function neverFlown(): DebriefView {
+  const debrief = whole((d) => {
+    const off = d.figures.offBlocksAt!;
+    Object.assign(d.figures, { takeOffAt: null, landedAt: null, onBlocksAt: null, touchdown: null });
+    Object.assign(d, { landing: null, topOfClimbAt: null, topOfDescentAt: null, real: null, flownLevelFt: null, notes: [], rejected: [{ at: minutesFrom(off, 9), topKt: 88, runway: 'Runway 16' }], profile: { points: [], gaps: [] } });
+    d.keptPlaces = [{ stage: 'taxiOut', at: off, name: 'Parking 25', airport: 'XEXA', rollBegan: null }, { stage: 'prepare', at: minutesFrom(off, 20), name: 'Parking 12', airport: 'XEXA', rollBegan: null }];
+  });
+  return { told: load('vatsim-cruise'), debrief, own: false };
 }
 
 export const debriefViews = {
@@ -78,6 +118,7 @@ export const debriefViews = {
   /** A compared flight after its 30 days: the answer is cleared, and what wayPoint worked out itself stays. */
   cleared: () => ({ told: load('vatsim-cruise'), debrief: whole((d) => { Object.assign(d.real!, { source: 'fr24', number: null, type: null, day: null, summary: null, profile: null, attribution: null }); }), own: false }),
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
+  rejected: rejectedOnce, 'rejected, parked': rejectedThenParked, returned: neverFlown, back: () => went('back'), elsewhere: () => went('elsewhere'), around: wentAround,
   unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
 } satisfies Record<string, () => DebriefView>;
 /** The debrief was not read while something is left to do, and with nothing left. */
@@ -87,4 +128,4 @@ export const unreadViews = {
   unread: () => ({ told: ended('pegasus-send', over), debrief: null, own: true, unread: 'No answer.' }),
 } satisfies Record<string, () => UnreadView>;
 /** Those the gallery draws. */
-export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded'] as const;
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded', 'rejected', 'rejected, parked', 'returned', 'back', 'elsewhere', 'around'] as const;

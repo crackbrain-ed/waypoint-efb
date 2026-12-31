@@ -18,6 +18,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.scenarios': [S, 'SetupBrief.Scenarios'], 'live.found': [S, 'Snapshot.Found'],
   'live.offerFlown': [OFFER, 'StartOffer.Flown'], 'live.offerCallsign': [OFFER, 'StartOffer.Callsign'], 'live.offerPlan': [OFFER, 'StartOffer.Plan'],
   'live.offerPlanLook': [OFFER, 'StartOffer.PlanLook'],
+  'live.slew': ['WayPoint.Core/Session/FlightSession.cs', { text: '["slew"] = View(true)' }], 'debrief.slew': [S, 'FiguresView.Slew'],
+  'live.simRate': ['WayPoint.Core/Session/FlightSession.cs', { text: '["simRate"] = View(rate)' }], 'debrief.simRate': [S, 'FiguresView.SimRate'],
   // No typed member: the tracker's plugin has a key of its own on the flight, made of its id.
   'live.trackerIdle': ['WayPoint.Core/Plans/PlanFlow.Tracker.cs', { text: '[$"{id}NotStarted"] = line' }],
   'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],
@@ -40,6 +42,14 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   // All are on in the pinned ones.
   'live.offPlugins': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.On'],
   'live.needs': [S, 'Snapshot.Needs'],
+  // No pinned flight has a place that was read.
+  'live.airportPlace': [S, 'FlightView.AirportPlace'], 'live.keptPlaces': [S, 'FlightView.KeptPlaces'],
+  // No pinned flight has a rejected take-off or a go-around.
+  'live.rejections': [S, 'FlightView.Rejections'], 'live.goArounds': [S, 'FlightView.GoArounds'], 'live.afterRejected': [S, 'FlightView.AfterRejected'],
+  // Nor an emergency.
+  'live.emergency': [S, 'FlightView.Emergency'], 'live.afterEmergency': [S, 'FlightView.AfterEmergency'],
+  // Every flight of the pins goes to its destination.
+  'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'], 'live.goingAsk': [S, 'FlightView.GoingAsk'], 'live.goingTo': [S, 'FlightView.GoingTo'],
   // Only for a page that asks by name and may switch; the pinned answer is the one without.
   'plugins.use': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Use'],
   // All is on in the one that is read here.

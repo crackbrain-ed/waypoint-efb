@@ -41,6 +41,7 @@
   .wl-value__next { clear: left; font: var(--wl-type-body); }
   .wl-value__frequency { color: var(--wl-color-text); font: var(--wl-type-body-strong); }
   .wl-value--call .wl-value__figure { font: var(--wl-type-call); }
+  @media not (max-width: 1160px) { .wl-value--call .wl-value__figure { max-width: none; justify-content: flex-end; } }
   .wl-value--more { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); }
   .wl-value--more::after { content: ""; position: absolute; inset: calc(var(--wl-space-1) * -1) calc(var(--wl-space-2) * -1); border-radius: var(--wl-radius-m); }
   .wl-value--more:hover .wl-value__figure { color: var(--wl-color-accent); }
@@ -50,6 +51,7 @@
     .wl-value__unit { font: var(--wl-type-small); }
     /* A figure is never cut: its unit, or what stands under it, goes on in a second line. */
     .wl-value__unit, .wl-value__under { white-space: normal; }
+    .wl-value[data-whole] :is(.wl-value__name, .wl-value__sign) { white-space: normal; }
     .wl-value__unit, .wl-value__under .wl-value__name { overflow: visible; }
     .wl-value__tag { margin-left: calc(var(--wl-size-stroke) * -1); }
     .wl-value__opens { margin: 0 calc(var(--wl-space-2) * -1) 0 calc(var(--wl-space-1) * -1 - var(--wl-size-stroke)); }

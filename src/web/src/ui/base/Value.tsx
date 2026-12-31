@@ -34,6 +34,8 @@ export interface ValueProps {
   more?: { press: string; open: boolean; onPress: (opener: HTMLElement) => void };
   /** The ATC station to call: its frequency is larger. */
   call?: boolean;
+  /** On a phone its words go on in a second line and never end in dots. */
+  whole?: boolean;
   /** The station after it: its frequency, the sign of its kind, its name and when. */
   next?: { wire?: string; figure: string; icon?: string; text: string };
 }
@@ -48,7 +50,7 @@ export const isDrawn = ({ state, figure, sign, next }: Pick<ValueProps, 'state' 
 const BESIDE = 8;
 
 /** The parts of a small and of the large value. The last visible one is always the last child: the height and the line a row stands on come from it. */
-export function Reading({ block, kind, wire, label, figure, drawn, unit, tag, icon, state = 'ok', sign, old, was, under, toDeg, more, next }: ValueProps & {
+export function Reading({ block, kind, wire, label, figure, drawn, unit, tag, icon, state = 'ok', sign, old, was, under, toDeg, more, whole, next }: ValueProps & {
   block: 'wl-value' | 'wl-lead-value'; kind?: string;
 }) {
   const phone = usePhone();
@@ -99,7 +101,7 @@ export function Reading({ block, kind, wire, label, figure, drawn, unit, tag, ic
     </>
   );
   const name = [block, kind && `${block}--${kind}`, (second || low) && `${block}--under`, was && shown && !stale && `${block}--was`, more && !apart && `${block}--more`].filter(Boolean).join(' ');
-  const said = { className: name, 'data-v': wire, 'data-state': stale ? 'stale' : shown || !sign ? 'ok' : 'sign' };
+  const said = { className: name, 'data-v': wire, 'data-whole': whole || undefined, 'data-state': stale ? 'stale' : shown || !sign ? 'ok' : 'sign' };
   return more && !apart
     ? <button {...said} {...press}>{inside}</button>
     : <div {...said}>{inside}</div>;

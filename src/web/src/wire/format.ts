@@ -87,6 +87,8 @@ export function durationParts(ms: number): { text: string; unit: string }[] {
 }
 
 export const durationText = (ms: number) => durationParts(ms).map((p) => `${p.text} ${p.unit}`).join(' ');
+/** An estimate: "in about 12 min". */
+export const inAbout = (minutes: number): string => (minutes < 1 ? 'in under 1 min' : `in about ${durationText(minutes * 60000)}`);
 
 /** Under a minute the word stands alone: nothing counts up in seconds. */
 export const staleWords = (word: string, seconds: number) => (seconds < 60 ? word : `${word}, ${durationText(seconds * 1000)}`);

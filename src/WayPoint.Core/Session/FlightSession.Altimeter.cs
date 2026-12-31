@@ -50,7 +50,7 @@ public sealed partial class FlightSession
     {
         if (_detector?.Stage is FlightStage.Prepare or FlightStage.TaxiOut) return (false, null);
         if (_flight is not { } flight || Ends(flight) is not var (from, to) || sample is not { Latitude: { } lat, Longitude: { } lon }) return null;
-        var plan = Plan?.Picked;
+        var plan = PlanFlown;
         return Far(from, plan?.Origin.Lat, plan?.Origin.Lon) is { } departure && Far(to, plan?.Destination.Lat, plan?.Destination.Lon) is { } arrival
             ? (arrival < departure, Math.Min(arrival, departure)) : null;
 
@@ -75,7 +75,8 @@ public sealed partial class FlightSession
         if (_altimeterAlert is { } was) Alerts.Drop(was);
         _altimeterAlert = id;
         if (id is null) return;
+        // Loud: the transition level lies in the critical phases, and after them it is too late.
         Alerts.Raise(new(id, ToastKind.WrongAltimeter, "Wrong altimeter setting", _altimeter!.Wrong == AltimeterWrong.SetStandard
-            ? "Set standard. You are above the transition level." : $"Set QNH {qnh}. You are below the transition level.", now));
+            ? "Set standard. You are above the transition level." : $"Set QNH {qnh}. You are below the transition level.", now, Loud: true));
     }
 }

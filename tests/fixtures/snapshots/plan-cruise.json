@@ -917,11 +917,11 @@
       },
       "lastIdent": "XEXB",
       "toGoNm": 106.77253863057894,
-      "toGoMinutes": 15.253219804368419,
-      "landingAbout": "2026-01-10T10:39:25.1931882\u002B00:00",
+      "toGoMinutes": 18.432497013142154,
+      "landingAbout": "2026-01-10T10:42:35.9498207\u002B00:00",
       "todNm": 29.31062663899324,
-      "todMinutes": 4.1872323769990345,
-      "todAbout": "2026-01-10T10:28:21.2339426\u002B00:00",
+      "todMinutes": 3.9324970131421537,
+      "todAbout": "2026-01-10T10:28:05.9498207\u002B00:00",
       "tocNm": null,
       "tocMinutes": null,
       "tocAbout": null,
@@ -937,13 +937,13 @@
         {
           "ident": "XAAAD",
           "distanceNm": 21.441464896316162,
-          "minutes": 3.0630664137594517,
+          "minutes": 2.9193197495657537,
           "altitudeFt": 25000
         },
         {
           "ident": "TOD",
           "distanceNm": 29.31062663899324,
-          "minutes": 4.1872323769990345,
+          "minutes": 3.9193197495657537,
           "altitudeFt": 25000
         }
       ]
@@ -1100,9 +1100,9 @@
       {
         "id": "descent:900000002",
         "kind": "topOfDescent",
-        "title": "Top of descent in 5 min",
-        "body": "By your plan and your speed now, about 10:28Z.",
-        "at": "2026-01-10T10:23:22\u002B00:00"
+        "title": "Top of descent in about 5 min",
+        "body": "By your plan, about 10:28Z.",
+        "at": "2026-01-10T10:23:10\u002B00:00"
       }
     ],
     "altimeter": {

@@ -48,25 +48,30 @@ public sealed partial class FlightSession
     private DateTimeOffset? _atcAt;
     private AtcWatch? _atcWatch;
     private DateTimeOffset? _atcLookedAt;
+    /// <summary>The plan <see cref="_atc"/> goes along.</summary>
+    private string? _atcOf;
 
-    /// <summary>With each feed, and as often between them: the aircraft moves on.</summary>
+    /// <summary>With each feed, and as often between them: the aircraft moves on. At once when it goes somewhere else.</summary>
     private void LookAtAtc(DateTimeOffset now)
     {
-        if (now - _atcLookedAt < NetworkPace.Round) return;
-        _atcLookedAt = now;
+        var due = !(now - _atcLookedAt < NetworkPace.Round);
+        if (!due && _atcOf == PlanFlown?.RequestId) return;
+        if (due) _atcLookedAt = now;
         if (FlownOnNetwork is not { } flight || Network is not { } network) return;
-        KeepAtc(flight, network, now);
+        if (due) KeepAtc(flight, network, now);
+        if (_atcOf != PlanFlown?.RequestId) _atc = null;
         if (!network.Fresh(now)) return;
+        _atcOf = PlanFlown?.RequestId;
         var sample = LoadedSample(now);
         var times = FlightFigures.Times(flight.Stages);
-        var ahead = new AtcAhead(network.Atc, Plan?.Picked,
-            sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null, network.Areas, AirportAt);
+        var ahead = new AtcAhead(network.Atc, PlanFlown,
+            sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null, network.Areas, AirportAt, sample?.SimRate, GoesDown);
         // Without places the ATC ahead can't be told: the line says so, or is not there when the network never gives them.
         (_atc, _atcAt) = (network.Places == PlacesTold.Known ? ahead.View : null, now);
         if (network.Places == PlacesTold.CantTell) return;
         // Away has its own alerts: a station is not told twice. Nobody went away when the connection ended by itself.
         if (OffNetworkAway && AwayOf(flight) is { Unasked: false }) _atcWatch = null;
-        else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now, network.FreshFor);
+        else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now, network.FreshFor, RaisesNothing(now));
     }
 
     /// <summary>By the shipped file. One placed at exactly 0, 0 has a placeholder, not a place.</summary>
@@ -98,16 +103,13 @@ public sealed partial class FlightSession
         FlownOnNetwork is { } flight && !OffNetworkAway && !AsksToConnect(flight)
         && (!HasLanded(flight) || LoadedSample(now)?.GroundSpeedKt >= 1);
 
-    /// <summary>A critical phase holds the ask back. Taxiing in does not: there is no other time left to ask.</summary>
-    private bool HoldsAsk() => CriticalPhase.Holds(_detector?.Stage is FlightStage.TaxiIn ? null : _detector?.Stage, _sample, _departureAltitudeFt, _stageRules);
-
     /// <summary>False when there is no flight on the network to show it on, or no controller sent it. A SELCAL has no kind of sender.</summary>
     public bool MessageArrived(AtcSaid said, DateTimeOffset now)
     {
         if (FlownOnNetwork is null || (said.Kind != MessageKind.Selcal && !OnNetwork.Calls(said.From))) return false;
         var message = _messages.Add(said, now);
         var (title, body) = AtcMessages.Told(message);
-        Alerts.Raise(new(MessageAlert(message.N), ToastKind.AtcMessage, title, body, now));
+        Alerts.Raise(new(MessageAlert(message.N), ToastKind.AtcMessage, title, body, now, Loud: true));
         PruneMessages(now);
         return true;
     }

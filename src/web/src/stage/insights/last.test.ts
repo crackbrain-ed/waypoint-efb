@@ -153,7 +153,7 @@ test('the evening: every moment at its minute after Dispatch, the parts and thei
   // The page's line has said the usual minutes already.
   assert.doesNotMatch(slip(onlyGround()).parts.before.say, /of your last/);
   const away = slip(odd());
-  assert.deepEqual([away.parts.stand, away.moments[3].plan, away.parts.air.say], [null, null, "wayPoint doesn't know how air time compares with the plan. Where the flight was going is not known."]);
+  assert.deepEqual([away.parts.stand, away.moments[3].plan, away.parts.air.say], [{ name: 'On stand', say: "wayPoint doesn't know how late you were on stand. Where the flight was going is not known." }, null, "wayPoint doesn't know how air time compares with the plan. Where the flight was going is not known."]);
 });
 
 test('what was not recorded is said, and nothing is drawn over it', () => {

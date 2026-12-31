@@ -482,7 +482,7 @@ test('the last flights stand under the first screen: three rows, a finished one 
   Object.assign(judged.snapshot.recent![0], { ended: { kind: 'returned', airport: 'XEXB' } });
   const told = await openBefore(judged), says = told.page.all('.wl-app-shell__below li');
   assert.deepEqual(says.map((r) => !!r.querySelector('button')), [true, true, true]);
-  assert.match(says[0].textContent!, /Returned to XEXB/);
+  assert.match(says[0].textContent!, /Turned back to XEXB/);
   assert.match(says[1].textContent!, /Stopped in flight/);
   told.end();
   // Without flights the words stand in the empty part under the line, and nothing is under the page: it does not scroll.

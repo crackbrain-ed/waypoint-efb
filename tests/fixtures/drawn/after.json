@@ -66,6 +66,7 @@
   "head.route",
   "line.aircraft",
   "line.pitch",
+  "line.places",
   "line.position",
   "line.profile",
   "line.start",
@@ -175,6 +176,7 @@
   "fly.sessions",
   "fly.signIn",
   "head.time",
+  "line.whole",
   "lock.input",
   "more.cancel",
   "more.open",
@@ -204,8 +206,8 @@
   "Running now": []
  },
  "scenes": {
-  "pc": 179,
-  "device": 196,
+  "pc": 215,
+  "device": 232,
   "book": 3
  }
 }

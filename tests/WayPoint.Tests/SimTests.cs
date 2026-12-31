@@ -221,6 +221,80 @@ public class SampleAssemblerTests
     }
 }
 
+/// <summary>Where the aircraft stands, by the sim's own word.</summary>
+public class GroundReadsTests
+{
+    private static readonly (SimField Field, double Value, Func<SimSample, object?> Of, object Read)[] New =
+    [
+        (SimField.OnRunway, 1, s => s.OnRunway, true), (SimField.OnParkingSpot, 0, s => s.OnParkingSpot, false),
+        (SimField.PushbackAttached, 1, s => s.PushbackAttached, true), (SimField.PushbackState, 3, s => s.PushbackState, 3),
+        (SimField.ForwardSpeed, -2.5, s => s.ForwardSpeedKt, -2.5), (SimField.HeadingTrue, 274.6, s => s.HeadingTrueDeg, 274.6),
+        (SimField.Thrust1, 23.7, s => s.ThrustPct[0], 23.7), (SimField.Thrust2, 76, s => s.ThrustPct[1], 76d),
+        (SimField.Thrust3, 0, s => s.ThrustPct[2], 0d), (SimField.Thrust4, 101.5, s => s.ThrustPct[3], 101.5),
+    ];
+    public static TheoryData<SimField> Fields => new(New.Select(n => n.Field));
+
+    private static void Send(SampleAssembler a, double at)
+    {
+        foreach (var n in New) Assert.Null(a.Set(n.Field, n.Value, Support.At(at)));
+    }
+
+    /// <summary>One round of all that a round waits for, with the altimeter beside it.</summary>
+    private static SimSample Round(SampleAssembler a, double at)
+    {
+        a.Set(SimField.Altimeter, 1002, Support.At(at));
+        SimSample? done = null;
+        foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false, Peak: false })) done = a.Set(v.Field, 1, Support.At(at)) ?? done;
+        Assert.NotNull(done);
+        Assert.Equal((1d, 1d, true, 1002d), (done.Latitude, done.GroundSpeedKt, done.OnGround, done.AltimeterHpa));
+        return done;
+    }
+
+    private static void Reads(SimSample s, params SimField[] but) =>
+        Assert.All(New, n => Assert.Equal(but.Contains(n.Field) ? null : n.Read, n.Of(s)));
+
+    [Theory, MemberData(nameof(Fields))]
+    public void One_the_sim_refuses_costs_no_sample_and_no_other_value(SimField refused)
+    {
+        var a = new SampleAssembler();
+        Send(a, 0);
+        a.Reject(refused);
+        Reads(Round(a, 0), refused);
+        Send(a, 1);
+        Reads(Round(a, 1), refused);
+    }
+
+    [Fact]
+    public void One_the_sim_stopped_sending_and_one_of_the_flight_before_are_gone()
+    {
+        var a = new SampleAssembler();
+        Send(a, 0);
+        Reads(Round(a, 5));
+        Reads(Round(a, 5.1), [.. New.Select(n => n.Field)]);
+        Send(a, 6);
+        a.ClearBrake();
+        Reads(Round(a, 6), [.. New.Select(n => n.Field)]);
+    }
+
+    [Theory]
+    [InlineData(SimField.OnRunway, 2)]
+    [InlineData(SimField.OnParkingSpot, -1)]
+    [InlineData(SimField.PushbackAttached, 0.5)]
+    [InlineData(SimField.PushbackState, 4)]
+    [InlineData(SimField.PushbackState, -1)]
+    [InlineData(SimField.ForwardSpeed, 2001)]
+    [InlineData(SimField.ForwardSpeed, double.NaN)]
+    [InlineData(SimField.HeadingTrue, 361)]
+    [InlineData(SimField.Thrust4, -1)]
+    public void One_out_of_its_range_is_not_read_and_the_one_before_is_not_kept(SimField field, double value)
+    {
+        var a = new SampleAssembler();
+        Send(a, 0);
+        a.Set(field, value, Support.At(1));
+        Reads(Round(a, 1), field);
+    }
+}
+
 public class SimVariablesTests
 {
     [Fact]
@@ -229,7 +303,7 @@ public class SimVariablesTests
         var names = Support.Reads.All.Select(v => v.Name).ToList();
         foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED" })
             Assert.DoesNotContain(dead, names);
-        Assert.Equal(60, names.Count);
+        Assert.Equal(70, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
         var assembler = new SampleAssembler(Support.Declared);
         var at = DateTimeOffset.UnixEpoch;
@@ -290,18 +364,29 @@ public class SimVariablesTests
         Assert.Equal(
             [(SimField.Mach, "AIRSPEED MACH", "mach", 0d, 3d, false), (SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0d, 1d, true),
              (SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0d, 50d, false)],
-            SimVariables.All.SkipLast(9).TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+            SimVariables.All.SkipLast(19).TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
         Assert.Equal(
             [(SimField.Altimeter, "KOHLSMAN SETTING MB:1", "millibars", 870d, 1085d, true), (SimField.Pitch, "PLANE PITCH DEGREES", "degrees", -90d, 90d, true),
              (SimField.TimeOfDay, "ZULU TIME", "seconds", 0d, 86400d, true), (SimField.DayOfMonth, "ZULU DAY OF MONTH", "number", 1d, 31d, true),
              (SimField.MonthOfYear, "ZULU MONTH OF YEAR", "number", 1d, 12d, true), (SimField.Year, "ZULU YEAR", "number", 1d, 9999d, true),
              (SimField.AbsoluteTime, "ABSOLUTE TIME", "seconds", 1d, 315_537_897_599d, true)],
-            SimVariables.All.SkipLast(2).TakeLast(7).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+            SimVariables.All.SkipLast(12).TakeLast(7).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+        Assert.Equal(
+            [(SimField.OnRunway, "ON ANY RUNWAY", "bool", 0d, 1d, true), (SimField.OnParkingSpot, "ATC ON PARKING SPOT", "bool", 0d, 1d, true),
+             (SimField.PushbackAttached, "PUSHBACK ATTACHED", "bool", 0d, 1d, true), (SimField.PushbackState, "PUSHBACK STATE", "enum", 0d, 3d, true),
+             (SimField.ForwardSpeed, "VELOCITY BODY Z", "knots", -2000d, 2000d, true), (SimField.HeadingTrue, "PLANE HEADING DEGREES TRUE", "degrees", -360d, 360d, true)],
+            SimVariables.All.SkipLast(4).TakeLast(6).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+        Assert.Equal(
+            [(SimField.Thrust1, "TURB ENG N1:1", "percent", 0d, 200d, true), (SimField.Thrust2, "TURB ENG N1:2", "percent", 0d, 200d, true),
+             (SimField.Thrust3, "TURB ENG N1:3", "percent", 0d, 200d, true), (SimField.Thrust4, "TURB ENG N1:4", "percent", 0d, 200d, true)],
+            SimVariables.All.TakeLast(4).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
         Assert.Equal(("L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0d, 100d),
             Support.Declared.Single(v => v.Key == "gsx.cargo").Variable is var cargo ? (cargo.Name, cargo.Unit, cargo.Min, cargo.Max) : default);
         // No round waits for a declared one: they come after these.
         Assert.Equal([SimField.ParkingBrake, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot,
-                SimField.Altimeter, SimField.Pitch, SimField.TimeOfDay, SimField.DayOfMonth, SimField.MonthOfYear, SimField.Year, SimField.AbsoluteTime],
+                SimField.Altimeter, SimField.Pitch, SimField.TimeOfDay, SimField.DayOfMonth, SimField.MonthOfYear, SimField.Year, SimField.AbsoluteTime,
+                SimField.OnRunway, SimField.OnParkingSpot, SimField.PushbackAttached, SimField.PushbackState, SimField.ForwardSpeed, SimField.HeadingTrue,
+                SimField.Thrust1, SimField.Thrust2, SimField.Thrust3, SimField.Thrust4],
             SimVariables.All.Where(v => v.Optional).Select(v => v.Field));
         Assert.Equal(["gsx.refuel", "gsx.boarding", "gsx.boarded", "gsx.cargo", "gsx.catering", "gsx.pushback", "any2gsx.port", "a220-300.parkingBrakeSwitch", "a220-300.autopilotMaster", "fenix-a320.parkingBrakeSwitch"], Support.Declared.Select(v => v.Key));
         Assert.DoesNotContain(SimVariables.All, v => v.Peak && v.Field is SimField.Mach or SimField.Autopilot or SimField.FlapPositions);
@@ -422,6 +507,10 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
             Interlocked.Increment(ref Checks);
             if (Dead) throw new SimLinkLostException();
         }
+        /// <summary>The sim's side of a question about airports; it may throw.</summary>
+        public Action<AirportAsk>? OnAsk;
+        public void AskAirports(uint request) => OnAsk?.Invoke(new(request, AirportPart.Head, null));
+        public void AskAirport(uint request, AirportPart part, string ident) => OnAsk?.Invoke(new(request, part, ident));
         public void Dispose() => Disposed = true;
     }
 
@@ -471,6 +560,45 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
         var connected = Assert.IsType<SimConnected>(await Next());
         Assert.Equal(("MSFS 2024", SimStartedAt), (connected.SimName, connected.StartedAt!.Value));
         Assert.IsType<SimSampled>(await Next());
+    }
+
+    [Theory]
+    [InlineData("read")]
+    [InlineData("read, then a flight load")]
+    [InlineData("field refused")]
+    [InlineData("throws")]
+    [InlineData("rows without end")]
+    public async Task Whatever_the_airport_does_every_sample_comes_and_no_row_is_told(string how)
+    {
+        var (link, answers, sent, rounds) = (new Link(), new Queue<LinkAirport>(), 0, 50);
+        link.OnAsk = ask =>
+        {
+            if (how == "throws") throw new EntryPointNotFoundException();
+            if (how == "field refused" && ask.Ident is not null) answers.Enqueue(new LinkAirportRefused(null));
+            else foreach (var one in ExampleAirport.Answer(ask, points: 5_000).SkipLast(how == "rows without end" && ask.Part == AirportPart.Points ? 1 : 0)) answers.Enqueue(one);
+        };
+        void Round(Action<SimLinkMessage> deliver)
+        {
+            if (sent > 0) _clock.Advance(TimeSpan.FromSeconds(1));
+            while (answers.TryDequeue(out var one)) deliver(one);
+            foreach (var v in SimVariables.All.Where(v => v.Unit is not null)) deliver(new LinkValue(v.Field, v.Field == SimField.GroundSpeed ? 0 : 1));
+            if (how == "read, then a flight load" && sent == 25) deliver(new LinkFlightLoaded(false, false));
+            if (++sent == rounds) deliver(new LinkQuit());
+            else link.Script.Enqueue(Round);
+        }
+        link.Script.Enqueue(Round);
+        _factory.Links.Enqueue(link);
+        Start();
+        List<SimSignal> heard = [];
+        do heard.Add(await Next()); while (heard[^1] is not SimClosed);
+        Assert.Equal(rounds, heard.Count(h => h is SimSampled));
+        var maps = heard.OfType<SimAirports>().ToList();
+        int[] told = how switch { "read" => [1], "read, then a flight load" => [1, 0, 1], _ => [] };
+        Assert.Equal(told, maps.Select(m => m.Airports.Count));
+        Assert.All(maps.SelectMany(m => m.Airports), a => Assert.Equal(5_000, a.Points.Count));
+        Assert.All(heard.Zip(heard.Skip(1)).Where(h => h.First is SimFlightLoaded), h => Assert.Empty(Assert.IsType<SimAirports>(h.Second).Airports));
+        Assert.InRange(_log.Count, 0, 2);
+        Assert.DoesNotContain(_log, l => l.Contains("rejected") || l.Contains("broke"));
     }
 
     [Fact]

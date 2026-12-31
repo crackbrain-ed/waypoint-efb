@@ -42,6 +42,24 @@ public sealed record SimSample
 
     public bool? OnGround { get; init; }
 
+    /// <summary>The sim's own word for any runway under the aircraft. Not stored with the track.</summary>
+    public bool? OnRunway { get; init; }
+
+    /// <summary>On a stand, also while only rolling over one. Not stored with the track.</summary>
+    public bool? OnParkingSpot { get; init; }
+
+    /// <summary>A tug is attached. Not stored with the track.</summary>
+    public bool? PushbackAttached { get; init; }
+
+    /// <summary>3 is no pushback, and nothing else is to be read from it. Not stored with the track.</summary>
+    public int? PushbackState { get; init; }
+
+    /// <summary>Along the aircraft's own axis, minus is backwards. Not stored with the track.</summary>
+    public double? ForwardSpeedKt { get; init; }
+
+    /// <summary>Not stored with the track.</summary>
+    public double? HeadingTrueDeg { get; init; }
+
     /// <summary>
     /// True when a brake variable says "set". False only from the aircraft's own that said "set" before in this flight; the
     /// sim's own never says "released". Not stored with the track.
@@ -90,6 +108,16 @@ public sealed record SimSample
 
     /// <summary>Engines 1 to 4.</summary>
     public bool?[] EnginesRunning { get; init; } = new bool?[4];
+
+    /// <summary>N1 of engines 1 to 4. Not stored with the track.</summary>
+    public double?[] ThrustPct { get; init; } = new double?[4];
+
+    /// <summary>The least and the most of the engines that run; null when one of them is not read or stands at 0.</summary>
+    public (double Least, double Most)? Thrust()
+    {
+        var running = ThrustPct.Where((_, i) => EnginesRunning.ElementAtOrDefault(i) == true).ToList();
+        return running.Count > 0 && running.All(n => n > 0) ? (running.Min()!.Value, running.Max()!.Value) : null;
+    }
 }
 
 public static class Geo

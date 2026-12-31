@@ -1,4 +1,4 @@
-import type { AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { AnswerAsk, AnswerPageOf, AnswersView, FlightMoments, FlightPage, FlightSetView, QuestionId, Seen, BackupNotice, GoingPress, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, NotifyWhere, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -153,6 +153,7 @@ export const postKeepOpen = (round: number) => post<Snapshot>('/api/closing/keep
 
 /** "Leave it to me", for the countdown that was shown. */
 export const postLeave = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/pegasus/leave`, { round });
+export const postEmergency = (flightId: string, on: boolean) => post<Snapshot>(`/api/flights/${flightId}/emergency/${on ? 'on' : 'off'}`);
 export const postStopVPilot = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stop`, { round });
 /** The same, by the role of the program that connects: the pages name no product. */
 export const postStopClient = postStopVPilot;
@@ -336,6 +337,9 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   }
   return post<Snapshot>(`${flight}/asks/${what.ask}/${what.type}`);
 }
+
+/** What the pilot says of the way. A yes and a no name the question they answer by its airport and time. */
+export const postGoing = (flightId: string, press: GoingPress, airport: string, at: string | null) => post<Snapshot>(`/api/flights/${flightId}/going/${press}`, { airport, at });
 
 export interface AppChoice { id: string; name: string }
 

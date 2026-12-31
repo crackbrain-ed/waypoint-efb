@@ -1,7 +1,12 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using WayPoint.Core.Airports;
+using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
+using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using WayPoint.Tests.Plugins;
 
 namespace WayPoint.Tests.Net;
 
@@ -64,6 +69,8 @@ public sealed class ReturnedFlightTests
         // Two minutes within 300 ft: what looks like a cruise and is none.
         var level = Between(all, "10:30:19", "10:32:19").Select(r => r.Sample.AltitudeFt!.Value).ToList();
         Assert.InRange(level.Max() - level.Min(), 0, 300);
+        var detector = new WayPoint.Core.Stages.StageDetector(new());
+        Assert.DoesNotContain(WayPoint.Core.Stages.FlightStage.Cruise, all.SelectMany(r => detector.Process(r.At, r.Sample, false)).Select(c => c.Stage));
         var down = Between(all, "10:32:17", "10:34:11").Select(r => r.Sample.AltitudeFt!.Value).ToList();
         Assert.All(down.Zip(down.Skip(1)), p => Assert.True(p.Second < p.First));
     }
@@ -131,6 +138,51 @@ public sealed class ReturnedFlightTests
             Assert.True(Math.Abs(climbed - p.Told) < 300, $"{p.First.At:HH:mm:ss}: climbs {climbed:0} ft/min, says {p.Told:0}");
         });
     }
+
+    [Theory]
+    [InlineData(Back, 0, "Climb Runway 09 XEXA, TaxiIn Runway 27 XEXA")]
+    [InlineData(On, 0, "Climb Runway 09 XEXA, TaxiIn Runway 09 XEXB")]
+    // The scenery has its runways elsewhere than the list: beside them by 700 ft.
+    [InlineData(On, 0.002, "")]
+    public void Where_no_place_is_read_the_way_on_the_ground_names_the_end_used_and_no_score_reads_it(string name, double beside, string kept)
+    {
+        using var folder = new TempFolder();
+        using var store = QuickStore.Open(folder.Db);
+        FlightSession Session() => new(new FlightRecorder(store), new(), new(), plugins: SimBriefPlugged.Quiet) { Runways = List(name, beside) };
+        var session = Session();
+        var shown = "";
+        foreach (var signal in Signals(name))
+        {
+            session.Handle(signal);
+            session.Tick(signal.At);
+            if (session.Snapshot(signal.At).Flight?.KeptPlaces is { } now) shown = string.Join(", ", now.Select(p => $"{p.Stage} {p.Name} {p.Airport}"));
+        }
+        var (id, end) = (session.FlightId!, Signals(name)[^1].At);
+        session.Shutdown(end);
+        Assert.Equal((kept, kept), (shown, string.Join(", ", store.Load(id)!.PlacesKept().Select(p => $"{p.Row.Stage} {p.Place.Name} {p.Place.Airport}"))));
+
+        string Debrief(bool told)
+        {
+            var debrief = Session().Debrief(id, end).Debrief!;
+            Assert.Equal(told, debrief.KeptPlaces is not null);
+            return JsonSerializer.Serialize(debrief with { KeptPlaces = null }, Snapshot.Json);
+        }
+        var with = Debrief(kept != "");
+        using (var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={folder.Db};Pooling=False"))
+        {
+            db.Open();
+            using var forget = db.CreateCommand();
+            forget.CommandText = "UPDATE flights SET detector_state = json_remove(detector_state, '$.Places')";
+            forget.ExecuteNonQuery();
+        }
+        Assert.Equal(with, Debrief(false));
+    }
+
+    private static RunwayDirectory List(string name, double beside) => RunwayDirectoryTests.Read([.. Head(name).GetProperty("airports").EnumerateArray().Select(a =>
+    {
+        var ends = a.GetProperty("runways").EnumerateArray().Select(r => (Name: r.GetProperty("name").GetString(), Lat: r.GetProperty("lat").GetDouble() + beside, Lon: r.GetProperty("lon").GetDouble())).ToList();
+        return FormattableString.Invariant($"{a.GetProperty("airport").GetString()}\t10950\t150\tASP\t{ends[0].Name}\t{ends[0].Lat}\t{ends[0].Lon}\t90\t\t{ends[1].Name}\t{ends[1].Lat}\t{ends[1].Lon}\t270\t");
+    })]);
 
     [Theory]
     [InlineData(Back)]

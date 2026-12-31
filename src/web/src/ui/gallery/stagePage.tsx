@@ -3,16 +3,17 @@ import { flushSync } from 'react-dom';
 import { Button } from '../base/Button.tsx';
 import { LeadValue } from '../base/LeadValue.tsx';
 import { MoreList, type MoreRow } from '../base/MoreList.tsx';
-import type { SentenceProps } from '../base/Sentence.tsx';
+import { Sentence, type SentenceProps } from '../base/Sentence.tsx';
 import { hasPresses, StepNote, type StepPress } from '../base/StepNote.tsx';
 import { Value, type ValueProps } from '../base/Value.tsx';
 import { ValueGrid } from '../base/ValueGrid.tsx';
 import type { StripApp } from '../data/AppStrip.tsx';
 import { EventLine, type EventLineProps } from '../data/EventLine.tsx';
-import type { LinePicture } from '../line/geometry.ts';
-import { Line, type LineProps } from '../line/Line.tsx';
+import { wholeOf, type LinePicture } from '../line/geometry.ts';
+import { Line, LineViews, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
 import { Menu } from '../overlay/Menu.tsx';
+import { WhereTo } from '../form/WhereTo.tsx';
 import { Popover } from '../overlay/Popover.tsx';
 import { useLowPhone, useOutsInMenu, useSmallPc } from '../lib/phone.ts';
 import { AppShell } from '../shell/AppShell.tsx';
@@ -40,10 +41,14 @@ export interface Drawn {
   places: Place[];
   header: { callsign?: string; from: string; to: string; meta: string; clock: string; old: boolean };
   net: NetStateProps;
+  /** How the flight goes, where that is not as planned. */
+  sign?: { icon: string; text: string; tone: string };
   sentence: (Omit<SentenceProps, 'children'> & { words: string; ends?: boolean }) | null;
   lead?: ValueProps & { word?: boolean };
   /** The action of the step in front, its small steps under their stop in a wide window and on a phone, and what moves on the line. */
   act?: string;
+  /** Between the stands: the words over the line keep their places from stage to stage. */
+  flying?: boolean;
   steps?: Record<'wide' | 'phone', UnderStop | null> & { /** On a small PC, where it is another list. */ small?: UnderStop | null };
   /** The signs of the apps under Launch. */
   apps?: StripApp[];
@@ -51,6 +56,8 @@ export interface Drawn {
   route?: number;
   values: ValueProps[];
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled?: boolean; opens?: boolean }[];
+  /** The answers beside a question whether the flight goes back or elsewhere. */
+  going?: { words: string; presses: { press: string; label: string }[]; where?: { label: string; codes: string[]; names: string[] }; typed?: string; unknown?: NonNullable<Drawn['sentence']> };
   /** The press that stops the flight while Dispatch runs, after the others. */
   stop?: NotePress;
   /** What stands with the sentence. */
@@ -116,12 +123,12 @@ const under = ({ presses = [], ofp }: Shown, clear?: Drawn['clear'] | null) => (
 
 /** Takes the small steps away, and gives them back. */
 let bare: ((on: boolean) => void) | null = null;
-export function StagePage({ drawn: whole }: { drawn: Drawn }) {
+export function StagePage({ drawn: whole, unknown, looks = false }: { drawn: Drawn; unknown?: boolean; /** At the whole flight. */ looks?: boolean }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around, notes, note } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note, going } = drawn;
   const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
-  const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
+  const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground), tight = !!steps?.wide || !!questions || (phone && !!act && !!atc);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
@@ -134,21 +141,23 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const low = useLowPhone(), smallPc = useSmallPc(), one = note && noted(note, phone, stop), links = one && [...one.outs.on, ...one.outs.without, ...one.outs.stop], apart = questions && !low && stop ? [{ kind: 'link' as const, ...stop }] : [];
   const waiting = !!act && !moves?.work && !!(note?.filled ?? questions?.some((q) => q.note.filled));
   const actions = one ? [...(hasPresses(one, phone) ? [<StepNote key="presses" {...one} part="presses" />] : []), ...(sentence || phone ? [] : links!.map((b) => pressed({ kind: 'link', ...b })))] : [...buttons, ...apart].map(pressed);
-  const nodes = line.nodes.map((n) => ({ ...n, press: { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
+  const all = wholeOf(line), views = all ? <span><LineViews leg={looks} words={{ label: 'Line as', phase: 'Phase', leg: 'Leg' }} onPick={nothing} /></span> : flying && line.heights.length > 0 ? null : undefined;
+  const nodes = line.nodes.map((n) => ({ ...n, press: stops[n.id] && { id: 'more.stop', open: open?.id === `stop ${n.id}`, run: (from: HTMLElement, crowd: readonly string[]) => { opener.current = from; stopped(n.id, crowd); } } }));
+  const asked = sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />;
   return (
     <div className="wl-root" data-act={act}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...over} />}
-        header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
+        header={<Header {...header} sign={sign && { ...sign, ...(sign.tone === 'wrong' ? { wire: 'emg.sign', press: 'emg.sign' } : { wire: 'going.sign', press: 'going.sign' }), open: false, onPress: nothing }} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
-          tight: !!steps?.wide || !!questions || (phone && !!atc && !!note),
+          sentence: going ? <><div className="wl-page-fly__ask" data-ask="going" data-many={!!going.where || undefined}><div>{asked}</div><div className="wl-page-fly__answers" role="group" aria-label={going.words}>{going.where && <div><WhereTo small hint="where?" label="Where to" press="going.other" value={(unknown && going.typed) || ''} onCode={nothing} onChange={nothing} ideas={{ ...going.where, press: 'going.yes', name: (code) => going.where!.names[going.where!.codes.indexOf(code)] }} /></div>}{going.presses.map((b) => <Button key={b.press} kind="quiet" press={b.press} onPress={nothing}>{b.label}</Button>)}</div></div>{unknown && going.unknown && <div className="wl-page-fly__no"><Sentence {...said(going.unknown, phone)} /></div>}</> : asked, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
+          tight, flying, network: net.state !== 'offline' && !(phone && calls),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
-          atc: atc && <Value {...opens(atc)} call />,
-          next: next && <Value wire="atc.next" next={next} />,
+          atc: atc && <Value {...opens(atc)} call whole={!tight} />,
+          next: next && <Value wire="atc.next" whole={!tight} next={next} />,
           actions: actions.length > 0 && actions,
-          line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(phone ? steps?.phone : (smallPc && steps?.small) || steps?.wide)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
+          line: <Line model={{ ...line, nodes }} look={looks ? all : null} views={views} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(phone ? steps?.phone : (smallPc && steps?.small) || steps?.wide)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && waiting) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),
           ...(around.time && shown.length === 2 && { between: <div data-v="more.flightTime"><Between time={around.time} tag="plan" /></div> }),
           ...(shown.length > 0 && {
@@ -222,6 +231,34 @@ function pressedOnce(): string[] {
 /** Beside its presses a question keeps room to be read: no column of single words. */
 const roomless = (): string[] => (innerWidth <= 700 ? [] : [...document.querySelectorAll('.wl-app-shell__ask .wl-sentence__words')].filter((e) => e.getBoundingClientRect().width < 180 && e.getClientRects()[0].height > 60).map((e) => `"${e.textContent!.slice(0, 30)}" has no room beside its presses`));
 
+/** The choice of the view covers nothing of the line, nothing lies over it, and on a phone each option has a finger's room. */
+function viewsClear(): string[] {
+  const choice = document.querySelector('.wl-line__views .wl-choice')?.getBoundingClientRect(), wrong: string[] = [];
+  if (!choice) return [];
+  for (const e of document.querySelectorAll('.wl-line text, .wl-line-node circle, .wl-line .wl-aircraft, .wl-wind-arrow__body, .wl-line__steps')) {
+    const { left, right, top, bottom } = e.getBoundingClientRect();
+    if (right > choice.left && left < choice.right && bottom > choice.top + 1 && top < choice.bottom - 1) wrong.push(`the choice of the view covers "${e.textContent!.trim() || e.getAttribute('class')}"`);
+  }
+  // What each takes from a finger, with the room around it that is not drawn.
+  const reach = (e: Element) => { const { left, right, top, bottom } = e.getBoundingClientRect(), more = getComputedStyle(e, '::after'), by = (side: string) => (more.content === 'none' || more.position !== 'absolute' ? 0 : Math.min(0, parseFloat(more.getPropertyValue(side)) || 0)); return { left: left + by('left'), right: right - by('right'), top: top + by('top'), bottom: bottom - by('bottom') }; };
+  const own = [...document.querySelectorAll('.wl-line__views [role="radio"]')].map(reach);
+  for (const e of document.querySelectorAll('main :is(button, a, input, summary, [role="button"])')) {
+    const box = reach(e), over = Math.max(...own.map((o) => (o.left < box.right - 1 && o.right > box.left + 1 ? Math.min(o.bottom, box.bottom) - Math.max(o.top, box.top) : 0)));
+    if (!e.closest('.wl-line__views, [role="dialog"]') && box.right > box.left && over > 1) wrong.push(`the choice of the view takes ${Math.round(over)} px of "${e.getAttribute('aria-label') ?? e.textContent}"`);
+  }
+  for (const option of document.querySelectorAll('.wl-line__views [role="radio"]')) {
+    const { left, width, top, bottom } = option.getBoundingClientRect(), hits = (y: number) => option.contains(document.elementFromPoint(left + width / 2, y));
+    // In a low window the page is scrolled to it.
+    if (bottom + 14 > document.querySelector('.wl-app-shell__stage')!.getBoundingClientRect().bottom) continue;
+    let [up, down] = [(top + bottom) / 2, (top + bottom) / 2];
+    if (!hits(up)) { wrong.push(`"${option.textContent}" is covered`); continue; }
+    while (hits(up - 1)) up--;
+    while (hits(down + 1)) down++;
+    if (down - up + 1 < (innerWidth <= 700 ? 48 : 44)) wrong.push(`"${option.textContent}" has only ${down - up + 1} px for a finger`);
+  }
+  return wrong;
+}
+
 /** The page as it stands, for every stage. */
 export function checkStage(): string[] {
   const wrong = [...shell('cruise', false), ...measure()], tops = (selector: string) => [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
@@ -235,7 +272,7 @@ export function checkStage(): string[] {
   const values = tops('.wl-app-shell__values')[0], said = tops('.wl-app-shell__said')[0], figure = tops('.wl-lead-value')[0];
   if (values && said && figure && said.top - Math.max(values.bottom, figure.bottom) < 12) wrong.push('the sentence stands tight under the values');
   if (document.querySelector('.wl-app-shell__foot') && !document.querySelector('.wl-weather-block')) wrong.push('a foot without content takes room');
-  wrong.push(...valuesCut(), ...pressedOnce(), ...roomless(), ...footApart(), ...readable(), ...arrowsSeen());
+  wrong.push(...valuesCut(), ...pressedOnce(), ...roomless(), ...footApart(), ...viewsClear(), ...readable(), ...arrowsSeen());
   for (const word of document.querySelectorAll('.wl-digits__word')) if (parseFloat(getComputedStyle(word).fontSize) > 14) wrong.push('"about" is as large as the time');
   return wrong;
 }

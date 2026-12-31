@@ -10,7 +10,7 @@ import { measuredBy } from './measured.ts';
 import { EVENING_AIM } from './measures.ts';
 import { STEPS as STEP_NAMES } from './slip.ts';
 
-export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not kept before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: 'The end of a service was not read.', notWhole: 'No service was read from start to end.', fact: 'Dispatch to off blocks counts in no score.' };
+export const words = { last: 'Last evening', caught: 'What the checks caught', none: 'No flight from Dispatch to off blocks yet.', open: 'Open this flight', notKept: 'Not recorded before 1.0.16.', notRead: 'No service was read on this evening.', noEnd: 'The end of a service was not read.', notWhole: 'No service was read from start to end.', fact: 'Dispatch to off blocks counts in no score.' };
 export const lineWords = { head: ['Part', 'Time'] as [string, string], signs: { ...PIECE_WORDS, mark: 'A newer plan read' } };
 export const stepWords = { label: 'The steps from Dispatch to off blocks', sign: 'the middle' };
 export const dotWords = { form: 'dots' as const, lines: true, head: ['Evening', 'Dispatch to off blocks'] as [string, string], usual: 'The middle of the last 5', none: 'Not yet: it needs five evenings', signs: { in: 'an evening', newest: 'the last one', usual: 'the middle of the last 5' } };

@@ -11,6 +11,8 @@ public enum SimField
     Mach, Autopilot, FlapPositions,
     Altimeter, Pitch, TimeOfDay, DayOfMonth, MonthOfYear, Year, AbsoluteTime,
     TouchdownLatitude, TouchdownLongitude,
+    OnRunway, OnParkingSpot, PushbackAttached, PushbackState, ForwardSpeed, HeadingTrue,
+    Thrust1, Thrust2, Thrust3, Thrust4,
 }
 
 /// <param name="Unit">Null for a text variable.</param>
@@ -83,6 +85,20 @@ public static class SimVariables
         // Until a landing they hold the place of an earlier one.
         new(SimField.TouchdownLatitude, "PLANE TOUCHDOWN LATITUDE", "degrees", -90, 90),
         new(SimField.TouchdownLongitude, "PLANE TOUCHDOWN LONGITUDE", "degrees", -180, 180),
+        new(SimField.OnRunway, "ON ANY RUNWAY", "bool", 0, 1, true),
+        // 1 also while the aircraft rolls over a stand.
+        new(SimField.OnParkingSpot, "ATC ON PARKING SPOT", "bool", 0, 1, true),
+        new(SimField.PushbackAttached, "PUSHBACK ATTACHED", "bool", 0, 1, true),
+        // 3 is no pushback. The others change back and forth during one push, so only 3 or not 3 says anything.
+        new(SimField.PushbackState, "PUSHBACK STATE", "enum", 0, 3, true),
+        // Along the aircraft's own axis: minus is backwards.
+        new(SimField.ForwardSpeed, "VELOCITY BODY Z", "knots", -2000, 2000, true),
+        new(SimField.HeadingTrue, "PLANE HEADING DEGREES TRUE", "degrees", -360, 360, true),
+        // The fan of a jet, the gas generator of a turboprop, which idles far higher. Some aircraft leave it at 0.
+        new(SimField.Thrust1, "TURB ENG N1:1", "percent", 0, 200, true),
+        new(SimField.Thrust2, "TURB ENG N1:2", "percent", 0, 200, true),
+        new(SimField.Thrust3, "TURB ENG N1:3", "percent", 0, 200, true),
+        new(SimField.Thrust4, "TURB ENG N1:4", "percent", 0, 200, true),
     ];
 
     /// <summary>

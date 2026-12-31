@@ -9,7 +9,7 @@ const steps = (minutes: (number | null)[], middles: (number | null)[], under?: s
 const none = [null, null, null, null, null];
 const VIEWS: Record<string, [name: string, rows: EveningStep[]][]> = {
   middles: [['with a middle, one at the end and one at the start', steps([6, 5, 31, 8, 14], [0, 7, 19, 8, 40], 'Boarding 18 min, fuel 9, catering 12. They overlap.')]],
-  few: [['one step without a middle, and one that can\'t be told', steps([6, 11, null, 6, 0], [5, null, null, 7, 4], 'Not kept before 1.0.16.')]],
+  few: [['one step without a middle, and one that can\'t be told', steps([6, 11, null, 6, 0], [5, null, null, 7, 4], 'Not recorded before 1.0.16.')]],
   none: [['no middle yet', steps([2, 1, 0, 1, 1], none)]],
 };
 export const views = Object.keys(VIEWS), stillAlike = true;

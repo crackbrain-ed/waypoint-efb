@@ -10,8 +10,9 @@ import { debriefTop, type DebriefTop } from '../../stage/debrief/debrief.ts';
 import { freeAt, slotsOf, type Slot } from '../../stage/debrief/held.ts';
 import { measured } from '../../stage/insights/measured.ts';
 import { seenTimes } from '../../stage/debrief/path.ts';
+import { legTo } from '../../stage/leg.ts';
 import { offlineAt } from '../../stage/offline.ts';
-import { nowOf } from '../../stage/model.ts';
+import { momentOf, nowOf } from '../../stage/model.ts';
 import type { Debrief as Recorded, MuteTopic } from '../../state.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -19,6 +20,7 @@ import { LeadValue } from '../../ui/base/LeadValue.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { Value, type ValueProps } from '../../ui/base/Value.tsx';
 import { ValueGrid } from '../../ui/base/ValueGrid.tsx';
+import { endOfLine } from '../../ui/line/geometry.ts';
 import { Line } from '../../ui/line/Line.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { DebriefRows } from '../../ui/lib/debrief.tsx';
@@ -37,8 +39,6 @@ import type { PageProps } from '../registry.ts';
 import { drawSentence, useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
 
 export const BACK = 'Back';
-/** The steps of the report and of the disconnect hang under the landing. */
-const HANGS = 'ld';
 /** Every press of this page whose refusal is said in the place of its sentence. */
 const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'deb.mute', 'deb.compare'];
 /** Done was refused because the report is open: the page asks, and that is the answer. */
@@ -128,14 +128,14 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   const more = useMore(listed, words.length > 0 && (asksOnce ? <div className="wl-page-around__sure"><p>It can't be taken back.</p><Button kind="quiet" press="dis.again" onPress={() => setSure(null)}>Go back</Button>{button(asksOnce, 'quiet')}</div>
     : <>{words.map((b) => (phone && b.again ? <Button kind="quiet" icon={b.icon ?? undefined} press={b.press} disabled={b.disabled} onPress={() => setSure(b.press)} key={b.press}>{b.label}</Button> : button(b, 'quiet')))}</>));
   const drawing = { ...top, atc: null, calls: false, clear: null, activity: null, stage: 'onStand' as const };
-  const online = useNet(drawing, place, actions), around = useAround({ told: top.told, lost, still, actions }, drawing), plane = useAircraftDrawing(picture.model.aircraft.type), { nodes } = picture.model;
+  const online = useNet(drawing, place, actions), around = useAround({ told: top.told, lost, still, actions }, drawing), plane = useAircraftDrawing(picture.model.aircraft.type), { nodes, hangs } = endOfLine(picture.model.nodes, phone), moment = own ? momentOf(top.told, 'onStand', picture.model) : null;
   const props = values.map((v) => ({ lead: v.lead, ...wholly(valueProps(v, now, lost)), more: more.of(v) })), lead = props.find((p) => p.lead);
   const pressed = (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = buttons[kind]; return b && may(b.press as SentId, place) ? [button(b, kind)] : []; });
   const mute = async (topic: MuteTopic, forGood: boolean) => { const went = await actions.press('deb.mute', { topic, forGood }); if (went.end === 'done') { const { title, body } = muted(topic, forGood); show({ icon: 'mute', title, body }); again(); } };
   const compare = async () => { const went = await actions.press('deb.compare', { flight }); if (went.end === 'done') again(); };
   // A name that is not known yet comes once the core has answered.
   const nameOf = useNames(), dep = debrief?.start?.from ?? null, arr = debrief?.start?.to ?? null;
-  const { figures } = top, below = useMemo(() => debrief && belowOf(debrief, figures), [debrief, figures]);
+  const { figures } = top, slewAbove = !!top.questions?.some((q) => q.key === 'slew'), below = useMemo(() => debrief && belowOf(debrief, figures, slewAbove), [debrief, figures, slewAbove]);
   const stand = (slots ?? questions?.map((q): Slot => ({ key: q.key, q, gone: null })))?.map(({ key, q, gone }) => {
     const words = q && <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, mine = (gone?.q ?? q)?.presses.filter((b) => may(b.press as SentId, place)) ?? [];
     return { key, name: q?.sentence.text ?? '', sentence: gone ? <div className="wl-page-around__held"><div className="wl-page-around__held-was" aria-hidden="true">{drawSentence(gone.q.sentence, true)}</div><div className="wl-page-around__held-now">{words}</div></div> : words,
@@ -155,8 +155,9 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
           asks: stand,
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           actions: own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
-          line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
-            steps={top.steps && { under: HANGS, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
+          moment,
+          line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment ?? { flight, stage: 'kept' }} look={legTo(nodes, more.at)}
+            steps={top.steps && { under: hangs, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,
           below: debrief && below && <DebriefRows below={below} approach={debrief} approachWords={approachWords} ends={{ from: dep, to: arr }} names={{ from: dep && nameOf(dep), to: arr && nameOf(arr) }} words={headings} measured={measured}
             read={(at) => readAt(debrief, below.path.chart, at)} busy={busy} lost={lost} onMute={(topic, forGood) => void mute(topic as MuteTopic, forGood)} onCompare={() => void compare()} />,
         }} />

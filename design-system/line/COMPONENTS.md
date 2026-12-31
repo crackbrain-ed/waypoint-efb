@@ -348,7 +348,7 @@ States: plain, caution. Where: all pages.
 
 ### Line
 
-The whole flight as one line, from Book to the gate at the arrival. Use it once on the Fly page. Not as a progress bar for something else.
+The whole flight as one line, from Book to the stand at the arrival. Use it once on the Fly page. Not as a progress bar for something else.
 
 States: flown, flown offline, ATC online ahead, no ATC seen ahead, not known. Where: Fly.
 
@@ -578,7 +578,7 @@ States: online, none seen, not known, no flight. Where: Logbook.
 
 One evening from Dispatch to on stand, yours under the plan. Use it for one flight, to show where it left its plan. Its parts are pressed. Not for the steps before off blocks; that is the EveningLine.
 
-States: a part filled, what stood out as a stretch or a point on the way, the wind on the way, rough air told and met, ATC online, the aircraft at a minute with what was so there, a part opened, nothing pressed, not known. Where: Logbook.
+States: a part marked, a part too short for its words, a part without its end, what stood out as a stretch or a point on the way, the wind on the way, rough air told and met, ATC online, the aircraft at a minute with what was so there, a part opened, nothing pressed, not known. Where: Logbook.
 
 ### UsualStrip
 
@@ -672,9 +672,9 @@ States: with a name, without, with a second line. Where: Fly.
 
 ### WhereTo
 
-The route in large, with a field in the place of where to. Use it on the first screen, until a flight is chosen. Not for a second airport field in the form.
+The route in large, with a field in the place of where to. Use it on the first screen, until a flight is chosen, and small beside the question whether the flight goes to another airport. Not for a second airport field in the form.
 
-States: empty, being typed, with airports to press. Where: Fly.
+States: empty, being typed, with airports to press, small. Where: Fly.
 
 ### SetBy
 

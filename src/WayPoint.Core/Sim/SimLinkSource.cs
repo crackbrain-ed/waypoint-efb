@@ -83,6 +83,8 @@ public sealed class SimLinkSource(ISimLinkFactory factory, Func<SimReadList> rea
     private void Serve(ISimLink link, SimReadList variables, ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
         var assembler = new SampleAssembler(variables.Declared, counts: Counts);
+        var airports = new AirportReader(log);
+        var told = airports.Airports;
         var lastSample = clock.GetUtcNow();
         var lastCheck = lastSample;
         var quit = false;
@@ -114,17 +116,39 @@ public sealed class SimLinkSource(ISimLinkFactory factory, Func<SimReadList> rea
                     {
                         assembler.ClearAtc();
                         assembler.ClearBrake();
+                        airports.Forget();
                     }
                     signal = new SimFlightLoaded(now, m.IsMainMenu, m.Initial); break;
+                case LinkAirport m: airports.Take(m); break;
                 case LinkQuit: quit = true; break;
             }
             if (signal is not null) sink.TryWrite(signal);
+            if (signal is SimSampled read) airports.Sampled(read.Sample);
+            if (ReferenceEquals(told, airports.Airports)) return;
+            told = airports.Airports;
+            sink.TryWrite(new SimAirports(now, told));
+        }
+
+        void Ask(AirportAsk ask)
+        {
+            try
+            {
+                if (ask.Ident is { } ident) link.AskAirport(ask.Request, ask.Part, ident);
+                else link.AskAirports(ask.Request);
+            }
+            // An older sim may lack the call. A link that is lost says so at the next pump.
+            catch (Exception e)
+            {
+                airports.GiveUp();
+                log?.Invoke($"The sim can't be asked for airports: {e.GetType().Name}.");
+            }
         }
 
         while (!quit && !ct.IsCancellationRequested)
         {
             link.Pump(timing.PumpWait, Deliver);
             var now = clock.GetUtcNow();
+            if (!quit && airports.Next(now) is { } ask) Ask(ask);
             if (now - lastSample >= timing.SilenceBeforeCheck && now - lastCheck >= timing.CheckInterval)
             {
                 lastCheck = now;

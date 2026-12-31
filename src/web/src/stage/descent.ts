@@ -3,7 +3,7 @@ import type { Snapshot } from '../state.ts';
 import { formatNumber } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { drawingOf, NO_LEVEL } from './drawing.ts';
-import { airPlace, DOWN } from './linePlace.ts';
+import { airPlace } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { airList, flaps, planRow, planWeight, threeDegrees } from './more.ts';
 import { inUse, runway, runwayAside } from './runway.ts';
@@ -28,7 +28,7 @@ function down(s: Snapshot, page: Page, title: string, says: StageSentence | null
     says: [says], none: NO_LEVEL,
     list: airList(s, page, title, { more: [...(first?.wire === 'air.run' || alone ? [] : runwayAside(s, page, 'to')), ...(three && !rate ? threeDegrees(s, page) : []), ...flaps(s, page), ...planRow('more.fuel.landing', 'Landing fuel', planWeight(s, live.planLandingFuel(s))), ...planRow('more.alternate', 'Alternate', live.plan(s)?.alternate)] }),
     values: [first, level(s, page, true), airspeed(s, page), groundSpeed(s, page), wind(s, page), rate, landing(s, page), alone],
-    place: airPlace(s, page, 'descent'), shape: { camera: DOWN, points: 'level', along: live.track(s) ?? null },
+    place: airPlace(s, page, 'descent'), shape: { points: 'level', along: live.track(s) ?? null },
   });
 }
 export const descent = (s: Snapshot, page: Page): StageDrawing => down(s, page, 'Descent', againstPlan(s, page), false);

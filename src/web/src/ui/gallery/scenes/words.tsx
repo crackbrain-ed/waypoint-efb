@@ -27,7 +27,7 @@ const DRAWN: Record<string, (good: string[]) => ReactNode> = {
   pressed: each({ tone: 'working', icon: 'hourglass' }),
   waiting: each({ tone: 'working', icon: 'hourglass' }),
   success: each({ icon: 'check' }),
-  question: (good) => good.map((text, i) => (text.endsWith('?') ? <StepNote tone="turn" icon="hand" tag="Your turn" filled={good[i + 1] && !good[i + 1].endsWith('?') ? { label: good[i + 1], ...on } : null} key={text}>{text}</StepNote> : null)),
+  question: (good) => good.map((text, i) => (text === 'Yes' || text === 'No' ? <Button kind="quiet" {...on} key={text}>{text}</Button> : text.endsWith('?') ? <StepNote tone="turn" icon="hand" tag="Your turn" filled={good[i + 1] && !/\?$|^(Yes|No)$/.test(good[i + 1]) ? { label: good[i + 1], ...on } : null} key={text}>{text}</StepNote> : null)),
   confirm: ([title, text, act, keep]) => <Dialog title={title} actions={[{ text: act, press: 'act', danger: true, onPress: on.onPress }, { text: keep, press: 'keep', main: true, onPress: on.onPress }]}>{text}</Dialog>,
   caution: each({ tone: 'caution', icon: 'needs-you' }),
   warning: ([title, act]) => <><Sentence tone="caution" icon="gauge" second={act}>{title}</Sentence><WindowsNote app="wayPoint" title={title} body={act} when="10:24" buttons={[]} label={title} /></>,

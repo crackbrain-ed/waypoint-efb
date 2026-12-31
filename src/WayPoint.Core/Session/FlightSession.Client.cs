@@ -47,7 +47,7 @@ public sealed partial class FlightSession
     /// <summary>The held flight's connect and disconnect, or null while wayPoint is to make neither.</summary>
     private ClientHandling? Connecting()
     {
-        if (_rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (EmergencyOn || _rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !On.Online || OnNetwork.Roles is null) return null;
         // Off the network, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
@@ -108,7 +108,7 @@ public sealed partial class FlightSession
         if (_stillConnected is { } still && (link is ClientState.None || Ended(link, still))) _stillConnected = null;
         if (_connectsYet is { } late && ClientHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
         FollowAtc(link, now);
-        if (ClientTakenOff && _away.Send is not null) AwayByHand();
+        if ((ClientTakenOff || EmergencyOn) && _away.Send is not null) AwayByHand();
         var command = AwayTurn(link, now);
         NoteStretch(link, now);
         if (command is { } asked) return (_flight!.Id, asked);
@@ -163,6 +163,7 @@ public sealed partial class FlightSession
     /// <summary>A disconnect ends only with the switch or the tick; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
     public bool StillWants(string flightId, bool connect, (string? Id, string? Callsign, string? Type) of)
     {
+        if (EmergencyOn) return false;
         if (!ConnectsForMe || !connect) return ConnectsForMe;
         if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != flightId || PlanNow != of) return false;
         return AwayOf(flight) is { } away ? away.BackAt is not null : Plan?.StateOf(AskId.Connect) is null or "open";
@@ -216,7 +217,7 @@ public sealed partial class FlightSession
         ClientCommand? command = null;
         var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
         (_flownOff, _stillConnected) = (null, null);
-        if (disconnect && ToDisconnect(link) is { } handling)
+        if (disconnect && !EmergencyOn && ToDisconnect(link) is { } handling)
         {
             command = handling.DisconnectNow(at);
             if (!ClientUsed(flight, false, now))

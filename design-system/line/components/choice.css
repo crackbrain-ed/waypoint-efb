@@ -18,7 +18,8 @@
   .wl-choice--small { position: relative; }
   .wl-choice--small .wl-choice__option { position: relative; min-height: 0; padding: 0 var(--wl-space-2); font: var(--wl-type-label); }
   .wl-choice--small .wl-choice__option[aria-checked="true"] { font-weight: var(--wl-weight-strong); }
-  .wl-choice--small .wl-choice__option::after { content: ""; position: absolute; inset: calc(var(--wl-space-3) * -1) 0; }
+  .wl-choice--small .wl-choice__option::after { content: ""; position: absolute; inset: calc((var(--wl-space-5) - var(--wl-size-hit-wide)) / 2) 0; }
+  .wl-choice--under .wl-choice__option::after { inset: calc(var(--wl-size-hair) * -3) 0 calc(var(--wl-space-5) + var(--wl-size-hair) * 3 - var(--wl-size-hit-wide)); }
   @media (max-width: 700px) {
     .wl-choice--wide { width: 100%; }
     .wl-choice--box { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(var(--wl-size-hit) + var(--wl-space-3)); padding: calc(var(--wl-space-1) + var(--wl-size-hair)) var(--wl-space-1) 0; }

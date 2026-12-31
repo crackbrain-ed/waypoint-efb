@@ -13,7 +13,7 @@ const STARTING = 'starting';
 const UNTOLD = 'untold';
 
 const own: Tool[] = [
-  { id: SIM, name: 'MSFS 2024', icon: 'sim', tint: 'slate', benefit: 'Position, stages and the tracking of your flight.' },
+  { id: SIM, name: 'MSFS 2024', icon: 'sim', tint: 'slate', benefit: 'Position, phases and the tracking of your flight.' },
   { id: STARTING, name: 'wayPoint', icon: 'flows', tint: 'slate', benefit: '' },
   { id: UNTOLD, name: 'An app', icon: 'unknown', tint: 'slate', benefit: '' },
 ];

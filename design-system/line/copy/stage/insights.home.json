@@ -120,6 +120,7 @@
   "The flight didn't end where it was going.",
   "Where the flight was going is not known.",
   "wayPoint doesn't know how {} compares with the plan.{}",
+  "wayPoint doesn't know how late you were on stand.{}",
   "off blocks",
   "Off blocks was {}.",
   "on time",

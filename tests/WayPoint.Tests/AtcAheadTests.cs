@@ -191,6 +191,8 @@ public sealed class AtcAheadTests
     {
         var corner = new Station("XEQQ_CTR", "134.350", StationKind.Centre, null, null, [new("XEQQ", [[[1.02, 0, 1.04, 0, 1.04, 1, 1.02, 1]]])], null, []);
         var ahead = new AtcAhead([corner], Plan, 0.5, 0.5, 360, false, SectorsTests.Made().Areas);
+        Assert.All(ahead.View.Next.Zip(new AtcAhead([corner], Plan, 0.5, 0.5, 360, false, SectorsTests.Made().Areas, simRate: 4).View.Next),
+            p => Assert.Equal(p.First.Minutes!.Value / 4, p.Second.Minutes!.Value, 6));
         var span = Assert.Single(ahead.View.Spans, s => s.Kind == "station");
         Assert.True(span.FromNm <= 0.52 * 60 && span.ToNm >= 0.54 * 60 && span.ToNm - span.FromNm < 4, $"{span}");
     }
@@ -240,6 +242,8 @@ public sealed class AtcAheadTests
         public List<string> Titles => Alerts.View(false)?.Select(a => a.Title).ToList() ?? [];
         public string Body(string title) => Alerts.View(false)!.Single(a => a.Title == title).Body;
 
+        public bool Landed { set => _watch.Landed = value; }
+        public void Quietly(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(t), At(t), NetworkPace.Round * 4, quiet: true);
         public void Feed(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(t), At(t), NetworkPace.Round * 4);
         public void Ground(int t, params string[] online) => _watch.Look(Look(0.1, online, 0, ground: true), false, At(t), At(t), NetworkPace.Round * 4);
         public void Loaded(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), false, At(t), At(t), NetworkPace.Round * 4);
@@ -249,6 +253,42 @@ public sealed class AtcAheadTests
         {
             for (var t = from; t <= to; t += 15) Feed(t, lon, online);
         }
+    }
+
+    [Fact]
+    public void In_a_critical_phase_the_ATC_ahead_waits_and_then_says_the_minutes_left()
+    {
+        double? Left(Watched w) => w.Titles.SingleOrDefault(t => t.StartsWith("ATC ahead", StringComparison.Ordinal)) is { } t ? double.Parse(t.Split(' ')[^2], System.Globalization.CultureInfo.InvariantCulture) : null;
+        var (told, held) = (new Watched(), new Watched());
+        var lon = 0.0;
+        int t = 0;
+        for (; Left(told) is null; t += 15, lon += 0.02)
+        {
+            Assert.True(lon < 3, "it never comes near");
+            told.Feed(t, lon, "XEYY_CTR");
+            if (t == 0) held.Feed(t, lon, "XEYY_CTR");
+            else held.Quietly(t, lon, "XEYY_CTR");
+        }
+        Assert.Null(Left(held));
+        held.Quietly(t, lon + 0.2, "XEYY_CTR");
+        Assert.Null(Left(held));
+        held.Feed(t + 15, lon + 0.2, "XEYY_CTR");
+        Assert.InRange(Left(held)!.Value, 1, Left(told)!.Value - 1);
+    }
+
+    [Fact]
+    public void After_the_landing_only_the_destination_and_the_alternate_are_news()
+    {
+        var w = new Watched();
+        w.Feed(0, 1.5);
+        w.Feeds(15, 90, 1.5, "XEYY_CTR", "XEXB_APP");
+        Assert.Equal(2, w.Titles.Count(t => t.EndsWith("is online", StringComparison.Ordinal)));
+        // After a gap of the feed too.
+        w.Feed(400, 1.5, "XEYY_CTR", "XEXB_APP");
+        w.Landed = true;
+        Assert.Equal(["XEXB_APP is online"], w.Titles);
+        w.Feeds(415, 600, 1.5, "XEYY_CTR", "XEXB_APP", "XEZZ_CTR", "XEXB_TWR");
+        Assert.Equal(["XEXB_APP is online", "XEXB_TWR is online"], w.Titles.Order());
     }
 
     [Fact]
@@ -269,7 +309,7 @@ public sealed class AtcAheadTests
         w.Feed(0, 0.1, "XEYY_CTR");
         w.Moved(0, 10, 1.1, "XEYY_CTR");
         var alert = Assert.Single(w.Alerts.View(false)!);
-        Assert.Equal(("ATC ahead in 9 min", "XEYY_CTR · Second · 134.350. Likely: sector levels aren't known.", ToastKind.AtcAhead), (alert.Title, alert.Body, alert.Kind));
+        Assert.Equal(("ATC ahead in about 9 min", "XEYY_CTR · Second · 134.350. Likely: sector levels aren't known.", ToastKind.AtcAhead), (alert.Title, alert.Body, alert.Kind));
         w.Feed(15, 2.1, "XEYY_CTR");
         Assert.Empty(w.Titles);
         w.Feed(30, 3.1, "XEYY_CTR");
@@ -292,7 +332,7 @@ public sealed class AtcAheadTests
         Assert.Empty(w.Titles);
         // Moved on: what is ahead is told then.
         w.Feed(45, 1.1, "XEYY_CTR");
-        Assert.Equal(["ATC ahead in 9 min"], w.Titles);
+        Assert.Equal(["ATC ahead in about 9 min"], w.Titles);
     }
 
     [Fact]

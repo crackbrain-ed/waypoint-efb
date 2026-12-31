@@ -9,11 +9,11 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-/// <summary>The top of descent told by the session. The plan has it at 22.54 W, and 5 minutes before it at 300 kt is 23.05 W.</summary>
+/// <summary>The top of descent told by the session. The plan has it at 22.54 W, and 5 minutes before it by the plan's times is 23.28 W.</summary>
 public sealed partial class PlanSessionTests
 {
     /// <summary>The second at which <see cref="Air"/> has 5 minutes left, and one a little before.</summary>
-    private const int FiveLeft = 1952, Before = 1900;
+    private const int FiveLeft = 1720, Before = 1668;
 
     private FlightAlert? DescentAlert => (Flight(_t).Alerts ?? []).SingleOrDefault(a => a.Kind == ToastKind.TopOfDescent);
 
@@ -56,13 +56,52 @@ public sealed partial class PlanSessionTests
         }
         Assert.InRange(told!.Value, FiveLeft - 5, FiveLeft + 5);
         var toast = Assert.Single(on);
-        Assert.Equal((ToastKind.TopOfDescent, "Top of descent in 5 min"), (toast.Kind, toast.Title));
-        Assert.Matches(@"^By your plan and your speed now, about \d\d:\d\dZ\.$", toast.Body);
+        Assert.Equal((ToastKind.TopOfDescent, "Top of descent in about 5 min"), (toast.Kind, toast.Title));
+        Assert.Matches(@"^By your plan, about \d\d:\d\dZ\.$", toast.Body);
         Assert.Empty(off);
         var from = _t;
         Go(200, t => Air(25000 - (t - from) * 30, t));
         Assert.Equal(FlightStage.Descent, At_(_t).Stage.Id);
         Assert.Null(DescentAlert);
+    }
+
+    /// <summary>The plan is 141 minutes in the air. In one replay the flight turns back low in the climb, in the other it goes on.</summary>
+    [Theory]
+    [InlineData("returned-flight", true)]
+    [InlineData("returned-flight-second", false)]
+    public void On_a_flight_that_turns_back_no_time_at_the_destination_is_told_and_no_notification_fires_early(string name, bool back)
+    {
+        Connect(0);
+        Assert.Equal(CommandResult.Ok, _session.Start(Offline, At(0)));
+        var ticket = _session.PressedTicket();
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
+        var from = At(0);
+        var signals = Flown.Fixture(name + ".jsonl").Signals().ToList();
+        // The replay's own day, on the clock of this session.
+        var shift = from.AddSeconds(5) - signals[0].At;
+        var off = signals.OfType<SimSampled>().First(s => s.Sample.OnGround == false).At + shift;
+        _session.PlanArrived(ticket, read with { Plan = read.Plan with
+        {
+            Origin = new("XEXA", -35, -25), Destination = new("XEXB", -35, -7.226), Times = read.Plan.Times with { EstOff = from.AddMinutes(10), EstOn = from.AddMinutes(151) },
+            Fixes = [new("XAAAA", -35, -24.9, 1500, 40, null), new("TOC", -35, -22.5, 35000, 1200, null), new("XAAAB", -35, -16, 35000, 4000, null), new("TOD", -35, -10, 35000, 6900, null), new("XAAAC", -35, -7.5, 3000, 8100, null)],
+        } }, At(1));
+        HashSet<string> seen = [];
+        foreach (var signal in signals.OfType<SimSampled>())
+        {
+            var now = signal.At + shift;
+            _session.Handle(new SimSampled(now, signal.Sample));
+            _session.Tick(now);
+            if (_session.Snapshot(now) is not { Flight: { } flight } shown || flight.Place is not RoutePlace place) continue;
+            if (shown.Stage.Id is FlightStage.Climb or FlightStage.Cruise && now > off.AddSeconds(20) && (place.ToGoNm > 300 || back))
+            {
+                Assert.InRange((place.LandingAbout!.Value - off).TotalMinutes, back ? 136 : 120, back ? 146 : 165);
+                Assert.DoesNotContain(flight.Alerts ?? [], a => a.Kind is ToastKind.TopOfDescent or ToastKind.Landing);
+                seen.Add("climb");
+            }
+            if (back && shown.Stage.Id is FlightStage.Descent or FlightStage.Approach) Assert.Equal((back, back, back), (flight.NotHeadingThere, place.LandingAbout is null, place.TodAbout is null));
+            if (flight.NotHeadingThere) seen.Add("not there");
+        }
+        Assert.Equal(back ? ["climb", "not there"] : ["climb"], seen);
     }
 
     /// <summary>High ground makes the first steps down the descent. Past it the aircraft is high again, and still far away.</summary>
@@ -148,9 +187,9 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Risk_1_without_a_plan_a_position_or_the_route_near_no_top_of_descent_is_told()
     {
-        CruiseOffline(until: 1700);
+        CruiseOffline(until: 1600);
         // Over to 60 miles north of the route, and past the 5 minutes there.
-        Go(100, t => Air(25000, t) with { Latitude = -35 + (t - 1700) * 0.01 });
+        Go(100, t => Air(25000, t) with { Latitude = -35 + (t - 1600) * 0.01 });
         Go(200, t => Air(25000, t) with { Latitude = -34 });
         Assert.Null(DescentAlert);
         Go(20, t => Air(25000, t) with { Latitude = null, Longitude = null });
@@ -162,7 +201,7 @@ public sealed partial class PlanSessionTests
         Assert.Null(DescentAlert);
         // All of it read again, it is told with the minutes left.
         Go(2, t => Air(25000, t));
-        Assert.Equal("Top of descent in 3 min", DescentAlert?.Title);
+        Assert.Equal("Top of descent in about 3 min", DescentAlert?.Title);
     }
 
     /// <summary>One waypoint is no route, also when it is the top of descent.</summary>
@@ -188,7 +227,7 @@ public sealed partial class PlanSessionTests
         Assert.Null(DescentAlert);
     }
 
-    /// <summary>At 4 times the speed the 5 minutes begin 20 minutes of the sim before it, still in the climb.</summary>
+    /// <summary>At 3 times the speed the 5 minutes begin 15 minutes of the sim before it, still in the climb.</summary>
     [Fact]
     public void In_a_faster_sim_the_5_minutes_and_the_time_are_the_pilots()
     {
@@ -198,24 +237,26 @@ public sealed partial class PlanSessionTests
         Go(5, _ => Ground());
         Taxi();
         var from = _t;
-        while (DescentAlert is null && _t < 720) Go(1, t => Air(500 + (t - from) * 34, t) with { SimRate = 4 });
-        // 100 miles before 22.54 W.
-        Assert.InRange(_t, 425, 440);
+        while (DescentAlert is null && _t < 720) Go(1, t => Air(500 + (t - from) * 34, t) with { SimRate = 3 });
+        Assert.InRange(_t, 640, 655);
+        Assert.Equal(3d, _session.Snapshot(At(_t)).Values["simRate"].Value);
+        var place = Assert.IsType<RoutePlace>(Flight(_t).Place);
+        Assert.InRange(place.TodMinutes!.Value, 4.8, 5.1);
         var told = DescentAlert!;
-        Assert.Equal("Top of descent in 5 min", told.Title);
-        Assert.Contains(told.Body, new[] { 4.9, 5 }.Select(m => $"By your plan and your speed now, about {told.At.AddMinutes(m).UtcDateTime:HH:mm}Z."));
+        Assert.Equal("Top of descent in about 5 min", told.Title);
+        Assert.Contains(told.Body, new[] { 4.9, 5 }.Select(m => $"By your plan, about {told.At.AddMinutes(m).UtcDateTime:HH:mm}Z."));
     }
 
-    /// <summary>At half the speed the 5 minutes begin 2 and a half minutes of the sim before it, 12.5 miles before 22.54 W.</summary>
+    /// <summary>At half the speed the 5 minutes begin 2 and a half minutes of the sim before it, at 22.93 W.</summary>
     [Fact]
     public void In_a_slower_sim_the_5_minutes_and_the_time_are_the_pilots()
     {
         CruiseOffline(until: 1700);
         while (DescentAlert is null && _t < 2400) Go(1, t => Air(25000, t) with { SimRate = 0.5 });
-        Assert.InRange(_t, 2200, 2212);
+        Assert.InRange(_t, 2069, 2081);
         var told = DescentAlert!;
-        Assert.Equal("Top of descent in 5 min", told.Title);
-        Assert.Contains(told.Body, new[] { 4.9, 5 }.Select(m => $"By your plan and your speed now, about {told.At.AddMinutes(m).UtcDateTime:HH:mm}Z."));
+        Assert.Equal("Top of descent in about 5 min", told.Title);
+        Assert.Contains(told.Body, new[] { 4.9, 5 }.Select(m => $"By your plan, about {told.At.AddMinutes(m).UtcDateTime:HH:mm}Z."));
     }
 
     /// <summary>No rate the sim can run at: as when it can't be read.</summary>
@@ -230,13 +271,13 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_sim_rate_that_changes_tells_the_minutes_at_the_new_one_and_only_once()
     {
-        CruiseOffline(until: 1700);
-        // 7.5 minutes at the sim's normal speed, 3.7 at twice that.
+        CruiseOffline(until: 1500);
+        // 6.6 minutes at the sim's normal speed, 3.3 at twice that.
         Go(5, t => Air(25000, t) with { SimRate = 1 });
         Assert.Null(DescentAlert);
         Go(1, t => Air(25000, t) with { SimRate = 2 });
         var told = DescentAlert!;
-        Assert.Equal("Top of descent in 4 min", told.Title);
+        Assert.Equal("Top of descent in about 3 min", told.Title);
         Go(5, t => Air(25000, t) with { SimRate = 4 });
         Go(FiveLeft + 30 - _t, t => Air(25000, t) with { SimRate = 1 });
         Assert.Equal(told, DescentAlert);

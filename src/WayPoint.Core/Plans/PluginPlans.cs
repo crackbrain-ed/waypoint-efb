@@ -138,6 +138,8 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
 
     private static string? Text(string? text, int longest) => text?.Length > 0 && text.Length <= longest ? text : null;
     private static string? Code(string? text) => Text(text, PlanLimits.LongestCode);
+    /// <summary>"9L" is "09L", as the sim, the list and an ATIS have it.</summary>
+    private static string? Runway(string? text) => Code(text) is { } name ? char.IsAsciiDigit(name[0]) && !(name.Length > 1 && char.IsAsciiDigit(name[1])) ? "0" + name : name : null;
     private static DateTimeOffset? Time(DateTimeOffset? at) => at is { } t && PlanLimits.IsTime(t) ? t : null;
     private static double? Seconds(double? v) => PlanLimits.Within(v, 0, PlanLimits.MostSeconds);
     private static int? Zone(int? v) => v is >= PlanLimits.LeastZone and <= PlanLimits.MostZone ? v : null;
@@ -146,7 +148,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
 
     private static PlanAirport? Airport(PlanAirport? a) => Code(a?.Icao) is null ? null : a! with
     {
-        Lat = PlanLimits.Within(a.Lat, -90, 90), Lon = PlanLimits.Within(a.Lon, -180, 180), Name = Text(a.Name, PlanLimits.LongestName),
+        Lat = PlanLimits.Within(a.Lat, -90, 90), Lon = PlanLimits.Within(a.Lon, -180, 180), Name = Text(a.Name, PlanLimits.LongestName), ElevationFt = Altitude(a.ElevationFt),
     };
 
     /// <summary>The plan within the limits; null when it can't be read.</summary>
@@ -167,7 +169,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
                 WindFromDeg = PlanLimits.Within(f.WindFromDeg, 0, 360), WindSpeedKt = PlanLimits.Within(f.WindSpeedKt, 0, PlanLimits.MostWind),
             })])
         {
-            OriginRunway = Code(plan.DepartureRunway), DestinationRunway = Code(plan.ArrivalRunway), Route = Text(plan.Route, PlanLimits.LongestRoute),
+            OriginRunway = Runway(plan.DepartureRunway), DestinationRunway = Runway(plan.ArrivalRunway), Route = Text(plan.Route, PlanLimits.LongestRoute),
             OriginZone = Zone(plan.FromZone), DestinationZone = Zone(plan.ToZone), ZonesCountSummer = plan.ZonesCountSummer,
             Airline = Code(plan.Airline), FlightNumber = Code(plan.FlightNumber),
             FilingLinks = plan.FilingLinks is { Count: <= PlanLimits.MostFilingLinks } links
