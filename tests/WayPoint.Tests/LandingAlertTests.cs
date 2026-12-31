@@ -10,7 +10,7 @@ using S = WayPoint.Core.Stages.FlightStage;
 
 namespace WayPoint.Tests;
 
-/// <summary>The landing told once while the aircraft taxis in.</summary>
+/// <summary>The landing told once when the runway is left.</summary>
 public sealed class LandingAlertTests : IDisposable
 {
     private readonly TempFolder _folder = new();
@@ -66,9 +66,9 @@ public sealed class LandingAlertTests : IDisposable
         // The figures are there with the first sample of taxi in, long before the landing is told.
         Assert.Equal(told.TaxiInAt, told.FiguresAt);
         Assert.Equal(told.SlowAt!.Value.AddSeconds(5), told.Alert.At);
-        // One that is not loud, raised as the taxi in began, is still held back there, and told on the stand.
-        Assert.Equal((S.TaxiIn, true), (told.First!.Stage.Id, told.First.Flight!.Quiet));
-        Assert.Equal([ToastKind.Landing], told.First.Flight.Alerts!.Select(a => a.Kind));
+        // One raised as the taxi in began waits with it for the end of the critical phase.
+        Assert.Equal((S.TaxiIn, false), (told.First!.Stage.Id, told.First.Flight!.Quiet));
+        Assert.Equal([ToastKind.AtcOnline, ToastKind.Landing], told.First.Flight.Alerts!.Select(a => a.Kind));
         Assert.Equal([ToastKind.AtcOnline, ToastKind.Landing], rig.Session.Snapshot(At(3000)).Flight!.Alerts!.Select(a => a.Kind));
         var windows = Assert.Single(told.Windows);
         Assert.Equal((told.Alert.Title, told.Alert.Body), (windows.Title, windows.Body));

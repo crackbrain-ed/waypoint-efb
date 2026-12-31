@@ -1209,7 +1209,7 @@ export interface Snapshot {
     active: boolean;
     /** The pilot may cancel it: it has not left the blocks. */
     canCancel?: boolean;
-    /** A critical phase of an active flight: the core raises nothing. */
+    /** A critical phase of an active flight: the core raises nothing that can wait. */
     quiet?: boolean;
     /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
     staysOpen?: string;

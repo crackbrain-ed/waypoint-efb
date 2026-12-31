@@ -4,22 +4,53 @@ using WayPoint.Core.Stages;
 namespace WayPoint.Core.Session;
 
 /// <summary>
-/// The phases of product-spec 5.1 rule 8, in which wayPoint raises nothing: from the take-off roll to 3,000 ft above the
-/// field, and below 3,000 ft on approach until the runway is left. The runway can't be seen, so taxi in counts to its end.
+/// The phases in which wayPoint raises nothing: from lining up to 10,000 ft above the field, and from there down until the
+/// runway is left. A level part of a low flight is none from 3,000 ft up.
 /// </summary>
 public static class CriticalPhase
 {
-    public static readonly TimeSpan AfterRejected = TimeSpan.FromMinutes(5);
+    public const double HighFt = 10_000;
+    /// <summary>After a rejected take-off, and after a go-around.</summary>
+    public static readonly TimeSpan After = TimeSpan.FromMinutes(5);
+    /// <summary>The longest it is held on to while the stage, the height or the speed can't be read, or the sim is silent.</summary>
+    public static readonly TimeSpan UnsureFor = TimeSpan.FromMinutes(5);
 
-    public static bool Holds(FlightStage? stage, SimSample? sample, double? departureAltitudeFt, StageRules rules)
+    /// <param name="fieldFt">Of the departure in the climb, of the destination in the descent. Not known: the height above the ground counts, which begins the quiet no later.</param>
+    /// <param name="part">Of the ground; null where none is told.</param>
+    /// <param name="runwayLeft">After the landing.</param>
+    /// <param name="levelsOff">Level on the way up for minutes.</param>
+    /// <returns>Null when it can't be told.</returns>
+    public static bool? Holds(FlightStage? stage, SimSample? sample, double? fieldFt, StageRules rules,
+        GroundPart? part = null, bool runwayLeft = false, bool levelsOff = false)
     {
-        if (stage is FlightStage.Approach or FlightStage.TaxiIn) return true;
         if (sample is null) return false;
-        if (sample.OnGround == true) return sample.GroundSpeedKt is not { } speed || speed >= rules.TakeOffRollKt;
-        // Airborne or can't tell where the aircraft is: height can't be told, so the quiet side.
-        var height = sample.HeightAboveGroundFt;
-        if (stage == FlightStage.Climb && sample.AltitudeFt is { } altitude && departureAltitudeFt is { } field)
-            height = height is { } agl ? Math.Min(agl, altitude - field) : altitude - field;
-        return height is not { } h || h < rules.ApproachHeightFt;
+        if (sample.Slew == true) return stage is FlightStage.Prepare or FlightStage.OnStand ? false : null;
+        if (sample.OnGround == true) return OnGround(stage, sample.GroundSpeedKt, rules, part, runwayLeft);
+        if (stage == FlightStage.Approach) return true;
+
+        var above = sample.HeightAboveGroundFt;
+        var height = stage is FlightStage.Climb or FlightStage.Descent && sample.AltitudeFt is { } altitude && fieldFt is { } field ? altitude - field : above ?? sample.AltitudeFt;
+        if (above < rules.ApproachHeightFt || height < rules.ApproachHeightFt) return true;
+        if (height >= HighFt) return false;
+        return stage switch
+        {
+            FlightStage.Cruise => above is null ? null : false,
+            FlightStage.Climb when levelsOff => false,
+            FlightStage.Climb => height is null ? null : true,
+            // Its end is the landing: no height is needed to be sure that it ends.
+            FlightStage.Descent => true,
+            _ => null,
+        };
     }
+
+    private static bool? OnGround(FlightStage? stage, double? speed, StageRules rules, GroundPart? part, bool runwayLeft) => stage switch
+    {
+        FlightStage.Approach => true,
+        FlightStage.Prepare or FlightStage.OnStand => speed >= rules.TakeOffRollKt,
+        FlightStage.TaxiIn when runwayLeft => false,
+        _ when speed is null => null,
+        FlightStage.TaxiIn => true,
+        _ when part is GroundPart.LinedUp or GroundPart.TakeOffRoll => true,
+        _ => speed >= rules.TakeOffRollKt,
+    };
 }

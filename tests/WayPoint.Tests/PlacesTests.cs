@@ -226,7 +226,7 @@ public sealed class PlacesTests
             var (sent, alerts, rules) = (new Sent(where) { SimInFront = true }, new FlightAlerts(), new StageRules());
             Snapshot At(double knots) => With() is var s ? s with
             {
-                Flight = s.Flight! with { Alerts = alerts.View(CriticalPhase.Holds(FlightStage.TaxiOut, new SimSample { OnGround = true, GroundSpeedKt = knots }, 0, rules)) },
+                Flight = s.Flight! with { Alerts = alerts.View(CriticalPhase.Holds(FlightStage.TaxiOut, new SimSample { OnGround = true, GroundSpeedKt = knots }, 0, rules) == true) },
             } : null!;
             sent.Service.Look(At(0));
             alerts.Raise(Alert("online", ToastKind.AtcOnline));

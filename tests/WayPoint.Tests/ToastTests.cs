@@ -180,6 +180,38 @@ public class ToastTests
     }
 
     [Fact]
+    public void What_the_page_alone_says_is_never_a_notification()
+    {
+        FlightAlert alert = new("a", ToastKind.ArrivalChanged, "Title", "Body", Support.At(0));
+        Snapshot With(FlightAlert a, bool quiet) => Quiet() is var s ? s with { Flight = s.Flight! with { Quiet = quiet, Alerts = [a] } } : null!;
+        Assert.Empty(Started(Quiet()).Rules.Look(With(alert with { OnPage = true }, true), AllOn, inFront: false));
+        Assert.Empty(Started(Quiet()).Rules.Look(With(alert with { OnPage = true }, false), AllOn, inFront: false));
+        Assert.Single(Started(Quiet()).Rules.Look(With(alert, false), AllOn, inFront: false));
+    }
+
+    [Fact]
+    public void In_a_critical_phase_an_ask_waits_and_is_told_once_after_it_and_a_countdown_is_never_unseen()
+    {
+        static Snapshot Busy(Snapshot s) => s with { Flight = s.Flight! with { Quiet = true } };
+        var (rules, sent) = Started(Quiet());
+        Apply(rules.Look(Busy(Connect()), AllOn, inFront: false), sent);
+        Assert.Empty(sent.Shown);
+        Apply(rules.Look(Connect(), AllOn, inFront: false), sent);
+        Apply(rules.Look(Connect(), AllOn, inFront: false), sent);
+        Assert.Equal(ToastKind.NeedsYou, Assert.Single(sent.Shown).Kind);
+        // Told before, it is not taken away.
+        Apply(rules.Look(Busy(Connect()), AllOn, inFront: false), sent);
+        Assert.Empty(sent.Hidden);
+        // Answered meanwhile, it is never told.
+        (rules, sent) = Started(Quiet());
+        Apply(rules.Look(Busy(Connect()), AllOn, inFront: false), sent);
+        Apply(rules.Look(Quiet(), AllOn, inFront: false), sent);
+        Assert.Empty(sent.Shown);
+        Apply(rules.Look(Busy(Counting(1, 9)), AllOn, inFront: false), sent);
+        Assert.Equal(ToastKind.Countdown, Assert.Single(sent.Shown).Kind);
+    }
+
+    [Fact]
     public void An_ask_only_the_pilot_can_answer_is_told_with_its_title_and_Open_wayPoint()
     {
         var (rules, sent) = Started(Quiet());
@@ -276,7 +308,7 @@ public class ToastTests
 
     public static TheoryData<string> Kept => [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "fixtures", "snapshots"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)];
 
-    /// <summary>Every kept state: the pilot is told of the current ask where it can be answered, and of no other.</summary>
+    /// <summary>Every kept state: the pilot is told of the current ask where it can be answered, of no other, and of none in a critical phase.</summary>
     [Theory]
     [MemberData(nameof(Kept))]
     public void The_pilot_is_needed_only_where_something_can_be_pressed(string name)
@@ -284,7 +316,7 @@ public class ToastTests
         var s = JsonSerializer.Deserialize<Snapshot>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "snapshots", name + ".json")), Snapshot.Json)!;
         var asked = Waits.Questions(s).Where(q => q is { First: true, Begins: false }).Select(q => q.At).Concat(Waits.All(s).Where(w => w is { First: true, Pilot: true }).Select(w => w.At));
         var told = Started(Quiet()).Rules.Look(s, AllOn, false).OfType<ToastChange.Show>().Where(c => c.Toast.Kind == ToastKind.NeedsYou && !c.Toast.Tag.EndsWith("-end", StringComparison.Ordinal)).Select(c => $"ask {c.Toast.Tag.Split('-')[^2]}");
-        Assert.Equal(asked.Where(at => at.StartsWith("ask ", StringComparison.Ordinal)), told);
+        Assert.Equal(asked.Where(at => at.StartsWith("ask ", StringComparison.Ordinal) && s.Flight is not { Quiet: true }), told);
     }
 
     /// <summary>wayPoint is at it, or begins in a moment. Once it is the pilot's it is told, and taken away when wayPoint goes on.</summary>
