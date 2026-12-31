@@ -17,7 +17,7 @@ import type { LastPlace } from './values.ts';
 const SIZES = [[1304, 398], [712, 864], [360, 364]] as const;
 const model = (s: Snapshot, last: LastPlace | null = null) => { const m = stageModel(s, { lost: false, last }); assert.ok(m.built); return m; };
 const drawn = (s: Snapshot, last: LastPlace | null = null) => model(s, last).picture.model;
-const taxi = (part = 'taxiOut', ...ago: number[]): Snapshot => {
+const taxi = (part: string | undefined = 'taxiOut', ...ago: number[]): Snapshot => {
   const s = stageViews.stages.taxiOut()[0], f = s.flight!;
   f.figures.offBlocksAt = f.keptPlaces![0].at = new Date(Date.parse(s.now) - 30 * 60000).toISOString();
   Object.assign(f.ground!, { part, since: s.now });
@@ -61,6 +61,18 @@ test('from the taxi over two rejected take-offs into the air the aircraft goes o
     // Drawn anew, as after a restart, it stands where it stood.
     assert.equal(drawn(s).aircraft.at, now, name);
     [last, at, was] = [remember(s, m, last), now, moment];
+  }
+});
+
+test('going on along the runway and leaving it by another taxiway before the way to a stand is still one rejected take-off', () => {
+  let last: LastPlace | null = null, at = -Infinity;
+  for (const [minutes, part] of [[0, 'taxiOut'], [1, undefined], [2, 'taxiOut'], [4, 'taxiOut'], [7, 'taxiOut'], [9, 'stand']] as const) {
+    const s = part === 'stand' ? returned(stageViews.stages.loaded()[0]) : taxi(part, minutes);
+    s.flight!.id = 'one';
+    const m = model(s, last), p = m.picture.model;
+    assert.deepEqual(ids(p).filter((id) => /rejected|^to$/.test(id)), ['rejected1'], `after ${minutes} minutes`);
+    assert.ok(p.left && p.aircraft.at >= at, `after ${minutes} minutes: ${p.aircraft.at}`);
+    [last, at] = [remember(s, m, last), p.aircraft.at];
   }
 });
 
