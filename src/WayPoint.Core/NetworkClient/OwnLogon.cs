@@ -7,7 +7,7 @@ namespace WayPoint.Core.NetworkClient;
 public sealed class OwnLogon
 {
     private bool _ours;
-    private DateTimeOffset? _before, _began;
+    private DateTimeOffset? _before, _began, _ended;
 
     /// <summary>Null until it is certain. Kept after the connection ended, until the next one begins.</summary>
     public DateTimeOffset? Now { get; private set; }
@@ -15,7 +15,8 @@ public sealed class OwnLogon
     /// <param name="ours">The client says that it is connected as this flight.</param>
     public void Look(bool ours, DateTimeOffset now)
     {
-        if (ours && !_ours) (_before, _began, Now) = (Now, now, null);
+        if (ours && !_ours) (_before, _began, Now) = (Now ?? _before, now, null);
+        if (!ours && _ours) (_before, _ended) = (Now ?? _before, now);
         _ours = ours;
     }
 
@@ -25,4 +26,8 @@ public sealed class OwnLogon
         if (readAt - _began < AwayRule.FeedLag && !AwayRule.IsNewer(logon, _before)) return;
         if (!(logon <= Now)) Now = logon;
     }
+
+    /// <summary>The entry is the connection's before the client's present word: its logon is no later, and the time it may still be listed is not over.</summary>
+    public bool IsOfBefore(DateTimeOffset? logon, DateTimeOffset? readAt) =>
+        logon <= _before && (_ours ? Now is null : readAt - _ended < AwayRule.FeedLag);
 }
