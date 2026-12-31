@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { saidWrong } from '../../src/web/scripts/saidWrong.mjs';
 import { marked } from './marks.mjs';
 
@@ -261,6 +262,31 @@ test('the README has its pictures, each of example data and in the size of a win
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1280, 800], path);
   }
 });
+
+/** The scene of the line holds figures and moves of the app: they are the ones in the app's own files. */
+const MOVES = read('src/web/src/ui/line/move.ts'), PLACES = read('src/web/src/stage/linePlace.ts'), PITCH = read('src/web/src/stage/pitch.ts');
+function wrongInLine(moves = MOVES, places = PLACES, pitch = PITCH, scene = scripts['scenes/line.js']) {
+  const there = { Path2D: class { moveTo() {} quadraticCurveTo() {} lineTo() {} closePath() {} } };
+  runInNewContext(scene.replace('"use strict";', ''), there);
+  const f = JSON.parse(JSON.stringify(there.wayPointLine.facts)), wrong = [], of = (text, name) => Number(new RegExp(`\\b${name} = (-?[\\d.]+)`).exec(text)[1]);
+  for (const name of ['MOVE', 'WIDE']) if (f[name] !== of(moves, name)) wrong.push(name);
+  const [out, filled, all] = ['OUT', 'FILLED', 'IN'].map((name) => of(moves, name)), part = (a, b, ms) => Math.min(1, Math.max(0, (ms - a) / (b - a)));
+  if (JSON.stringify(f.words) !== JSON.stringify([0, 350, 500, 650, 1000].map((ms) => ({ out: 1 - part(0, out, ms), in: part(out, all, ms), fills: part(out, filled, ms) })))) wrong.push('the words');
+  for (const [id, at] of Object.entries(f.gateAt)) if (!new RegExp(`gateAt:[^\\n]*[{ ]${id}: ${at}[, ]`).test(places)) wrong.push(id);
+  for (const name of ['TAXI_OUT', 'TAXI_IN']) if (f[name] !== of(places, name)) wrong.push(name);
+  const table = JSON.parse(/table:[^=]*= (\[[\s\S]*?\]),?\n?;/.exec(pitch)[1].replace(/,\s*\]$/, ']'));
+  if (`${f.pitch}` !== `${[2, 2.25, 5.4, 9.2, 11.8, 12.6].map((at) => table.find(([x]) => x === at)?.[1])}`) wrong.push('the pitch');
+  if (f.END > 45 || f.LASTS.length !== 11) wrong.push('the story');
+  return wrong;
+}
+test('the scene of the line moves as the app does, and stays small', () => {
+  assert.ok(Buffer.byteLength(scripts['scenes/line.js']) <= 200 * 1024);
+  assert.deepEqual(wrongInLine(), []);
+  for (const [is, put] of [['MOVE = 1200', 'MOVE = 900'], ['WIDE = 2400', 'WIDE = 2000'], ['OUT = 350', 'OUT = 300']]) assert.ok(wrongInLine(plant(MOVES, is, put)).length, put);
+  for (const [is, put] of [['toc: 5.4', 'toc: 5.6'], ['TAXI_IN = 13.5', 'TAXI_IN = 13']]) assert.ok(wrongInLine(MOVES, plant(PLACES, is, put)).length, put);
+  assert.ok(wrongInLine(MOVES, PLACES, plant(PITCH, '[2.25, 8]', '[2.25, 9]')).length);
+});
+
 
 /** The script asks for both stops with the words of the page, and ends before it writes. */
 const script = read('src/web/scripts/sitePictures.mjs'), STOP = "wrongs.push(...saidWrong(await page.evaluate('document.body.innerText'))", END = 'if (wrongs.length) break;', WRITE = 'writeFileSync(';
