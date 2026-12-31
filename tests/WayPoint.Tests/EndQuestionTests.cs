@@ -18,7 +18,7 @@ public sealed class EndQuestionTests : EndRunsSetUp
     {
         Fly(why == EndWhy.Returned ? "returned-flight" : "returned-flight-second", trackedLate: why == EndWhy.TrackedLate, inTheAir: () =>
         {
-            var state = ((StoredFlight)typeof(FlightSession).GetField("_flight", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_session)!).State;
+            var state = Held;
             var marks = state.ReportMarks ?? new();
             if (why == EndWhy.TrackedBefore) state.TrackedBefore = true;
             if (why == EndWhy.LeftElsewhere) state.LeftFrom = new(-30, -25);
@@ -35,6 +35,7 @@ public sealed class EndQuestionTests : EndRunsSetUp
         Assert.Equal((why, true, false, null), (Asked!.Why, Asked.AsksReport, Asked.Later, Asked.SendItAt));
     }
 
+    private SavedState Held => ((StoredFlight)typeof(FlightSession).GetField("_flight", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_session)!).State;
     private EndQuestionView? Asked => Now.Flight!.EndQuestion;
     private SavedState Kept => _store.Load(Id)!.State;
 
@@ -64,6 +65,8 @@ public sealed class EndQuestionTests : EndRunsSetUp
         var before = Kept.Report;
         var (result, command) = _session.DisconnectAtEnd(Id, _now, _now - T0, _client);
         Assert.Equal((CommandResult.Ok, false), (result, command!.Connect));
+        // Pressed again before the client answered.
+        Assert.Equal((CommandResult.AskClosed, null), _session.DisconnectAtEnd(Id, _now, _now - T0, _client));
         _client = new ClientState.Disconnected();
         Look(60, AtItsEnd);
         Assert.Equal((why, false, false), (Asked!.Why, Asked.Connected, Asked.CanDisconnect));
@@ -93,6 +96,52 @@ public sealed class EndQuestionTests : EndRunsSetUp
         Look(60, Looks.Empty.Told());
         Assert.Equal(["Disconnect"], _acts);
         Assert.Equal((null, false, ReportIs.Sent, new EndAnswer(EndSaid.SendIt, at)), (Asked, _session.EndWaits, Kept.Report!.Is, Kept.EndAnswer));
+    }
+
+    [Fact]
+    public void After_Send_it_no_press_leaves_when_the_doubt_is_gone()
+    {
+        FlyInto(EndWhy.TrackedLate);
+        Assert.Equal(CommandResult.Ok, _session.AnswerEnd(Id, EndSaid.SendIt, _now));
+        Held.ReportMarks = null;
+        Look(90, AtItsEnd);
+        Look(90, Looks.Summary.Told());
+        Assert.True(Held.End!.Final);
+        Assert.Equal((0, true), (_acts.Count, _session.EndWaits));
+    }
+
+    [Fact]
+    public void After_a_restart_the_pilots_disconnect_goes_for_a_flight_held_for_its_report_and_nothing_else()
+    {
+        FlyInto(EndWhy.TrackedLate);
+        Restart();
+        Look(60, AtItsEnd);
+        Assert.Equal((0, true, true), (_acts.Count, Asked!.Connected, Asked.CanDisconnect));
+        var before = Kept.Report;
+        var (result, command) = _session.DisconnectAtEnd(Id, _now, _now - T0, _client);
+        Assert.Equal((CommandResult.Ok, false), (result, command!.Connect));
+        Look(5, AtItsEnd);
+        Assert.Equal((CommandResult.AskClosed, null), _session.DisconnectAtEnd(Id, _now, _now - T0, _client));
+        _client = new ClientState.Disconnected();
+        Look(60, AtItsEnd);
+        Assert.Equal((EndWhy.TrackedLate, false, false), (Asked!.Why, Asked.Connected, Asked.CanDisconnect));
+        Assert.Equal((0, true, before, null), (_acts.Count, _session.EndWaits, Kept.Report, Kept.EndAnswer));
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void A_Dispatch_after_a_report_in_doubt_leaves_its_question_as_the_reminder_and_its_answer_in_the_file(bool answered)
+    {
+        FlyInto(EndWhy.TrackedLate);
+        var id = Id;
+        if (answered) Assert.Equal(CommandResult.Ok, _session.AnswerEnd(id, EndSaid.SendIt, _now));
+        var answer = Kept.EndAnswer;
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysVatsim), _now));
+        Assert.NotEqual(id, Id);
+        var left = _store.Load(id)!.State;
+        Assert.Equal((id, null, answer, answered, true), (Now.UnsentReportFlight, Asked, left.EndAnswer, left.EndAnswer is not null, left.Report!.Open));
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id, _now));
+        left = _store.Load(id)!.State;
+        Assert.Equal((null, answer, ReportIs.Sent), (Now.UnsentReportFlight, left.EndAnswer, left.Report!.Is));
     }
 
     [Theory]
@@ -152,6 +201,7 @@ public sealed class EndQuestionTests : EndRunsSetUp
     {
         Fly("returned-flight", scenario: Tools.SimBriefVatsim);
         Assert.Equal((EndWhy.Returned, false, null), (Asked!.Why, Asked.AsksReport, Asked.Tracker));
+        Assert.Equal(CommandResult.EndAsked, _session.Start(Plans.Start(Tools.VamsysVatsim), _now));
         Assert.Equal(CommandResult.AskClosed, _session.AnswerEnd(Id, EndSaid.NoReport, _now));
         Assert.Equal(CommandResult.Ok, _session.End(Id, _now));
     }

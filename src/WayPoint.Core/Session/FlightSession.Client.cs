@@ -48,9 +48,10 @@ public sealed partial class FlightSession
         _flownOff is { } off && off.FlightId == flightId ? off.Roles : _flight?.Id == flightId ? OnNetwork.Roles : null;
 
     /// <summary>The held flight's connect and disconnect, or null while wayPoint is to make neither.</summary>
-    private ClientHandling? Connecting()
+    /// <param name="onPress">The pilot's own disconnect, which a flight held for its report alone has too.</param>
+    private ClientHandling? Connecting(bool onPress = false)
     {
-        if (EmergencyOn || _rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (EmergencyOn || _rowsUnread || (ReportOnly && !onPress) || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !On.Online || OnNetwork.Roles is null) return null;
         // Off the network, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
