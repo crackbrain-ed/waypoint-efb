@@ -418,8 +418,10 @@ public sealed class StageDetector
     public bool LevelsOff => _s is { Stage: FlightStage.Climb, Top: null, Level.Count: > 0 } && _s.Level[^1].Time - _s.Level[0].Time >= _rules.LevelSeconds;
 
     /// <summary>Whether the first level after the take-off is the cruise, and no level-off on the way up.</summary>
-    private bool FirstCruise(double held, double? plannedFt)
+    /// <param name="aboveGroundFt">Null when it is not read: how low the level is, is then not known.</param>
+    private bool FirstCruise(double held, double? plannedFt, double? aboveGroundFt)
     {
+        if (_s.Field is { } from && held - from.Feet <= _rules.LowLevelFt && aboveGroundFt <= _rules.LowLevelFt) return false;
         if (_s.Level[^1].Time - _s.Level[0].Time >= _rules.LongLevelSeconds) return true;
         if (plannedFt is { } planned) return Math.Abs(held - planned) <= _rules.PlannedLevelFt;
         return _s.Field is { } field && _s.Time - field.Time >= _rules.UnplannedCruiseSeconds && held - field.Feet >= _rules.UnplannedCruiseFt;
@@ -480,7 +482,7 @@ public sealed class StageDetector
                 if (Descends(_s.Highest.Value))
                     Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
                 // Under the band it is a circuit, or a level on the way back up.
-                else if (level && (_s.Top is null ? FirstCruise(held, plannedFt) : inBand))
+                else if (level && (_s.Top is null ? FirstCruise(held, plannedFt, sample.HeightAboveGroundFt) : inBand))
                 {
                     Hold(feet, held);
                     Enter(FlightStage.Cruise, levelSince, StageBasis.Observed, changes);

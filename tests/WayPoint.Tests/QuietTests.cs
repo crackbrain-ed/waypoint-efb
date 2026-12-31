@@ -141,6 +141,42 @@ public sealed class QuietTests : IDisposable
         Assert.Equal((S.TaxiIn, true, told), (_rig.Now.Stage.Id, Quiet, Landings()));
     }
 
+    [Theory]
+    [InlineData("rolls out")]
+    [InlineData("touch and go")]
+    [InlineData("slew")]
+    [InlineData("restart")]
+    public void A_landing_with_no_way_down_told_is_quiet_through_its_bounces_and_not_for_good(string then)
+    {
+        using var folder = new TempFolder();
+        using var first = new Rig(folder);
+        var rig = first.Connect().Parked().Taxi();
+        bool IsQuiet() => rig.Now.Flight!.Quiet;
+        SimSample Down(int t, double speed) => Ground(speed, true, lon: -25 + t * 1e-5);
+        void Low(int seconds) => rig.Run(seconds, t => Flies(1_200, t) with { Longitude = -25 + t * 1e-5 });
+        Low(30);
+        for (var i = 0; i < 20; i++)
+        {
+            rig.Run(1, t => i % 2 == 0 ? Down(t, 30) : Flies(505, t) with { Longitude = -25 + t * 1e-5 });
+            Assert.Equal((S.Climb, true), (rig.Now.Stage.Id, IsQuiet()));
+        }
+        if (then == "touch and go")
+        {
+            rig.Run(2, t => Down(t, 60));
+            Low(10);
+            Assert.Equal((S.Climb, true), (rig.Now.Stage.Id, IsQuiet()));
+        }
+        if (then == "slew") rig.Run(310, t => Down(t, 0) with { Slew = true });
+        if (then == "restart")
+        {
+            first.Dispose();
+            rig = new Rig(folder) { T = first.T + 60 }.Connect();
+        }
+        if (then != "slew") rig.Run(12, t => Down(t, 10));
+        Assert.False(IsQuiet());
+        if (rig != first) rig.Dispose();
+    }
+
     private static SimSample Unread(SimSample s) => s with { AltitudeFt = null, PressureAltitudeFt = null, HeightAboveGroundFt = null };
 
     [Theory]
