@@ -36,6 +36,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'setup.featuredAt': [S, 'SetupBrief.FeaturedAt'], 'setup.trafficEnding': [SETUP, 'RealAccountView.Last4'],
   'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
   'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.trafficLeft': [SETUP, 'RealAccountView.Left'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
+  // Left out while it is off.
+  'live.closesAdministrators': [S, 'SetupBrief.CloseAdministrators'], 'setup.closesAdministrators': [S, 'SetupBrief.CloseAdministrators'],
   // Pinned as nothing: no fixture holds a name.
   'setup.callMe': [SETUP, 'SetupView.CallMe'],
   'live.pluginReasons': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Reason'], 'live.pluginLines': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Line'],

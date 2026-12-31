@@ -71,7 +71,7 @@ export const always = {
   'int.level': { shows: 'The level it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
   'int.heading': { shows: 'The heading it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
   'int.speed': { shows: 'The ground speed it had then', reads: ['live.interruption'], shape: ['wire/format.ts'], missing: 'hide', stale: 'mute', pace: 'step' },
-  'close.count': { shows: 'The countdown to closing the apps, and what was left open', reads: ['live.closing', 'live.closingState', 'live.closingTools'], shape: ['viewModel.closingBanner'], missing: 'hide', pace: 'snap' },
+  'close.count': { shows: 'The countdown to closing the apps, and what was left open', reads: ['live.closing', 'live.closingState', 'live.closingTools', 'live.closesAdministrators'], shape: ['viewModel.closingBanner'], missing: 'hide', pace: 'snap' },
   'gate.kept': { shows: 'That MSFS closed at the gate and the flight is kept', reads: ['live.atGate', 'live.interruption', 'live.startingSim'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'trk.count': { shows: "The countdown to a press in the tracker's window", reads: ['live.trackerCountdown'], shape: ['viewModel.countdownBanner'], missing: 'hide', pace: 'snap' },
   'app.notice': { shows: 'A changed or failed app', reads: ['live.appNotices'], shape: ['viewModel.appBanner'], missing: 'hide', pace: 'step' },

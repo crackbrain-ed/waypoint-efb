@@ -203,6 +203,7 @@
   "away.stay",
   "close.keep",
   "close.now",
+  "close.setting",
   "dis.again",
   "dis.copy",
   "dis.done",
@@ -362,8 +363,8 @@
   ]
  },
  "scenes": {
-  "pc": 506,
-  "device": 526,
+  "pc": 508,
+  "device": 528,
   "book": 0
  }
 }

@@ -7,7 +7,7 @@ using WayPoint.Core.Sim;
 
 namespace WayPoint.Tests;
 
-/// <summary>Windows' own close, with a launcher of our own: no test shows Windows' question or runs taskkill.</summary>
+/// <summary>The helper's close, with a launcher of our own: no test shows Windows' question.</summary>
 public sealed class WindowsElevatedCloseTests
 {
     private static readonly TimeSpan Gather = TimeSpan.FromMilliseconds(200);
@@ -30,36 +30,33 @@ public sealed class WindowsElevatedCloseTests
         new(ids => launcher.Launch(ids), Gather, h => ended?.Contains(h.DangerousGetHandle()) ?? false, log is null ? null : line => { lock (log) log.Add(line); });
 
     [Fact]
-    public void The_command_is_taskkill_in_the_system_folder_with_only_PID_numbers()
+    public void The_command_names_this_wayPoint_and_each_program_by_id_start_and_path()
     {
-        var command = WindowsElevatedClose.Command([4012, 77]);
-        Assert.Equal(Path.Combine(Environment.SystemDirectory, "taskkill.exe"), command.FileName);
-        Assert.Equal("/PID 4012 /PID 77", command.Arguments);
-        Assert.Equal(("runas", true), (command.Verb, command.UseShellExecute));
+        ToClose Program(int id) => new(id, 9000 + id, @"\Device\Example 1\Tool.exe");
+        var command = WindowsElevatedClose.Command(@"C:\Example\Helper.exe", Program(7), [Program(4012), Program(77)]);
+        Assert.Equal(@"C:\Example\Helper.exe", command.FileName);
+        Assert.Equal(@"7:9007 4012:13012:""\Device\Example 1\Tool.exe"" 77:9077:""\Device\Example 1\Tool.exe""", command.Arguments);
+        Assert.Equal(("runas", true, Environment.SystemDirectory), (command.Verb, command.UseShellExecute, command.WorkingDirectory));
         Assert.Empty(command.ArgumentList);
-        // At most 16 programs, by number only.
-        var many = WindowsElevatedClose.Command(Enumerable.Range(1000, 40).ToList()).Arguments;
-        Assert.Matches(@"^/PID \d+( /PID \d+){15}$", many);
+        var many = WindowsElevatedClose.Command("x", Program(7), [.. Enumerable.Range(1000, 40).Select(Program)]).Arguments;
+        Assert.Matches(@"^7:9007( \d+:\d+:""[^""]+""){16}$", many);
     }
 
     [Fact]
     public void The_elevated_file_takes_no_text_and_never_forces()
     {
-        // Numbers in, never text: nothing from a page or a file can reach Windows' command.
-        Assert.Equal([typeof(IReadOnlyList<int>)], typeof(WindowsElevatedClose).GetMethod("Command",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetParameters().Select(p => p.ParameterType));
+        // Numbers in, never text: what Windows says of the process is all that reaches the command, nothing of a page or a file.
+        Assert.Equal(typeof(IReadOnlyList<int>), typeof(WindowsElevatedClose).GetMethod("Launch",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetParameters()[0].ParameterType);
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
         var text = File.ReadAllText(Path.Combine(root!.FullName, "src", "WayPoint.App", "WindowsElevatedClose.cs"));
-        // No force, no tree, no name or filter: taskkill only asks the named process ids.
-        Assert.DoesNotMatch(@"(?i)[/-](f|t|im|fi)\b", text);
-        Assert.DoesNotMatch(@"\.Kill\(|TerminateProcess|ArgumentList|cmd\.exe|powershell", text);
+        Assert.DoesNotMatch(@"(?i)\.Kill\(|TerminateProcess|ArgumentList|cmd\.exe|powershell|taskkill", text);
         // One starter, Windows' own, and it is only ever given the command.
         Assert.Single(Regex.Matches(text, @"Process\.Start\b"));
-        Assert.Contains("Launch(ids, Process.Start,", text);
+        Assert.Contains("Launch(ids, CloseHelperFile.Named, CloseHelperFile.Own, Process.Start,", text);
         Assert.Single(Regex.Matches(text, @"\bstart\("));
-        Assert.Contains("start(Command(ids))", text);
-        Assert.Contains(@"Path.Combine(Environment.SystemDirectory, ""taskkill.exe"")", text);
+        Assert.Contains("start(Command(file.Path, self, programs))", text);
         // No test builds the real launcher.
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root.FullName, "tests", "WayPoint.Tests"), "*.cs"))
             Assert.DoesNotMatch(@"new WindowsElevatedClose\(\s*SimSourceKind\.Real", File.ReadAllText(file));
@@ -67,7 +64,109 @@ public sealed class WindowsElevatedCloseTests
 
     [Fact]
     public void The_real_launcher_cannot_be_built_for_the_fake_source() =>
-        Assert.Throws<InvalidOperationException>(() => new WindowsElevatedClose(SimSourceKind.Replay, null));
+        Assert.Throws<InvalidOperationException>(() => new WindowsElevatedClose(SimSourceKind.Replay, () => true, null));
+
+    [Fact]
+    public async Task Not_allowed_Windows_is_asked_nothing_until_it_is()
+    {
+        var launcher = new Launcher();
+        var allowed = false;
+        var close = new WindowsElevatedClose(ids => launcher.Launch(ids), Gather, _ => false, null, allowed: () => allowed);
+        Assert.Null(await close.AskAsync(Handle(1), 501, default));
+        Assert.Empty(launcher.Asked);
+        allowed = true;
+        Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(Handle(1), 501, default));
+    }
+
+    private sealed class Saved : WayPoint.Core.Setup.ISettingsStore
+    {
+        public WayPoint.Core.Setup.SetupSettings? Now { get; set; } = WayPoint.Core.Setup.SetupSettings.Empty;
+        public WayPoint.Core.Setup.SetupSettings? Load() => Now;
+        public bool Save(WayPoint.Core.Setup.SetupSettings settings) => throw new InvalidOperationException();
+    }
+
+    [Fact]
+    public async Task With_the_setting_off_or_not_read_nothing_is_launched()
+    {
+        var (launcher, saved) = (new Launcher(), new Saved());
+        var close = new WindowsElevatedClose(ids => launcher.Launch(ids), Gather, _ => false, null, allowed: WindowsElevatedClose.AllowedBy(saved));
+        Assert.Null(await close.AskAsync(Handle(1), 501, default));
+        saved.Now = null;
+        Assert.Null(await close.AskAsync(Handle(1), 501, default));
+        Assert.Empty(launcher.Asked);
+        saved.Now = WayPoint.Core.Setup.SetupSettings.Empty with { CloseAdministrators = true };
+        Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(Handle(1), 501, default));
+        Assert.Contains("new WindowsElevatedClose(o.Sim, WindowsElevatedClose.AllowedBy(settings), log)", File.ReadAllText(Path.Combine(BuildOutputTests.Root(), "src", "WayPoint.App", "Services.cs")));
+    }
+
+    /// <summary>A stand-in for the helper's file, which is only named here: nothing runs it.</summary>
+    private static CloseHelperFile? Helper() => CloseHelperFile.Held(typeof(WindowsElevatedClose).Assembly.Location,
+        Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(typeof(WindowsElevatedClose).Assembly.Location))));
+
+    private static Launched Launch(Func<ProcessStartInfo, Process?> start, TimeSpan wait = default, TimeSpan cap = default, Func<CloseHelperFile?>? helper = null) =>
+        WindowsElevatedClose.Launch([501], id => new(id, 9, @"\Device\Example\Tool.exe"), helper ?? Helper, start, wait, cap);
+
+    [Fact]
+    public async Task Without_its_own_unchanged_helper_nothing_is_started_and_that_is_said()
+    {
+        var log = new List<string>();
+        var close = new WindowsElevatedClose(_ => Launch(_ => throw new Xunit.Sdk.XunitException("Started."), helper: () => null), Gather, _ => false, log.Add);
+        Assert.Equal(ElevatedAnswer.NoHelper, await close.AskAsync(Handle(1), 501, default));
+        Assert.Equal("wayPoint's helper for closing apps is missing or was changed: it was not started.", log[^1]);
+    }
+
+    [Fact]
+    public void The_helpers_file_is_held_while_it_is_started()
+    {
+        // A file nothing runs: one in use could not be written anyway.
+        using var folder = new TempFolder();
+        var file = Path.Combine(folder.Path, "helper.exe");
+        File.WriteAllText(file, "example");
+        var digest = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file)));
+        var starts = 0;
+        Launch(info =>
+        {
+            starts++;
+            Assert.ThrowsAny<IOException>(() => File.OpenWrite(info.FileName).Dispose());
+            return null;
+        }, helper: () => CloseHelperFile.Held(file, digest));
+        Assert.Equal(1, starts);
+        File.OpenWrite(file).Dispose();
+    }
+
+    [Fact]
+    public async Task Programs_that_do_not_fit_in_the_command_are_not_asked_and_stay_open()
+    {
+        // The second is too long for what the first leaves; the third fits again.
+        ToClose Program(int id) => new(id, 9, new('x', id switch { 501 => 1000, 502 => 1200, _ => 20 }));
+        ProcessStartInfo? given = null;
+        var close = new WindowsElevatedClose(ids => WindowsElevatedClose.Launch(ids, id => Program(id), Helper, info => { given = info; return null; }, default, default),
+            Gather, _ => false, null);
+        var answers = await Task.WhenAll(new[] { 501, 502, 503 }.Select(id => close.AskAsync(Handle(id), id, default)));
+        Assert.Equal([ElevatedAnswer.Asked, null, ElevatedAnswer.Asked], answers);
+        Assert.Equal(["501", "503"], Regex.Matches(given!.Arguments, @" (\d+):").Select(m => m.Groups[1].Value));
+        // 16 long paths never pass the length either.
+        var self = Program(7);
+        var many = Enumerable.Range(1000, 16).Select(id => new ToClose(id, long.MaxValue, new('x', 250))).ToList();
+        var fit = WindowsElevatedClose.Fitting(@"C:\Example\Helper.exe", self, many);
+        Assert.InRange(fit.Count, 1, 15);
+        var command = WindowsElevatedClose.Command(@"C:\Example\Helper.exe", self, fit);
+        Assert.True(command.FileName.Length + 3 + command.Arguments.Length < 2000);
+    }
+
+    [Theory]
+    [InlineData(true, false, true)]
+    [InlineData(false, false, false)]
+    [InlineData(false, null, false)]
+    [InlineData(true, true, false)]
+    [InlineData(null, false, null)]
+    [InlineData(true, null, null)]
+    public void A_refused_look_is_never_called_administrator(bool? theirs, bool? ours, bool? needs)
+    {
+        Assert.Equal(needs, ToolProcess.NeedsRights(theirs, ours));
+        using var none = new SafeProcessHandle();
+        Assert.NotEqual(true, ToolProcess.NeedsRights(none));
+    }
 
     [Fact]
     public async Task Two_elevated_apps_share_one_prompt()
@@ -220,17 +319,16 @@ public sealed class WindowsElevatedCloseTests
     }
 
     [Fact]
-    public async Task A_taskkill_still_running_keeps_the_ids_held_until_it_is_over()
+    public async Task A_helper_still_running_keeps_the_ids_held_until_it_is_over()
     {
-        // A started program that does not end within the first wait: this test's own process, never taskkill.
+        // A started program that does not end within the first wait: this test's own process, never the helper.
         ProcessStartInfo? given = null;
         var close = new WindowsElevatedClose(
-            ids => WindowsElevatedClose.Launch(ids, info => { given = info; return Process.GetCurrentProcess(); },
-                TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(800)),
+            _ => Launch(info => { given = info; return Process.GetCurrentProcess(); }, TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(800)),
             Gather, _ => false, null);
         var handle = Handle(1);
         Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(handle, 501, default));
-        Assert.Equal("/PID 501", given!.Arguments);
+        Assert.EndsWith(@" 501:9:""\Device\Example\Tool.exe""", given!.Arguments);
         handle.Dispose();
         await Task.Delay(300);
         Assert.False(handle.IsClosed);
@@ -238,9 +336,9 @@ public sealed class WindowsElevatedCloseTests
     }
 
     [Fact]
-    public void A_taskkill_over_at_once_answers_asked()
+    public void A_helper_over_at_once_answers_asked()
     {
-        var launched = WindowsElevatedClose.Launch([501], _ => null, TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
+        var launched = Launch(_ => null);
         Assert.Equal(ElevatedAnswer.Asked, launched.Answer);
         Assert.True(launched.Over.IsCompleted);
     }
@@ -249,12 +347,9 @@ public sealed class WindowsElevatedCloseTests
     public void A_cancelled_question_is_declined_and_another_error_failed()
     {
         // 1223: the pilot said no to Windows' question.
-        Assert.Equal(ElevatedAnswer.Declined, WindowsElevatedClose.Launch([501], _ => throw new Win32Exception(1223),
-            TimeSpan.Zero, TimeSpan.Zero).Answer);
-        Assert.Equal(ElevatedAnswer.Failed, WindowsElevatedClose.Launch([501], _ => throw new Win32Exception(2),
-            TimeSpan.Zero, TimeSpan.Zero).Answer);
-        Assert.Equal(ElevatedAnswer.Failed, WindowsElevatedClose.Launch([501], _ => throw new InvalidOperationException(),
-            TimeSpan.Zero, TimeSpan.Zero).Answer);
+        Assert.Equal(ElevatedAnswer.Declined, Launch(_ => throw new Win32Exception(1223)).Answer);
+        Assert.Equal(ElevatedAnswer.Failed, Launch(_ => throw new Win32Exception(2)).Answer);
+        Assert.Equal(ElevatedAnswer.Failed, Launch(_ => throw new InvalidOperationException()).Answer);
     }
 
     [Fact]

@@ -227,6 +227,7 @@ export type SetupPost =
   | ['starting', { on: boolean }]
   | ['starting/tool', { id: string; start: boolean }]
   | ['closing', { on: boolean }]
+  | ['closing/administrator', { on: boolean }]
   | ['closing/tool', { id: string; close: boolean }]
   | ['pegasus', { on: boolean }]
   | ['pegasus/submit', { on: boolean }]

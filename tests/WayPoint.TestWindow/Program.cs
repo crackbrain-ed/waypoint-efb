@@ -40,6 +40,16 @@ internal static class Program
         Console.Out.Flush();
     }
 
+    /// <summary>As wayPoint does it, without Windows' question: starts the helper beside this copy with the words it is given, and says its exit code.</summary>
+    private static void StartHelper()
+    {
+        var helper = Path.Combine(AppContext.BaseDirectory, "WayPoint.CloseHelper.exe");
+        using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(helper, Console.In.ReadLine()!) { UseShellExecute = false })!;
+        process.WaitForExit();
+        Console.Out.WriteLine(process.ExitCode);
+        Console.Out.Flush();
+    }
+
     [STAThread]
     private static void Main(string[] args)
     {
@@ -47,6 +57,11 @@ internal static class Program
         if (mode == "start")
         {
             StartOther(args[1]);
+            return;
+        }
+        if (mode == "helper")
+        {
+            StartHelper();
             return;
         }
         using var end = new System.Threading.Timer(_ => Environment.Exit(0), null, TimeSpan.FromMinutes(1), Timeout.InfiniteTimeSpan);

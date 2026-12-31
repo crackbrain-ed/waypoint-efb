@@ -120,6 +120,7 @@
   "POST /api/setup/briefing",
   "POST /api/setup/charts",
   "POST /api/setup/closing",
+  "POST /api/setup/closing/administrator (this PC only)",
   "POST /api/setup/closing/tool",
   "POST /api/setup/done",
   "POST /api/setup/flows/move (this PC only)",

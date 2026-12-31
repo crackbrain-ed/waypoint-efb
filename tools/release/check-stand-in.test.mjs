@@ -1,5 +1,6 @@
 // The stand-in for SimConnect never gets into a release: check-stand-in.ps1 and pack.ps1 are run for real on made-up folders.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -99,6 +100,8 @@ describe('pack.ps1', () => {
       LICENSE: 'licence',
       'tests/fixtures/example-flight.jsonl': '{}',
       [PROJECT]: read(PROJECT),
+      'published/WayPoint.CloseHelper.exe': 'helper',
+      'published/WayPoint.App.dll': `..${createHash('sha256').update('helper').digest('hex')}..`,
       'published/SimConnect.dll': 'x',
       'published/Microsoft.FlightSimulator.SimConnect.dll': 'x',
       'bin/dotnet.cmd': '@xcopy /e /i /q /y "%~dp0..\\published" "%~dp0..\\tools\\release\\out\\publish" >nul\r\n',
@@ -126,6 +129,17 @@ describe('pack.ps1', () => {
     test(`R3: the mark ${name} stops it before vpk`, windows, (t) => {
       const run = pack(t, { [place]: MARK });
       refused(run, 'stand-in');
+      assert.equal(run.packed, false);
+    });
+  }
+
+  for (const [name, planted, said] of [
+    ['another than the program carries', { 'published/WayPoint.CloseHelper.exe': 'changed' }, 'another WayPoint.CloseHelper.exe'],
+    ['that carries no digest', { 'published/WayPoint.App.dll': 'x' }, 'another WayPoint.CloseHelper.exe'],
+  ]) {
+    test(`a helper ${name} is not packed`, windows, (t) => {
+      const run = pack(t, planted);
+      refused(run, said);
       assert.equal(run.packed, false);
     });
   }

@@ -12,7 +12,7 @@ import type { ScenarioId } from '../viewModel.ts';
 import type { Flow, FlowTold } from './flows.ts';
 
 after(close);
-const { flowFor, flowHead, flowOf, lineAt, openFlight, savedOf } = await source('/src/stage/flows.ts') as typeof import('./flows.ts');
+const { ADMINISTRATORS, flowFor, flowHead, flowOf, lineAt, openFlight, savedOf } = await source('/src/stage/flows.ts') as typeof import('./flows.ts');
 const { bookSays } = await source('/src/stage/first.ts') as typeof import('./first.ts');
 const { learn } = await source('/src/tools.ts') as typeof import('../tools.ts');
 const told = (more: Partial<FlowTold> = {}): FlowTold => ({ s: load('start-empty'), view: flowsSetup(), catalogue: flowsCatalogue(), lost: false, place: 'pc', tablet: false, scenario: 'vamsysVatsim', open: new Set(), ...more });
@@ -170,6 +170,21 @@ test('the rule for all of them says which apps close without it, true on and off
   // The core leaves its own tools open then: none of them shows its switch.
   assert.ok(at(false).shown.includes('x-1') && !['wx', 'load', 'chat', 'track'].some((id) => at(false).shown.includes(id)));
   assert.equal(at(false, false).note, undefined);
+});
+
+test('closing apps that run as administrator is a row of its own on the PC, off at first, and an app seen so says it', () => {
+  const at = (more: Partial<FlowTold> = {}) => step(flow(more), 'start').rows.find((r) => r.key === ADMINISTRATORS), on = { ...flowsSetup(), closeAdministrators: true };
+  const isOn = (row = at()) => row?.control?.kind === 'switch' && row.control.on;
+  assert.deepEqual([at()!.label, at()!.note, isOn(), isOn(at({ view: on }))], ['Also close apps that run as administrator', 'Windows asks you once each time.', false, true]);
+  assert.deepEqual([at({ place: 'device' }), at({ tablet: true })], [undefined, undefined]);
+  const view = flowsSetup();
+  versions(view, { 'x-1': { state: 'running', administrator: true }, wx: { state: 'startedBySim', administrator: true }, load: { state: 'running' } });
+  const says = (id: string) => app(flow({ view }), id).says.filter((x) => /^It runs as administrator/.test(x)).length;
+  assert.deepEqual(['x-1', 'wx', 'load'].map(says), [1, 1, 0]);
+  // Left open for that very reason, it is said once.
+  const left = (why: 'refused' | 'declined') => { const s = load('start-empty'); s.closing = { state: 'left', round: 1, secondsLeft: null, tools: [{ id: 'x-1', state: 'leftOpen', why, administrator: true }] }; return app(flow({ view, s }), 'x-1'); };
+  const heard = (why: 'refused' | 'declined') => { const { notes, says: under } = left(why); return [...notes, ...under].filter((x) => /runs as administrator/.test(x)); };
+  assert.deepEqual([heard('refused'), heard('declined')], [['Still open: runs as administrator.'], ['It runs as administrator.']]);
 });
 
 test('V1f.18: the line of the apps says how many are on and how many were found, two figures and never one out of the other', () => {
