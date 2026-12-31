@@ -31,6 +31,7 @@ import { waysOf, type StageWays } from '../ways.ts';
 import { pathOf } from './path.ts';
 import { slewLine } from './sim.ts';
 import { ASK } from '../../oldNames.ts';
+import { reportSeen } from './endSaid.ts';
 import { disconnectOf, MAY_BE_SENT, reportOf, reportWord, type Left, type Maps } from './report.ts';
 
 export interface Asked {
@@ -164,7 +165,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const besideRows: StageButtons = each.length && !ending ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;
   const sentence = lost ? notAnswering(s, page) : ending ? under(ending.sentence) : questions ? null : wrong ? under(wrong) : now && under(now);
 
-  const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], word = own ? reportWord(s) : null;
+  const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], corrected = d?.end?.said?.report, word = own ? corrected ? { figure: corrected === 'sent' ? 'Sent' : 'None', under: 'you said so', why: reportSeen(d!.end!) } : reportWord(s) : null;
   const all = [
     lead, flew ? stable(d) : null,
     ...timesFlown(told),

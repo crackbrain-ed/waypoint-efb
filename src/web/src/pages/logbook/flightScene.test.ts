@@ -10,6 +10,7 @@ import { drawnTop, inOrder } from '../../testing/topScene.ts';
 
 after(close);
 const flight = await source('/src/stage/insights/flight.ts') as typeof import('../../stage/insights/flight.ts');
+const { endLines } = await source('/src/stage/debrief/endSaid.ts') as typeof import('../../stage/debrief/endSaid.ts');
 const besides = await source('/src/stage/insights/beside.ts') as typeof import('../../stage/insights/beside.ts');
 const { readingWords } = await source('/src/reading.ts') as typeof import('../../reading.ts');
 
@@ -20,7 +21,7 @@ function drawnOf(one: FlightCase) {
   if (page === 'gone' || 'refused' in page) return { ...from, head: flight.flightHead(view, id), ...(page === 'gone' ? { none: goneError().message } : { unread: page.refused }) };
   const last = drawnTop((value) => flight.flightHero(page, d, view, value), page, { minutes: minutesFor(one), page, pressed });
   return {
-    ...from, head: last.head, before: !!page.before, after: !!page.after, last,
+    ...from, head: last.head, before: !!page.before, after: !!page.after, last, ...(d?.end && { end: endLines(d.end) }),
     told: flight.toldRows(page), score: flight.scoreOf(page, d), runway: flight.runwayOf(page, view), gaps: flight.gapsOf(page), real: flight.realOf(page), how: flight.howFlight(page, view), choices: besides.choicesOf(page),
     ...(atBeside && { atBeside }), ...(lower && { lower }), ...(other && { chosen: other.id, beside: other.page === 'reading' ? 'reading' : 'refused' in other.page ? { unread: other.page.refused } : besides.besideOf(page, other.page) }),
   };

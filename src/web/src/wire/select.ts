@@ -400,6 +400,7 @@ export const events = {
 };
 
 export const debrief = {
+  end: (d: Debrief) => d.end,
   touchdown: (d: Debrief) => d.figures.touchdown,
   touchdownRate: (d: Debrief) => d.figures.touchdown?.rateFpm,
   touchdownG: (d: Debrief) => d.figures.touchdown?.g,

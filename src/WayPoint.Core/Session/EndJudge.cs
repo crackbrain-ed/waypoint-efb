@@ -78,6 +78,10 @@ public static class EndJudge
     public static bool AsPlanned(EndFacts f) =>
         f is { TakeOffSeen: true, Grounded: true, Doubted: false } && AtDestination(f);
 
+    /// <summary>The end for words and counts: as the pilot corrected it, else as it was judged. What acts goes by <see cref="SavedState.End"/>.</summary>
+    public static FlightEnd? Told(StoredFlight flight) => flight.State is { Corrected: { Kind: { } kind, Airport: var airport } } state
+        ? new(kind, true, airport, SaidBy.Pilot, SaidBy.Pilot, airport is null ? null : SaidBy.Pilot, state.End?.LandedOn) : flight.State.End;
+
     /// <summary>The end where it is not the planned one, or was stopped before it. Null: it ended as planned, nobody can say, or an older version ended it.</summary>
     public static FlightEnd? NotAsPlanned(FlightEnd? end) =>
         end is { Kind: EndKind.Returned or EndKind.Diverted or EndKind.AwayFromAirport } || WasStopped(end) ? end : null;
@@ -86,7 +90,7 @@ public static class EndJudge
     public static bool WasStopped(FlightEnd? end) => end is { Kind: EndKind.StoppedInFlight or EndKind.StoppedAfterLanding };
 
     /// <summary>The pilot landed with it, as far as wayPoint knows.</summary>
-    public static bool Landed(StoredFlight flight) => InLogbook(flight) && flight.State.End?.Kind != EndKind.StoppedInFlight;
+    public static bool Landed(StoredFlight flight) => InLogbook(flight) && Told(flight)?.Kind != EndKind.StoppedInFlight;
 
     /// <summary>It has a debrief and a place in the logbook. The flight file asks the same of its rows: see <see cref="FlightStore.LoadCompleted"/>.</summary>
     public static bool InLogbook(StoredFlight flight) => flight.Status == FlightStatus.Completed || (flight.Status == FlightStatus.Incomplete && WasStopped(flight.State.End));

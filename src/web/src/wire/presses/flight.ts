@@ -1,10 +1,10 @@
 // The presses of a flight: dispatch, the network, a time away, the end, and what stands around it.
 import {
-  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postEnd, postGoing, postHung, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
+  postAnswer, postAppNotice, postCancel, postCloseNow, postCompare, postDone, postEmergency, postEnd, postEndFix, postEndFixUndo, postGoing, postHung, postKeepOpen, postTakeHand, postLeave, postMute, postNext, postPlan, postStopClient, postUpdate,
   reportCalls, type UpdatePress,
 } from '../../answer.ts';
 import type { ReportKind } from '../../report.ts';
-import type { AskId, GoingPress, Interruption, MuteTopic, Snapshot } from '../../state.ts';
+import type { AskId, EndAs, GoingPress, Interruption, MuteTopic, ReportIs, Snapshot } from '../../state.ts';
 import type { Session } from '../../session.ts';
 import type { PressRow } from '../rows.ts';
 import { live } from '../select.ts';
@@ -110,6 +110,15 @@ export const flight = {
   'end.noReport': { ...ofFlight, on: 'Button "No report" beside it', does: 'end the flight without a report', send: ({ flight }: Flight) => postEnd(flight, 'no-report') },
   'end.later': { ...ofFlight, on: 'Link "Later" under it', does: 'fold the question; all that waits goes on waiting', send: ({ flight }: Flight) => postEnd(flight, 'later') },
   'end.disconnect': { ...ofFlight, on: 'Button "Disconnect", with the name of the client, beside it', does: 'disconnect now; the question stays', send: ({ flight }: Flight) => postEnd(flight, 'disconnect') },
+
+  // The flight they name is over, and often not the one that is open.
+  'fix.open': { on: 'Link "This is not right" under how a flight ended', does: 'open its correction', who: 'all' },
+  'fix.end': { on: 'The four ends in it', does: 'choose one; nothing is sent', who: 'all', kind: 'choice' },
+  'fix.airport': { on: 'The field "Landed at" in it', does: 'type the airport; nothing is sent', who: 'all', kind: 'field' },
+  'fix.report': { on: '"Sent" and "None" in it', does: 'choose what became of the report; nothing is sent', who: 'all', kind: 'choice' },
+  'fix.save': { on: 'Button "Save" in it', does: 'keep it beside what wayPoint saw; it starts nothing', who: 'all', snapshot: true, send: ({ flight, ...said }: Flight & { end?: EndAs; airport?: string; report?: ReportIs }) => postEndFix(flight, said) },
+  'fix.undo': { on: 'Button "Take it back" in it', does: 'take the correction away; what wayPoint saw stands again', who: 'all', snapshot: true, send: ({ flight }: Flight) => postEndFixUndo(flight) },
+  'fix.close': { on: 'Button "Close" in it', does: 'close it; nothing changes', who: 'all' },
 
   'more.cancel': { ...ofFlight, on: '"Cancel this flight", then its dialog', does: 'drop the flight; never a booking', send: ({ flight }: Flight) => postCancel(flight) },
   'more.end': { ...ofFlight, on: '"End this flight", then its dialog', does: 'keep it as incomplete', send: ({ flight }: Flight) => postPlan(flight, { type: 'endNow' }) },

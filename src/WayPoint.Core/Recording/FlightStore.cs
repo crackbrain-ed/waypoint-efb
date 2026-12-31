@@ -454,6 +454,8 @@ public sealed class FlightStore : IFlightStore
     private const string Finished = "status IN ('completed','incomplete')";
     /// <summary>The incomplete flights that <see cref="EndJudge.InLogbook"/> has. CASE, as one broken document would lose the list.</summary>
     private static readonly string WasStopped = $"COALESCE(CASE WHEN f.status = 'incomplete' AND json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.End.Kind') END, -1) IN ({(int)EndKind.StoppedInFlight},{(int)EndKind.StoppedAfterLanding})";
+    /// <summary>As <see cref="EndJudge.Told"/> has it, so also one that the pilot corrected.</summary>
+    private static readonly string ToldStopped = $"COALESCE(CASE WHEN json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.Corrected.Kind') END IN ({(int)EndKind.StoppedInFlight},{(int)EndKind.StoppedAfterLanding}), {WasStopped})";
     private static readonly string InLogbook = $"(f.status = 'completed' OR {WasStopped})";
     private const string Newest = "ORDER BY ended_at DESC, started_at DESC, rowid DESC LIMIT $count";
     /// <summary>How many of the newest plans give airports.</summary>
@@ -496,7 +498,7 @@ public sealed class FlightStore : IFlightStore
     public IReadOnlyList<RecentFlight> LoadRecent(int count) => Flights(() =>
         ReadFlights($"WHERE {Finished} {Newest}", ("$count", count))
             .Select(f => new RecentFlight(f.Id, f.Status, f.Start, f.AircraftTitle, f.StartedAt,
-                FlightFigures.Times(f.Stages).OnBlocks, f.EndedAt, f.Stages.LastOrDefault(s => s.Stage is not null)?.Stage, f.State.End))
+                FlightFigures.Times(f.Stages).OnBlocks, f.EndedAt, f.Stages.LastOrDefault(s => s.Stage is not null)?.Stage, EndJudge.Told(f)))
             .ToList());
 
     // A value the schema allows but wayPoint never writes: the row is damaged.
@@ -871,10 +873,10 @@ public sealed class FlightStore : IFlightStore
 
     public IReadOnlyList<EarlierFlight> LoadEarlier(string flightId) => Flights<IReadOnlyList<EarlierFlight>>(() =>
     {
-        return Typed("""
+        return Typed($"""
             JOIN flights this ON this.id = $id
             LEFT JOIN plans p ON p.flight_id = f.id
-            WHERE f.status = 'completed' AND f.source = this.source
+            WHERE {InLogbook} AND NOT {ToldStopped} AND f.source = this.source
               AND (f.started_at < this.started_at OR (f.started_at = this.started_at AND f.rowid < this.rowid))
             ORDER BY f.started_at DESC, f.rowid DESC
             """, ("$id", flightId));
@@ -896,7 +898,7 @@ public sealed class FlightStore : IFlightStore
                    CASE WHEN json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.Values.AircraftType.Value') END,
                    CASE WHEN json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.Pick.AircraftType') END,
                    CASE WHEN json_valid(p.raw_json) THEN json_extract(p.raw_json, '$.aircraft.icaocode') END,
-                   {WasStopped}
+                   {ToldStopped}
             FROM flights f
 
             """ + rest, null, parameters);

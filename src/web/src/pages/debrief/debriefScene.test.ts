@@ -12,6 +12,7 @@ import { airports } from '../../testing/logbookViews.ts';
 after(close);
 const { debriefTop } = await source('/src/stage/debrief/debrief.ts') as typeof import('../../stage/debrief/debrief.ts');
 const { belowOf, headings } = await source('/src/stage/debrief/below.ts') as typeof import('../../stage/debrief/below.ts');
+const { askOf, endLines, formOf } = await source('/src/stage/debrief/endSaid.ts') as typeof import('../../stage/debrief/endSaid.ts');
 const { offlineAt } = await source('/src/stage/offline.ts') as typeof import('../../stage/offline.ts');
 const { flown } = await source('/src/stage/going.ts') as typeof import('../../stage/going.ts');
 const { seenTimes } = await source('/src/stage/debrief/path.ts') as typeof import('../../stage/debrief/path.ts');
@@ -50,6 +51,7 @@ function dataOf(view: DebriefView | UnreadView) {
     steps: top.steps && { under: 'ld', words: stepWords, ...top.steps }, activity: top.moves,
     around: { sky: { dark: skyAcross('dark', heights), light: skyAcross('light', heights) }, light, ground: false, airports: [], modes: {} },
     below: d && belowOf(d, false), ends: { from: d?.start?.from ?? null, to: d?.start?.to ?? null }, names: { from: nameOf(d?.start?.from), to: nameOf(d?.start?.to) }, words: headings, measured, approach: d && { approach: d.approach, gates: d.gates, metrics: d.metrics, limits: d.limits },
+    end: d?.end ? endLines(d.end) : null, ask: d?.end?.said ? askOf(formOf(d.id, d.end), d.end) : null,
     waits: moreOf(told, false).count ?? undefined,
     empty: { cantTell: approachWords.cantTell(d?.approach?.reason ?? d?.approach?.flapsReason ?? null), noPath: approachWords.noPath(d?.gates?.[0]?.checks.find((c) => c.id === 'path')?.reason ?? null) },
   }));
@@ -75,7 +77,9 @@ test('the scene has the data of the page, and draws what the page draws', async 
   const { default: Scene, views } = await source('/src/ui/gallery/scenes/debrief.tsx');
   assert.deepEqual(views, names);
   for (const name of names) {
-    const { page, end } = await openDebrief(drawnAll[name]()), drawn = plain(page.find('.wl-app-shell'));
+    const { page, end } = await openDebrief(drawnAll[name]());
+    if (name === 'corrected') page.click(page.find('[data-press="fix.open"]'));
+    const drawn = plain(page.find('.wl-app-shell'));
     end();
     const place = document.body.appendChild(document.createElement('div')), root = createRoot(place);
     act(() => root.render(createElement(Scene, { view: name })));

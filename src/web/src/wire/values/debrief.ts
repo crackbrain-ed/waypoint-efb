@@ -17,5 +17,6 @@ export const debrief = {
   'deb.table': { shows: 'Plan against flown, and the tops', reads: ['debrief.profile', 'debrief.planFixes'], shape: ['stage/debrief.ts', 'profile.paths'], missing: { says: 'Not on the plan' }, pace: 'once' },
   'deb.fuel': { shows: 'Fuel by phase', reads: ['debrief.planFuel'], shape: ['debrief.debriefText'], missing: { says: 'the reason, and the planned values' }, pace: 'once' },
   'deb.evening': { shows: 'Your evening', reads: ['insights.lastEvening'], shape: ['stage/debrief.ts'], missing: { says: 'not shown without a Start' }, pace: 'once' },
+  'deb.end': { shows: 'How it ended and what became of its report, as the pilot said, with what wayPoint saw beside it', reads: ['debrief.end'], shape: ['stage/debrief/endSaid.ts'], missing: 'hide', pace: 'press' },
   'deb.times': { shows: 'Times, and how they are measured', reads: ['debrief.times'], shape: ['stage/debrief.ts'], missing: 'hide', pace: 'once' },
 } as const satisfies Record<string, ValueRow>;

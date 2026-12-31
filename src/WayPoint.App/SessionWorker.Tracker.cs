@@ -214,6 +214,9 @@ public sealed partial class SessionWorker
 
     public Task<(CommandResult Result, Snapshot Snapshot)> NoReportAsync(string id) => Command((s, now) => s.AnswerEnd(id, Core.Session.EndSaid.NoReport, now));
 
+    /// <summary>"This is not right" on how it ended. Null takes back what was said.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> CorrectEndAsync(string id, EndTyped? typed) => Command((s, now) => s.CorrectEnd(id, typed, now));
+
     public Task<(CommandResult Result, Snapshot Snapshot)> EndLaterAsync(string id) => Command((s, _) => s.EndLater(id));
 
     /// <summary>

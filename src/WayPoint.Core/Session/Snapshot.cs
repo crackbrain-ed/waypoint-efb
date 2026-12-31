@@ -402,6 +402,9 @@ public sealed record DebriefView(
     /// <summary>Null where it ended as planned, where nobody can say, and for a flight an older version ended.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EndedView? Ended { get; init; }
+    /// <summary>What was seen of its end and what the pilot corrected. Null while the question at its end is open.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndTold? End { get; init; }
     /// <summary>Of a flight that did not end as planned, without what the plan says of its destination.</summary>
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>

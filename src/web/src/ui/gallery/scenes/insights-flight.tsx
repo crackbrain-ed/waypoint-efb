@@ -8,6 +8,7 @@ import { RunwayView, type RunwayViewProps } from '../../data/RunwayView.tsx';
 import { ScoreBar, type ScoreBarProps } from '../../data/ScoreBar.tsx';
 import { TwoHeights, type TwoHeightsProps } from '../../data/TwoHeights.tsx';
 import { SelectBox, type SelectOption } from '../../form/SelectBox.tsx';
+import { EndSaid, type EndLines } from '../../lib/endSaid.tsx';
 import { apart } from '../apart.ts';
 import { HeroPart, type HeroData } from '../heroPart.tsx';
 import { BookPage, checkBook, type BookFrame } from '../bookPage.tsx';
@@ -20,7 +21,7 @@ interface BesideDrawn { names: string[]; heights: TwoHeightsProps; notes: string
 interface Drawn {
   atBeside?: true; lower?: true; choices?: SelectOption[]; chosen?: string; beside?: 'reading' | { unread: string } | BesideDrawn;
   back: string; head: string; reading?: string; none?: string; unread?: string; before?: boolean; after?: boolean;
-  last?: HeroData;
+  last?: HeroData; end?: EndLines;
   told?: Line[]; score?: { title: string; none: string | null; parts: ScoreBarProps['parts']; open: string | null; flight: Line };
   runway?: Pick<RunwayViewProps, 'label' | 'landings' | 'empty'> & { say: string | null; wind: string };
   gaps?: { rows: Line[]; say: string | null; older: string | null }; how?: HowFacts & { link: string };
@@ -118,7 +119,7 @@ function Below({ told, score, runway, gaps, real, ...others }: Required<Pick<Dra
 }
 
 export default function Scene({ view = 'last' }: { view?: string }) {
-  const { back, head, reading, none, unread, before, after, last, told, score, runway, gaps, real, how, choices, chosen, beside } = drawn[LOWER[view]?.[0] ?? view];
+  const { end, back, head, reading, none, unread, before, after, last, told, score, runway, gaps, real, how, choices, chosen, beside } = drawn[LOWER[view]?.[0] ?? view];
   useLayoutEffect(() => {
     const lower = lowerOf(view);
     if (!lower) return;
@@ -142,6 +143,7 @@ export default function Scene({ view = 'last' }: { view?: string }) {
             {none && <div data-v="fl.state"><Sentence>{none}</Sentence></div>}
             {unread && <div className="wl-page-logbook__group" data-v="fl.state"><Sentence tone="failed" icon="failed" second={unread}>{words.unread}</Sentence><div><Button press="fl.again" onPress={nothing}>{words.again}</Button></div></div>}
             {last && <div className="wl-page-insights__presses"><Button kind="quiet" press="fl.open" onPress={nothing}>{words.open}</Button></div>}
+            {end && <div data-v="fl.end"><EndSaid lines={end} lost={false} open={false} onOpen={nothing} /></div>}
           </HeroPart>
           {told && score && runway && gaps && real && <Below told={told} score={score} runway={runway} gaps={gaps} real={real} choices={choices} chosen={chosen} beside={beside} key={view} />}
         </div>

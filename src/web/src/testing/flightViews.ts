@@ -58,7 +58,7 @@ export const pageOf = (view: Insights) => (view.last ? flightOf(view, view.home.
 /** With the one that stands beside it at first. Its recording judges the landing as its page does. */
 function withFirst(given: FlightCase): FlightCase {
   if (typeof given.page === 'string' || 'refused' in given.page) return given;
-  const { page, debrief } = given, one = { ...given, page, debrief: debrief && { ...debrief, landing: page.landing } }, { sameRoute, sameLanding } = one.page.beside, first = [...sameRoute, ...sameLanding][0];
+  const { page, debrief } = given, one = { ...given, page, debrief: debrief && { ...debrief, landing: page.landing, ...(debrief.end && { end: { ...debrief.end, seen: { ...debrief.end.seen, airport: page.flight.to }, to: page.flight.to } }) } }, { sameRoute, sameLanding } = one.page.beside, first = [...sameRoute, ...sameLanding][0];
   return first ? { ...one, other: { id: first.id, page: flightOf(one.insights, latest().home.latest!, one.insights.logbook.findIndex((r) => r.id === first.id)) } } : one;
 }
 const NO_REAL = { number: null, type: null, compared: false, rows: [], sentences: [] };

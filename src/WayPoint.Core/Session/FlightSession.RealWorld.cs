@@ -142,7 +142,7 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The real flight of the planned route. Null also for a flight that did not end as planned: there is nothing to hold it against.</summary>
-    private TwinRecord? TwinToCompare(StoredFlight flight) => EndJudge.NotAsPlanned(flight.State.End) is null ? _recorder.Store.LoadTwin(flight.Id) : null;
+    private TwinRecord? TwinToCompare(StoredFlight flight) => EndJudge.NotAsPlanned(EndJudge.Told(flight)) is null ? _recorder.Store.LoadTwin(flight.Id) : null;
 
     private TwinView? TwinOf(string flightId)
     {
@@ -160,7 +160,7 @@ public sealed partial class FlightSession
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
             if (!EndJudge.InLogbook(flight)) return (CommandResult.NotCompleted, null);
-            if (EndJudge.NotAsPlanned(flight.State.End) is not null) return (CommandResult.NoFlight, null);
+            if (EndJudge.NotAsPlanned(EndJudge.Told(flight)) is not null) return (CommandResult.NoFlight, null);
             var rows = store.LoadTrack(id);
             var debrief = FlightDebrief.From(flight, rows);
             var f = debrief.Figures;
