@@ -6,7 +6,7 @@ import { live } from '../wire/select.ts';
 import type { StageButton } from './buttons.ts';
 import type { StageAsk } from './dispatch.ts';
 import { headOf } from './head.ts';
-import { gateAt, PARKED, TAXI_OUT, type LineModel } from './linePlace.ts';
+import { gateAt, TAXI_OUT, type LineModel } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { row, type StageList } from './more.ts';
 import { pictureOf } from './picture.ts';
@@ -48,10 +48,10 @@ function runwayOf(a: Near, good: Good): StageValue {
 function lineOf(s: Snapshot, page: Page, to: string | null): LineModel {
   const ground = live.stage(s) === 'taxiOut' || live.stage(s) === 'taxiIn', placed = !page.lost && live.emergency(s)?.none !== 'noPlace', at = ground ? TAXI_OUT : HERE, ahead = !ground && to !== null;
   return {
-    start: gateAt.off, own: null, marks: [], away: null, winds: [], heights: ground ? [] : [[gateAt.off, 1], [HERE, 1], [gateAt.ld, 0], [PARKED, 0]],
+    start: gateAt.off, own: null, marks: [], away: null, winds: [], heights: ground ? [] : [[gateAt.off, 1], [HERE, 1], [gateAt.ld, 0], [gateAt.on, 0]],
     nodes: ahead ? [{ id: 'ld', at: gateAt.ld, icon: 'landing', label: to, note: null, time: null, state: 'ahead', above: false }] : [],
-    stretches: [{ from: gateAt.off, to: at, kind: 'flown', label: null }, ...(ahead ? [{ from: at, to: PARKED, kind: 'aheadUnknown' as const, label: null }] : [])],
-    aircraft: { at, placed, pitch: 0, type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: ground, dim: !placed }, camera: { from: gateAt.off, to: PARKED, rise: 0.35 },
+    stretches: [{ from: gateAt.off, to: at, kind: 'flown', label: null }, ...(ahead ? [{ from: at, to: gateAt.on, kind: 'aheadUnknown' as const, label: null }] : [])],
+    aircraft: { at, placed, pitch: 0, type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: ground, dim: !placed }, camera: { from: gateAt.off, to: gateAt.on, rise: 0.35 },
   };
 }
 
