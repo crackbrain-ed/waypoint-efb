@@ -887,6 +887,8 @@
     "WayPoint.Core.Session.FoundPlaceAt": "what the look before a flight found, told from the states of the booking, the plan and the tracker; it adds none",
     "WayPoint.Core.Session.LookNext": "what the look before a flight found, told from the states of the booking, the plan and the tracker; it adds none",
     "WayPoint.Core.Session.LookAt": "what the look before a flight found, told from the states of the booking, the plan and the tracker; it adds none",
+    "WayPoint.Core.Session.GoingKind": "which way the question in the air is about; the flight itself is told by its stages; it adds none",
+    "WayPoint.Core.Session.GoingPress": "what a press or a question of the page is answered with, not what the evening is in",
     "WayPoint.Core.Session.CommandResult": "what a press or a question of the page is answered with, not what the evening is in",
     "WayPoint.Core.Plugins.RoleChoice": "what a press or a question of the page is answered with, not what the evening is in",
     "WayPoint.Core.Lock.PinResult": "what a press or a question of the page is answered with, not what the evening is in",

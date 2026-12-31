@@ -1315,6 +1315,7 @@ public sealed partial class FlightSession
         LookAtAtc(now);
         LookAtAltimeter(now);
         LookAtDescent(now);
+        LookAtTurn(now);
         LookAtArrival(now);
         LookAtStand(now);
         KeepBriefing(now);
@@ -1532,7 +1533,7 @@ public sealed partial class FlightSession
                 SilentInAir = flight.State.SilentInAir, SimStartedAt = flight.State.SimStartedAt, TrackedBefore = flight.State.TrackedBefore, Starts = flight.State.Starts,
                 Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
                 ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom, FirstLanding = flight.State.FirstLanding,
-                Places = PlacesOf(flight, own),
+                Places = PlacesOf(flight, own), Going = flight.State.Going,
             },
         };
         var stays = false;
@@ -1924,7 +1925,7 @@ public sealed partial class FlightSession
             Twin = TwinOf(flight.Id),
             AircraftProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
-        view = view with { Weather = WeatherOf(flight, now) };
+        view = view with { Weather = WeatherOf(flight, now), GoingAsk = GoingAskNow(flight, quiet, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
         view = view with { EndOpen = RecordingOver(flight) && (view.Report is not null || view.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State is "current" or "waiting")) };
         view = view with { Weather = Fuller(view, flight, now) };

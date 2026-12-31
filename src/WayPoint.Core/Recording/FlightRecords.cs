@@ -146,6 +146,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public LandedBefore? FirstLanding { get; set; }
 
+    /// <summary>Whether it goes back or to another airport than booked: what was asked and what the pilot said. Null in older files and while neither was.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.GoingRecord? Going { get; set; }
+
     /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
     public StartRun? Starts { get; set; }
 
