@@ -5,13 +5,13 @@
   .wl-line__said { top: 0; }
   /* The room is as high as the page gives it, or as the small steps need. */
   .wl-line { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; overflow: hidden; font: var(--wl-type-small); mask-image: linear-gradient(90deg, transparent, var(--wl-color-mask) var(--wl-line-in, 0%), var(--wl-color-mask) calc(100% - var(--wl-line-out, var(--wl-size-fade))), transparent); }
-  .wl-line__path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .wl-line__path { fill: none; stroke-width: var(--wl-size-stroke); stroke-linecap: round; stroke-linejoin: round; }
   .wl-line__path--flown { stroke: var(--wl-color-accent); stroke-width: var(--wl-size-line); }
   .wl-line__path--away { stroke: var(--wl-color-edge-strong); stroke-width: var(--wl-size-line); }
-  .wl-line__path--ahead { stroke: var(--wl-color-accent); stroke-width: var(--wl-size-stroke); opacity: var(--wl-line-ahead, .7); }
-  .wl-line__path--left { stroke: var(--wl-color-muted); opacity: .45; }
-  .wl-line__path--none { stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 8; opacity: .8; }
-  .wl-line__path--unknown { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); stroke-dasharray: 1 8; }
+  .wl-line__path--ahead { stroke: var(--wl-color-accent); opacity: var(--wl-line-ahead, .7); }
+  .wl-line__path--left { stroke: var(--wl-color-muted); stroke-dasharray: 12 6; opacity: .6; }
+  .wl-line__path--none { stroke: var(--wl-color-text); stroke-dasharray: 1 8; opacity: .8; }
+  .wl-line__path--unknown { stroke: var(--wl-color-edge); stroke-dasharray: 1 8; }
   /* A stretch whose ATC has changed: once, and not when the page opens. */
   .wl-line__path[data-new] { animation: wl-line-new var(--wl-motion-mid) var(--wl-motion-ease); }
   [data-wl-motion="still"] .wl-line__path[data-new] { animation: none; }

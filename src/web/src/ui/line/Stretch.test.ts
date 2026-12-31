@@ -16,9 +16,10 @@ test('a warning is a wave with its word; time offline is only the word beside it
 
 test('risk 7: the looks of the line differ in width or dash and not only in colour, and a gap is wide enough to be seen', () => {
   const css = readFileSync(new URL('../../../../../design-system/line/components/line.css', import.meta.url), 'utf8');
-  const look = (name: string) => { const rule = new RegExp(`\\.wl-line__path--${name} \\{([^}]*)\\}`).exec(css)![1]; return { width: /stroke-width: ([^;]+)/.exec(rule)![1], dash: /stroke-dasharray: ([^;]+)/.exec(rule)?.[1] ?? 'none' }; };
-  const [flown, away, ahead, none, unknown] = ['flown', 'away', 'ahead', 'none', 'unknown'].map(look);
-  assert.equal(new Set([flown, ahead, none].map((l) => `${l.width} ${l.dash}`)).size, 3);
+  const look = (name: string) => { const rule = new RegExp(`\\.wl-line__path--${name} \\{([^}]*)\\}`).exec(css)![1]; return { width: /stroke-width: ([^;]+)/.exec(rule)?.[1] ?? 'usual', dash: /stroke-dasharray: ([^;]+)/.exec(rule)?.[1] ?? 'none' }; };
+  const [flown, away, ahead, none, unknown, left] = ['flown', 'away', 'ahead', 'none', 'unknown', 'left'].map(look);
+  // What stays of the plan is no branch, flown or ahead.
+  assert.equal(new Set([flown, ahead, none, left].map((l) => `${l.width} ${l.dash}`)).size, 4);
   // These two share a look with another and are told by their words, which Line.test.ts holds.
   assert.deepEqual(away, flown);
   assert.deepEqual(unknown, none);

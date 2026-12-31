@@ -61,6 +61,14 @@ function rejectedOnce(): DebriefView {
   const debrief = whole((d) => { d.rejected = [{ at: minutesFrom(d.figures.offBlocksAt!, 2), topKt: 88, runway: 'Runway 16' }]; });
   return { told: ended('pegasus-send', (s) => { over(s); s.flight!.figures = debrief.figures; s.flight!.keptPlaces!.forEach((k, i) => { k.at = i ? debrief.figures.onBlocksAt : debrief.figures.offBlocksAt; }); s.flight!.rejections = debrief.rejected!.map((r) => r.at); }), debrief, own: true };
 }
+/** Rejected, back at a stand, and flown from there. */
+function rejectedThenParked(): DebriefView {
+  const view = rejectedOnce(), { debrief } = view, off = debrief.figures.offBlocksAt!, place = (stage: 'taxiOut' | 'prepare', n: number, name: string) => ({ stage, at: minutesFrom(off, n), name, airport: 'XEXA', rollBegan: null });
+  debrief.rejected![0].at = minutesFrom(off, -20);
+  debrief.keptPlaces = [place('taxiOut', -29, 'Parking 25'), place('prepare', -10, 'Parking 12'), { ...place('taxiOut', 0, 'Parking 12'), at: off }, { ...place('taxiOut', 0, 'Stand 4'), stage: 'onStand', at: debrief.figures.onBlocksAt, airport: 'XEXB' }];
+  Object.assign(view.told.flight!, { rejections: debrief.rejected!.map((r) => r.at), keptPlaces: debrief.keptPlaces });
+  return view;
+}
 /** Said on the way: it goes to another airport, and ends there. */
 function went(kind: 'back' | 'elsewhere'): DebriefView {
   const airport = kind === 'back' ? 'XEXA' : 'XEXC', debrief = whole((d) => {
@@ -110,7 +118,7 @@ export const debriefViews = {
   /** A compared flight after its 30 days: the answer is cleared, and what wayPoint worked out itself stays. */
   cleared: () => ({ told: load('vatsim-cruise'), debrief: whole((d) => { Object.assign(d.real!, { source: 'fr24', number: null, type: null, day: null, summary: null, profile: null, attribution: null }); }), own: false }),
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
-  rejected: rejectedOnce, returned: neverFlown, back: () => went('back'), elsewhere: () => went('elsewhere'), around: wentAround,
+  rejected: rejectedOnce, 'rejected, parked': rejectedThenParked, returned: neverFlown, back: () => went('back'), elsewhere: () => went('elsewhere'), around: wentAround,
   unrecorded: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('cant-tell'), own: false }),
 } satisfies Record<string, () => DebriefView>;
 /** The debrief was not read while something is left to do, and with nothing left. */
@@ -120,4 +128,4 @@ export const unreadViews = {
   unread: () => ({ told: ended('pegasus-send', over), debrief: null, own: true, unread: 'No answer.' }),
 } satisfies Record<string, () => UnreadView>;
 /** Those the gallery draws. */
-export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded', 'rejected', 'returned', 'back', 'elsewhere', 'around'] as const;
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded', 'rejected', 'rejected, parked', 'returned', 'back', 'elsewhere', 'around'] as const;
