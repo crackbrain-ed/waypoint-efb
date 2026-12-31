@@ -61,6 +61,12 @@ const noPhoneCode = (): Plugin => ({
   transform: (_, id) => (/\/ui\/data\/QrCode\.tsx$/.test(id) ? { code: 'export const QrCode = () => null;', map: null } : null),
 });
 
+/** The drawings of the aircraft without the spaces before a minus sign, which a path doesn't need: the same points. The first tag, with its size, stays. */
+const drawingsClose = (): Plugin => ({
+  name: 'drawings-close', enforce: 'pre',
+  transform: (code, id) => (/\/wallpapers\/aircraft\/[\w-]+\.svg\?raw$/.test(id) ? { code: code.replace(/^[^>]*>|(\d) -(?=\d)/g, (all, digit) => (digit === undefined ? all : `${digit}-`)), map: null } : null),
+});
+
 /** Every button of the page is drawn through buttons.mjs. */
 const buttons = fileURLToPath(new URL('buttons.mjs', import.meta.url));
 const tabletButtons = (): Plugin => ({
@@ -72,7 +78,7 @@ const tabletButtons = (): Plugin => ({
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   base: '/tablet/',
-  plugins: [tabletButtons(), react(), noStartPicture(), pressesUnsaid(), noPhoneCode(), tabletPage()],
+  plugins: [tabletButtons(), react(), noStartPicture(), pressesUnsaid(), noPhoneCode(), drawingsClose(), tabletPage()],
   define: { __TABLET__: 'true' },
   build: {
     outDir: 'dist/tablet', copyPublicDir: false,
