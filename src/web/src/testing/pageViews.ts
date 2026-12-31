@@ -337,6 +337,7 @@ export const notHeld: Record<string, string | Record<string, string>> = {
   words: 'The good texts of wording.md, each alone on its component. No page shows them so.',
   behind: { 'settings-busy': 'The scene has a sky under the picture, and Settings without a flight has none. Settings over a picture is held in look.' },
   around: { closed: 'Only the frame before anything is open; it is held around every page.' },
+  going: { unknown: 'It comes only after a code is typed that no airport has, and the run types nothing. The same question without it is held here.' },
 };
 
 /** The kept pictures of a scene by its views, from the names of their files. The still ones are the gallery's own: here the page moves. */
