@@ -1,7 +1,7 @@
 // The page of a flight. It draws what the stage model gives and knows nothing of the flight itself.
 import { useContext, useEffect, useMemo, useRef } from 'react';
 import { DebriefContext } from '../../debriefPage.ts';
-import { simAsk, type ScreenStage } from '../../flightScreen.ts';
+import { isFlying, simAsk, type ScreenStage } from '../../flightScreen.ts';
 import { ownEnded } from '../../stage/debrief/flight.ts';
 import { NOTHING_SEEN, saidBy, seenNow } from '../../seen.ts';
 import { momentOf, nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
@@ -43,7 +43,7 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
           atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call more={more.of(atc.value)} />,
           next: atc?.next && <Value wire="atc.next" next={atc.next} />,
           actions: asks.buttons.length > 0 && asks.buttons,
-          moment,
+          moment, flying: isFlying(drawing.stage),
           // The type's own drawing is there in a moment; another one is never shown before it.
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment}
             // Rings leave the aircraft while a controller waits.

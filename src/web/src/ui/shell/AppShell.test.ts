@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import postcss from 'postcss';
-import { createElement as h, draw, part } from '../../testing/ui.ts';
+import { createElement as h, draw, part, window } from '../../testing/ui.ts';
 import { stepRows } from './bands.ts';
 
 const AppShell = await part('shell/AppShell');
@@ -97,7 +97,7 @@ test('before the flight the line has its own height under the form and the foot 
 });
 
 test('the axis of an airport and the bands have a token for each kind of window, and the drawings go on behind the rail', () => {
-  const [wide, narrow, phone] = [tokens.slice(0, tokens.indexOf('@media')), ...tokens.split('@media').slice(1)];
+  const [wide, narrow, , phone] = [tokens.slice(0, tokens.indexOf('@media')), ...tokens.split('@media').slice(1)];
   assert.match(wide, /--wl-size-axis: 199px/);
   assert.match(narrow, /--wl-size-axis: 187px/);
   for (const size of ['top', 'stops']) for (const at of [wide, phone]) assert.match(at, new RegExp(`--wl-size-${size}: \\d+px`));
@@ -105,6 +105,17 @@ test('the axis of an airport and the bands have a token for each kind of window,
   assert.equal(styles('__pictures', '(max-width: 700px)').left, '0');
   const { find } = draw(h(AppShell, { ...frame, stage: { line: 'line', pictures: 'cities' } }));
   assert.equal(find('.wl-app-shell__pictures').getAttribute('aria-hidden'), 'true');
+});
+
+test('in flight every stage has the room of the fullest, but not with small steps, nor on a phone without the height for it', () => {
+  const was = window.matchMedia, on = (stage: object) => { const { find } = draw(h(AppShell, { ...frame, stage: { line: 'line', values: 'values', atc: 'atc', flying: true, ...stage } })); return ['now', 'side', 'call'].map((part) => find(`.wl-app-shell__${part}`).classList.contains(`wl-app-shell__${part}--fly`)); };
+  assert.deepEqual([on({}), on({ flying: false }), on({ tight: true })], [[true, true, true], [false, false, false], [false, false, false]]);
+  const heights = (height: number) => { window.matchMedia = ((media: string) => ({ matches: media.includes('width: 700') || (media.includes('height') && height <= Number(/\d+/.exec(media))), addEventListener() {}, removeEventListener() {} })) as never; };
+  heights(812);
+  assert.deepEqual(on({}), [true, true, true]);
+  heights(740);
+  assert.deepEqual(on({}), [false, false, false]);
+  window.matchMedia = was;
 });
 
 test('only a stage with small steps or several questions leaves the drawn weather out in a low window', () => {

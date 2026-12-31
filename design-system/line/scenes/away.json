@@ -6,6 +6,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -1119,6 +1120,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -2212,6 +2214,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -3306,6 +3309,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -4443,6 +4447,7 @@
    "work": true
   },
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -5587,6 +5592,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -6730,6 +6736,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -7868,6 +7875,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -9004,6 +9012,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -10148,6 +10157,7 @@
    "work": true
   },
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -11292,6 +11302,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -12438,6 +12449,7 @@
    "work": true
   },
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -13572,6 +13584,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -14720,6 +14733,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -15882,6 +15896,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -17038,6 +17053,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -18178,6 +18194,7 @@
    "work": true
   },
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -19312,6 +19329,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -20280,6 +20298,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -21434,6 +21453,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -22536,6 +22556,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -23634,6 +23655,7 @@
  },
  "other": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -24748,6 +24770,7 @@
  },
  "later": {
   "title": "Descent",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -25812,6 +25835,7 @@
   },
   "moves": null,
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",

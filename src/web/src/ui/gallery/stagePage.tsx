@@ -44,6 +44,8 @@ export interface Drawn {
   lead?: ValueProps & { word?: boolean };
   /** The action of the step in front, its small steps under their stop in a wide window and on a phone, and what moves on the line. */
   act?: string;
+  /** Between the stands: the words over the line keep their places from stage to stage. */
+  flying?: boolean;
   steps?: Record<'wide' | 'phone', UnderStop | null> & { /** On a small PC, where it is another list. */ small?: UnderStop | null };
   /** The signs of the apps under Launch. */
   apps?: StripApp[];
@@ -119,7 +121,7 @@ let bare: ((on: boolean) => void) | null = null;
 export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
-  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, steps, apps, moves, route, waits, questions, around, notes, note } = drawn;
+  const { title, places, header: { from, to, ...header }, net, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note } = drawn;
   const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
@@ -143,7 +145,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
-          tight: !!steps?.wide || !!questions || (phone && !!atc && !!note),
+          tight: !!steps?.wide || !!questions || (phone && !!act && !!atc), flying,
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call />,
           next: next && <Value wire="atc.next" next={next} />,

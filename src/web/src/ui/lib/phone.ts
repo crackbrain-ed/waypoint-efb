@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react';
 const NARROW = '(max-width: 700px)';
 /** The height at which a row more puts the last press of a phone out of sight. */
 const LOW = '(max-height: 700px)';
+const SHORT = '(max-height: 796px)';
 /** The width at which the head has no room for the ways out. */
 const HEAD = '(max-width: 1000px)';
 /** The window of a small PC, where a long list of small steps would push the weather out of it. */
@@ -27,3 +28,6 @@ export const useOutsInMenu = use(HEAD);
 const useLow = use(LOW);
 /** Whether that phone is low as well. */
 export const useLowPhone = () => { const phone = usePhone(), low = useLow(); return phone && low; };
+const useShort = use(SHORT);
+/** Whether a phone has no height to keep the room of the fullest stage free over the line. */
+export const useShortPhone = () => { const phone = usePhone(), short = useShort(); return phone && short; };

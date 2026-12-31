@@ -1,6 +1,7 @@
 {
  "call": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -1122,6 +1123,7 @@
  },
  "dropped": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -2262,6 +2264,7 @@
  },
  "offline": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -3143,6 +3146,7 @@
  },
  "between": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -4270,6 +4274,7 @@
  },
  "unseen": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -6568,6 +6573,7 @@
  },
  "unplaced": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -7660,6 +7666,7 @@
  },
  "offroute": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",

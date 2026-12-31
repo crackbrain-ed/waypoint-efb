@@ -3,6 +3,8 @@ import type { Snapshot, StageId } from './state.ts';
 import type { ReadingId } from './reading.ts';
 
 export type ScreenStage = StageId | 'unknown' | 'resume';
+/** From off blocks to the stand. */
+export const isFlying = (stage: ScreenStage) => stage !== 'prepare' && stage !== 'onStand' && stage !== 'unknown' && stage !== 'resume';
 
 /**
  * Waiting Resume, else On stand for a completed flight and one that stays open there (it stays after the sim closes), else Prepare for a started

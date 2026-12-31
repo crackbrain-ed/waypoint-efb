@@ -2,7 +2,7 @@ import { Component, createElement, createRef, type ReactNode } from 'react';
 import { lineClock, type LineClock } from '../line/lineClock.ts';
 import { leaving, move, turns, wordsAt, type Moment } from '../line/move.ts';
 
-interface WordsProps { moment?: Moment | null; clock?: LineClock; children?: ReactNode }
+interface WordsProps { moment?: Moment | null; clock?: LineClock; /** With the room of the fullest stage. */ fly?: boolean; children?: ReactNode }
 /** The words as they were: a picture of them, and how much of it was there. */
 interface Was { of: HTMLElement; share: number }
 const left = leaving<{ moment: Moment; was: Was }>();
@@ -79,5 +79,5 @@ export class Words extends Component<WordsProps> {
     if (moment && (this.props.clock ?? lineClock).moves()) left.leave({ moment, was: this.picture() });
     this.stop();
   }
-  override render() { return createElement('div', { className: 'wl-app-shell__now', ref: this.place }, this.props.children); }
+  override render() { return createElement('div', { className: `wl-app-shell__now${this.props.fly ? ' wl-app-shell__now--fly' : ''}`, ref: this.place }, this.props.children); }
 }

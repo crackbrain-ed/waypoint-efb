@@ -5,6 +5,8 @@
 //   npm run test:align -- --only before,cruise  only these
 //   npm run test:align -- --list                also the scenes that are not held
 //
+// And whether the places stand still in flight: the sentence, the frequency, the press and the line are where they are in every other stage.
+//
 // It opens only the gallery, which is built in memory and served on a free port of this PC. A request to any other address fails the run.
 import { readFileSync } from 'node:fs';
 import { sleep, startEdge } from './edge.mjs';
@@ -15,6 +17,32 @@ const SIZES = [[1024, 768], [1280, 800], [1392, 814], [1920, 1080], [800, 1280],
 /** Scenes that are not held, each with its reason. */
 const LATER = { 'start-picture': 'the picture while the program starts, without a page' };
 const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'drawn from a page scene that is held itself' : null);
+
+/** The stages of a flight on the way, and the windows they are held in. */
+const FLIGHT = ['pushback', 'tug', 'taxiOut', 'along', 'linedUp', 'rejected', 'climb', 'altimeter', 'inches', 'warned', 'descent', 'approach', 'around', 'taxiIn'].map((view) => ['stages', view]).concat([['cruise', 'flying'], ['cruise', 'offroute']]);
+const HELD = [[1440, 850], [1280, 800], [1024, 768], [800, 1280], [390, 844], [375, 812]];
+const PLACES = { 'the sentence': '.wl-app-shell__said', 'the frequency': '.wl-app-shell__call .wl-digits', 'the press': '.wl-app-shell__side .wl-button', 'the line': '.wl-app-shell__line', 'the foot': '.wl-app-shell__foot' };
+/** Their left and upper edges, and how far the page scrolls. Not there: nothing to hold. */
+const placesNow = `(() => { const at = {}; for (const [name, part] of Object.entries(${JSON.stringify(PLACES)})) { const box = document.querySelector(part)?.getBoundingClientRect(); if (box) at[name] = [box.left, box.top].map(Math.round).join(', '); } const s = document.querySelector('.wl-app-shell__stage'); return { at, down: s.scrollHeight - s.clientHeight }; })()`;
+/** What moves between these views, by window. */
+async function moving(page, address, views, sizes, errors, css = '') {
+  const first = new Map(), moves = [];
+  for (const [scene, view] of views) {
+    await openGallery(page, address, { scene, view, theme: 'dark', still: '' }, errors);
+    if (css) await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }))`);
+    for (const [width, height] of sizes) {
+      await page.size(width, height, width <= 700);
+      await page.evaluate('new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)');
+      const { at, down } = await page.evaluate(placesNow);
+      if (down > 0) moves.push([`in flight the page scrolls by ${down} px`, `${view} ${width}x${height}`]);
+      for (const [name, place] of Object.entries(at)) {
+        const key = `${name} ${width}x${height}`, held = first.get(key) ?? first.set(key, { place, view }).get(key);
+        if (held.place !== place) moves.push([`${name} moves in flight`, `${view} ${width}x${height}: ${place}, in ${held.view} ${held.place}`]);
+      }
+    }
+  }
+  return moves;
+}
 
 const args = process.argv.slice(2), onlyAt = args.indexOf('--only'), only = onlyAt < 0 ? null : args[onlyAt + 1].split(','), listed = args.includes('--list');
 const tokens = readFileSync(new URL('../../../design-system/line/tokens.css', import.meta.url), 'utf8'), { address, close } = await serveGallery();
@@ -40,6 +68,9 @@ try {
     const found = await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} })); (${alignment})({ sign: 34, value: 134, gap: 8, space: [] })`);
     if (!found.some((f) => says.test(f))) wrong.set(`the planted fault is not found: ${css}`, [`${width}x${height}`]);
   }
+  const loose = await moving(page, address, [['stages', 'approach'], ['stages', 'climb']], [[1280, 800], [390, 844]], errors, '.wl-app-shell__now, .wl-app-shell__call { grid-template-rows: none !important; min-height: 0 !important; justify-items: start !important; }');
+  for (const name of ['the sentence', 'the frequency', 'the line']) if (!loose.some(([what]) => what.startsWith(name))) wrong.set(`the planted fault is not found: ${name} moves`, ['']);
+  if (!only || only.includes('stages')) for (const [what, where] of await moving(page, address, FLIGHT, HELD, errors)) wrong.set(what, [...(wrong.get(what) ?? []), where]);
   for (const { name, views } of all) {
     if (only ? !only.includes(name) : later(name) && !listed) continue;
     const start = Date.now(), before = wrong.size;

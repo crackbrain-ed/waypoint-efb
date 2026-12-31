@@ -5722,6 +5722,7 @@
  },
  "taxiOut": {
   "title": "Taxi out",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -6743,6 +6744,7 @@
  },
  "along": {
   "title": "Taxi out",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -7764,6 +7766,7 @@
  },
  "climb": {
   "title": "Climb",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -8851,6 +8854,7 @@
  },
  "pushback": {
   "title": "Taxi out",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -9872,6 +9876,7 @@
  },
  "tug": {
   "title": "Taxi out",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -10893,6 +10898,7 @@
  },
  "linedUp": {
   "title": "Taxi out",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -11904,6 +11910,7 @@
  },
  "rejected": {
   "title": "Taxi out",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -12925,6 +12932,7 @@
  },
  "descent": {
   "title": "Descent",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -14006,6 +14014,7 @@
  },
  "approach": {
   "title": "Approach",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -15024,6 +15033,7 @@
  },
  "taxiIn": {
   "title": "Taxi in",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -15980,6 +15990,7 @@
  },
  "warned": {
   "title": "Descent",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -17068,6 +17079,7 @@
  },
  "altimeter": {
   "title": "Climb",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -18168,6 +18180,7 @@
  },
  "inches": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -19326,6 +19339,7 @@
  },
  "around": {
   "title": "Climb",
+  "flying": true,
   "places": [
    {
     "id": "fly",
