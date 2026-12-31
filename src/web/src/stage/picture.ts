@@ -43,7 +43,7 @@ export interface StagePicture { model: Omit<LineModel, 'nodes'> & { words: typeo
 
 export function pictureOf(line: LineModel, head: Pick<StageHead, 'from' | 'to'> & Partial<StageHead>, toGoNm: number | null): StagePicture {
   const { aircraft, nodes, stretches, marks, winds, away } = line, between = beside(nodes, aircraft.at), here = nodes.find((n) => n.state === 'at'), none = nodes.some((n) => n.id === 'gateOut' && n.at === aircraft.at && !here);
-  const way = head.from && head.to ? `The flight from ${head.from} to ${head.to} as one line` : 'The flight as one line';
+  const way = head.from && head.from === head.to ? `The flight from ${head.from} back to ${head.to} as one line` : head.from && head.to ? `The flight from ${head.from} to ${head.to} as one line` : 'The flight as one line';
   return {
     model: { ...line, words: lineWords, nodes: nodes.map((n) => ({ ...n, time: n.time && timeSaid(n.time) })) },
     label: aircraft.placed && toGoNm !== null ? `${way}, ${formatNumber(toGoNm)} NM to go` : way,

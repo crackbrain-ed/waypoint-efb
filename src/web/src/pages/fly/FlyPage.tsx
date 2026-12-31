@@ -41,7 +41,7 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
       <AppShell title={drawing.list.title} place={place} nav={nav} sky={around.sky}
         header={<Head told={told} lost={lost} chosen={{ meta: headOf(told, values.some((v) => v.wire === 'dis.type')).meta }} net={online.state} outs={useOuts(ways.outs, place, actions)} />}
         stage={{
-          sentence: drawing.going ? <Answered going={drawing.going} lost={lost} actions={actions}>{sentence.drawn}</Answered> : sentence.drawn, asks: asks.questions,
+          sentence: drawing.going ? <Answered key={drawing.going.key} going={drawing.going} lost={lost} refused={sentence.refused} actions={actions}>{sentence.drawn}</Answered> : sentence.drawn, asks: asks.questions,
           values: <ValueGrid lead={lead && <LeadValue {...lead} word={values.some((v) => v.lead && v.word)} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
           atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call more={more.of(atc.value)} />,
           next: atc?.next && <Value wire="atc.next" next={atc.next} />,

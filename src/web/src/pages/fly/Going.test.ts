@@ -5,6 +5,7 @@ import { after, test } from 'node:test';
 import type { GoingKind, Snapshot } from '../../state.ts';
 import { close, document, media, type Page } from '../../testing/dom.ts';
 import { asked, goes, minutes } from '../../testing/goingViews.ts';
+import { emergency } from '../../testing/emergencyViews.ts';
 import { openLine, tick, until } from '../../testing/line.ts';
 import { load } from '../../testing/snapshots.ts';
 
@@ -50,6 +51,56 @@ test('an answer that another device has given before gets the words of the core,
   left.page.update(asked('back'), true);
   assert.equal(left.page.all('[data-press^="going."]').length, 0, 'a core that is silent takes no answer');
   left.end();
+});
+
+test('while an answer is on its way no other one goes out', async () => {
+  const { page, sent, end } = await openLine(asked('elsewhere'));
+  page.click(button(page, 'going.yes'));
+  assert.deepEqual(page.all('.wl-page-fly__answers button').map((b) => (b as HTMLButtonElement).disabled), [true, true, true]);
+  page.click(button(page, 'going.no'));
+  await tick();
+  assert.deepEqual(sent.map((x) => x.url), [route('yes')]);
+  end();
+});
+
+test('a refused answer stands in one block with the question, beside its answers', async () => {
+  const { page, sent, end } = await openLine(asked('back'));
+  page.click(button(page, 'going.yes'));
+  await tick();
+  await sent[0].answer({ error: { code: 'going-over', message: 'That no longer applies. Look at the flight page.' } }, 409);
+  const [words, answers, ...more] = page.find('.wl-page-fly__ask').children;
+  assert.deepEqual([words.querySelectorAll('.wl-sentence').length, answers.className, more.length, page.find('.wl-page-fly__ask').hasAttribute('data-many')], [2, 'wl-page-fly__answers', 0, true]);
+  end();
+});
+
+test('a focused answer belongs to its question: another question has not the focus, and one that goes while the airports are open leaves it on the page', async () => {
+  const { page, end } = await openLine(asked('back')), at = () => document.activeElement?.tagName;
+  button(page, 'going.yes').focus();
+  // The same question again keeps it.
+  page.update(asked('back'));
+  assert.equal(document.activeElement?.getAttribute('data-press'), 'going.yes');
+  const other = asked('elsewhere');
+  page.update(other);
+  assert.equal(document.activeElement?.getAttribute('data-press') ?? null, null);
+  assert.equal(at(), 'H1');
+  page.find<HTMLElement>('button.wl-select-box').focus();
+  page.click(page.find('button.wl-select-box'));
+  assert.ok(document.querySelector('.wl-select-box__typed'));
+  page.update(load('vatsim-climb'));
+  assert.equal(document.querySelector('.wl-select-box__typed'), null);
+  assert.equal(at(), 'H1');
+  end();
+});
+
+test('the list behind the sign closes when the sign is another one', async () => {
+  const { page, end } = await openLine(goes('back'));
+  page.click('[data-press="going.sign"]');
+  assert.ok(over());
+  page.update(goes('back', 'vatsim-climb', 6));
+  assert.ok(over(), 'a newer reading leaves it open');
+  page.update(emergency(goes('back')));
+  assert.equal(over(), null);
+  end();
 });
 
 test('another airport is taken by key and by finger, from the question and unasked', async () => {

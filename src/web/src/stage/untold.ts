@@ -23,7 +23,7 @@ export function simState(s: Snapshot): StageRow[] {
 /** From and to in place of a figure: they are known without the sim. */
 function way(s: Snapshot): StageValue {
   const { from, to } = headOf(s);
-  return { wire: 'sim.route', label: 'Flight', figure: from && to ? `${from} to ${to}` : from ? `From ${from}` : 'Free flight', word: true, code: true, state: 'ok', more: { title: 'Flight', rows: ofPlan(s) } };
+  return { wire: 'sim.route', label: 'Flight', ...(live.goingTo(s) && { tag: { wire: 'sim.route', text: 'plan', muted: false } }), figure: from && to ? `${from} to ${to}` : from ? `From ${from}` : 'Free flight', word: true, code: true, state: 'ok', more: { title: 'Flight', rows: ofPlan(s) } };
 }
 /** When it left, else when the plan has it. */
 function offBlocks(s: Snapshot): StageValue | null {

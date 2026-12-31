@@ -126,8 +126,8 @@
     "label": "Landing",
     "tag": {
      "wire": "air.eta",
-     "text": "XEXB",
-     "muted": false
+     "muted": false,
+     "text": "XEXB"
     },
     "figure": "about 10:43",
     "unit": "Z"
@@ -1128,6 +1128,11 @@
   "lead": {
    "wire": "air.togo",
    "label": "To go",
+   "tag": {
+    "wire": "air.togo",
+    "muted": false,
+    "text": "XEXB"
+   },
    "figure": "107",
    "unit": "NM",
    "more": {
@@ -1192,8 +1197,8 @@
     "label": "Landing",
     "tag": {
      "wire": "air.eta",
-     "text": "XEXB",
-     "muted": false
+     "muted": false,
+     "text": "XEXB"
     },
     "figure": "about 10:42",
     "unit": "Z"
@@ -2678,7 +2683,7 @@
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXA as one line, 35 NM to go",
+  "label": "The flight from XEXA back to XEXA as one line, 35 NM to go",
   "list": [
    "The aircraft is between Take-off and Landing",
    "Wind at the aircraft: tailwind 28 kt"
@@ -4320,7 +4325,7 @@
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXA as one line, 35 NM to go",
+  "label": "The flight from XEXA back to XEXA as one line, 35 NM to go",
   "list": [
    "The aircraft is between Top of descent and Landing",
    "Wind at the aircraft: tailwind 19 kt"

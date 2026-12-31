@@ -24,11 +24,11 @@ function Airports({ actions, press, disabled, bare, onPick }: { actions: Actions
 }
 
 /** The sentence with its answers beside it. A press answers the question it was drawn with, whatever has come since. */
-export function Answered({ going, lost, actions, children }: { going: GoingQuestion; lost: boolean; actions: Actions; children: ReactNode }) {
+export function Answered({ going, lost, refused, actions, children }: { going: GoingQuestion; lost: boolean; refused: boolean; actions: Actions; children: ReactNode }) {
   const running = useSyncExternalStore(actions.subscribe, actions.running).map((r) => r.id), sent = running.some((id) => id.startsWith('going.'));
   return (
-    <div className="wl-page-fly__ask" data-many={going.presses.length > 2 || undefined}>
-      {children}
+    <div className="wl-page-fly__ask" data-many={going.presses.length > 2 || refused || undefined}>
+      <div>{children}</div>
       <div className="wl-page-fly__answers" role="group" aria-label={going.words}>
         {going.presses.map((b) => (b.press === 'going.other'
           ? <Airports key={b.press} actions={actions} press={b.press} disabled={lost || sent} bare onPick={(airport) => void actions.press('going.other', { ...b.args as Said, airport })} />
@@ -39,7 +39,7 @@ export function Answered({ going, lost, actions, children }: { going: GoingQuest
 }
 
 /** What "More" or the sign in the head opens: what was said and by whom it was seen, another airport, and the way back to the booked one. */
-export function GoingPanel({ going: { flight, now, from, booked, to, rows }, lost, actions }: { going: GoingMore; lost: boolean; actions: Actions }) {
+export function GoingPanel({ going: { flight, now, from, booked, to, air, rows }, lost, actions }: { going: GoingMore; lost: boolean; actions: Actions }) {
   const [refused, setRefused] = useState<string>(), sent = useSyncExternalStore(actions.subscribe, actions.running).some((r) => r.id.startsWith('going.')) || lost;
   const say = async (press: 'going.say' | 'going.undo', airport: string) => {
     setRefused(undefined);
@@ -49,12 +49,12 @@ export function GoingPanel({ going: { flight, now, from, booked, to, rows }, los
   return (
     <>
       {rows.length > 0 && <MoreList rows={rows} />}
-      <div className="wl-page-around__sure">
+      {air && <div className="wl-page-around__sure">
         {to !== from && <Button kind="quiet" press="going.say" disabled={sent} onPress={() => void say('going.say', from)}>{`Go back to ${from}`}</Button>}
         {to && <Button kind="quiet" press="going.undo" disabled={sent} onPress={() => void say('going.undo', to)}>{`Go on to ${booked}`}</Button>}
         <Airports actions={actions} press="going.say" disabled={sent} onPick={(airport) => void say('going.say', airport)} />
         <p role="status">{refused}</p>
-      </div>
+      </div>}
     </>
   );
 }

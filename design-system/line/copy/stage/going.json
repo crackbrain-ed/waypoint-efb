@@ -15,6 +15,7 @@
   "To {airport}.",
   "Going back",
   "wayPoint saw",
-  "the turn",
+  "wayPoint saw it",
+  "the turn at {time}",
   "{what} at {time}"
 ]

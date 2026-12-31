@@ -8,7 +8,8 @@ import { load } from '../testing/snapshots.ts';
 import { stageViews } from '../testing/stageViews.ts';
 import { moreOf } from './dialogs.ts';
 import { footOf } from './foot.ts';
-import { flown } from './going.ts';
+import { changes, watched } from './was.ts';
+import { flown, withGoing } from './going.ts';
 import { emergency } from '../testing/emergencyViews.ts';
 import { signOf } from './emergency.ts';
 import { headOf } from './head.ts';
@@ -25,6 +26,8 @@ test('the question stands in the place of the sentence, with its answers, and th
   assert.deepEqual([back.d.sentence!.text, ...back.d.going!.presses.map((p) => p.label)], ['Going back to XEXA?', 'Yes', 'No']);
   assert.deepEqual([other.d.sentence!.text, ...other.d.going!.presses.map((p) => p.label)], ['Going to XEXC instead?', 'Yes', 'Other airport', 'No']);
   assert.equal(value(back.d, 'air.eta')!.tag!.text, 'XEXB');
+  const cruising = drawn((() => { const s = asked('elsewhere', 'vatsim-cruise'); delete s.flight!.warning; return s; })()), down = drawn(asked('elsewhere', 'vatsim-descent'));
+  assert.deepEqual([value(cruising, 'air.togo')!.tag!.text, value(cruising, 'air.eta')!.tag!.text, value(down, 'air.run')!.tag!.text.slice(0, 4)], ['XEXB', 'XEXB', 'XEXB']);
   // Nothing else of the page is another one for it.
   for (const { d, without } of [back, other]) assert.deepEqual({ ...d, sentence: null, going: undefined, values: d.values.map(({ tag, ...v }) => (v.wire === 'air.eta' ? v : { ...v, tag })) }, { ...without, sentence: null, going: undefined, values: without.values.map(({ tag, ...v }) => (v.wire === 'air.eta' ? v : { ...v, tag })) });
 });
@@ -40,6 +43,19 @@ test('one question at a time: whatever else is asked, wrong or silent comes befo
   slewed.values.slew = { state: 'ok', value: true, at: slewed.now } as typeof slewed.values.slew;
   assert.equal(drawn(slewed).going, undefined);
   assert.ok(first(load('vatsim-climb')).going);
+});
+
+test('a step that stands with a plain sentence is asked first', () => {
+  const s = asked('back'), d = drawn(s), { going: _, ...plain } = d;
+  assert.ok(withGoing(s, here, plain).going);
+  assert.equal(withGoing(s, here, { ...plain, step: drawn(emergency(load('vatsim-climb'))).step }).going, undefined);
+});
+
+test('what changes with the airport is no change of a value', () => {
+  assert.deepEqual([...changes(watched(load('vatsim-climb')), watched(goes('elsewhere'))).keys()], []);
+  const later = goes('elsewhere');
+  later.flight!.weather!.arrival!.report!.qnhHpa = 1002;
+  assert.deepEqual([...changes(watched(goes('elsewhere')), watched(later))], [['to.qnh', 'was 1009']]);
 });
 
 test('nothing is asked where the core asks nothing', () => {
@@ -76,6 +92,7 @@ test('the sentence says where it goes and when it lands, in every stage of the a
   assert.equal(says('elsewhere', 'vatsim-cruise', 12), 'To XEXC. Landing in about 12 min.');
   assert.equal(says('back', 'vatsim-descent'), 'Back to XEXA. Landing in about 7 min.');
   assert.equal(says('elsewhere', 'vatsim-approach', 2), 'Approach to runway 16.');
+  assert.match(drawn(goes('back')).picture.label, /^The flight from XEXA back to XEXA as one line/);
   assert.equal(says('back', 'vatsim-taxi-in'), 'Taxi to the stand.');
   // Without its place nothing is counted.
   const unplaced = goes('back');
@@ -113,7 +130,17 @@ test('"More" can say it unasked in the air, and once it is said the sign in the 
   const sign = (s: Snapshot) => { const x = signOf(s); return x && [x.icon, x.text, x.tone, ...('going' in x ? x.going : x.list).rows.map((r) => `${r.label}: ${r.text}`)]; };
   assert.equal(sign(load('vatsim-climb')), null);
   assert.deepEqual(sign(goes('back')), ['return', 'Going back', 'plain', 'You said it: 10:14Z', 'wayPoint saw: the turn at 10:13Z', 'Plan: XEXB at 10:43Z']);
-  assert.deepEqual(sign(goes('elsewhere'))!.slice(0, 5), ['divert', 'Going to XEXC', 'plain', 'You said it: 10:14Z', 'wayPoint saw: it at 10:13Z']);
+  assert.deepEqual(sign(goes('elsewhere'))!.slice(0, 5), ['divert', 'Going to XEXC', 'plain', 'You said it: 10:14Z', 'wayPoint saw it: 10:13Z']);
+  // It stands as long as the flight goes there; only its presses are for the air.
+  const gone = goes('elsewhere');
+  gone.sim.state = 'off';
+  gone.stage.id = null;
+  const air = (s: Snapshot) => { const x = signOf(s); return x && 'going' in x ? [x.text, x.going.rows.length, x.going.air] : null; };
+  assert.deepEqual([air(goes('elsewhere')), air(gone), air(goes('elsewhere', 'vatsim-taxi-in'))], [['Going to XEXC', 3, true], ['Going to XEXC', 3, false], ['Going to XEXC', 3, false]]);
+  const lead = value(drawn(gone), 'sim.route')!;
+  assert.deepEqual([lead.figure, lead.tag!.text], ['XEXA to XEXB', 'plan']);
+  gone.flight!.staysOpen = 'Parked at XEXC, not XEXB.';
+  assert.equal(air(gone), null);
   const unseen = goes('back');
   unseen.flight!.goingTo!.seenAt = null;
   assert.equal(sign(unseen)!.length, 5);
