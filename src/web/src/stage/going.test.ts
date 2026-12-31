@@ -8,7 +8,9 @@ import { load } from '../testing/snapshots.ts';
 import { stageViews } from '../testing/stageViews.ts';
 import { moreOf } from './dialogs.ts';
 import { footOf } from './foot.ts';
-import { flown, goingNote } from './going.ts';
+import { flown } from './going.ts';
+import { emergency } from '../testing/emergencyViews.ts';
+import { signOf } from './emergency.ts';
 import { headOf } from './head.ts';
 import { stageModel, type StageDrawing } from './model.ts';
 
@@ -64,7 +66,6 @@ test('risk 2: after the yes nothing planned for the booked airport stands under 
     for (const gone of ['air.fuel', 'txi.fuel', 'txi.onb']) assert.equal(value(drawn(s), gone), undefined, `${where}: ${gone}`);
     assert.deepEqual(footed(s).map((a) => a.icao), kind === 'back' ? ['XEXA'] : ['XEXA', 'XEXC'], where);
     // Both are kept, and the flight is still the booked one.
-    assert.equal(goingNote(flown(s)), 'Booked: XEXB at 10:43Z', where);
     assert.deepEqual([headOf(flown(s)).from, headOf(flown(s)).to, planned.to, planned.destinationRunway], ['XEXA', 'XEXB', 'XEXB', '34'], where);
   }
 });
@@ -104,10 +105,29 @@ test('risk 3: parked there the end is asked as it was, and the stand has its nam
   assert.equal(said.d.line.nodes.find((n) => n.id === 'on')!.note, 'Stand 4');
 });
 
-test('"More" can say it unasked in the air, and tells what was said and what is booked', () => {
+test('"More" can say it unasked in the air, and once it is said the sign in the head has it alone', () => {
   const going = (s: Snapshot, lost = false) => moreOf(s, lost).going;
-  assert.deepEqual([going(load('vatsim-cruise'))!.title, going(goes('back'))!.title, going(goes('elsewhere'))!.title], ['Land at another airport', 'Going back to XEXA', 'Going to XEXC']);
-  assert.deepEqual(going(goes('back'))!.rows.map((r) => `${r.label}: ${r.text}`), ['Airport: Example Field', 'You said it: 10:14Z', 'wayPoint saw it: 10:13Z', 'Booked: XEXB at 10:43Z']);
+  assert.deepEqual([going(load('vatsim-cruise'))!.title, going(goes('back'))?.title, going(goes('elsewhere'))?.title], ['Land at another airport', undefined, undefined]);
   assert.deepEqual([going(load('vatsim-taxi-out')), going(load('cruise')), going(load('vatsim-cruise'), true)], [null, null, null]);
   assert.equal(AIRPORT.back, load('vatsim-climb').flight!.plan!.from);
+  const sign = (s: Snapshot) => { const x = signOf(s); return x && [x.icon, x.text, x.tone, ...('going' in x ? x.going : x.list).rows.map((r) => `${r.label}: ${r.text}`)]; };
+  assert.equal(sign(load('vatsim-climb')), null);
+  assert.deepEqual(sign(goes('back')), ['return', 'Going back', 'plain', 'You said it: 10:14Z', 'wayPoint saw: the turn at 10:13Z', 'Plan: XEXB at 10:43Z']);
+  assert.deepEqual(sign(goes('elsewhere'))!.slice(0, 5), ['divert', 'Going to XEXC', 'plain', 'You said it: 10:14Z', 'wayPoint saw: it at 10:13Z']);
+  const unseen = goes('back');
+  unseen.flight!.goingTo!.seenAt = null;
+  assert.equal(sign(unseen)!.length, 5);
+});
+
+test('an emergency comes first: no question in either view, its sign alone with what was said before in its list, and the way can still be said', () => {
+  for (const everything of [undefined, 'example']) {
+    const d = drawn(emergency(asked('back')), { ...here, everything } as never);
+    assert.deepEqual([d.going, d.sentence!.text, value(d, 'air.eta')?.tag], [undefined, 'Nothing is sent, closed or disconnected.', undefined]);
+  }
+  const s = emergency(goes('back')), sign = signOf(s)!, near = drawn(s), all = drawn(s, { ...here, everything: 'example' } as never);
+  assert.deepEqual([sign.text, 'list' in sign && sign.list.rows.map((r) => `${r.label}: ${r.text}`).at(-1)], ['Emergency', 'Going back: You said it 10:14Z']);
+  assert.deepEqual([moreOf(s, false).going!.title, moreOf(emergency(load('vatsim-climb')), false).going!.title], ['Going back', 'Land at another airport']);
+  // The nearest airport is told as the nearest, and the whole page has the one the pilot said.
+  assert.deepEqual([near.values[0].label, near.values[0].figure, /XEXB/.test(JSON.stringify(near.values))], ['Nearest airport', 'XEXA', false]);
+  assert.deepEqual([value(all, 'air.eta')!.figure, value(all, 'air.fuel'), all.picture.label.includes('XEXB')], ['about 10:22', undefined, false]);
 });

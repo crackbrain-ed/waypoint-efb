@@ -111,7 +111,7 @@ export function useMoreEntry({ told, lost, front, onBring, ...rest }: MoreProps)
       <Popover key={view} anchor={opener} open onClose={close} title={list?.title ?? going?.title ?? 'More'} heading close="Close">
         {told && counts && <div className="wl-page-around__first"><Counting told={told} lost={lost} actions={rest.actions} /></div>}
         {list ? <>{list.why && <p className="wl-page-around__why">{list.why}</p>}<MoreList rows={list.rows.map(({ bring, ...row }) => ({ ...row, ...(bring && brings && { press: { id: 'more.bring', run: () => { close(); onBring(bring); } } }) }))} names={view === 'asks'} /></>
-          : going ? <GoingPanel going={going} actions={rest.actions} /> : <Menu more={more} lost={lost} {...rest} onView={setView} onClose={close} />}
+          : going ? <GoingPanel going={going} lost={lost} actions={rest.actions} /> : <Menu more={more} lost={lost} {...rest} onView={setView} onClose={close} />}
       </Popover>
     ),
   };

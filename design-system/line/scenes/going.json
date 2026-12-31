@@ -2207,13 +2207,17 @@
    "text": "On VATSIM",
    "work": true
   },
+  "sign": {
+   "icon": "return",
+   "text": "Going back",
+   "tone": "plain"
+  },
   "sentence": {
    "tone": "plain",
    "icon": "return",
    "words": "Back to XEXA. Landing in about 7 min.",
    "work": true
   },
-  "booked": "Booked: XEXB at 10:43Z",
   "note": {
    "outs": {
     "on": [],
@@ -2904,13 +2908,17 @@
    "text": "On VATSIM",
    "work": true
   },
+  "sign": {
+   "icon": "divert",
+   "text": "Going to XEXC",
+   "tone": "plain"
+  },
   "sentence": {
    "tone": "plain",
    "icon": "divert",
    "words": "To XEXC. Landing in about 12 min.",
    "work": true
   },
-  "booked": "Booked: XEXB at 10:43Z",
   "note": {
    "quiet": {
     "press": "away.leave",
@@ -3726,13 +3734,17 @@
    "text": "On VATSIM",
    "work": true
   },
+  "sign": {
+   "icon": "return",
+   "text": "Going back",
+   "tone": "plain"
+  },
   "sentence": {
    "tone": "plain",
    "icon": "return",
    "words": "Back to XEXA. Landing in about 7 min.",
    "work": true
   },
-  "booked": "Booked: XEXB at 10:43Z",
   "note": {
    "outs": {
     "on": [],

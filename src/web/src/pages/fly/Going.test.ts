@@ -68,11 +68,11 @@ test('another airport is taken by key and by finger, from the question and unask
   media.phone = false;
 });
 
-test('under "More" the pilot says it unasked, and takes it back', async () => {
+test('under "More" the pilot says it unasked, and takes it back behind the sign', async () => {
   const pressed = async (s: Snapshot, name: string) => {
     const { page, sent, end } = await openLine(s);
-    page.click(page.all('[data-press="more.open"]')[0]);
-    page.click(document.querySelector<HTMLElement>('[data-press="more.going"]')!);
+    if (s.flight!.goingTo) page.click('[data-press="going.sign"]');
+    else { page.click(page.all('[data-press="more.open"]')[0]); page.click(document.querySelector<HTMLElement>('[data-press="more.going"]')!); }
     page.click([...over()!.querySelectorAll('button')].find((b) => b.textContent === name)!);
     await tick();
     const out = sent.map(({ url, body }) => [url, body]);
@@ -83,6 +83,10 @@ test('under "More" the pilot says it unasked, and takes it back', async () => {
   };
   assert.deepEqual(await pressed(load('vatsim-climb'), 'Go back to XEXA'), [[route('other'), { airport: 'XEXA', at: null }]]);
   assert.deepEqual(await pressed(goes('elsewhere'), 'Go on to XEXB'), [[route('undo'), { airport: 'XEXC', at: null }]]);
+  const silent = await openLine(goes('elsewhere'), { lost: true });
+  silent.page.click('[data-press="going.sign"]');
+  assert.deepEqual([...over()!.querySelectorAll<HTMLButtonElement>('[data-press="going.say"], [data-press="going.undo"]')].map((b) => b.disabled), [true, true, true]);
+  silent.end();
 });
 
 test('a screen reader hears the question once, and each answer says what it answers', async () => {
@@ -97,13 +101,14 @@ test('a screen reader hears the question once, and each answer says what it answ
   end();
 });
 
-test('the page has the new airport in its foot and the booked one over it, on the PC and on a phone', async () => {
+test('the page has the new airport in its foot and the booked one in its head and behind the sign alone, on the PC and on a phone', async () => {
   for (const [kind, code] of [['back', 'XEXA'], ['elsewhere', 'XEXC']] as [GoingKind, string][]) for (const phone of [false, true]) {
     media.phone = phone;
     const { page, end } = await openLine(goes(kind));
     assert.match(page.text('.wl-app-shell__foot'), new RegExp(code));
-    assert.doesNotMatch(page.text('.wl-app-shell__foot').replace('Booked: XEXB at 10:43Z', ''), /XEXB/);
-    assert.equal(page.text('[data-v="going.booked"]'), 'Booked: XEXB at 10:43Z');
+    assert.deepEqual([page.text().match(/XEXB/g)!.length, page.all('.wl-header__sign').length], [1, 1]);
+    page.click('[data-press="going.sign"]');
+    assert.match(over()!.textContent!, /PlanXEXB at 10:43Z/);
     end();
   }
   media.phone = false;

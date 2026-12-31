@@ -7,7 +7,7 @@ import { formatTime, inAbout } from '../wire/format.ts';
 import { live, withPlan } from '../wire/select.ts';
 import { gateAt, type LineModel, type Place } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
-import { planRow, row, type StageRow } from './more.ts';
+import { row, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import { placedNow, type Page } from './values.ts';
 
@@ -78,10 +78,10 @@ export function goingSays(s: Snapshot, page: Page, says: (StageSentence | null)[
 export interface GoingQuestion { /** Another text for another question. */ key: string; words: string; presses: { press: 'going.yes' | 'going.no' | 'going.other'; label: string; args: object }[] }
 
 const LABELS = { yes: 'Yes', other: 'Other airport', no: 'No' } as const;
-/** The question, where nothing else is asked or wrong: every other ask, a warning, a controller's call and a time away come before it. */
+/** The question, where nothing else is asked or wrong: every other ask, an emergency, a warning, a controller's call and a time away come before it. */
 export function withGoing(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
   const ask = live.goingAsk(s), flight = live.flightId(s), code = live.planTo(s);
-  const free = !page.lost && live.sim(s) === 'running' && live.slew(s)?.value !== true && !live.away(s) && !d.step && !d.over && !d.calls && !d.buttons.filled && (d.sentence?.tone ?? 'plain') === 'plain';
+  const free = !page.lost && !live.emergency(s) && live.sim(s) === 'running' && live.slew(s)?.value !== true && !live.away(s) && !d.step && !d.over && !d.buttons.filled && (d.sentence?.tone ?? 'plain') === 'plain';
   if (!ask || !flight || !free) return d;
   const { kind, airport, at, answers } = ask, back = kind === 'back', words = back ? `Going back to ${airport}?` : `Going to ${airport} instead?`;
   const presses = answers.map((answer) => ({ press: `going.${answer}` as const, label: LABELS[answer], args: { flight, airport, at, now: live.now(s) } }));
@@ -92,20 +92,17 @@ export function withGoing(s: Snapshot, page: Page, d: StageDrawing): StageDrawin
   };
 }
 
-/** Over the foot, where the airport is another one now: what is booked. */
-export const goingNote = (s: Snapshot): string | null => { const to = live.goingTo(s); return to && !live.staysOpen(s) ? `Booked: ${booked(to.booked, bookedOf.get(s)?.landing)}` : null; };
-
-/** In "More": what the pilot can say of the way without being asked, or what was said and how to take it back. */
+/** What the pilot can say of the way without being asked, or what was said and how to take it back. */
 export interface GoingMore { flight: string; now: string; title: string; from: string; booked: string; /** Where it goes now, by what the pilot said. */ to: string | null; rows: StageRow[] }
-export function goingMore(s: Snapshot, lost: boolean): GoingMore | null {
+export function goingMore(s: Snapshot): GoingMore | null {
   const plan = live.plan(s), flight = live.flightId(s), to = live.goingTo(s);
-  if (!plan || !flight || lost || live.status(s) !== 'open' || live.interruption(s) || !['climb', 'cruise', 'descent', 'approach'].includes(screenStage(s))) return null;
+  if (!plan || !flight || live.status(s) !== 'open' || live.interruption(s) || !['climb', 'cruise', 'descent', 'approach'].includes(screenStage(s))) return null;
   const wire = 'going.said', booking = to?.booked ?? plan.to;
   return {
-    flight, now: live.now(s), from: plan.from, booked: booking, to: to?.airport ?? null, title: !to ? 'Land at another airport' : to.kind === 'back' ? `Going back to ${to.airport}` : `Going to ${to.airport}`,
+    flight, now: live.now(s), from: plan.from, booked: booking, to: to?.airport ?? null, title: !to ? 'Land at another airport' : to.kind === 'back' ? 'Going back' : `Going to ${to.airport}`,
     rows: to ? [
-      ...(to.name ? [row(wire, 'Airport', to.name)] : []), row(wire, 'You said it', formatTime(to.saidAt)), ...(to.seenAt ? [row(wire, 'wayPoint saw it', formatTime(to.seenAt))] : []),
-      ...planRow(wire, 'Booked', booked(booking, live.plan(s)?.times.landing)),
+      row(wire, 'You said it', formatTime(to.saidAt)), ...(to.seenAt ? [row(wire, 'wayPoint saw', `${to.kind === 'back' ? 'the turn' : 'it'} at ${formatTime(to.seenAt)}`)] : []),
+      row(wire, 'Plan', booked(booking, (bookedOf.get(s) ?? plan.times).landing)),
     ] : [],
   };
 }

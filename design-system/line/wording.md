@@ -56,7 +56,7 @@ The levels of an alert are those of the flight deck. Colour is never the only si
 Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint.
 
 - **Button** `button`: `{verb} {object}`. A step of an action is named the same way: "Read the plan". It is named after what is done at that moment, never after what comes next.
-  - Must: the verb of section 4; what the press does. It may be the pilot's own words: "I've booked it". Never "OK" or "Yes". A dangerous answer is never the filled button.
+  - Must: the verb of section 4; what the press does. It may be the pilot's own words: "I've booked it". Never "OK" or "Yes", but for the question about the air (see Question). A dangerous answer is never the filled button.
   - Good: "Open Pegasus" · "Book it for me" · "Look for the booking" **Not:** "Stop the countdown" (names a step inside the app; "Stop" says it)
 - **After a press** `pressed`: `{result in one word}. {what happens next}.`
   - Must: the verb of the button; the value or the reference where there is one; what wayPoint will not do again where a press must not be made twice.
@@ -68,8 +68,8 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Must: the value in place of "Done". No praise, no "successfully". Nothing at all where a tick or a value shows it.
   - Good: "Back on VATSIM, plan attached." **Not:** "Done" as the state of a step that has a value
 - **Question** `question`: `{question}?` with its answers as buttons, each a verb or the thing itself.
-  - Must: asked only when the answer changes what wayPoint does. It names its object. Never "Yes" and "No".
-  - Good: "Jumpseat to which airport?" · "Is this your booking's plan?" with "Use this plan" **Not:** the answers "Yes, fly it" and "No, it is not"
+  - Must: asked only when the answer changes what wayPoint does. It names its object. Never "Yes" and "No", but for one: a question about what the pilot is doing in the air. It is answered in one glance, so its answers are "Yes" and "No".
+  - Good: "Jumpseat to which airport?" · "Is this your booking's plan?" with "Use this plan" · "Going back to XEXA?" with "Yes" and "No" **Not:** the answers "Yes, fly it" and "No, it is not"
 - **Before something that can't be taken back** `confirm`: title `{verb} {object}?`, then what is lost, what stays, and the buttons `{verb} {object}` and `Keep {object}`.
   - Must: what is lost, and that it can't be taken back; what wayPoint leaves alone elsewhere. The verb of the title is the verb of the button and of the text. The safe button is the filled one, and it is never "Cancel".
   - Good: "Cancel this flight?" "wayPoint discards this flight and what it recorded." with "Cancel this flight" and "Keep the flight" **Not:** "wayPoint deletes everything it keeps on this PC" under the button "Erase everything"
@@ -323,7 +323,7 @@ A component of `src/web/src/ui` has no words of its own: the page gives them, la
 |---|---|
 | Fewer words, the key word first, sentence case | Microsoft Writing Style Guide |
 | A fault says what happened and a real fix; the title and length of a notification | Windows app writing style |
-| Buttons name the result; no "Yes" and "No"; a wait says what for | Apple Human Interface Guidelines |
+| Buttons name the result; no "Yes" and "No", but for the one question in the air; a wait says what for | Apple Human Interface Guidelines |
 | One text for each cause; no "sorry", no "an error occurred"; after a send: what was done and what comes next | GOV.UK Design System |
 | No "successfully"; a warning comes before the act; an empty place says why | Atlassian Design System |
 | Delete destroys, Remove takes out, Cancel stops | Carbon Design System |

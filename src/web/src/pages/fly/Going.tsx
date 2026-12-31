@@ -38,9 +38,9 @@ export function Answered({ going, lost, actions, children }: { going: GoingQuest
   );
 }
 
-/** What "More" opens: what was said and by whom it was seen, another airport, and the way back to the booked one. */
-export function GoingPanel({ going: { flight, now, from, booked, to, rows }, actions }: { going: GoingMore; actions: Actions }) {
-  const [refused, setRefused] = useState<string>(), sent = useSyncExternalStore(actions.subscribe, actions.running).some((r) => r.id.startsWith('going.'));
+/** What "More" or the sign in the head opens: what was said and by whom it was seen, another airport, and the way back to the booked one. */
+export function GoingPanel({ going: { flight, now, from, booked, to, rows }, lost, actions }: { going: GoingMore; lost: boolean; actions: Actions }) {
+  const [refused, setRefused] = useState<string>(), sent = useSyncExternalStore(actions.subscribe, actions.running).some((r) => r.id.startsWith('going.')) || lost;
   const say = async (press: 'going.say' | 'going.undo', airport: string) => {
     setRefused(undefined);
     const went = await actions.press(press, { flight, airport, at: null, now });
