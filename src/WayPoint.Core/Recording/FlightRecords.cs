@@ -146,6 +146,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightEnd? End { get; set; }
 
+    /// <summary>What the pilot corrected of its end and its report, beside what was seen: read through <see cref="Session.EndJudge.Told"/>. Null in older files and while nothing was.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.EndCorrection? Corrected { get; set; }
+
     /// <summary>What the pilot said to the question at its end, and when. Null while nothing was said, and in older files.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.EndAnswer? EndAnswer { get; set; }

@@ -155,6 +155,8 @@ public class PhoneHostTests
         ["POST /api/flights/{id}/end-question/no-report"] = "No report there, like Leave it out on the asks",
         ["POST /api/flights/{id}/end-question/later"] = "Later there, which folds the question and answers nothing",
         ["POST /api/flights/{id}/end-question/disconnect"] = "Disconnect now there, like Fly on from here with its disconnect",
+        ["POST /api/flights/{id}/end-correction"] = "This is not right on how a flight ended, which a phone shows too; it changes words and counts and starts nothing",
+        ["POST /api/flights/{id}/end-correction/undo"] = "Take it back there",
         ["POST /api/events/read"] = "Read again for VATSIM's events, in the panel a phone shows too",
         ["POST /api/simbrief/profiles/read"] = "Read again for SimBrief's profiles, beside the list a phone shows too",
         ["POST /api/airline/events/read"] = "Read again for the airline's events, as the flights are read from a phone",

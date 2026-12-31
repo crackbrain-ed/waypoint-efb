@@ -869,6 +869,7 @@
     "WayPoint.Core.Session.SaidBy": "who said how a flight ended; it adds none",
     "WayPoint.Core.Session.EndKind": "how a flight that is over ended; what is still open then are the asks and the closing, which are in the list; it adds none",
     "WayPoint.Core.Session.AppsAt": "what the file keeps of the closing, which is in the list by its own states; it adds none",
+    "WayPoint.Core.Session.EndAs": "how a finished flight ended as the pilot corrects it, for words and counts; it adds none",
     "WayPoint.Core.Session.EndSaid": "what the pilot answered to the question of the end; it adds none",
     "WayPoint.Core.Session.EndWhy": "the reason behind the question of the end, which is in the list as the flight that stays open or its ask; it adds none",
     "WayPoint.Core.Session.ReportIs": "what became of the report of a flight that is over; what is still open then is the ask to complete and send, which is in the list; it adds none",
