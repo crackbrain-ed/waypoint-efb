@@ -158,5 +158,27 @@ test('after the flight each stop has the leg that ends at it, and the first ones
   // Back at the stand after a rejected take-off, and off again.
   const again = [at('standBefore', -1), at('rejected1', 2), at('gateOut', 4.4), at('off', 5.4), at('to', 7.4)];
   assert.deepEqual(['standBefore', 'rejected1', 'gateOut', 'off', 'to'].map((id) => leg(id, again)), [[-1, 2], [-1, 2], [2, 5.4], [2, 5.4], [5.4, 7.4]]);
+  // Back at the stand, and the evening ends there.
+  const ended = [at('off', 0), at('rejected1', 2), at('taxiIn', 3), at('stand', 4)];
+  assert.deepEqual(['taxiIn', 'stand'].map((id) => leg(id, ended)), [[2, 4], [2, 4]]);
   assert.equal(leg('gateOut', nodes.slice(0, 1)), null);
+});
+
+test('nothing of the line comes under the choice of the view, wherever the aircraft is on it, in a low room too', () => {
+  for (const [name, [of]] of Object.entries({ ...legs, warned: [() => stages.warned()[0]] as const, atc: [() => cruise.flying()[0]] as const })) for (const looks of [false, true]) for (const [width, height] of [...SIZES, [1304, 300], [936, 260], [360, 124], [390, 160]]) {
+    const p = picture(of()), shown = looks ? { ...p, camera: wholeOf(p)! } : p, edge = width < 600 ? 18 : 40, now = drawnOf(shown), v = viewOf(shown, now, { width, height, edge, views: true }), choice = { left: edge, right: edge + 104, top: 8, bottom: 34 }, where = `${name} ${looks ? 'whole ' : ''}${width}x${height}`;
+    assert.equal(layoutOf(shown, now, v, null, height < 160 ? undefined : 700).taken.filter((b) => meet(b, choice)).length, 1, `${where}: only its own room`);
+    for (let i = 0; i <= 20; i++) assert.ok(!meet(aircraftBox(shown, v, p.camera.from + ((p.camera.to - p.camera.from) * i) / 20), choice), `${where}: the aircraft`);
+  }
+});
+
+test('on a phone the whole flight names the stop at work, the take-off and the landing, and its first and last mark stand clear of the edge', () => {
+  for (const [name, [of]] of Object.entries(legs)) {
+    const p = picture(of()), shown = { ...p, camera: wholeOf(p)! }, now = drawnOf(shown), v = viewOf(shown, now, { width: 390, height: 364, edge: 18, views: true }), { stops } = layoutOf(shown, now, v);
+    for (const { stop, look, x, faint } of stops) {
+      assert.ok(look === 'dot' || !stop.label || /^(to|ld)$/.test(stop.id) || ['at', 'working', 'turn', 'failed'].includes(stop.state), `${name}: ${stop.id} ${stop.state}`);
+      if (!faint) assert.ok(Math.abs(x - 195) < 162.01, `${name}: ${stop.id} at ${x}`);
+    }
+    assert.ok(stops.some((s) => /^(left-)?ld$/.test(s.stop.id) && s.look !== 'dot') && Math.abs(v.x(p.start) - 33) < 0.01, name);
+  }
 });

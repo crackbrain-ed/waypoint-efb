@@ -28,8 +28,6 @@
   .wl-app-shell__ask { display: grid; grid-template-columns: minmax(calc(var(--wl-size-hit) * 7), 1fr) auto; align-items: center; gap: var(--wl-space-2) var(--wl-space-6); padding-top: var(--wl-space-2); }
   .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-4); }
   .wl-app-shell__presses { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-2) var(--wl-space-3); }
-  /* As wide with each of its words. */
-  .wl-app-shell__look { display: grid; min-width: calc(var(--wl-size-hit) * 3.1); }
   .wl-app-shell__pair, .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
   .wl-app-shell__side { grid-column: 2; grid-row: 1; }
   .wl-app-shell__call { display: grid; gap: var(--wl-space-1) var(--wl-space-6); }
@@ -109,9 +107,6 @@
     .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: 0; }
     .wl-app-shell__stage[data-tight] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
     .wl-app-shell__foot { padding-top: 0; }
-    .wl-app-shell__look { position: absolute; top: 0; right: calc(var(--wl-space-4) * -1); min-width: 0; }
-    /* Beside the age of an old report is no room. */
-    .wl-app-shell__airports:has([data-old="true"]) .wl-app-shell__look { top: var(--wl-space-6); }
     /* On a phone the press of a note has a row of its own. */
     .wl-app-shell__notes { gap: var(--wl-space-2) var(--wl-space-8); padding-bottom: var(--wl-space-3); }
     .wl-app-shell__stage[data-tight] .wl-app-shell__foot { padding-bottom: var(--wl-space-1); }

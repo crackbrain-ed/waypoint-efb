@@ -34,6 +34,8 @@ export interface LineProps {
   moment?: Moment | null;
   /** Another part of the line than the flight's own, for a look: all of it, or after the flight one leg. The room stays as it is. */
   look?: LinePicture['camera'] | null;
+  /** The choice of the view, over the left end of the line. Null: its room is kept. */
+  views?: ReactNode;
   still?: boolean;
   clock?: LineClock;
   /** What else stands on the line, drawn under it: the wind, the light. `steps` is where the small steps stand, which hide what is under them. */
@@ -105,8 +107,9 @@ function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, p
 
 /** The whole flight as one line, from Book to the gate at the arrival, with the aircraft, ATC, warnings and the steps of what is at work. */
 export function Line(given: LineProps) {
-  const place = useRef<HTMLDivElement>(null), [size, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0, edge: 0 });
+  const place = useRef<HTMLDivElement>(null), [measured, setSize] = useState<Size & { axis: number }>({ width: 0, height: 0, axis: 0, edge: 0 });
   const model = { ...given.model, nodes: besideRows(given.model.nodes, given.steps?.steps) }, props = { ...given, model }, { list, still = isStill(), look, steps } = props;
+  const chosen = given.views !== undefined, size = useMemo(() => ({ ...measured, views: chosen }), [measured, chosen]);
   // Steps whose stop is not looked at stand under no other.
   const seen: LinePicture = look ? { ...model, camera: look } : model, hung = steps && look?.part === 'leg' && model.nodes.find((n) => n.id === steps.under), shown = hung && (hung.at < look!.from || hung.at > look!.to) ? null : steps;
   const measure = () => {
@@ -127,6 +130,7 @@ export function Line(given: LineProps) {
   return (
     <div className="wl-line__room" ref={place} style={{ minHeight: least }} data-wl-motion={still ? 'still' : undefined}>
       {size.width > 0 && size.height > 0 && <Picture {...props} model={seen} steps={shown} size={size} />}
+      {given.views && <div className="wl-line__views" data-align="left">{given.views}</div>}
       <div className="wl-said wl-line__said">
         <ul>{list.map((text) => <li key={text}>{text}</li>)}</ul>
         <ul>{model.nodes.filter((n) => !n.press).map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>
