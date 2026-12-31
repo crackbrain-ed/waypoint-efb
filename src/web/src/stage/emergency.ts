@@ -5,6 +5,10 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { StageButton } from './buttons.ts';
 import type { StageAsk } from './dispatch.ts';
+import { callOf } from './atc.ts';
+import { awayOf, canAnswer } from './away.ts';
+import { question } from './drawing.ts';
+import { dropped } from './dropped.ts';
 import { headOf } from './head.ts';
 import { gateAt, TAXI_OUT, type LineModel } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
@@ -55,6 +59,11 @@ function lineOf(s: Snapshot, page: Page, to: string | null): LineModel {
   };
 }
 
+/** A controller's message is told by nothing else while its notification waits, so it stands under the line, as it was sent. */
+function withMessage(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
+  const flight = live.flightId(s), call = page.lost || !flight || ((dropped(s) || awayOf(s, page, 0)) && !canAnswer(s)) ? null : callOf(s);
+  return call ? { ...d, step: { ...d.step!, ways: [], questions: [question('stage', d.sentence!, d.step!.ways as StageButton[]), question('call', call.sentence, [{ press: 'atc.clear', label: 'Clear', icon: null, args: { flight }, disabled: false }])] } } : d;
+}
 /** What stands beside the sentence: only the way to the other view. */
 const beside = (...ways: (StageButton | null)[]): StageAsk => ({ act: null, under: 'aircraft', steps: [], work: false, moves: null, ways: ways.filter((w) => w !== null), copies: [], wrong: false });
 const NO_BUTTONS = { filled: null, quiet: null, link: null };
@@ -62,7 +71,7 @@ const said = (s: Snapshot, page: Page, second?: string): StageSentence => (page.
 
 function nearest(s: Snapshot, page: Page): StageDrawing {
   const { nearest: all, none: missing } = live.emergency(s)!, i = Math.max(0, all.findIndex((a) => a.icao === page.near)), a = all[i], next = all[(i + 1) % all.length], good: Good = page.lost ? { state: 'stale', at: null, said: true } : { state: 'ok' };
-  const list: StageList = { title: 'Airports near you', rows: all.map((x) => row('emg.near', x.icao, [x.name, miles(x.nm), runwayText(x)].filter(Boolean).join(', '))) }, why = missing ? none[missing] : null;
+  const list: StageList = { title: 'Airports near you', rows: [...(callOf(s)?.rows ?? []), ...all.map((x) => row('emg.near', x.icao, [x.name, miles(x.nm), runwayText(x)].filter(Boolean).join(', ')))] }, why = missing ? none[missing] : null;
   const lead: StageValue = a ? { wire: 'emg.near', label: i ? 'Airport' : NEAREST, figure: a.icao, unit: miles(a.nm), code: true, lead: true, ...good, more: list }
     : { wire: 'emg.near', label: NEAREST, figure: null, state: 'sign', sign: why?.sign ?? none.noPlace.sign, lead: true, more: list };
   const line = lineOf(s, page, a?.icao ?? null), picture = pictureOf(line, headOf(s), null);
@@ -80,12 +89,12 @@ export const inEmergency = (s: Snapshot): boolean => !!live.emergency(s);
 /** The page of an emergency, or the stage as it is with everything held that asks, counts or acts. */
 export function withEmergency(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
   if (!inEmergency(s)) return d;
-  if (page.everything !== live.flightId(s)) return nearest(s, page);
+  if (page.everything !== live.flightId(s)) return withMessage(s, page, nearest(s, page));
   const { apps: _, over: __, stop: ___, ...rest } = d;
-  return {
+  return withMessage(s, page, {
     ...rest, sentence: said(s, page), buttons: NO_BUTTONS, calls: false, clear: null, activity: null, ways: { ...d.ways, menu: [] },
     step: beside({ press: 'emg.all', label: NEAREST, icon: 'map-pin', args: { flight: null }, disabled: false }),
-  };
+  });
 }
 
 /** How the flight goes, where that is not as planned: a sign and a word in the head, with who said it and when. */
@@ -94,7 +103,7 @@ export function signOf(s: Snapshot): StageSign | null {
   const e = live.emergency(s), flight = live.flightId(s), wire = 'emg.sign';
   return e && flight ? {
     icon: 'error', text: 'Emergency', tone: 'wrong', end: { flight }, list: { title: 'Emergency', rows: [
-      row(wire, e.by === 'pilot' ? 'You said it' : say('{network} showed squawk 7700'), formatTime(e.from)), row(wire, 'Ends', 'With your press, or 2 min after the aircraft is parked.'),
+      row(wire, e.by === 'pilot' ? 'You said it' : say('{network} showed squawk 7700'), formatTime(e.from)), row(wire, 'Ends', 'With your press, with the flight, or 2 min after the aircraft is parked.'),
     ] },
   } : null;
 }

@@ -77,7 +77,7 @@ public sealed class EmergencyTests : PlanSessionSetUp
         Assert.Empty(rules.Look(held, new(), false));
     }
 
-    [Theory, InlineData("brake"), InlineData("engines"), InlineData("closed"), InlineData("silent")]
+    [Theory, InlineData("brake"), InlineData("engines"), InlineData("silent")]
     public void Two_minutes_after_the_aircraft_stands_or_is_gone_it_ends_by_itself(string how)
     {
         InTheAir();
@@ -85,23 +85,23 @@ public sealed class EmergencyTests : PlanSessionSetUp
         Go(300, t => Air(2600, t));
         var lon = -25 + _t * 0.001;
         Go(130, _ => Ground(20, true, lon: lon));
-        Go(130, _ => Stands(lon, how == "brake" ? false : null));
+        Go(130, _ => Stands(lon, false));
         Assert.NotNull(On);
-        if (how == "closed") _session.Handle(new SimClosed(At(_t)));
         var from = _t;
         void Second()
         {
-            if (how is "closed" or "silent") _session.Tick(At(++_t));
-            else Go(1, _ => how == "brake" ? Stands(lon) : Stands(lon, null) with { EnginesRunning = [false, false, null, null] });
+            if (how == "silent") _session.Tick(At(++_t));
+            else Go(1, _ => how == "brake" ? Stands(lon) : Stands(lon, false) with { EnginesRunning = [false, false, null, null] });
         }
-        while (_t - from < 118) Second();
-        Assert.NotNull(On);
+        while (how != "engines" && _t - from < 118) Second();
+        // With its engines off the flight itself may end before.
+        if (how != "engines") Assert.NotNull(On);
         while (_t - from < 135) Second();
         Assert.False(_session.EmergencyOn);
-        if (how is "closed" or "silent") Assert.Equal(CommandResult.NoEmergency, Says(true));
+        if (how == "silent") Assert.Equal(CommandResult.NoEmergency, Says(true));
         // What nobody read is not told as an emergency.
         var kept = Assert.Single(Kept);
-        Assert.InRange((kept.To!.Value - At(from)).TotalSeconds, how is "closed" or "silent" ? -2 : 118, how is "closed" or "silent" ? 1 : 125);
+        Assert.InRange((kept.To!.Value - At(from)).TotalSeconds, how == "silent" ? -2 : how == "brake" ? 118 : 0, how == "silent" ? 1 : 125);
     }
 
     [Fact]
@@ -117,6 +117,70 @@ public sealed class EmergencyTests : PlanSessionSetUp
         Assert.Equal(CommandResult.Ok, _session.End(id, At(_t + 5)));
         Assert.False(_session.EmergencyOn);
         Assert.Equal(At(_t + 5), Assert.Single(_store.Load(id)!.State.Emergencies!).To);
+    }
+
+    [Fact]
+    public void In_the_air_only_a_closed_sim_ends_it()
+    {
+        OnTheProgramsFile();
+        InTheAir();
+        Says(true);
+        for (var i = 0; i < 300; i++) _session.Tick(At(++_t));
+        Assert.True(_session.EmergencyOn);
+        _session.Shutdown(At(_t));
+        Reopen();
+        Connect(_t);
+        Second(300);
+        Assert.Equal((FlightStatus.Interrupted, true), (Flight(_t).Status, _session.EmergencyOn));
+        _session.Resume(_session.FlightId!, At(_t));
+        Second(3);
+        Assert.Equal((FlightStatus.Open, true), (Flight(_t).Status, _session.EmergencyOn));
+        _session.Handle(new SimClosed(At(_t)));
+        for (var i = 0; i < 125; i++) _session.Tick(At(++_t));
+        Assert.False(_session.EmergencyOn);
+    }
+
+    [Fact]
+    public void After_the_pilot_s_end_the_same_code_is_nothing_new_and_after_its_own_end_it_is()
+    {
+        InTheAir();
+        Says(true);
+        Go(5, t => Air(2600, t));
+        var before = At(_t);
+        Go(5, t => Air(2600, t));
+        Says(false);
+        // This list was made before the end.
+        var ticket = _session.NetworkRequest()!;
+        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(before, [Sends("2000")], [], []), before)), At(_t));
+        Go(20, t => Air(2600, t));
+        Feed(Sends("7700"));
+        Assert.Null(On);
+        Says(true);
+        Go(300, t => Air(2600, t));
+        var lon = -25 + _t * 0.001;
+        Go(60, _ => Ground(20, true, lon: lon));
+        Go(140, _ => Stands(lon));
+        Assert.Null(On);
+        Feed(Sends("7700"));
+        Assert.Null(On);
+        Go(30, t => Ground(20, true, lon: lon + t * 1e-5));
+        Feed(Sends("7700"));
+        Assert.Equal(EmergencyBy.Network, On?.By);
+    }
+
+    [Fact]
+    public void Without_the_hand_it_is_not_shown_and_no_code_switches_it_on()
+    {
+        InTheAir();
+        _session.HandSeen(FlightSession.OtherHand);
+        Feed(Sends("7700"));
+        Assert.False(_session.EmergencyOn);
+        _session.HandSeen(null);
+        Says(true);
+        _session.HandSeen(FlightSession.OtherHand);
+        Assert.Null(On);
+        _session.HandSeen(null);
+        Assert.NotNull(On);
     }
 
     [Fact]

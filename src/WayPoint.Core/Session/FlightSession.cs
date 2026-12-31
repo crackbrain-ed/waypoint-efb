@@ -541,12 +541,6 @@ public sealed partial class FlightSession
     /// <summary>A report still open stays the pilot's, as the reminder on Fly.</summary>
     private void PutDown(StoredFlight flight, DateTimeOffset now)
     {
-        if (EmergencyOn)
-        {
-            CloseEmergency(flight, now);
-            _recorder.Touch();
-            _recorder.Flush(now);
-        }
         LeaveReport(now);
         ForgetFlown();
         _doneId = flight.Id;

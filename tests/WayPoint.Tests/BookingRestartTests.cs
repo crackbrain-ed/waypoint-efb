@@ -224,6 +224,38 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(Job(StartWithPrograms())!.CheckFirst);
     }
 
+    [Fact]
+    public void In_an_emergency_no_program_starts()
+    {
+        var id = InEmergency();
+        Assert.Empty(Steps(38, 5, Core.Setup.ProgramList.Sim));
+        _session.Emergency(id, false, At(44));
+        Assert.NotEmpty(Steps(45, 5, Core.Setup.ProgramList.Sim));
+    }
+
+    private string InEmergency()
+    {
+        var id = StartWithPrograms();
+        Connect(1);
+        Run(2, 5, _ => Ground());
+        Run(7, 30, t => Ground(12, true, lon: -25 + t * 1e-5));
+        Assert.Equal(CommandResult.Ok, _session.Emergency(id, true, At(37)));
+        return id;
+    }
+
+    [Fact]
+    public void In_an_emergency_no_booking_is_pressed_or_answered()
+    {
+        var id = InEmergency();
+        var job = Job(id)!;
+        var line = Ask(43).Line;
+        Assert.False(_session.MayBook(id, job.Site, job.Values, At(43)));
+        Assert.Equal(line, Ask(43).Line);
+        _session.Emergency(id, false, At(44));
+        Assert.False(_session.MayBook(id, job.Site, job.Values, At(44)));
+        Assert.NotEqual(line, Ask(44).Line);
+    }
+
     /// <summary>Parked samples and one booking event, so that the file holds rows of every kind.</summary>
     private void RecordRows(string id)
     {

@@ -189,7 +189,7 @@ public enum EmergencyBy { Pilot, Network }
 /// <param name="To">Null while it is on, and where its end was not seen.</param>
 public sealed record Emergency(DateTimeOffset From, DateTimeOffset? To, EmergencyBy By)
 {
-    /// <summary>The network showed its code last, and no other since.</summary>
+    /// <summary>The network showed its code last, or the pilot ended it, and no other code was seen since.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Coded { get; init; }
 }

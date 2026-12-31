@@ -627,6 +627,383 @@
    "modes": {}
   }
  },
+ "called": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "Airports near you",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example flight, XTWN",
+   "clock": "10:24Z",
+   "old": false
+  },
+  "net": {
+   "state": "online",
+   "text": "On VATSIM",
+   "work": true
+  },
+  "sign": {
+   "icon": "error",
+   "text": "Emergency",
+   "tone": "wrong"
+  },
+  "sentence": {
+   "tone": "plain",
+   "icon": "info",
+   "words": "Nothing is sent, closed or disconnected.",
+   "work": true
+  },
+  "questions": [
+   {
+    "key": "stage",
+    "sentence": {
+     "tone": "plain",
+     "icon": "info",
+     "words": "Nothing is sent, closed or disconnected.",
+     "work": true
+    },
+    "note": {
+     "outs": {
+      "on": [
+       {
+        "press": "emg.next",
+        "label": "Next nearest, XEXC",
+        "icon": "arrow-right",
+        "disabled": false
+       },
+       {
+        "press": "emg.all",
+        "label": "Show everything",
+        "icon": "undo",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
+     }
+    }
+   },
+   {
+    "key": "call",
+    "sentence": {
+     "tone": "turn",
+     "icon": "headset",
+     "words": "XEXC_CTR wants to talk to you.",
+     "second": "XAMPLE1, contact me on 126.700 please.",
+     "tag": "Your turn",
+     "work": true
+    },
+    "note": {
+     "outs": {
+      "on": [
+       {
+        "press": "atc.clear",
+        "label": "Clear",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
+     }
+    }
+   }
+  ],
+  "lead": {
+   "wire": "emg.near",
+   "label": "Nearest airport",
+   "figure": "XEXA",
+   "unit": "8 NM",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [
+   {
+    "wire": "emg.runway",
+    "label": "Runway",
+    "under": {
+     "wire": "emg.runway.length",
+     "text": "3,200 m"
+    },
+    "figure": "16/34",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "emg.wind",
+    "label": "Wind",
+    "under": {
+     "wire": "emg.wind.age",
+     "text": "24 min ago"
+    },
+    "figure": "8",
+    "unit": "kt from 250°",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   }
+  ],
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "emg.near": {
+    "title": "Airports near you",
+    "rows": [
+     {
+      "wire": "atc.calls",
+      "label": "XEXC_CTR",
+      "text": "126.700, 10:23Z: XAMPLE1, contact me on 126.700 please."
+     },
+     {
+      "wire": "emg.near",
+      "label": "XEXA",
+      "text": "XEXA Field, 8 NM, runway 16/34, 3,200 m"
+     },
+     {
+      "wire": "emg.near",
+      "label": "XEXC",
+      "text": "XEXC Field, 21 NM, runway length not known"
+     },
+     {
+      "wire": "emg.near",
+      "label": "XEXD",
+      "text": "XEXD Field, 64 NM, runway 16/34, 3,200 m"
+     }
+    ]
+   },
+   "emg.runway": {
+    "title": "Runway",
+    "rows": [
+     {
+      "wire": "emg.runway",
+      "label": "Which",
+      "text": "The longest there."
+     },
+     {
+      "wire": "emg.runway",
+      "label": "Not known",
+      "text": "wayPoint doesn't know if it is open or long enough for your aircraft."
+     }
+    ]
+   },
+   "emg.wind": {
+    "title": "Wind",
+    "rows": [
+     {
+      "wire": "emg.wind",
+      "label": "Report",
+      "text": "made at 10:00Z"
+     }
+    ]
+   }
+  },
+  "stops": {
+   "ld": {
+    "title": "Airports near you",
+    "rows": [
+     {
+      "wire": "atc.calls",
+      "label": "XEXC_CTR",
+      "text": "126.700, 10:23Z: XAMPLE1, contact me on 126.700 please."
+     },
+     {
+      "wire": "emg.near",
+      "label": "XEXA",
+      "text": "XEXA Field, 8 NM, runway 16/34, 3,200 m"
+     },
+     {
+      "wire": "emg.near",
+      "label": "XEXC",
+      "text": "XEXC Field, 21 NM, runway length not known"
+     },
+     {
+      "wire": "emg.near",
+      "label": "XEXD",
+      "text": "XEXD Field, 64 NM, runway 16/34, 3,200 m"
+     }
+    ]
+   }
+  },
+  "line": {
+   "start": 0,
+   "own": null,
+   "marks": [],
+   "away": null,
+   "winds": [],
+   "heights": [
+    [
+     0,
+     1
+    ],
+    [
+     7.3,
+     1
+    ],
+    [
+     12.5,
+     0
+    ],
+    [
+     15.5,
+     0
+    ]
+   ],
+   "nodes": [
+    {
+     "id": "ld",
+     "at": 12.5,
+     "icon": "landing",
+     "label": "XEXA",
+     "note": null,
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "stretches": [
+    {
+     "from": 0,
+     "to": 7.3,
+     "kind": "flown",
+     "label": null
+    },
+    {
+     "from": 7.3,
+     "to": 15.5,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": 7.3,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": false,
+    "dim": false
+   },
+   "camera": {
+    "from": 0,
+    "to": 15.5,
+    "rise": 0.35
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The way to XEXA as one line",
+  "list": [],
+  "around": {
+   "sky": {
+    "dark": {
+     "left": [
+      31,
+      51,
+      69
+     ],
+     "middle": [
+      31,
+      51,
+      69
+     ],
+     "right": [
+      31,
+      51,
+      69
+     ],
+     "tone": [
+      16,
+      28,
+      40
+     ]
+    },
+    "light": {
+     "left": [
+      211,
+      227,
+      241
+     ],
+     "middle": [
+      211,
+      227,
+      241
+     ],
+     "right": [
+      211,
+      227,
+      241
+     ],
+     "tone": [
+      243,
+      246,
+      249
+     ]
+    }
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": false,
+   "airports": [],
+   "events": {
+    "from": null,
+    "to": null
+   },
+   "modes": {}
+  }
+ },
  "unread": {
   "steps": {
    "wide": null,

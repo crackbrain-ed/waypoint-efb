@@ -199,7 +199,7 @@ public sealed class EndRunsTests : IDisposable
     }
 
     [Theory, InlineData(false), InlineData(true)]
-    public void In_an_emergency_nothing_of_the_end_runs_and_two_minutes_at_the_stand_it_goes_on(bool elsewhere)
+    public void An_emergency_ends_with_the_flight_or_two_minutes_at_another_stand_and_nothing_of_the_end_runs_in_it(bool elsewhere)
     {
         Fly(elsewhere ? "returned-flight" : "returned-flight-second", inTheAir: () => _session.Emergency(Id, true, _now));
         Assert.Equal(elsewhere ? FlightStatus.Open : FlightStatus.Completed, Now.Flight!.Status);
@@ -213,8 +213,9 @@ public sealed class EndRunsTests : IDisposable
             Look(1, AtItsEnd);
             Assert.Empty(_acts);
         }
-        Assert.NotEqual(0, held);
+        Assert.Equal(elsewhere, held > 0);
         Assert.False(Now.Flight!.Quiet);
+        Assert.Equal(CommandResult.NoEmergency, _session.Emergency(Id, true, _now));
         Look(60, AtItsEnd);
         if (elsewhere)
         {

@@ -1,10 +1,10 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
 import type { EventsView } from '../events.ts';
-import type { AirportPlace, AltimeterSetting, AtcMessage, AtcRow, AtcSpan, GroundPart, Snapshot, Value } from '../state.ts';
+import type { AirportPlace, AltimeterSetting, AtcRow, AtcSpan, GroundPart, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
 import { quiet } from './beforeViews.ts';
-import { emergencyViews } from './emergencyViews.ts';
+import { calling, emergencyViews } from './emergencyViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
 import { carriedViews } from './carriedViews.ts';
 import { flightEvents } from './eventsViews.ts';
@@ -12,6 +12,7 @@ import { footViews, type Modes } from './footViews.ts';
 import { missingViews } from './missingViews.ts';
 import { load } from './snapshots.ts';
 import { startingViews } from './startingViews.ts';
+export { calling };
 
 function pause(s: Snapshot): Snapshot {
   s.sim.state = 'paused';
@@ -65,10 +66,6 @@ const only = (s: Snapshot): Snapshot => {
   return s;
 };
 const online = () => stations(load('vatsim-cruise'));
-export function calling(s: Snapshot, message: Partial<AtcMessage> = {}): Snapshot {
-  s.flight!.messages = [{ n: 1, kind: 'radio', from: 'XEXC_CTR', frequency: '126.700', at: new Date(Date.parse(s.now) - 20000).toISOString(), text: 'XAMPLE1, contact me on 126.700 please.', ...message }];
-  return s;
-}
 export function droppedOut(s: Snapshot): Snapshot {
   const since = new Date(Date.parse(s.now) - 60000).toISOString();
   Object.assign(s.flight!, { offSince: since, canStepAway: undefined, away: { ...load('vatsim-away' as Parameters<typeof load>[0]).flight!.away!, since, callsign: 'XAMPLE1', type: 'XTWN', unasked: true, ifGone: 'files', fileByHand: false } });

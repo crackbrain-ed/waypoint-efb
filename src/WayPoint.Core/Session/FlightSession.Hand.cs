@@ -3,6 +3,7 @@ namespace WayPoint.Core.Session;
 /// <summary>Which wayPoint of this PC acts, as far as the flight and the pages must know.</summary>
 public sealed partial class FlightSession
 {
+    public const string OtherHand = "other";
     private string? _hand;
 
     public void HandSeen(string? hand) => _hand = hand;

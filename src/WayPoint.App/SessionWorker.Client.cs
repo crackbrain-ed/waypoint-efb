@@ -212,8 +212,9 @@ public sealed partial class SessionWorker
         catch (Exception e) { _log?.Invoke($"Disconnecting {parts.Name} failed: {e.GetType().Name}"); }
     }
 
-    /// <summary>The pilot's word that it is an emergency, or that it is over. Any wayPoint may take it: nothing goes out.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> EmergencyAsync(string id, bool on) => Command((s, now) => s.Emergency(id, on, now));
+    /// <summary>The pilot's word that it is an emergency, or that it is over. Taken only where the acts are held by it.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> EmergencyAsync(string id, bool on) =>
+        Command((s, now) => _hasHand ? s.Emergency(id, on, now) : CommandResult.OtherHasHand);
 
     /// <summary>"Connect anyway", while another pilot is online with the callsign.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> ConnectAnywayAsync(string id) =>
@@ -225,7 +226,9 @@ public sealed partial class SessionWorker
     /// <summary>A press in the bar of a time away. What it asks of the client goes at once, in a turn of its own.</summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> AwayAsync(string id, AwayPress press)
     {
-        var answer = await HandCommand((s, now) => s.PressAway(id, press, now));
+        // These only stop something.
+        var stops = press is AwayPress.Stay or AwayPress.Cancel or AwayPress.End;
+        var answer = await Command((s, now) => (stops && _hasHand ? null : NoAct) ?? s.PressAway(id, press, now));
         _ = PollClientAsync();
         return answer;
     }

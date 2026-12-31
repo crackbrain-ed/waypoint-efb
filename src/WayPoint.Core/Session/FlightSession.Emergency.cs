@@ -24,8 +24,8 @@ public sealed partial class FlightSession
     /// <summary>Asked before every act, also from outside the session's channel.</summary>
     public bool EmergencyOn => LastEmergency(_flight) is { To: null };
 
-    /// <summary>From off blocks until it is parked.</summary>
-    private bool CanDeclare(StoredFlight flight, DateTimeOffset now) => flight is { Status: FlightStatus.Open, Active: true } && !_rowsUnread && !EmergencyOn && !StaysOpen(flight)
+    /// <summary>From off blocks until it is parked, wherever that is.</summary>
+    private bool CanDeclare(StoredFlight flight, DateTimeOffset now) => flight is { Status: FlightStatus.Open, Active: true } && !_rowsUnread && !EmergencyOn
         && StateAt(now) is (SimState.Running or SimState.Paused) && OffBlocks(flight) && _detector?.Stage is not (FlightStage.Prepare or FlightStage.OnStand);
 
     public CommandResult Emergency(string id, bool on, DateTimeOffset now)
@@ -35,7 +35,7 @@ public sealed partial class FlightSession
         if (on && !CanDeclare(flight, now)) return CommandResult.NoEmergency;
         // Kept in memory where the file refuses it: a press that holds everything never fails.
         if (on) Declare(flight, EmergencyBy.Pilot, now);
-        else CloseEmergency(flight, now);
+        else CloseEmergency(flight, now, pressed: true);
         _recorder.Touch();
         _recorder.Flush(now);
         return CommandResult.Ok;
@@ -51,17 +51,18 @@ public sealed partial class FlightSession
         if (_away.Send is not null) AwayByHand();
     }
 
-    private static void CloseEmergency(StoredFlight flight, DateTimeOffset at)
+    /// <param name="pressed">The pilot said that it is over: a code sent until then, or still sent, says nothing new.</param>
+    private static void CloseEmergency(StoredFlight flight, DateTimeOffset at, bool pressed = false)
     {
         if (LastEmergency(flight) is not { To: null } on) return;
-        flight.State.Emergencies = [.. flight.State.Emergencies!.SkipLast(1), on with { To = at < on.From ? on.From : at }];
+        flight.State.Emergencies = [.. flight.State.Emergencies!.SkipLast(1), on with { To = at < on.From ? on.From : at, Coded = pressed }];
     }
 
     // Seen once from this flight's own callsign it is enough, and gone again it ends nothing.
-    // The same code never switches it on twice: another one has to be seen between.
+    // After the pilot's end another code has to be seen first. An aircraft that stands waits until it moves, or it would go on and off by itself.
     private void SeeCode(NetworkFlow network, DateTimeOffset now)
     {
-        if (_flight is not { } flight || network.Transponder is not { } code || network.FeedAt is not { } at
+        if (_flight is not { } flight || _hand == OtherHand || network.Transponder is not { } code || network.FeedAt is not { } at
             || network.NetworkCallsign is not { } online || !online.Equals(Plan?.Picked?.Callsign, StringComparison.OrdinalIgnoreCase)) return;
         var last = LastEmergency(flight);
         // A list made before the end tells nothing of what is sent after it.
@@ -69,7 +70,7 @@ public sealed partial class FlightSession
         var coded = code == EmergencyCode;
         if (last is not null && last.Coded != coded && (coded ? last.To is null : true))
             flight.State.Emergencies = [.. flight.State.Emergencies!.SkipLast(1), last with { Coded = coded }];
-        else if (coded && last is not { Coded: true } && CanDeclare(flight, now)) Declare(flight, EmergencyBy.Network, now);
+        else if (coded && last is not { Coded: true } && !Stands(flight, now) && CanDeclare(flight, now)) Declare(flight, EmergencyBy.Network, now);
         else return;
         _recorder.Touch();
         _recorder.Flush(now);
@@ -78,23 +79,27 @@ public sealed partial class FlightSession
     private void FollowEmergency(DateTimeOffset now)
     {
         if (!EmergencyOn || _flight is not { } flight) return;
-        var state = StateAt(now);
-        var unread = flight.Status == FlightStatus.Interrupted || state is SimState.Off or SimState.NoData;
-        var stands = flight.Status != FlightStatus.Open || StaysOpen(flight) || _detector?.Stage == FlightStage.OnStand
-            || state == SimState.Running && _sample is { OnGround: true, GroundSpeedKt: < 1 } s && (s.ParkingBrakeSet == true || FlightPresence.ParkedEnginesOff(s, _enginesRead));
-        if (!unread && !stands) _overSince = null;
+        var cut = flight.Status == FlightStatus.Interrupted;
+        // In the air only a closed sim ends it: a silent one, a menu or a question not answered yet does not.
+        var unread = !_connected || flight.State.Detector.Grounded != false && (cut || StateAt(now) is SimState.Off or SimState.NoData);
+        if (!unread && !Stands(flight, now)) _overSince = null;
         else if (now - (_overSince ??= now) >= EmergencyEndsAfter)
         {
             // Days may lie between: what was not read is not told as an emergency.
-            CloseEmergency(flight, unread ? flight.State.Detector.LastAt ?? now : now);
+            CloseEmergency(flight, unread || cut ? flight.State.Detector.LastAt ?? now : now);
             _recorder.Touch();
             _recorder.Flush(now);
         }
     }
 
+    private bool Stands(StoredFlight flight, DateTimeOffset now) => _detector?.Stage == FlightStage.OnStand && flight.Status == FlightStatus.Open
+        || !_presence.MainMenu && StateAt(now) == SimState.Running && LoadedSample(now) is { OnGround: true, GroundSpeedKt: < 1 } s
+            && (s.ParkingBrakeSet == true || FlightPresence.ParkedEnginesOff(s, _enginesRead));
+
+    // Without the hand this wayPoint can't say that nothing is sent: another one acts.
     private EmergencyView? EmergencyOf(StoredFlight flight, DateTimeOffset now)
     {
-        if (LastEmergency(flight) is not { To: null } on) return null;
+        if (_hand == OtherHand || LastEmergency(flight) is not { To: null } on) return null;
         if (_nearest is { } held && held.Flight == flight.Id && now >= held.At && now - held.At < TimeSpan.FromSeconds(5)) return held.View;
         var view = new EmergencyView(on.From, on.By, [], null);
         if (LoadedSample(now) is not { Latitude: { } lat, Longitude: { } lon }) view = view with { None = "noPlace" };

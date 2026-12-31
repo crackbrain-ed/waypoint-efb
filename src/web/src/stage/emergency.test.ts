@@ -23,6 +23,13 @@ const ways = (m: ReturnType<typeof drawn>) => m.step!.ways.map((w) => w.label);
 test('risk 1: whatever asks, counts or calls, only the line and the ways to the other view stand there, also with everything shown', () => {
   const s = load('vatsim-cruise'), cases = { cruise: s, call: calling(load('vatsim-cruise')), dropped: droppedOut(load('vatsim-cruise')), away: load('vatsim-away'), taxi: load('vamsys-pegasus-amber'), ready: load('closing-countdown') };
   for (const [name, one] of Object.entries(cases)) for (const everything of [null, one.flight!.id]) {
+    // A message is no ask: it stands there, as it was sent.
+    if (name === 'call') {
+      const { questions, ways: none } = drawn(emergency(one), { everything }).step!, [first, second] = questions!;
+      assert.deepEqual([questions!.length, none, first.sentence.text, first.ways.at(-1)!.press], [2, [], SENT, 'emg.all']);
+      assert.deepEqual([second.sentence.second, second.filled, second.quiet, second.ways.map((w) => w.press)], ['XAMPLE1, contact me on 126.700 please.', null, null, ['atc.clear']]);
+      continue;
+    }
     const m = stageModel(emergency(one), { lost: false, everything });
     if (!m.built) continue;
     assert.equal(m.sentence!.text, SENT, name);
@@ -77,6 +84,16 @@ test('the press stands under More while the core takes it, and the one that ends
     page.click(press('emg.sign'));
     page.click(press('emg.turn', 'End emergency'));
     assert.deepEqual(sent.map((x) => x.url), [`/api/flights/${id}/emergency/off`]);
+    // What was looked at belongs to that emergency: the next one begins with the nearest airport.
+    page.click(press('emg.all', 'Show everything'));
+    page.update(structuredClone(flying));
+    const again = emergency(load('vatsim-cruise'));
+    again.flight!.emergency!.from = again.now;
+    page.update(again);
+    assert.deepEqual([page.text('.wl-lead-value__word'), document.querySelector('.wl-app-shell__foot')], ['XEXA', null]);
+    page.click(press('emg.next'));
+    page.update(cruise());
+    assert.equal(page.text('.wl-lead-value__word'), 'XEXA');
     end();
   }
   media.phone = false;

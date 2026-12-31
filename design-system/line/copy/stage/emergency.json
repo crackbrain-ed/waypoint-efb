@@ -27,5 +27,5 @@
   "You said it",
   { "says": "{network} showed squawk 7700", "reads": "VATSIM showed squawk 7700" },
   "Ends",
-  "With your press, or 2 min after the aircraft is parked."
+  "With your press, with the flight, or 2 min after the aircraft is parked."
 ]

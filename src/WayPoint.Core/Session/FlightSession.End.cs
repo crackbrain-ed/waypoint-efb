@@ -105,11 +105,11 @@ public sealed partial class FlightSession
     private static bool StaysOpen(StoredFlight flight) => flight.Status == FlightStatus.Open && EndJudge.StaysOpen(flight.State.End);
 
     /// <summary>The one place that gives a flight a finished status.</summary>
-    /// <param name="parked">It stays on screen as it is: an emergency ends by its own rule.</param>
-    private static void Finish(StoredFlight flight, FlightStatus status, DateTimeOffset? at, FlightEnd? end, bool parked = false)
+    private static void Finish(StoredFlight flight, FlightStatus status, DateTimeOffset? at, FlightEnd? end)
     {
         (flight.Status, flight.EndedAt, flight.State.End) = (status, at, end);
-        if (!parked && at is { } ended) CloseEmergency(flight, ended);
+        // What the pilot is offered on the debrief works again with it.
+        CloseEmergency(flight, at ?? flight.State.Detector.LastAt ?? default);
     }
 
     private void Park(StoredFlight flight, FlightEnd? end, DateTimeOffset at, DateTimeOffset? since = null)
@@ -122,7 +122,7 @@ public sealed partial class FlightSession
             flight.State.End = end;
             return;
         }
-        Finish(flight, FlightStatus.Completed, since ?? ParkedAt(flight) ?? at, end, parked: true);
+        Finish(flight, FlightStatus.Completed, since ?? ParkedAt(flight) ?? at, end);
         SetAtc(flight, AtcAlong.End(flight.Atc, flight.EndedAt!.Value, AtcKeptAt(flight)));
         StopStarts(at);
         LogbookChanged(flight.Id);

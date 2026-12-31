@@ -83,7 +83,8 @@ public sealed partial class SessionWorker
         if (!_hasHand || (back && (_byPress || s.OwnFlight))) return false;
         // Before the look at what is at work: a window that begins after it asks MayAct, and finds the hand gone.
         _hasHand = false;
-        if (AtPress(s, now)) return !(_hasHand = true);
+        // Nothing between the two tells of an emergency, so it stays where it is on.
+        if (s.EmergencyOn || AtPress(s, now)) return !(_hasHand = true);
         (_tookOver, _byPress, _handFree) = (false, !back, null);
         // A countdown for the apps and a Dispatch that waits would go on where nobody sees them.
         _closing.Needs(false, default);
@@ -105,7 +106,7 @@ public sealed partial class SessionWorker
     private bool NotDispatchedHere(FlightSession s) => _tookOver && !s.DispatchedHere;
 
     /// <summary>After each work item: what the page is told of it.</summary>
-    private void SeeHand() => _session.HandSeen(!_hasHand ? "other"
+    private void SeeHand() => _session.HandSeen(!_hasHand ? FlightSession.OtherHand
         : _tookOver && !_session.DispatchedHere && _session.FlightUnderWay ? "takenInFlight"
         : _handTaken is { } at && _plans!.Hand!.Clock.GetElapsedTime(at) < HandSaid ? "taken" : null);
 

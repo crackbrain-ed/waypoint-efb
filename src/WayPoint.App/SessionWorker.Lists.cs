@@ -302,7 +302,7 @@ internal static class CommandAnswers
         CommandResult.OtherHasHand => Failure(409, "other-has-hand", "Another wayPoint is at work on this PC. Take over here first."),
         CommandResult.HeldByEmergency => Failure(409, "held-by-emergency", "The emergency is still on. End it first, under More."),
         CommandResult.NoEmergency => Failure(409, "no-emergency", "The aircraft is not under way. Nothing was changed."),
-        CommandResult.HandBusy => Failure(409, "hand-busy", "The other wayPoint is pressing or sending now. Take over when it is done."),
+        CommandResult.HandBusy => Failure(409, "hand-busy", "The other wayPoint is pressing, sending or in an emergency. Take over when that is over."),
         CommandResult.HandSilent => Failure(409, "hand-silent", "The other wayPoint doesn't answer. Close it, and this one takes over."),
         CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
         CommandResult.FilingBusy => Failure(409, "filing-busy", "wayPoint is still filing your plan. Nothing was changed."),

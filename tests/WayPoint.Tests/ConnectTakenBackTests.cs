@@ -262,6 +262,7 @@ public sealed class ConnectTakenBackTests
         await Refused("/api/flights", new { scenario = "justFly" });
         foreach (var path in new[] { "found/go-on", "airline/choose" }) await Refused($"/api/{path}");
         await Refused("/api/airline/jumpseat", new { icao = "EDDF" });
+        foreach (var press in new[] { "stay", "cancel", "end" }) Assert.DoesNotContain("held-by-emergency", $"{(await run.Host.Post($"/api/flights/{run.Id}/away/{press}")).Body}");
         await run.Host.Ok($"/api/flights/{run.Id}/emergency/off");
         await run.Turns(20);
         Assert.Empty(run.VPilot.Sent);
