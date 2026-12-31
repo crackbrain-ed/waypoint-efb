@@ -142,7 +142,7 @@ export function stepOfAsk(s: Snapshot, id: AskId, booking: boolean): StepState |
 export interface NotePress extends StageButton { again?: true }
 /** In the order they stand in: on with the step, on without it, and the end of it all. */
 export interface NoteOuts<P = NotePress> { on: P[]; without: P[]; stop: P[] }
-const WITHOUT = ['dis.skip', 'dis.later'], STOPS = ['more.cancel', 'more.end', 'int.end', 'int.ask'];
+const WITHOUT = ['dis.skip', 'dis.later'], STOPS = ['more.cancel', 'more.tonight', 'more.end', 'int.end', 'int.ask'];
 export function inOrder<P extends { press: string }>(all: readonly P[]): NoteOuts<P> {
   const group = (p: P) => (STOPS.includes(p.press) ? 'stop' : WITHOUT.includes(p.press) ? 'without' : 'on');
   return { on: all.filter((p) => group(p) === 'on'), without: all.filter((p) => group(p) === 'without'), stop: all.filter((p) => group(p) === 'stop') };

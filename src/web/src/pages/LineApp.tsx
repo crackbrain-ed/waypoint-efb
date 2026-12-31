@@ -7,6 +7,7 @@ import type { OwnPage, PageId } from '../page.ts';
 import { LONGEST } from '../startPicture.ts';
 import { flightOf, ownEnded } from '../stage/debrief/flight.ts';
 import { CANT_SHOW } from '../stage/sentence.ts';
+import { ToastContext } from '../useToast.ts';
 import type { Ending } from '../stage/dialogs.ts';
 import type { LastPlace } from '../stage/values.ts';
 import { useStep } from '../ui/lib/moves.ts';
@@ -121,7 +122,11 @@ function Framed({ told, lost, lock, page: at, fromLogbook, go, actions, still: a
 
   // What lies over a page has no place in it: that it fell is said over the page as well.
   const [noneOver, setNoneOver] = useState(false), [noLines, setNoLines] = useState(false);
-  const [ending, onEnding] = useState<Ending | null>(null);
+  const [ending, setEnding] = useState<Ending | null>(null), tell = useContext(ToastContext);
+  const onEnding = (next: Ending | null) => {
+    if (next?.kind !== 'tonight') return setEnding(next);
+    void actions.press('more.tonight', { flight: next.flight }).then((went) => { if (went.end === 'refused') tell({ title: went.says, body: went.fix ?? '', icon: 'needs-you' }); });
+  };
   const front = useFront(told), [formFlow, setFormFlow] = useState<ScenarioId | null>(null);
   const more = useMoreEntry({ front, onBring: (ask) => { front.bring(ask); go(null); }, told: page === 'firstRun' ? null : told, lost, place: placeOf(lock), pinSet: !!lock?.pinSet, actions, onFlows: () => go('flows'), onEnding, setupVersion });
 

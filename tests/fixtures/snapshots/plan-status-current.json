@@ -465,7 +465,8 @@
       "gsx",
       "any2gsx"
     ],
-    "canCancel": true
+    "canCancel": true,
+    "atGate": "stands"
   },
   "values": {
     "aircraft": {

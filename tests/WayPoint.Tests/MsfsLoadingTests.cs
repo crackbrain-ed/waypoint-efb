@@ -1,3 +1,4 @@
+using WayPoint.Core.Closing;
 using WayPoint.Core.Network;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
@@ -137,6 +138,40 @@ public sealed class MsfsLoadingTests : IDisposable
         Assert.Equal((sent ? 1 : 0, (string?)null), (commands, _rig.Now.StillConnected));
         Turn(41, new VPilotState.Connected(callsign, "XTWN"));
         Assert.Equal(sent ? callsign.ToUpperInvariant() : null, _rig.Now.StillConnected);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Stop_for_tonight_disconnects_only_on_the_second_press_and_names_only_what_is_known(bool filed)
+    {
+        Dispatch(Tools.SimBriefVatsim, "matching.json");
+        _rig.Loads().Parked(5);
+        _rig.Session.ApplyNetwork(_rig.Session.NetworkRequest()!,
+            new(new NetworkRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
+                Filings: new NetworkRead<FilingList>.Got(new(filed ? [NetFacts.Filed] : []), At(_rig.T))), At(_rig.T));
+        var (id, callsign) = (_rig.Id, _rig.Now.Flight!.Plan!.Callsign!);
+        VPilotState link = new VPilotState.Connected(callsign, "XTWN");
+        Assert.Null(_rig.Session.ClientTurn(At(_rig.T), TimeSpan.Zero, true, link));
+        Assert.Null(_rig.Session.DisconnectTonight());
+
+        Assert.Equal(CommandResult.Ok, _rig.Session.StopForTonight(id, At(_rig.T)));
+        for (var i = 1; i < 30; i++) Assert.Null(_rig.Session.ClientTurn(At(_rig.T), TimeSpan.FromSeconds(i), true, link));
+        _rig.Session.ClosingSeen(new("asks", 1, null, []), closes: []);
+        // No airline: a booking is never named.
+        Assert.Equal(new ClosingStays(false, filed, true), _rig.Now.Closing!.Stays);
+
+        // Another flight that left the blocks keeps its connection, until it is back on the stand.
+        _rig.Parked(5).Taxi(20);
+        Assert.True(_rig.Session.OffBlocksUnfinished());
+        Assert.Null(_rig.Session.DisconnectTonight());
+        _rig.Run(90, _ => Ground(0, false, lon: -25 + 20e-5));
+        Assert.False(_rig.Session.OffBlocksUnfinished());
+        var (of, command) = _rig.Session.DisconnectTonight()!.Value;
+        Assert.Equal((id, false, true), (of, command.Connect, _rig.Session.Disconnecting));
+        Assert.Null(_rig.Session.DisconnectTonight());
+        _rig.Session.ClientAnswered(of, false, VPilotAnswer.Taken);
+        Assert.Equal((false, (string?)null), (_rig.Session.Disconnecting, _rig.Now.StillConnected));
     }
 
     /// <summary>Pegasus and vPilot beside a sim that loads: a turn for each every second, as the program takes them.</summary>

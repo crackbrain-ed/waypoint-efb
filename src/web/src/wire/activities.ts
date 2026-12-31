@@ -144,7 +144,7 @@ export const activities = {
     reads: ['live.asks', 'live.askActivity', 'live.askCountdown', 'live.online'], asks: ['disconnect'], slow: "the core's wait for the client", moves: { rings: 'Landing' },
   },
   'act.closing': {
-    does: 'Close the apps', under: 'On blocks', state: 'closing', steps: [{ name: 'Each app, by its name', at: ['countdown', 'closing'] }], done: [], yours: ['held', 'flightCantTell'],
+    does: 'Close the apps', under: 'On blocks', state: 'closing', steps: [{ name: 'Each app, by its name', at: ['countdown', 'closing'] }], done: [], yours: ['held', 'asks', 'flightCantTell'],
     failed: [], stopped: ['left'], reads: ['live.closing', 'live.closingState', 'live.closingTools'], moves: 'nothing',
   },
 

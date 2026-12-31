@@ -460,7 +460,7 @@ public sealed partial class FlightSession
         DropFiling();
         ForgetTold();
         (_typed, _kept, _nearSim) = ((_flight!.Id, from, to), null, null);
-        (_stillConnected, _connectsYet, _flownOff, _ended) = (null, null, null, null);
+        (_stillConnected, _connectsYet, _flownOff, _ended, _tonight) = (null, null, null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (on.Network is { } network)
         {
@@ -569,7 +569,12 @@ public sealed partial class FlightSession
     public CommandResult Cancel(string id, DateTimeOffset now)
     {
         if (_flight is not { } flight || flight.Id != id) return CommandResult.NoFlight;
-        if (!CanCancel(StateAt(now))) return CommandResult.NotCancellable;
+        return CanCancel(StateAt(now)) ? Discard(flight, now) : CommandResult.NotCancellable;
+    }
+
+    private CommandResult Discard(StoredFlight flight, DateTimeOffset now)
+    {
+        var id = flight.Id;
         // The booking may exist: the next flight must know of the press. Without a site there is nowhere to press.
         if (!KeepPress() && !GoesWithPress) return CommandResult.StoreUnavailable;
         var prepared = _detector?.Stage == FlightStage.Prepare;
@@ -1911,7 +1916,7 @@ public sealed partial class FlightSession
         {
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],
-            CanCancel = CanCancel(StateAt(now)),
+            CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
             Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight),

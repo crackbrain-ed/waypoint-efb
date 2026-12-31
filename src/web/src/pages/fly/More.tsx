@@ -83,7 +83,7 @@ function Menu({ more, pinSet, lost, place, actions, setupVersion, onFlows, onEnd
       {more.emergency && <div className="wl-menu wl-page-around__entries"><Entry icon="error" press="emg.turn" onPress={then(() => void actions.press('emg.turn', more.emergency!))}>{more.emergency.on ? 'Emergency' : 'End emergency'}</Entry></div>}
       {ending && (
         <div className="wl-menu wl-page-around__entries">
-          {ending.kind === 'cancel' ? <Entry icon="x" press="more.cancel" onPress={then(() => onEnding(ending))}>Cancel this flight</Entry> : <Entry icon="stopped" press="more.end" onPress={then(() => onEnding(ending))}>End this flight</Entry>}
+          {ending.kind === 'tonight' ? <Entry icon="x" press="more.tonight" onPress={then(() => onEnding(ending))}>Stop for tonight</Entry> : ending.kind === 'cancel' ? <Entry icon="x" press="more.cancel" onPress={then(() => onEnding(ending))}>Cancel this flight</Entry> : <Entry icon="stopped" press="more.end" onPress={then(() => onEnding(ending))}>End this flight</Entry>}
         </div>
       )}
     </>
