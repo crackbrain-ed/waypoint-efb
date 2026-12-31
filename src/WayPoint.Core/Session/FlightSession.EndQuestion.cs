@@ -49,7 +49,7 @@ public sealed partial class FlightSession
         Tracker = On.Tracker is null ? null : TrackerName, Client = On.Online ? OnNetwork.Names.Client : null,
         Connected = !On.Online ? null : ClientHandling.Ours(_link, Plan?.Picked?.Callsign) ? true : OffNetwork.Knows(_link) ? false : null,
         CanDisconnect = ToDisconnectAtEnd(_link) is not null,
-        DisconnectSaid = _client is { } client && client.FlightId == flight.Id && !OffNetwork.Knows(_link) ? client.NotDisconnected : null,
+        DisconnectSaid = _client is { } client && client.FlightId == flight.Id && ClientHandling.Ours(_link, Plan?.Picked?.Callsign) ? client.NotDisconnected : null,
     };
 
     /// <summary>The pilot's answer. It opens, presses and sends nothing: with <see cref="EndSaid.SendIt"/> the report stays the pilot's to send.</summary>
