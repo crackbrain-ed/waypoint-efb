@@ -236,6 +236,43 @@ public sealed class PlaceSessionTests : IDisposable
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_take_off_after_a_landing_without_parking_keeps_its_runway_and_its_roll_and_a_touch_and_go_neither(bool slows)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, LiftOff + Up - 1, true);
+        Assert.Equal(S.Climb, _rig.Now.Stage.Id);
+        _rig.T++;
+        if (slows) _rig.Run(10, _ => Way[391].Sample with { GroundSpeedKt = 20 });
+        var rolls = _rig.T;
+        foreach (var roll in Way[392..LiftOff]) _rig.Run(1, _ => roll.Sample);
+        _rig.Run(20, _ => At(LiftOff, flown: true));
+        Assert.Equal(S.Climb, _rig.Now.Stage.Id);
+        var climbs = Kept(_rig).Where(p => p.Item1 == S.Climb).ToList();
+        Assert.Equal(slows ? 2 : 1, climbs.Count);
+        if (slows) Assert.Equal((S.Climb, "Runway 09", "XEXA", Support.At(rolls)), climbs[1]);
+    }
+
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(-90, false)]
+    public void Without_a_place_a_roll_after_a_landing_follows_a_runway_of_the_app_s_own_list(double off, bool told)
+    {
+        var runways = ListedAt(Way[395].Sample, off);
+        Assert.Equal(1, runways.Count);
+        using var rig = new Rig(runways: runways);
+        rig.Connect();
+        Fly(rig, 0, LiftOff + Up - 1, true);
+        rig.T++;
+        rig.Run(10, _ => Way[391].Sample with { GroundSpeedKt = 20, OnRunway = true });
+        Assert.Equal((S.TaxiIn, GroundPart.TaxiIn), (rig.Now.Stage.Id, rig.Now.Flight!.Ground?.Part));
+        foreach (var roll in Way[392..LiftOff]) rig.Run(1, _ => roll.Sample with { OnRunway = true });
+        Assert.Equal((S.TaxiIn, told ? GroundPart.TakeOffRoll : GroundPart.TaxiIn), (rig.Now.Stage.Id, rig.Now.Flight!.Ground?.Part));
+    }
+
+    [Theory]
     [InlineData(false, "Runway 09")]
     [InlineData(true, null)]
     public void Where_the_map_has_the_aircraft_beside_every_runway_the_app_s_own_list_names_none(bool map, string? runway)
