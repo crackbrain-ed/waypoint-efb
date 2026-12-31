@@ -232,6 +232,24 @@
   },
   "clock": "10:00Z"
  },
+ "longAgo": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "This flight is more than 12 hours old. wayPoint does nothing for it until you press Go on.",
+   "actions": [
+    {
+     "text": "Go on",
+     "press": "more.goOn"
+    },
+    {
+     "text": "Stop for tonight",
+     "press": "more.tonight"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
  "app": {
   "banner": {
    "tone": "caution",

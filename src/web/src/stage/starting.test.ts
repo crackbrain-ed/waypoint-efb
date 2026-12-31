@@ -91,7 +91,8 @@ test('risk 4: "Start it again" only where the press starts that one alone; else 
   assert.equal(now(sim).buttons.filled!.label, 'Start the rest');
   for (const name of ['many', 'closed', 'notReady'] as const) {
     const s = startingViews[name]()[0] as Snapshot, d = now(s), words = said(d);
-    assert.equal(d.buttons.filled!.label, 'Start the rest', name);
+    // Several that a restart found closed are not the rest of a run.
+    assert.equal(d.buttons.filled!.label, name === 'many' ? 'Start them' : 'Start the rest', name);
     for (const t of run(s).tools.filter((x) => run(s).missing.includes(x.id))) assert.ok(words.includes(t.name ?? { msfs2024: 'MSFS 2024', vpilot: 'vPilot', pegasus: 'Pegasus' }[t.id]!), `${name}: ${t.id}`);
   }
   const never = lacks(load('starting-one-refused'), ['pegasus'], 'Example line.', { state: 'left', why: 'stopped' });

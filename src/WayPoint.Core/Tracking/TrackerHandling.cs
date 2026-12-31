@@ -161,7 +161,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private readonly string AsksLine = $"{name} asks you something. Answer it there: wayPoint presses nothing until then.";
     private readonly string HiddenLine = $"{name} is running, but its window is hidden.";
 
-    private static readonly TrackerStep[] Prepares = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start, TrackerStep.Forward];
+    internal static readonly TrackerStep[] Prepares = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start, TrackerStep.Forward];
 
     /// <summary>The most extra pages one flight's start may pass, one press each.</summary>
     public const int MaxForwards = 3;
@@ -707,6 +707,13 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private void Recorded()
     {
         foreach (var step in Enum.GetValues<TrackerStep>()) Recorded(step);
+    }
+
+    /// <summary>The tracker's log shows that the presses of before are lost: their steps go on, each with its guards and its whole countdown.</summary>
+    public void PrepareAnew()
+    {
+        foreach (var step in Prepares)
+            if (Of(step) is { State: State.Stopped, Why: ClosedSince } s) (s.State, s.Why, s.Made) = (State.Waiting, null, false);
     }
 
     private void Recorded(TrackerStep step)

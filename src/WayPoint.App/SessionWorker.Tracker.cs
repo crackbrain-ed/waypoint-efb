@@ -88,8 +88,9 @@ public sealed partial class SessionWorker
         await _trackerLog.WaitAsync(_stop.Token);
         try
         {
-            var (awaited, offBlocks) = await Command((s, _) => s.HoldsFlight(watch) ? (s.ReportAwaited, s.OffBlocksAt) : default);
+            var (awaited, offBlocks, held) = await Command((s, _) => s.HoldsFlight(watch) ? (s.ReportAwaited, s.OffBlocksAt, s.AsksHeld) : default);
             var seen = await tracking.ReadAsync(watch, _stop.Token, awaited, offBlocks);
+            if (held && seen.Readable) seen = seen with { NothingHeld = await tracking.NothingHeldAsync(_stop.Token) };
             await Command((s, now) => { s.TrackerArrived(watch, seen, now); return true; });
         }
         finally { _trackerLog.Release(); }

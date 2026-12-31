@@ -84,6 +84,11 @@ function stopped(s: Snapshot, { round, stays }: ClosingView): AroundLine {
 /** MSFS went before off blocks. The page of the flight has the press at its step, and an interrupted one has "End as incomplete". */
 function gate(s: Snapshot, { page }: AroundPage): AroundLine | null {
   const at = live.atGate(s), here = page === 'flight', cut = interrupted(s), said = here && (cut || live.startingSim(s) === 'closed');
+  // The page of the flight has "Stop for tonight" beside it.
+  if (at === 'longAgo') return {
+    id: 'gate', wire: 'gate.kept', ...caution, title: 'This flight is more than 12 hours old.', body: 'wayPoint does nothing for it until you press Go on.',
+    actions: [{ label: 'Go on', press: 'more.goOn', args: { flight: live.flightId(s) } }, ...(here ? [] : [{ label: 'Stop for tonight', press: 'more.tonight', args: { flight: live.flightId(s) } }])],
+  };
   // What of it a restart found gone stands at its step.
   if (!at || at === 'stands' || (at === 'allGone' && here)) return null;
   return {

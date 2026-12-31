@@ -101,8 +101,8 @@ public sealed partial class FlightSession
     private static bool NothingFlown(StoredFlight flight) => flight.State is { Kept.Count: 0, Flown.Count: 0, Detector.AirborneSeen: false }
         && flight.Stages.All(s => s.Stage is null or FlightStage.Prepare);
 
-    /// <summary>Where "Stop for tonight" is offered: "simGone" once MSFS went, "allGone" after a restart without it, "stands" with the aircraft at the stand and no app being started; else null.</summary>
-    private string? AtGateNow(SimState state) => !KeptAtGate ? null
+    /// <summary>Where "Stop for tonight" is offered: "simGone" once MSFS went, "allGone" after a restart without it, "longAgo" while a flight of long ago waits for the pilot, "stands" with the aircraft at the stand and no app being started; else null.</summary>
+    private string? AtGateNow(SimState state) => _longAgo is { } its && its == _flight?.Id ? "longAgo" : !KeptAtGate ? null
         : CaseNow() is SequenceCase.SimGoneAtGate ? "simGone" : CaseNow() is SequenceCase.AllGoneAtGate ? "allGone"
         : state is SimState.Running or SimState.Paused && _detector?.Stage == FlightStage.Prepare && Run is not ({ Held: true } or { Live: true })
             && (_flight!.Status == FlightStatus.Interrupted || CanCancel(state)) ? "stands" : null;

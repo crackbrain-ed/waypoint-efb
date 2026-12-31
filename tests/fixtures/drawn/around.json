@@ -315,6 +315,7 @@
   "more.end",
   "more.figures",
   "more.flows",
+  "more.goOn",
   "more.going",
   "more.key",
   "more.open",
@@ -363,8 +364,8 @@
   ]
  },
  "scenes": {
-  "pc": 508,
-  "device": 528,
+  "pc": 509,
+  "device": 529,
   "book": 0
  }
 }

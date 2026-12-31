@@ -68,11 +68,19 @@ public sealed partial class FlightSession
     public bool LookReads(DateTimeOffset now) => _beforeStart is not null && LookStands(now) is LookAt.Reading;
 
     /// <summary>A Dispatch that waits for the look.</summary>
-    public void LookFirst(StartRequest asked, DateTimeOffset now)
+    /// <param name="pressed">When it was pressed, for one a restart takes up again.</param>
+    public void LookFirst(StartRequest asked, DateTimeOffset now, DateTimeOffset? pressed = null)
     {
         ForgetFlown();
-        _beforeStart = new() { Since = now, Pressed = now, Asked = asked };
+        _beforeStart = new() { Since = now, Pressed = pressed ?? now, Asked = asked };
+        LookFile?.Keep(new(asked, pressed ?? now));
     }
+
+    /// <summary>Where the Dispatch that waits for its look is kept until its flight is saved. Null: it is not.</summary>
+    public DispatchPressFile? LookFile { get; init; }
+
+    /// <summary>The Dispatch whose look a restart cut short, while it still starts something by itself.</summary>
+    public DispatchPress? CutShort(DateTimeOffset now) => LookFile?.Read() is { } press && now - press.At < PressCounts && now >= press.At ? press : null;
 
     /// <summary>One look more, on the pilot's press or when they come back from the airline's site.</summary>
     public void LookAgain(DateTimeOffset now)
@@ -85,6 +93,7 @@ public sealed partial class FlightSession
     public void BookingsOpened()
     {
         if (_beforeStart is { } look) look.Pressed = default;
+        LookFile?.Clear();
     }
 
     /// <summary>The pilot is at the airline's window now: the look has its time anew.</summary>
@@ -99,7 +108,11 @@ public sealed partial class FlightSession
         if (_beforeStart is { } look) look.Held = until;
     }
 
-    public void LeaveLook() => (_beforeStart, _anotherFlight, _notItsPlan, _itsPlan) = (null, false, null, null);
+    public void LeaveLook()
+    {
+        (_beforeStart, _anotherFlight, _notItsPlan, _itsPlan) = (null, false, null, null);
+        LookFile?.Clear();
+    }
 
     /// <summary>The Dispatch that "Go on" starts though nobody could see whether a booking is open; null when none waits.</summary>
     public StartRequest? GoesOn(DateTimeOffset now) => _beforeStart is { Asked: { } asked } && OpenReport() is null
@@ -114,6 +127,7 @@ public sealed partial class FlightSession
         _anotherFlight = true;
         _beforeStart ??= new() { Since = now, Tracker = TrackerSeen.Nothing(now) };
         (_beforeStart.Asked, _beforeStart.Flies) = (null, null);
+        LookFile?.Clear();
         return CommandResult.Ok;
     }
 
@@ -145,6 +159,7 @@ public sealed partial class FlightSession
         }
         _anotherFlight = false;
         _beforeStart = new() { Since = now, Pressed = now, Flies = scenario, Shown = (_airlineSeen?.Mark?.Number, from, to), Tracker = _beforeStart?.Tracker };
+        LookFile?.Clear();
         return CommandResult.Ok;
     }
 

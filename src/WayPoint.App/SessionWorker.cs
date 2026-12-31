@@ -375,6 +375,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         return CommandResult.Ok;
     });
 
+    public Task<(CommandResult Result, Snapshot Snapshot)> GoOnWithOldAsync(string id) => Command((s, _) => s.GoOnWithOld(id));
+
     /// <summary>"Stop for tonight". What closes after it is a question of its own.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> StopForTonightAsync(string id) => Command((s, now) =>
     {
@@ -622,6 +624,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 RealJobs();
                 BackupJobs();
                 ForgetLook();
+                TakeUpLook(_session, _source.Clock.GetUtcNow());
                 LookJobs(_source.Clock.GetUtcNow());
                 ReleaseHeld(_session, _source.Clock.GetUtcNow());
                 SeeApps();

@@ -661,7 +661,7 @@ public sealed partial class FlightSession
     {
         (_flight, _detector, _figures, _plan, _network, _wanted) = (null, null, null, null, null, null);
         (_rowsUnread, _readBackTriedAt, _readBackLogged, _pickingUp, _pickUpFailedAt) = (false, null, false, false, null);
-        (_starting, _booking, _restored, _overduePending, _elsewhereNow) = (null, null, null, false, false);
+        (_starting, _booking, _restored, _mayBeOverdue, _elsewhereNow) = (null, null, null, null, false);
         DropFiling();
         ForgetTold();
     }
@@ -701,13 +701,9 @@ public sealed partial class FlightSession
 
         if (flight.Status == FlightStatus.Open && !flight.Active)
         {
-            // Kept, to wait for the aircraft, for either of two reasons: Create Booking was pressed or the booking seen,
-            // so it must never be pressed again; or its programs were being started, so none is started twice.
-            var booked = flight.State.Booking is not null;
-            var started = flight.State.Starts is not null && !heldActive;
-            // The same for a filing pressed and a connect used: neither is ever done twice.
-            var used = flight.State.Filing is { MayBeFiled: true } || flight.State.Client?.ConnectUsedAt is not null;
-            if (flight.Start is null || !(booked || started || used))
+            // What was pressed once is never pressed twice, so such a flight stays beside one under way too.
+            var used = flight.State.Booking is not null || flight.State.Filing is { MayBeFiled: true } || flight.State.Client?.ConnectUsedAt is not null;
+            if (flight.Start is null || (heldActive && !used))
             {
                 DropRestored();
                 return;
@@ -717,7 +713,7 @@ public sealed partial class FlightSession
             RestorePlan(flight);
             KeepPress();
             RestoreStarts(flight, saved, carryOn: true);
-            if (flight.State.Booking is not null || used) (_restored, _overduePending) = (flight.Id, true);
+            (_restored, _mayBeOverdue) = (used ? flight.Id : null, flight.Id);
             if (!_rowsUnread && DropSkipped(heldActive)) return;
             // Holding it anew deletes its rows: only once they have been read, and not when another flight's are
             // about to be put under its question. Unread rows are tried again on the tick.
@@ -844,7 +840,7 @@ public sealed partial class FlightSession
             case SimSampled s:
                 AnswersAgain(s.At);
                 // Judged before anything of this sample is recorded.
-                EndOverdue(s.At);
+                LookAtOverdue(s.At, _presence.IsUsable(s.Sample) && (FlightPresence.Moves(s.Sample) || s.Sample.EnginesRunning.Contains(true)));
                 Sampled(s.At, s.Sample);
                 break;
         }
@@ -1319,7 +1315,7 @@ public sealed partial class FlightSession
         LookAtSilence(now);
         RetryReadBack(now);
         LateArrival(now);
-        EndOverdue(now);
+        LookAtOverdue(now, moves: false);
         FollowEmergency(now);
         JudgeDisconnect(now);
         KeepEnd(now);

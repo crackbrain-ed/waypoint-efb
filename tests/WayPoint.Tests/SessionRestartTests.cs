@@ -1285,12 +1285,23 @@ public sealed class StartedRestartTests : IDisposable
     }
 
     [Fact]
-    public void A_started_flight_that_never_moved_is_discarded_at_restart()
+    public void A_dispatched_flight_that_never_moved_is_kept_over_every_restart()
     {
-        using (var first = Started()) { first.Parked(); first.Session.Shutdown(At(first.T)); }
-        using var rig = new Rig(_folder);
-        Assert.Null(rig.Now.Flight);
-        Assert.Equal(0, rig.Count("flights"));
+        string id;
+        using (var first = Started()) { first.Parked(); id = first.Id; first.Session.Shutdown(At(first.T)); }
+        for (var i = 0; i < 2; i++)
+        {
+            using var rig = new Rig(_folder);
+            Assert.Equal((id, FlightStatus.Open, "XEXA"), (rig.Id, rig.Now.Flight!.Status, rig.Now.Flight.Start!.From));
+            rig.Session.Shutdown(At(100 + i));
+        }
+        // A day later the pilot is told, and a flight that moves meanwhile is one of its own.
+        using var late = new Rig(_folder) { T = 3600 * 24 };
+        late.Connect().Parked();
+        Assert.Equal((id, "longAgo"), (late.Id, late.Now.Flight!.AtGate));
+        late.Taxi();
+        Assert.NotEqual(id, late.Id);
+        Assert.Equal(FlightStatus.Incomplete, late.Store.Load(id)!.Status);
     }
 
     [Theory]

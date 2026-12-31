@@ -176,7 +176,11 @@ public sealed class VPilotHostTests
         Assert.Empty(run.VPilot.Sent);
         await Until(async () => await run.Ask("connect") is { ValueKind: JsonValueKind.Object });
         var ask = await run.Ask("connect");
-        Assert.Equal("wayPoint has already asked once: connect in vPilot.", Text(ask, "line"));
+        Assert.Equal(("vPilot is not connected.", true), (Text(ask, "line"), ask.GetProperty("canRetry").GetBoolean()));
+        // One press is one connect more.
+        await run.Host.Ok($"/api/flights/{id}/vpilot/again");
+        await run.Turns(20);
+        Assert.Single(run.VPilot.Sent);
     }
 
     [Fact]

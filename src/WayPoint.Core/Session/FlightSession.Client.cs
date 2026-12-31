@@ -50,7 +50,7 @@ public sealed partial class FlightSession
     /// <summary>The held flight's connect and disconnect, or null while wayPoint is to make neither.</summary>
     private ClientHandling? Connecting()
     {
-        if (EmergencyOn || _rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (ActsHeld || _rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !On.Online || OnNetwork.Roles is null) return null;
         // Off the network, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
@@ -170,7 +170,7 @@ public sealed partial class FlightSession
     /// <summary>A disconnect ends only with the switch or the tick, and the one of "Close the apps" with a flight under way; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
     public bool StillWants(string flightId, bool connect, (string? Id, string? Callsign, string? Type) of)
     {
-        if (EmergencyOn) return false;
+        if (EmergencyOn || (connect && ActsHeld)) return false;
         if (!connect && _tonight?.FlightId == flightId && OffBlocksUnfinished() != false) return false;
         if (!ConnectsForMe || !connect) return ConnectsForMe;
         if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != flightId || PlanNow != of) return false;
