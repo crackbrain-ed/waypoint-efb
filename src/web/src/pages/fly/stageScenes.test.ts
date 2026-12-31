@@ -15,6 +15,7 @@ import { openLine, tick } from '../../testing/line.ts';
 
 after(close);
 const { stageModel } = await source('/src/stage/model.ts') as typeof import('../../stage/model.ts');
+const { unknownHere } = await source('/src/pages/fly/Going.tsx') as typeof import('./Going.tsx');
 const { flown } = await source('/src/stage/going.ts') as typeof import('../../stage/going.ts');
 const { moreOf } = await source('/src/stage/dialogs.ts') as typeof import('../../stage/dialogs.ts');
 const { signOf } = await source('/src/stage/emergency.ts') as typeof import('../../stage/emergency.ts');
@@ -50,7 +51,7 @@ function dataOf(scene: string, [told, lost, modes = {}]: [Snapshot, boolean, Mod
   return JSON.parse(JSON.stringify({
     ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), ...(JSON.stringify(under('small')) !== JSON.stringify(under(false)) && { small: under('small') }), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
     ...(m.apps && { apps: m.apps }), title: m.list.title, ...(isFlying(m.stage) && !m.step && !m.bare && { flying: true }), places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
-    ...(sign && { sign: { icon: sign.icon, text: sign.text, tone: sign.tone } }), sentence: sentence && said(sentence), ...(m.going && { going: { words: m.going.words, presses: m.going.presses.map(({ press, label }) => ({ press, label })) } }),
+    ...(sign && { sign: { icon: sign.icon, text: sign.text, tone: sign.tone } }), sentence: sentence && said(sentence), ...(m.going && { going: { words: m.going.words, presses: m.going.presses.map(({ press, label }) => ({ press, label })), ...(m.going.where && { where: { ...m.going.where, args: undefined }, typed: 'XQQQ', unknown: said(unknownHere('XQQQ', true)) }) } }),
     ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: notesDrawn[0] }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     buttons: m.step?.questions ? (['quiet', 'link'] as const).flatMap((kind) => drawn(kind, buttons[kind])) : [],
@@ -69,7 +70,7 @@ for (const [scene, told] of Object.entries(stageViews)) test(`${scene}: the scen
   if (process.env.UPDATE_SCENES) writeFileSync(file, `${JSON.stringify(now, null, 1)}\n`);
   assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), now, 'write it anew with UPDATE_SCENES=1');
   const { default: Scene, views } = await source(`/src/ui/gallery/scenes/${scene}.tsx`);
-  assert.deepEqual(views, Object.keys(told));
+  assert.deepEqual(views.filter((v: string) => scene !== 'going' || v !== 'unknown'), Object.keys(told), 'a code nobody knows stands in the page after a press only');
   // Each mark has names of its own, and the page draws the type's own aircraft, on its own wheels, where the scene has one for all.
   const plain = (shell: Element) => {
     const copy = shell.cloneNode(true) as Element, aircraft = copy.querySelector('.wl-aircraft');

@@ -1095,25 +1095,39 @@
   "sentence": {
    "tone": "plain",
    "icon": "divert",
-   "words": "Going to XEXC instead?",
+   "words": "Going to another airport?",
    "work": true
   },
   "going": {
-   "words": "Going to XEXC instead?",
+   "words": "Going to another airport?",
    "presses": [
-    {
-     "press": "going.yes",
-     "label": "Yes"
-    },
-    {
-     "press": "going.other",
-     "label": "Other airport"
-    },
     {
      "press": "going.no",
      "label": "No"
     }
-   ]
+   ],
+   "where": {
+    "label": "Airports ahead",
+    "codes": [
+     "XEXC",
+     "XEXD",
+     "XEXE"
+    ],
+    "names": [
+     "Going to XEXC, Example South",
+     "Going to XEXD, Example North",
+     "Going to XEXE"
+    ]
+   },
+   "typed": "XQQQ",
+   "unknown": {
+    "tone": "caution",
+    "icon": "needs-you",
+    "words": "wayPoint knows no airport XQQQ.",
+    "second": "Type its four letters again.",
+    "ends": true,
+    "work": true
+   }
   },
   "note": {
    "quiet": {

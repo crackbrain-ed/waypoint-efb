@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { Button } from '../base/Button.tsx';
 import { LeadValue } from '../base/LeadValue.tsx';
 import { MoreList, type MoreRow } from '../base/MoreList.tsx';
-import type { SentenceProps } from '../base/Sentence.tsx';
+import { Sentence, type SentenceProps } from '../base/Sentence.tsx';
 import { hasPresses, StepNote, type StepPress } from '../base/StepNote.tsx';
 import { Value, type ValueProps } from '../base/Value.tsx';
 import { ValueGrid } from '../base/ValueGrid.tsx';
@@ -13,7 +13,7 @@ import type { LinePicture } from '../line/geometry.ts';
 import { Line, type LineProps } from '../line/Line.tsx';
 import type { StepsUnderProps } from '../line/StepsUnder.tsx';
 import { Menu } from '../overlay/Menu.tsx';
-import { SelectBox } from '../form/SelectBox.tsx';
+import { WhereTo } from '../form/WhereTo.tsx';
 import { Popover } from '../overlay/Popover.tsx';
 import { useLowPhone, useOutsInMenu, useSmallPc } from '../lib/phone.ts';
 import { AppShell } from '../shell/AppShell.tsx';
@@ -57,7 +57,7 @@ export interface Drawn {
   values: ValueProps[];
   buttons: { kind: 'filled' | 'quiet' | 'link'; icon?: string; label: string; press: string; disabled?: boolean; opens?: boolean }[];
   /** The answers beside a question whether the flight goes back or elsewhere. */
-  going?: { words: string; presses: { press: string; label: string }[] };
+  going?: { words: string; presses: { press: string; label: string }[]; where?: { label: string; codes: string[]; names: string[] }; typed?: string; unknown?: NonNullable<Drawn['sentence']> };
   /** The press that stops the flight while Dispatch runs, after the others. */
   stop?: NotePress;
   /** What stands with the sentence. */
@@ -102,7 +102,7 @@ function hung(under: UnderStop | null | undefined): LineProps['steps'] {
 
 /** With little room the line that says only how it ends is left to the list. */
 const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => ({ ...s, second: little && ends ? undefined : second, children: words });
-const nothing = () => {}, NO_WORDS = { close: '', reading: '', none: '', most: '', count: () => '' };
+const nothing = () => {};
 /** A press that does nothing here. `stop`: the last way out. */
 const noted = ({ filled, quiet, outs }: Note, phone: boolean, stop?: NotePress | false) => {
   const all = (list: NotePress[]) => list.map((b) => ({ ...b, onPress: nothing }));
@@ -123,7 +123,7 @@ const under = ({ presses = [], ofp }: Shown, clear?: Drawn['clear'] | null) => (
 
 /** Takes the small steps away, and gives them back. */
 let bare: ((on: boolean) => void) | null = null;
-export function StagePage({ drawn: whole }: { drawn: Drawn }) {
+export function StagePage({ drawn: whole, unknown }: { drawn: Drawn; unknown?: boolean }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
   const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note, going } = drawn;
@@ -150,7 +150,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
         header={<Header {...header} sign={sign && { ...sign, ...(sign.tone === 'wrong' ? { wire: 'emg.sign', press: 'emg.sign' } : { wire: 'going.sign', press: 'going.sign' }), open: false, onPress: nothing }} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
-          sentence: going ? <div className="wl-page-fly__ask" data-ask="going" data-many={going.presses.length > 2 || undefined}><div>{asked}</div><div className="wl-page-fly__answers" role="group" aria-label={going.words}>{going.presses.map((b) => (b.press === 'going.other' ? <SelectBox key={b.press} label={b.label} placeholder={b.label} bare options={[]} words={NO_WORDS} press={b.press} onPick={nothing} /> : <Button key={b.press} kind="quiet" press={b.press} onPress={nothing}>{b.label}</Button>))}</div></div> : asked, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
+          sentence: going ? <><div className="wl-page-fly__ask" data-ask="going" data-many={!!going.where || undefined}><div>{asked}</div><div className="wl-page-fly__answers" role="group" aria-label={going.words}>{going.where && <div><WhereTo small hint="where?" label="Where to" press="going.other" value={(unknown && going.typed) || ''} onCode={nothing} onChange={nothing} ideas={{ ...going.where, press: 'going.yes', name: (code) => going.where!.names[going.where!.codes.indexOf(code)] }} /></div>}{going.presses.map((b) => <Button key={b.press} kind="quiet" press={b.press} onPress={nothing}>{b.label}</Button>)}</div></div>{unknown && going.unknown && <div className="wl-page-fly__no"><Sentence {...said(going.unknown, phone)} /></div>}</> : asked, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
           tight, flying, network: net.state !== 'offline' && !(phone && calls),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           atc: atc && <Value {...opens(atc)} call whole={!tight} />,

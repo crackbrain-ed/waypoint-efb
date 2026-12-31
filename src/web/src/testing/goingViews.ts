@@ -3,12 +3,13 @@ import type { GoingKind, Snapshot } from '../state.ts';
 import { load } from './snapshots.ts';
 
 export const AIRPORT = { back: 'XEXA', elsewhere: 'XEXC' } as const, NAME = { back: 'Example Field', elsewhere: 'Example South' } as const;
+export const AHEAD = [['XEXC', NAME.elsewhere], ['XEXD', 'Example North'], ['XEXE', null]] as const;
 export const minutes = (s: Snapshot, n: number) => new Date(Date.parse(s.now) + n * 60000).toISOString();
 
 /** The core has seen it turn a moment ago. */
 export function asked(kind: GoingKind, name = 'vatsim-climb'): Snapshot {
   const s = load(name);
-  s.flight!.goingAsk = { kind, airport: AIRPORT[kind], name: NAME[kind], at: minutes(s, -1), answers: kind === 'back' ? ['yes', 'no'] : ['yes', 'other', 'no'] };
+  s.flight!.goingAsk = { kind, airport: AIRPORT[kind], name: NAME[kind], at: minutes(s, -1), ...(kind === 'back' ? { answers: ['yes', 'no'] } : { answers: ['yes', 'other', 'no'], allAhead: true, airports: AHEAD.map(([icao, name]) => ({ icao, name })) }) };
   return s;
 }
 

@@ -68,8 +68,6 @@ export interface SelectBoxProps extends Sign {
   press: string;
   onPick: (id: string) => void;
   disabled?: boolean;
-  /** A button among others: its words alone stand in it. */
-  bare?: boolean;
   /** `sheet`: from the lower edge at every width. */
   place?: 'auto' | 'sheet';
 }
@@ -241,12 +239,12 @@ export function SelectBox(props: SelectBoxProps) {
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   return (
     <>
-      <button type="button" ref={box} className={['wl-select-box', sign && 'wl-select-box--sign', (row || props.bare) && 'wl-select-box--small'].filter(Boolean).join(' ')} data-press={press} data-need={need || undefined} data-chosen={chosen}
+      <button type="button" ref={box} className={['wl-select-box', sign && 'wl-select-box--sign', row && 'wl-select-box--small'].filter(Boolean).join(' ')} data-press={press} data-need={need || undefined} data-chosen={chosen}
         disabled={disabled} aria-haspopup="listbox" aria-expanded={up} aria-labelledby={row ? `${row.label} ${id}` : undefined} aria-describedby={row?.notes}
         onClick={() => setOpen(true)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); } }}>
         {sign}
         <span className="wl-select-box__words">
-          {!row && !props.bare && <><span className="wl-select-box__label" data-align="label">{label}</span>{' '}</>}
+          {!row && <><span className="wl-select-box__label" data-align="label">{label}</span>{' '}</>}
           <span className="wl-select-box__value" id={id} data-v={wire?.value}>
             {value?.text ?? (reads ? words.reading : placeholder)}
             {value?.unit && <span className="wl-select-box__unit">{value.unit}</span>}

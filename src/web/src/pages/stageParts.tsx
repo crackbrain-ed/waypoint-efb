@@ -99,7 +99,7 @@ export function useEarly(actions: Actions, id: SentId): string | null {
 const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 'dis.read', 'emg.turn', 'going.yes', 'going.no', 'going.other'];
 /** A sentence of the model as it is drawn. */
 export const sentenceProps = ({ text, second, ends, ...s }: StageSentence, lost: boolean, little = false): SentenceProps => ({ ...s, second: little && ends ? undefined : second, work: !lost, children: text });
-export const drawSentence = (said: StageSentence, lost: boolean): ReactNode => <Sentence {...sentenceProps(said, lost)} />;
+export const drawSentence = (said: StageSentence, lost: boolean, little = false): ReactNode => <Sentence {...sentenceProps(said, lost, little)} />;
 /** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. `listed`: the list that is open. `note`: the presses that stand with it. */
 export function useSaid({ sentence, buttons, step, going }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step' | 'going'>, lost: boolean, actions: Actions, little = false, listed: StageList | null = null, note: Pick<StepNoteProps, 'filled' | 'quiet' | 'outs'> = {}): { drawn: ReactNode; refused: boolean } {
   const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...[step, ...(step?.questions ?? [])].flatMap((q) => q?.ways ?? []).map((w) => w.press as SentId), ...(step?.questions ?? []).flatMap((q) => [q.filled, q.quiet]).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
