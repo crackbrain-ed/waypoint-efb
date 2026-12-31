@@ -129,7 +129,8 @@ function record(s: Snapshot): List | null {
 /** Of the ways out of a flight only one is there at a time. */
 export function endingOf(s: Snapshot): Ending | null {
   const flight = live.flightId(s);
-  return !flight ? null : live.atGate(s) && live.status(s) === 'open' ? { kind: 'tonight', flight } : live.mayCancel(s) ? { kind: 'cancel', flight } : live.status(s) === 'open' ? { kind: 'end', flight } : null;
+  // The question at its end has the press for it.
+  return !flight || live.endQuestion(s) ? null : live.atGate(s) && live.status(s) === 'open' ? { kind: 'tonight', flight } : live.mayCancel(s) ? { kind: 'cancel', flight } : live.status(s) === 'open' ? { kind: 'end', flight } : null;
 }
 /** The flight that was asked about is the one that is there. */
 export const sameFlight = (s: Snapshot, { flight }: Ending): boolean => live.flightId(s) === flight;

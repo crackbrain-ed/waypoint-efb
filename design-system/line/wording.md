@@ -138,11 +138,12 @@ One verb for one act: on the button, while it runs and in the result. The result
 | File the plan | File it myself | Filing your flight plan | Filed FL250 |
 | Start apps | Start the rest · Start it again | vPilot is starting. | Running |
 | Connect | Connect now | Connecting as XAMPLE1 | Connected as XAMPLE1 |
-| Disconnect | Disconnect now | Disconnecting XAMPLE1 | Off VATSIM since 10:21Z |
+| Disconnect | Disconnect now; beside a question of something else: Disconnect vPilot now | Disconnecting XAMPLE1 | Off VATSIM since 10:21Z |
 | Step away | Step away | Leaving VATSIM. | You are away. |
 | Look at the whole flight, for 20 s | Leg · Phase | | |
 | Come back | I'm back | Going back to VATSIM | Back on VATSIM |
 | Send the report | Send it | Sending your report in Pegasus | Report sent |
+| Answer how a flight ended that did not go as planned. Each reason is one sentence: "You landed at XEXC, not at XEXB. Send the report?" | Send it in Pegasus · No report · End this flight · Later | Waiting for your Submit in Pegasus. | Sent |
 | Refresh: the tracker's list only | none, or "press refresh in Pegasus" | wayPoint refreshes Pegasus | the booking shows |
 | Read again: a source, anew | Read again | Reading your flights | Read 10:00Z |
 | Try again: only the act named above it, once more | Try again | as the act | as the act |

@@ -20,6 +20,7 @@ const { headOf } = await source('/src/stage/head.ts') as typeof import('../../st
 const { measured } = await source('/src/stage/insights/measured.ts') as typeof import('../../stage/insights/measured.ts');
 const { inParts } = await source('/src/stage/planPart.ts') as typeof import('../../stage/planPart.ts');
 const { valueProps } = await source('/src/pages/stageParts.tsx') as typeof import('../stageParts.tsx');
+const { inOrder } = await source('/src/stage/stepNote.ts') as typeof import('../../stage/stepNote.ts');
 const { BACK, wholly } = await source('/src/pages/debrief/Debrief.tsx') as typeof import('./Debrief.tsx');
 const { stepWords } = await source('/src/pages/fly/steps.ts') as typeof import('../fly/steps.ts');
 const { skyAcross } = await source('/src/sky.ts') as typeof import('../../sky.ts');
@@ -40,8 +41,9 @@ function dataOf(view: DebriefView | UnreadView) {
   const props = top.values.map((v) => ({ lead: v.lead, p: { ...wholly(valueProps(v, top.told.now, false)), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, net: { state, text, short, stale }, picture } = top, ends = endsOf(top.told, null, null), { heights, ...light } = lightOf(top.told, 'onStand', top.line, ends);
   const buttons = own ? (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = top.buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }) : [{ kind: 'quiet', icon: 'chevron-left', label: BACK, press: 'deb.back', disabled: false }];
+  const one = ({ press, label, icon, disabled }: { press: string; label: string; icon: string | null; disabled: boolean }) => ({ press, label, icon: icon ?? undefined, disabled }), end = top.ending, outs = end && inOrder(end.ways);
   return JSON.parse(JSON.stringify({
-    title: top.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta: meta || undefined, clock, old: false }, free, act: top.act, net: { state, text, short, old: stale || undefined, work: !stale },
+    ...(end && outs && { note: { filled: end.filled ? one(end.filled) : undefined, quiet: end.quiet ? one(end.quiet) : undefined, answers: end.answers.map(one), outs: { on: outs.on.map(one), without: outs.without.map(one), stop: outs.stop.map(one) } } }), title: top.list.title, places, header: { callsign: callsign ?? undefined, from, to, meta: meta || undefined, clock, old: false }, free, act: top.act, net: { state, text, short, old: stale || undefined, work: !stale },
     questions: top.questions?.map(({ key, sentence: q, presses }) => ({ key, sentence: { tone: q.tone, icon: q.icon, words: q.text, second: q.second, tag: q.tag, share: q.share, time: q.time, work: true }, presses: presses.map(({ kind, icon, label, press, disabled }) => ({ kind, icon: icon ?? undefined, label, press, disabled })) })) ?? null,
     sentence: sentence && { tone: sentence.tone, icon: sentence.icon, words: sentence.text, second: sentence.second, tag: sentence.tag, work: true },
     outs: top.ways.outs.map(({ text, press, opens }) => ({ text, press, outside: opens })), menus: top.ways.menu.length > 0, lead: props.find((x) => x.lead)?.p ?? null, stops: Object.keys(top.stops).filter((id) => top.stops[id].rows.length), near: top.stops.on && { title: top.stops.on.title, rows: inParts(top.stops.on.rows, top.planSource), look: legTo(picture.model.nodes, 'on') }, values: props.filter((x) => !x.lead).map((x) => x.p), buttons, line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],

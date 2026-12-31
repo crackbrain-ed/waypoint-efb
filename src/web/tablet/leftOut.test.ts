@@ -19,8 +19,10 @@ test("the code for a phone's camera is left out: the tablet's settings never hol
   assert.equal(plugin('no-phone-code')('', 'C:/x/src/ui/data/Value.tsx'), null);
 });
 
-test('the drawings of the aircraft lose only spaces: every outline has the same points, and stands as high', () => {
-  const folder = new URL('../../../design-system/wallpapers/aircraft/', import.meta.url), points = (d: string) => d.match(/[A-Z]|-?[\d.]+/g), first = (text: string) => text.slice(0, text.indexOf('>'));
+test('the drawings of the aircraft lose only what a path does without: every outline has the same points, and stands as high', () => {
+  const folder = new URL('../../../design-system/wallpapers/aircraft/', import.meta.url), first = (text: string) => text.slice(0, text.indexOf('>'));
+  // Each point with its letter; after the first one of an outline a point without a letter is a line.
+  const points = (d: string) => { let at = ''; return [...d.matchAll(/([A-Z])|(-?[\d.]+) ?(-?[\d.]+)/g)].flatMap(([, letter, x, y]) => { if (letter) { at = letter; return letter === 'Z' ? [letter] : []; } const is = at; at = at === 'M' ? 'L' : at; return [is, x, y]; }); };
   for (const file of readdirSync(folder).filter((f) => f.endsWith('.svg'))) {
     const whole = readFileSync(new URL(file, folder), 'utf8'), less = plugin('drawings-close')(whole, `C:/x/design-system/wallpapers/aircraft/${file}?raw`)!.code;
     assert.ok(less.length < whole.length && first(less) === first(whole), file);

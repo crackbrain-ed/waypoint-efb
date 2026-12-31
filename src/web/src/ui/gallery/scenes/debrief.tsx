@@ -21,24 +21,26 @@ import { clockInHead, moreInBar, moreWith } from '../more.tsx';
 import { Over } from '../over.ts';
 import { AIRLINER } from '../plane.ts';
 import { APPROACH_WORDS } from '../recorded.ts';
-import { checkStage, type Drawn } from '../stagePage.tsx';
+import { hasPresses, StepNote } from '../../base/StepNote.tsx';
+import { checkStage, noted, type Drawn, type Note } from '../stagePage.tsx';
 
 /** The debrief as pages/debrief draws it, from data that was worked out once. pages/debrief/debriefScene.test.ts holds the data to the page. */
 type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'buttons' | 'line' | 'label' | 'list' | 'around'> & {
   questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; /** On blocks: its list, and the part of the line while that is open. */ near: { title: string; rows: MoreRow[]; look: NonNullable<LineProps['look']> }; outs: { text: string; press: string; outside: string }[]; menus: boolean;
   header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; /** Null: it can't be read. */ below: Below | null; ends: { from: string | null; to: string | null }; names: { from: string | null; to: string | null };
-  waits?: Drawn['waits']; /** Why a lane is empty, in the page's own words. */ empty: { cantTell: string; noPath: string };
+  waits?: Drawn['waits']; /** The presses of the question at the end. */ note?: Note; /** Why a lane is empty, in the page's own words. */ empty: { cantTell: string; noPath: string };
   words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
 };
 const { done, ...others } = data as unknown as Record<string, View>;
 /** What is not told of a view is as in the first one. */
 const all: Record<string, View> = { done, ...Object.fromEntries(Object.entries(others).map(([name, one]) => [name, { ...done, ...one }])) };
 export const views = Object.keys(all);
-export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' || view === 'both' ? [[1392, 814], [800, 1280], [390, 844]] : view === 'elsewhere' || view === 'rejected, parked' ? [[1392, 814], [390, 844]] : [[1392, 814]]]));
+export const kept: Record<string, [number, number][]> = Object.fromEntries(views.map((view) => [view, view === 'done' || view === 'both' ? [[1392, 814], [800, 1280], [390, 844]] : view === 'asked' || view === 'submit' ? [[1280, 800], [1024, 768], [390, 844]] : view === 'elsewhere' || view === 'rejected, parked' ? [[1392, 814], [390, 844]] : [[1392, 814]]]));
 
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
-  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty, near } = all[view], [open, setOpen] = useState<string | null>(null), opener = useRef<HTMLElement>(null), reads = open === 'on';
+  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty, near, note } = all[view], [open, setOpen] = useState<string | null>(null), opener = useRef<HTMLElement>(null), reads = open === 'on';
+  const phone = usePhone(), end = note && noted(note, phone);
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], narrow = useOutsInMenu(), { nodes, hangs } = endOfLine(line.nodes, usePhone()), own = !buttons.some((b) => b.press === 'deb.back');
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
@@ -47,10 +49,10 @@ export default function Scene({ view = 'done' }: { view?: string }) {
       <AppShell title={title} place="pc" nav={<NavRail places={places} value={own ? 'fly' : 'logbook'} onPick={nothing} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...useContext(Over)} />} header={<Header {...header} clockMore={clockInHead} more={moreWith(waits)} route={route} outs={outs.map((o) => ({ ...o, onPress: nothing }))} net={<NetState {...net} {...((menus || (narrow && outs.length > 0)) && { press: 'net.menu', open: false, onPress: nothing })} />} />}
         stage={{
-          sentence: sentence && <div data-v="deb.say" tabIndex={-1}><Sentence {...sentence}>{sentence.words}</Sentence></div>,
+          sentence: sentence && <div data-v="deb.say" tabIndex={-1}>{end ? <StepNote {...sentence} {...end} part="words">{sentence.words}</StepNote> : <Sentence {...sentence}>{sentence.words}</Sentence>}</div>,
           asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: <div data-v="deb.say" tabIndex={-1}><Sentence {...q.sentence}>{q.sentence.words}</Sentence></div>, presses: q.presses.map(({ label: text, ...b }) => <Button key={b.press} {...b} onPress={nothing}>{text}</Button>) })),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
-          actions: buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
+          actions: end ? hasPresses(end, phone) && <StepNote {...end} part="presses" /> : buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
           line: <Line model={{ ...line, nodes: nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: reads && n.id === 'on', run: n.id === 'on' ? (from: HTMLElement) => { opener.current = from; setOpen('on'); } : nothing } : undefined })) }} look={reads ? near.look : null} label={label} list={list} drawing={AIRLINER} steps={steps && { ...steps, under: hangs }} activity={activity}>
             {(place, stepsAt, taken) => <UnderLine view={place} steps={stepsAt} taken={taken} light={around.light} winds={line.winds} airports={[]} still={false} />}</Line>,
           below: below && <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} names={names} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,

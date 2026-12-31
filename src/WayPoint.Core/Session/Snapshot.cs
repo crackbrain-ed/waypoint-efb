@@ -314,6 +314,8 @@ public sealed record FlightView(
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndQuestionView? EndQuestion { get; init; }
     /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
     [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
     /// <summary>The flight is over, and its report is still open. Left out when false.</summary>

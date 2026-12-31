@@ -88,7 +88,7 @@ export interface Drawn {
 }
 
 type NotePress = Omit<StepPress, 'onPress'>;
-interface Note { filled?: NotePress; quiet?: NotePress; outs: Record<'on' | 'without' | 'stop', NotePress[]> }
+export interface Note { filled?: NotePress; quiet?: NotePress; /** Several that weigh the same. */ answers?: NotePress[]; outs: Record<'on' | 'without' | 'stop', NotePress[]> }
 type StepOf = StepsUnderProps['steps'][number];
 type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & { under: string; all: boolean; steps: Omit<StepOf, 'press'>[] };
 const stepWords: StepsUnderProps['words'] = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
@@ -104,9 +104,9 @@ function hung(under: UnderStop | null | undefined): LineProps['steps'] {
 const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => ({ ...s, second: little && ends ? undefined : second, children: words });
 const nothing = () => {};
 /** A press that does nothing here. `stop`: the last way out. */
-const noted = ({ filled, quiet, outs }: Note, phone: boolean, stop?: NotePress | false) => {
+export const noted = ({ filled, quiet, answers = [], outs }: Note, phone: boolean, stop?: NotePress | false) => {
   const all = (list: NotePress[]) => list.map((b) => ({ ...b, onPress: nothing }));
-  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], outs: { on: all(outs.on.filter((b) => !phone || b.press !== 'report.open')), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
+  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], answers: all(answers), outs: { on: all(outs.on.filter((b) => !phone || b.press !== 'report.open')), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
 };
 const pressed = ({ label, icon, ...b }: Omit<Drawn['buttons'][number], 'icon'> & { icon?: string | null }) => <Button key={b.kind + b.press} {...b} icon={icon ?? undefined} start={b.kind === 'link'} onPress={nothing}>{label}</Button>;
 

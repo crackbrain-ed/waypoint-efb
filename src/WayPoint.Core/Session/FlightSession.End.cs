@@ -214,17 +214,16 @@ public sealed partial class FlightSession
         if (_handling?.FlightId == flight.Id) _handling.GoesOn();
         var landing = flight.Stages.FirstOrDefault(s => s.Stage == FlightStage.TaxiIn);
         flight.State.FirstLanding ??= new(flight.State.End?.Airport, landing?.At ?? landing?.NoticedAt);
-        flight.State.End = null;
+        (flight.State.End, flight.State.EndAnswer, _endLater) = (null, null, null);
         ReportToCome(flight);
     }
 
-    /// <summary>What the page says of it, in one line. Null: it is not so.</summary>
+    /// <summary>Where it is parked, for a page without the question. Null: it is not so.</summary>
     private string? StaysOpenLine(StoredFlight flight)
     {
         if (!StaysOpen(flight) || flight.State.End is not { } end) return null;
         var to = Plan?.Picked?.Destination.Icao ?? flight.Start?.To;
-        var where = end.Airport is { } at ? $"Parked at {at}, not {to}." : "Parked away from any airport.";
-        return $"{where} The flight stays open until you press End this flight under More. wayPoint {(HasReport(On) ? "sends, disconnects" : "disconnects")} and closes nothing.";
+        return end.Airport is { } at ? $"Parked at {at}, not {to}." : "Parked away from any airport.";
     }
 
     /// <summary>A flight that others were recorded after, or that was never resumed: its last place is in its own rows.</summary>
@@ -243,6 +242,7 @@ public sealed partial class FlightSession
         if (flight is not { Status: FlightStatus.Completed, State.Detector: { Grounded: true, Latitude: { } lat, Longitude: { } lon } }
             || plan is not { Destination: { Lat: { } toLat, Lon: { } toLon } }) return null;
         if (Geo.DistanceNm(lat, lon, toLat, toLon) > PlanFlow.AtOriginNm) return false;
-        return EndJudge.AsPlanned(EndFactsOf(flight, plan, flight.State.End?.LandedOn)) ? true : null;
+        // After "Send it" the report is the pilot's to send: wayPoint presses only where this is true.
+        return flight.State.EndAnswer is null && EndJudge.AsPlanned(EndFactsOf(flight, plan, flight.State.End?.LandedOn)) ? true : null;
     }
 }

@@ -212,16 +212,15 @@ public sealed class ToastRules
                     [new("Stop", ToastPress.StopAction(flight.Id, count.Round)), new("Open wayPoint", ToastPress.OpenAction)])
                     { CardTitle = Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} shortly", TitleLength) };
             }
-            else if (forPilot.Contains(ask) && !ask.StoppedByPilot)
+            // The question at the end speaks for the report and the connection.
+            else if (forPilot.Contains(ask) && !ask.StoppedByPilot && (flight.EndQuestion is null || !AskIds.OnStand(ask.Id)))
             {
                 yield return new(NeedsTag(flight, ask), ToastKind.NeedsYou, Clip(ask.Title, TitleLength),
                     NeedsBody(ask), [new("Open wayPoint", ToastPress.OpenAction)]);
             }
         }
-        // It ends with the pilot's press, and no ask says so.
-        if (flight.StaysOpen is { } stays)
-            yield return new($"needs-{flight.Id}-end", ToastKind.NeedsYou, "This flight stays open",
-                Clip($"{stays[..(stays.IndexOf('.') + 1)]} When it is over, press End this flight under More.", BodyLength), [new("Open wayPoint", ToastPress.OpenAction)]);
+        if (flight.EndQuestion is { SendItAt: null, Later: false } end)
+            yield return new($"needs-{flight.Id}-end", ToastKind.NeedsYou, end.AsksReport ? "Send the report?" : "End this flight?", EndBody(end), [new("Open wayPoint", ToastPress.OpenAction)]);
         if (flight is { Report: null, ReportValue: { Open: false, Is: ReportIs.Sent or ReportIs.MayBeSent } became } && flight.Asks.Any(a => a.Id == OldNames.TrackerComplete && a.State == "seen"))
         {
             var report = became.Is == ReportIs.Sent ? $"Report sent through {flight.TrackedIn ?? "your tracker"}" : PlanFlow.StartedSending(flight.TrackedIn ?? "Your tracker");
@@ -232,6 +231,20 @@ public sealed class ToastRules
         foreach (var alert in (flight.Alerts ?? []).Where(a => !a.OnPage))
             yield return new($"alert-{flight.Id}-{alert.Id}", alert.Kind, Clip(alert.Title, TitleLength), Clip(alert.Body, BodyLength),
                 [new("Open wayPoint", ToastPress.OpenAction)]) { Connected = alert.Connected };
+    }
+
+    /// <summary>Where it landed, and what waits. A locked screen shows it, so it names no flight.</summary>
+    private static string EndBody(EndQuestionView end)
+    {
+        var where = end switch
+        {
+            { Why: EndWhy.Returned, Landed: { } at } => $"You turned back to {at}. ",
+            { Why: EndWhy.Diverted, Landed: { } at, Planned: { } to } => $"You landed at {at}, not at {to}. ",
+            { Why: EndWhy.AwayFromAirport } => "You landed away from any airport. ",
+            _ => "",
+        };
+        // Beside a place there is no room for all three.
+        return $"{where}Until you answer, nothing is {(!end.AsksReport ? "closed or disconnected" : where == "" ? "sent, closed or disconnected" : "sent")}.";
     }
 
     /// <summary>The ask's line, without the title where that is its first whole sentence: it is the notification's own title.</summary>

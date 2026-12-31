@@ -194,6 +194,20 @@ public sealed partial class SessionWorker
         return answer;
     }
 
+    /// <summary>"Disconnect now" beside the question of the end, which stays as it is.</summary>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> DisconnectAtEndAsync(string id)
+    {
+        var parts = _plans?.Client;
+        ClientCommand? command = null;
+        var answer = await HandCommand((s, now) =>
+        {
+            (var result, command) = s.DisconnectAtEnd(id, now, parts?.Clock.GetElapsedTime(_clientFrom) ?? default, parts?.Link.State ?? new ClientState.None());
+            return result;
+        });
+        if (command is not null) _ = DisconnectNow(parts!, id, command);
+        return answer;
+    }
+
     private async Task DisconnectNow(ClientParts parts, string id, ClientCommand command)
     {
         try

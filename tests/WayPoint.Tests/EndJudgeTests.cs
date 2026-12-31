@@ -259,9 +259,6 @@ public sealed class EndJudgeTests : IDisposable
     }
     private static Rig Stands(Rig rig, double lat, int seconds = 10) => rig.Run(seconds, _ => Ground(lat: lat, lon: -24.9));
 
-    private const string Stays = "The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.";
-    private const string StaysWithoutReport = "The flight stays open until you press End this flight under More. wayPoint disconnects and closes nothing.";
-
     [Theory]
     [InlineData("XEXB", -35, EndKind.Arrived, "XEXB")]
     [InlineData(null, -35.1, EndKind.EndedAt, "XEXC")]
@@ -325,12 +322,12 @@ public sealed class EndJudgeTests : IDisposable
     }
 
     [Theory]
-    [InlineData(-35.1, -24.9, EndKind.Diverted, "XEXC", "Parked at XEXC, not XEXB. ")]
-    [InlineData(-35, -25, EndKind.Returned, "XEXA", "Parked at XEXA, not XEXB. ")]
-    [InlineData(-35, -24.63, EndKind.AwayFromAirport, null, "Parked away from any airport. ")]
-    [InlineData(-35.1, -24.9, EndKind.Diverted, "XEXC", "Parked at XEXC, not XEXB. ", Tools.SimBriefOffline)]
-    [InlineData(-35, -25, EndKind.Returned, "XEXA", "Parked at XEXA, not XEXB. ", Tools.JustFly)]
-    [InlineData(-35, -24.63, EndKind.AwayFromAirport, null, "Parked away from any airport. ", Tools.JustFly)]
+    [InlineData(-35.1, -24.9, EndKind.Diverted, "XEXC", "Parked at XEXC, not XEXB.")]
+    [InlineData(-35, -25, EndKind.Returned, "XEXA", "Parked at XEXA, not XEXB.")]
+    [InlineData(-35, -24.63, EndKind.AwayFromAirport, null, "Parked away from any airport.")]
+    [InlineData(-35.1, -24.9, EndKind.Diverted, "XEXC", "Parked at XEXC, not XEXB.", Tools.SimBriefOffline)]
+    [InlineData(-35, -25, EndKind.Returned, "XEXA", "Parked at XEXA, not XEXB.", Tools.JustFly)]
+    [InlineData(-35, -24.63, EndKind.AwayFromAirport, null, "Parked away from any airport.", Tools.JustFly)]
     public void Parked_elsewhere_the_flight_stays_open_until_the_pilot_ends_it(double lat, double lon, EndKind kind, string? airport, string says, string scenario = Tools.VamsysOffline)
     {
         using var folder = new TempFolder();
@@ -341,11 +338,11 @@ public sealed class EndJudgeTests : IDisposable
         var parked = Support.At(rig.T);
         rig.Run(3700, _ => Ground(lat: lat, lon: lon));
         var flight = rig.Now.Flight!;
-        Assert.Equal((id, FlightStatus.Open, says + (reports ? Stays : StaysWithoutReport)), (flight.Id, flight.Status, flight.StaysOpen));
+        Assert.Equal((id, FlightStatus.Open, says), (flight.Id, flight.Status, flight.StaysOpen));
         Assert.Equal((FlightStage.OnStand, false), (rig.Now.Stage.Id, flight.DisconnectsOnNext));
         Assert.Null(rig.Now.Closing);
         Assert.False(KeepAwakeRule.Wanted(rig.Now, true, Support.At(rig.T)));
-        Assert.Equal(CommandResult.FlightOpen, rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(rig.T)));
+        Assert.Equal(CommandResult.EndAsked, rig.Session.Start(Plans.Start(Tools.VamsysOffline), Support.At(rig.T)));
 
         Assert.Null(rig.Session.TakeCompleted());
 

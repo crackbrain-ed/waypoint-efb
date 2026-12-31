@@ -20,7 +20,7 @@ import { stepOf, stepsOf, words, type SmallStep, type StageStep } from './step.t
 import type { Page, StageValue } from './values.ts';
 
 /** One of several that stand at once: its sentence, and the presses that answer it. */
-export interface StageQuestion { key: string; sentence: StageSentence; filled: AskPress | null; quiet: AskPress | null; ways: AskPress[]; copies: Copy[]; wrong: boolean }
+export interface StageQuestion { key: string; sentence: StageSentence; filled: AskPress | null; quiet: AskPress | null; /** Several that weigh the same: buttons under the words. */ answers?: AskPress[]; ways: AskPress[]; copies: Copy[]; wrong: boolean }
 
 /** What the page draws of a step beside its sentence. */
 export interface StageAsk {
@@ -36,6 +36,7 @@ export interface StageAsk {
   moves: { kind: 'run' | 'ask'; from: number; to: number; doneAt: number | null } | null;
   /** The presses without a button of their own, and the values for a form. */
   ways: AskPress[];
+  answers?: AskPress[];
   copies: Copy[];
   /** It went wrong: a report can be written. */
   wrong: boolean;
@@ -171,12 +172,12 @@ function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, la
 export function withCall(d: StageDrawing): StageDrawing {
   const { over, step, sentence, buttons: { filled, quiet, link } } = d;
   if (!over || !sentence) return d;
-  const all = [...(step?.questions ?? [{ key: 'stage', sentence, filled, quiet, ways: [...(link ? [link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }])];
+  const all = [...(step?.questions ?? [{ key: 'stage', sentence, filled, quiet, answers: step?.answers, ways: [...(link ? [link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }])];
   for (const one of over) {
     const less = all.findIndex((q) => asUrgent(one.sentence, q.sentence));
     all.splice(less < 0 ? all.length : less, 0, one);
   }
-  return { ...d, sentence: all[0].sentence, step: { act: null, under: 'aircraft', steps: [], work: false, moves: null, ...step, ways: [], copies: [], wrong: false, questions: all }, buttons: { filled: null, quiet: null, link: null } };
+  return { ...d, sentence: all[0].sentence, step: { act: null, under: 'aircraft', steps: [], work: false, moves: null, ...step, answers: undefined, ways: [], copies: [], wrong: false, questions: all }, buttons: { filled: null, quiet: null, link: null } };
 }
 
 /** What is asked at the stand once Dispatch is through, and later in the flight: it goes over the stage that is there. */
