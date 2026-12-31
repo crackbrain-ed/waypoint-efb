@@ -11,7 +11,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { drawingOf } from './drawing.ts';
 import { beforeOf, readAgain } from './before.ts';
-import { AT_STAND, OUT } from './linePlace.ts';
+import { AT_STAND } from './linePlace.ts';
 import { untilOffBlocks } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { planFacts } from './planFacts.ts';
@@ -103,6 +103,6 @@ export function prepare(s: Snapshot, page: Page): StageDrawing {
   return drawingOf(s, page, {
     says: [(loaded ? pushes(s) : null) ?? atWork(all, late) ?? (loaded ? next(s, all, late) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
     values: [off, of('boarding'), of('fuel'), of('cargo'), use],
-    place: { at: AT_STAND, placed: true, stands: loaded }, shape: { before: beforeOf(s, page), camera: OUT, own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
+    place: { at: AT_STAND, placed: true, stands: loaded }, shape: { before: beforeOf(s, page), own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });
 }

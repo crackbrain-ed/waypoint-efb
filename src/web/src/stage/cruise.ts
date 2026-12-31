@@ -10,5 +10,5 @@ import { airspeed, fuel, groundSpeed, landing, level, toGo, wind, type Page } fr
 export const cruise = (s: Snapshot, page: Page): StageDrawing => drawingOf(s, page, {
   says: [], list: airList(s, page, 'Cruise', { cruise: true }), none: NO_LEVEL,
   values: [toGo(s, page), level(s, page), airspeed(s, page), groundSpeed(s, page), wind(s, page), fuel(s, page), landing(s, page)],
-  place: airPlace(s, page, 'cruise'), shape: { camera: [5, 12.9], points: 'distance', along: live.track(s) ?? null },
+  place: airPlace(s, page, 'cruise'), shape: { points: 'distance', along: live.track(s) ?? null },
 });

@@ -5,6 +5,7 @@ import { live } from '../../wire/select.ts';
 import { storedFlight } from '../../storedFlight.ts';
 import { forkOf, forkTimes, goingLine, neverFlew, rejections, standAfter, taxiAfter } from '../fork.ts';
 import { flown as asFlown, planned } from '../going.ts';
+import { WHOLE } from '../leg.ts';
 import { along, AT_STAND, gateAt, heightsOf, nodesOf, type LineModel, type LineStretch } from '../linePlace.ts';
 
 type Points = [time: number, at: number][];
@@ -47,6 +48,6 @@ export function pathOf(told: Snapshot, d: Debrief | null, lost: boolean, offline
     nodes, start, own: null, away: null, heights: recorded ?? heightsOf(planned(s)), marks: [], winds: [],
     stretches: [...flown, ...missed, ...offline],
     aircraft: { at, placed: true, pitch: 0, type: live.aircraftType(s)?.value ?? live.planType(s) ?? null, gear: true, dim: false },
-    camera: { from: -1.3, to: 15.9, rise: 1.05 }, fork: fork && { ...fork, recorded: !!recorded },
+    camera: WHOLE, fork: fork && { ...fork, recorded: !!recorded },
   });
 }

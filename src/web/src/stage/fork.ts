@@ -3,6 +3,7 @@ import type { GateId } from '../flightBand.ts';
 import type { Ended, GoingTo, Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
 import { planned } from './going.ts';
+import { legOf } from './leg.ts';
 import { along, AT_STAND, BEFORE, drawn, gateAt, heightsOf, kept, TAXI_OUT, type LineModel, type LineNode, type LineStretch, type Place } from './linePlace.ts';
 import type { Page } from './values.ts';
 
@@ -35,8 +36,8 @@ export interface Fork {
   least?: number;
 }
 
-/** So far after a fork on the ground the next take-off is, the stand it comes back to, and what is drawn while nobody knows which. */
-const AGAIN = 2.2, TO_STAND = 2.4, OPEN = 1.6;
+/** So far after a fork on the ground the next take-off is, and the stand it comes back to. */
+const AGAIN = 2.2, TO_STAND = 2.4;
 /** The landing: so far after the fork of a flight that goes elsewhere, and of a go-around, which begins so far before the runway. In between the go-around is level. What was booked lands so far past the end of the line, so that no two landings are on it. */
 const PAST = 1.3, LANDS = 3.4, ROUND = 4.3, BEFORE_RUNWAY = 0.9, LEVEL: [number, number] = [1.2, 2.1];
 /** So far along its branch the aircraft is at once, for the branch to be seen behind it. */
@@ -140,7 +141,6 @@ export function drawnAt(f: Fork | null | undefined): (at: number) => number {
 /** After a rejection, until it is lined up again or back at a stand and leaves it: nobody knows what comes. */
 export const isOpen = ({ fork: f, aircraft }: Pick<LineModel, 'fork' | 'aircraft'>): boolean => !!f?.rejected.length && (f.stand !== null || aircraft.at < gateAt.to);
 
-const camera = (rise: number, [from, to]: [number, number], [a, b]: [number, number] = [from, to]): LineModel['camera'] => ({ from, to, rise, near: { from: a, to: b, rise } });
 const PLANNED = ['toc', 'tod', 'ld', 'on'] as const, SAYS = { around: ['go-around', 'Go-around'], back: ['return', 'Turned back'], elsewhere: ['divert', 'Diverted'] } as const;
 const stop = (id: LineNode['id'], at: number, icon: string, label: string, more: Partial<LineNode> = {}): LineNode => ({ id, at, icon, label, note: null, time: null, state: 'done', above: false, ...more });
 const seen = (at: string | null): LineNode['time'] => at === null ? null : { at, kind: 'seen' };
@@ -150,7 +150,7 @@ export const goingLine = (line: LineModel): LineModel => { const going = line.fo
 
 /** The line as it is drawn: each stop, stretch and mark at its place, the branch the flight is on, and what of the plan stays beside it. */
 export function forked(line: LineModel): LineModel {
-  const f = line.fork, { rise } = line.camera;
+  const f = line.fork, { from, to: until, part, needs } = line.camera;
   // A step before the flight has its own stop, on the line it began with.
   if (!f || (f.stand !== null && line.nodes.some((n) => n.at < AT_STAND && ['working', 'turn', 'failed'].includes(n.state)))) return line;
   const on = drawnAt(f), n = f.rejected.length, open = isOpen(line), back = f.stand !== null, here = line.aircraft.at, { lands } = places(f), again = AGAIN * n, last = f.air.at(-1), going = f.air.find((x) => x.kind !== 'around'), flies = here < gateAt.ld;
@@ -166,9 +166,11 @@ export function forked(line: LineModel): LineModel {
   ];
   const behind = open ? line.nodes.filter((x) => x.at >= AT_STAND && x.at <= TAXI_OUT) : line.nodes, nodes = [...behind.map((x) => ({ ...x, at: on(x.at), ...(going && x.id === 'ld' && { note: going.to! }) })), ...stops].sort((a, b) => a.at - b.at);
   const start = f.before ? AT_STAND : on(open ? Math.max(line.start, back ? BEFORE : line.start) : line.start);
+  // Nobody knows what comes: the line goes out of the picture, so that it does not look like the end.
+  const beyondView = fork + 2 * AGAIN;
   const stretches = open ? [
     { from: start, to: at, kind: 'flown' as const, label: null }, ...line.stretches.filter((x) => x.kind === 'flownOffline').map((x) => ({ ...x, from: to(x.from), to: to(x.to) })),
-    ...(back ? [] : [{ from: at, to: at + OPEN, kind: 'aheadUnknown' as const, label: null }]),
+    ...(back ? [] : [{ from: at, to: beyondView, kind: 'aheadUnknown' as const, label: null }]),
   ] satisfies LineStretch[] : line.stretches.map((x) => ({ ...x, from: x.from === line.start ? start : to(x.from), to: to(x.to) }));
   // What was planned at the last fork. A rejected take-off is on its plan again with the next one, a go-around with its landing.
   // Elsewhere it stays, whatever comes after that.
@@ -180,18 +182,15 @@ export function forked(line: LineModel): LineModel {
     nodes: PLANNED.filter((id) => gateAt[id] + by > leaves + 0.05 && (!off || (going ? id !== 'on' : id === 'ld'))).map((id) => ({ ...stop(`left-${id}`, beyond(gateAt[id]), drawn[id].icon, drawn[id].label), above: drawn[id].above, note: id === 'ld' ? off?.booked ?? null : null, state: 'ahead' as const })),
   };
   const recorded = f.recorded && line.heights.length > 0, height = along(f.plan, going?.at ?? 0) ?? 0, was = recorded && going ? along(line.heights, going.at) : null, scale = was ? Math.min(1, height / was) : 1;
-  const { from, to: until } = line.camera, whole = from < 0 && until > gateAt.on, shift = f.base + (last && !flies ? landing - gateAt.ld : again);
+  const leg = back || part === 'leg' ? legOf(nodes, at, needs && to(needs), open ? AGAIN : 0) : null;
   return {
     ...line, nodes, start, stretches, left, aircraft: { ...line.aircraft, at }, away: line.away && { ...line.away, at: to(line.away.at) },
     marks: open ? [] : line.marks.map((m) => ({ ...m, at: to(m.at) })),
     winds: line.winds.filter((w) => !open || !w.plan).map((w) => { const mid = (w.from + w.to) / 2, away = w.plan ? on(mid) - mid : at - here; return { ...w, from: w.from + away, to: w.to + away }; }),
-    heights: open ? [[start, 0], [at + OPEN, 0]] : (recorded ? line.heights : f.plan).map(([x, h]) => [recorded || !last ? on(x) : x <= f.air[0].at ? on(x) : x + on(f.air[0].at) - f.air[0].at, h * scale]),
+    heights: open ? [[start, 0], [beyondView, 0]] : (recorded ? line.heights : f.plan).map(([x, h]) => [recorded || !last ? on(x) : x <= f.air[0].at ? on(x) : x + on(f.air[0].at) - f.air[0].at, h * scale]),
     branches: recorded || !f.plan.length ? [] : f.air.map((x) => { const y = on(x.at); return { at: y, heights: x.kind === 'around' ? [[y + LEVEL[0], 0.55], [y + LEVEL[1], 0.55], [y + ROUND, 0]] : [...(height < 0.3 ? [[y + CLEAR, 0.3] as [number, number]] : []), [y + LANDS, 0]] }; }),
     own: back ? 'stand' : open ? `rejected${n}` : last && flies ? (last.kind === 'around' ? `around${arounds}` : 'turn') : line.own,
-    camera: back ? camera(rise, [fork - 3.5, fork + 3.9], [fork - 0.8, fork + 3.2]) : open ? camera(rise, [fork - 3.4, fork + 3.9], [fork - 2.3, fork + 2])
-      : whole ? { from: f.before ? from : on(from), to: Math.max(on(until), going && left ? booked + PAST : 0), rise }
-        : last && last.kind !== 'around' ? camera(rise, [fork - 4.3, fork + 7], flies ? [fork - 1.6, fork + 4.4] : [fork - 0.7, fork + 6.8]) : last && flies ? camera(rise, [fork - 3.5, fork + 7.7], [fork - 1.1, fork + 5.1])
-          : n && here === gateAt.to ? camera(rise, [at - 4.7, at + 4], [at - 2.7, at + 1.8]) : { from: from + shift, to: until + shift, rise },
+    camera: leg ? { ...line.camera, from: leg[0], to: leg[1], part: 'leg' } : part === 'whole' ? { ...line.camera, from: f.before ? from : on(from), to: Math.max(on(until), going && left ? booked + PAST : 0) } : { ...line.camera, from: from + at - here, to: until + at - here },
   };
 }
 

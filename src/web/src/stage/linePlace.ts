@@ -28,10 +28,6 @@ export function along(points: Points, at: number): number | null {
 }
 
 export const gateAt: Record<GateId, number> = { off: 0, to: 2, toc: 5.4, tod: 9.2, ld: 12.5, on: 15.5 };
-/** The part of the line in the picture on the way down. */
-export const DOWN: [number, number] = [8.7, 16.5];
-/** The ground part at either end, with the climb or the descent beside it. */
-export const OUT: [number, number] = [-1.4, 3], IN: [number, number] = [11.5, 15.9];
 export const TAXI_OUT = 1, TAXI_IN = 13.5;
 
 /** The steps before the flight, as stops of the same line. */
@@ -73,8 +69,8 @@ export interface LineModel {
   winds: LineWind[];
   /** `placed`: a reading of where it is put it there. Otherwise it is held, and dim: it is not said to be there now. */
   aircraft: { at: number; placed: boolean; pitch: number; type: string | null; gear: boolean; dim: boolean };
-  /** The part of the line in the picture, and how much of the height the line takes. `near`: on a phone. */
-  camera: { from: number; to: number; rise: number; near?: { from: number; to: number; rise: number } };
+  /** The part of the line in the picture, and how much of the height the line takes. `part`: the leg the flight is on, to which the picture adds the room beside it, or all of a flight that is over. `needs`: a place beyond the next stop that the pilot has to see (leg.ts). */
+  camera: { from: number; to: number; rise: number; part?: 'leg' | 'whole'; needs?: number };
   /** Where the flight left its line (fork.ts). The places of this model are the canonical ones until the picture is made. */
   fork?: Fork | null;
   /** Where the flight left the line in the air, and the heights it goes on with from there. */

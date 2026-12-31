@@ -8,7 +8,7 @@ import type { StageButtons } from './buttons.ts';
 import { forkOf, forksOf, restsAt } from './fork.ts';
 import { headOf } from './head.ts';
 import { lineOf } from './line.ts';
-import { AT_STAND, DOWN, IN, OUT, TAXI_IN, TAXI_OUT, type Place } from './linePlace.ts';
+import { AT_STAND, TAXI_IN, TAXI_OUT, type Place } from './linePlace.ts';
 import { row, type StageList, type StageRow } from './more.ts';
 import { pictureOf, type StagePicture } from './picture.ts';
 import { notAnswering, type StageSentence } from './sentence.ts';
@@ -27,12 +27,11 @@ export interface InterruptedDrawing {
   end: EndQuestion & { args: { flight: string; question: Interruption } };
 }
 
-/** The part of the line for the stage before it, and where the aircraft is held when this page never saw it placed. */
-const shapes: Record<string, { camera: [number, number]; at: number; ground?: true }> = {
-  taxiOut: { camera: OUT, at: TAXI_OUT, ground: true }, climb: { camera: [-0.2, 7], at: 3.7 }, cruise: { camera: [5, 12.9], at: 7.3 },
-  descent: { camera: DOWN, at: 10.4 }, approach: { camera: DOWN, at: 11.9 }, taxiIn: { camera: IN, at: TAXI_IN, ground: true },
+/** Where the aircraft is held when this page never saw it placed, by the stage before it. */
+const shapes: Record<string, { at: number; ground?: true }> = {
+  taxiOut: { at: TAXI_OUT, ground: true }, climb: { at: 3.7 }, cruise: { at: 7.3 }, descent: { at: 10.4 }, approach: { at: 11.9 }, taxiIn: { at: TAXI_IN, ground: true },
 };
-const STAND = { camera: OUT, at: AT_STAND, ground: true as const };
+const STAND = { at: AT_STAND, ground: true as const };
 /** Where a flight stands on the line whose stage is not known now, by the last stage that was. */
 export const lastStage = (id: string | null | undefined) => shapes[id ?? ''] ?? STAND;
 
@@ -83,7 +82,7 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
   ] };
   const far = i.elsewhere;
   const shape = lastStage(i.stageBefore), last = page.last?.flight === flight && (page.last.forks ?? 0) === forksOf(s) ? page.last : null, place: Place = { at: last?.at ?? restsAt(s, shape.at), placed: false };
-  const line = { ...lineOf(s, page, place, { camera: shape.camera, ground: shape.ground, along: null }), fork: forkOf(s, i.stageBefore === 'prepare', { page }) }, end = { label: 'End as incomplete', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
+  const line = { ...lineOf(s, page, place, { ground: shape.ground, along: null }), fork: forkOf(s, i.stageBefore === 'prepare', { page }) }, end = { label: 'End as incomplete', press: 'int.ask', icon: null, args: {}, disabled: page.lost };
   // The core refuses an answer to a question that is another one by now, so the one that is shown goes with it.
   return {
     key: `${flight} ${i.at} ${i.cause} ${i.resumeWaiting} ${!!far}`,

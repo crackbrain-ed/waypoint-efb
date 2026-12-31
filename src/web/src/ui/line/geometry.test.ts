@@ -59,7 +59,7 @@ test('risk 1: on its way to a reading the aircraft is never ahead of the newest 
 
 test('risk 1: another stage takes the whole move also back, a correction back is short, a reading goes at one pace; not placed, and what nobody sees, is at once', () => {
   const was = drawnOf(flight(6.2, [4, 11.9, 0.75])), at = (x: number) => ({ ...was, at: x }), pace = (x: number, more = {}) => paceOf(was, at(x), { placed: true, width: 1000, ...more });
-  assert.deepEqual([pace(6.2, { turned: true }), pace(5, { turned: true }), pace(6.9)], [{ ms: MOVE }, { ms: MOVE }, { ms: MOVE }]);
+  assert.deepEqual([pace(6.2, { turned: true }), pace(5, { turned: true }), pace(6.9)], [{ ms: MOVE, soft: true }, { ms: MOVE, soft: true }, { ms: MOVE }]);
   assert.deepEqual([pace(6.1), pace(6.3), paceOf(was, { ...was, pitch: 9 }, { placed: true, width: 1000 })], [{ ms: BACK }, { ms: STEADY, even: true }, { ms: GLIDE }]);
   assert.deepEqual([pace(6.9, { placed: false, turned: true }), pace(6.2001), pace(6.9, { width: 0 })], [null, null, null]);
 });
