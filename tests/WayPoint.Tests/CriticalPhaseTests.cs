@@ -69,6 +69,7 @@ public class CriticalPhaseTests
         Assert.Null(Holds(FlightStage.TaxiOut, Ground(null), GroundPart.TakeOffRoll));
         Assert.False(Holds(FlightStage.TaxiOut, Ground(15), GroundPart.TaxiOut));
         Assert.False(Holds(FlightStage.TaxiIn, Ground(45), left: true));
+        Assert.True(Holds(FlightStage.TaxiIn, Ground(45), GroundPart.TakeOffRoll, left: true));
         Assert.False(Holds(FlightStage.Climb, Air(5_900, 6_000), level: true));
         Assert.True(Holds(FlightStage.Climb, Air(2_000, 2_100), level: true));
     }

@@ -42,7 +42,7 @@ public sealed partial class FlightSession
     /// <summary>By the app's own list, for a take-off roll where no place is read. Null where the list has no runway near, or the heading is not read.</summary>
     private bool? AlongRunway(SimSample sample)
     {
-        if (_placeNow is not null || _detector?.Stage != FlightStage.TaxiOut || !(sample.GroundSpeedKt >= _stageRules.TakeOffRollKt)
+        if (_placeNow is not null || _detector?.Stage is not (FlightStage.TaxiOut or FlightStage.TaxiIn) || !(sample.GroundSpeedKt >= _stageRules.TakeOffRollKt)
             || sample is not { OnGround: true, HeadingTrueDeg: { } heading, Latitude: { } lat, Longitude: { } lon }) return null;
         var runways = Runways.Near(lat, lon, NearNm).Select(e => e.TrueHeading).OfType<double>().ToList();
         return runways.Count == 0 ? null : runways.Any(r => Math.Abs(Geo.TurnDeg(r, heading)) <= _stageRules.LinedUpMaxDeg);
@@ -74,8 +74,9 @@ public sealed partial class FlightSession
         StagePlace? place = (was, change.Stage, change.Basis) switch
         {
             (FlightStage.Prepare, FlightStage.TaxiOut, _) or (FlightStage.TaxiOut, FlightStage.Prepare, _) or (_, FlightStage.OnStand, _) when stand?.Name is { } name => new(row.Seq, name, stand.Airport),
-            (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _roll is { Runway.Name: { } runway } roll => new(row.Seq, runway, roll.Runway.Airport, roll.Began),
-            (FlightStage.TaxiOut, FlightStage.Climb, StageBasis.Observed) when _rolledOn is { } runway => new(row.Seq, runway.Name, runway.Airport, _roll?.Began),
+            (FlightStage.TaxiOut or FlightStage.TaxiIn, FlightStage.Climb, StageBasis.Observed) when _roll is { Runway.Name: { } runway } roll => new(row.Seq, runway, roll.Runway.Airport, roll.Began),
+            // After a landing without a roll it was a touch-and-go.
+            (FlightStage.TaxiOut or FlightStage.TaxiIn, FlightStage.Climb, StageBasis.Observed) when _rolledOn is { } runway && (was == FlightStage.TaxiOut || _roll is not null) => new(row.Seq, runway.Name, runway.Airport, _roll?.Began),
             _ => null,
         };
         if (place is not null) flight.State.Places = [.. flight.State.Places ?? [], place];
@@ -86,7 +87,7 @@ public sealed partial class FlightSession
     /// <summary>The last second of the roll counts: what no single runway fits then is not known.</summary>
     private void FollowRunway(SimSample sample)
     {
-        if (_detector?.Stage != FlightStage.TaxiOut || _pause != 0 || sample is not { Slew: not true, OnGround: { } ground, Latitude: { } lat, Longitude: { } lon, GroundSpeedKt: { } speed })
+        if (_detector?.Stage is not (FlightStage.TaxiOut or FlightStage.TaxiIn) || _pause != 0 || sample is not { Slew: not true, OnGround: { } ground, Latitude: { } lat, Longitude: { } lon, GroundSpeedKt: { } speed })
         {
             (_rolledFrom, _rolledOn) = (null, null);
             return;

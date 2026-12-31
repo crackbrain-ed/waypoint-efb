@@ -71,6 +71,8 @@ const sha = (text, as) => createHash('sha256').update(text).digest(as);
 /** Its own files, and the one line of script inside the page, by its sum. */
 const policyOf = (line) => `default-src 'none'; script-src 'self' 'sha256-${sha(line, 'base64')}'; style-src 'self'; img-src 'self'; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'`;
 const LINE = "document.documentElement.className='js'";
+const SIM = ['w', 'p'].flatMap((size) => ['stand', 'climb', 'cruise', 'descent', 'landing'].map((at) => `img/sim/${size}-${at}.webp`));
+const CALLS = ['w', 'p'].flatMap((size) => ['radar', 'app', 'twr'].flatMap((who) => ['', '-clear'].flatMap((clear) => ['', '-leg'].map((leg) => `img/call/${size}-${who}${clear}${leg}.webp`))));
 const FLOWS = ['w', 'p'].flatMap((size) => Array.from({ length: 32 }, (_, n) => `img/flows/${size}${n.toString(2).padStart(5, '0')}.webp`));
 function loadsOf(html, style, parts) {
   const all = [...html.matchAll(/\s(?:data-)?(?:src|srcset|poster)="([^"]*)"/g)].map((m) => m[1]);
@@ -229,13 +231,13 @@ test('the marks of the style and the scripts fit their content, so a browser tak
 
 const README_PICTURES = ['img/cruise.png', 'img/insights.png', 'img/winds.png'];
 test('nothing lies in the folder that the page does not use, and Flows has a picture for every position of its switches', () => {
-  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'CNAME', ...FOR_SEARCH, 'fonts/.gitattributes', 'img/og.jpg', ...README_PICTURES];
+  const used = [...loadsOf(page, css, scripts), ...FLOWS, ...CALLS, ...SIM, ...Object.keys(FONTS).map((f) => `fonts/${f}`), 'index.html', 'CNAME', ...FOR_SEARCH, 'fonts/.gitattributes', 'img/og.jpg', ...README_PICTURES];
   assert.ok(page.includes(`${HOME}img/og.jpg`) && README_PICTURES.every((f) => readme.includes(`](docs/${f})`)));
   assert.deepEqual(files.filter((f) => !used.includes(f)), []);
   // GitHub Pages leaves out names with _ or . in front, and rewrites a file that begins with ---.
   assert.deepEqual(files.filter((f) => /(^|\/)[_.]/.test(f)), ['fonts/.gitattributes']);
   for (const f of files.filter((one) => /\.(html|css|js|svg|txt)$/.test(one))) assert.ok(!read(`docs/${f}`).startsWith('---'), f);
-  assert.deepEqual(FLOWS.filter((f) => !files.includes(f)), []);
+  assert.deepEqual([...FLOWS, ...CALLS, ...SIM].filter((f) => !files.includes(f)), []);
   const { flows } = JSON.parse(parsed(page).querySelector('#flight').textContent);
   for (const size of ['w', 'p']) assert.deepEqual(Object.keys(flows[size]).map((k) => `img/flows/${size}${k}.webp`).sort(), FLOWS.filter((f) => f.startsWith(`img/flows/${size}`)).sort());
 });
@@ -415,9 +417,61 @@ function wrongAroundLine(html = page, js = scripts['site.js'], style = css) {
   });
   return wrong;
 }
+test('the G on the page has the word and the limits of the app', async () => {
+  const cs = read('src/WayPoint.Core/Insights/Touchdown.cs'), [, good, firm] = /GoodFrom = ([\d.]+), GoodTo = ([\d.]+)/.exec(cs), limit = (code) => new RegExp(`"${code}"[^\\n]*new\\(([\\d.]+)`).exec(cs)[1];
+  const d = await demoIn(), word = (g) => { const bar = d.one('#gbar'); bar.value = g; bar.oninput(); return d.one('#gword').textContent; }, above = (g) => (Number(g) + 0.01).toFixed(2), below = (g) => (Number(g) - 0.01).toFixed(2);
+  for (const [n, code] of [[2, 'B738'], [1, 'A320']]) {
+    await d.press(`#gtype button:nth-child(${n})`); const hard = limit(code); assert.equal(d.one('#ghard').textContent, `Hard from ${hard} G`);
+    assert.deepEqual([below(good), good, firm, above(firm), below(hard), hard].map(word), ['soft', 'good', 'good', 'firm', 'firm', 'hard'], code);
+  }
+  const seen = new Set();
+  for (let i = 0; i < 9; i++) { await d.press('#runway'); const g = d.one('#gfig').textContent; assert.ok(g >= '1.00' && g <= '2.80', g); assert.equal(d.one('#gword').textContent, word(g)); seen.add(g); }
+  assert.ok(seen.size > 1);
+});
+test('the call shows the controller chosen, Clear ends it, and a choice brings it back', async () => {
+  const d = await demoIn(), tells = () => [d.one('.freq').classList.contains('over') ? 'over' : d.one('.freq').textContent, d.one('#turn img').getAttribute('src').slice(9, -5), d.one('#turn .clear').hidden];
+  await d.press('#who button:nth-child(3)'); assert.deepEqual(tells(), ['118.280', 'p-twr', false]); assert.match(d.one('#turn img').alt, /^wayPoint, 19:27Z\. Your turn: Schiphol Tower .* 118\.280 please\./);
+  await d.press('#turn .leg'); assert.deepEqual(tells(), ['118.280', 'p-twr-leg', false]);
+  await d.press('#turn .clear'); assert.deepEqual(tells(), ['over', 'p-twr-clear-leg', true]); assert.doesNotMatch(d.one('#turn img').alt, /Your turn/);
+  await d.press('#who button:nth-child(2)'); assert.deepEqual(tells(), ['121.205', 'p-app-leg', false]);
+  assert.equal(d.one('#turn source').getAttribute('srcset'), 'img/call/w-app-leg.webp');
+  const slow = await demoIn({ keep: 'p-twr' }); await slow.press('#who button:nth-child(3)'); await slow.press('#turn .clear'); await slow.press('#who button:nth-child(2)'); await slow.come();
+  assert.deepEqual([slow.one('.freq').textContent, slow.one('#turn img').getAttribute('src'), slow.one('#turn .clear').hidden], ['121.205', 'img/call/p-app.webp', false]);
+  await d.press('#alt button:nth-of-type(2)'); assert.match(d.one('#altpic img').alt, /STD/); assert.doesNotMatch(d.one('#altpic img').alt, /Set standard/);
+});
+test('the tablet in the cockpit shows the phase chosen, with a card in the words and the look of the app', async () => {
+  for (const [, at, place] of scripts['site.js'].matchAll(/\["(stand|climb|cruise|descent|landing)", "(\w+)", "\d\d:/g)) { assert.equal(place, at === 'landing' ? 'taxi' : at); assert.match(read('docs/scenes/tablet.js'), new RegExp(`\\b${place}:\\{${/stand|taxi/.test(place) ? 'ground:' : 'ias:'}`)); }
+  const d = await demoIn(), looks = read('tablet/app/cards.js'), told = ['Plans/StandWatch.cs', 'Session/FlightSession.Altimeter.cs', 'Network/AtcWatch.cs', 'Session/FlightSession.Landing.cs'].map((f) => read(`src/WayPoint.Core/${f}`)).join('\n');
+  for (const [n, id, look, ...words] of [[1, 'stand', 'standReady', 'Ready at the stand', 'Boarding and fuelling are done.'], [2, 'climb', 'wrongAltimeter', 'Wrong altimeter setting', 'Set standard. You are above the transition level.'], [3, 'cruise', 'atcAhead', 'ATC ahead in about ', "Likely: sector levels aren't known."], [4, 'descent', 'atcMessage'], [5, 'landing', 'landing', 'Your landing', 'Landing rate ']]) {
+    await d.press(`#phase button:nth-child(${n})`);
+    assert.equal(d.one('#cabin picture img').getAttribute('src'), `img/sim/p-${id}.webp`); assert.equal(d.one('#cabin source').getAttribute('srcset'), `img/sim/w-${id}.webp`);
+    const [, icon, tone] = new RegExp(`\\b${look}: \\['([\\w-]+)', '(\\w+)'\\]`).exec(looks), shown = d.all('#card svg').filter((s) => !s.hasAttribute('hidden'));
+    assert.equal(d.one('#card').dataset.tone, tone); assert.deepEqual(shown.map((s) => s.dataset.at), [id]);
+    assert.equal(shown[0].querySelector('path').getAttribute('d'), /<path d="([^"]+)"/.exec(read(`design-system/line/icons/${icon}.svg`))[1]);
+    for (const one of words) { assert.ok(d.one('#card').textContent.includes(one), one); assert.ok(told.includes(one), one); }
+  }
+});
+test('closing MSFS closes the other apps after a countdown, in the words of the app, and "Keep them open" stops it', async () => {
+  const d = await demoIn(), words = () => d.one('#closing [role=status]').textContent, shut = () => d.all('#closing .shut').map((e) => e.textContent), app = read('src/web/src/viewModel.ts');
+  assert.deepEqual(shut(), []);
+  await d.press('#closing button'); assert.equal(words(), 'MSFS closed. Closing your apps'); assert.equal(d.one('#closein').textContent, ' in 5 s'); assert.deepEqual(shut(), ['MSFS 2024']);
+  for (const one of [words(), d.one('#closing button').textContent]) assert.ok(app.includes(one), one);
+  await d.press('#closing button'); assert.equal(words(), 'The others stay open.'); assert.equal(d.one('#closein').textContent, ''); assert.deepEqual(shut(), ['MSFS 2024']);
+  await d.press('#closing button'); assert.deepEqual([shut(), words(), d.one('#closing button').textContent], [[], '', 'Close MSFS']);
+  const quick = await demoIn({ js: plant(plant(scripts['site.js'], '}, 1e3);', '}, 1);'), 'setTimeout(shut, 450,', 'setTimeout(shut, 1,') }), says = () => quick.one('#closing [role=status]').textContent, until = async (text) => { while (says() !== text) await new Promise((ok) => setTimeout(ok)); };
+  await quick.press('#closing button'); await until('MSFS closed. Closing your apps.'); assert.ok(app.includes(says())); await quick.press('#closing button'); assert.equal(says(), 'MSFS closed. Closing your apps.');
+  await until('Your apps are closed.'); assert.equal(quick.all('#closing .shut').length, 4);
+});
+test('the questions to the logbook open one at a time, and without the script every answer stands open', async () => {
+  const asks = [...parsed(page).querySelectorAll('#asks .ask')]; assert.equal(asks.length, 6);
+  for (const e of asks) assert.ok(e.querySelector('h3') && e.querySelector('.seen p, .seen img') && !e.querySelector('[hidden]'));
+  const d = await demoIn(), open = () => d.all('#asks .seen').flatMap((e, i) => (e.hidden ? [] : [i])), told = () => d.all('#asks button').flatMap((e, i) => (e.getAttribute('aria-expanded') === 'true' ? [i] : []));
+  assert.deepEqual([open(), told()], [[0], [0]]);
+  await d.press('#asks .ask:nth-child(4) button'); assert.deepEqual([open(), told()], [[3], [3]]);
+});
 test('the line has its switch, its phases and the colours of the app, and stands still where less motion is asked for', () => {
   assert.deepEqual(wrongAroundLine(), []);
-  for (const [is, put] of [['role="radio" aria-checked="false"', 'aria-checked="false"'], ['>Taxi in</button>', '>Taxi</button>'], ['aria-label="Line as"', ''], ['shows the phase you are in', 'shows the stage you are in']]) assert.ok(wrongAroundLine(plant(page, is, put)).length, put);
+  for (const [is, put] of [['aria-label="Line as"><button type="button" role="radio"', 'aria-label="Line as"><button type="button"'], ['<li><button type="button">Taxi in<', '<li><button type="button">Taxi<'], ['ln-views" role="radiogroup" aria-label="Line as"', 'ln-views" role="radiogroup"'], ['shows the phase you are in', 'shows the stage you are in']]) assert.ok(wrongAroundLine(plant(page, is, put)).length, put);
   for (const [is, put] of [['wayPointLine.mount(e, { still: calm.matches', 'wayPointLine.mount(e, { still: false'], ['near($("#line")', 'now($("#line")']]) assert.ok(wrongAroundLine(page, plant(scripts['site.js'], is, put)).length, put);
   assert.ok(wrongAroundLine(page, scripts['site.js'], plant(css, '--ln-accent:#8ccbff', '--ln-accent:#8ccbfe')).length);
   for (const rule of ['.ln-word { fill: #fff; }', '.ln-flown { stroke: red; }', '.ln-left { opacity: .5; }']) assert.ok(wrongAroundLine(page, scripts['site.js'], `${css}\n${rule}`).length, rule);

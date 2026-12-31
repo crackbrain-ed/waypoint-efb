@@ -146,9 +146,17 @@ public sealed partial class PlanSessionTests
         Assert.NotNull(OffAlert);
     }
 
-    [Fact]
-    public void Without_the_plugin_two_fresh_feeds_in_a_row_show_it()
+    /// <summary>A later logon ends it with the next feed; any other entry may still be the connection before.</summary>
+    [Theory]
+    [InlineData(null, null, false)]
+    [InlineData(0, 0, false)]
+    [InlineData(5, 0, false)]
+    [InlineData(null, 400, false)]
+    [InlineData(0, null, false)]
+    [InlineData(0, 400, true)]
+    public void Without_the_plugin_two_fresh_feeds_in_a_row_show_it(int? before, int? after, bool proven)
     {
+        _since = before is { } b ? At(b) : null;
         Online();
         Feed(Pilot());
         Enroute();
@@ -162,7 +170,11 @@ public sealed partial class PlanSessionTests
         Go(15, t => Air(8000, t));
         Feed(null);
         Assert.Equal(at, Flight(_t).OffSince);
-        Go(60, t => Air(8000, t));
+        _since = after is { } a ? At(a) : null;
+        Go(15, t => Air(8000, t));
+        Feed(Pilot());
+        Assert.Equal(proven, Flight(_t).OffSince is null);
+        Go(45, t => Air(8000, t));
         Feed(Pilot());
         Assert.Null(Flight(_t).OffSince);
         Assert.Null(OffAlert);
@@ -313,6 +325,53 @@ public sealed partial class PlanSessionTests
         _session.Start(Offline, At(0));
         Assert.False(_session.MessageArrived(Hello, At(1)));
         Assert.Null(Flight(1).Messages);
+    }
+
+    /// <summary>The client says that it is not connected, and the network still lists the pilot.</summary>
+    [Theory]
+    [InlineData("the flight before", 0, true)]
+    [InlineData("the flight before, under another callsign", 0, true)]
+    [InlineData("the flight before, listed for longer than an ended connection is", 0, false)]
+    [InlineData("a later logon", 9, false)]
+    [InlineData("no logon", null, false)]
+    [InlineData("Risk 2: another pilot, whose logon is not the one kept", 0, false)]
+    public void Risk_1_the_connection_of_the_flight_before_is_not_this_flights(string listed, int? logon, bool connects)
+    {
+        _since = At(0);
+        Online();
+        VPilot(listed.EndsWith("callsign", StringComparison.Ordinal) ? new VPilotState.Connected("XAMPLE9", "XTWN") : Connected);
+        var pilot = listed.EndsWith("callsign", StringComparison.Ordinal) ? Pilot() with { Callsign = "XAMPLE9" } : Pilot();
+        // By then the entry is certain to be this connection's.
+        Go(121, _ => Ground());
+        Feed(pilot);
+        VPilot(Off);
+        if (listed.Contains("longer", StringComparison.Ordinal)) Go(121, _ => Ground());
+        Assert.Equal(CommandResult.Ok, _session.End(_session.FlightId!, At(_t)));
+        _setup = _setup with { ConnectForMe = true };
+        if (listed.StartsWith("Risk 2", StringComparison.Ordinal)) (_setup, pilot) = (_setup with { Member = MemberId.Parse("9000002") }, NetFacts.Pilot(cid: "9000002"));
+        Assert.Equal(CommandResult.Ok, _session.Start(OnVatsim, At(_t)));
+        var ticket = _session.PressedTicket();
+        _session.PlanArrived(ticket, Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId)), At(_t));
+        Go(5, _ => Ground());
+        Filings(Filed);
+        _since = logon is { } at ? At(at) : null;
+        VPilotCommand? command = null;
+        for (var i = 0; i < 40 && command is null; i++)
+        {
+            if (i % 15 == 0) Feed(pilot);
+            Go(1, _ => Ground());
+            command = _session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, Off)?.Command;
+        }
+        Assert.Equal(connects, command is { Connect: true });
+        // Connected, the entry of before is still not this connection's; the later one is.
+        if (!connects) return;
+        VPilot(Connected);
+        Feed(pilot);
+        Assert.NotEqual("seen", AskState("connect"));
+        _since = At(_t);
+        Go(15, _ => Ground());
+        Feed(Pilot());
+        Assert.Equal("seen", AskState("connect"));
     }
 
     [Theory]

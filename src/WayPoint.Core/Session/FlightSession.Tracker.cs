@@ -155,6 +155,10 @@ public sealed partial class FlightSession
     private static bool OffBlocks(StoredFlight flight) =>
         HasFlown(flight) || flight.State.Detector.AirborneSeen || flight.Stages.Any(s => s.Stage is not (null or FlightStage.Prepare));
 
+    /// <summary>When the held flight left its stand, or was first seen away from it; null before.</summary>
+    public DateTimeOffset? OffBlocksAt =>
+        _flight?.Stages.FirstOrDefault(s => s.Stage is not (null or FlightStage.Prepare)) is { } first ? first.At ?? first.NoticedAt : null;
+
     /// <summary>Before the detector's state of this sample is kept: where the aircraft stood, and whether it flew, are still those of the sample before.</summary>
     private bool MarkMoves(StoredFlight flight, DateTimeOffset at, SimSample sample, IReadOnlyList<StageChange> changes)
     {

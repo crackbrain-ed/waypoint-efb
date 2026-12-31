@@ -51,6 +51,14 @@ public sealed partial class FlightSession
         if (answer.Atis is NetworkRead<AtisList>.Got atis) _atisStations = atis.Value.Stations;
         // A feed that did not answer says nothing about who is connected.
         bool? connected = answer.Feed is NetworkRead<NetworkFeed>.Got && network.Fresh(now) ? network.OnlineNow(now) : null;
+        if (_anyLogonOf is { } of && of != (ticket.Network, ticket.Id)) _anyLogon = new();
+        _anyLogonOf = (ticket.Network, ticket.Id);
+        if (connected == true)
+        {
+            _anyLogon.Read(network.OwnSince, network.FeedAt!.Value);
+            // At the gate it would close the ask to connect for a connection that is over.
+            if (_flight is { } held && BeforeOffBlocks(held) && OfBefore(network)) connected = null;
+        }
         Apply(plan.Network(network.Filed, connected, network.NetworkCallsign, now), now);
         if (connected == true) TakeFrozenCallsign(network, plan, now);
         if (connected == true) SeeCode(network, now);

@@ -2,7 +2,7 @@
 import { partOf, share } from '../../../tools/tests/run.mjs';
 
 /** Scenes that are not held, each with its reason. */
-export const LATER = { 'start-picture': 'the picture while the program starts, without a page' };
+export const LATER = { 'start-picture': 'the picture while the program starts, without a page', words: 'the texts of the guide side by side, without a page' };
 const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'drawn from a page scene that is held itself' : null);
 
 /** What a scene costs beside its views, counted in views: stages is also held still over a flight. */

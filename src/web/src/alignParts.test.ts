@@ -10,7 +10,7 @@ const scenes = (names: string[], views = (_: number) => 1) => names.map((name, i
 
 test('every page scene is in one part of the check on GitHub, or is one that is not held', () => {
   assert.equal(PARTS.length, 1);
-  const [of] = PARTS, notHeld = FILES.filter((name) => name === 'start-picture' || /^(themes|weather)\//.test(name));
+  const [of] = PARTS, notHeld = FILES.filter((name) => name === 'start-picture' || name === 'words' || /^(themes|weather)\//.test(name));
   assert.ok(FILES.length > 50 && FILES.includes('before') && notHeld.length > 0);
   for (const views of [() => 1, (i: number) => 1 + (i * 7) % 23]) {
     const parts = Array.from({ length: of }, (_, i) => [...chosen(scenes(FILES, views), wordsOf(['--part', `${i + 1}/${of}`]))]);
