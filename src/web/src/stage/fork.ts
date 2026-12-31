@@ -2,6 +2,7 @@
 import type { GateId } from '../flightBand.ts';
 import type { Ended, GoingTo, Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
+import { greatCircle } from './between.ts';
 import { planned } from './going.ts';
 import { along, AT_STAND, BEFORE, drawn, gateAt, heightsOf, kept, TAXI_OUT, type LineModel, type LineNode, type LineStretch, type Place } from './linePlace.ts';
 import type { Page } from './values.ts';
@@ -67,11 +68,16 @@ function saidAt(s: Snapshot, { saidAt: said, stage }: GoingTo): number {
 }
 /** So near its airport a flight counts as arrived there, whatever airport the ground under it is said to be of. In NM, as the core has it. */
 const ARRIVED = 10;
+/** How far it was from the booked airport: an interrupted flight by where it was last seen. */
+function toBooked(s: Snapshot): number | null | undefined {
+  const i = live.interruption(s), was = i?.lastSeen, end = live.planFixes(s)?.at(-1);
+  return !i ? live.toGo(s) : was?.latitude == null || was.longitude === null || end?.lat == null || end.lon === null ? null : greatCircle({ lat: was.latitude, lon: was.longitude }, { lat: end.lat, lon: end.lon });
+}
 /** The landing at another airport than the booked one, with no word before it. */
 function unsaid(s: Snapshot, ended: Ended | null | undefined): Leaves | null {
   const f = live.figures(s), booked = live.planTo(s) ?? live.start(s)?.to, now = live.stage(s) === 'taxiIn', to = ended?.airport ?? kept(s, 'onStand')?.airport ?? kept(s, 'taxiIn')?.airport ?? (now ? live.airportPlace(s)?.airport : null);
   // The debrief knows how it ended, and a flight parked elsewhere stays open.
-  const elsewhere = ended !== undefined ? ended?.kind === 'returned' || ended?.kind === 'diverted' : now ? !((live.toGo(s) ?? Infinity) <= ARRIVED) : !!live.staysOpen(s);
+  const elsewhere = ended !== undefined ? ended?.kind === 'returned' || ended?.kind === 'diverted' : now || live.interruption(s) ? (toBooked(s) ?? 0) > ARRIVED : !!live.staysOpen(s);
   if (live.goingTo(s) || !f?.landedAt || !to || !booked || to === booked || !elsewhere) return null;
   const top = Math.max(0, ...live.profile(s)?.flatMap(({ at, heightFt }) => (heightFt !== null && ms(at) < ms(f.landedAt) ? [heightFt] : [])) ?? []);
   // One that never came to its level left the plan in the climb.
@@ -159,7 +165,7 @@ export function forked(line: LineModel): LineModel {
   const to = (x: number) => (x === here ? at : x < here ? Math.min(on(x), at) : Math.max(on(x), at));
   let arounds = 0;
   const stops = [
-    ...(f.before ? [stop('stand', AT_STAND, 'stand', f.before.stand), ...f.before.rejected.map((time, i) => stop(`rejected${n + i + 1}`, gateAt.to + i * LAP, 'x', 'Rejected', { time: seen(time) }))] : []),
+    ...(f.before ? [stop('standBefore', AT_STAND, 'stand', f.before.stand), ...f.before.rejected.map((time, i) => stop(`rejected${n + i + 1}`, gateAt.to + i * LAP, 'x', 'Rejected', { time: seen(time) }))] : []),
     ...f.rejected.map((time, i) => stop(`rejected${i + 1}`, on(rejectedAt(i)), 'x', 'Rejected', { time: seen(time) })),
     ...f.air.map((x) => stop(x.kind === 'around' ? `around${++arounds}` : 'turn', on(x.at), SAYS[x.kind][0], SAYS[x.kind][1], { time: seen(x.time), above: x.kind !== 'around' })),
     ...(back ? [stop('stand', at, 'stand', f.stand!, { state: 'at' })] : []),

@@ -29,7 +29,7 @@ public sealed record GoingRecord(
 /// <param name="Neared">It was seen to come nearer: only then does flying on to the booked destination take it back.</param>
 public sealed record GoingTo(GoingKind Kind, string Airport, DateTimeOffset? SeenAt, DateTimeOffset SaidAt, bool Neared)
 {
-    /// <summary>The leg it was in then; the descent also while it climbs again after one.</summary>
+    /// <summary>The leg it was in then; the cruise or the descent also while it climbs again in or after it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FlightStage? Stage { get; init; }
 }
