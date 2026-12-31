@@ -2282,19 +2282,29 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("its start is still asked for")]
     [InlineData("before off blocks")]
     [InlineData("on the stand")]
+    [InlineData("back at the gate, engines off")]
     [InlineData("a new log at 00:00")]
     public void Nothing_is_said_where_no_tracker_was_lost_in_flight(string how)
     {
         _now = Support.Example().StartUtc.AddSeconds(-90);
         OpenAgain();
-        var last = Stand(p => p, seconds: how switch { "before off blocks" => 60, "on the stand" => 2880, _ => 1400 }, logged: how is not ("it never ran" or "its start is still asked for"),
+        var last = Stand(p => p, seconds: how switch { "before off blocks" or "back at the gate, engines off" => 60, "on the stand" => 2880, _ => 1400 }, logged: how is not ("it never ran" or "its start is still asked for"),
             atTheGate: () => { if (how.StartsWith("the pilot", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerStart, _now)); });
         if (how != "it never ran") Sees(true);
+        if (how.StartsWith("back at", StringComparison.Ordinal))
+        {
+            Seconds(last with { Sample = last.Sample with { GroundSpeedKt = 12, EnginesRunning = [true, true, null, null], ParkingBrakeSet = false } }, 40);
+            Assert.NotNull(_session.OffBlocksAt);
+            last = last with { Sample = last.Sample with { GroundSpeedKt = 0, EnginesRunning = [false, false, null, null] } };
+            Seconds(last, 180);
+            Assert.Equal(FlightStage.Prepare, _session.Snapshot(_now).Stage.Id);
+        }
         for (var i = 0; i < 12; i++)
         {
             Seconds(last, 5);
-            if (how.StartsWith("a new log", StringComparison.Ordinal)) _session.TrackerArrived(_session.TrackerWatch()!, i < 6 ? TrackerRead.Unreadable : TrackerRead.Nothing, _now);
-            Sees(how.StartsWith("a new log", StringComparison.Ordinal));
+            // The process was last seen running: only its log is looked at from here on.
+            if (how.StartsWith("a new log", StringComparison.Ordinal)) _session.TrackerArrived(_session.TrackerWatch()!, i < 9 ? TrackerRead.Unreadable : TrackerRead.Nothing, _now);
+            else Sees(false);
             Assert.Null(Flight().TrackerGone);
         }
         var marked = _store.Load(_session.FlightId!)!.State.ReportMarks?.TrackerGone == true;
