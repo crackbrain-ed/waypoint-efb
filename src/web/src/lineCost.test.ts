@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { after, beforeEach, test } from 'node:test';
 import type { Snapshot } from './state.ts';
 import { costScenes, costView, costWeathers, later } from './testing/costViews.ts';
+import { debriefViews, whole } from './testing/debriefViews.ts';
 import { stageViews } from './testing/stageViews.ts';
 import { act, close, document, source, window } from './testing/dom.ts';
 import { openLine } from './testing/line.ts';
@@ -71,6 +72,16 @@ test('risk 1: another stage is one move of the whole page: the words are read ou
   assert.ok(cost.drawn > 20 && cost.most <= FRAMES, JSON.stringify(cost));
   assert.equal(document.querySelector('.wl-app-shell__was'), null);
   assert.deepEqual(over(play(page, 2, 60), true), []);
+  end();
+});
+
+test('the debrief takes the move over from the page of the flight: the old words go in its place', async () => {
+  const { page, end } = await openLine(stageViews.stages.taxiIn()[0], { still: false, debrief: async () => whole() });
+  play(page, 1, 60);
+  act(() => page.update(debriefViews.done().told));
+  assert.deepEqual([document.querySelectorAll('[data-v="deb.say"]').length, document.querySelectorAll('.wl-app-shell__was[inert]').length], [1, 1]);
+  play(page, 2, 60);
+  assert.equal(document.querySelector('.wl-app-shell__was'), null);
   end();
 });
 

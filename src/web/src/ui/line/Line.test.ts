@@ -111,6 +111,30 @@ test('the stop behind fills on the way, and there is one of each at the end', ()
   assert.deepEqual(seen(), [['done', 1]]);
 });
 
+test('a second stage on the way keeps the look a stop had before the first, for as long as it is seen', () => {
+  const c = clocked(), { place, again } = draw(line(cruise(5.4), { clock: c.clock, moment: at('a') })), stop = (state: string, x: number) => { const m = cruise(5.4); return { ...m, aircraft: { ...m.aircraft, at: x }, nodes: m.nodes.map((n) => (n.id === 'toc' ? { ...n, state } : n)) } as LinePicture; };
+  const seen = () => [...place.querySelectorAll('.wl-line-node')].filter((e) => e.querySelector('text')!.textContent === 'Top of climb').map((e) => [e.getAttribute('data-state'), Number(e.getAttribute('opacity') ?? 1)]);
+  again(line(stop('ahead', 5.4), { clock: c.clock, moment: at('a') }));
+  again(line(stop('at', 6), { clock: c.clock, moment: at('b') }));
+  c.tick(); c.tick(200);
+  again(line(stop('done', 6.4), { clock: c.clock, moment: at('c') }));
+  assert.deepEqual(seen(), [['ahead', 1], ['done', 0]]);
+});
+
+test('another window or a page without a stage ends the move: all stands at once where it goes', () => {
+  const wide = window.innerWidth;
+  for (const other of ['window', 'stage']) {
+    const c = clocked(), { place, again } = draw(line(cruise(4.5), { clock: c.clock, moment: at('a') })), end = planeAt(draw(line(cruise(6), { still: true })).place);
+    again(line(cruise(6), { clock: c.clock, moment: at('b') }));
+    c.tick(); c.tick(200);
+    assert.ok(Math.abs(planeAt(place) - end) > 1, other);
+    if (other === 'window') window.innerWidth = wide - 100;
+    again(line(cruise(6), { clock: c.clock, moment: other === 'stage' ? null : at('b') }));
+    assert.deepEqual([planeAt(place), c.waits()], [end, false], other);
+    window.innerWidth = wide;
+  }
+});
+
 test('risk 1: a reading that can\'t be placed stops the glide: the aircraft stands, and dim', () => {
   const c = clocked(), { place, again, find } = draw(line(cruise(6), { clock: c.clock }));
   again(line(cruise(7), { clock: c.clock }));

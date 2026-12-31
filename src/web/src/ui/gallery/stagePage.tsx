@@ -125,7 +125,7 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
   bare = setWithout;
   const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note } = drawn;
   const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
-  const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground);
+  const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground), tight = !!steps?.wide || !!questions || (phone && !!act && !!atc);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
   const modes = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' };
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: open?.id === v.wire, onPress: (from) => { opener.current = from; setOpen({ id: v.wire, list: lists[v.wire] }); } } });
@@ -147,10 +147,10 @@ export function StagePage({ drawn: whole }: { drawn: Drawn }) {
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: sentence && one && <StepNote {...said(sentence, phone && !!atc)} {...one} part="words" />, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),
-          tight: !!steps?.wide || !!questions || (phone && !!act && !!atc), flying,
+          tight, flying, network: net.state !== 'offline',
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
-          atc: atc && <Value {...opens(atc)} call />,
-          next: next && <Value wire="atc.next" next={next} />,
+          atc: atc && <Value {...opens(atc)} call whole={!tight} />,
+          next: next && <Value wire="atc.next" whole={!tight} next={next} />,
           actions: actions.length > 0 && actions,
           line: <Line model={{ ...line, nodes }} label={label} list={list} drawing={AIRLINER} activity={calls ? { kind: 'ask', work: true, from: line.aircraft.at, to: line.aircraft.at } : moves} steps={hung(phone ? steps?.phone : (smallPc && steps?.small) || steps?.wide)} apps={apps && { id: 'start', apps, states: signWords }} route={route}>{(place, steps, taken) => <UnderLine view={place} steps={steps} taken={taken} light={around.light} winds={line.winds} airports={shown} still={false} />}</Line>,
           notes: notes?.[phone ? 'phone' : 'wide'].filter((n) => !(phone && waiting) || n.against).map(({ text, when, links }) => <><span data-v="evt.notes">{text}{when && <span className="wl-event-line__else">, {when}</span>}</span>{' '}{links.map((l) => <a key={l.text} className="wl-button wl-button--link wl-button--beside" href="https://example.test/" target="_blank" rel="noopener noreferrer" aria-label={l.name} data-press={l.press}>{l.text}</a>)}</>),

@@ -107,14 +107,15 @@ test('the axis of an airport and the bands have a token for each kind of window,
   assert.equal(find('.wl-app-shell__pictures').getAttribute('aria-hidden'), 'true');
 });
 
-test('in flight every stage has the room of the fullest, but not with small steps, nor on a phone without the height for it', () => {
-  const was = window.matchMedia, on = (stage: object) => { const { find } = draw(h(AppShell, { ...frame, stage: { line: 'line', values: 'values', atc: 'atc', flying: true, ...stage } })); return ['now', 'side', ...(find('main').querySelector('.wl-app-shell__call') ? ['call'] : [])].map((part) => find(`.wl-app-shell__${part}`).classList.contains(`wl-app-shell__${part}--fly`)); };
+test('in flight every stage has the room of the fullest, but not with small steps on a phone, nor in a window without the height for it', () => {
+  const was = window.matchMedia, on = (stage: object) => { const { find } = draw(h(AppShell, { ...frame, stage: { line: 'line', values: 'values', atc: 'atc', flying: true, ...stage } })); return ['now', 'side', 'call'].filter((part) => find('main').querySelector(`.wl-app-shell__${part}`)).map((part) => find(`.wl-app-shell__${part}`).classList.contains(`wl-app-shell__${part}--fly`)); };
   assert.deepEqual([on({}), on({ tight: true }), on({ flying: false })], [[true, true, true], [true, true, true], [false, false, false]]);
-  const heights = (height: number) => { window.matchMedia = ((media: string) => ({ matches: media.includes('width: 700') || (media.includes('height') && height <= Number(/\d+/.exec(media))), addEventListener() {}, removeEventListener() {} })) as never; };
-  heights(812);
+  const fits = (width: number, height: number) => { window.matchMedia = ((media: string) => ({ matches: media.split(', ').some((one) => [...one.matchAll(/(min|max)-(width|height): (\d+)/g)].every(([, end, side, px]) => (end === 'min' ? 1 : -1) * ((side === 'width' ? width : height) - Number(px)) >= 0)), addEventListener() {}, removeEventListener() {} })) as never; };
+  fits(375, 812);
   assert.deepEqual([on({}), on({ tight: true }), on({ atc: undefined, next: 'next', actions: 'back' })[0]], [[true, true, true], [false, false, false], false]);
-  heights(740);
-  assert.deepEqual(on({}), [false, false, false]);
+  // Without a connection the place of the call stays for its press; a flight without a network has none.
+  assert.deepEqual([on({ atc: undefined, network: true, actions: 'away' }), on({ atc: undefined, network: true, actions: ['one', 'two'] })[0], on({ atc: undefined })], [[true, true, true], false, [true]]);
+  for (const [width, height, room] of [[375, 740, false], [390, 797, true], [800, 1280, true], [900, 650, false], [1024, 768, true], [1024, 650, false], [1280, 650, true]] as const) { fits(width, height); assert.equal(on({})[0], room, `${width} x ${height}`); }
   window.matchMedia = was;
 });
 

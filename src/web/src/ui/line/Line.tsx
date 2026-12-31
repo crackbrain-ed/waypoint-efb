@@ -46,16 +46,16 @@ const same = (a: Drawn, b: Drawn) => a.at === b.at && a.pitch === b.pitch && a.f
 interface Stood { moment: Moment | null; drawn: Drawn; frame: Frame | null; stops: readonly LineStop[] }
 const left = leaving<Stood>();
 /** `turn`: so many milliseconds of the move to another stage are gone. `back`: it goes back. `old`: the stops as they were before it. */
-interface Way extends Stood { to: Drawn; placed: boolean; pace: Pace | null; run: number; from: Frame | null; along: number; turn: number | null; back: boolean; old: ReadonlyMap<string, LineStop> }
+interface Way extends Stood { window: string; to: Drawn; placed: boolean; pace: Pace | null; run: number; from: Frame | null; along: number; turn: number | null; back: boolean; old: ReadonlyMap<string, LineStop> }
 
 /** The way from what was drawn to the newest reading. What is drawn at once is drawn once. */
 function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, placed: boolean, width: number, still: boolean, clock: LineClock): Way {
   const [, again] = useState(0), kept = useRef<Way>(undefined);
   if (!kept.current) {
     const found = left.found(), was = found ?? { moment, drawn: now, frame: null, stops };
-    kept.current = { ...was, to: was.drawn, placed, pace: null, run: 0, from: null, along: 1, turn: null, back: false, old: new Map() };
+    kept.current = { ...was, window: `${window.innerWidth} ${window.innerHeight}`, to: was.drawn, placed, pace: null, run: 0, from: null, along: 1, turn: null, back: false, old: new Map() };
   }
-  const way = kept.current, turned = turns(way.moment, moment);
+  const way = kept.current, turned = turns(way.moment, moment), view = `${window.innerWidth} ${window.innerHeight}`;
   if (turned || !same(way.to, now)) {
     const goes = placed && way.placed && (!way.moment || !moment || way.moment.flight === moment.flight), pace = paceOf(way.drawn, now, { placed: goes, width, turned });
     // A reading on the way to another stage goes on with what is left of that move, but not where it corrects one that went on.
@@ -67,9 +67,10 @@ function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, p
     }
     Object.assign(way, { to: now, from: way.frame, along: 0, run: way.run + 1 });
   }
-  if (still || !placed || !clock.moves()) way.pace = null;
+  // What it goes on from was drawn for the window as it was, and a page without a stage takes no move over.
+  if (still || !placed || !clock.moves() || way.window !== view || (way.turn !== null && !moment)) Object.assign(way, { pace: null, run: way.run + Number(!!way.pace) });
   if (!way.pace) Object.assign(way, { drawn: now, turn: null });
-  Object.assign(way, { moment, placed, stops });
+  Object.assign(way, { window: view, moment, placed, stops });
   useLayoutEffect(() => {
     if (!way.pace) return;
     const { drawn, to, turn } = way;

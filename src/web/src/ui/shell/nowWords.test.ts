@@ -51,6 +51,19 @@ test('a second stage on the way goes on from what is seen, with one picture of t
   assert.equal(old(place)!.querySelector<HTMLElement>('.wl-app-shell__values')!.style.opacity, '', 'faded once, not twice');
 });
 
+test('a sentence that is new on the way comes with the values, and a page without a stage ends the move at once', () => {
+  const c = clocked(), { place, again } = draw(words(c, 'a')), key = (stage: string, name: string) => h(Words, { clock: c.clock, moment: { flight: 'one', stage } }, h('div', { className: 'wl-app-shell__said' }, h('p', { key: name }, name)), h('div', { className: 'wl-app-shell__values' }, 'values'));
+  const said = () => place.querySelector<HTMLElement>('.wl-app-shell__now > .wl-app-shell__said > p')!.style.opacity;
+  again(key('b', 'first')); c.tick(0); c.tick(200);
+  again(key('b', 'second'));
+  assert.equal(said(), '0');
+  c.tick(400); again(key('b', 'third'));
+  near(Number(said()), shares(place)[1]);
+  assert.ok(Number(said()) > 0 && Number(said()) < 1);
+  again(words(c, 'b', { placed: false }));
+  assert.deepEqual([old(place), said(), c.waits()], [null, '', false]);
+});
+
 test('at once: the first picture, still, hidden also on the way, not placed, another flight on the way', () => {
   const c = clocked(), { place, again } = draw(words(c, 'a')), stands = (why: string) => assert.deepEqual([old(place), c.waits()], [null, false], why);
   stands('first');

@@ -73,6 +73,8 @@ export class Words extends Component<WordsProps> {
     const { moment } = this.props;
     if (was) this.go(was);
     else if (this.old && (!moment || moment.flight !== before?.flight)) this.end();
+    // A sentence that is new on the way comes with the others.
+    else if (this.old) this.show(this.share);
   }
   override componentWillUnmount() {
     const { moment } = this.props;
