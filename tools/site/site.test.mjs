@@ -410,7 +410,7 @@ function wrongAroundLine(html = page, js = scripts['site.js'], style = css) {
   // The rule for hidden text reads only what holds the warnings; the drawing of the line has its own here.
   postcss.parse(style).walkDecls((d) => {
     const { selector } = d.parent; if (!/\.ln\b/.test(selector ?? '')) return;
-    if (/^(color|fill|stroke|background|border)/.test(d.prop) && !/^(?:(?:[\d.]+(?:px)?|solid|collapse|none|currentColor|transparent|round|var\(--[\w-]+\)) ?)+$/.test(d.value)) wrong.push(`${selector} { ${d} }`);
+    if (/^(color|fill|stroke|background|border)/.test(d.prop) && !d.value.split(' ').every((v) => /^(?:[\d.]+(?:px)?|solid|collapse|none|currentColor|transparent|round|var\(--[\w-]+\))$/.test(v))) wrong.push(`${selector} { ${d} }`);
     if (/\.ln-left\b/.test(selector) && /opacity/.test(d.prop) && Number(d.value) <= 0.5) wrong.push('the plan beside a branch is too faint');
   });
   return wrong;
