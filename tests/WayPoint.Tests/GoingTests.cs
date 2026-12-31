@@ -104,7 +104,7 @@ public sealed partial class GoingTests : PlanSessionSetUp
         // About 3 degrees down: 30 NM out it is too low to be asked.
         for (var i = 0; i < 130 && Ask is null; i++) Fly(0.1, beside ? 180 : 90, -2230);
         Assert.Equal(["Elsewhere XEXC"], _asked);
-        Assert.InRange(Geo.DistanceNm(_lat, _lon, -35, Middle), 50, 60);
+        Assert.InRange(Geo.DistanceNm(_lat, _lon, -35, Middle), beside ? 50 : 45, 60);
         Assert.True(_feet > 10_500);
         Assert.Equal([GoingPress.Yes, GoingPress.Other, GoingPress.No], Ask!.Answers);
     }
@@ -126,6 +126,47 @@ public sealed partial class GoingTests : PlanSessionSetUp
         Fly((Middle - _lon) * 49.15 / 7 - 15, 90);
         for (var i = 0; i < 130 && Ask is null; i++) Fly(0.1, 90, -2230);
         Assert.Equal([$"Elsewhere {asked}"], _asked);
+    }
+
+    /// <summary>Down early, with XEXC ahead on the way, but not so steeply that it would come down there.</summary>
+    [Theory]
+    [InlineData(200, 60)]
+    [InlineData(182, 60)]
+    [InlineData(182, 80)]
+    [InlineData(165, 60)]
+    public void An_early_descent_that_leads_to_the_destination_is_not_asked_about_an_airport_on_the_way(double ftPerNm, double pastNm)
+    {
+        var to = Middle + pastNm / 49.15;
+        Begin(p => Booked(p, to));
+        UpTo(35000);
+        Fly((to - _lon) * 49.15 / 7 - 34500 / ftPerNm / 7, 90);
+        while (_feet > 10_500) Fly(0.1, 90, -ftPerNm * 7);
+        Assert.Empty(_asked);
+    }
+
+    /// <summary>At 3 degrees to 19,000 ft about 115 NM before the destination, with XEXC about 55 NM ahead.</summary>
+    [Fact]
+    public void An_early_level_off_on_the_way_down_is_not_asked()
+    {
+        var to = Middle + 60 / 49.15;
+        Begin(p => Booked(p, to));
+        UpTo(35000);
+        Fly(((to - _lon) * 49.15 - 167) / 7, 90);
+        while (_feet > 19_000) Fly(0.1, 90, -2230);
+        Assert.InRange((to - _lon) * 49.15, 110, 120);
+        Fly(6, 90);
+        Assert.Empty(_asked);
+    }
+
+    [Fact]
+    public void Where_the_descent_can_t_be_worked_out_an_airport_on_the_way_is_asked_about_30_NM_from_it()
+    {
+        Begin(p => Booked(p) with { Destination = new("XEXB", -35, -7.226) });
+        UpTo(35000);
+        Fly((Middle - _lon) * 49.15 / 7 - 15, 90);
+        for (var i = 0; i < 130 && Ask is null; i++) Fly(0.1, 90, -2230);
+        Assert.Equal(["Elsewhere XEXC"], _asked);
+        Assert.InRange((Middle - _lon) * 49.15, 27, 30);
     }
 
     /// <summary>Comes down at 3 degrees to its own destination, so far past XEXC, and has it ahead when it is low enough to be asked.</summary>

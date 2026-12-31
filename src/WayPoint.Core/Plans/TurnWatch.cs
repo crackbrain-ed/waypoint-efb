@@ -18,6 +18,8 @@ public sealed class TurnWatch
     public const double KeptWithinNm = 30;
     /// <summary>On the way to the destination and still far from it, only one this low and this far below its level comes down for another airport.</summary>
     public const double LowOnTheWayFt = 20_000, FarBelowPlannedFt = 10_000;
+    /// <summary>So near is asked for an airport on the way where nothing says how far the descent leads.</summary>
+    private const double UnsureNm = 30;
     /// <summary>Of each mile flown so much has to go to a place, or away from it: within 60 degrees of it.</summary>
     private const double Share = 0.5;
     /// <summary>By the way of the last three minutes.</summary>
@@ -88,15 +90,23 @@ public sealed class TurnWatch
         var comesDown = minute[0].Ft - feet >= DescendsFt;
         if (share < Share && Nears((fromLat, fromLon)) && feet - minute.Min(p => p.Ft) <= LevelWithinFt
             && (comesDown || level < plan.InitialAltitudeFt - BelowPlannedFt)) return (true, plan.Origin.Icao);
-        if (share >= Share && !(comesDown && level < LowOnTheWayFt && level < plan.InitialAltitudeFt - FarBelowPlannedFt)) return null;
+        var onTheWay = share >= Share;
+        // Low for the whole minute: one that levels off soon after is still on its way.
+        if (onTheWay && !(comesDown && level + minute[0].Ft - feet < LowOnTheWayFt && level < plan.InitialAltitudeFt - FarBelowPlannedFt)) return null;
         // Nothing says how high the field is: over the ground is never higher.
         if (stage is not (FlightStage.Descent or FlightStage.Approach) || sample.HeightAboveGroundFt < AboveFt) return null;
+        var there = Geo.DistanceNm(_way[^1].Lat, _way[^1].Lon, toLat, toLon);
+        var down = Enumerable.Range(from + 1, _way.Count - from - 1).Sum(Flown) is > 0 and var miles && plan.Destination.ElevationFt is { } field
+            ? (feet - field) * miles / (minute[0].Ft - feet) : (double?)null;
         var ahead = near(NearNm).Where(a => a.Icao != plan.Origin.Icao && a.Icao != plan.Destination.Icao && (a.Size <= 1 || a.Icao == plan.Alternate))
-            .Select(a => (Airport: a, Place: placeOf(a.Icao))).Where(a => a.Place is { } p && Nears(p))
+            .Select(a => (Airport: a, Place: placeOf(a.Icao))).Where(a => a.Place is { } p && Nears(p) && (!onTheWay || ComesDownAt(p)))
             .Select(a => (a.Airport, Off: Math.Acos(Math.Clamp(Towards(a.Place!.Value) ?? 0, -1, 1)) * 180 / Math.PI)).OrderBy(a => a.Off).ToList();
         // The direction comes first: only among those about as straight ahead as the straightest do the alternate and the size count.
         return ahead.Where(a => a.Off - ahead[0].Off <= AboutAsAheadDeg)
             .OrderByDescending(a => a.Airport.Icao == plan.Alternate).ThenBy(a => a.Airport.Size)
             .Select(a => ((bool, string)?)(false, a.Airport.Icao)).FirstOrDefault();
+
+        // Both lie ahead: up to the middle between them the descent ends nearer to the first.
+        bool ComesDownAt((double Lat, double Lon) p) => Geo.DistanceNm(_way[^1].Lat, _way[^1].Lon, p.Lat, p.Lon) is var nm && (down is { } end ? end < (nm + there) / 2 : nm <= UnsureNm);
     }
 }
