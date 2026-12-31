@@ -437,6 +437,7 @@ test('the call shows the controller chosen, Clear ends it, and a choice brings i
   await d.press('#alt button:nth-of-type(2)'); assert.match(d.one('#altpic img').alt, /STD/); assert.doesNotMatch(d.one('#altpic img').alt, /Set standard/);
 });
 test('the tablet in the cockpit shows the phase chosen, with a card in the words and the look of the app', async () => {
+  for (const [, at, place] of scripts['site.js'].matchAll(/\["(stand|climb|cruise|descent|landing)", "(\w+)", "\d\d:/g)) { assert.equal(place, at === 'landing' ? 'taxi' : at); assert.match(read('docs/scenes/tablet.js'), new RegExp(`\\b${place}:\\{${/stand|taxi/.test(place) ? 'ground:' : 'ias:'}`)); }
   const d = await demoIn(), looks = read('tablet/app/cards.js'), told = ['Plans/StandWatch.cs', 'Session/FlightSession.Altimeter.cs', 'Network/AtcWatch.cs', 'Session/FlightSession.Landing.cs'].map((f) => read(`src/WayPoint.Core/${f}`)).join('\n');
   for (const [n, id, look, ...words] of [[1, 'stand', 'standReady', 'Ready at the stand', 'Boarding and fuelling are done.'], [2, 'climb', 'wrongAltimeter', 'Wrong altimeter setting', 'Set standard. You are above the transition level.'], [3, 'cruise', 'atcAhead', 'ATC ahead in about ', "Likely: sector levels aren't known."], [4, 'descent', 'atcMessage'], [5, 'landing', 'landing', 'Your landing', 'Landing rate ']]) {
     await d.press(`#phase button:nth-child(${n})`);
