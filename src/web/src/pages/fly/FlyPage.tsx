@@ -1,11 +1,11 @@
 // The page of a flight. It draws what the stage model gives and knows nothing of the flight itself.
 import { useContext, useEffect, useMemo, useRef } from 'react';
 import { DebriefContext } from '../../debriefPage.ts';
-import { simAsk, type ScreenStage } from '../../flightScreen.ts';
+import { isFlying, simAsk, type ScreenStage } from '../../flightScreen.ts';
 import { ownEnded } from '../../stage/debrief/flight.ts';
 import { NOTHING_SEEN, saidBy, seenNow } from '../../seen.ts';
 import { flown } from '../../stage/going.ts';
-import { nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
+import { momentOf, nowOf, remember, stageModel, type StageDrawing } from '../../stage/model.ts';
 import { inEmergency } from '../../stage/emergency.ts';
 import { headOf } from '../../stage/head.ts';
 import { withWas } from '../../stage/was.ts';
@@ -33,7 +33,7 @@ import { useWas } from './useWas.ts';
 function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawing: plain }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
   const was = useWas(told), drawing = useMemo(() => withWas(plain, was), [plain, was]);
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
-  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, lost, drawing.stage, actions, phone && asks.waits), around = useAround({ told, lost, still, actions }, drawing, events.foot, was, (asks.questions?.length ?? 0) > 2), { nodes } = picture.model;
+  const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, lost, drawing.stage, actions, phone && asks.waits), around = useAround({ told, lost, still, actions }, drawing, events.foot, was, (asks.questions?.length ?? 0) > 2), { nodes } = picture.model, moment = drawing.bare ? null : momentOf(told, drawing.stage, picture.model);
   const sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown, asks.note);
   const props = values.map((v) => ({ lead: v.lead, ...valueProps(v, now, lost, !sentence.refused), more: more.of(v) })), lead = props.find((p) => p.lead);
   return (
@@ -43,11 +43,12 @@ function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawin
         stage={{
           sentence: drawing.going ? <Answered key={drawing.going.key} going={drawing.going} lost={lost} refused={sentence.refused} actions={actions}>{sentence.drawn}</Answered> : sentence.drawn, asks: asks.questions,
           values: <ValueGrid lead={lead && <LeadValue {...lead} word={values.some((v) => v.lead && v.word)} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
-          atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call more={more.of(atc.value)} />,
-          next: atc?.next && <Value wire="atc.next" next={atc.next} />,
+          atc: atc && <Value {...valueProps(atc.value, now, lost, !sentence.refused)} call whole={!asks.tight} more={more.of(atc.value)} />,
+          next: atc?.next && <Value wire="atc.next" whole={!asks.tight} next={atc.next} />,
           actions: asks.buttons.length > 0 && asks.buttons,
+          moment, flying: isFlying(drawing.stage) && !drawing.step && !drawing.bare, network: drawing.net.state !== 'offline' && !(phone && calls),
           // The type's own drawing is there in a moment; another one is never shown before it.
-          line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still}
+          line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment}
             // Rings leave the aircraft while a controller waits.
             activity={calls ? { kind: 'ask', work: true, from: picture.model.aircraft.at, to: picture.model.aircraft.at } : asks.activity} steps={asks.steps} apps={drawing.apps && { id: 'start', apps: drawing.apps, states: signWords }} route={drawing.route}>{around.under}</Line>,
           ...around.bands,

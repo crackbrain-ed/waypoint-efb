@@ -1,5 +1,8 @@
 import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react';
+import { usePhone, useShort } from '../lib/phone.ts';
+import type { Moment } from '../line/move.ts';
 import { SkyGround } from './SkyGround.tsx';
+import { Words } from './nowWords.ts';
 
 /** What a stage of a flight puts into the bands. It has no say in their order or size: those are the shell's. */
 export interface Stage {
@@ -19,6 +22,12 @@ export interface Stage {
   boxes?: ReactNode;
   set?: ReactNode;
   line: ReactNode;
+  /** Where in the flight the page is, as the line has it: the values and the sentence go over into those of another stage with it. */
+  moment?: Moment | null;
+  /** On the way from stand to stand, with no step at work: the words, the frequency, the presses and the line keep their places from stage to stage. */
+  flying?: boolean;
+  /** The flight is on a network: in flight the place of the call is kept also while there is no station to call. */
+  network?: boolean;
   /** Before the flight the line stands right under the form and the foot takes what is left. */
   before?: boolean;
   /** A press has a word too long to stand beside the route in a narrow window. */
@@ -60,14 +69,16 @@ const many = (presses: ReactNode[]) => Children.toArray(presses).filter((p) => !
 /** Two links in a row of their own stand beside each other from the left edge. */
 const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every(isLink); };
 
-function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
-  const footed = Boolean(foot || between || pictures);
+function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, moment, flying, network, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
+  const footed = Boolean(foot || between || pictures), phone = usePhone(), short = useShort();
+  // A phone has no height for it beside small steps, nor beside more than one press.
+  const fly = flying && !short && !(phone && (tight || Children.count(actions) > 1 || (actions && !atc && !network))), call = atc || (fly && network);
   return (
     <main className="wl-app-shell__stage" data-before={before || undefined} data-long={long || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
       <div className="wl-app-shell__top">
         {title}
-        <div className="wl-app-shell__now">
+        <Words moment={moment} fly={fly}>
           {(sentence || asks.length > 0) && (
             <div className="wl-app-shell__said">
               {sentence}
@@ -80,9 +91,9 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
             </div>
           )}
           {values && <div className="wl-app-shell__values">{values}</div>}
-        </div>
+        </Words>
         {boxes && <div className="wl-app-shell__boxes" data-align="left">{boxes}{set}</div>}
-        {(atc || actions) && <div className={`wl-app-shell__side${atc ? ' wl-app-shell__side--atc' : ''}`} data-align="right">{atc && <div className="wl-app-shell__call">{atc}{next}</div>}{actions}</div>}
+        {(call || actions) && <div className={`wl-app-shell__side${call ? ' wl-app-shell__side--atc' : ''}${call && fly ? ' wl-app-shell__side--fly' : ''}`} data-align="right">{call && <div className={`wl-app-shell__call${fly ? ' wl-app-shell__call--fly' : ''}`}>{atc}{next}</div>}{actions}</div>}
       </div>
       <div className="wl-app-shell__line">{line}</div>
       {free && <div className="wl-app-shell__free">{free}</div>}

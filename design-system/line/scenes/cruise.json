@@ -1,6 +1,7 @@
 {
  "flying": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -1146,6 +1147,7 @@
  },
  "paused": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -2334,6 +2336,7 @@
  },
  "lost": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -3330,6 +3333,7 @@
  },
  "offroute": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -4298,6 +4302,7 @@
  },
  "free": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -4743,6 +4748,7 @@
  },
  "pounds": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",

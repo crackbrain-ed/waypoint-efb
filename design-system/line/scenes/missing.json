@@ -729,6 +729,7 @@
  },
  "silent": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -5023,6 +5024,7 @@
  },
  "unsaved": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
@@ -6162,6 +6164,7 @@
  },
  "nofuel": {
   "title": "Cruise",
+  "flying": true,
   "places": [
    {
     "id": "fly",
