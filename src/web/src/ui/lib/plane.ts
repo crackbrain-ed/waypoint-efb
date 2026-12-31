@@ -21,7 +21,7 @@ export const FROM_ABOVE = 'M0-15C2-15 2.4-11 2.4-7L15 3V6L2.4 2V9L6 12V14L0 12.5
 export function shapeOf(drawing: string, gear: boolean): { markup: string; lowest: number } {
   const body = drawing.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
   const markup = gear ? body.replace(/<g id="gear" display="none">/, '<g>') : body.replace(/<g id="gear"[\s\S]*?<\/g>/, '');
-  return { markup, lowest: Math.max(...Array.from(markup.matchAll(/[ML]-?[\d.]+ (-?[\d.]+)/g), (m) => Number(m[1]))) };
+  return { markup, lowest: Math.max(...Array.from(markup.matchAll(/[ML]-?[\d.]+ ?(-?[\d.]+)/g), (m) => Number(m[1]))) };
 }
 
 /** The outlines of a shipped drawing, to be drawn one by one: nothing of the file becomes markup. */

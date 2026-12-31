@@ -7,6 +7,7 @@ import { altitudeText, formatNumber, formatTime, verticalSpeedText } from '../wi
 import { live } from '../wire/select.ts';
 import type { Activities } from './activity.ts';
 import { altimeterTag } from './altimeter.ts';
+import type { LineModel } from './linePlace.ts';
 import { ownList, planFigure, underRows, type StageList } from './more.ts';
 import { inUse, planTag, runwayRows, type End } from './runway.ts';
 import { allOldSince, rateNow } from './sentence.ts';
@@ -36,8 +37,8 @@ interface Drawn {
 /** A figure, or a short sign in its place. */
 export type StageValue = Drawn & (({ figure: string; unit?: string; sign?: undefined } & Good) | { figure: null; unit?: undefined; state: 'sign'; sign: string });
 
-/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). `near`: the approach on which it has come near the landing. `forks`: how often the flight had left its line; `drawn`: where it was drawn then. */
-export interface LastPlace { flight: string; at: number; near?: number; forks?: number; drawn?: number }
+/** Where on the line a flight's aircraft was last placed by a reading (`remember` in model.ts). `near`: the approach on which it has come near the landing. `forks`: how often the flight had left its line; `drawn`: where it was drawn then. `view`: the part of the line in the picture, and since when. */
+export interface LastPlace { flight: string; at: number; near?: number; forks?: number; drawn?: number; view?: Pick<LineModel['camera'], 'from' | 'to' | 'part'> & { since: string } }
 /** What the page knows beside the snapshot. `lost`: it has no connection to the core. */
 export interface Page {
   lost: boolean; last?: LastPlace | null;

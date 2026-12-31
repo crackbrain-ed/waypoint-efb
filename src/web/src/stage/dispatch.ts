@@ -187,7 +187,7 @@ export function withStep(s: Snapshot, page: Page, d: StageDrawing): StageDrawing
   const drawn = led(s, page, d, step, null), at = here < 0 && step.stop ? stopAt[step.stop] : null;
   // Its stop comes into the picture, and the aircraft stays in it.
   if (at === null || step.look === 'next' || !d.line.nodes.some((n) => n.id === step.stop)) return drawn;
-  const camera = { ...d.line.camera, from: at - 1.2, to: Math.max(at + 5.8, here + 0.9) };
+  const camera = { from: at - 1.2, to: Math.max(at + 5.8, here + 0.9), rise: 0.75 };
   return { ...drawn, line: { ...d.line, camera, own: step.stop }, picture: { ...d.picture, model: { ...d.picture.model, camera, own: step.stop } } };
 }
 

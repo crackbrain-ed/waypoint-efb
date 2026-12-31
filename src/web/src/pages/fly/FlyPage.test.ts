@@ -248,7 +248,8 @@ test('what the core refused stands in the sentence, with what to do', async () =
 
 test('an aircraft that cannot be placed any more stands where it was last, and dim', async () => {
   const s = load('vatsim-cruise'), { page, end } = await openLine(s);
-  const at = () => /translate\(([\d.]+)/.exec(page.find('.wl-aircraft').getAttribute('transform')!)![1], was = at();
+  // Its share of the way between the two tops: another part of the line is in the picture then.
+  const x = (id: string) => parseFloat(page.find(`[data-stop="${id}"]`).style.left), at = () => ((Number(/translate\(([\d.]+)/.exec(page.find('.wl-aircraft').getAttribute('transform')!)![1]) - x('toc')) / (x('tod') - x('toc'))).toFixed(2), was = at();
   const off = structuredClone(s);
   off.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
   page.update(off);

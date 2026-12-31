@@ -95,9 +95,11 @@ export function wayOf(s: Snapshot, { nodes, aircraft }: LineModel): Way | null {
 }
 const onWay = (s: Snapshot, way: Way, at: number) => heightAt(s, way.spot(at), way.time(at));
 
+/** The part of the line in the picture, with what is beside a leg: up to so much of it. */
+const inPicture = ({ from, to, part }: LineModel['camera']): [number, number] => { const by = part === 'leg' ? 0.3 * (to - from) : 0; return [Math.max(gateAt.off, from - by), Math.min(gateAt.on, to + by)]; };
 /** In flight: the two ends and the middle of the part of the line in the picture, each at the time the aircraft is there. */
-export const heightsInFlight = (s: Snapshot, way: Way, { from, to }: LineModel['camera']): Heights => {
-  const [left, right] = [Math.max(gateAt.off, from), Math.min(gateAt.on, to)];
+export const heightsInFlight = (s: Snapshot, way: Way, camera: LineModel['camera']): Heights => {
+  const [left, right] = inPicture(camera);
   return [onWay(s, way, left), onWay(s, way, (left + right) / 2), onWay(s, way, right)];
 };
 
@@ -105,8 +107,8 @@ export const heightsInFlight = (s: Snapshot, way: Way, { from, to }: LineModel['
 export interface SunAt { at: number; kind: 'sunset' | 'sunrise'; time: string }
 const STEP = 0.1;
 /** The next one ahead of the aircraft, else the last behind it, in the part of the line that is shown. None by day, by night, and where the sun stays up or down. */
-export function sunMark(s: Snapshot, way: Way, { camera: { from, to }, aircraft }: LineModel): SunAt | null {
-  const [left, right] = [Math.max(gateAt.off, from), Math.min(gateAt.on, to)], over = (at: number) => { const h = onWay(s, way, at); return h === null ? null : h - HORIZON; };
+export function sunMark(s: Snapshot, way: Way, { camera, aircraft }: LineModel): SunAt | null {
+  const [left, right] = inPicture(camera), over = (at: number) => { const h = onWay(s, way, at); return h === null ? null : h - HORIZON; };
   const found: SunAt[] = [];
   for (let a = left; a < right; a += STEP) {
     let [low, high] = [a, Math.min(right, a + STEP)];

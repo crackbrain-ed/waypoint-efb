@@ -15,14 +15,16 @@ export function reported(s: Snapshot, report: Partial<WeatherReport>, more: Part
   return s;
 }
 const cruise = () => load('vatsim-cruise');
+/** With the landing in the picture, and so its weather. */
+const descent = () => load('vatsim-descent');
 export const airportViews = {
   sunset: () => simOff(cruise(), 10.4),
   night: () => simOff(cruise(), 14),
   sunrise: () => simOff(cruise(), -3.95),
   clear: () => reported(cruise(), { noClouds: true }, { differs: { windFromDeg: 230, windKt: 9, qnhHpa: 1009 } }),
-  snow: () => reported(cruise(), { weather: ['+SN'], visibilityM: 800, visibilityOrMore: false, clouds: [{ cover: 'OVC', baseFt: 1200, kind: null }] }),
-  fog: () => reported(cruise(), { weather: ['FG'], visibilityM: 600, visibilityOrMore: false, clouds: [{ cover: 'OVC', baseFt: 200, kind: null }] }),
-  storms: () => { const s = reported(cruise(), { weather: ['+TSRA'], visibilityM: 3000, visibilityOrMore: false, clouds: [{ cover: 'OVC', baseFt: 2500, kind: 'CB' }] }); s.flight!.warning = { kind: 'storms', near: 'XAAAD', fromNm: 20, toNm: 60, text: 'Thunderstorms' }; return s; },
+  snow: () => reported(descent(), { weather: ['+SN'], visibilityM: 800, visibilityOrMore: false, clouds: [{ cover: 'OVC', baseFt: 1200, kind: null }] }),
+  fog: () => reported(descent(), { weather: ['FG'], visibilityM: 600, visibilityOrMore: false, clouds: [{ cover: 'OVC', baseFt: 200, kind: null }] }),
+  storms: () => { const s = reported(descent(), { weather: ['+TSRA'], visibilityM: 3000, visibilityOrMore: false, clouds: [{ cover: 'OVC', baseFt: 2500, kind: 'CB' }] }); s.flight!.warning = { kind: 'storms', near: 'XAAAD', fromNm: 20, toNm: 60, text: 'Thunderstorms' }; return s; },
   old: () => { const s = cruise(); Object.assign(s.flight!.weather!.arrival!, { at: '2026-01-10T07:50:00+00:00' }); return s; },
   none: () => { const s = cruise(); Object.assign(s.flight!.weather!.arrival!, { source: null, at: null, readAt: null, report: null, text: null, letter: null, why: 'The report is not read yet.' }); return s; },
 } satisfies Record<string, () => Snapshot>;
