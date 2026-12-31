@@ -14,6 +14,14 @@ export default function Scene({ view = 'back' }: { view?: string }) {
 /** A phone this low scrolls. The answers stand beside the sentence and take no room of the line: without them it stands where it stood. */
 export function check(): string[] {
   const wrong = innerHeight <= 700 ? checkStage().filter((w) => !/^\d+ px are cut off$/.test(w)) : checkStage(), answers = document.querySelector<HTMLElement>('.wl-page-fly__answers'), top = () => document.querySelector('.wl-app-shell__line')!.getBoundingClientRect().top;
+  const ideas = [...document.querySelectorAll<HTMLElement>('.wl-page-fly__answers .wl-where-to__idea')], no = document.querySelector('[data-press="going.no"]'), left = () => no!.getBoundingClientRect().left;
+  if (ideas.length) {
+    const before = left(), last = ideas.at(-1)!;
+    for (const e of [...ideas, document.querySelector('.wl-where-to__field')!, no!]) { const { width, height } = e.getBoundingClientRect(); if (Math.min(width, height) < (innerWidth <= 700 ? 48 : 44)) wrong.push(`${e.textContent || 'the field'} is ${width} by ${height} px`); }
+    last.style.display = 'none';
+    if (Math.abs(left() - before) > 0.5) wrong.push('one airport less moves the answers');
+    last.style.display = '';
+  }
   if (!answers || innerWidth <= 700) return wrong;
   const asked = top();
   answers.style.display = 'none';

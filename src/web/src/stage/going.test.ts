@@ -24,7 +24,8 @@ test('the question stands in the place of the sentence, with its answers, and th
   const told = (kind: GoingKind) => { const s = asked(kind), d = drawn(s), { goingAsk: _, ...flight } = s.flight!, without = drawn({ ...s, flight } as Snapshot); return { d, without }; };
   const back = told('back'), other = told('elsewhere');
   assert.deepEqual([back.d.sentence!.text, ...back.d.going!.presses.map((p) => p.label)], ['Going back to XEXA?', 'Yes', 'No']);
-  assert.deepEqual([other.d.sentence!.text, ...other.d.going!.presses.map((p) => p.label)], ['Going to XEXC instead?', 'Yes', 'Other airport', 'No']);
+  assert.deepEqual([other.d.sentence!.text, ...other.d.going!.presses.map((p) => p.label)], ['Going to another airport?', 'No']);
+  assert.deepEqual([back.d.going!.where, other.d.going!.where!.codes, other.d.going!.where!.names], [undefined, ['XEXC', 'XEXD', 'XEXE'], ['Go to XEXC, Example South', 'Go to XEXD, Example North', 'Go to XEXE']]);
   assert.equal(value(back.d, 'air.eta')!.tag!.text, 'XEXB');
   const cruising = drawn((() => { const s = asked('elsewhere', 'vatsim-cruise'); delete s.flight!.warning; return s; })()), down = drawn(asked('elsewhere', 'vatsim-descent'));
   assert.deepEqual([value(cruising, 'air.togo')!.tag!.text, value(cruising, 'air.eta')!.tag!.text, value(down, 'air.run')!.tag!.text.slice(0, 4)], ['XEXB', 'XEXB', 'XEXB']);

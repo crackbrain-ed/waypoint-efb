@@ -73,7 +73,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   const asked = askedOf({ sentence, buttons, step }, here), many = !!step?.questions;
   // Without a step nothing is asked: what stands there then is no answer.
   const answers = asked.map((q) => (!step ? [] : [q.filled, q.quiet, ...q.ways]).filter((b) => b !== null));
-  useAsked(JSON.stringify([step?.act, going?.key, asked.map((q, i) => [q.key, answers[i].map((b) => [b.press, b.args])])]), new Set(step ? [...answers.flat().map((b) => b.press), VALUES.press, 'report.open'] : going ? [...going.presses.map((b) => b.press), 'fly.airports.find'] : []));
+  useAsked(JSON.stringify([step?.act, going?.key, going?.where?.codes, asked.map((q, i) => [q.key, answers[i].map((b) => [b.press, b.args])])]), new Set(step ? [...answers.flat().map((b) => b.press), VALUES.press, 'report.open'] : going ? [...going.presses.map((b) => b.press), ...(going.where ? ['going.yes', 'going.other'] : [])] : []));
   const isOpen = (panel: Open['panel'], of: string) => open?.panel === panel && open.of === of;
   /** A button in its own question. */
   const at = (of: string, id: string) => ([...document.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].find((e) => e.dataset.ask === of) ?? document).querySelector<HTMLElement>(`[data-press="${id}"]`);

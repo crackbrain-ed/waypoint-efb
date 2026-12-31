@@ -1,9 +1,10 @@
 [
   "Yes",
-  "Other airport",
   "No",
   "Going back to {airport}?",
-  "Going to {airport} instead?",
+  "Going to another airport?",
+  "Airports around",
+  "Go to {airport}",
   "Land at another airport",
   "Going to {airport}",
   "You said it",

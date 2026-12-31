@@ -51,18 +51,23 @@ export function goingSays(s: Snapshot, page: Page, says: (StageSentence | null)[
   return says.some((x) => x?.icon === 'go-around' || x?.icon === 'stage-approach') ? [...says, says0] : [says0, ...says];
 }
 
-export interface GoingQuestion { /** Another text for another question. */ key: string; words: string; presses: { press: 'going.yes' | 'going.no' | 'going.other'; label: string; args: object }[] }
+export interface GoingQuestion {
+  /** Another text for another question. */ key: string; words: string; presses: { press: 'going.yes' | 'going.no'; label: string; args: object }[];
+  /** Elsewhere: any airport by its letters, and those it may be with one press. The names stand beside their codes, for who hears them. */
+  where?: { args: object; label: string; codes: string[]; names: string[] };
+}
 
-const LABELS = { yes: 'Yes', other: 'Other airport', no: 'No' } as const;
+const LABELS = { yes: 'Yes', no: 'No' } as const;
 /** The question, where nothing else is asked or wrong: every other ask, an emergency, a warning, a controller's call and a time away come before it. */
 export function withGoing(s: Snapshot, page: Page, d: StageDrawing): StageDrawing {
   const ask = live.goingAsk(s), flight = live.flightId(s), code = live.planTo(s);
   const free = !page.lost && !live.emergency(s) && live.sim(s) === 'running' && live.slew(s)?.value !== true && !live.away(s) && !d.step && !d.over && !d.buttons.filled && (d.sentence?.tone ?? 'plain') === 'plain';
   if (!ask || !flight || !free) return d;
-  const { kind, airport, at, answers } = ask, back = kind === 'back', words = back ? `Going back to ${airport}?` : `Going to ${airport} instead?`;
-  const presses = answers.map((answer) => ({ press: `going.${answer}` as const, label: LABELS[answer], args: { flight, airport, at, now: live.now(s) } }));
+  const { kind, airport, at, answers } = ask, back = kind === 'back', words = back ? `Going back to ${airport}?` : 'Going to another airport?', args = { flight, airport, at, now: live.now(s) };
+  const presses = (back ? answers.filter((a) => a !== 'other') : ['no' as const]).map((answer) => ({ press: `going.${answer}` as const, label: LABELS[answer], args })), airports = ask.airports ?? [];
+  const where = back ? undefined : { args, label: 'Airports around', codes: airports.map((a) => a.icao), names: airports.map((a) => [`Go to ${a.icao}`, a.name].filter(Boolean).join(', ')) };
   return {
-    ...d, sentence: { tone: 'plain', icon: back ? 'return' : 'divert', text: words }, going: { key: `${airport} ${at}`, words, presses },
+    ...d, sentence: { tone: 'plain', icon: back ? 'return' : 'divert', text: words }, going: { key: `${airport} ${at}`, words, presses, where },
     // Until it is answered the way to go, its runway and the estimate are the booked airport's.
     values: d.values.map((v) => (['air.eta', 'air.togo', 'air.run'].includes(v.wire) && v.figure !== null && code ? { ...v, tag: { wire: v.wire, muted: false, ...v.tag, text: [code, v.tag?.text].filter(Boolean).join(', ') } } : v)),
   };

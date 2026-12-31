@@ -1094,25 +1094,30 @@
   "sentence": {
    "tone": "plain",
    "icon": "divert",
-   "words": "Going to XEXC instead?",
+   "words": "Going to another airport?",
    "work": true
   },
   "going": {
-   "words": "Going to XEXC instead?",
+   "words": "Going to another airport?",
    "presses": [
-    {
-     "press": "going.yes",
-     "label": "Yes"
-    },
-    {
-     "press": "going.other",
-     "label": "Other airport"
-    },
     {
      "press": "going.no",
      "label": "No"
     }
-   ]
+   ],
+   "where": {
+    "label": "Airports around",
+    "codes": [
+     "XEXC",
+     "XEXD",
+     "XEXE"
+    ],
+    "names": [
+     "Go to XEXC, Example South",
+     "Go to XEXD, Example North",
+     "Go to XEXE"
+    ]
+   }
   },
   "note": {
    "quiet": {
