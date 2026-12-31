@@ -3,7 +3,7 @@ import type { Snapshot } from '../state.ts';
 import { inAbout } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { drawingOf, NO_LEVEL } from './drawing.ts';
-import { airPlace, DOWN, gateAt } from './linePlace.ts';
+import { airPlace } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { airList, flaps } from './more.ts';
 import { anotherRunway } from './runway.ts';
@@ -38,7 +38,6 @@ export function climb(s: Snapshot, page: Page): StageDrawing {
     says: [down ? null : around ? { tone: 'plain', icon: 'go-around', text: 'Going around.' } : !another ? top : top ? { ...top, second: another } : { tone: 'plain', icon: 'takeoff', text: another }], list: airList(s, page, 'Climb', { ahead: true, more: flaps(s, page, true) }), none: NO_LEVEL,
     // The plan's first cruise level is behind it then.
     values: [level(s, page, around), airspeed(s, page), groundSpeed(s, page), wind(s, page), verticalSpeed(s, page, 'Climb rate'), fuel(s, page), landing(s, page)],
-    // After a go-around it climbs near the end of the line.
-    place, shape: { camera: place.at > gateAt.toc ? DOWN : [-0.2, 7], points: 'distance', along: live.track(s) ?? null },
+    place, shape: { points: 'distance', along: live.track(s) ?? null },
   });
 }

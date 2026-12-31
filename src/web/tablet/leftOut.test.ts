@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import type { Plugin } from 'vite';
 import type { PhoneTold } from '../src/stage/setPhone.ts';
 import { phoneAndPin } from '../src/stage/setPhone.ts';
+import { outlinesOf } from '../src/ui/lib/plane.ts';
 import config from './vite.config.ts';
 
 const plugin = (name: string) => (config.plugins as Plugin[]).find((p) => p?.name === name)!.transform as unknown as (code: string, id: string) => { code: string } | null;
@@ -16,6 +17,19 @@ test("the code for a phone's camera is left out: the tablet's settings never hol
   assert.doesNotMatch(told('tablet'), /"code":\{/);
   assert.equal(plugin('no-phone-code')('', 'C:/x/src/ui/data/QrCode.tsx')!.code, 'export const QrCode = () => null;');
   assert.equal(plugin('no-phone-code')('', 'C:/x/src/ui/data/Value.tsx'), null);
+});
+
+test('the drawings of the aircraft lose only spaces: every outline has the same points, and stands as high', () => {
+  const folder = new URL('../../../design-system/wallpapers/aircraft/', import.meta.url), points = (d: string) => d.match(/[A-Z]|-?[\d.]+/g), first = (text: string) => text.slice(0, text.indexOf('>'));
+  for (const file of readdirSync(folder).filter((f) => f.endsWith('.svg'))) {
+    const whole = readFileSync(new URL(file, folder), 'utf8'), less = plugin('drawings-close')(whole, `C:/x/design-system/wallpapers/aircraft/${file}?raw`)!.code;
+    assert.ok(less.length < whole.length && first(less) === first(whole), file);
+    for (const gear of [true, false]) {
+      const [a, b] = [outlinesOf(whole, gear), outlinesOf(less, gear)];
+      assert.equal(b.lowest, a.lowest, file);
+      assert.deepEqual(b.paths.map((p) => [points(p.d), p.opacity]), a.paths.map((p) => [points(p.d), p.opacity]), file);
+    }
+  }
 });
 
 test('the presses lose only what the map says of them: every row and all else of it stay', () => {

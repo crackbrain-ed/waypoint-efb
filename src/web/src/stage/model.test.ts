@@ -170,7 +170,7 @@ test('the plan\'s level stands under the level: the one here, else the first, an
 
 test('an aircraft that can\'t be placed is held, dim, and never moves by the plan\'s times', () => {
   const s = load('vatsim-cruise'), last = remember(s, stageModel(s, here), null)!, at = cruise().line.aircraft.at;
-  assert.deepEqual(last, { flight: 'example', at });
+  assert.deepEqual(last, { flight: 'example', at, view: { from: 5.4, to: 9.2, part: 'leg', since: '' } });
   const lose: ((s: Snapshot) => void)[] = [
     (x) => { x.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' }; }, (x) => { x.flight!.place = null; },
     // On the route, and too slow for a time: the band would go by the plan's.

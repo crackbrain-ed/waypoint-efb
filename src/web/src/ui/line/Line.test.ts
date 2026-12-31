@@ -6,7 +6,7 @@ import { flight, said, STAGES } from '../gallery/flight.ts';
 import { PLANE } from '../gallery/plane.ts';
 import type { LinePicture } from './geometry.ts';
 import { makeClock } from './lineClock.ts';
-import { BACK, MOVE } from './move.ts';
+import { BACK, MOVE, WIDE } from './move.ts';
 
 // jsdom lays nothing out: the room is given here.
 const room = { width: 1192, height: 384 };
@@ -72,7 +72,7 @@ test('risk 2: back from the runway takes the whole move also when a reading come
   const near = (ms: number, is: number) => assert.ok(Math.abs(ms - is) <= 60, `${ms} for ${is}`);
   near(lasts('a'), BACK); near(lasts('b'), MOVE); near(lasts('b', 6.02), MOVE);
   // On the way on, a reading behind the aircraft is one.
-  near(lasts('b', 5, 4.5), 300 + BACK);
+  near(lasts('b', 4.6, 4.5), 300 + BACK);
 });
 
 test('at once: another flight in a move, from and to not placed; a page that takes the place of this one goes on, one that opens later does not', async () => {
@@ -97,13 +97,59 @@ test('at once: another flight in a move, from and to not placed; a page that tak
   assert.deepEqual([planeAt(place), c.waits()], [end(10), false]);
 });
 
+/** On a leg, with the place beside it worked out by the line. `asked` counts how often the places are worked out. */
+const onLeg = (at: number, from: number, to: number, part: 'leg' | 'whole' = 'leg', asked = { n: 0 }) => { const m = cruise(at), marks = [...m.marks]; Object.assign(marks, { filter: (f: never) => { asked.n++; return Array.prototype.filter.call(marks, f); } }); return { ...m, marks, camera: { from, to, rise: 0.75, part } } as LinePicture; };
+const run = (c: ReturnType<typeof clocked>, draws = () => {}) => { let ms = 0; for (; c.waits() && ms < 5000; ms += 20) { c.tick(20); draws(); } return ms; };
+
+test('another leg is one soft move, out to the whole flight a slower one, and the first picture of a page is where it belongs', () => {
+  const c = clocked(), more = (stage: string) => ({ clock: c.clock, moment: at(stage) }), { place, again } = draw(line(onLeg(4.3, 1, 4.4), more('a'))), end = (m: LinePicture) => planeAt(draw(line(m, { still: true })).place);
+  assert.deepEqual([planeAt(place), c.asked()], [end(onLeg(4.3, 1, 4.4)), 0]);
+  again(line(onLeg(4.5, 4.4, 8.2), more('a')));
+  const from = planeAt(place), x: number[] = [];
+  const near = (ms: number, is: number) => assert.ok(Math.abs(ms - is) <= 80, `${ms} for ${is}`);
+  near(run(c, () => { x.push(planeAt(place)); }), MOVE);
+  const steps = x.map((at, i) => Math.abs(at - (x[i - 1] ?? from))), most = Math.max(...steps);
+  assert.ok(steps[2] < most / 3 && steps.at(-1)! < most / 3, 'soft at both ends');
+  assert.equal(planeAt(place), end(onLeg(4.5, 4.4, 8.2)));
+  again(line(onLeg(13.9, -1.3, 14.3, 'whole'), more('b')));
+  near(run(c), WIDE);
+});
+
+test('the places are worked out once for a leg and once for a reading, never on the way, and at rest no frame is asked for', () => {
+  const c = clocked(), asked = { n: 0 }, more = (stage: string) => ({ clock: c.clock, moment: at(stage) }), { again } = draw(line(onLeg(4.3, 1, 4.4, 'leg', asked), more('a')));
+  again(line(onLeg(4.5, 4.4, 8.2, 'leg', asked), more('b')));
+  const before = asked.n;
+  run(c);
+  assert.equal(asked.n, before);
+  again(line(onLeg(4.6, 4.4, 8.2, 'leg', asked), more('b')));
+  const reading = asked.n, frames = c.asked();
+  run(c);
+  assert.deepEqual([asked.n, c.waits()], [reading, false]);
+  assert.ok(c.asked() > frames);
+});
+
+test('on the way to another leg the old names go before the new ones come, a name that stays stays, and a reading does not begin the move again', () => {
+  const c = clocked(), more = (stage: string) => ({ clock: c.clock, moment: at(stage) }), { place, again } = draw(line(onLeg(4.3, 1, 4.4), more('a')));
+  const said = (name: string) => [...place.querySelectorAll('.wl-line-node__word')].filter((e) => e.textContent === name).map((e) => Number(e.getAttribute('opacity') ?? 1));
+  again(line(onLeg(4.5, 4.4, 8.2), more('b')));
+  c.tick(); c.tick(200);
+  assert.ok(said('Take-off')[0] < 1 && said('Take-off')[0] > 0 && !said('Top of descent').some((o) => o > 0), JSON.stringify([said('Take-off'), said('Top of descent')]));
+  const was = planeAt(place);
+  again(line(onLeg(4.52, 4.4, 8.2), more('b')));
+  assert.ok(Math.abs(planeAt(place) - was) < 0.5);
+  c.tick(500);
+  assert.ok(said('Top of descent')[0] > 0 && !said('Take-off').some((o) => o > 0));
+  assert.ok(run(c) < 600);
+  assert.equal(planeAt(place), planeAt(draw(line(onLeg(4.52, 4.4, 8.2), { still: true })).place));
+});
+
 test('the stop behind fills on the way, and there is one of each at the end', () => {
   const c = clocked(), { place, again } = draw(line(cruise(5.4), { clock: c.clock, moment: at('a') })), stop = (state: string) => { const m = cruise(5.4); return { ...m, aircraft: { ...m.aircraft, at: state === 'at' ? 5.4 : 6.4 }, nodes: m.nodes.map((n) => (n.id === 'toc' ? { ...n, state } : n)) } as LinePicture; };
   const seen = () => [...place.querySelectorAll('.wl-line-node')].filter((e) => e.querySelector('text')!.textContent === 'Top of climb').map((e) => [e.getAttribute('data-state'), Number(e.getAttribute('opacity') ?? 1)]);
   again(line(stop('at'), { clock: c.clock, moment: at('a') }));
   again(line(stop('done'), { clock: c.clock, moment: at('b') }));
   c.tick(); c.tick(300);
-  assert.deepEqual(seen(), [['at', 1], ['done', 0]]);
+  assert.deepEqual(seen(), [['at', 1]]);
   c.tick(200);
   const [was, now] = seen();
   assert.ok(Number(was[1]) < 1 && Number(now[1]) > 0 && Math.abs(Number(was[1]) + Number(now[1]) - 1) < 0.001);
@@ -118,7 +164,7 @@ test('a second stage on the way keeps the look a stop had before the first, for 
   again(line(stop('at', 6), { clock: c.clock, moment: at('b') }));
   c.tick(); c.tick(200);
   again(line(stop('done', 6.4), { clock: c.clock, moment: at('c') }));
-  assert.deepEqual(seen(), [['ahead', 1], ['done', 0]]);
+  assert.deepEqual(seen(), [['ahead', 1]]);
 });
 
 test('another window or a page without a stage ends the move: all stands at once where it goes', () => {

@@ -8,7 +8,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { altimeter } from './altimeter.ts';
 import { drawingOf } from './drawing.ts';
-import { gateAt, IN, OUT, takeOffAhead, taxiPlace } from './linePlace.ts';
+import { gateAt, takeOffAhead, taxiPlace } from './linePlace.ts';
 import { onBlocks, timeOf } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { aboutTime, flaps, from, measured, ofPlan, planFigure, planRow, planWeight, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
@@ -51,7 +51,7 @@ export function taxiOut(s: Snapshot, page: Page): StageDrawing {
     ] },
     // In the roll the speed is the large one.
     values: [...(rolls ? [groundSpeed(s, page, 'txo.gs'), runway(s, page)] : [runway(s, page), groundSpeed(s, page, 'txo.gs')]), windOnGround(s, page, 'from'), altimeter(s, page), squawk(s), rolls ? null : takeOffValue(s, page)],
-    place, shape: { camera: OUT, own: waits ? 'off' : there ? 'to' : 'taxiOut', ground: true, along: runwayDeg(name) },
+    place, shape: { own: waits ? 'off' : there ? 'to' : 'taxiOut', ground: true, along: runwayDeg(name) },
   });
 }
 
@@ -102,6 +102,6 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   return drawingOf(s, page, {
     says: [stays ? { tone: 'turn', icon: 'stage-on-stand', text: stays.slice(0, first), second: stays.slice(first + 1) } : rolls ? (another ? { tone: 'plain', icon: 'landing', text: another } : null) : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.', ...(another && { second: another }) }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
     values: [onBlocks(s, page, { title: 'On blocks', rows: [...ofPlan(s), aboutTime("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
-    place, shape: { camera: IN, own: rolls ? 'ld' : place.at === gateAt.on ? 'on' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
+    place, shape: { own: rolls ? 'ld' : place.at === gateAt.on ? 'on' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
   });
 }

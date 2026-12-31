@@ -84,7 +84,6 @@
   "wx.brief",
   "wx.city",
   "wx.cloud",
-  "wx.fog",
   "wx.light.arr",
   "wx.light.dep",
   "wx.metar",
@@ -121,8 +120,8 @@
   "": []
  },
  "scenes": {
-  "pc": 251,
-  "device": 241,
+  "pc": 239,
+  "device": 229,
   "book": 0
  }
 }

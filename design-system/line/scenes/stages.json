@@ -6405,9 +6405,10 @@
     "dim": false
    },
    "camera": {
-    "from": -1.4,
-    "to": 3,
-    "rise": 0.75
+    "from": 0,
+    "to": 2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -7427,9 +7428,10 @@
     "dim": false
    },
    "camera": {
-    "from": -1.4,
-    "to": 3,
-    "rise": 0.75
+    "from": 0,
+    "to": 2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -8494,9 +8496,10 @@
     "dim": false
    },
    "camera": {
-    "from": -0.2,
-    "to": 7,
-    "rise": 0.75
+    "from": 2,
+    "to": 5.4,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -9537,9 +9540,10 @@
     "dim": false
    },
    "camera": {
-    "from": -1.4,
-    "to": 3,
-    "rise": 0.75
+    "from": 0,
+    "to": 2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -10559,9 +10563,10 @@
     "dim": false
    },
    "camera": {
-    "from": -1.4,
-    "to": 3,
-    "rise": 0.75
+    "from": 0,
+    "to": 2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -11571,9 +11576,10 @@
     "dim": false
    },
    "camera": {
-    "from": -1.4,
-    "to": 3,
-    "rise": 0.75
+    "from": 0,
+    "to": 2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -12442,7 +12448,7 @@
      0
     ],
     [
-     4.15,
+     6.4,
      0
     ]
    ],
@@ -12458,7 +12464,7 @@
     },
     {
      "from": 2.55,
-     "to": 4.15,
+     "to": 6.4,
      "kind": "aheadUnknown",
      "label": null
     }
@@ -12472,14 +12478,10 @@
     "dim": false
    },
    "camera": {
-    "from": -1.4,
-    "to": 5.9,
+    "from": 2,
+    "to": 4.2,
     "rise": 0.75,
-    "near": {
-     "from": -0.2999999999999998,
-     "to": 4,
-     "rise": 0.75
-    }
+    "part": "leg"
    },
    "branches": [],
    "words": {
@@ -13592,14 +13594,10 @@
     "dim": false
    },
    "camera": {
-    "from": 1.7000000000000002,
-    "to": 10.4,
+    "from": 4.2,
+    "to": 6.4,
     "rise": 0.75,
-    "near": {
-     "from": 3.7,
-     "to": 8.200000000000001,
-     "rise": 0.75
-    }
+    "part": "leg"
    },
    "branches": [],
    "words": {
@@ -14521,7 +14519,7 @@
      0
     ],
     [
-     6,
+     6.4,
      0
     ]
    ],
@@ -14545,14 +14543,10 @@
     "dim": false
    },
    "camera": {
-    "from": -1.5,
-    "to": 5.9,
+    "from": 2,
+    "to": 4.4,
     "rise": 0.75,
-    "near": {
-     "from": 1.2,
-     "to": 5.2,
-     "rise": 0.75
-    }
+    "part": "leg"
    },
    "branches": [],
    "words": {
@@ -15621,9 +15615,10 @@
     "dim": false
    },
    "camera": {
-    "from": 8.7,
-    "to": 16.5,
-    "rise": 0.75
+    "from": 9.2,
+    "to": 12.5,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -16645,9 +16640,10 @@
     "dim": false
    },
    "camera": {
-    "from": 8.7,
-    "to": 16.5,
-    "rise": 0.75
+    "from": 9.2,
+    "to": 12.5,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -17627,9 +17623,10 @@
     "dim": false
    },
    "camera": {
-    "from": 11.5,
-    "to": 15.9,
-    "rise": 0.75
+    "from": 12.5,
+    "to": 15.5,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -18685,9 +18682,10 @@
     "dim": false
    },
    "camera": {
-    "from": 8.7,
-    "to": 16.5,
-    "rise": 0.75
+    "from": 9.2,
+    "to": 12.5,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -19791,9 +19789,10 @@
     "dim": false
    },
    "camera": {
-    "from": -0.2,
-    "to": 7,
-    "rise": 0.75
+    "from": 2,
+    "to": 5.4,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -20946,9 +20945,11 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg",
+    "needs": 7.4496404248833175
    },
    "words": {
     "states": {
@@ -21211,23 +21212,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -21946,14 +21931,10 @@
     "dim": false
    },
    "camera": {
-    "from": 8.1,
-    "to": 19.3,
+    "from": 11.6,
+    "to": 15.899999999999999,
     "rise": 0.75,
-    "near": {
-     "from": 10.5,
-     "to": 16.7,
-     "rise": 0.75
-    }
+    "part": "leg"
    },
    "branches": [
     {

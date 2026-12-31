@@ -9,7 +9,7 @@ import { silence } from '../testing/missingViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { around, rejected, returned, stageViews } from '../testing/stageViews.ts';
 import { live } from '../wire/select.ts';
-import { drawnOf, forWidth, layoutOf, viewOf, type LinePicture } from '../ui/line/geometry.ts';
+import { drawnOf, layoutOf, viewOf, type LinePicture } from '../ui/line/geometry.ts';
 import { drawnAt, type Fork, type Leaves } from './fork.ts';
 import { pathOf } from './debrief/path.ts';
 import { interruptedOf } from './interrupted.ts';
@@ -33,9 +33,9 @@ const round = (n: number, s = stageViews.stages.approach()[0]): Snapshot => { ar
 const gone = (airport: string): Snapshot => { const s = stageViews.stages.taxiIn()[0]; s.flight!.keptPlaces = [{ stage: 'taxiIn', at: s.flight!.figures.landedAt, name: 'Runway 16', airport, rollBegan: null }]; Object.assign(s.flight!.place!, { toGoNm: 120 }); return s; };
 const ids = (p: Pick<LinePicture, 'nodes'>) => p.nodes.map((n) => n.id);
 /** What a page of this width draws: no two boxes meet, and each stop stands once. */
-function layouts(told: ReturnType<typeof drawn>) {
+function layouts(p: ReturnType<typeof drawn>) {
   return SIZES.map(([width, height]) => {
-    const p = forWidth(told, width), now = drawnOf(p), all = layoutOf(p, now, viewOf(p, now, { width, height, edge: width < 600 ? 18 : 40 }));
+    const now = drawnOf(p), all = layoutOf(p, now, viewOf(p, now, { width, height, edge: width < 600 ? 18 : 40 }));
     all.taken.forEach((a, i) => all.taken.slice(i + 1).forEach((b) => assert.ok(!(a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom), `names meet at ${width}`)));
     assert.ok(!all.stops.some((x) => x.faint && x.look === 'words'), 'a stop of the plan has its mark');
     return all.stops.filter((x) => x.look !== 'dot').map((x) => x.stop.id);

@@ -33,10 +33,10 @@ function offBlocks(s: Snapshot): StageValue | null {
 }
 
 export function untold(s: Snapshot, page: Page): StageDrawing {
-  const off = live.sim(s) === 'off', { camera, at, ground } = lastStage(live.stages(s)?.at(-1)?.id), last = page.last?.flight === live.flightId(s) ? page.last : null, why = cantTellReason(s);
+  const off = live.sim(s) === 'off', { at, ground } = lastStage(live.stages(s)?.at(-1)?.id), last = page.last?.flight === live.flightId(s) ? page.last : null, why = cantTellReason(s);
   const says: StageSentence = off ? { tone: 'plain', icon: 'plug', text: 'Sim not connected.' } : { tone: 'plain', icon: 'info', text: why };
   const d = drawingOf(s, page, {
-    says: [says], none: NO_LEVEL, place: { at: last?.at ?? at, placed: false }, shape: { camera, ground, along: null },
+    says: [says], none: NO_LEVEL, place: { at: last?.at ?? at, placed: false }, shape: { ground, along: null },
     list: { title: 'Flight', rows: [...simState(s), row('more.why', 'Stage, not read now', why)] },
     values: off ? [way(s), offBlocks(s)] : [level(s, page), groundSpeed(s, page), wind(s, page)],
   });

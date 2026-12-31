@@ -731,9 +731,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -993,23 +994,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -1852,9 +1837,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -2115,23 +2101,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -2944,9 +2914,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -3209,23 +3180,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -4038,9 +3993,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -4303,23 +4259,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -5188,9 +5128,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -5453,23 +5394,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -6331,9 +6256,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -6596,23 +6522,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -7469,9 +7379,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -7734,23 +7645,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -8606,9 +8501,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -8870,23 +8766,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -9743,9 +9623,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -10008,23 +9889,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -10893,9 +10758,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -11158,23 +11024,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -12033,9 +11883,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -12298,23 +12149,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -13174,9 +13009,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -13438,23 +13274,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -14322,9 +14142,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -14586,23 +14407,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -15476,9 +15281,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -15740,23 +15546,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -16632,9 +16422,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -16896,23 +16687,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -17774,9 +17549,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -18038,23 +17814,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -18951,9 +18711,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -19215,23 +18976,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -21072,9 +20817,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -21337,23 +21083,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -22175,9 +21905,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -22439,23 +22170,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -23278,9 +22993,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -23542,23 +23258,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -24392,9 +24092,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -24657,23 +24358,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -25453,9 +25138,10 @@
     "dim": false
    },
    "camera": {
-    "from": 8.7,
-    "to": 16.5,
-    "rise": 0.75
+    "from": 9.2,
+    "to": 12.5,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -26413,9 +26099,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {

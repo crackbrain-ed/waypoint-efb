@@ -705,9 +705,10 @@
     "dim": false
    },
    "camera": {
-    "from": -0.2,
-    "to": 7,
-    "rise": 0.75
+    "from": 2,
+    "to": 5.4,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -1831,9 +1832,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5,
-    "to": 12.9,
-    "rise": 0.75
+    "from": 5.4,
+    "to": 9.2,
+    "rise": 0.75,
+    "part": "leg"
    },
    "words": {
     "states": {
@@ -2092,23 +2094,7 @@
      "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
@@ -2698,14 +2684,10 @@
     "dim": false
    },
    "camera": {
-    "from": -0.5930612244897953,
-    "to": 10.706938775510205,
+    "from": 3.7069387755102046,
+    "to": 7.106938775510205,
     "rise": 0.75,
-    "near": {
-     "from": 2.1069387755102045,
-     "to": 8.106938775510205,
-     "rise": 0.75
-    }
+    "part": "leg"
    },
    "branches": [
     {
@@ -2928,22 +2910,7 @@
      "sent": "XEXA 100950Z 25008KT 9999 -RA FEW012 BKN025 07/04 Q1009",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "few",
-        "baseFt": 1200
-       },
-       {
-        "cover": "broken",
-        "baseFt": 2500
-       }
-      ],
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXA",
       "rows": [
@@ -3578,14 +3545,10 @@
     "dim": false
    },
    "camera": {
-    "from": 2.5125252525252524,
-    "to": 13.812525252525251,
+    "from": 6.812525252525252,
+    "to": 10.212525252525252,
     "rise": 0.75,
-    "near": {
-     "from": 5.212525252525252,
-     "to": 11.212525252525253,
-     "rise": 0.75
-    }
+    "part": "leg"
    },
    "branches": [
     {
@@ -3873,22 +3836,7 @@
      "sent": "XEXC 100950Z 25008KT 9999 -RA FEW012 BKN025 07/04 Q1009",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "few",
-        "baseFt": 1200
-       },
-       {
-        "cover": "broken",
-        "baseFt": 2500
-       }
-      ],
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXC",
       "rows": [
@@ -4588,14 +4536,10 @@
     "dim": false
    },
    "camera": {
-    "from": 5.80655172413793,
-    "to": 17.10655172413793,
+    "from": 10.10655172413793,
+    "to": 13.50655172413793,
     "rise": 0.75,
-    "near": {
-     "from": 8.50655172413793,
-     "to": 14.50655172413793,
-     "rise": 0.75
-    }
+    "part": "leg"
    },
    "branches": [
     {
