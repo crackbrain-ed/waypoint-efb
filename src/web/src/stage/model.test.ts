@@ -46,7 +46,7 @@ test('cruise on the network is the drawing\'s: its values in their order, its se
 });
 
 test('while slew is on the page says that no stage is judged, under what is more urgent', () => {
-  const on = (state: Value['state'], value: boolean) => (s: Snapshot) => { s.values.slew = { value, at: s.now, state }; }, SAID = 'Slew is on. Stages are not judged.';
+  const on = (state: Value['state'], value: boolean) => (s: Snapshot) => { s.values.slew = { value, at: s.now, state }; }, SAID = 'Slew is on. Phases are not judged.';
   assert.equal(cruise(on('ok', true), here, 'cruise').sentence!.text, SAID);
   assert.deepEqual([cruise(on('ok', true)).sentence!.tone, cruise(on('ok', true)).sentence!.second], ['caution', SAID]);
   for (const s of [on('ok', false), on('stale', true)]) assert.equal(cruise(s, here, 'cruise').sentence, null);

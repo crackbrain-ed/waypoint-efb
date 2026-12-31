@@ -19,7 +19,7 @@ test('what is known: when, why, the last values as old ones, and the line where 
   assert.deepEqual(d.values.map((v) => [v.wire, v.figure, v.state]), [['int.level', 'FL250', 'stale'], ['int.heading', '090°', 'stale'], ['int.speed', '420', 'stale']]);
   assert.equal(d.values[0].under!.text, 'at S35°00.0′ W023°08.2′');
   assert.deepEqual([d.picture.model.aircraft.placed, d.picture.model.aircraft.dim, d.picture.model.nodes.every((n) => n.state === 'done')], [false, true, true]);
-  assert.deepEqual(d.list.rows.map((r) => [r.label, r.text]).slice(0, 2), [['Recorded', 'Off blocks 10:03Z to 10:24Z'], ['Stages', 'Prepare to Cruise']]);
+  assert.deepEqual(d.list.rows.map((r) => [r.label, r.text]).slice(0, 2), [['Recorded', 'Off blocks 10:03Z to 10:24Z'], ['Phases', 'Prepare to Cruise']]);
   assert.ok(d.list.rows.some((r) => r.text === 'The sim keeps no flight in progress'));
 });
 

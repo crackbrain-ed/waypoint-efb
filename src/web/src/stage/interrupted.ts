@@ -76,7 +76,7 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
   if (!i || !flight || !asked || !interrupted(s)) return null;
   const at = formatTime(i.at), started = formatTime(live.startedAt(s)!), position = lastPosition(s), args = { flight, question: i }, [what, why] = cannotTell[i.cause], before = i.stageBefore && stageName(i.stageBefore);
   const list: StageList = { title: 'What wayPoint knows', rows: [
-    row('int.board', 'Recorded', i.offBlocksAt ? `Off blocks ${formatTime(i.offBlocksAt)} to ${at}` : `${started} to ${at}`), row('int.board', 'Stages', stagesFlown(i)),
+    row('int.board', 'Recorded', i.offBlocksAt ? `Off blocks ${formatTime(i.offBlocksAt)} to ${at}` : `${started} to ${at}`), row('int.board', 'Phases', stagesFlown(i)),
     ...(i.lastSeen ? [row('int.board', 'Last seen', formatTime(i.lastSeen.at))] : []), ...(i.recordingSince ? [row('int.board', 'Tracking again', `Since ${formatTime(i.recordingSince)}`)] : []), ...flownSoFar(s, i),
     row('int.board', what, why), row('int.board', 'Resume flight', resumeNote(i)),
   ] };
@@ -99,7 +99,7 @@ export function interruptedOf(s: Snapshot, page: Page): InterruptedDrawing | nul
       args, title: 'End this flight as incomplete?', keep: 'Keep the flight', go: 'End as incomplete',
       text: `The flight is kept as incomplete, with what was recorded from ${started} to ${at}. You can't resume it afterwards.`,
       limits: [
-        { icon: 'record', head: 'Kept:', text: `track, times and stages${before ? ` up to ${before}` : ''}.` },
+        { icon: 'record', head: 'Kept:', text: `track, times and phases${before ? ` up to ${before}` : ''}.` },
         { icon: 'minus', head: 'Not there:', text: i.landedAt ? 'the rest of the flight, and so no score.' : 'a landing, the rest of the flight, and so no score.' },
         ...asked.consequences.map((text) => ({ icon: 'info', text })),
       ],

@@ -1015,7 +1015,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Descent"
      },
      {
@@ -1047,7 +1047,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
+     "words": "Time 08:39Z. Phase Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -2452,7 +2452,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Services at the stand"
      },
      {
@@ -2482,7 +2482,7 @@
      "to": 185,
      "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
+     "words": "Time 06:32Z. Phase Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "presses": {
@@ -3886,7 +3886,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Landing"
      },
      {
@@ -3917,7 +3917,7 @@
      "to": 166,
      "now": 160,
      "name": "The minutes of this flight",
-     "words": "Time 08:40Z. Stage Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
+     "words": "Time 08:40Z. Phase Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -5151,7 +5151,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Services at the stand"
      },
      {
@@ -5181,7 +5181,7 @@
      "to": 185,
      "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
+     "words": "Time 06:32Z. Phase Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "presses": {
@@ -6184,7 +6184,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Services at the stand"
      },
      {
@@ -6214,7 +6214,7 @@
      "to": 185,
      "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
+     "words": "Time 06:32Z. Phase Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "presses": {
@@ -7259,7 +7259,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Services at the stand"
      },
      {
@@ -7289,7 +7289,7 @@
      "to": 185,
      "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
+     "words": "Time 06:32Z. Phase Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "presses": {
@@ -8700,7 +8700,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Descent"
      },
      {
@@ -8732,7 +8732,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
+     "words": "Time 08:39Z. Phase Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -10165,7 +10165,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Approach"
      },
      {
@@ -10197,7 +10197,7 @@
      "to": 166,
      "now": 158,
      "name": "The minutes of this flight",
-     "words": "Time 08:38Z. Stage Approach. Height about 1,200 ft, above sea level, 700 ft above the field. Over the ground 168 kt. Wind 8 kt ahead, 8 kt from the right, told 18 kt ahead. ATC where you were XEXA_TWR"
+     "words": "Time 08:38Z. Phase Approach. Height about 1,200 ft, above sea level, 700 ft above the field. Over the ground 168 kt. Wind 8 kt ahead, 8 kt from the right, told 18 kt ahead. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -11602,7 +11602,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Landing"
      },
      {
@@ -11633,7 +11633,7 @@
      "to": 166,
      "now": 160,
      "name": "The minutes of this flight",
-     "words": "Time 08:40Z. Stage Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
+     "words": "Time 08:40Z. Phase Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -13038,7 +13038,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Landing"
      },
      {
@@ -13069,7 +13069,7 @@
      "to": 166,
      "now": 160,
      "name": "The minutes of this flight",
-     "words": "Time 08:40Z. Stage Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
+     "words": "Time 08:40Z. Phase Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -14102,7 +14102,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Landing"
      },
      {
@@ -14133,7 +14133,7 @@
      "to": 185,
      "now": 179,
      "name": "The minutes of this flight",
-     "words": "Time 08:59Z. Stage Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
+     "words": "Time 08:59Z. Phase Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -15291,7 +15291,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Landing"
      },
      {
@@ -15322,7 +15322,7 @@
      "to": 166,
      "now": 160,
      "name": "The minutes of this flight",
-     "words": "Time 08:40Z. Stage Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
+     "words": "Time 08:40Z. Phase Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -16726,7 +16726,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Landing"
      },
      {
@@ -16757,7 +16757,7 @@
      "to": 185,
      "now": 179,
      "name": "The minutes of this flight",
-     "words": "Time 08:59Z. Stage Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
+     "words": "Time 08:59Z. Phase Landing. Height on the ground. Over the ground 14 kt. Wind 8 kt ahead, 9 kt from the right, at the touchdown. ATC where you were XEXA_TWR"
     }
    },
    "presses": {
@@ -17931,7 +17931,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Descent"
      },
      {
@@ -17963,7 +17963,7 @@
      "to": 185,
      "now": 159,
      "name": "The minutes of this flight",
-     "words": "Time 08:39Z. Stage Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
+     "words": "Time 08:39Z. Phase Descent. Height about 36,500 ft, above sea level. Over the ground 420 kt. Wind 14 kt ahead, 7 kt from the left, told 18 kt ahead. ATC where you were none online"
     }
    },
    "presses": {
@@ -20271,7 +20271,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Taxi out"
      },
      {
@@ -20301,7 +20301,7 @@
      "to": 185,
      "now": 71,
      "name": "The minutes of this flight",
-     "words": "Time 07:11Z. Stage Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
+     "words": "Time 07:11Z. Phase Taxi out. Height on the ground. Over the ground 14 kt. Wind on the ground. ATC where you were Example Tower"
     }
    },
    "inside": {
@@ -21749,7 +21749,7 @@
      },
      {
       "id": "stage",
-      "name": "Stage",
+      "name": "Phase",
       "text": "Services at the stand"
      },
      {
@@ -21779,7 +21779,7 @@
      "to": 185,
      "now": 32,
      "name": "The minutes of this flight",
-     "words": "Time 06:32Z. Stage Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
+     "words": "Time 06:32Z. Phase Services at the stand. Height on the ground. Over the ground standing. Wind on the ground. ATC where you were not recorded"
     }
    },
    "inside": {

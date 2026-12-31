@@ -203,7 +203,7 @@ test('what goes and what stays is said as today', async () => {
     pressed.end();
   }
   const ends = await asked(booked(), 'more.end');
-  assert.match(said(), /Kept: track, times and stages since \d\d:\d\dZ\./);
+  assert.match(said(), /Kept: track, times and phases since \d\d:\d\dZ\./);
   assert.match(said(), /MSFS, vPilot and Pegasus\. wayPoint presses nothing there/);
   ends.end();
 });

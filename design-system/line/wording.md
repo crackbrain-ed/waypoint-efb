@@ -16,13 +16,13 @@ Where a fact stands. If it fits two places, the higher one keeps it.
 
 | Place | It says | It never says |
 |---|---|---|
-| Large word and figures on top | the stage and the values of now | what is being done |
+| Large word and figures on top | the phase and the values of now | what is being done |
 | The sentence | what is going on, or what the pilot must do | a figure or a state that stands elsewhere |
 | The line | where the flight is, what is behind and ahead | a value that stands on top |
 | Rows under a stop | the parts, with a sign for each state | the state in words, unless no sign can tell it |
 | An opened value | what explains it: from the plan, an estimate, old, a warning | what its name says already |
 
-A stage has one sentence. Of several, the most urgent is said: a fault, your turn, a caution, what is at work, then a plain fact. With nothing to say there is none.
+A phase has one sentence. Of several, the most urgent is said: a fault, your turn, a caution, what is at work, then a plain fact. With nothing to say there is none.
 
 **Four exceptions.** The sentence may name one of the rows ("vPilot is starting." above the row "vPilot"). A report that is read as a whole, such as an airport's weather, keeps its values. A warning, and what a press will do, may be said again where the pilot acts. Read aloud, every sign has its words.
 
@@ -132,7 +132,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 
 | Act | Button | While it runs | Result |
 |---|---|---|---|
-| Begin the evening | Dispatch | the step at work | the stage |
+| Begin the evening | Dispatch | the step at work | the phase |
 | Book | Book it for me | Booking your flight | Booked |
 | Generate the plan | Generate it in SimBrief | Generating your plan | Plan read, made 10:00Z |
 | File the plan | File it myself | Filing your flight plan | Filed FL250 |
@@ -192,6 +192,7 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | Press I've booked it | come back and press | the pilot was in another product |
 | wayPoint books nothing | only looks for the booking | beside the button "Look for the booking" |
 | Forecast | expected: | what a forecast says |
+| phase | stage, stages | a part of a flight, such as the climb. Never "leg" either: a leg is a flight from one airport to the next |
 
 These depend on the meaning, so the reviewer holds them.
 

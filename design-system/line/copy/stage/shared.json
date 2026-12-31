@@ -119,7 +119,7 @@
   "This page is not loaded yet.",
   "This part can't be shown.",
   "Sim paused.",
-  "Slew is on. Stages are not judged.",
+  "Slew is on. Phases are not judged.",
   "sim rate",
   "Sim paused. The values are {age}.",
   "wayPoint isn't answering. The values were read at {time}.",
