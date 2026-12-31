@@ -50,13 +50,15 @@ public sealed partial class FlightSession
 
     private bool RaisesNothing(DateTimeOffset now)
     {
-        if (IsCritical(now)) return true;
+        if (IsCritical(now) || EmergencyOn) return true;
         // On the ground again the go-around is over, and what comes at the stand has its time.
         if (_runwayLeft || _detector?.Stage == FlightStage.OnStand) return false;
-        return AfterRejected(now) || (_flight is { } flight && Lately(WentAroundAt(flight), now));
+        return AfterRejected(now) || AfterEmergency(now) || (_flight is { } flight && Lately(WentAroundAt(flight), now));
     }
 
     private bool AfterRejected(DateTimeOffset now) => Lately(_flight?.State.Detector.RejectedAt, now);
+
+    private bool AfterEmergency(DateTimeOffset now) => Lately(LastEmergency(_flight)?.To, now);
 
     private static bool Lately(DateTimeOffset? at, DateTimeOffset now) => now >= at && now - at < CriticalPhase.After;
 

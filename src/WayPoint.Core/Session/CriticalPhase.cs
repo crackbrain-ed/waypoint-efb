@@ -10,7 +10,7 @@ namespace WayPoint.Core.Session;
 public static class CriticalPhase
 {
     public const double HighFt = 10_000;
-    /// <summary>After a rejected take-off, and after a go-around.</summary>
+    /// <summary>After a rejected take-off, a go-around and an emergency.</summary>
     public static readonly TimeSpan After = TimeSpan.FromMinutes(5);
     /// <summary>The longest it is held on to while the stage, the height or the speed can't be read, or the sim is silent.</summary>
     public static readonly TimeSpan UnsureFor = TimeSpan.FromMinutes(5);

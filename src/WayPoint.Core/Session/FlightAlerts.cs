@@ -47,7 +47,8 @@ public sealed class FlightAlerts
 
     /// <summary>In the order they are told, by kind and the newest first. Null without any.</summary>
     /// <param name="quiet">A critical phase: the others wait. Of those still held afterwards the newest of each kind is told, and the older ones go.</param>
-    public IReadOnlyList<FlightAlert>? View(bool quiet)
+    /// <param name="all">An emergency: also those wait that a critical phase lets through, and each of them is told after it.</param>
+    public IReadOnlyList<FlightAlert>? View(bool quiet, bool all = false)
     {
         if (quiet) _waited.UnionWith(_held.Where(a => !a.Loud && !a.OnPage && !_told.Contains(a.Id)).Select(a => a.Id));
         else if (_waited.Count > 0)
@@ -56,6 +57,7 @@ public sealed class FlightAlerts
             _held.RemoveAll(older.Contains);
             _waited.Clear();
         }
+        if (all) return null;
         var now = _held.Where(a => a.Loud || a.OnPage || !quiet || _told.Contains(a.Id)).OrderBy(a => a.Kind).ThenByDescending(a => a.At).ToList();
         _told.UnionWith(now.Select(a => a.Id));
         return now.Count > 0 ? now : null;

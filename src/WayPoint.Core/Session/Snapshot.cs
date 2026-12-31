@@ -286,9 +286,15 @@ public sealed record FlightView(
     /// <summary>A critical phase of an active flight: no ask is raised or shown but a sign-in or a security check, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
+    /// <summary>The emergency that is on; null otherwise. Every ask, countdown and notification waits for its end.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EmergencyView? Emergency { get; init; }
     /// <summary>It is quiet as the minutes after a rejected take-off still run.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool AfterRejected { get; init; }
+    /// <summary>The same after an emergency.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AfterEmergency { get; init; }
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }
@@ -400,10 +406,27 @@ public sealed record DebriefView(
     /// <summary>The take-offs that were rejected, oldest first; null without one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<RejectedView>? Rejected { get; init; }
+    /// <summary>The flight's emergencies, oldest first; null without one. A fact alone: no value and no note is made of it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<EmergencySpan>? Emergencies { get; init; }
     /// <summary>As <see cref="FlightView.KeptPlaces"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<KeptPlaceView>? KeptPlaces { get; init; }
 }
+
+/// <param name="Nearest">Nearest first, each with its longest runway. None is told as suitable: what the type needs is not known.</param>
+/// <param name="None">noPlace, noList or noneNear where there is nothing to tell.</param>
+public sealed record EmergencyView(DateTimeOffset From, EmergencyBy By, IReadOnlyList<NearAirport> Nearest, string? None);
+
+/// <param name="Runway">Both ends of the longest one, "16/34"; null where no length is known.</param>
+/// <param name="Wind">Null without a report that says when it was made.</param>
+public sealed record NearAirport(string Icao, string? Name, double Nm, string? Runway, double? LengthFt, NearWind? Wind);
+
+/// <param name="FromDeg">Null for a calm or variable wind.</param>
+public sealed record NearWind(int? FromDeg, int Kt, int? GustKt, DateTimeOffset At);
+
+/// <param name="To">Null where its end was not seen.</param>
+public sealed record EmergencySpan(DateTimeOffset From, DateTimeOffset? To, EmergencyBy By);
 
 /// <param name="At">When the aircraft was slow again.</param>
 /// <param name="TopKt">Null unless the whole roll was read.</param>

@@ -389,6 +389,7 @@ elevation
 else
 elsewhere
 email
+emergency
 empty
 enabled
 end

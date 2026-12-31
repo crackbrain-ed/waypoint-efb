@@ -17,7 +17,7 @@ public enum CommandResult
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff, PluginOff, FilingOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
-    PlanUnread, OpenedJustNow, UnknownAnswer, AnswerNotYet, UnknownType, UnknownCount, UnknownSet, UnknownChoice, OtherHasHand, HandBusy, HandSilent,
+    PlanUnread, OpenedJustNow, UnknownAnswer, AnswerNotYet, UnknownType, UnknownCount, UnknownSet, UnknownChoice, OtherHasHand, HandBusy, HandSilent, NoEmergency, HeldByEmergency,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -541,6 +541,12 @@ public sealed partial class FlightSession
     /// <summary>A report still open stays the pilot's, as the reminder on Fly.</summary>
     private void PutDown(StoredFlight flight, DateTimeOffset now)
     {
+        if (EmergencyOn)
+        {
+            CloseEmergency(flight, now);
+            _recorder.Touch();
+            _recorder.Flush(now);
+        }
         LeaveReport(now);
         ForgetFlown();
         _doneId = flight.Id;
@@ -617,13 +623,14 @@ public sealed partial class FlightSession
         else
         {
             var parked = StaysOpen(flight) ? flight.State.End : null;
+            var emergencies = flight.State.Emergencies;
             if (Plan is { } its) SeeReport(flight, its, now);
             if (parked is not null) Finish(flight, FlightStatus.Completed, ParkedAt(flight) ?? now, EndJudge.Confirmed(parked));
             else Finish(flight, FlightStatus.Incomplete, now, EndJudge.Stopped(EndFactsOf(flight, Plan?.Picked, LandedOn(flight))));
             _recorder.Touch();
             if (!_recorder.Flush(now))
             {
-                (flight.Status, flight.EndedAt, flight.State.End) = (FlightStatus.Open, null, parked);
+                (flight.Status, flight.EndedAt, flight.State.End, flight.State.Emergencies) = (FlightStatus.Open, null, parked, emergencies);
                 _recorder.Touch();
                 return CommandResult.StoreUnavailable;
             }
@@ -1309,6 +1316,7 @@ public sealed partial class FlightSession
         RetryReadBack(now);
         LateArrival(now);
         EndOverdue(now);
+        FollowEmergency(now);
         JudgeDisconnect(now);
         KeepEnd(now);
         JudgeOnStand(now);
@@ -1531,7 +1539,7 @@ public sealed partial class FlightSession
                 Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown,
                 SilentInAir = flight.State.SilentInAir, SimStartedAt = flight.State.SimStartedAt, TrackedBefore = flight.State.TrackedBefore, Starts = flight.State.Starts,
                 Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
-                ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom, FirstLanding = flight.State.FirstLanding,
+                ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom, FirstLanding = flight.State.FirstLanding, Emergencies = flight.State.Emergencies,
                 Places = PlacesOf(flight, own),
             },
         };
@@ -1900,7 +1908,8 @@ public sealed partial class FlightSession
         }
         var figures = _figures ?? FlightFigures.Unreadable;
         var interruption = flight.Status == FlightStatus.Interrupted ? Interrupted(flight, now) : null;
-        var quiet = flight is { Status: FlightStatus.Open, Active: true } && RaisesNothing(now);
+        var emergency = EmergencyOf(flight, now);
+        var quiet = emergency is not null || flight is { Status: FlightStatus.Open, Active: true } && RaisesNothing(now);
         var view = new FlightView(flight.Id, flight.Status, flight.StartedAt, flight.EndedAt, entries, interruption,
             Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
@@ -1909,8 +1918,9 @@ public sealed partial class FlightSession
             CanCancel = CanCancel(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
-            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), StaysOpen = StaysOpenLine(flight),
-            Alerts = Alerts.View(quiet),
+            Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight),
+            Emergency = emergency,
+            Alerts = Alerts.View(quiet, all: emergency is not null),
             Messages = _messages.View(),
             OffSince = _off.View(quiet),
             Altimeter = _altimeter,

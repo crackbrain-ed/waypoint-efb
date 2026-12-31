@@ -35,7 +35,8 @@ public sealed partial class FlightSession
             _sky = null;
             return [];
         }
-        return to is null ? [from] : [from, to];
+        IReadOnlyList<string> ends = to is null ? [from] : [from, to];
+        return EmergencyOn && _nearest is { } near && near.Flight == flight.Id ? [.. ends.Union(near.View.Nearest.Select(a => a.Icao))] : ends;
     }
 
     /// <summary>

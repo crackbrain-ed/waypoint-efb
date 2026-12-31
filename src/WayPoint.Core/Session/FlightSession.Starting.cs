@@ -90,7 +90,7 @@ public sealed partial class FlightSession
     /// </summary>
     public void ReleaseStarts(DateTimeOffset now, TimeSpan elapsed)
     {
-        if (_flight is not { Status: FlightStatus.Open, Start: { } start } || Run is not { Held: true } run || !StartsKnown || _rowsUnread) return;
+        if (EmergencyOn || _flight is not { Status: FlightStatus.Open, Start: { } start } || Run is not { Held: true } run || !StartsKnown || _rowsUnread) return;
         // Nobody waits for a flight of yesterday: only the pilot's word starts its programs.
         if (Old(_flight, now) is { } old)
         {
@@ -196,7 +196,7 @@ public sealed partial class FlightSession
     public (string FlightId, StartEntry Entry)? StartStep(IReadOnlyDictionary<string, bool?> running, IReadOnlySet<string> busy,
         TimeSpan at, TimeSpan elapsed, DateTimeOffset now, IReadOnlySet<string>? busyApps = null, IReadOnlyDictionary<string, bool?>? apps = null)
     {
-        if (_flight is not { Status: FlightStatus.Open } flight || Run is not { } run) return null;
+        if (EmergencyOn || _flight is not { Status: FlightStatus.Open } flight || Run is not { } run) return null;
         foreach (var (tool, value) in running)
         {
             if (busy.Contains(tool)) continue;
@@ -258,7 +258,7 @@ public sealed partial class FlightSession
     public string? StartsFor => _flight is { Status: FlightStatus.Open } flight && Run is not null ? flight.Id : null;
 
     /// <summary>Whether an attempt is still wanted: once it is not, the program must not be started any more.</summary>
-    public bool StillStarting(string flightId, string id) => StartsFor == flightId && Run!.Wants(id);
+    public bool StillStarting(string flightId, string id) => !EmergencyOn && StartsFor == flightId && Run!.Wants(id);
 
     /// <summary>The answer to the one ask for all that is missing.</summary>
     private CommandResult AnswerRest(string id, bool done, DateTimeOffset now)

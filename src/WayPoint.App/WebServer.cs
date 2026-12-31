@@ -442,6 +442,8 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/away/{press}", async (string id, string press) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<AwayPress>(press, true, out var named)
                 ? Answer(await worker.AwayAsync(id, named)) : Refusal(CommandResult.AwayOver));
+        app.MapPost("/api/flights/{id}/emergency/{turn}", async (string id, string turn) => turn is "on" or "off"
+            ? Answer(await worker.EmergencyAsync(id, turn == "on")) : Refusal(CommandResult.NoEmergency));
         app.MapPost("/api/flights/{id}/messages/clear", async (string id) => Answer(await worker.ClearMessagesAsync(id)));
         app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id))).WithMetadata(new OpensWindow());
         InsightsRoutes(app, worker);

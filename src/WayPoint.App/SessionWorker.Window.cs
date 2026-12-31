@@ -152,7 +152,7 @@ public sealed partial class SessionWorker
         /// <summary>On the session's channel.</summary>
         public bool Still(FlightSession session) => Job is { } job && worker._plans?.Setup.Of(Planner).Pilot == Pilot && session.StillPlans(job);
 
-        public bool MayAct => worker._hasHand;
+        public bool MayAct => worker.Acts;
         public bool SwitchedOn => worker._plans?.Setup.Of(Planner).On(SettingUse.MakePlan) == true;
 
         public async Task<bool> MayPressAsync()

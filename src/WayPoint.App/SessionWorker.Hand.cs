@@ -109,9 +109,13 @@ public sealed partial class SessionWorker
         : _tookOver && !_session.DispatchedHere && _session.FlightUnderWay ? "takenInFlight"
         : _handTaken is { } at && _plans!.Hand!.Clock.GetElapsedTime(at) < HandSaid ? "taken" : null);
 
+    /// <summary>Asked before every act, the pilot's and its own.</summary>
+    private bool Acts => _hasHand && !_session.EmergencyOn;
+    private CommandResult? NoAct => !_hasHand ? CommandResult.OtherHasHand : _session.EmergencyOn ? CommandResult.HeldByEmergency : null;
+
     /// <summary>A press that starts, books, files, sends or connects.</summary>
     private Task<(CommandResult, Snapshot)> HandCommand(Func<FlightSession, DateTimeOffset, CommandResult> run) =>
-        Command((s, now) => _hasHand ? run(s, now) : CommandResult.OtherHasHand);
+        Command((s, now) => NoAct ?? run(s, now));
 
     /// <summary>One start that <see cref="_acts"/> counts.</summary>
     private Task Acting(Func<Task> start) => Task.Run(async () =>

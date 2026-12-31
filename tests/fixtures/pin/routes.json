@@ -33,6 +33,7 @@
   "POST /api/flights/{id}/cancel",
   "GET /api/flights/{id}/debrief",
   "POST /api/flights/{id}/done",
+  "POST /api/flights/{id}/emergency/{turn}",
   "POST /api/flights/{id}/end",
   "POST /api/flights/{id}/end-now",
   "POST /api/flights/{id}/filing/open",

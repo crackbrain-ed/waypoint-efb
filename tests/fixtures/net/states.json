@@ -940,6 +940,7 @@
     "WayPoint.Core.Network.StationKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.AtcKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Places.PlaceKind": "a kind of thing that is read or shown, not a state",
+    "WayPoint.Core.Recording.EmergencyBy": "who said that it is an emergency; what waits then is what no press may do, and it adds none",
     "WayPoint.Core.Recording.EventKind": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.StandService": "a kind of thing that is read or shown, not a state",
     "WayPoint.Core.Recording.ServiceSource": "a kind of thing that is read or shown, not a state",
