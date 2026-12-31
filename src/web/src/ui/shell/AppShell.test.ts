@@ -139,3 +139,10 @@ test('the rows of steps: a number for each check size, fewer in a lower window, 
   // The widths are those of the styles.
   for (const width of [700, 900, 1160]) assert.ok(css.includes(`max-width: ${width}px`), String(width));
 });
+
+test('the press for the whole flight is the last of the buttons at one width, and on a phone lies in the row of the airport, a finger high', () => {
+  const { find, place } = draw(h(AppShell, { ...frame, stage: { actions: 'actions ', line: 'line ', look: 'look', foot: 'foot' } }));
+  assert.ok(find('.wl-app-shell__side').textContent === 'actions look' && !place.querySelector('.wl-app-shell__side .wl-app-shell__presses'), 'under the others, where the values need the width');
+  assert.match(styles('__look')['min-width'], /size-hit/);
+  assert.deepEqual([styles('__look', '(max-width: 700px)').position, styles('__airports').position], ['absolute', 'relative']);
+});

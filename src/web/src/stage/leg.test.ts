@@ -8,8 +8,9 @@ import { emergencyViews } from '../testing/emergencyViews.ts';
 import { goes } from '../testing/goingViews.ts';
 import { silence } from '../testing/missingViews.ts';
 import { around, rejected, returned, stageViews } from '../testing/stageViews.ts';
-import { aircraftBox, drawnOf, layoutOf, meet, viewOf, wide } from '../ui/line/geometry.ts';
+import { aircraftBox, drawnOf, layoutOf, meet, viewOf, wholeOf, wide } from '../ui/line/geometry.ts';
 import { pathOf } from './debrief/path.ts';
+import { legTo } from './leg.ts';
 import { remember, stageModel } from './model.ts';
 import { pictureOf } from './picture.ts';
 import type { LastPlace } from './values.ts';
@@ -140,4 +141,22 @@ test('two views never follow each other within half a minute, but for a warning 
   assert.equal(picture(fly, leg).camera.to, 12.5);
   const roll = change(stages.taxiIn()[0], (s) => { s.flight!.ground = { part: 'rollOut', since: null, from: 'movement' }; });
   assert.deepEqual(picture(roll).camera, picture(stages.taxiIn()[0]).camera, 'the landing and the taxi are one leg');
+});
+
+test('a look at the whole flight has every stop of it, on every leg; without a leg there is none', () => {
+  for (const [name, [of]] of Object.entries(legs)) {
+    const p = picture(of()), all = wholeOf(p)!, last = p.nodes.at(-1)!.at, ends = Math.max(last, p.left && !p.left.fades ? p.left.nodes.at(-1)!.at : 0);
+    assert.ok(all.part === 'whole' && all.from < p.start && all.to > last && all.to - ends < 3, `${name}: ${JSON.stringify(all)}`);
+  }
+  for (const s of [stages.stand()[0], cruise.offroute()[0], cruise.free()[0]]) assert.equal(wholeOf(picture(s)), null);
+});
+
+test('after the flight each stop has the leg that ends at it, and the first ones the way to the take-off', () => {
+  const at = (id: string, n: number) => ({ id, at: n }), nodes = [at('gateOut', -1), at('off', 0), at('to', 2), at('toc', 5), at('around1', 8), at('ld', 12), at('on', 15)];
+  const leg = (id: string | null, of = nodes) => { const c = legTo(of, id); return c && [c.from, c.to]; };
+  assert.deepEqual(['gateOut', 'off', 'to', 'toc', 'around1', 'ld', 'on', 'gone', null].map((id) => leg(id)), [[-1, 2], [-1, 2], [0, 2], [2, 5], [5, 8], [8, 12], [12, 15], null, null]);
+  // Back at the stand after a rejected take-off, and off again.
+  const again = [at('standBefore', -1), at('rejected1', 2), at('gateOut', 4.4), at('off', 5.4), at('to', 7.4)];
+  assert.deepEqual(['standBefore', 'rejected1', 'gateOut', 'off', 'to'].map((id) => leg(id, again)), [[-1, 2], [-1, 2], [2, 5.4], [2, 5.4], [5.4, 7.4]]);
+  assert.equal(leg('gateOut', nodes.slice(0, 1)), null);
 });

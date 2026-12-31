@@ -160,6 +160,11 @@ export interface Drawn { at: number; pitch: number; from: number; to: number; ri
 export const drawnOf = ({ aircraft, camera }: LinePicture): Drawn => ({ at: aircraft.at, pitch: heldPitch(aircraft.pitch), from: camera.from, to: camera.to, rise: camera.rise, part: camera.part });
 /** Another part of the line than before is in the picture. */
 export const moves = (was: Drawn, now: Drawn): boolean => was.from !== now.from || was.to !== now.to;
+/** All of a flight that goes on, for a look at it; null where nothing of it is out of the picture. Where nobody knows its end the line leaves the picture. */
+export function wholeOf({ start, nodes, stretches, left, camera }: LinePicture): LinePicture['camera'] | null {
+  const last = nodes.at(-1)?.at ?? start, goes = Math.max(...stretches.map((s) => s.to)), booked = left && !left.fades ? left.nodes.at(-1)?.at ?? 0 : 0, to = goes > last ? goes - 0.5 : Math.max(last + 0.4, booked + 2.1);
+  return camera.part === 'leg' && (camera.from > start || camera.to < last) ? { from: start - 0.3, to, rise: 1.05, part: 'whole' } : null;
+}
 
 const mix = (a: number, b: number, along: number) => (along >= 1 ? b : a + (b - a) * Math.max(0, along));
 /** On the way from one reading to the next, 0 to 1. It ends on the newest and never goes past it. */
@@ -169,11 +174,11 @@ export const between = (was: Drawn, now: Drawn, along: number): Drawn => ({ at: 
 const FAR = 32;
 /**
  * How the aircraft goes to a new reading; null: at once. That is where it can't be placed, as it stands where it is held, and for less than a pixel,
- * on a leg less than two for the larger aircraft, which nobody sees. `turned`: the flight is at another stage. Without that the way back is a correction, and short.
+ * on a leg less than two for the larger aircraft, which nobody sees. `turned`: the flight is at another stage. Without that the way back is a correction, and short. `looks`: only another part of the line is looked at.
  */
-export function paceOf(was: Drawn, now: Drawn, { placed, width, turned = false }: { placed: boolean; width: number; turned?: boolean }): Pace | null {
+export function paceOf(was: Drawn, now: Drawn, { placed, width, turned = false, looks = false }: { placed: boolean; width: number; turned?: boolean; looks?: boolean }): Pace | null {
   if (!placed || width <= 0) return null;
-  if (turned) return { ms: now.part === 'whole' && moves(was, now) ? WIDE : MOVE, soft: true };
+  if (turned) return { ms: now.part === 'whole' && !looks && moves(was, now) ? WIDE : MOVE, soft: true };
   const px = width / (now.to - now.from), far = (now.at - was.at) * px, least = now.part === 'leg' ? 2 : 1;
   if (Math.abs(far) < least && Math.abs(now.from - was.from) * px < 1 && Math.abs(now.to - was.to) * px < 1 && Math.abs(now.pitch - was.pitch) < 0.5 && now.rise === was.rise) return null;
   if (far >= FAR) return { ms: MOVE };
@@ -329,7 +334,7 @@ export function viewOf(p: LinePicture, now: Drawn, size: Size, hanging: Hanging 
 function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge = 0 }: Size, hanging: Hanging | null, ends: Ends | null): View {
   const small = width < SMALL, fade = small ? FADE_SMALL : FADE, first = p.start, last = lastOf(p), leg = now.part === 'leg' ? legIn(p, now, width, edge, last) : null;
   let { from, to } = leg ?? now;
-  const own = leg ? undefined : p.nodes.find((n) => n.id === p.own);
+  const own = leg || now.part === 'whole' ? undefined : p.nodes.find((n) => n.id === p.own);
   if (own) {
     const beside = [p.nodes.filter((n) => n.at < own.at).at(-1), p.nodes.find((n) => n.at > own.at)].filter((n) => n !== undefined);
     // So many places fit, where its words stand clear of those of both neighbours. One that stands alone is in nobody's way.

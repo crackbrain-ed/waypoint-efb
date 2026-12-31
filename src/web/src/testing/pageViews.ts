@@ -230,6 +230,7 @@ export const pageViews: Record<string, Views> = {
     plan: listOf(stages.carried.stand, valueList('std.off')), departure: listOf(stages.carried.stand, '[data-press="wx.more"]'),
     warnings: listOf(stages.carried.warnings, valueList('air.togo')), unread: listOf(stages.carried.unread, valueList('air.togo')),
   },
+  'whole-flight': { cruise: listOf(stages.cruise.flying, '[data-press="line.whole"]'), taxi: listOf(stages.stages.taxiOut, '[data-press="line.whole"]'), stop: () => ({ ...debriefs.done(), opens: ['[data-press="more.stop"][data-stop="on"]'] }) },
   'foot-list': { '': listOf(stages.foot.whole, '[data-press="wx.more"]') },
   'emergency-list': { '': listOf(stages.emergency.small, valueList('emg.near')) },
   // The last flights are under the first screen: their picture is of the page scrolled to its end.

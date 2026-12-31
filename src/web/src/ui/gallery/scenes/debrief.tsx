@@ -1,6 +1,7 @@
-import { useContext, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
 import data from '../../../../../../design-system/line/scenes/debrief.json';
 import { Button } from '../../base/Button.tsx';
+import { MoreList, type MoreRow } from '../../base/MoreList.tsx';
 import { LeadValue } from '../../base/LeadValue.tsx';
 import { Sentence } from '../../base/Sentence.tsx';
 import { Value, type ValueProps } from '../../base/Value.tsx';
@@ -10,6 +11,7 @@ import { useOutsInMenu, usePhone } from '../../lib/phone.ts';
 import { DebriefRows, type Below, type DebriefWords } from '../../lib/debrief.tsx';
 import { endOfLine } from '../../line/geometry.ts';
 import { Line, type LineProps } from '../../line/Line.tsx';
+import { Popover } from '../../overlay/Popover.tsx';
 import { AppShell } from '../../shell/AppShell.tsx';
 import { Header } from '../../shell/Header.tsx';
 import { NavRail } from '../../shell/NavRail.tsx';
@@ -23,7 +25,7 @@ import { checkStage, type Drawn } from '../stagePage.tsx';
 
 /** The debrief as pages/debrief draws it, from data that was worked out once. pages/debrief/debriefScene.test.ts holds the data to the page. */
 type View = Pick<Drawn, 'title' | 'places' | 'net' | 'sentence' | 'values' | 'buttons' | 'line' | 'label' | 'list' | 'around'> & {
-  questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; outs: { text: string; press: string; outside: string }[]; menus: boolean;
+  questions: { key: string; sentence: NonNullable<Drawn['sentence']>; presses: Drawn['buttons'] }[] | null; lead: ValueProps | null; stops: string[]; /** On blocks: its list, and the part of the line while that is open. */ near: { title: string; rows: MoreRow[]; look: NonNullable<LineProps['look']> }; outs: { text: string; press: string; outside: string }[]; menus: boolean;
   header: Drawn['header']; free: string | null; act: string | null; steps: LineProps['steps']; activity: LineProps['activity']; /** Null: it can't be read. */ below: Below | null; ends: { from: string | null; to: string | null }; names: { from: string | null; to: string | null };
   waits?: Drawn['waits']; /** Why a lane is empty, in the page's own words. */ empty: { cantTell: string; noPath: string };
   words: DebriefWords; measured: { link: string; close: string; words: { source: string; age: string; method: string } }; approach: Parameters<typeof DebriefRows>[0]['approach'];
@@ -36,7 +38,7 @@ export const kept: Record<string, [number, number][]> = Object.fromEntries(views
 
 const nothing = () => {};
 export default function Scene({ view = 'done' }: { view?: string }) {
-  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty } = all[view], [open, setOpen] = useState<string | null>(null);
+  const { title, places, header: { from, to, ...header }, free, net, act, sentence, lead, values, buttons, line, label, list, steps, activity, around, below, ends, names, words, measured, approach, stops, outs, menus, questions, waits, empty, near } = all[view], [open, setOpen] = useState<string | null>(null), opener = useRef<HTMLElement>(null), reads = open === 'on';
   const sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], narrow = useOutsInMenu(), { nodes, hangs } = endOfLine(line.nodes, usePhone()), own = !buttons.some((b) => b.press === 'deb.back');
   const opens = (v: ValueProps): ValueProps => ({ ...v, more: v.more && { press: v.more.press, open: false, onPress: () => setOpen(open) } });
   const route = from && to ? <><b>{from}</b> to <b>{to}</b></> : from ? <b>{from}</b> : free;
@@ -49,10 +51,11 @@ export default function Scene({ view = 'done' }: { view?: string }) {
           asks: questions?.map((q) => ({ key: q.key, name: q.sentence.words, sentence: <div data-v="deb.say" tabIndex={-1}><Sentence {...q.sentence}>{q.sentence.words}</Sentence></div>, presses: q.presses.map(({ label: text, ...b }) => <Button key={b.press} {...b} onPress={nothing}>{text}</Button>) })),
           values: <ValueGrid lead={lead && <LeadValue {...opens(lead)} />}>{values.map((v) => <Value key={v.wire} {...opens(v)} />)}</ValueGrid>,
           actions: buttons.map(({ label: text, ...b }) => <Button key={b.kind} {...b} onPress={nothing}>{text}</Button>),
-          line: <Line model={{ ...line, nodes: nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: false, run: nothing } : undefined })) }} label={label} list={list} drawing={AIRLINER} steps={steps && { ...steps, under: hangs }} activity={activity}>
+          line: <Line model={{ ...line, nodes: nodes.map((n) => ({ ...n, press: stops.includes(n.id) ? { id: 'more.stop', open: reads && n.id === 'on', run: n.id === 'on' ? (from: HTMLElement) => { opener.current = from; setOpen('on'); } : nothing } : undefined })) }} look={reads ? near.look : null} label={label} list={list} drawing={AIRLINER} steps={steps && { ...steps, under: hangs }} activity={activity}>
             {(place, stepsAt, taken) => <UnderLine view={place} steps={stepsAt} taken={taken} light={around.light} winds={line.winds} airports={[]} still={false} />}</Line>,
           below: below && <DebriefRows below={below} approach={approach} approachWords={{ ...APPROACH_WORDS, cantTell: () => empty.cantTell, noPath: () => empty.noPath }} ends={ends} names={names} words={words} measured={measured} read={() => null} busy={() => false} lost={false} onMute={nothing} onCompare={nothing} />,
         }} />
+      <Popover anchor={opener} open={reads} onClose={() => setOpen(null)} title={near.title} heading close="Close"><MoreList rows={near.rows} /></Popover>
     </div>
   );
 }

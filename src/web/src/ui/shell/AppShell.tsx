@@ -22,6 +22,8 @@ export interface Stage {
   boxes?: ReactNode;
   set?: ReactNode;
   line: ReactNode;
+  /** The press for a look at the whole line: at the end of the buttons, and on a phone in the row of the airport's name, right under the line. */
+  look?: ReactNode;
   /** Where in the flight the page is, as the line has it: the values and the sentence go over into those of another stage with it. */
   moment?: Moment | null;
   /** On the way from stand to stand, with no step at work: the words, the frequency, the presses and the line keep their places from stage to stage. */
@@ -69,10 +71,10 @@ const many = (presses: ReactNode[]) => Children.toArray(presses).filter((p) => !
 /** Two links in a row of their own stand beside each other from the left edge. */
 const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every(isLink); };
 
-function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, moment, flying, network, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
+function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, look: press, moment, flying, network, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures), phone = usePhone(), short = useShort();
   // A phone has no height for it beside small steps, nor beside more than one press.
-  const fly = flying && !short && !(phone && (tight || Children.count(actions) > 1 || (actions && !atc && !network))), call = atc || (fly && network);
+  const fly = flying && !short && !(phone && (tight || Children.count(actions) > 1 || (actions && !atc && !network))), call = atc || (fly && network), look = press && <div className="wl-app-shell__look">{press}</div>, side = !look || phone ? actions : call ? <div className="wl-app-shell__presses">{actions}{look}</div> : <>{actions}{look}</>;
   return (
     <main className="wl-app-shell__stage" data-before={before || undefined} data-long={long || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
@@ -93,14 +95,14 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
           {values && <div className="wl-app-shell__values">{values}</div>}
         </Words>
         {boxes && <div className="wl-app-shell__boxes" data-align="left">{boxes}{set}</div>}
-        {(call || actions) && <div className={`wl-app-shell__side${call ? ' wl-app-shell__side--atc' : ''}${call && fly ? ' wl-app-shell__side--fly' : ''}`} data-align="right">{call && <div className={`wl-app-shell__call${fly ? ' wl-app-shell__call--fly' : ''}`}>{atc}{next}</div>}{actions}</div>}
+        {(call || side) && <div className={`wl-app-shell__side${call ? ' wl-app-shell__side--atc' : ''}${call && fly ? ' wl-app-shell__side--fly' : ''}`} data-align="right">{call && <div className={`wl-app-shell__call${fly ? ' wl-app-shell__call--fly' : ''}`}>{atc}{next}</div>}{side}</div>}
       </div>
-      <div className="wl-app-shell__line">{line}</div>
+      <div className="wl-app-shell__line">{line}{phone && !footed && look}</div>
       {free && <div className="wl-app-shell__free">{free}</div>}
       {footed && <div className="wl-app-shell__foot">
         {between && <div className="wl-app-shell__between">{between}</div>}
         {notes.length > 0 && <div className="wl-app-shell__notes">{notes.map((n, i) => <p key={i}>{n}</p>)}</div>}
-        <div className="wl-app-shell__airports">{foot}</div>
+        <div className="wl-app-shell__airports">{foot}{phone && look}</div>
       </div>}
       {below && <div className="wl-app-shell__below">{below}</div>}
     </main>

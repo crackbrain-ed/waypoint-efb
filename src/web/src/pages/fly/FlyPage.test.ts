@@ -420,3 +420,82 @@ test('risk 2: the page stands still where the address or the setting says so, an
     end();
   }
 });
+
+const whole = (page: Page) => page.find('[data-press="line.whole"]'), stopsOf = (page: Page) => page.all('.wl-line__press').map((e) => e.dataset.stop), open = (page: Page) => [whole(page).textContent, whole(page).getAttribute('aria-expanded'), stopsOf(page).includes('off')];
+const LEG = ['Whole flight', 'false', false], ALL = ['Back to now', 'true', true];
+
+test('the whole flight for a look: open for 20 s or until a second press, also with readings on the way, and nothing is sent', async (t) => {
+  const s = stageViews.cruise.flying()[0], { page, sent, end } = await openLine(s);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  assert.deepEqual(open(page), LEG);
+  page.click(whole(page));
+  assert.deepEqual(open(page), ALL);
+  act(() => t.mock.timers.tick(19000));
+  page.update({ ...structuredClone(s) });
+  assert.deepEqual(open(page), ALL);
+  act(() => t.mock.timers.tick(1000));
+  assert.deepEqual(open(page), LEG);
+  page.click(whole(page));
+  page.click(whole(page));
+  assert.deepEqual(open(page), LEG);
+  // The time of the one that was closed does not end the next.
+  page.click(whole(page));
+  act(() => t.mock.timers.tick(15000));
+  page.click(whole(page)); page.click(whole(page));
+  act(() => t.mock.timers.tick(15000));
+  assert.deepEqual(open(page), ALL);
+  // Two presses before the page is drawn anew.
+  act(() => { whole(page).click(); whole(page).click(); });
+  assert.deepEqual(open(page), ALL);
+  assert.deepEqual(sent, []);
+  end();
+  act(() => t.mock.timers.tick(60000));
+  t.mock.timers.reset();
+  const later = await openLine(s);
+  assert.deepEqual(open(later.page), LEG, 'a page that is opened anew begins with the leg');
+  later.end();
+});
+
+test('a new warning, a station to call, a call, another leg and another flight end the look at once; one that was there does not', async () => {
+  const s = () => stageViews.cruise.flying()[0], change = (how: (s: Snapshot) => void) => { const now = s(); how(now); return now; };
+  const calm = change((n) => { n.flight!.warning = null; }), soon = (n: Snapshot, minutes: number) => { const { atc } = n.flight!; atc!.next = [{ ...(atc!.next[0] ?? atc!.here[0]), callsign: 'XEXD_CTR', distanceNm: 40, minutes }]; };
+  const far = change((n) => soon(n, 30)), near = change((n) => soon(n, 4));
+  for (const [name, was, now] of [['warning', calm, s()], ['station', far, near], ['call', s(), calling(s())], ['leg', s(), stageViews.stages.descent()[0]], ['flight', s(), change((n) => { n.flight!.id = 'another'; })]] as const) {
+    const { page, end } = await openLine(was);
+    page.click(whole(page));
+    assert.deepEqual(open(page), ALL, name);
+    page.update(structuredClone(was)); await tick();
+    assert.deepEqual(open(page), ALL, name);
+    page.update(now); await tick();
+    assert.deepEqual(open(page), LEG, name);
+    page.update(was); await tick();
+    assert.deepEqual(open(page), LEG, `${name}: it does not open by itself`);
+    end();
+  }
+});
+
+test('the press is there where a leg hides a part of the flight, its place is kept while there is none, and a list that is open keeps its stop', async (t) => {
+  for (const [name, s, there] of [['stand', stageViews.stages.stand()[0], 'no'], ['taxi', stageViews.stages.taxiOut()[0], 'press'], ['not placed', stageViews.cruise.offroute()[0], 'place'], ['no plan', stageViews.cruise.free()[0], 'no'], ['emergency', stageViews.emergency.small()[0], 'no']] as const) {
+    const { page, end } = await openLine(s);
+    assert.equal(page.all('[data-press="line.whole"]').length ? 'press' : page.all('.wl-app-shell__look [data-gone]').length ? 'place' : 'no', there, name);
+    end();
+  }
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const { page, end } = await openLine(stageViews.cruise.flying()[0]);
+    assert.ok(whole(page).closest(phone ? '.wl-app-shell__airports' : '.wl-app-shell__side .wl-app-shell__presses'));
+    end();
+  }
+  media.phone = false;
+  const { page, end } = await openLine(stageViews.cruise.flying()[0]);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  page.click(whole(page));
+  page.click(page.find('[data-stop="off"]'));
+  act(() => t.mock.timers.tick(60000));
+  assert.ok(panel() && stopsOf(page).includes('off'));
+  page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
+  act(() => t.mock.timers.tick(20000));
+  assert.deepEqual(open(page), LEG);
+  t.mock.timers.reset();
+  end();
+});

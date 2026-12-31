@@ -140,6 +140,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Connect | Connect now | Connecting as XAMPLE1 | Connected as XAMPLE1 |
 | Disconnect | Disconnect now | Disconnecting XAMPLE1 | Off VATSIM since 10:21Z |
 | Step away | Step away | Leaving VATSIM. | You are away. |
+| Look at the whole flight, for 20 s | Whole flight · Back to now | | |
 | Come back | I'm back | Going back to VATSIM | Back on VATSIM |
 | Send the report | Send it | Sending your report in Pegasus | Report sent |
 | Refresh: the tracker's list only | none, or "press refresh in Pegasus" | wayPoint refreshes Pegasus | the booking shows |
