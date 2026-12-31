@@ -57,7 +57,10 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 <details>
 <summary><b>In flight</b></summary>
 
-- **Follows the flight** from the sim. The whole flight is one line from off blocks to on blocks, with the aircraft on it, its values above and what comes next ahead.
+- **Follows the flight** from the sim. The line names your stand, the taxiway and the runway, and shows the phase you are in, close up. **Leg** opens it to the whole flight, from parked to on blocks.
+- **When a flight goes another way.** A rejected take-off, a turn back, a diversion or a go-around is a branch on the line, with the plan beside it as a dashed line. wayPoint asks which airport you are going to, or you say it yourself: **More**, **Land at another airport**. The landing time, runway, weather and ATC are then those of that airport.
+- **Emergency.** Press **More**, **Emergency**, or set squawk 7700 on the network. The nearest medium or large airport stands large on the page, with its distance, longest runway and wind. It is the nearest one, not a recommendation. While it is on, wayPoint sends, closes and disconnects nothing.
+- **Silent when you are busy.** No sound, window or notification from lining up to 10,000 ft, and from 10,000 ft down until you have left the runway. A controller's message, the top of descent and an altimeter set wrong still come at once.
 - **Weather in plain words** at both ends, from the ATIS on VATSIM or from Active Sky. What can't be read says why.
 - **Briefings.** A flight briefing on stand, an arrival briefing from top of descent, a summary once you are parked. They hold the forecast for your destination and the thunderstorm and turbulence SIGMETs on your route. wayPoint reads those from aviationweather.gov and sends it only your destination's airport code. **More**, **Briefing** switches between text and figures.
 - **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
