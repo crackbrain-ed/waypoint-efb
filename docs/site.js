@@ -1,6 +1,6 @@
 const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)], calm = matchMedia("(prefers-reduced-motion: reduce)");
 const FL = JSON.parse($("#flight").textContent);
-const SCENES = { cover: "scenes/cover.js?v=1cb470ce", seat: "scenes/seat.js?v=539afc8f", blocks: "scenes/blocks.js?v=ce5d0bff", call: "scenes/call.js?v=a1195e37", touchdown: "scenes/touchdown.js?v=65a7c575", room: "scenes/room.js?v=b3694b94", seams: "scenes/seams.js?v=f37a402a", takeoff: "scenes/takeoff.js?v=58508033", tablet: "scenes/tablet.js?v=49f8dfba", line: "scenes/line.js?v=8b7a84e3" };
+const SCENES = { cover: "scenes/cover.js?v=1cb470ce", seat: "scenes/seat.js?v=539afc8f", blocks: "scenes/blocks.js?v=ce5d0bff", call: "scenes/call.js?v=a1195e37", touchdown: "scenes/touchdown.js?v=65a7c575", room: "scenes/room.js?v=b3694b94", seams: "scenes/seams.js?v=f37a402a", takeoff: "scenes/takeoff.js?v=ce7e41b6", tablet: "scenes/tablet.js?v=49f8dfba", line: "scenes/line.js?v=8b7a84e3" };
 const got = {}, load = (n) => got[n] ??= new Promise((ok, no) => {
   const s = document.createElement("script");
   s.src = SCENES[n];

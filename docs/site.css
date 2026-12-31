@@ -799,54 +799,45 @@ html:not(.js) .pressit {
 .take p {
   margin-top: .9em;
 }
-.know {
-  padding-top: 14px;
-  border-top: 3px solid var(--ink);
-}
-.know h3,
-.know .qs,
-.know li {
+.notam {
+  padding: 18px 22px;
+  border: 1px solid var(--ink);
+  background: var(--white);
+  font-family: "Courier New", Courier, monospace;
+  font-weight: 700;
+  line-height: 1.4;
   text-transform: uppercase;
 }
-.know h3 {
-  display: flex;
-  justify-content: space-between;
+.notam h3 {
   margin: 0;
-  font-size: 1.25em;
+  font: inherit;
 }
-.know .qs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 28px;
-  margin-top: .7em;
-}
-.know ol {
-  margin: .9em 0;
+.notam ol {
+  margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: item;
-  border-block: 1px solid var(--ink);
 }
-.know li {
+.notam li {
   counter-increment: item;
   display: grid;
-  grid-template-columns: 2em 1fr;
-  padding: .5em 0;
+  grid-template-columns: 2.2em 1fr;
 }
-.know li + li {
-  border-top: 1px dashed var(--step-line);
-}
-.know li::before {
+.notam li::before {
   content: counter(item) ".";
-  font-weight: 700;
 }
-.know summary {
+.notam summary {
+  list-style: none;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.know details p {
-  margin-top: .5em;
+.notam summary::-webkit-details-marker {
+  display: none;
+}
+.notam details p {
+  margin: .3em 0 .7em;
+  font: 400 .95em/1.45 B612, Verdana, sans-serif;
   text-transform: none;
 }
 .know .by {
