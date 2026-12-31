@@ -79,7 +79,7 @@ const said = (s: Snapshot, page: Page, second?: string): StageSentence => (page.
 
 function nearest(s: Snapshot, page: Page): StageDrawing {
   const { nearest: all, none: missing } = live.emergency(s)!, leads = leading(all), i = Math.max(0, leads.findIndex((a) => a.icao === page.near)), a = leads[i], next = leads[(i + 1) % leads.length], good: Good = page.lost ? { state: 'stale', at: null, said: true } : { state: 'ok' };
-  const list: StageList = { title: 'Airports near you', rows: [...(callOf(s)?.rows ?? []), ...all.map((x) => row('emg.near', x.icao, [x.name, x.small && 'small airfield', miles(x.nm), runwayText(x)].filter(Boolean).join(', ')))] }, why = missing ? none[missing] : null;
+  const list: StageList = { title: 'Airports near you', rows: [...(callOf(s)?.rows ?? []), ...all.map((x) => row('emg.near', x.icao, [x.name, x.small && 'small airport', miles(x.nm), runwayText(x)].filter(Boolean).join(', ')))] }, why = missing ? none[missing] : null;
   const lead: StageValue = a ? { wire: 'emg.near', label: i ? 'Airport' : nearestLabel(all), figure: a.icao, unit: miles(a.nm), code: true, lead: true, ...good, more: list }
     : { wire: 'emg.near', label: NEAREST, figure: null, state: 'sign', sign: why?.sign ?? none.noPlace.sign, lead: true, more: list };
   const line = lineOf(s, page, a?.icao ?? null), picture = pictureOf(line, headOf(s), null);

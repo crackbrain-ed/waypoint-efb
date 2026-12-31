@@ -62,7 +62,7 @@ test('risk 2 and 4: a length and a wind that nobody read say so, the wind says h
   assert.equal(told(drawn(emergency(load('vatsim-cruise'), { nearest: [near('XEXA', 0.3)] })))[0], 'XEXA under 1 NM');
 });
 
-test('a small airfield leads only where no other is near, and "nearest" stands only over what is it', () => {
+test('a small airport leads only where no other is near, and "nearest" stands only over what is it', () => {
   const small = (icao: string, nm: number) => near(icao, nm, { small: true }), of = (nearest: ReturnType<typeof near>[]) => emergency(load('vatsim-cruise'), { nearest });
   const seen = (s: Snapshot, page: object = {}) => { const m = drawn(s, page); return [m.values[0].label, m.values[0].figure, ...ways(m).slice(0, -1)]; };
   const mixed = of([small('XEXE', 4), near('XEXA', 8), small('XEXB', 12), near('XEXC', 21), near('XEXD', 64)]);
@@ -72,7 +72,7 @@ test('a small airfield leads only where no other is near, and "nearest" stands o
   assert.deepEqual(seen(mixed, { near: 'XEXB' })[1], 'XEXA');
   assert.deepEqual(ways(drawn(mixed, { everything: mixed.flight!.id })), ['Nearest larger airport']);
   const rows = drawn(mixed).list.rows.filter((r) => r.wire === 'emg.near');
-  assert.deepEqual(rows.map((r) => [r.label, String(r.text).includes('small airfield')]), [['XEXE', true], ['XEXA', false], ['XEXB', true], ['XEXC', false], ['XEXD', false]]);
+  assert.deepEqual(rows.map((r) => [r.label, String(r.text).includes('small airport')]), [['XEXE', true], ['XEXA', false], ['XEXB', true], ['XEXC', false], ['XEXD', false]]);
   assert.deepEqual(seen(of([near('XEXA', 8), small('XEXB', 12), near('XEXC', 21)])), ['Nearest airport', 'XEXA', 'Next, XEXC']);
   assert.deepEqual(seen(of([small('XEXE', 4), small('XEXB', 12)])), ['Nearest airport', 'XEXE']);
 });

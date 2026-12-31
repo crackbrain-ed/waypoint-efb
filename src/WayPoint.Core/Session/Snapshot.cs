@@ -431,7 +431,7 @@ public sealed record EmergencyView(DateTimeOffset From, EmergencyBy By, IReadOnl
 /// <param name="Wind">Null without a report that says when it was made.</param>
 public sealed record NearAirport(string Icao, string? Name, double Nm, string? Runway, double? LengthFt, NearWind? Wind)
 {
-    /// <summary>An airfield: neither a large nor a medium airport.</summary>
+    /// <summary>Neither a large nor a medium airport.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Small { get; init; }
 }

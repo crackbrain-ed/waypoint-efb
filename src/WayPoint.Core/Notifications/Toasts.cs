@@ -107,11 +107,6 @@ public sealed class ToastRules
         var emergency = _looked && snapshot.Flight?.Emergency is not null;
         var now = Wanted(snapshot).Where(t => !emergency || t.Kind == ToastKind.AtcMessage).ToList();
         var changes = new List<ToastChange>();
-        if (emergency)
-        {
-            changes.AddRange(_shown.Where(tag => now.All(t => t.Tag != tag) && !(locked && now.Count > 0 && tag == LockedMessages)).Select(tag => new ToastChange.Hide(tag)));
-            _shown.ExceptWith(changes.OfType<ToastChange.Hide>().Select(h => h.Tag));
-        }
         if (locked && now.Where(t => t.Kind == ToastKind.AtcMessage).ToList() is { Count: > 0 } messages)
         {
             now.RemoveAll(t => t.Kind == ToastKind.AtcMessage);
@@ -130,7 +125,8 @@ public sealed class ToastRules
         foreach (var tag in _shown.Where(t => now.All(w => w.Tag != t)).ToList())
         {
             _shown.Remove(tag);
-            if (_unproven.Remove(tag)) _takenBack.Add(tag);
+            // Hidden by an emergency it still holds, and is not told a second time.
+            if (!emergency && _unproven.Remove(tag)) _takenBack.Add(tag);
             changes.Add(new ToastChange.Hide(tag));
         }
         var old = emergency ? null : OldReport(snapshot.Flight);

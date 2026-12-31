@@ -270,6 +270,17 @@ public class ToastTests
     }
 
     [Fact]
+    public void A_report_told_before_an_emergency_is_not_told_again_after_it()
+    {
+        var (rules, begun) = (new ToastRules(), Reported(new(ReportIs.MayBeSent, SaidBy.TrackerLog, Support.At(0))));
+        rules.Look(Quiet(), AllOn, false);
+        Assert.IsType<ToastChange.Show>(Assert.Single(rules.Look(begun, AllOn, false)));
+        Assert.IsType<ToastChange.Hide>(Assert.Single(rules.Look(begun with { Flight = begun.Flight! with { Emergency = new(Support.At(0), EmergencyBy.Pilot, [], null) } }, AllOn, false)));
+        Assert.Empty(rules.Look(begun, AllOn, false));
+        Assert.Empty(rules.Look(Done(), AllOn, false));
+    }
+
+    [Fact]
     public void Flight_done_has_the_landing_rate_and_the_flight_time_and_opens_the_debrief()
     {
         var (rules, sent) = Started(Quiet());

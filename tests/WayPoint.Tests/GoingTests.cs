@@ -128,17 +128,26 @@ public sealed partial class GoingTests : PlanSessionSetUp
         Assert.Equal([$"Elsewhere {asked}"], _asked);
     }
 
-    /// <summary>Comes down to its own destination, about 120 NM past XEXC.</summary>
+    /// <summary>Comes down at 3 degrees to its own destination, so far past XEXC, and has it ahead when it is low enough to be asked.</summary>
     [Theory]
-    [InlineData(0)]
-    [InlineData(55)]
-    public void A_normal_arrival_over_another_airport_or_past_it_is_not_asked(double besideNm)
+    [InlineData(45, 0)]
+    [InlineData(10, 0)]
+    [InlineData(10, 45)]
+    public void A_normal_arrival_over_another_airport_or_past_it_is_not_asked(double pastNm, double besideNm)
     {
-        Begin(p => Booked(p, -13.5));
+        var to = Middle + pastNm / 49.15;
+        Begin(p => Booked(p, to));
         UpTo(35000);
         if (besideNm > 0) Fly(besideNm / 7, 0);
-        Fly((Middle - _lon) * 49.15 / 7 - 5, 90);
-        Fly(16, 90, -1500);
+        Fly((to - _lon) * 49.15 / 7 - 15.5, 90);
+        var (low, ahead) = (false, 0d);
+        for (var i = 0; i < 100; i++)
+        {
+            Fly(0.1, 90, -2230);
+            ahead = (Middle - _lon) * 49.15;
+            low |= _feet is < 20_000 and > 10_500 && Geo.DistanceNm(_lat, _lon, -35, Middle) < TurnWatch.NearNm && ahead > besideNm / 2;
+        }
+        Assert.True(low);
         Assert.Equal(FlightStage.Descent, _session.Snapshot(At(_t)).Stage.Id);
         Assert.Empty(_asked);
     }
