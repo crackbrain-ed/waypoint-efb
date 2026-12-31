@@ -27,6 +27,9 @@ public static class TrackerRules
     /// <summary>A silence of the sim in the air this long, or longer, leaves the report to the pilot.</summary>
     public static readonly TimeSpan FreezeLimit = TimeSpan.FromMinutes(2);
 
+    /// <summary>In flight, a look so long after the first that missed the tracker has to miss it too: an update or a restart of it is no loss.</summary>
+    public static readonly TimeSpan GoneAfter = TimeSpan.FromSeconds(30);
+
     /// <summary>Looks from On stand, while counting down or waiting for a result.</summary>
     public static readonly TimeSpan LiveEvery = TimeSpan.FromSeconds(1);
     public static readonly TimeSpan QuietEvery = TimeSpan.FromSeconds(5);

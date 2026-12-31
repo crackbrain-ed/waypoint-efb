@@ -10,5 +10,7 @@
   "Again since {time}. {ends}",
   "wayPoint tracks from engine start.",
   "Since {time}. {ends}",
-  "Flight tracking"
+  "Flight tracking",
+  { "says": "{tracker} is not running since {time}.", "reads": "Pegasus is not running since {time}." },
+  { "says": "Open {tracker}", "reads": "Open Pegasus" }
 ]

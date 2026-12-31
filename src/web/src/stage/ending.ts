@@ -23,6 +23,7 @@ const because: Record<EndWhy, (q: EndQuestion) => string> = {
   awayFromAirport: () => 'You landed away from any airport.', landingUnseen: () => "wayPoint didn't see the landing.", trackedBefore: () => say('{tracker} tracked before Dispatch.'),
   slewedDown: () => 'Slew was on at the touchdown.', slewed: () => 'Slew was on after the take-off.', leftElsewhere: () => 'You left from another airport than planned.',
   landedElsewhereFirst: () => 'You landed elsewhere first.', interrupted: () => 'The flight was interrupted in MSFS.', froze: () => 'MSFS sent nothing for a while.', trackedLate: () => say('{tracker} started tracking after off blocks.'),
+  trackerGone: () => say('{tracker} was not running for a while.'),
   placeNotKnown: ({ planned }) => (planned ? `wayPoint doesn't know if you landed at ${planned}.` : "wayPoint doesn't know where you landed."),
 };
 const HOLDS = 'Until you answer, nothing is sent, closed or disconnected.', HOLDS_APPS = 'Until you answer, nothing is closed or disconnected.';

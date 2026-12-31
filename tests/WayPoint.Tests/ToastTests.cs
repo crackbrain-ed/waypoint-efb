@@ -212,6 +212,24 @@ public class ToastTests
     }
 
     [Fact]
+    public void A_tracker_lost_in_flight_is_told_once_per_loss_and_waits_for_the_end_of_a_critical_phase()
+    {
+        static Snapshot Gone(int at, bool quiet = false) => Quiet() is var s ? s with { Flight = s.Flight! with { TrackedIn = "Pegasus", Quiet = quiet, TrackerGone = new(Support.At(at)) } } : null!;
+        var (rules, sent) = Started(Quiet());
+        void Look(Snapshot s) => Apply(rules.Look(s, AllOn, inFront: false), sent);
+        Look(Gone(60, quiet: true));
+        Assert.Empty(sent.Shown);
+        Look(Gone(60));
+        Look(Gone(60));
+        var toast = Assert.Single(sent.Shown);
+        Assert.Equal((ToastKind.NeedsYou, "Pegasus is not running", $"Since {Support.At(60).UtcDateTime:HH:mm}Z."), (toast.Kind, toast.Title, toast.Body));
+        Look(Quiet());
+        Assert.Equal([toast.Tag], sent.Hidden);
+        Look(Gone(300));
+        Assert.Equal(2, sent.Shown.Count);
+    }
+
+    [Fact]
     public void An_ask_only_the_pilot_can_answer_is_told_with_its_title_and_Open_wayPoint()
     {
         var (rules, sent) = Started(Quiet());

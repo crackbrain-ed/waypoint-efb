@@ -23,7 +23,7 @@ test('each reason is one sentence of its own before the question, the drawn one 
   const all: Record<EndWhy, string> = {
     returned: 'You turned back to XEXA.', diverted: 'You landed at XEXC, not at XEXB.', awayFromAirport: 'You landed away from any airport.', landingUnseen: "wayPoint didn't see the landing.", trackedBefore: 'Pegasus tracked before Dispatch.',
     slewedDown: 'Slew was on at the touchdown.', slewed: 'Slew was on after the take-off.', leftElsewhere: 'You left from another airport than planned.', landedElsewhereFirst: 'You landed elsewhere first.', interrupted: 'The flight was interrupted in MSFS.',
-    froze: 'MSFS sent nothing for a while.', trackedLate: 'Pegasus started tracking after off blocks.', placeNotKnown: "wayPoint doesn't know if you landed at XEXB.",
+    froze: 'MSFS sent nothing for a while.', trackedLate: 'Pegasus started tracking after off blocks.', trackerGone: 'Pegasus was not running for a while.', placeNotKnown: "wayPoint doesn't know if you landed at XEXB.",
   };
   for (const [why, text] of Object.entries(all)) assert.deepEqual(said({ why: why as EndWhy, landed: why === 'returned' ? 'XEXA' : 'XEXC' }), { tone: 'turn', tag: 'Your turn', icon: 'hand', text: `${text} Send the report?`, second: HOLDS }, why);
   assert.deepEqual(['returned', 'diverted'].map((why) => said({ why: why as EndWhy, landed: undefined }).text), ['You turned back. Send the report?', 'You did not land at XEXB. Send the report?']);
