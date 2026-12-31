@@ -582,6 +582,110 @@ function where() {
   bar.classList.toggle("shown", s);
   bar.inert = !s;
 }
+/** A row of choices, as radio buttons: a press or an arrow key chooses. */
+function choices(row, chosen) {
+  const all = $$("[role=radio]", row), set = (i, focus) => {
+    all.forEach((b, n) => {
+      b.setAttribute("aria-checked", String(n == i));
+      b.tabIndex = n == i ? 0 : -1;
+    });
+    if (focus) all[i].focus({ preventScroll: true });
+    chosen(i);
+  };
+  all.forEach((b, i) => b.onclick = () => set(i));
+  row.addEventListener("keydown", (e) => {
+    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    set((all.indexOf(e.target) + by + all.length) % all.length, true);
+  });
+}
+/** Another picture in the place of the one shown, once it is there; what was chosen last wins. */
+function another(picture, wideSrc, src, alt, then = () => {}) {
+  const s = $("source", picture), img = $("img", picture), p = new Image(), mine = picture.dataset.asked = src;
+  p.src = matchMedia(s.media).matches ? wideSrc : src;
+  p.decode().then(() => {
+    if (picture.dataset.asked != mine) return;
+    s.srcset = wideSrc;
+    img.src = src;
+    img.alt = alt;
+    then();
+  }, () => {});
+}
+{
+  const CALLS = [["radar", "Amsterdam Radar", "134.375", "19:10", "On the planned descent."], ["app", "Schiphol Approach", "121.205", "19:16", "On the planned descent."], ["twr", "Schiphol Tower", "118.280", "19:27", "Approach to runway 18R."]];
+  const turn = $("#turn"), clear = $(".clear", turn), freq = $(".freq");
+  let who = 0, cleared = false, leg = false;
+  const show = (told) => {
+    const [id, name, on, clock, then] = CALLS[who], k = id + (cleared ? "-clear" : "") + (leg ? "-leg" : ""), gone = cleared;
+    another($("picture", turn), "img/call/w-" + k + ".webp", "img/call/p-" + k + ".webp", `wayPoint, ${clock}Z. ${gone ? then : `Your turn: ${name} wants to talk to you. XMP123, contact me on ${on} please.`} ${leg ? "The line shows the whole flight." : "The next controllers and the landing stand on the line ahead."}`, () => {
+      turn.classList.toggle("cleared", gone);
+      clear.hidden = gone;
+      freq.textContent = on;
+      freq.classList.toggle("over", gone);
+      $("#call").dataset.clock = clock;
+      tell();
+      $("#callsaid").textContent = told ?? (gone ? `Cleared. ${then}` : `${name} wants to talk to you. Contact on ${on}.`);
+    });
+  };
+  choices($("#who"), (i) => {
+    who = i;
+    cleared = false;
+    show();
+  });
+  choices($("#lineas"), (i) => {
+    leg = i == 1;
+    show(leg ? "The line shows the whole flight." : "The line shows this phase.");
+  });
+  clear.onclick = () => {
+    cleared = true;
+    $("#who [aria-checked=true]").focus({ preventScroll: true });
+    show();
+  };
+  clear.hidden = $("#lineas").hidden = false;
+}
+{
+  // The words and limits of src/WayPoint.Core/Insights/Touchdown.cs.
+  const bar = $("#gbar"), judge = () => {
+    const g = +(+bar.value).toFixed(2), hard = +$("#gtype [aria-checked=true]").dataset.hard, word = g >= hard ? "hard" : g > 1.5 ? "firm" : g >= 1.2 ? "good" : "soft";
+    $("#gfig").textContent = g.toFixed(2);
+    $("#gword").textContent = word;
+    $("#ghard").textContent = `Hard from ${hard} G`;
+    bar.setAttribute("aria-valuetext", `${g.toFixed(2)} G, ${word}`);
+  };
+  bar.oninput = judge;
+  choices($("#gtype"), judge);
+  // Each landing after the first has its own G, most of them soft to firm.
+  $("#runway").addEventListener("click", () => {
+    bar.value = (1.04 + Math.random() ** 2 * 1.7).toFixed(2);
+    judge();
+  });
+}
+{
+  const pic = $("#altpic"), QNH = $("img", pic).alt;
+  choices($("#alt"), (i) => another(pic, i ? "img/now-std.webp" : "img/now.webp", i ? "img/now-p-std.webp" : "img/now-p.webp", i ? "wayPoint, 17:02Z: 12,600 ft, STD. Top of climb in about 13 min." : QNH));
+}
+{
+  // The words of the cards are those of the app; their looks are in tablet/app/cards.js.
+  const AT = [
+    ["stand", "16:38", "Off blocks in 7 min. 156 of 156 on board.", "green", "Ready at the stand", "Boarding and fuelling are done."],
+    ["climb", "17:02", "12,600 ft, QNH 1018 marked as wrong. Set standard.", "red", "Wrong altimeter setting", "Set standard. You are above the transition level."],
+    ["cruise", "17:36", "752 NM to go. Severe turbulence near BABIT in about 5 min.", "blue", "ATC ahead in about 10 min", "LHCC_CTR · Budapest Control · 120.380. Likely: sector levels aren't known."],
+    ["descent", "19:10", "Contact on 134.375. Runway 18R in 106 NM.", "blue", "EHAA_ALL_CTR on 134.375", "XMP123, contact me on 134.375 please."],
+    ["landing", "19:36", "On blocks about 19:47Z. Landing 150 ft/min.", "green", "Your landing", "Landing rate 150 ft/min, 1.2 G."]
+  ], card = $("#card");
+  choices($("#phase"), (i) => {
+    const [id, clock, alt, tone, title, text] = AT[i];
+    another($("#cabin picture"), "img/sim/w-" + id + ".webp", "img/sim/p-" + id + ".webp", `wayPoint as the sim’s tablet shows it, ${clock}Z. ${alt}`, () => {
+      card.dataset.tone = tone;
+      for (const s of $$("svg", card)) s.toggleAttribute("hidden", s.dataset.at != id);
+      $("b", card).textContent = title;
+      $("span", card).textContent = text;
+      $("#sim").dataset.clock = clock;
+      tell();
+    });
+  });
+}
 // One question open at a time; without the script all answers stand open.
 {
   const asks = $$("#asks .ask"), show = (one) => asks.forEach((e) => {
