@@ -38,7 +38,7 @@ public sealed class PluginSettingsTests
             Switch with { Saved = "../x" }, Switch with { Kind = (SettingKind)99 }, Switch with { Min = 1 }, Switch with { Words = "On" },
             Number with { Min = null }, Number with { Max = null }, Number with { Min = 11 }, Number with { Saved = null }, Number with { Choices = Choice.Choices },
             Choice with { Choices = [] }, Choice with { Choices = [new("kg", "A"), new("kg", "B")] }, Choice with { Choices = [new("k g", "A")] },
-            Choice with { Choices = [new("kg", "")] }, Choice with { Choices = [null!] }, Choice with { Choices = null! },
+            Choice with { Choices = [new("kg", "")] }, Choice with { Choices = [null!] }, Choice with { Choices = null! }, Choice with { Default = "st" }, Switch with { Default = "on" },
             Choice with { Choices = [.. Enumerable.Range(0, 21).Select(i => new SettingChoice($"c{i}", "A"))] },
             Account with { Shapes = [] }, Account with { Shapes = null! }, Account with { Shapes = [null!] }, Account with { Shapes = [new((ShapeKind)99, 1, 2)] },
             Account with { Shapes = [new(ShapeKind.Digits, 0, 2)] }, Account with { Shapes = [new(ShapeKind.Digits, 3, 2)] },
@@ -259,14 +259,14 @@ public sealed class PluginSettingsTests
             "vatsim.id Account vatsim", "vatsim.signIn SignIn vatsim", "vatsim.fileForMe Info fileForMe > flows", "vatsim.client Info vPilot > plugins/vpilot",
             "fr24.key Secret fr24Key", "fr24.ceiling Number fr24Ceiling",
             "activeSky.startClose Info see Flows > flows",
-            "vpilot.startClose Info see Flows > flows", "vpilot.connectForMe Info connectForMe > flows", "pegasus.startClose Info see Flows > flows", "pegasus.handle Info handlePegasus > flows", "pegasus.submit Info submitReport > flows",
+            "vpilot.startClose Info see Flows > flows", "vpilot.connectForMe Info connectForMe > flows", "vpilot.disconnectAfter Choice vpilotDisconnectAfter", "pegasus.startClose Info see Flows > flows", "pegasus.handle Info handlePegasus > flows", "pegasus.submit Info submitReport > flows",
         ], all.SelectMany(m => m.Settings.Select(s => $"{m.Id}.{s.Key} {s.Kind} {s.Saved ?? s.Site ?? s.Words}{(s.Link is null ? "" : $" > {s.Link}")}")));
         // Started and closed: what wayPoint can do of each program. GSX and Any2GSX it closes and never starts.
         Assert.Equal(Support.Programs.Startable.Intersect(Support.Programs.Closable).Order(), all.Where(m => m.Settings.Any(s => s.Key == "startClose")).Select(m => m.Id).Order());
         // X25: the ending of one secret alone is shown, the one the page has always shown.
         Assert.Equal(["fr24.key"], all.SelectMany(m => m.Settings.Where(s => s.ShowsEnding).Select(s => $"{m.Id}.{s.Key}")));
         // The settings file has a place of its own for every one of them but the key, and for nothing beside them.
-        Assert.Equal(PluginNames.FromBefore.Append("fr24Key").Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
+        Assert.Equal(PluginNames.FromBefore.Append("fr24Key").Append("vpilotDisconnectAfter").Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
         Assert.All(all.SelectMany(m => m.Settings).Select(s => s.Link).OfType<string>().Where(l => l != "flows"),
             l => Assert.NotNull(registry.Find(l["plugins/".Length..])));
         // Data only, until their code comes: nothing claimed, no other contract filled, and asked for only what the two read of the sim (K3.4) what finds each program and its logs (K6.1, K6.2), the sites each asks or opens (K7.1), who judges their own sign-in page (K8.1), what Active Sky is read, watched, started and closed with (K12.3), what starts, closes, reads and presses Pegasus (K16, K17), what files on VATSIM (K19), and what presses on the airline's pages (K23). GSX and Any2GSX are closed only. Flightradar24 has a secret (K13.3).

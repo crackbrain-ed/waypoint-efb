@@ -57,12 +57,12 @@ public sealed partial class SessionWorker
 
     /// <summary>
     /// Before a command answers and after each work item: a connect no longer wanted is taken back before it goes out. A
-    /// disconnect is not, as it may be the pilot's own press: it goes out, and the answer comes after it.
+    /// disconnect is only where its time after parking gave it: another may be the pilot's own press. It goes out, and the answer comes after it.
     /// </summary>
     private void EndSending()
     {
         if (_sending is not { Unwanted: false } sending || _session.StillWants(sending.FlightId, sending.Command.Connect, sending.Plan)) return;
-        if ((sending.Command.Connect || _session.EmergencyOn) && sending.TakeBack())
+        if ((sending.Command.Connect || _session.EmergencyOn || _session.IsTimed(sending.FlightId)) && sending.TakeBack())
         {
             _sending = null;
             // What waits for it goes on elsewhere, not here on the channel.
@@ -194,7 +194,7 @@ public sealed partial class SessionWorker
         return answer;
     }
 
-    /// <summary>"Disconnect now" beside the question of the end, which stays as it is.</summary>
+    /// <summary>"Disconnect now" beside the question of the end, which stays as it is, or beside the warning.</summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> DisconnectAtEndAsync(string id)
     {
         var parts = _plans?.Client;
@@ -207,6 +207,8 @@ public sealed partial class SessionWorker
         if (command is not null) _ = DisconnectNow(parts!, id, command);
         return answer;
     }
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> StayConnectedAsync(string id) => Command((s, now) => s.StayConnected(id, now));
 
     private async Task DisconnectNow(ClientParts parts, string id, ClientCommand command)
     {
@@ -290,6 +292,13 @@ internal static class ClientRoutes
                 ? Said(await worker.StopClientAsync(id, round)) : Over());
         yield return new(plugin, "anyway", RouteMethod.Post, async (string id) => Said(await worker.ConnectAnywayAsync(id)));
         yield return new(plugin, "again", RouteMethod.Post, async (string id) => Said(await worker.ConnectAgainAsync(id)));
-        if (parts.Setup is { } setup) yield return new(plugin, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Connect, on, shown))) { Field = "on" };
+        yield return new(plugin, "stay", RouteMethod.Post, async (string id) => Said(await worker.StayConnectedAsync(id)));
+        if (parts.Setup is not { } setup) yield break;
+        yield return new(plugin, "disconnectAfter", RouteMethod.Post, async (HttpRequest request) =>
+        {
+            var body = await Body<ValueBody>(request);
+            return await SetupAnswers.Applied(parts, setup, await setup.SaveAsync(declared, declared.Settings.Find(s => s.Use == SettingUse.DisconnectAfter), body?.Value, body?.Version));
+        }) { Field = "value" };
+        yield return new(plugin, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Connect, on, shown))) { Field = "on" };
     }
 }

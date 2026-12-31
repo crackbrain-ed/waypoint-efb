@@ -395,11 +395,13 @@ public class ToastTests
     [InlineData(EndWhy.Returned, true, "XEXA", "Send the report?", "You turned back to XEXA. Until you answer, nothing is sent.")]
     [InlineData(EndWhy.AwayFromAirport, false, null, "End this flight?", "You landed away from any airport. Until you answer, nothing is closed or disconnected.")]
     [InlineData(EndWhy.LandingUnseen, true, "XEXB", "Send the report?", "Until you answer, nothing is sent, closed or disconnected.")]
-    public void The_question_at_the_end_is_told_once_without_the_callsign_and_goes_with_any_answer(EndWhy why, bool asksReport, string? landed, string title, string body)
+    [InlineData(EndWhy.LandingUnseen, true, "XEXB", "Send the report?", "Until you answer, nothing is sent or closed.", true)]
+    [InlineData(EndWhy.Returned, false, "XEXA", "End this flight?", "You turned back to XEXA. Until you answer, nothing is closed.", true)]
+    public void The_question_at_the_end_is_told_once_without_the_callsign_and_goes_with_any_answer(EndWhy why, bool asksReport, string? landed, string title, string body, bool first = false)
     {
         Snapshot With(EndQuestionView? end) => Connect(a => { a["id"] = "completePegasus"; a["title"] = "Complete the flight in Pegasus"; }) is var s
             ? s with { Flight = s.Flight! with { StaysOpen = "Parked at XEXC, not XEXB.", EndQuestion = end } } : null!;
-        EndQuestionView asked = new(why, asksReport, false) { Landed = landed, Planned = "XEXB", Tracker = "Pegasus" };
+        EndQuestionView asked = new(why, asksReport, false) { Landed = landed, Planned = "XEXB", Tracker = "Pegasus", DisconnectsFirst = first };
         foreach (var after in new[] { asked with { Later = true }, asked with { SendItAt = DateTimeOffset.UnixEpoch } })
         {
             var (rules, sent) = Started(Quiet());

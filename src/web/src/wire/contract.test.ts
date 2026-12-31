@@ -84,7 +84,7 @@ test('every reader is in a row of the maps, or tells a press how it stands', () 
 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
-  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker unsentReportElsewhere unsentReportCount unsentReportAt stillConnected update appUpdates backup crashedLastTime hand source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs steps found',
+  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker unsentReportElsewhere unsentReportCount unsentReportAt stillConnected parkedDisconnect update appUpdates backup crashedLastTime hand source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs steps found',
   'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel atGate quiet afterRejected emergency afterEmergency staysOpen endQuestion startedAgainAt endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground rejected rejections goArounds airportPlace keptPlaces notHeadingThere goingAsk hungAsk goingTo',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed attached backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
@@ -356,6 +356,8 @@ test('every route that changes something has a press, or a reason why the page h
   const without: Record<string, string> = {
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
     '/api/page/fault': 'a part of the page that can\'t be drawn tells it by itself; there is nothing to press',
+    '/api/flights/{id}/vpilot/stay': 'the page has no press at the warning yet',
+    '/api/setup/vpilot/disconnect-after': 'the plugin\'s own box saves it by the route the catalogue names',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
   };
   const routes = mapped(), used = new Set(all.map((s) => routeOf(s, routes)?.path));

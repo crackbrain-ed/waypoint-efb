@@ -238,6 +238,7 @@
     "Net.RunnerTests": ["net", "flight", "plan", "pegasus", "network", "start"],
     "NotifyTestTests": ["start", "answers"],
     "OpenPegasusTests": "pegasus",
+    "ParkedDisconnectTests": ["flight", "network"],
     "PegasusHandlingAskHostTests": "pegasus",
     "PegasusHandlingCountdownHostTests": "pegasus",
     "PegasusHandlingFactsTests": "pegasus",

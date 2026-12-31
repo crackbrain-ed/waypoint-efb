@@ -15,7 +15,7 @@ public enum EndWhy
     PlaceNotKnown,
 }
 
-/// <summary>The question at the end of a flight. While it stands nothing is sent, closed or disconnected by wayPoint itself.</summary>
+/// <summary>The question at the end of a flight. While it stands nothing is sent or closed by wayPoint itself, and nothing disconnected but by <see cref="DisconnectsFirst"/>.</summary>
 /// <param name="AsksReport">It is about the report. False: there is none to send, and "End this flight" is the answer.</param>
 /// <param name="Later">"Later" was pressed in this run: it is folded, and waits as before.</param>
 public sealed record EndQuestionView(EndWhy Why, bool AsksReport, bool Later)
@@ -39,6 +39,9 @@ public sealed record EndQuestionView(EndWhy Why, bool AsksReport, bool Later)
     public bool? Connected { get; init; }
     /// <summary>"Disconnect now" is taken.</summary>
     public bool CanDisconnect { get; init; }
+    /// <summary>Minutes are set for the disconnect after parking, so it may come before the answer: no text promises that nothing is disconnected.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DisconnectsFirst { get; init; }
     /// <summary>What became of "Disconnect now" where the client did not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DisconnectSaid { get; init; }

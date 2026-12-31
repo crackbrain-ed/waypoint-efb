@@ -461,7 +461,7 @@ public sealed partial class FlightSession
         DropFiling();
         ForgetTold();
         (_typed, _kept, _nearSim) = ((_flight!.Id, from, to), null, null);
-        (_stillConnected, _connectsYet, _flownOff, _ended, _tonight) = (null, null, null, null, null);
+        (_stillConnected, _connectsYet, _flownOff, _ended, _tonight, _left) = (null, null, null, null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (on.Network is { } network)
         {
@@ -649,11 +649,12 @@ public sealed partial class FlightSession
             LogbookChanged(flight.Id);
             _recorder.Release();
         }
-        var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
+        var (callsign, client, roles, since) = (Plan?.Picked?.Callsign?.ToUpperInvariant(), OnNetwork.Names.Client, OnNetwork.Roles, ParkedAt(flight) ?? now);
         _ended = Finished && On.Tracker is { } tracker ? (id, tracker, flight.State.Report) : null;
         LetGo();
         // wayPoint disconnects nothing here, so Fly says that the client is still connected, also when it connects only now.
-        if (ClientHandling.Ours(_link, callsign)) _stillConnected = callsign;
+        if (ClientHandling.Ours(_link, callsign)) LeaveConnected(id, callsign!, roles, client, since, stands: !loaded && flight.State.Detector.Grounded == true
+            && flight.State is { Ended: null or { StayedAt: null, TimerAt: null }, Client: null or { DisconnectUsedAt: null } });
         else if (_client is { MayStillConnect: true } asked && asked.FlightId == id) _connectsYet = callsign;
         _generation++;
         (_holdAfterEnd, _loadedSinceEnd, _preparedBefore) = (true, loaded, false);
@@ -881,6 +882,7 @@ public sealed partial class FlightSession
         _aircraft = null;
         _standing = null;
         _loadedSinceEnd = true;
+        if (_left is { SentAt: null }) _left = null;
         if (_recorder.Store is ReopeningStore { IsOpen: false }) _replacedUnsaved = true;
         if (_flight is not { } flight || Finished) return;
         if (StaysOpen(flight))
@@ -1784,6 +1786,7 @@ public sealed partial class FlightSession
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = unsent?.Callsign, UnsentReportFlight = unsent?.FlightId, UnsentReportTracker = UnsentTracker(unsent)?.Id, UnsentReportElsewhere = unsent?.Elsewhere == true,
             UnsentReportCount = _unsent.Count > 1 ? _unsent.Count : null, UnsentReportAt = _unsent.Count > 1 ? unsent?.At : null, StillConnected = _stillConnected,
+            ParkedDisconnect = ParkedDisconnectNow(), DisconnectComes = ParkedCounts,
             Steps = StepsNow(state, now), Found = FoundNow(now), Hand = _hand,
         };
     }

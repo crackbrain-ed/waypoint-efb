@@ -244,7 +244,12 @@ public sealed class ToastRules
             _ => "",
         };
         // Beside a place there is no room for all three.
-        return $"{where}Until you answer, nothing is {(!end.AsksReport ? "closed or disconnected" : where == "" ? "sent, closed or disconnected" : "sent")}.";
+        var holds = (end.AsksReport, end.DisconnectsFirst, where) switch
+        {
+            (false, true, _) => "closed", (false, _, _) => "closed or disconnected",
+            (_, true, "") => "sent or closed", (_, _, "") => "sent, closed or disconnected", _ => "sent",
+        };
+        return $"{where}Until you answer, nothing is {holds}.";
     }
 
     /// <summary>The ask's line, without the title where that is its first whole sentence: it is the notification's own title.</summary>

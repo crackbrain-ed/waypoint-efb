@@ -232,6 +232,22 @@
           "help": "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.",
           "value": true,
           "link": "flows"
+        },
+        {
+          "key": "disconnectAfter",
+          "kind": "choice",
+          "label": "Disconnect after parking",
+          "value": "atStand",
+          "choices": [
+            {"value":"atStand","label":"At the stand"},
+            {"value":"after5","label":"5 min"},
+            {"value":"after10","label":"10 min"},
+            {"value":"after15","label":"15 min"},
+            {"value":"after30","label":"30 min"},
+            {"value":"never","label":"Never"}
+          ],
+          "save": {"route":"/api/setup/vpilot/disconnect-after","field":"value"},
+          "canChange": true
         }
       ]
     },

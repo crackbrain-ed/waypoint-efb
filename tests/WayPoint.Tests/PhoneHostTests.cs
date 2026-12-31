@@ -155,6 +155,8 @@ public class PhoneHostTests
         ["POST /api/flights/{id}/end-question/no-report"] = "No report there, like Leave it out on the asks",
         ["POST /api/flights/{id}/end-question/later"] = "Later there, which folds the question and answers nothing",
         ["POST /api/flights/{id}/end-question/disconnect"] = "Disconnect now there, like Fly on from here with its disconnect",
+        ["POST /api/flights/{id}/vpilot/stay"] = "Stay connected at the warning before the disconnect after parking, which a phone shows too; it only holds something back",
+        ["POST /api/setup/vpilot/disconnect-after"] = "Disconnect after parking on the client's line of Flows, which a phone shows too; behind its PIN like every setting",
         ["POST /api/events/read"] = "Read again for VATSIM's events, in the panel a phone shows too",
         ["POST /api/simbrief/profiles/read"] = "Read again for SimBrief's profiles, beside the list a phone shows too",
         ["POST /api/airline/events/read"] = "Read again for the airline's events, as the flights are read from a phone",

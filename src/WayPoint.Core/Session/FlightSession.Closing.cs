@@ -114,13 +114,13 @@ public sealed partial class FlightSession
     {
         if (_flight is not { } flight || flight.Id != id) return CommandResult.NoFlight;
         if (AtGateNow(StateAt(now)) is null) return CommandResult.NotCancellable;
-        var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
+        var (callsign, client, since) = (Plan?.Picked?.Callsign?.ToUpperInvariant(), OnNetwork.Names.Client, ParkedAt(flight) ?? now);
         var left = (id, On.Online ? ClientId : null, OnNetwork.Roles, On.Booked && flight.State.Booking is { Known: true }, Plan?.Picked is { } picked && Network?.FiledFor(picked) is not null);
         var asked = _client is { MayStillConnect: true } its && its.FlightId == id;
         if (Discard(flight, now) is var result && result != CommandResult.Ok) return result;
         // Nothing left the blocks here, whatever could not be told when the sim closed.
         (_tonight, _atClose) = (left, default);
-        if (ClientHandling.Ours(_link, callsign)) _stillConnected = callsign;
+        if (ClientHandling.Ours(_link, callsign)) LeaveConnected(id, callsign!, left.Roles, client, since, stands: true);
         else if (asked) _connectsYet = callsign;
         return CommandResult.Ok;
     }

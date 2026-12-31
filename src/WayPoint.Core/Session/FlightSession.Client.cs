@@ -96,7 +96,7 @@ public sealed partial class FlightSession
             Network?.OnlineNow(now) == true && !OfBefore(Network), StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
             flight is { Status: FlightStatus.Open } && !flight.State.MovedUnseen
                 && !flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)),
-            EndRuns(flight),
+            EndRuns(flight) && DisconnectAfter == TimeSpan.Zero,
             loaded && FlightPresence.ParkedEnginesOff(sample!, _enginesRead),
             screenSeen, plan.StateOf(AskId.Connect) is not (null or "open"), plan.StateOf(AskId.Disconnect) is not (null or "open"),
             Network?.Use(picked?.Callsign, now) ?? CallsignUse.CantTell)
@@ -125,6 +125,11 @@ public sealed partial class FlightSession
         var command = AwayTurn(link, now);
         NoteStretch(link, now);
         if (command is { } asked) return (_flight!.Id, asked);
+        return HandlingTurn(now, at, screenSeen, link) ?? ParkedTurn(now, at, link);
+    }
+
+    private (string FlightId, ClientCommand Command)? HandlingTurn(DateTimeOffset now, TimeSpan at, bool screenSeen, ClientState link)
+    {
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
             // The switch went off: an ask raised for the countdown, or for what cut it, goes.
@@ -136,7 +141,7 @@ public sealed partial class FlightSession
             return null;
         }
         var facts = ClientFactsNow(flight, plan, now, screenSeen, link);
-        command = handling.Step(facts, at);
+        var command = handling.Step(facts, at);
         ClientAsks(handling, plan, facts, now);
         if (command is null) return null;
         if (!ClientUsed(flight, command.Connect, now))
@@ -174,10 +179,11 @@ public sealed partial class FlightSession
         return false;
     }
 
-    /// <summary>A disconnect ends only with the switch or the tick, and the one of "Close the apps" with a flight under way; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
+    /// <summary>A disconnect ends only with the switch or the tick, the one after parking with all that its time was counted for, and the one of "Close the apps" with a flight under way; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
     public bool StillWants(string flightId, bool connect, (string? Id, string? Callsign, string? Type) of)
     {
         if (EmergencyOn || (connect && ActsHeld)) return false;
+        if (!connect && _timed == flightId) return StillTimed(flightId);
         if (!connect && _tonight?.FlightId == flightId && OffBlocksUnfinished() != false) return false;
         if (!ConnectsForMe || !connect) return ConnectsForMe;
         if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != flightId || PlanNow != of) return false;
@@ -187,6 +193,7 @@ public sealed partial class FlightSession
     /// <summary>A command that was decided did not go out, and will not.</summary>
     public void NotSent(string flightId, bool connect, DateTimeOffset now)
     {
+        if (!connect) TimerFailed(flightId);
         if (!connect && _flownOff is { } off && off.FlightId == flightId) (_flownOff, _stillConnected) = (null, off.Callsign);
         else if (_flight is { } flight && flight.Id == flightId)
         {
@@ -249,6 +256,8 @@ public sealed partial class FlightSession
 
     public void ClientAnswered(string flightId, bool connect, ClientAnswer answer)
     {
+        if (!connect && answer is not (ClientAnswer.Taken or ClientAnswer.NotConnected)) TimerFailed(flightId);
+        else if (!connect && _timed == flightId) _timed = null;
         if (!connect && _flownOff is { } off && off.FlightId == flightId)
         {
             _flownOff = null;

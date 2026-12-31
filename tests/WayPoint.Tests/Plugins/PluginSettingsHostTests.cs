@@ -123,7 +123,7 @@ public sealed class PluginSettingsHostTests
             .SelectMany(p => (p!["settings"]?.AsArray() ?? []).Select(s => ($"{p["id"]}.{s!["key"]}", s))).ToList();
         var onPc = All((await Send(host.Http, HttpMethod.Get, "/api/plugins", token: pc)).Body);
         var onPhone = All((await Send(phone, HttpMethod.Get, "/api/plugins", token: device)).Body).ToDictionary(s => s.Key, s => s.Setting);
-        Assert.Equal(20 + Support.Aircraft.All.Count, onPc.Count);
+        Assert.Equal(21 + Support.Aircraft.All.Count, onPc.Count);
         var seen = new List<string>();
         foreach (var (key, setting) in onPc)
         {
@@ -146,7 +146,7 @@ public sealed class PluginSettingsHostTests
             seen.Add($"{key} {onlyHere}");
         }
         Assert.Equal(["fr24.ceiling False", "fr24.key True", "simbrief.browser False", "simbrief.identity False", "vamsys.signIn False", "vamsys.site False",
-            "vatsim.id False", "vatsim.signIn False"], seen.Order(StringComparer.Ordinal));
+            "vatsim.id False", "vatsim.signIn False", "vpilot.disconnectAfter False"], seen.Order(StringComparer.Ordinal));
         Assert.Contains("POST /api/setup/fr24/remove (this PC only)", pinned);
 
         // And the routes do so: each refused from a foreign page, under another name and while locked, and the PC's own from any phone.

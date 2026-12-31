@@ -88,7 +88,7 @@ public sealed partial class FlightSession
 
     private bool ClientLeft(StoredFlight flight) => Scenarios.Of(flight.Start) is { Online: true, Client: { } client }
         && Its(client).On(SettingUse.Connect) && flight.State.TakenOff?.Contains(client) != true
-        && flight.State.Client is null or { LeftOn: false, OffAt: null }
+        && flight.State.Client is null or { LeftOn: false, OffAt: null } && flight.State.Ended is null or { StayedAt: null }
         && !flight.Asks.Any(a => a.Id == "disconnect" && a.ClosedHow is not null);
 
     /// <summary>The first reading after the restart: another aircraft or another place is another flight's.</summary>
@@ -106,7 +106,7 @@ public sealed partial class FlightSession
 
     private void SeeClientOff(ClientState before, DateTimeOffset now)
     {
-        if (_flight is not { State.Ended.OnStand: true } flight || !OnStand(flight) || !On.Online || ClientTakenOff || flight.State.Client?.OffAt is not null) return;
+        if (_flight is not { State.Ended: { } end } flight || !(end.TimerAt is not null || (end.OnStand && OnStand(flight))) || !On.Online || ClientTakenOff || flight.State.Client?.OffAt is not null) return;
         if (_link is not ClientState.Disconnected && !(_link is ClientState.None && NetworkClient.ClientHandling.Ours(before, Plan?.Picked?.Callsign))) return;
         flight.State.Client = (flight.State.Client ?? new(null, null)) with { OffAt = now };
         _recorder.Touch();

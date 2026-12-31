@@ -98,7 +98,7 @@ public sealed partial class FlightSession
 
     private void JudgeDisconnect(DateTimeOffset now)
     {
-        if (_flight is not { } flight || !OnStand(flight) || HeldForReport
+        if (_flight is not { } flight || !OnStand(flight) || HeldForReport || ParkedCounts
             || Network is not { } network || Plan is not { } plan) return;
         Apply(plan.Parked(network.ParkedSince, network.OnlineNow(now), now), now);
     }
