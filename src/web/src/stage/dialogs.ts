@@ -10,6 +10,7 @@ import { countdownBanner, hasPlan, isAirline, isOnline, stageRail } from '../vie
 import { formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { pressOf } from './emergency.ts';
 import { headOf } from './head.ts';
 import { gateOf } from './linePlace.ts';
 import type { AppSign, StageList } from './more.ts';
@@ -43,6 +44,8 @@ export interface More {
   /** Dispatch runs: the start order is kept in Flows. */
   flows: boolean;
   ending: Ending | null;
+  /** The press that switches it on or ends it, while there is one. */
+  emergency: ReturnType<typeof pressOf>;
 }
 
 const LATER = 'Later';
@@ -57,6 +60,8 @@ function wentAround(s: Snapshot): boolean {
 }
 /** Which quiet it is; null where the stage is not known. */
 function quietWhy(s: Snapshot, stage: ReturnType<typeof live.stage>): string | null {
+  if (live.emergency(s)) return 'Asks wait until the emergency ends.';
+  if (live.afterEmergency(s)) return 'Asks wait for 5 minutes after an emergency.';
   if (live.afterRejected(s)) return 'Asks wait for 5 minutes after a rejected take-off.';
   if (!stage) return null;
   if ((stage === 'climb' || stage === 'cruise') && wentAround(s)) return 'Asks wait for 5 minutes after a go-around.';
@@ -85,7 +90,7 @@ function asks(s: Snapshot, { front, later: putAway }: Shown): Pick<More, 'asks' 
       title: 'Asks and steps in this flight', rows,
       ...(why && { why }),
     } : null,
-    count: n ? { n, words: mine ? 'more for you' : 'more by wayPoint' } : null,
+    count: n && !live.emergency(s) ? { n, words: mine ? 'more for you' : 'more by wayPoint' } : null,
   };
 }
 
@@ -134,7 +139,7 @@ export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
     callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, real: realRow(s), figures: !!live.figuresBrief(s),
     ...asks(s, shown), apps: { title: 'Apps', rows: [...apps, trackingRow(s, lost)] }, record: record(s),
     charts: flight && href && live.chartsButton(s) && live.status(s) !== 'completed' ? { flight, href } : null,
-    flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s),
+    flows: ticketShown(s) && screenStage(s) !== 'resume', ending: lost ? null : endingOf(s), emergency: pressOf(s, lost),
   };
 }
 

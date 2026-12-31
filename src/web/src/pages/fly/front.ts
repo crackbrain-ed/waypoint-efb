@@ -7,17 +7,21 @@ export interface Front {
   ask: string | null;
   /** The flight whose ask for the sim was put away. */
   later: string | null;
+  /** In an emergency: the flight whose whole page is shown, and the airport gone on to. */
+  everything: string | null; near: string | null;
+  look: (at: Pick<Front, 'near'> | Pick<Front, 'everything'>) => void;
   bring: (ask: string) => void;
   putAway: (flight: string) => void;
 }
 export function useFront(told: Told | null): Front {
-  const [held, setHeld] = useState<{ ask: string | null; later: string | null; marks: Marks | null }>({ ask: null, later: null, marks: null });
+  const [held, setHeld] = useState<{ ask: string | null; later: string | null; everything: string | null; near: string | null; marks: Marks | null }>({ ask: null, later: null, everything: null, near: null, marks: null });
   const now = told && marksOf(told), was = held.marks, moved = !!now && (!was || !sameMarks(was, now));
   // In the same drawing, so that the ask that was in front is never seen beside what took its place.
   const next = moved ? { ...held, ask: was ? frontNow(held.ask, was, now) : null, marks: now } : held;
   if (moved) setHeld(next);
   return {
-    ask: next.ask, later: next.later,
+    ask: next.ask, later: next.later, everything: next.everything, near: next.near,
+    look: (at) => setHeld((h) => ({ ...h, ...at })),
     bring: (ask) => setHeld((h) => ({ ...h, ask, later: ask === 'sim' ? null : h.later })),
     putAway: (flight) => setHeld((h) => ({ ...h, later: flight, ask: h.ask === 'sim' ? null : h.ask })),
   };

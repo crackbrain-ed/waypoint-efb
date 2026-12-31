@@ -4,6 +4,7 @@ import type { AltimeterSetting, AtcMessage, AtcRow, AtcSpan, Snapshot, Value } f
 import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
 import { quiet } from './beforeViews.ts';
+import { emergencyViews } from './emergencyViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
 import { carriedViews } from './carriedViews.ts';
 import { flightEvents } from './eventsViews.ts';
@@ -157,7 +158,7 @@ export const stageViews = {
     unplaced: () => [unplaced(online()), false], offroute: () => [astray(online()), false],
   },
   missing: missingViews(online),
-  away: awayViews,
+  away: awayViews, emergency: emergencyViews,
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
   // The airports, with the invented stations on the way.
   foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),

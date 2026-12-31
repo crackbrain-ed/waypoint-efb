@@ -163,8 +163,16 @@ export interface Debrief {
   approach?: Approach | null;
   /** The take-offs that were rejected, oldest first. `topKt` is null unless the whole roll was read, `runway` where it was not read. */
   rejected?: { at: string; topKt: number | null; runway: string | null }[];
+  /** Null where its end was not seen. */
+  emergencies?: { from: string; to: string | null; by: Emergency['by'] }[];
   /** As `keptPlaces` of the flight. */
   keptPlaces?: KeptPlace[];
+}
+
+export interface Emergency {
+  from: string; by: 'pilot' | 'network'; none?: 'noPlace' | 'noList' | 'noneNear' | null;
+  /** The nearest first. The wind has the time of its report. */
+  nearest: { icao: string; name: string | null; nm: number; runway: string | null; lengthFt: number | null; wind: { fromDeg: number | null; kt: number; gustKt: number | null; at: string } | null }[];
 }
 
 /** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */
@@ -1232,6 +1240,10 @@ export interface Snapshot {
     rejected?: { began: string | null; ended: string | null };
     /** It is quiet as the minutes after a rejected take-off still run. */
     afterRejected?: true;
+    /** While an emergency is on. `none`: why no airport is told. */
+    emergency?: Emergency;
+    /** It is quiet as the minutes after an emergency still run. */
+    afterEmergency?: true;
     /** Absent while it is not read. */
     airportPlace?: AirportPlace;
     /** Far from the booked destination and not coming nearer: no time ahead is told. */

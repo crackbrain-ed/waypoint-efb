@@ -48,5 +48,7 @@
   "the rest of the flight, and so no score.",
   {"says":"MSFS, {client} and {tracker}. wayPoint presses nothing there: disconnect and end the flight there yourself.","reads":"MSFS, vPilot and Pegasus. wayPoint presses nothing there: disconnect and end the flight there yourself."},
   {"says":"MSFS and {client}. wayPoint presses nothing there: disconnect there yourself.","reads":"MSFS and vPilot. wayPoint presses nothing there: disconnect there yourself."},
-  "MSFS. wayPoint presses nothing there."
+  "MSFS. wayPoint presses nothing there.",
+  "Asks wait until the emergency ends.",
+  "Asks wait for 5 minutes after an emergency."
 ]
