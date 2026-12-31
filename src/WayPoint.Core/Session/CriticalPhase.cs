@@ -50,6 +50,8 @@ public static class CriticalPhase
         FlightStage.TaxiIn when runwayLeft => false,
         _ when speed is null => null,
         FlightStage.TaxiIn => true,
+        // Landed with no way down told: until the taxi in is told it stays as it was, and only for a while.
+        FlightStage.Climb or FlightStage.Cruise or FlightStage.Descent => speed >= rules.TakeOffRollKt ? true : null,
         _ when part is GroundPart.LinedUp or GroundPart.TakeOffRoll => true,
         _ => speed >= rules.TakeOffRollKt,
     };
