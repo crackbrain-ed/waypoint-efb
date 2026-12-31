@@ -31,7 +31,8 @@ public sealed record SetupSettings(
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, JsonElement>? OfPlugins = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? CallMe = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? PluginsOff = null)
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? PluginsOff = null,
+    bool CloseAdministrators = false)
 {
     // The values marked are a plugin's: their names are the file's from before there were plugins, and they are read and written
     // through PluginValues. What a later plugin saves is in OfPlugins, by its own name.
@@ -40,6 +41,7 @@ public sealed record SetupSettings(
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CloseToTray: closing the window hides it and wayPoint runs on. Off, it ends wayPoint, unless something is under way.
     // StartWithWindows: wayPoint starts in the tray at sign-in. What Windows is told is never read from here, only whether it is on.
+    // CloseAdministrators: Windows may be asked for the rights to close apps that run as administrator. Never switched on but by the pilot.
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.
     // PluginsOff: the plugins the pilot switched off, by id, and never a program's: that has its tick. One that is not in it is on.
     // CallMe: what wayPoint calls the pilot, by the rules of PilotName. Personal: only SetupService reads it.

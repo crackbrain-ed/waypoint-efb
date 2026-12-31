@@ -139,6 +139,8 @@ const missingIn = (run: Starting) => run.tools.filter((t) => run.missing.include
 /** The press starts all that is missing, so it is named for one app only where it starts that one alone. */
 export function restLabel(run: Starting): string {
   const [one, more] = missingIn(run);
+  // A restart found them closed.
+  if (more && !others(run).length && run.sim !== 'notReady' && run.sim !== 'closed' && missingIn(run).every((t) => t.why === 'gone' || t.why === 'stopped')) return 'Start them';
   if (!one || more || others(run).length || run.sim === 'notReady' || run.sim === 'closed') return 'Start the rest';
   return tried.includes(one.why ?? '') ? 'Start it again' : 'Start it';
 }

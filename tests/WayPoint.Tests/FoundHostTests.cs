@@ -20,11 +20,11 @@ public sealed class FoundHostTests
         public Host Host = null!;
         public bool Booked, SignedOut;
 
-        public static async Task<Site> Open(bool booked, bool booksForMe = true)
+        public static async Task<Site> Open(bool booked, bool booksForMe = true, TempFolder? folder = null)
         {
             var site = new Site { Booked = booked };
             var source = new PumpedSource();
-            site.Host = await Host.Start(source, pages: site.Pages, booksForMe: booksForMe, windows: site.Pages.Clock);
+            site.Host = await Host.Start(source, pages: site.Pages, folder: folder, booksForMe: booksForMe, windows: site.Pages.Clock);
             await site.Host.SetUp();
             await site.Host.Setup("airline", new { value = "airline.example" });
             await site.Pages.ForgetChecks(site.Host);
@@ -83,6 +83,34 @@ public sealed class FoundHostTests
         Assert.True(Assert.Single(site.Looks).Closed);
         Assert.All(site.Pages.Windows, w => Assert.Empty(w.Pressed));
         Assert.Empty(site.Host.Opener.Opened);
+    }
+
+    /// <summary>The program ended while it looked, so no flight was saved yet.</summary>
+    [Theory]
+    [InlineData("a minute later", true)]
+    [InlineData("later than a press counts", false)]
+    [InlineData("pressed in the future", false)]
+    [InlineData("left before", false)]
+    public async Task A_Dispatch_that_waited_for_its_look_is_not_lost_by_a_restart(string how, bool looks)
+    {
+        using var folder = new TempFolder();
+        // The example's folder: never the pilot's own.
+        var (file, kept) = (Path.Combine(folder.Path, "replay", "dispatch-press.json"), "");
+        await using (var first = await Site.Open(booked: true, folder: folder))
+        {
+            await first.Host.Ok("/api/flights", Dispatch);
+            kept = await File.ReadAllTextAsync(file);
+            if (how == "left before") await first.Host.Ok("/api/found/leave");
+        }
+        if (how is "later than a press counts" or "pressed in the future") await File.WriteAllTextAsync(file, System.Text.RegularExpressions.Regex.Replace(kept, "(\"at\":\")\\d{4}", how == "pressed in the future" ? "${1}2099" : "${1}2001"));
+        await using var site = await Site.Open(booked: true, folder: folder);
+        if (looks) await site.Until(s => Site.Question(s) is not null);
+        // One that is not taken up is forgotten.
+        else Assert.True(await site.Pages.Clock.Until(() => Task.FromResult(!File.Exists(file)), 60));
+        Assert.Equal(looks, Site.Question(await site.Host.State()) is not null);
+        // The booking that is open is asked about as ever: nothing is booked or started beside it.
+        Assert.False(Site.Flies(await site.Host.State()));
+        Assert.All(site.Pages.Windows, w => Assert.Empty(w.Pressed));
     }
 
     /// <summary>One fresh reading for a press, and none for a press meanwhile or while the last one is not ten minutes old.</summary>

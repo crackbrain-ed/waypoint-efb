@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { askQueue } from './asks.ts';
+import { atEachEnd } from './testing/ends.ts';
+import { overOnStand } from './flightEnd.ts';
 import { load } from './testing/snapshots.ts';
 
 const ids = (items: { id: string }[]) => items.map((i) => i.id);
@@ -49,6 +51,15 @@ test('a sign-in and a security check do not wait while the core is quiet', () =>
 test('an interrupted flight and a flight on stand raise no Prepare ask', () => {
   assert.equal(askQueue(load('interrupted-restart'), null).current, null);
   assert.equal(askQueue(load('vatsim-debrief'), null).current, null);
+});
+
+test('the asks of the stand come once the flight is over, and go with Done', () => {
+  assert.deepEqual(atEachEnd(load('vatsim-disconnect'), overOnStand),
+    { goesOn: false, interrupted: false, parkedElsewhere: false, reportOpen: true, ended: true, putAway: false, incomplete: false });
+  for (const [name, id] of [['vatsim-disconnect', 'disconnect'], ['pegasus-send', 'completePegasus']] as const) {
+    assert.deepEqual(atEachEnd(load(name), (s) => askQueue(s, null).current?.id ?? null),
+      { goesOn: null, interrupted: null, parkedElsewhere: null, reportOpen: id, ended: id, putAway: null, incomplete: null }, name);
+  }
 });
 
 test('a countdown beats an ask that was brought forward', () => {

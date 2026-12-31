@@ -379,7 +379,7 @@ public sealed partial class FlightSession
             Network = s.Member is not null ? "saved" : s.MemberSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
             MakePlan = s.MakePlan, BookForMe = s.BookForMe, FileForMe = s.FileForMe,
-            ConnectForMe = s.ConnectForMe, HandleTracker = s.HandleTracker, StartTools = s.StartTools, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
+            ConnectForMe = s.ConnectForMe, HandleTracker = s.HandleTracker, StartTools = s.StartTools, CloseAdministrators = s.CloseAdministrators, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
         };
     }
 

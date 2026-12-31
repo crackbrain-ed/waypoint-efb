@@ -149,6 +149,7 @@ public class PhoneHostTests
     private static readonly Dictionary<string, string> OpenToThePhone = new()
     {
         ["POST /api/closing/now"] = "Close the apps after Stop for tonight, which a phone shows too, like Keep them open; behind its PIN",
+        ["POST /api/flights/{id}/go-on"] = "Go on with a flight more than 12 hours old, which a phone shows too, beside Stop for tonight",
         ["POST /api/flights/{id}/tonight"] = "Stop for tonight at the gate, which a phone shows too, like Stop Dispatch; it opens nothing and presses nothing",
         ["POST /api/flights/{id}/end-question/send"] = "Send it at the question of the end, which a phone shows too; it brings the tracker's window on the PC and presses nothing",
         ["POST /api/flights/{id}/end-question/no-report"] = "No report there, like Leave it out on the asks",
@@ -182,6 +183,7 @@ public class PhoneHostTests
         ["POST /api/found/sign-in"] = "Sign in at that question; it shows the airline's window on the PC, like Sign in on Fly",
         ["POST /api/found/leave"] = "Fly without the airline at that question; it opens nothing",
         ["POST /api/flights/{id}/going/{press}"] = "Going back or to another airport on the flight page, which a phone shows too; it changes what is shown, and files, books and presses nothing",
+        ["POST /api/flights/{id}/hung/{press}"] = "Whether MSFS crashed, asked on the flight page, which a phone shows too; it interrupts the flight as a closing of MSFS does, and answers one silence only.",
         ["POST /api/airline/switch"] = "The airline's pick list on Account and Fly, which a phone shows too; it works in a window on the PC, like the jumpseat",
         ["POST /api/flights/{id}/emergency/{turn}"] = "Emergency and End emergency under More, which a phone has too; it sends nothing and holds everything that would",
         ["POST /api/apps/updates/later"] = "Not now at the line about newer versions of your apps on Fly, which a phone shows too; it hides that line and changes nothing else",
@@ -366,6 +368,7 @@ public class PhoneHostTests
             ["/api/settings/phone/sign-out"] = "Phone and tablet access is switched on and off on the PC.",
             ["/api/setup/window"] = "Window settings are changed on the PC.",
             ["/api/setup/app-versions"] = "Whether wayPoint tells you about newer versions is changed on the PC.",
+            ["/api/setup/closing/administrator"] = "Whether wayPoint closes apps that run as administrator is changed on the PC.",
             ["/api/setup/notifications/sound"] = "The sound of the notifications is changed on the PC.",
             ["/api/setup/notifications/where"] = "Where the notifications appear is changed on the PC.",
             ["/api/setup/notifications/test"] = "A test of the notifications is sent on the PC.",
@@ -388,6 +391,9 @@ public class PhoneHostTests
         using (var on = await Send(phone, HttpMethod.Post, "/api/setup/app-versions", device, new { on = true, version = host.Setup.Version }))
             Assert.Equal(HttpStatusCode.Forbidden, on.StatusCode);
         Assert.False(host.Setup.Settings.AppVersions);
+        using (var on = await Send(phone, HttpMethod.Post, "/api/setup/closing/administrator", device, new { on = true, version = host.Setup.Version }))
+            Assert.Equal(HttpStatusCode.Forbidden, on.StatusCode);
+        Assert.False(host.Setup.Settings.CloseAdministrators);
         var view = await Json(await Send(phone, HttpMethod.Get, "/api/settings/phone", device));
         Assert.Equal("device", view.GetProperty("here").GetString());
         Assert.NotEmpty(pc);

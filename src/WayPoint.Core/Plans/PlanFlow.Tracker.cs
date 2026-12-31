@@ -70,8 +70,36 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
+    /// <summary>wayPoint pressed on the way to the start before it was closed, and what became of that is still to be read.</summary>
+    private bool _pressedBefore;
+    private bool? _nothingHeld;
+    private DateTimeOffset _startPressedAt;
+
+    /// <summary>The log is to be read back for whether the tracker holds a flight at all.</summary>
+    public bool AsksHeld => _pressedBefore && _nothingHeld is null;
+
+    /// <summary>
+    /// The presses of before the restart are lost: the tracker started anew or never took them, and its log would show it by now. A start
+    /// of the pilot's own is never made wayPoint's.
+    /// </summary>
+    public bool PressesLost(DateTimeOffset now) => _pressedBefore && _readable && _nothingHeld == true && _trackedLines == 0 && now - _startPressedAt >= TrackerRules.TrackingWait;
+
+    /// <summary>The way to the start begins again, as at a first one. The file keeps the old presses, so another restart reads the log again.</summary>
+    public PlanEffects PrepareAnew(DateTimeOffset now)
+    {
+        _trackerPresses.ExceptWith(TrackerHandling.Prepares);
+        (_pressedBefore, _looksAgain, _otherTracked) = (false, false, false);
+        foreach (var id in new[] { AskId.TrackerRefresh, AskId.TrackerStart })
+            if (_asks.TryGetValue(id, out var ask) && ask.Close == "seen") (ask.Done, ask.ClosedAt, ask.Fact) = (false, null, null);
+        List<PlanEvent> events = [];
+        Advance(now, events);
+        return new(events);
+    }
+
     private void Count(TrackerSign sign, bool moved)
     {
+        if (sign == TrackerSign.ProgramStarted) _nothingHeld = true;
+        else if (sign != TrackerSign.StartFailed) _nothingHeld = false;
         switch (sign)
         {
             case TrackerSign.TrackingStarted:
@@ -100,13 +128,16 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
-    private void RestorePress(string? detail)
+    private void RestorePress(string? detail, DateTimeOffset at)
     {
         try
         {
             using var doc = JsonDocument.Parse(detail ?? "{}");
             if (doc.RootElement.TryGetProperty("step", out var step) && Enum.TryParse<TrackerStep>(step.GetString(), true, out var parsed))
+            {
                 _trackerPresses.Add(parsed);
+                if (parsed == TrackerStep.Start) _startPressedAt = at;
+            }
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException) { }
     }

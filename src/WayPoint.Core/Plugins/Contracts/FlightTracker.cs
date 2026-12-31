@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 namespace WayPoint.Core.Plugins.Contracts;
 
 /// <summary>What a line of the tracker's log says of the flight. Only the kind goes on, never the text.</summary>
-public enum TrackerSign { TrackingStarted, OnGround, Flying, Completed, ReportSending, StartFailed }
+public enum TrackerSign { TrackingStarted, OnGround, Flying, Completed, ReportSending, StartFailed, ProgramStarted }
 
 /// <summary>
 /// The presses in a tracker's window, each at most once a flight but for Forward. Which there are is the core's list, and it is

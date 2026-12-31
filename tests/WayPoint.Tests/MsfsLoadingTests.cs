@@ -1,5 +1,7 @@
 using WayPoint.Core.Closing;
+using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
+using WayPoint.Core.Notifications;
 using WayPoint.Core.Tracking;
 using WayPoint.Plugins.Pegasus;
 using WayPoint.Core.Plugins.Contracts;
@@ -17,11 +19,12 @@ namespace WayPoint.Tests;
 /// <summary>Dispatch pressed before MSFS runs: what the sim sends while it loads is not the aircraft moving.</summary>
 public sealed class MsfsLoadingTests : IDisposable
 {
-    private readonly Rig _rig = new(setup: Plans.Setup with
+    private static readonly SetupSettings Setup = Plans.Setup with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"),
         Member = MemberId.Parse(NetFacts.Cid), HandleTracker = true, ConnectForMe = true,
-    });
+    };
+    private readonly Rig _rig = new(setup: Setup);
 
     public void Dispose() => _rig.Dispose();
 
@@ -286,6 +289,161 @@ public sealed class MsfsLoadingTests : IDisposable
         Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, At(_rig.T)));
         _rig.Loads().Parked(3);
         Assert.Equal((id, FlightStatus.Open), (_rig.Id, _rig.Now.Flight!.Status));
+    }
+
+    /// <summary>Seconds in which the sim is looked at and nothing is read.</summary>
+    private void Unread(int seconds, Action? each = null)
+    {
+        for (var i = 0; i < seconds; i++)
+        {
+            _rig.T++;
+            _rig.Session.Tick(At(_rig.T));
+            each?.Invoke();
+        }
+    }
+
+    private void NotAsked() => Assert.Equal((FlightStatus.Open, null), (_rig.Now.Flight!.Status, _rig.Now.Flight!.HungAsk));
+
+    [Theory]
+    [InlineData("load")]
+    [InlineData("pause")]
+    [InlineData("menu")]
+    [InlineData("asleep")]
+    [InlineData("the same reading")]
+    public void Twelve_minutes_of_a_load_a_pause_the_menu_or_a_sleeping_PC_are_no_silence(string what)
+    {
+        const int Long = 12 * 60;
+        Dispatch(Tools.SimBriefOffline);
+        if (what == "load")
+        {
+            // The aircraft is held at 0N 90E, and the flight comes after the wait.
+            var start = At(_rig.T);
+            var signals = MsfsLoads(start, Ground()).ToList();
+            foreach (var signal in signals.Where(s => s.At <= start.AddSeconds(6))) _rig.Session.Handle(signal);
+            _rig.T += 6;
+            Unread(Long, NotAsked);
+            foreach (var signal in signals.Where(s => s.At > start.AddSeconds(6))) _rig.Session.Handle(signal with { At = signal.At.AddSeconds(Long) });
+            _rig.T += MsfsLoadSeconds;
+            _rig.Taxi(15);
+        }
+        else _rig.Loads().Taxi(15);
+        Assert.True(_rig.Now.Flight!.Active);
+
+        if (what == "pause") _rig.Pause(8);
+        if (what == "menu") _rig.Send(at => new SimRunning(at, false));
+        if (what == "asleep")
+        {
+            _rig.T += 8 * 3600;
+            Unread(100, NotAsked);
+        }
+        else if (what == "the same reading") for (var i = 0; i < Long; i++) { _rig.Run(1, _ => Ground(0, true)); NotAsked(); }
+        else if (what != "load") Unread(Long, NotAsked);
+        if (what == "pause") _rig.Pause(0);
+        if (what == "menu") _rig.Send(at => new SimRunning(at, true));
+
+        _rig.Run(5, _ => Ground(0, true));
+        var last = At(_rig.T - 1);
+        Unread(118, NotAsked);
+        Unread(1);
+        Assert.Equal(last, _rig.Now.Flight!.HungAsk?.Since);
+        _rig.T++;
+        _rig.Run(1, _ => Ground(0, true));
+        NotAsked();
+    }
+
+    [Fact]
+    public void An_hour_of_silence_changes_no_status_and_asks_once_until_the_sim_is_read_again()
+    {
+        Dispatch(Tools.SimBriefOffline);
+        _rig.Loads().Taxi().Climb();
+        var id = _rig.Id;
+        var last = At(_rig.T - 1);
+        Unread(130);
+        // It waits for the pilot and makes no notification: there is no sound, whatever the phase.
+        var (asked, others) = (_rig.Now, _rig.Now with { Flight = _rig.Now.Flight! with { HungAsk = null } });
+        Assert.Equal((last, OpenAsks.Count(others) + 1), (asked.Flight!.HungAsk!.Since, OpenAsks.Count(asked)));
+        Assert.Equal(ToastRules.Wanted(others).Select(x => x.Tag), ToastRules.Wanted(asked).Select(x => x.Tag));
+        Unread(3600, () => Assert.Equal(FlightStatus.Open, _rig.Now.Flight!.Status));
+        Assert.Equal(last, _rig.Now.Flight!.HungAsk!.Since);
+
+        Assert.Equal(CommandResult.NotInterrupted, _rig.Session.PressHung(id, HungPress.Crashed, last.AddSeconds(-1), At(_rig.T)));
+        Assert.Equal(CommandResult.NotInterrupted, _rig.Session.PressHung(id, HungPress.Crashed, null, At(_rig.T)));
+        for (var i = 0; i < 2; i++) Assert.Equal(CommandResult.Ok, _rig.Session.PressHung(id, HungPress.Wait, last, At(_rig.T)));
+        Unread(3600, NotAsked);
+        Assert.Equal((id, OpenAsks.Count(others)), (_rig.Id, OpenAsks.Count(_rig.Now)));
+
+        // The next silence is another question, and the old one's answer is over.
+        _rig.T++;
+        _rig.Run(5, _ => Air(2600, 80));
+        Assert.Equal(CommandResult.NotInterrupted, _rig.Session.PressHung(_rig.Id, HungPress.Crashed, last, At(_rig.T)));
+        Assert.Equal((id, FlightStatus.Open), (_rig.Id, _rig.Now.Flight!.Status));
+        Unread(130);
+        Assert.True(_rig.Now.Flight!.HungAsk!.Since > last);
+    }
+
+    [Fact]
+    public void While_an_emergency_is_on_nothing_is_asked_and_no_answer_is_taken()
+    {
+        Dispatch(Tools.SimBriefOffline);
+        _rig.Loads().Taxi().Climb();
+        var last = At(_rig.T - 1);
+        Assert.Equal(CommandResult.Ok, _rig.Session.Emergency(_rig.Id, true, At(_rig.T)));
+        Unread(130, NotAsked);
+        foreach (var press in Enum.GetValues<HungPress>()) Assert.Equal(CommandResult.NotInterrupted, _rig.Session.PressHung(_rig.Id, press, last, At(_rig.T)));
+        NotAsked();
+        Assert.Equal(CommandResult.Ok, _rig.Session.Emergency(_rig.Id, false, At(_rig.T)));
+        Assert.Equal(last, _rig.Now.Flight!.HungAsk?.Since);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void It_crashed_does_what_the_closing_of_MSFS_does(bool lands)
+    {
+        using var closed = new Rig(setup: Setup);
+        string Told(Rig rig)
+        {
+            var now = rig.Now;
+            return System.Text.Json.JsonSerializer.Serialize(new { now.Sim, now.Stage, now.Flight, now.Recorder }).Replace(rig.Id, "id").Replace(now.Flight!.StaticId ?? "no plan", "plan");
+        }
+        foreach (var rig in new[] { _rig, closed })
+        {
+            rig.T = 2;
+            Assert.Equal(CommandResult.Ok, rig.Session.Start(Plans.Start(Tools.SimBriefOffline), At(0)));
+            rig.Loads().Taxi().Climb();
+            if (lands) rig.Run(10, t => Air(2600, t)).Run(10, t => Ground(30, true, lon: Air(0, t).Longitude!.Value));
+            for (var i = 0; i < 130; i++) rig.Session.Tick(At(++rig.T));
+        }
+        Assert.Equal(CommandResult.Ok, _rig.Session.PressHung(_rig.Id, HungPress.Crashed, _rig.Now.Flight!.HungAsk!.Since, At(_rig.T)));
+        closed.Close();
+        if (!lands) Assert.Equal((FlightStatus.Interrupted, InterruptionCause.SimClosed), (_rig.Now.Flight!.Status, _rig.Now.Flight!.Interruption!.Cause));
+        Assert.Equal(Told(closed), Told(_rig));
+
+        // The program ends after it, and the sim that comes then is as any other.
+        _rig.Close();
+        Assert.Equal(Told(closed), Told(_rig));
+        foreach (var rig in new[] { _rig, closed }) rig.Connect().Run(3, t => Air(2600, t));
+        Assert.Equal(Told(closed), Told(_rig));
+    }
+
+    [Fact]
+    public void A_sim_that_was_called_crashed_and_goes_on_is_read_again_under_the_question()
+    {
+        Dispatch(Tools.SimBriefOffline);
+        _rig.Loads().Taxi().Climb();
+        Unread(130);
+        _rig.Session.PressHung(_rig.Id, HungPress.Crashed, _rig.Now.Flight!.HungAsk!.Since, At(_rig.T));
+        Assert.Equal(SimState.Off, _rig.Now.Sim.State);
+        _rig.T++;
+        _rig.Run(5, _ => Air(2600, 80));
+        Assert.Equal((SimState.Running, FlightStatus.Interrupted), (_rig.Now.Sim.State, _rig.Now.Flight!.Status));
+        Unread(200);
+        Assert.Null(_rig.Now.Flight!.HungAsk);
+        _rig.T++;
+        _rig.Run(1, _ => Air(2600, 80));
+        Assert.Equal(CommandResult.Ok, _rig.Session.Resume(_rig.Id, At(_rig.T)));
+        _rig.Run(3, _ => Air(2600, 80));
+        Assert.Equal(FlightStatus.Open, _rig.Now.Flight!.Status);
     }
 
     [Fact]

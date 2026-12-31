@@ -36,6 +36,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'setup.featuredAt': [S, 'SetupBrief.FeaturedAt'], 'setup.trafficEnding': [SETUP, 'RealAccountView.Last4'],
   'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
   'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.trafficLeft': [SETUP, 'RealAccountView.Left'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
+  // Left out while it is off.
+  'live.closesAdministrators': [S, 'SetupBrief.CloseAdministrators'], 'setup.closesAdministrators': [S, 'SetupBrief.CloseAdministrators'],
   // Pinned as nothing: no fixture holds a name.
   'setup.callMe': [SETUP, 'SetupView.CallMe'],
   'live.pluginReasons': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Reason'], 'live.pluginLines': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Line'],
@@ -49,7 +51,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   // Nor an emergency.
   'live.emergency': [S, 'FlightView.Emergency'], 'live.afterEmergency': [S, 'FlightView.AfterEmergency'],
   // Every flight of the pins goes to its destination.
-  'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'], 'live.goingAsk': [S, 'FlightView.GoingAsk'], 'live.goingTo': [S, 'FlightView.GoingTo'],
+  'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'], 'live.goingAsk': [S, 'FlightView.GoingAsk'], 'live.hungAsk': [S, 'FlightView.HungAsk'], 'live.goingTo': [S, 'FlightView.GoingTo'],
   // Only for a page that asks by name and may switch; the pinned answer is the one without.
   'plugins.use': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Use'],
   // All is on in the one that is read here.

@@ -151,6 +151,7 @@
   "flows.app.project",
   "flows.app.skip",
   "flows.closing",
+  "flows.closing.administrator",
   "flows.kind",
   "flows.move",
   "flows.network",

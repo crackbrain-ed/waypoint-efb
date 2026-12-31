@@ -5,7 +5,7 @@ import { findHelp, findLink } from '../findHelp.ts';
 import { OPTIONS_EXAMPLE, SAME_HARDWARE } from '../oldNames.ts';
 import type { AppMoment, AppRow, FlowLine, PluginCatalogue, SessionState, SetupView, Snapshot } from '../state.ts';
 import { roleOf, SIM, type Role } from '../tools.ts';
-import { leftOpenReason, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';
+import { AS_ADMINISTRATOR, leftOpenReason, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';
 import { shortDate } from '../wire/format.ts';
 import { nameOf, plain, say } from '../wire/names.ts';
 import { live, plugins as read, setup } from '../wire/select.ts';
@@ -78,6 +78,8 @@ export interface Flow {
   after: SettingRow[];
 }
 
+/** The row that "Show the setting" leads to. */
+export const ADMINISTRATORS = 'flow-closing-administrator';
 export const accountOf = (step: StepId) => `flow-${step}-account`;
 const words: Record<StepId, [icon: string, name: string]> = {
   book: ['ticket', 'Book the flight'], plan: ['route-plane', 'Generate the plan'], file: ['globe', 'File the plan'], start: ['power', 'Start your apps'],
@@ -89,7 +91,8 @@ const signed: Record<SessionState, string> = { checking: 'Checking the sign-in',
 const running: Record<Exclude<AppRow['state'], 'notRunning'>, string> = {
   running: 'It is running.', cantTell: 'Not known if it is running.', startedBySim: 'The sim starts it.', missing: "wayPoint can't find its file.",
 };
-const runs = (state: AppRow['state']) => (state === 'notRunning' ? [] : [running[state]]);
+const RUNS_AS_ADMINISTRATOR = 'It runs as administrator.';
+const runs = ({ state, administrator }: Pick<AppRow, 'state' | 'administrator'>) => [...(state === 'notRunning' || (administrator && state === 'running') ? [] : [running[state]]), ...(administrator ? [RUNS_AS_ADMINISTRATOR] : [])];
 const moments: { id: AppMoment; text: string }[] = [
   { id: 'withWayPoint', text: 'With wayPoint' }, { id: 'beforeSim', text: 'Before MSFS' }, { id: 'simRuns', text: 'After MSFS is ready' },
 ];
@@ -236,7 +239,7 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
 function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   const { s, view, place, tablet, lost } = told, starting = setup.starting(view), closing = setup.closing(view), groups = setup.apps(view) ?? [], canChange = place === 'pc' && !tablet && setup.appsHere(view) === true;
   const rowOf = new Map(groups.flatMap((g) => g.apps.map((a) => [a.id, { ...a, group: g.id }] as const)));
-  const placed = lines.filter((l) => l.place), left = new Map(lost ? [] : live.closingTools(s)?.filter((t) => t.state !== 'closing').map((t) => [t.id, leftOpenReason(t.why)] as const));
+  const placed = lines.filter((l) => l.place), left = new Map(lost ? [] : live.closingTools(s)?.filter((t) => t.state !== 'closing').map((t) => [t.id, leftOpenReason(t, live.closesAdministrators(s) === true)] as const));
   const orders = canChange && placed.length > 1;
   const wayOf = (line: FlowLine, name: string): FlowApp['way'] => {
     if (!orders || (line.place !== 'before' && line.place !== 'after')) return null;
@@ -288,7 +291,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   };
   const mine = (a: AppRow & { group: string }): FlowApp => {
     const { id, name } = a, at = `app-${id}`, missing = a.state === 'missing';
-    const base: FlowApp = { id, name, on: a.on, state: missing ? NOT_FOUND : outOfApp(a), notes: [], way: null, says: missing && canChange ? [] : runs(a.state), rows: [] };
+    const base: FlowApp = { id, name, on: a.on, state: missing ? NOT_FOUND : outOfApp(a), notes: [], way: null, says: missing && canChange ? [] : runs(a), rows: [] };
     if (!canChange) return { ...base, word: a.on ? 'On' : 'Off', says: [...base.says, ON_THE_PC] };
     return { ...base, press: 'flows.app.on', rows: [
       ...version(a, name),
@@ -310,7 +313,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   };
   const tool = (line: FlowLine): FlowApp => {
     const { id } = line, name = nameOf(id), role = roleOf(id), missing = line.state === 'missing', found = rowOf.get(id);
-    const base: FlowApp = { id, name, on: false, state: missing ? (line.pluginOut ? undefined : NOT_FOUND) : outOfApp(found), notes: [], way: wayOf(line, name), says: found && !missing ? runs(found.state) : [], rows: [] };
+    const base: FlowApp = { id, name, on: false, state: missing ? (line.pluginOut ? undefined : NOT_FOUND) : outOfApp(found), notes: [], way: wayOf(line, name), says: found && !missing ? runs(found) : [], rows: [] };
     if (line.pluginOut) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: line.does ? [ended(line.does)] : [], rows: [...version(found, name), ...ticks(id, name)] };
     if (!missing && unticked(view, id)) return { ...base, state: { text: outOf(id, told), wire: 'plg.off' }, link: toPlugins(id, 'Plugins', name), says: [], rows: [...version(found, name), ...ticks(id, name)] };
     if (missing) return { ...base, word: 'Not started', rows: [...locate(id, name), ...ticks(id, name), ...(role === 'client' || role === 'tracker' ? help(id, `app-${id}`, told) : [])] };
@@ -328,7 +331,8 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
     const why = left.get(line.id);
     // The core says of an app of the pilot's own when it stands on the wrong side of the sim.
     const wrongSide = line.group && line.place && /MSFS/.test(line.does) ? [ended(line.does)] : [];
-    return { ...app, part: partOf[side], notes: [...wrongSide, ...(line.trouble && line.trouble !== line.does ? [ended(line.trouble)] : []), ...(why ? [`Still open: ${why}.`] : [])] };
+    const says = why === AS_ADMINISTRATOR ? app.says.filter((said) => said !== RUNS_AS_ADMINISTRATOR) : app.says;
+    return { ...app, says, part: partOf[side], notes: [...wrongSide, ...(line.trouble && line.trouble !== line.does ? [ended(line.trouble)] : []), ...(why ? [`Still open: ${why}.`] : [])] };
   });
   const there = new Set(listed.map((l) => l.id)), off = [...rowOf.values()].filter((a) => !a.tool && !a.on && !there.has(a.id)).map((a): FlowApp => ({ ...mine(a), part: partOf.off }));
   // The word stands over the first of its part alone.
@@ -348,7 +352,9 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
   const orders = lines.filter((l) => l.place).length > 1, own = setup.suggestedOrder(view) === false;
   // An app of the pilot's own list goes by its own switch alone. The core's own tools go by both, and theirs is not shown while this one is off.
   const byItself = all.some((a) => a.on && !a.tool) ? 'Off: apps from your own list still close by their own switch.' : undefined;
-  const rows: SettingRow[] = [{ key: 'flow-closing', label: 'Close my apps when MSFS closes', note: byItself, control: { kind: 'switch', press: 'flows.closing', args: {}, name: 'Close my apps when MSFS closes', on: closing.on } }];
+  const rows: SettingRow[] = [{ key: 'flow-closing', label: 'Close my apps when MSFS closes', note: byItself, control: { kind: 'switch', press: 'flows.closing', args: {}, name: 'Close my apps when MSFS closes', on: closing.on } },
+    ...(place === 'pc' ? [{ key: ADMINISTRATORS, label: 'Also close apps that run as administrator', note: 'Windows asks you once each time.',
+      control: { kind: 'switch', press: 'flows.closing.administrator', args: {}, name: 'Also close apps that run as administrator', on: setup.closesAdministrators(view) === true } }] satisfies SettingRow[] : [])];
   if (!orders) return { says, rows };
   if (place !== 'pc' || !setup.appsHere(view)) return { says: [...says, 'The start order can be changed only on the PC.'], rows };
   return { says, rows: [...rows, {

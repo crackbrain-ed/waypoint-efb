@@ -972,10 +972,18 @@ public sealed class BookingRestartTests : IDisposable
         if (how.Contains("restart") || how.Contains("old")) Reopen();
         if (how.Contains("cancel")) Assert.Equal(CommandResult.Ok, _session.Cancel(id, At(3)));
         if (how.Contains("end")) Assert.Equal(CommandResult.Ok, _session.End(id, At(3)));
-        if (how.Contains("overdue")) _session.Tick(At(3600 * 14));
+        if (how.Contains("overdue")) StoppedLate(id);
         Assert.Null(_session.Snapshot(At(3)).Flight);
         if (how.Contains("again")) Reopen();
         return id;
+    }
+
+    /// <summary>A flight of long ago, which the pilot leaves.</summary>
+    private void StoppedLate(string id)
+    {
+        _session.Tick(At(3600 * 14));
+        Assert.Equal("longAgo", Flight(3600 * 14)!.AtGate);
+        Assert.Equal(CommandResult.Ok, _session.StopForTonight(id, At(3600 * 14)));
     }
 
     public static TheoryData<string, bool> Goes => Each<string, bool>(["cancel", "cancel, again", "restart, cancel", "restart, overdue", "end", "end, again", "skip, restart", "skip, restart, again",
@@ -1033,10 +1041,10 @@ public sealed class BookingRestartTests : IDisposable
         var id = Start();
         Assert.True(Press(id));
         File.Delete(Note);
-        // Locked at the start, it is written when the flight ends by itself.
+        // Locked at the start, it is written when the flight goes.
         using (new FileStream(Note, FileMode.Create, FileAccess.ReadWrite, FileShare.None)) Reopen();
         File.Delete(Note);
-        _session.Tick(At(3600 * 14));
+        StoppedLate(id);
         Assert.Null(_session.Snapshot(At(3600 * 14)).Flight);
         Assert.Equal(At(1), new BookingPressFile(_folder.Path, _ => { }).Of("airline.example")!.At);
         File.Delete(Note);
@@ -1111,7 +1119,7 @@ public sealed class BookingRestartTests : IDisposable
             Assert.Equal("Book it for me", Ask().Open);
         }
         Reopen();
-        next = Start(20);
+        Assert.Equal(next, _session.FlightId);
         Assert.False(Job(next)!.LookOnly);
         Assert.True(Press(next, 21));
         Assert.False(Press(next, 22));
@@ -1222,6 +1230,7 @@ public sealed class BookingRestartTests : IDisposable
         foreach (var host in new[] { "airline.example", "other.example", "airline.example" })
         {
             Reopen();
+            if (_session.FlightId is { } open) Assert.Equal(CommandResult.Ok, _session.Cancel(open, At(9)));
             _setup = _setup with { Airline = AirlineSite.Parse(host) };
             var id = Start(10);
             Assert.Equal((true, null), (Job(id)!.LookOnly, _session.OpenPress));
@@ -1381,12 +1390,13 @@ public sealed class BookingRestartTests : IDisposable
     }
 
     [Fact]
-    public void A_flight_without_a_press_is_discarded_as_today()
+    public void A_flight_without_a_press_is_kept_and_may_be_booked_once()
     {
         var id = Start();
         Reopen();
-        Assert.Null(Flight());
-        Assert.Null(_store.Load(id));
+        Assert.Equal(id, Flight()!.Id);
+        Assert.True(Press(id, 30));
+        Assert.False(Press(id, 31));
     }
 
     [Fact]
@@ -1457,34 +1467,47 @@ public sealed class BookingRestartTests : IDisposable
     }
 
     [Fact]
-    public void A_departure_more_than_12_h_past_ends_the_restored_flight_as_incomplete()
-    {
-        var id = Start();
-        Assert.True(Press(id));
-        Reopen();
-        var late = At(3600 * 14);
-        _session.Tick(late);
-        Assert.Null(_session.Snapshot(late).Flight);
-        var stored = _store.Load(id)!;
-        Assert.Equal((FlightStatus.Incomplete, late), (stored.Status, stored.EndedAt!.Value));
-        Assert.NotNull(stored.State.Booking!.PressedAt);
-        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline) with { DepartureTime = "01:00" }, late));
-    }
-
-    [Fact]
     public void A_store_that_refuses_the_end_is_asked_again()
     {
         var id = Start();
         Assert.True(Press(id));
         Reopen();
-        _fails.Fail = true;
-        _session.Tick(At(3600 * 14));
+        var file = new SessionRestartTests.Breakable(_store);
+        _session = New(file);
+        Connect(3600 * 14 - 1);
+        file.SaveFails = true;
+        // It moves before the pilot said to go on with it.
+        _session.Handle(new SimSampled(At(3600 * 14), Ground(engines: true)));
         Assert.Equal(FlightStatus.Open, _store.Load(id)!.Status);
         // Not on every tick: a locked file holds the channel each time.
+        var tried = file.Failures;
         _session.Tick(At(3600 * 14 + 1));
-        Assert.Equal(FlightStatus.Open, _store.Load(id)!.Status);
+        Assert.Equal((true, tried), (tried > 0, file.Failures));
+        file.SaveFails = false;
         _session.Tick(At(3600 * 14 + 10));
-        Assert.Equal(FlightStatus.Incomplete, _store.Load(id)!.Status);
+        var stored = _store.Load(id)!;
+        Assert.Equal((FlightStatus.Incomplete, At(3600 * 14)), (stored.Status, stored.EndedAt!.Value));
+        Assert.NotNull(stored.State.Booking!.PressedAt);
+        Assert.NotEqual(id, _session.FlightId);
+    }
+
+    [Theory]
+    [InlineData(600)]
+    [InlineData(3600 * 14)]
+    public void Start_them_starts_the_apps_and_goes_on_with_no_flight_of_long_ago(int pressed)
+    {
+        var id = StartWithPrograms();
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
+        Steps(2, 500);
+        Reopen();
+        _session.Tick(At(pressed));
+        Steps(pressed, 5);
+        Assert.Equal(CommandResult.Ok, _session.StartRest(id, At(pressed + 5), TimeSpan.FromSeconds(pressed + 5)));
+        Assert.Equal(ProgramId.ActiveSky, Step(pressed + 6));
+        var late = 3600 * 14 + 10;
+        _session.Tick(At(late));
+        Assert.Equal((id, "longAgo"), (Flight(late)!.Id, Flight(late)!.AtGate));
+        Assert.False(Press(id, late));
     }
 
     [Fact]
@@ -1563,15 +1586,23 @@ public sealed class BookingRestartTests : IDisposable
     }
 
     [Fact]
-    public void The_12_h_limit_passing_while_running_ends_the_restored_flight()
+    public void After_12_h_a_restored_flight_is_kept_and_nothing_is_booked_for_it_before_the_pilot_goes_on()
     {
-        var id = Start();
-        Assert.True(Press(id));
+        var id = StartWithPrograms();
+        Assert.Equal(ProgramId.ActiveSky, Step(1));
         Reopen();
         _session.Tick(At(600));
-        Assert.Equal(FlightStatus.Open, _store.Load(id)!.Status);
-        _session.Tick(At(3600 * 14));
-        Assert.Equal(FlightStatus.Incomplete, _store.Load(id)!.Status);
+        Assert.NotEqual("longAgo", Flight(600)!.AtGate);
+        var late = 3600 * 14;
+        _session.Tick(At(late));
+        Assert.Equal((id, FlightStatus.Open, "longAgo"), (Flight(late)!.Id, _store.Load(id)!.Status, Flight(late)!.AtGate));
+        Assert.False(Press(id, late));
+        Assert.Empty(Steps(late + 1, 5));
+        Assert.Equal(CommandResult.NoFlight, _session.GoOnWithOld("other"));
+        Assert.Equal(CommandResult.Ok, _session.GoOnWithOld(id));
+        _session.Tick(At(late + 7));
+        Assert.NotEqual("longAgo", Flight(late + 7)!.AtGate);
+        Assert.True(Press(id, late + 8));
     }
 
     [Fact]
@@ -1973,8 +2004,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(Press(id, 2));
         Reopen();
         var late = 3600 * 14;
-        _session.Tick(At(late));
-        Assert.Equal(FlightStatus.Incomplete, _store.Load(id)!.Status);
+        StoppedLate(id);
         Assert.Empty(Steps(late + 1, 400));
         Assert.Null(Job(id));
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline) with { DepartureTime = "01:00" }, At(late + 500)));
@@ -2161,9 +2191,9 @@ public sealed class BookingRestartTests : IDisposable
         Reopen();
         // Restored and open: nothing is offered, as the flight waits.
         Assert.Null(_session.Snapshot(At(500)).Offer);
-        var at = At(500);
+        var at = At(how == "cancelled" ? 500 : 3600 * 14);
         if (how == "cancelled") Assert.Equal(CommandResult.Ok, _session.Cancel(id, at));
-        else _session.Tick(at = At(3600 * 14));
+        else StoppedLate(id);
         Assert.Equal(new SuggestedFrom("XEXD", "lastFlight"), _session.Snapshot(at).Offer!.From);
     }
 }

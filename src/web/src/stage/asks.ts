@@ -123,7 +123,8 @@ const connect = (c: AskCase): AskPresses => {
   if (ask.countdown) return { ways: [{ ...press(c, 'dis.stop', 'Stop', 'stopped', { round: ask.countdown.round }), name: ask.id === 'disconnect' ? 'Stop: disconnecting' : 'Stop: connecting' }] };
   if (ask.anyway) return { filled: press(c, 'dis.connectAnyway', 'Connect anyway', 'headset'), ways: [skip(c)] };
   if (c.works) return { ways: [skip(c)] };
-  const again = ask.canRetry ? press(c, 'dis.connectAgain', TRY_AGAIN, 'refresh') : null, seen = unseen(ask) ? done(c) : null;
+  // After a restart nothing is known of the connect of before: this one is as the first.
+  const again = !ask.canRetry ? null : ask.activity ? press(c, 'dis.connectAgain', TRY_AGAIN, 'refresh') : press(c, 'dis.connectAgain', 'Connect now', 'headset'), seen = unseen(ask) ? done(c) : null;
   return { filled: again ?? seen, ways: [again && seen, skip(c)], copies: [...copy('Callsign', callsign), ...copy('Type', type)] };
 };
 function connectSays({ s, ask }: AskCase) {

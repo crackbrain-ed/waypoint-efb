@@ -311,7 +311,7 @@ public sealed class SetupService
         {
             Network = s.Member is not null ? "saved" : s.MemberSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
-            MakePlan = s.MakePlan, PlanInBrowser = s.PlanInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
+            MakePlan = s.MakePlan, PlanInBrowser = s.PlanInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe, CloseAdministrators = s.CloseAdministrators, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
         };
         return new SetupView(brief)
         {
@@ -683,6 +683,8 @@ public sealed class SetupService
     }
 
     public Task<SetupResult> ClosingAsync(bool on, string? shown) => FromPage(shown, s => s with { CloseTools = on });
+
+    public Task<SetupResult> CloseAdministratorsAsync(bool on, string? shown) => FromPage(shown, s => s with { CloseAdministrators = on });
 
     /// <summary>One tick per post, so a page never overwrites a tick it did not show. Only the exceptions are stored.</summary>
     public Task<SetupResult> ClosingToolAsync(string id, bool close, string? shown)
