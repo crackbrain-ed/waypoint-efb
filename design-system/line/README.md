@@ -70,7 +70,7 @@ What is run, from `src/web`:
 |---|---|
 | `npm test` | The rules, the colours, the words, the icons, every component and page |
 | `npm run test:gallery -- Example` | The pictures of one scene, in Dark and Light, moving and still, at five sizes, and with nothing named all of them |
-| `npm run test:align` | The lines everything stands on, below |
+| `npm run test:align` | The lines everything stands on, below; `node scripts/align.mjs example` measures only that scene |
 | `npm run test:line` | The pictures of the page scenes against the built program |
 | `npm run test:behind` | Words over the pilot's own picture |
 | `npm run build` | What the tablet's older browser can't do |

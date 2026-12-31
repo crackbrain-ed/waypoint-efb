@@ -12,7 +12,7 @@
     .wl-step-note__presses { justify-items: stretch; }
     .wl-step-note__outs { margin-block: calc(var(--wl-space-2) * -1); }
     .wl-step-note__presses[data-last] > .wl-step-note__outs { margin-bottom: 0; }
-    .wl-step-note__out > [data-press] { min-height: var(--wl-size-hit); margin: 0; }
+    .wl-step-note__out > [data-press] { margin: 0; }
     .wl-step-note__presses[data-pair] { grid-template-columns: 1fr auto; align-items: center; }
     .wl-step-note__row { grid-template-columns: var(--wl-size-icon) auto 1fr; }
     .wl-step-note__text { grid-column: 2 / -1; }
