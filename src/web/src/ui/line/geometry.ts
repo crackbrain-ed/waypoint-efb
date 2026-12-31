@@ -308,7 +308,7 @@ function legIn(p: LinePicture, { from, to }: Drawn, width: number, edge: number,
   return { from: from - a / px, to: to + b / px, plane: plane(px) / usual(width), ends: { left: ends[0] ? 'words' : null, right: ends[1] ? 'words' : null } satisfies Ends };
 }
 /** A large aircraft reaches further under the line than the room that stops and steps leave there. */
-const DEEP = 0.16, deeper = (long: number) => Math.max(0, Math.ceil(long * DEEP) - 26);
+const DEEP = 0.16, TAIL = 0.28, deeper = (long: number) => Math.max(0, Math.ceil(long * DEEP) - 26);
 
 /** The size and the places of the picture, for the room it has. */
 export function viewOf(p: LinePicture, now: Drawn, size: Size, hanging: Hanging | null = null): View {
@@ -367,6 +367,8 @@ function placed(p: LinePicture, now: Drawn, { width, height, free = height, edge
       if (flying > 0 && highest < OVER) tall = Math.max(0, ground - OVER);
     }
   }
+  // The largest aircraft is whole also at the top of a short leg.
+  if (leg) tall = clamp(ground - leg.plane * usual(width) * 1.25 * TAIL, 0, tall);
   const framed = (frame: Frame): View => {
     const px = width / (frame.to - frame.from), fadesIn = first < frame.from, fadesOut = last > frame.to;
     return {
@@ -466,7 +468,7 @@ export function hang(v: View, x: number, top: number, width: number): { left: nu
 /** Where the aircraft is drawn: on the ground its wheels are on the line, in the air its middle. */
 export function aircraftBox(p: LinePicture, v: View, at: number, length = USUAL): Box {
   const x = v.x(at), y = v.y(at), long = planeLength(v, length) * v.plane, up = p.camera.part === 'leg' ? groundedAt(p, v, at) * long * 0.115 : 0;
-  return { left: x - long / 2, right: x + long / 2, top: y - long * 0.28 - up, bottom: y + long * DEEP - up };
+  return { left: x - long / 2, right: x + long / 2, top: y - long * TAIL - up, bottom: y + long * DEEP - up };
 }
 /** 1 with its wheels on the line, 0 with its middle on it. */
 export const groundedAt = (p: LinePicture, v: View, at: number): number => (p.heights.length ? Math.max(0, 1 - (v.ground - v.y(at)) / 24) : Number(p.aircraft.gear));
@@ -581,7 +583,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     }
     const clear = tries.filter((t) => !solid.some((b) => meet(b, boxOf(t))));
     // While away the dotted line alone says that nobody is online, where the word has no room beside the place to be back by or the small steps.
-    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? ((hanging && isWarning(s.kind)) || ((hanging || p.away) && s.kind === 'aheadNoAtc') || (leg && !isWarning(s.kind)) || s.kind === 'untold' ? null : clear[0] ?? tries[0]);
+    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? (leg || (hanging && isWarning(s.kind)) || ((hanging || p.away) && s.kind === 'aheadNoAtc') || s.kind === 'untold' ? null : clear[0] ?? tries[0]);
     if (!at) return;
     taken.push(boxOf(at));
     stretches.set(i, at);
@@ -600,8 +602,11 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
       }
     }
   }
+  const others = byRank.filter(({ r }) => r < 9), next = others.filter(({ n, r }) => leg && r >= 4 && n.at > now.at && n.at <= p.camera.to);
+  // On a leg the next stop comes before a warning's word: the sentence over the line says that too.
+  next.forEach(place);
   p.stretches.forEach((s, i) => { if (isWarning(s.kind)) say(i); });
-  byRank.filter(({ r }) => r < 9).forEach(place);
+  others.filter((x) => !next.includes(x)).forEach(place);
   // What stays of the plan gives way to every stop of the flight.
   p.left?.nodes.forEach((n) => place({ n, r: 0, faint: true }));
   placeSigns();

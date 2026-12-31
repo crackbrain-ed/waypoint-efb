@@ -113,12 +113,28 @@ test('the debrief of a flight that never flew has its line from the stand on, an
   assert.ok(camera.part === 'whole' && camera.from < nodes[0].at && camera.to > nodes.at(-1)!.at);
 });
 
+test('the next stop keeps its name beside a warning, wherever on the way it lies', () => {
+  for (const name of ['climb', 'cruise', 'descent', 'approach']) for (const kind of ['storms', 'turbulence'] as const) for (const fromNm of [2, 10, 20, 30, 40, 50, 60]) {
+    const s = legs[name][0](), next = legs[name][2];
+    s.flight!.warning = { ...stages.warned()[0].flight!.warning!, kind, fromNm, toNm: fromNm + 40 };
+    for (const size of SIZES) assert.notEqual(seen(picture(s), size).all.stops.find((x) => x.stop.id === next)?.look ?? 'dot', 'dot', `${next} in ${name}, ${kind} at ${fromNm} NM, ${size[0]}`);
+  }
+});
+
+test('the largest aircraft is not cut at the top of a short leg', () => {
+  const p = picture(legs.climb[0]()), short = { ...p, camera: { ...p.camera, from: p.camera.to - 0.8 } };
+  for (const size of SIZES) assert.ok(aircraftBox(short, seen(short, size, 700).v, p.camera.to, 700).top >= 0, `${size[0]}`);
+});
+
 test('two views never follow each other within half a minute, but for a warning and the pilot\'s own word', () => {
   const down = stages.descent()[0], first = model(down), at = (seconds: number, s: Snapshot) => { s.now = s.sim.lastSampleAt = new Date(Date.parse(down.now) + seconds * 1000).toISOString(); s.flight!.id = down.flight!.id; return s; };
   const kept = { ...remember(down, first, { flight: down.flight!.id, at: 9 })!, view: { ...first.picture.model.camera, since: down.now } }, view = (s: Snapshot) => { const { from, to } = picture(s, kept).camera; return [from, to]; }, was = [9.2, 12.5];
   const again = (seconds: number) => at(seconds, change(stages.approach()[0], (s) => { around(s); s.flight!.goArounds = [at(seconds, structuredClone(s)).now]; }));
   assert.deepEqual([view(again(20)), view(again(31))[0]], [was, 11.6]);
   assert.notDeepEqual(view(at(20, goes('elsewhere', 'vatsim-descent'))), was);
+  // A reading in between doesn't make it longer.
+  const mid = at(20, structuredClone(down)), later31 = again(31), held = remember(mid, model(mid, kept), kept);
+  assert.equal(picture(later31, held).camera.from, 11.6);
   const fly = cruise.flying()[0], leg = { ...remember(fly, model(fly), null)!, view: { from: 5.4, to: 9.2, rise: 0.75, part: 'leg' as const, since: fly.now } };
   fly.flight!.warning = { ...stages.warned()[0].flight!.warning!, fromNm: fly.flight!.place!.todNm! + 15, toNm: fly.flight!.place!.todNm! + 30 };
   assert.equal(picture(fly, leg).camera.to, 12.5);
