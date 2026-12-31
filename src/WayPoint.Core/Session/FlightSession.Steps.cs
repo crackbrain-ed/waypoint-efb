@@ -169,6 +169,7 @@ public sealed partial class FlightSession
     {
         if (plan.StateOf(AskIds.Of(press)) is not { } ask) return null;
         if (Closed(ask, plan.TrackerPressed(press)) is { } over) return new(step, over);
+        if (stands is { NotRunning: true }) return new(step, StepCase.NotRunning);
         if (Watching?.MayBeMade(press) == true) return new(step, StepCase.PressUnknown);
         return stands is null ? new(step, StepCase.NotBegun) : new(step, stands.At) { Limit = stands.Longest };
     }

@@ -123,6 +123,7 @@ public sealed partial class FlightSession
             ParkedElsewhere = StaysOpen(flight) && !_elsewhereNow,
             ReportSent = plan.ReportSending && (StaysOpen(flight) || plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done" or "skipped"),
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
+            ComesWithApps = On.Tracker is { } its && Run?.Brings(its, StartsKnown ? Refusal : null) == true, LeftOut = plan.StartLeftOut,
         };
     }
 
@@ -306,8 +307,18 @@ public sealed partial class FlightSession
 
     public bool HoldsFlight(string id) => id == _flight?.Id;
 
+    /// <param name="round">Of the countdown the page showed; 0 while the tracker does not run and nothing counts.</param>
     public CommandResult LeaveTracker(string id, int round) =>
-        _handling?.FlightId == id && id == _flight?.Id && _handling.Leave(round) ? CommandResult.Ok : CommandResult.TrackerOver;
+        _handling?.FlightId == id && id == _flight?.Id && (round == 0 ? _handling.PilotStarts() : _handling.Leave(round)) ? CommandResult.Ok : CommandResult.TrackerOver;
+
+    /// <summary>Asked with the press that brings the tracker forward or starts it. False while a start of it is already on its way.</summary>
+    public bool MayStartTracker(string id) => !HoldsFlight(id)
+        || ((TrackerId is not { } its || Run?.Wants(its) != true) && (_handling?.FlightId != id || _handling.MayStartProgram()));
+
+    public void TrackerNotStarted(string id)
+    {
+        if (_handling?.FlightId == id) _handling.ProgramNotStarted();
+    }
 
     /// <summary>
     /// A press decided on is still wanted: the flight is followed, nobody took the step back and its guards hold now.

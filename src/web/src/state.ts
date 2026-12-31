@@ -1208,7 +1208,7 @@ export type StepWhy =
   | 'trackerStopped' | 'callsignTaken' | 'connectedAlready' | 'notConnected' | 'stillConnected';
 export type StepOut =
   | 'lookAgain' | 'goOn' | 'didItMyself' | 'notThere' | 'notThisTime' | 'signIn' | 'makeAgain' | 'readAgain' | 'fileMyself' | 'skipFiling' | 'startWithout'
-  | 'startNow' | 'startedIt' | 'startAppsNow' | 'keepWaiting' | 'openTracker' | 'goOnWithoutTracker' | 'connectNow' | 'connected' | 'flyOffline'
+  | 'startNow' | 'startedIt' | 'startAppsNow' | 'keepWaiting' | 'openTracker' | 'startMyself' | 'goOnWithoutTracker' | 'connectNow' | 'connected' | 'flyOffline'
   | 'crashed' | 'resume' | 'endFlight' | 'sendAsItIs' | 'noReport' | 'later' | 'itsSent' | 'doIt' | 'leaveIt';
 
 /** Where one step of the flight stands. `once`: it can't be undone, and is pressed once. */
