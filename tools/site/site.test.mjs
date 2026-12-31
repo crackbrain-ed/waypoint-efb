@@ -246,21 +246,29 @@ const POLICY_LINKS = ['index.html', 'index.html#get', PROJECT, 'https://github.c
   'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'https://www.microsoft.com/privacy/privacystatement'];
 /** SignPath Foundation's own words, which its conditions ask for, and only as what holds once it accepts wayPoint. */
 const SIGNED_BY = 'Once SignPath Foundation accepts wayPoint, this holds for every signed release: Free code signing provided by SignPath.io, certificate by SignPath Foundation.';
+/** All it is made of: nothing that runs, loads or hides is on these lists. */
+const POLICY_PARTS = ['html', 'head', 'meta', 'title', 'link', 'body', 'main', 'section', 'div', 'h1', 'h2', 'p', 'b', 'a', 'img'], POLICY_SAYS = ['lang', 'charset', 'http-equiv', 'content', 'name', 'rel', 'type', 'href', 'src', 'alt', 'width', 'height', 'class', 'id'];
+/** Each sentence that speaks of something signed: another one may claim a signature that is not there. */
+const POLICY_SIGNED = ['wayPoint’s downloads are not signed yet.', 'Once SignPath Foundation accepts wayPoint, this holds for every signed release:', 'crackbrain-ed, who approves each signed release by hand.', 'What gets signed:', 'Something wrong with a signed file?'];
+const POLICY_HEAD = [`${HOME}signing.html`, 'img/mark.svg', 'site.css'];
 const POLICY_LOADS = "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 function wrongPolicy(html) {
   const wrong = [], doc = parsed(html), text = wordsOf(html);
   for (const words of ['Code signing policy', SIGNED_BY, 'Committer and reviewer:', 'Approver:', 'Privacy policy', 'Nothing about you is sent to us.', 'What it changes on your PC', 'Uninstall']) if (!text.includes(words)) wrong.push(`without: ${words}`);
   if (text.includes('are not signed yet') !== wordsOf(page).includes('The file is not signed')) wrong.push('it and the start page differ on whether the download is signed');
-  for (const a of doc.querySelectorAll('a')) if (!POLICY_LINKS.includes(a.getAttribute('href'))) wrong.push(`not a known place: ${a.getAttribute('href')}`);
-  if (doc.querySelector('script, style, iframe, object, embed, form, base, [style], [hidden]') || /\son[a-z]+\s*=\s*"/i.test(html)) wrong.push('a part that runs, loads or hides');
+  for (const e of doc.querySelectorAll('[href]')) if (!(e.tagName === 'LINK' ? POLICY_HEAD : e.tagName === 'A' ? POLICY_LINKS : []).includes(e.getAttribute('href').replace(/\?v=[0-9a-f]{8}$/, ''))) wrong.push(`not a known place: ${e.getAttribute('href')}`);
+  if (`${text.split(/(?<=[.?:])\s+/).filter((one) => /\bsigned\b/.test(one)).map((one) => one.trim()).join('|')}` !== POLICY_SIGNED.join('|')) wrong.push('it says something else about what is signed');
+  if ([...doc.querySelectorAll('*')].some((e) => !POLICY_PARTS.includes(e.localName) || [...e.attributes].some((a) => !POLICY_SAYS.includes(a.name)))) wrong.push('a part or a mark that has no place on it');
+  if (doc.querySelectorAll('meta[http-equiv]').length !== 1) wrong.push('another order to the browser');
   if (doc.querySelector('meta[http-equiv]')?.getAttribute('content') !== POLICY_LOADS) wrong.push('the policy of what it loads');
-  for (const [, at] of html.matchAll(/\ssrc="([^"]*)"/g)) if (!files.includes(at)) wrong.push(`not a file of this folder: ${at}`);
+  for (const e of doc.querySelectorAll('[src]')) if (e.getAttribute('src') !== 'img/mark.svg') wrong.push(`not the mark: ${e.getAttribute('src')}`);
   return [...wrong, ...saidWrong(text)];
 }
 test('the code signing policy says what SignPath Foundation asks for, claims no signature that is not there, and is linked by its name', () => {
   assert.deepEqual(wrongPolicy(policy), []);
   assert.ok(wordsOf(page).includes('Code signing policy.') && page.includes('<a href="signing.html">') && readme.includes(`[Code signing policy](${HOME}signing.html)`));
-  for (const [is, put] of [['Once SignPath Foundation accepts wayPoint, this holds for every signed release: ', ''], ['are not signed yet', 'are signed'], ['Approver:', 'Helper:'], ['href="https://signpath.org"', 'href="https://example.test"'], ['</main>', '<script src="site.js"></script></main>']])
+  for (const [is, put] of [['Once SignPath Foundation accepts wayPoint, this holds for every signed release: ', ''], ['are not signed yet', 'are signed'], ['Approver:', 'Helper:'], ['href="https://signpath.org"', 'href="https://example.test"'], ['</main>', '<script src="site.js"></script></main>'],
+    ['</main>', '<p>Every download is signed by SignPath Foundation.</p></main>'], ['<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=https://example.test">'], ['href="site.css', 'href="https://example.test/site.css'], ['<main>', "<main onload='go()'>"], ['</main>', '<map><area href="https://example.test"></map></main>']])
     assert.ok(wrongPolicy(plant(policy, is, put)).length, `${put || is} is not seen`);
 });
 

@@ -26,7 +26,7 @@
   <div>
     <p><b>Committer and reviewer:</b> <a href="https://github.com/crackbrain-ed">crackbrain-ed</a>, who writes wayPoint and checks every change from others before it goes in.</p>
     <p><b>Approver:</b> <a href="https://github.com/crackbrain-ed">crackbrain-ed</a>, who approves each signed release by hand.</p>
-    <p><b>What is signed:</b> only wayPoint’s own files, built on GitHub from the <a href="https://github.com/crackbrain-ed/waypoint-efb">public source code</a>. Parts by others stay as their makers published them. The <a href="https://github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md">list of these parts</a> names each with its licence.</p>
+    <p><b>What gets signed:</b> only wayPoint’s own files, and only when GitHub built them from the <a href="https://github.com/crackbrain-ed/waypoint-efb">public source code</a>. Parts by others stay as their makers published them. The <a href="https://github.com/crackbrain-ed/waypoint-efb/blob/main/THIRD-PARTY-NOTICES.md">list of these parts</a> names each with its licence.</p>
   </div>
 </section>
 
@@ -35,10 +35,10 @@
   <div>
     <p><b>Nothing about you is sent to us.</b> No account, no tracking. Logbook, settings and logs stay on your PC.</p>
     <p><b>The sites you set up.</b> For a flight wayPoint works on the pages of the sites you chose, with your sign-in there: <a href="https://vamsys.co.uk/legal/privacy-policy">vAMSYS</a> for the booking, <a href="https://navigraph.com/legal/privacy-policy">SimBrief</a> for the plan, <a href="https://vatsim.net/docs/policy/data-protection-and-handling-policy/">VATSIM</a> for the filing. It reads your plan with your SimBrief ID, and your flights and connections with your VATSIM ID. The links lead to their privacy policies.</p>
-    <p><b>Weather and real flights.</b> The forecast comes from <a href="https://www.weather.gov/privacy">aviationweather.gov</a>, which gets the airport codes of your flight. The real flight in the debrief comes from adsb.lol, which gets the flight’s callsign and the position of its departure airport, or from <a href="https://www.flightradar24.com/privacy-policy">Flightradar24</a> if you enter your own key.</p>
-    <p><b>New versions.</b> After it starts and every 6 hours, never during a flight, wayPoint reads the newest version numbers from <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>. An update is fetched only when you press for it.</p>
+    <p><b>Weather and real flights.</b> The forecast comes from <a href="https://www.weather.gov/privacy">aviationweather.gov</a>. It gets the airport codes of your flight. The real flight in the debrief comes from adsb.lol. It gets the callsign and the position of the departure airport. With your own key wayPoint asks <a href="https://www.flightradar24.com/privacy-policy">Flightradar24</a>, which gets the route and the times. You can switch each of them off in Settings, Plugins.</p>
+    <p><b>New versions.</b> After it starts and every 6 hours, never during a flight, wayPoint reads the newest version numbers from <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>. For an app you added with its GitHub project, it asks there once a day. An update is fetched only when you press for it.</p>
     <p><b>The browser window.</b> wayPoint shows its pages with Microsoft Edge WebView2, a part of Windows. <a href="https://www.microsoft.com/privacy/privacystatement">Microsoft’s privacy statement</a> holds for it.</p>
-    <p><b>Report a problem.</b> You see every fact before it goes, and you send the report yourself, on GitHub.</p>
+    <p><b>Report a problem.</b> You see every fact first. “Open on GitHub” hands the text to GitHub in the link; it is public once you press Submit there.</p>
   </div>
 </section>
 
@@ -46,7 +46,9 @@
   <h2>What it changes on your PC</h2>
   <div>
     <p><b>When you install it:</b> the program in your own user folder, its shortcuts, and its name for Windows notifications. It needs no administrator rights.</p>
-    <p><b>Only when you ask for it:</b> the start with Windows, the plugin in vPilot’s folder, and two folders for the sim’s tablet and toolbar in your Community folder.</p>
+    <p><b>With vPilot among your apps:</b> wayPoint puts its plugin into vPilot’s folder. “Connect to the network” is on at first; switch it off in Flows and the plugin goes.</p>
+    <p><b>Only when you ask for it:</b> the start with Windows, and two folders for the sim’s tablet and toolbar in your Community folder.</p>
+    <p><b>While you use it:</b> it starts your apps after you press Dispatch, and asks them to close after MSFS closes. You choose both in Flows. Its data is in %LocalAppData%\wayPoint.</p>
     <p><b>To remove it:</b> Windows Settings, Apps, Installed apps, wayPoint EFB, Uninstall. The <a href="index.html#get">start page</a> says what stays and how to remove that too.</p>
     <p><b>Something wrong with a signed file?</b> Write to <a href="mailto:waypoint@nano-box.net">waypoint@nano-box.net</a>.</p>
   </div>

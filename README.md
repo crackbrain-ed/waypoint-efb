@@ -124,7 +124,7 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 2. Run it. Setup.exe is not signed, so Windows SmartScreen may say "Windows protected your PC": press **More info**, then **Run anyway**.
 3. It installs for you alone, with no administrator rights, to `%LocalAppData%\wayPointEFB`, adds wayPoint to the Start menu and the desktop, and starts it. The first run walks you through the setup.
 
-**Code signing policy.** Who signs wayPoint, what it sends and what it changes on your PC: [Code signing policy](https://waypoint-efb.app/signing.html). wayPoint is applying to [SignPath Foundation](https://signpath.org) for code signing.
+**Code signing policy.** Who does what, what wayPoint sends and what it changes on your PC: [Code signing policy](https://waypoint-efb.app/signing.html). wayPoint is applying to [SignPath Foundation](https://signpath.org) for code signing.
 
 **Updates.** wayPoint looks for a newer release 60 s after it starts and then every 6 h, never by itself during a flight, and when you press **Check now** in **Settings › wayPoint**. A line on Fly and one Windows notification tell you (switch it off in **Settings › Notifications › Updates**). Nothing is downloaded until you press: **Update and restart** fetches the new version, puts it in and starts wayPoint again; it is refused during a flight. A newer build of the same version needs Setup.exe again: wayPoint opens the download page for you.
 
