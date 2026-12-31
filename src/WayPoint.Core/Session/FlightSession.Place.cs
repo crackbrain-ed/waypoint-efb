@@ -48,6 +48,24 @@ public sealed partial class FlightSession
         return runways.Count == 0 ? null : runways.Any(r => Math.Abs(Geo.TurnDeg(r, heading)) <= _stageRules.LinedUpMaxDeg);
     }
 
+    /// <summary>For the drawing and nothing else: no stage, time, ask or report reads it.</summary>
+    private void FollowWay(StoredFlight flight, DateTimeOffset at, SimSample sample)
+    {
+        // Under an open question it stays as it was.
+        if (flight.Status != FlightStatus.Open || _pause != 0) return;
+        var ground = flight.State.Detector.Ground;
+        string? runway = null;
+        double? left = null;
+        if (ground is { Now.Part: GroundPart.TaxiOut, Rejected: null })
+        {
+            var plan = Plan?.Picked;
+            var from = plan?.Origin.Icao ?? flight.Start?.From;
+            runway = RunwayOf(from is null || Network is not { } network ? [] : network.DepartureRunways(from, at), plan?.OriginRunway)?.Runway;
+            left = TaxiWay.Left(_maps, Runways, from, runway, sample, _placeNow);
+        }
+        flight.State.Way = TaxiWay.Next(flight.State.Way, ground, runway, left);
+    }
+
     /// <summary>Names the place at which the stage of the newest row began. A stage told before its place was read stays without.</summary>
     private void KeepPlace(StoredFlight flight, FlightStage? was, StageChange change)
     {

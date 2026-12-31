@@ -391,6 +391,10 @@ export interface Loading {
   paxPlanned: number | null;
   fuelPlanKg: number | null;
   any2Gsx: { answering: boolean; phase: string | null } | null;
+  /** The loading app gets the aircraft ready and has not begun to load it. */
+  preparing?: true;
+  /** What the handling says of its pushback; absent for any other state. */
+  pushback?: 'called' | 'running';
   /** The sim's fuel, only once a GSX refuel proved it rising; null: can't tell. */
   fuelNowKg: number | null;
   /** GSX's cargo, 1 to 100 while boarding runs, 100 once done; null: can't tell. */
@@ -910,7 +914,7 @@ export interface AltimeterSetting {
 }
 
 /** The part of the ground the aircraft is in and what tells it (WayPoint.Core/Stages/GroundPart.cs). `since` is null when its beginning was not seen. */
-export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn' | 'linedUp' | 'takeOffRoll'; since: string | null; from: 'handling' | 'movement' }
+export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn' | 'linedUp' | 'takeOffRoll'; since: string | null; from: 'handling' | 'movement'; /** In the taxi to the runway, how much of the way to where the take-off begins is behind, 0 to 1; absent where nothing tells it. */ way?: number }
 
 /** Where on an airport the aircraft is (WayPoint.Core/Session/Snapshot.cs). `none`: on nothing the airport has. The name is the sim's own, null when it has none. */
 export interface AirportPlace { kind: 'none' | 'stand' | 'taxiway' | 'runway'; name: string | null; airport: string | null }

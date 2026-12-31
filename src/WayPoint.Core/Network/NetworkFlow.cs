@@ -441,6 +441,16 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
             planned is null || runways.Count == 0 ? null : runways.Contains(planned));
     }
 
+    private (string Text, IReadOnlyList<string> Runways)? _departing;
+
+    /// <summary>Those an ATIS online names for take-off; none where there is no such ATIS or no fresh answer. Asked every second, so a text is read once.</summary>
+    public IReadOnlyList<string> DepartureRunways(string icao, DateTimeOffset now)
+    {
+        if (_atisAt is not { } at || now - at > FreshFor || Station(icao, true) is not { } station) return [];
+        if (_departing is not { } read || read.Text != station.Text) _departing = read = (station.Text, AtisRunway.Read(station.Text).Departure);
+        return read.Runways;
+    }
+
     private string Why() => _why switch
     {
         NoAnswerReason.Timeout => $"{ClientNames.First(on.Name)} didn't answer.",
