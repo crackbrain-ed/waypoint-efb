@@ -46,9 +46,11 @@ export const viewKept = (s: Snapshot, { camera: { from, to, part } }: Pick<LineM
   (was && was.view && was.view.from === from && was.view.to === to ? was.view : { from, to, part, since: was ? live.now(s) : '' });
 
 /** What the pilot has to see on the line now. Another one than before ends a look at the whole flight. */
-export function newsOf(s: Snapshot, { picture: { model: { camera } }, going, calls }: Pick<StageDrawing, 'picture' | 'going' | 'calls'>): string[] {
+export function newsOf(s: Snapshot, { picture: { model: { camera } }, going, calls, sentence, step, over = [] }: Pick<StageDrawing, 'picture' | 'going' | 'calls' | 'sentence' | 'step' | 'over'>): string[] {
+  // Without its figures, which may count on while it is asked.
+  const asked = [step?.asks ? sentence : null, ...[sentence, ...[...(step?.questions ?? []), ...over].map((q) => q.sentence)].filter((x) => x?.tone === 'turn')].map((x) => x?.text.replace(/\d+/g, ''));
   const w = live.warning(s), to = live.goingTo(s);
-  return [`${live.flightId(s)} ${camera.from} ${camera.to}`, w ? `${w.kind} ${w.near}` : '', calls ? 'call' : '', going ? going.key : '', to ? `to ${to.airport}` : '', ...soonOf(s).map((r) => r.callsign)].filter(Boolean);
+  return [`${live.flightId(s)} ${live.stage(s)} ${camera.from} ${camera.to}`, ...asked.map((x) => x ?? ''), w ? `${w.kind} ${w.near}` : '', calls ? 'call' : '', going ? going.key : '', to ? `to ${to.airport}` : '', ...soonOf(s).map((r) => r.callsign)].filter(Boolean);
 }
 
 /** After the flight: how it got to a stop, from the one before it. The stand and Off blocks have the way to the first take-off. */

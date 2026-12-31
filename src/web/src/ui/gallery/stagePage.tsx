@@ -239,6 +239,13 @@ function viewsClear(): string[] {
     const { left, right, top, bottom } = e.getBoundingClientRect();
     if (right > choice.left && left < choice.right && bottom > choice.top + 1 && top < choice.bottom - 1) wrong.push(`the choice of the view covers "${e.textContent!.trim() || e.getAttribute('class')}"`);
   }
+  // What each takes from a finger, with the room around it that is not drawn.
+  const reach = (e: Element) => { const { left, right, top, bottom } = e.getBoundingClientRect(), more = getComputedStyle(e, '::after'), by = (side: string) => (more.content === 'none' || more.position !== 'absolute' ? 0 : Math.min(0, parseFloat(more.getPropertyValue(side)) || 0)); return { left: left + by('left'), right: right - by('right'), top: top + by('top'), bottom: bottom - by('bottom') }; };
+  const own = [...document.querySelectorAll('.wl-line__views [role="radio"]')].map(reach);
+  for (const e of document.querySelectorAll('main :is(button, a, input, summary, [role="button"])')) {
+    const box = reach(e), over = Math.max(...own.map((o) => (o.left < box.right - 1 && o.right > box.left + 1 ? Math.min(o.bottom, box.bottom) - Math.max(o.top, box.top) : 0)));
+    if (!e.closest('.wl-line__views, [role="dialog"]') && box.right > box.left && over > 1) wrong.push(`the choice of the view takes ${Math.round(over)} px of "${e.getAttribute('aria-label') ?? e.textContent}"`);
+  }
   for (const option of document.querySelectorAll('.wl-line__views [role="radio"]')) {
     const { left, width, top, bottom } = option.getBoundingClientRect(), hits = (y: number) => option.contains(document.elementFromPoint(left + width / 2, y));
     // In a low window the page is scrolled to it.

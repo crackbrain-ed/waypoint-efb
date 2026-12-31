@@ -18,6 +18,8 @@ export interface ChoiceProps {
   boxed?: boolean;
   /** Drawn small beside a name. */
   small?: boolean;
+  /** Small and right under other presses: a finger has it downwards only, so they lose nothing. */
+  under?: boolean;
   busy?: boolean;
   disabled?: boolean;
 }
@@ -52,11 +54,11 @@ function Options({ options, value, label, press, onPick, boxed = false, small = 
 }
 
 /** Every option is seen before the press. A press or an arrow takes the option it is on, never "the next one". */
-export function Choice({ options, value, label, press, onPick, boxed = false, small = false, busy = false, disabled = false }: ChoiceProps) {
+export function Choice({ options, value, label, press, onPick, boxed = false, small = false, under = false, busy = false, disabled = false }: ChoiceProps) {
   if (options.length < 2 || options.length > 3) throw new RangeError(`choice-of-${options.length}`);
   const long = options.find((o) => [...o.text].length > MOST_LETTERS);
   if (long) throw new RangeError(`choice-too-long-${long.id}`);
-  const look = ['wl-choice', small ? 'wl-choice--small' : 'wl-choice--wide', boxed && 'wl-choice--box', !small && options.some((o) => o.text.length + (o.icon ? 6 : 0) > FITS[options.length]) && 'wl-choice--stack'].filter(Boolean).join(' ');
+  const look = ['wl-choice', small ? 'wl-choice--small' : 'wl-choice--wide', boxed && 'wl-choice--box', under && 'wl-choice--under', !small && options.some((o) => o.text.length + (o.icon ? 6 : 0) > FITS[options.length]) && 'wl-choice--stack'].filter(Boolean).join(' ');
   return <Options {...{ options, value, label, press, onPick, boxed, small, busy, disabled, look }} />;
 }
 

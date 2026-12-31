@@ -5,7 +5,7 @@ import { AppStrip, stripSize, type AppStripProps } from '../data/AppStrip.tsx';
 import { Aircraft, unitsOf } from './Aircraft.tsx';
 import { AwayMark } from './AwayMark.tsx';
 import { aheadOf, changed, keysOf, pieces, type Come } from './changed.ts';
-import { aircraftBox, besideAircraft, besideRows, between, carried, crowds, cutsOf, drawnOf, EDGE, flownHeight, groundedAt, HIT, isWarning, lastLine, layoutOf, lifted, moves, paceOf, planeLength, planPaths, stretchNow, track, viewBetween, viewOf, type Box, type Drawn, type Frame, type Layout, type LinePicture, type LineStop, type PlacedStop, type Size, type StretchKind, type View } from './geometry.ts';
+import { aircraftBox, besideAircraft, besideRows, between, carried, crowds, cutsOf, drawnOf, EDGE, flownHeight, groundedAt, isWarning, lastLine, layoutOf, moves, paceOf, planeLength, planPaths, pressesOf, stretchNow, track, viewBetween, viewOf, type Box, type Drawn, type Frame, type Layout, type LinePicture, type LineStop, type PlacedStop, type Size, type StretchKind, type View } from './geometry.ts';
 import { LineActivity, type LineActivityProps } from './LineActivity.tsx';
 import { isStill, lineClock, type LineClock } from './lineClock.ts';
 import { LineNode } from './LineNode.tsx';
@@ -108,7 +108,7 @@ function useWay(now: Drawn, stops: readonly LineStop[], moment: Moment | null, p
 
 /** How much of the line is in the picture: the part the flight is on, or all of it from one airport to the next. */
 export const LineViews = ({ leg, words, onPick }: { leg: boolean; words: { label: string; phase: string; leg: string }; onPick: (leg: boolean) => void }) => (
-  <Choice small label={words.label} value={leg ? 'leg' : 'phase'} press="line.whole" onPick={(id) => onPick(id === 'leg')} options={[{ id: 'phase', text: words.phase }, { id: 'leg', text: words.leg }]} />
+  <Choice small under label={words.label} value={leg ? 'leg' : 'phase'} press="line.whole" onPick={(id) => onPick(id === 'leg')} options={[{ id: 'phase', text: words.phase }, { id: 'leg', text: words.leg }]} />
 );
 
 /** The whole flight as one line, from Book to the gate at the arrival, with the aircraft, ATC, warnings and the steps of what is at work. */
@@ -135,8 +135,8 @@ export function Line(given: LineProps) {
   const least = props.steps && size.width > 0 ? leastFor(props, size) : undefined;
   return (
     <div className="wl-line__room" ref={place} style={{ minHeight: least }} data-wl-motion={still ? 'still' : undefined}>
-      {size.width > 0 && size.height > 0 && <Picture {...props} model={seen} steps={shown} size={size} />}
       {given.views && <div className="wl-line__views" data-align="left">{given.views}</div>}
+      {size.width > 0 && size.height > 0 && <Picture {...props} model={seen} steps={shown} size={size} />}
       <div className="wl-said wl-line__said">
         <ul>{list.map((text) => <li key={text}>{text}</li>)}</ul>
         <ul>{model.nodes.filter((n) => !n.press).map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>
@@ -204,10 +204,9 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
   const side = view.small ? view.width * 0.1 : size.axis, end = view.width - side, foot = size.height - 8, lift = view.width < 812 ? 190 : 100;
   // The route stands with its aircraft under the steps, or is not drawn.
   const under = all.steps && hanging ? all.steps.top + hanging.height : view.ground + 60, room = Math.min(lift, (foot - under - 20) * 2);
-  // A stop near the edge of the window has the whole of its button in it, and none reaches over the presses above the line.
   // The list of a stop that is looked at stands beside the place it goes to.
-  const pressed = (look?.part === 'leg' ? goal : all).stops.filter((s) => s.stop.press), unplaced = model.nodes.filter((n) => n.press && !pressed.some((s) => s.stop.id === n.id)), up = lifted(pressed), whole = (left: number) => Math.min(size.width - HIT / 2, Math.max(HIT / 2, left));
-  const places = pressed.map(({ x: left, y: top }, i) => ({ x: whole(left), y: Math.max(HIT / 2, up[i] ? top - HIT / 2 : top) })), crowd = crowds(places).map((all) => all.map((i) => pressed[i].stop.id));
+  const pressed = (look?.part === 'leg' ? goal : all).stops.filter((s) => s.stop.press), unplaced = model.nodes.filter((n) => n.press && !pressed.some((s) => s.stop.id === n.id));
+  const places = pressesOf(pressed, size), crowd = crowds(places).map((all) => all.map((i) => pressed[i].stop.id));
   // A stop that leaves the picture with the focus on it gives it to the nearest that stays.
   const svg = useRef<SVGSVGElement>(null), focused = document.activeElement?.matches('.wl-line__press') ? parseFloat((document.activeElement as HTMLElement).style.left) : null;
   useLayoutEffect(() => {
@@ -241,7 +240,7 @@ function Picture({ model: told, label, drawing = null, steps: given, apps, activ
       {/* All over the list of the small steps, which has the room under them. */}
       {pressed.map(({ stop }, i) => (
         <button key={stop.id} type="button" className="wl-line__press" data-press={stop.press!.id} data-stop={stop.id} data-crowd={crowd[i].join(' ') || undefined} aria-label={nodeWords(stop, model.words)} {...(stop.press!.open !== undefined && { 'aria-haspopup': 'dialog', 'aria-expanded': stop.press!.open })}
-          style={{ left: places[i].x, top: places[i].y, zIndex: up[i] ? 1 : 2 }} onClick={(e) => stop.press!.run(e.currentTarget, crowd[i])} />
+          style={{ left: places[i].x, top: places[i].y, zIndex: places[i].up ? 1 : 2 }} onClick={(e) => stop.press!.run(e.currentTarget, crowd[i])} />
       ))}
       {unplaced.length > 0 && <ul className="wl-said" style={{ top: 0 }}>{unplaced.map((n) => <li key={n.id}>{nodeWords(n, model.words)}</li>)}</ul>}
       {apps && all.apps && <div className="wl-line__apps" style={all.apps}><AppStrip {...apps} /></div>}

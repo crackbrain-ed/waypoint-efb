@@ -463,10 +463,12 @@ test('a new warning, a station to call, a call, another leg, another flight, a n
   const s = () => stageViews.cruise.flying()[0], change = (how: (s: Snapshot) => void) => { const now = s(); how(now); return now; };
   const calm = change((n) => { n.flight!.warning = null; }), soon = (n: Snapshot, minutes: number) => { const { atc } = n.flight!; atc!.next = [{ ...(atc!.next[0] ?? atc!.here[0]), callsign: 'XEXD_CTR', distanceNm: 40, minutes }]; };
   const gone = () => stageViews.going.afterElsewhere()[0], other = gone(); other.flight!.goingTo!.airport = 'XEXD';
+  const approaching = stageViews.stages.descent()[0]; approaching.stage.id = 'approach';
   const warned = change((n) => { n.flight!.warning!.near = 'XAAAD'; });
   const far = change((n) => soon(n, 30)), near = change((n) => soon(n, 4));
   for (const [name, was, now] of [['warning', calm, s()], ['station', far, near], ['call', s(), calling(s())], ['leg', s(), stageViews.stages.descent()[0]], ['flight', s(), change((n) => { n.flight!.id = 'another'; })],
-    ['the warning comes near another place', s(), warned], ['new airport', gone(), other], ['going question', calm, stageViews.going.elsewhere()[0]]] as const) {
+    ['the warning comes near another place', s(), warned], ['new airport', gone(), other], ['going question', calm, stageViews.going.elsewhere()[0]],
+    ['descent to approach', stageViews.stages.descent()[0], approaching], ['a question', stageViews.away.away()[0], stageViews.away.planChanged()[0]], ['two questions', stageViews.away.away()[0], stageViews.away.called()[0]]] as const) {
     const { page, end } = await openLine(was);
     page.click(whole(page));
     assert.deepEqual(open(page), LEG, name);

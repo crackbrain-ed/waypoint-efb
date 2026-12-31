@@ -8,7 +8,7 @@ import { emergencyViews } from '../testing/emergencyViews.ts';
 import { goes } from '../testing/goingViews.ts';
 import { silence } from '../testing/missingViews.ts';
 import { around, rejected, returned, stageViews } from '../testing/stageViews.ts';
-import { aircraftBox, drawnOf, layoutOf, meet, viewOf, wholeOf, wide } from '../ui/line/geometry.ts';
+import { aircraftBox, drawnOf, HIT, layoutOf, meet, pressesOf, viewOf, wholeOf, wide } from '../ui/line/geometry.ts';
 import { pathOf } from './debrief/path.ts';
 import { legTo, WHOLE } from './leg.ts';
 import { remember, stageModel } from './model.ts';
@@ -205,4 +205,33 @@ test('from the whole flight on the taxi in, over On blocks, to the debrief the a
     const [leg, parked, after] = [{ ...on, camera: wholeOf(on)! }, { ...on, camera: WHOLE }, over].map((p) => { const { left, right } = aircraftBox(p, seen(p, size).v, 0); return right - left; });
     assert.ok(Math.abs(leg - parked) < 4 && Math.abs(parked - after) < 2, `${size[0]}: ${leg}, ${parked}, then ${after}`);
   }
+});
+
+/** The rooms a line has from the lowest window to the highest. */
+const ROOMS = [[1392, 398], [1392, 180], [1000, 420], [1000, 160], [1000, 130], [800, 700], [390, 364], [390, 171], [360, 170], [360, 128]] as const;
+const inRoom = (p: ReturnType<typeof picture>, [width, height]: readonly [number, number]) => { const size = { width, height, edge: width < 600 ? 18 : 40, views: true }, now = drawnOf(p), v = viewOf(p, now, size); return { size, v, all: layoutOf(p, now, v) }; };
+test('the choice of the view and a stop never share a finger, and each stop is pressed at its mark', () => {
+  for (const [name, [of]] of Object.entries(legs)) for (const room of ROOMS) for (const camera of [undefined, wholeOf(picture(of()))]) {
+    const p = picture(of()), { size, all } = inRoom(camera ? { ...p, camera } : p, room);
+    pressesOf(all.stops, size).forEach(({ x, y, up }, i) => {
+      const { stop } = all.stops[i], says = `${name} ${room} ${camera ? 'leg' : 'phase'}: ${stop.id}`;
+      assert.ok(x - HIT / 2 >= size.edge + 104 || y - HIT / 2 >= 56, `${says} under the choice, ${y}`);
+      if (!up) assert.ok(Math.abs(y - all.stops[i].y) < HIT / 2 - 5 && Math.abs(x - all.stops[i].x) < HIT / 2, `${says} is pressed ${y - all.stops[i].y} px beside its mark`);
+    });
+  }
+});
+
+test('also in a low room the aircraft of the whole flight is the smaller one, at the most nine tenths where the other had to shrink', () => {
+  const long = (p: ReturnType<typeof picture>, room: readonly [number, number]) => { const { v } = inRoom(p, room), { left, right } = aircraftBox(p, v, 0); return right - left; };
+  let low = 0;
+  for (const [name, [of]] of Object.entries(legs)) for (const room of ROOMS) {
+    const p = picture(of()), camera = wholeOf(p);
+    if (!camera) continue;
+    const phase = long(p, room), leg = long({ ...p, camera }, room), shrunk = phase < long(p, [room[0], 700]) - 0.5;
+    low += +shrunk;
+    assert.ok(leg <= phase * (shrunk ? 0.9 : 1) + 0.01, `${name} ${room}: ${leg} on the leg, ${phase} on the phase`);
+  }
+  assert.ok(low > 0);
+  const p = picture(cruise.flying()[0]), leg = long({ ...p, camera: wholeOf(p)! }, ROOMS[0]);
+  assert.ok(leg > 80 && leg < 90, `${leg}`);
 });

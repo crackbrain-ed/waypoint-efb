@@ -515,3 +515,13 @@ test('in the closer look a stop has its button at once where it goes to', () => 
   run(c);
   assert.deepEqual([goes === was, left()], [false, goes]);
 });
+
+test('the small steps of a stop that a closer look leaves out stand under no other', () => {
+  const steps = { ...STAGES.book.steps!, under: 'toc' }, m = onLeg(13.9, -1.3, 16, 'whole'), shown = (from: number, to: number) => draw(line(m, { steps, still: true, look: { from, to, rise: 0.75, part: 'leg' } })).place.querySelectorAll('.wl-line__steps').length;
+  assert.deepEqual([shown(2, 12.5), shown(12.5, 15.5)], [1, 0]);
+});
+
+test('the choice of the view comes before the stops, as it is drawn', () => {
+  const { place } = draw(line(able(onLeg(6, 4.4, 8.2)), { still: true, views: h('button', { className: 'example' }) }));
+  assert.ok(place.querySelector('.example')!.compareDocumentPosition(place.querySelector('.wl-line__press')!) & Node.DOCUMENT_POSITION_FOLLOWING);
+});

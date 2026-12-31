@@ -20,8 +20,8 @@
   .wl-line__point { fill: var(--wl-color-ground); stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); }
   .wl-line__word { fill: var(--wl-color-muted); text-anchor: middle; }
   .wl-line__press { position: absolute; width: var(--wl-size-hit); height: var(--wl-size-hit); margin: calc(var(--wl-size-hit) / -2) 0 0 calc(var(--wl-size-hit) / -2); }
-  /* Over the stops, whose presses reach further than their marks. */
-  .wl-line__views { position: absolute; top: var(--wl-space-2); left: var(--wl-space-page); z-index: var(--wl-layer-sticky); }
+  /* Over the stops. */
+  .wl-line__views { position: absolute; top: calc(var(--wl-space-12) + var(--wl-space-2) - var(--wl-size-hit-wide)); left: var(--wl-space-page); z-index: var(--wl-layer-sticky); }
   .wl-line__steps { position: absolute; }
   .wl-line__apps { position: absolute; pointer-events: none; }
   @keyframes wl-line-new { from { opacity: 0; } }
