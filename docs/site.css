@@ -2834,3 +2834,7 @@ html:not(.js) .when {
     left: 46%;
   }
 }
+.closing [aria-disabled="true"] {
+  opacity: 0;
+  pointer-events: none;
+}

@@ -235,6 +235,7 @@ $("#landagain").onclick = () => {
     line.textContent = words;
     left.textContent = "";
     button.textContent = label;
+    button.setAttribute("aria-disabled", String(next == "closing"));
   }, shut = (i) => {
     apps[i].classList.add("shut");
     if (i == apps.length - 1) to("done", "Your apps are closed.", "Once more");
@@ -243,11 +244,13 @@ $("#landagain").onclick = () => {
     left.textContent = ` in ${s} s`;
     timer = setTimeout(() => {
       if (s > 1) return count(s - 1);
-      to("count", "MSFS closed. Closing your apps.", "Keep them open");
+      to("closing", "MSFS closed. Closing your apps.", "Keep them open");
       shut(1);
     }, 1e3);
   };
   button.onclick = () => {
+    // As in the app: once they are closing there is nothing to press.
+    if (state == "closing") return;
     clearTimeout(timer);
     if (state == "open") {
       apps[0].classList.add("shut");
@@ -629,7 +632,7 @@ function choices(row, chosen) {
   all.forEach((b, i) => b.onclick = () => set(i));
   row.addEventListener("keydown", (e) => {
     const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (!by) return;
+    if (!by || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     set((all.indexOf(e.target) + by + all.length) % all.length, true);
   });
@@ -672,6 +675,8 @@ function another(picture, wideSrc, src, alt, then = () => {}) {
     show(leg ? "The line shows the whole flight." : "The line shows this phase.");
   });
   clear.onclick = () => {
+    // The controller chosen last is not in the picture yet.
+    if (freq.textContent != CALLS[who][2]) return;
     cleared = true;
     $("#who [aria-checked=true]").focus({ preventScroll: true });
     show();

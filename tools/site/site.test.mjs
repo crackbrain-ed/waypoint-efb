@@ -434,6 +434,9 @@ test('the call shows the controller chosen, Clear ends it, and a choice brings i
   await d.press('#turn .leg'); assert.deepEqual(tells(), ['118.280', 'p-twr-leg', false]);
   await d.press('#turn .clear'); assert.deepEqual(tells(), ['over', 'p-twr-clear-leg', true]); assert.doesNotMatch(d.one('#turn img').alt, /Your turn/);
   await d.press('#who button:nth-child(2)'); assert.deepEqual(tells(), ['121.205', 'p-app-leg', false]);
+  assert.equal(d.one('#turn source').getAttribute('srcset'), 'img/call/w-app-leg.webp');
+  const slow = await demoIn({ keep: 'p-twr' }); await slow.press('#who button:nth-child(3)'); await slow.press('#turn .clear'); await slow.press('#who button:nth-child(2)'); await slow.come();
+  assert.deepEqual([slow.one('.freq').textContent, slow.one('#turn img').getAttribute('src'), slow.one('#turn .clear').hidden], ['121.205', 'img/call/p-app.webp', false]);
   await d.press('#alt button:nth-of-type(2)'); assert.match(d.one('#altpic img').alt, /STD/); assert.doesNotMatch(d.one('#altpic img').alt, /Set standard/);
 });
 test('the tablet in the cockpit shows the phase chosen, with a card in the words and the look of the app', async () => {
@@ -441,7 +444,7 @@ test('the tablet in the cockpit shows the phase chosen, with a card in the words
   const d = await demoIn(), looks = read('tablet/app/cards.js'), told = ['Plans/StandWatch.cs', 'Session/FlightSession.Altimeter.cs', 'Network/AtcWatch.cs', 'Session/FlightSession.Landing.cs'].map((f) => read(`src/WayPoint.Core/${f}`)).join('\n');
   for (const [n, id, look, ...words] of [[1, 'stand', 'standReady', 'Ready at the stand', 'Boarding and fuelling are done.'], [2, 'climb', 'wrongAltimeter', 'Wrong altimeter setting', 'Set standard. You are above the transition level.'], [3, 'cruise', 'atcAhead', 'ATC ahead in about ', "Likely: sector levels aren't known."], [4, 'descent', 'atcMessage'], [5, 'landing', 'landing', 'Your landing', 'Landing rate ']]) {
     await d.press(`#phase button:nth-child(${n})`);
-    assert.equal(d.one('#cabin picture img').getAttribute('src'), `img/sim/p-${id}.webp`);
+    assert.equal(d.one('#cabin picture img').getAttribute('src'), `img/sim/p-${id}.webp`); assert.equal(d.one('#cabin source').getAttribute('srcset'), `img/sim/w-${id}.webp`);
     const [, icon, tone] = new RegExp(`\\b${look}: \\['([\\w-]+)', '(\\w+)'\\]`).exec(looks), shown = d.all('#card svg').filter((s) => !s.hasAttribute('hidden'));
     assert.equal(d.one('#card').dataset.tone, tone); assert.deepEqual(shown.map((s) => s.dataset.at), [id]);
     assert.equal(shown[0].querySelector('path').getAttribute('d'), /<path d="([^"]+)"/.exec(read(`design-system/line/icons/${icon}.svg`))[1]);
@@ -455,6 +458,9 @@ test('closing MSFS closes the other apps after a countdown, in the words of the 
   for (const one of [words(), d.one('#closing button').textContent]) assert.ok(app.includes(one), one);
   await d.press('#closing button'); assert.equal(words(), 'The others stay open.'); assert.equal(d.one('#closein').textContent, ''); assert.deepEqual(shut(), ['MSFS 2024']);
   await d.press('#closing button'); assert.deepEqual([shut(), words(), d.one('#closing button').textContent], [[], '', 'Close MSFS']);
+  const quick = await demoIn({ js: plant(plant(scripts['site.js'], '}, 1e3);', '}, 1);'), 'setTimeout(shut, 450,', 'setTimeout(shut, 1,') }), says = () => quick.one('#closing [role=status]').textContent, until = async (text) => { while (says() !== text) await new Promise((ok) => setTimeout(ok)); };
+  await quick.press('#closing button'); await until('MSFS closed. Closing your apps.'); assert.ok(app.includes(says())); await quick.press('#closing button'); assert.equal(says(), 'MSFS closed. Closing your apps.');
+  await until('Your apps are closed.'); assert.equal(quick.all('#closing .shut').length, 4);
 });
 test('the questions to the logbook open one at a time, and without the script every answer stands open', async () => {
   const asks = [...parsed(page).querySelectorAll('#asks .ask')]; assert.equal(asks.length, 6);
