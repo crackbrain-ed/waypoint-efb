@@ -15,7 +15,7 @@ import { openGallery, serveGallery } from './galleryPage.mjs';
 
 const SIZES = [[1024, 768], [1280, 800], [1392, 814], [1920, 1080], [800, 1280], [390, 844]];
 /** Scenes that are not held, each with its reason. */
-const LATER = { 'start-picture': 'the picture while the program starts, without a page' };
+const LATER = { 'start-picture': 'the picture while the program starts, without a page', words: 'the texts of the guide side by side, without a page' };
 const later = (name) => LATER[name] ?? (/^(themes|weather)\//.test(name) ? 'drawn from a page scene that is held itself' : null);
 
 /** The stages of a flight on the way, and the windows they are held in. */

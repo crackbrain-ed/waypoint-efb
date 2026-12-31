@@ -588,7 +588,9 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     // Before the fade only a time that is longer than the name moves them in.
     const over = x + k + 2 - v.end, moves = TIMED.includes(n.id) && over > 0 && over <= MARK && x + wide(n.label) / 2 + 2 <= v.end;
     const low = v.fadesIn ? x : Math.min(x + reach, side + Math.max(real, sign)), high = v.fadesOut ? x - (moves ? over : 0) : Math.max(x - reach, v.width - side - real);
-    const inside = x < low ? low : x > high ? high : x, dot = { stop: n, last, x, y, look: 'dot' as const, wordsX: inside, wordY: 0, timeY: 0, faint };
+    // The end of a leg keeps the room of the longest time, and its words stand on the edge whatever they are.
+    const onEdge = leg && v.edge && (v.ends?.right && n.at === lastOf(p) ? v.width - v.edge - real : v.ends?.left && n.at === p.start ? v.edge + Math.max(real, sign) : null);
+    const inside = onEdge || (x < low ? low : x > high ? high : x), dot = { stop: n, last, x, y, look: 'dot' as const, wordsX: inside, wordY: 0, timeY: 0, faint };
     // On a phone the neighbours of the stop at work give way.
     const few = v.small && p.camera.few && r < 9 && !/^(to|ld)$/.test(n.id), gives = few || (v.small && !!busy && busy !== n && now.at < -1 && Math.abs(x - v.x(busy.at)) < 96)
       // While a stop is at work Connect is the one named after File: Start, right before it, is a point there.

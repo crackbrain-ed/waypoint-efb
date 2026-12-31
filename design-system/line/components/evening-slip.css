@@ -15,11 +15,10 @@
   .wl-evening-slip__aircraft { fill: var(--wl-color-text); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-hair); }
   .wl-evening-slip__now-at { fill: var(--wl-color-text); stroke: var(--wl-color-ground); stroke-width: var(--wl-size-stroke); }
   /* Its height is that of the longest values, so nothing under them moves. */
-  .wl-evening-slip__now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--wl-space-7); min-height: calc(var(--wl-size-hit) * 4.5); padding: var(--wl-space-3) 0 var(--wl-space-3) calc(var(--wl-space-10) + var(--wl-space-1)); }
+  .wl-evening-slip__now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--wl-space-7); min-height: calc(var(--wl-size-hit) * 4.5); padding: var(--wl-space-3) 0; }
   @media (max-width: 1160px) { .wl-evening-slip__now { min-height: calc(var(--wl-size-hit) * 5.1); } }
   .wl-evening-slip__beside { display: grid; align-content: start; gap: var(--wl-space-2); }
   .wl-evening-slip__values { display: grid; align-content: start; grid-template-columns: repeat(3, minmax(0, var(--wl-size-range))); gap: var(--wl-space-3) var(--wl-space-4); }
-  .wl-evening-slip__value { font: var(--wl-type-body-strong); }
   .wl-evening-slip__under { display: block; color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* A part under its place. In the marked one the aircraft stands, an open one has no end. */
   .wl-evening-slip__cell { fill: var(--wl-color-raised); stroke: var(--wl-color-picked); stroke-width: var(--wl-size-hair); }
@@ -35,15 +34,13 @@
   .wl-evening-slip__part[data-look="under"]::after { width: 100%; height: var(--wl-size-stroke); }
   .wl-evening-slip__reach { position: absolute; bottom: calc(var(--wl-size-hit) + var(--wl-space-3)); height: var(--wl-size-hit); }
   .wl-evening-slip__name { color: var(--wl-color-muted); font: var(--wl-type-label); }
-  .wl-evening-slip__figure { font: var(--wl-type-body-strong); }
-  .wl-evening-slip__say { padding-bottom: var(--wl-space-2); }
+  .wl-evening-slip__value, .wl-evening-slip__figure { font: var(--wl-type-body-strong); }
   /* A narrow drawing has its parts in a list, and the values take the whole width. */
-  .wl-evening-slip__now[data-list] { grid-template-columns: minmax(0, 1fr); min-height: calc(var(--wl-size-hit) * 5.5); padding-left: 0; }
+  .wl-evening-slip__now[data-list] { grid-template-columns: minmax(0, 1fr); min-height: calc(var(--wl-size-hit) * 5.5); }
   @media (max-width: 700px) { .wl-evening-slip__now[data-list] { min-height: calc(var(--wl-size-hit) * 7); } }
   .wl-evening-slip__now[data-list] .wl-evening-slip__values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .wl-evening-slip__parts { padding-bottom: var(--wl-space-2); }
-  .wl-evening-slip__part:not([data-look]) { position: relative; grid-template-columns: 1fr auto; align-items: center; width: 100%; min-height: var(--wl-space-12); padding: 0 var(--wl-space-2); }
+  .wl-evening-slip__say, .wl-evening-slip__parts { padding-bottom: var(--wl-space-2); }
+  .wl-evening-slip__part:not([data-look]) { position: relative; grid-template-columns: 1fr auto; align-items: center; width: 100%; min-height: var(--wl-space-12); }
   .wl-evening-slip__part:not([data-look])::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: var(--wl-size-hair); background: var(--wl-color-rule); }
-  .wl-evening-slip__part:not([data-look])[aria-pressed="true"] { background: var(--wl-color-raised); }
-  .wl-evening-slip__part:not([data-look])::after { top: 0; width: var(--wl-size-line); }
+  .wl-evening-slip__part:not([data-look])::after { top: 0; left: calc(var(--wl-space-2) * -1); width: var(--wl-size-line); }
 }
