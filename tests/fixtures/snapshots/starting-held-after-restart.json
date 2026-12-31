@@ -453,7 +453,8 @@
       "vpilot",
       "pegasus"
     ],
-    "canCancel": true
+    "canCancel": true,
+    "atGate": "allGone"
   },
   "values": {
     "aircraft": {

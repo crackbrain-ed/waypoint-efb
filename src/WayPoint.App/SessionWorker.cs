@@ -294,7 +294,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var facts = new ClosingFacts(setup.ToClose, On(s, apps.Count), running.GetValueOrDefault(ProgramList.Sim),
                 s.OffBlocksUnfinished(), running, guards)
             {
-                SimLinked = s.SimLinked, EndWaits = s.EndWaits,
+                SimLinked = s.SimLinked, EndWaits = s.EndWaits, AtGate = s.KeptAtGate, Disconnecting = s.Disconnecting,
                 AppsToClose = apps.Select(a => a.Id).ToList(), AppsRunning = alive,
             };
             var ask = _closing.Step(facts, Elapsed());
@@ -369,6 +369,32 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         SeeClosing(s);
         return CommandResult.Ok;
     });
+
+    /// <summary>"Stop for tonight". What closes after it is a question of its own.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> StopForTonightAsync(string id) => Command((s, now) =>
+    {
+        var result = s.StopForTonight(id, now);
+        if (result != CommandResult.Ok) return result;
+        _closing.Stopped();
+        SeeClosing(s);
+        return result;
+    });
+
+    /// <summary>"Close the apps" after it, which also disconnects.</summary>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> CloseToolsNowAsync(int round)
+    {
+        (string FlightId, Core.NetworkClient.ClientCommand Command)? off = null;
+        var answer = await HandCommand((s, _) =>
+        {
+            // The next turn's look at the flight comes too late for the disconnect.
+            if (s.OffBlocksUnfinished() != false || !_closing.CloseNow(round)) return CommandResult.ClosingOver;
+            if (_plans?.Client is not null) off = s.DisconnectTonight();
+            SeeClosing(s);
+            return CommandResult.Ok;
+        });
+        if (off is { } its) _ = DisconnectNow(_plans!.Client!, its.FlightId, its.Command);
+        return answer;
+    }
 
     /// <summary>One scan of the installed aircraft, capped. It never delays Start or stopping.</summary>
     private async Task ScanInstalled()

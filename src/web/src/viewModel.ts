@@ -181,7 +181,7 @@ export function closingBanner(s: Snapshot | null, socketLost: boolean, keep: (ro
     case 'held':
       return { ...needsYou("MSFS closed. wayPoint doesn't know if it is back, so it waits before closing your apps.", ''), id: 'closing', action };
     case 'closing':
-      return info('MSFS closed. Closing your apps.');
+      return info(s.sim.state === 'off' ? 'MSFS closed. Closing your apps.' : 'Closing your apps.');
     case 'left':
       return info(`Still open: ${c.tools.map(name).join(', ')}`,
         c.tools.map((t) => `${name(t)}: ${leftOpenReason(t.why)}.`).join(' '));

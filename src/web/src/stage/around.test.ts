@@ -5,11 +5,12 @@ import { appsOut, crashed, changed, otherHasHand, closing, damaged, failed, left
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
-import type { PluginCatalogue, Snapshot } from '../state.ts';
+import type { ClosingView, PluginCatalogue, Snapshot } from '../state.ts';
 import { learn } from '../tools.ts';
 import { closingBanner } from '../viewModel.ts';
 import { close } from '../testing/dom.ts';
 import { after } from 'node:test';
+import { moreOf } from './dialogs.ts';
 import { lineText, linesOf, type AroundPage, type LinePress } from './around.ts';
 
 after(close);
@@ -154,6 +155,33 @@ test('closing: only what the core tells, and each app with its own state and why
   assert.deepEqual(presses(closing('flightCantTell')), []);
 });
 
+test('at the gate: the flight is kept, one press stops it, and on its own page nothing stands twice', () => {
+  const gate = (name: Parameters<typeof load>[0], page: AroundPage['page'], at: 'simGone' | 'allGone' = 'simGone') => { const s = load(name); s.flight!.atGate = at; return linesOf(s, { ...pc, page }).find((l) => l.id === 'gate')!; };
+  for (const name of ['starting-tools', 'starting-sim-closed'] as const) {
+    const start = gate(name, 'settings');
+    assert.deepEqual([lineText(start), start.actions.map((a) => a.press)], ['MSFS closed. Your flight and your apps are kept.', ['more.tonight']]);
+  }
+  const own = gate('starting-sim-closed', 'flight'), cut = gate('interrupted-sim-closed', 'flight');
+  assert.deepEqual([lineText(own), own.actions], ['Your flight and your apps are kept.', []]);
+  assert.deepEqual([lineText(cut), cut.actions.map((a) => a.label)], ['Your flight and your apps are kept.', []]);
+  // An interrupted flight has one way out, wherever it is said.
+  assert.deepEqual(gate('interrupted-sim-closed', 'settings').actions, []);
+  const ended = load('interrupted-sim-closed');
+  ended.flight!.atGate = 'simGone';
+  assert.equal(moreOf(ended, false).ending, null);
+  // After a restart without MSFS nobody saw it close.
+  assert.deepEqual([lineText(gate('starting-gone', 'settings', 'allGone')), gate('starting-gone', 'flight', 'allGone')], ['Your flight is kept.', undefined]);
+});
+
+test('risks 3 and 4: after "Stop for tonight" only what is known to stay is named, and that closing disconnects', () => {
+  const asks = (stays: ClosingView['stays']) => told({ closing: { state: 'asks', round: 3, secondsLeft: null, tools: [], stays } as ClosingView })[0];
+  const none = asks({ booking: false, flightPlan: false, disconnects: false });
+  assert.deepEqual([none.title, none.body, none.actions.map((a) => [a.label, a.press, a.args])], ['Stopped for tonight.', undefined, [['Close the apps', 'close.now', { round: 3 }], ['Keep them open', 'close.keep', { round: 3 }]]]);
+  assert.equal(asks({ booking: true, flightPlan: false, disconnects: false }).body, 'Your booking stays.');
+  assert.equal(asks({ booking: false, flightPlan: true, disconnects: true }).body, 'Your flight plan on VATSIM stays. Closing the apps also disconnects vPilot.');
+  assert.equal(asks({ booking: true, flightPlan: true, disconnects: false }).body, 'Your booking and your flight plan on VATSIM stay.');
+});
+
 test('risk 4: names come from the catalogue, else a plain word stands there, and a name is text', () => {
   const left = load('closing-left-open'), title = () => linesOf(left, { ...pc, page: 'settings' })[0].title;
   // The shipped catalogue: what today's line says.
@@ -183,7 +211,9 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
   const a = args as { key?: string; start?: boolean; round?: number; press?: string; at?: string }, app = s.appNotices?.[0], u = s.update, b = s.backup;
   switch (press) {
     case 'app.answer': return a.key === app?.key && (!a.start || app?.kind === 'changed' || app?.why === 'needsAdmin');
-    case 'close.keep': return ['countdown', 'held'].includes(s.closing?.state ?? '') && a.round === s.closing?.round;
+    case 'close.keep': return ['countdown', 'held', 'asks'].includes(s.closing?.state ?? '') && a.round === s.closing?.round;
+    case 'close.now': return s.closing?.state === 'asks' && a.round === s.closing.round;
+    case 'more.tonight': return !!s.flight?.atGate;
     case 'update.press': return a.press === 'later' ? u?.state === 'newer' : a.press === 'install' && (u?.state === 'ready' || (u?.state === 'newer' && !!u.inApp));
     case 'update.page': return u?.state === 'newer' && !!href;
     case 'set.backup.again': return b?.state === 'failed';

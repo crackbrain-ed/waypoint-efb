@@ -214,7 +214,7 @@ public class LockHostTests
         foreach (var (path, body) in new (string, object)[]
         {
             ("/api/setup/closing", new { on = false }), ("/api/setup/closing/tool", new { id = "activeSky", close = false }),
-            ("/api/closing/keep", new { round }),
+            ("/api/closing/keep", new { round }), ("/api/closing/now", new { round }), ("/api/flights/f1/tonight", new { }),
         })
         {
             using var refused = await Send(host, HttpMethod.Post, path, null, body);

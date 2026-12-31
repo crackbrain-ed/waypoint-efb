@@ -9825,8 +9825,8 @@
   ],
   "buttons": [],
   "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
+   "press": "more.tonight",
+   "label": "Stop for tonight",
    "icon": "x",
    "disabled": false
   },

@@ -42,6 +42,7 @@ test('one way out of a flight at a time, and none once it is over', () => {
   for (const [name, body] of answers().live) {
     const s = body as Snapshot, way = endingOf(s);
     if (way?.kind === 'cancel') { cancels++; assert.equal(s.flight!.canCancel, true, name); }
+    assert.equal(way?.kind === 'tonight', !!s.flight?.atGate && s.flight.status === 'open', name);
     if (way?.kind === 'end') { ends++; assert.ok(s.flight!.status === 'open' && !s.flight!.canCancel, name); }
     if (!way && s.flight) assert.notEqual(s.flight.status, 'open', name);
     // It reads every answer of the core, and nothing in it is a word of the program.

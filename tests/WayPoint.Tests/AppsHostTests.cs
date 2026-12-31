@@ -73,6 +73,10 @@ public sealed class AppsHostTests
         }
     }
 
+    /// <summary>The example flight to its end: with a dispatched flight at the gate MSFS going closes nothing.</summary>
+    internal static Task Fly(Host host, PumpedSource source) =>
+        host.Fly(source, Example(), s => s.GetProperty("flight").GetProperty("status").GetString() == "completed");
+
     [Fact]
     public async Task Scan_switch_on_and_set_each_app_over_HTTP()
     {
@@ -703,7 +707,8 @@ public sealed class AppsHostTests
     {
         var pc = new InventedPc();
         var tools = new Tooling();
-        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         await host.SetUp();
         await Scan(host);
         await On(host, "volanta");
@@ -715,6 +720,7 @@ public sealed class AppsHostTests
         await Turn(host, pc);
         Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
 
+        await Fly(host, source);
         await ClosingHostTests.Gone(host, tools);
         var view = (await host.State()).GetProperty("closing");
         Assert.Equal("countdown", view.GetProperty("state").GetString());
@@ -731,7 +737,8 @@ public sealed class AppsHostTests
     {
         var pc = new InventedPc();
         var tools = new Tooling();
-        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         await host.SetUp();
         await Scan(host);
         await On(host, "volanta");
@@ -740,6 +747,7 @@ public sealed class AppsHostTests
         await Turn(host, pc);
         pc.Pc.End(InventedPc.Volanta);
         pc.Pc.Run(InventedPc.Volanta);
+        await Fly(host, source);
         await ClosingHostTests.Gone(host, tools);
         await ClosingHostTests.Countdown(host, tools);
         Assert.Empty(pc.Pc.Asked);
@@ -753,7 +761,8 @@ public sealed class AppsHostTests
         const string discord = @"C:\ExampleApps\Discord\Discord.exe";
         var pc = new InventedPc();
         var tools = new Tooling();
-        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         await host.SetUp();
         await Scan(host);
         foreach (var id in new[] { "volanta", "discord" })
@@ -767,6 +776,7 @@ public sealed class AppsHostTests
         // The first in the stored list.
         if (firstEnded) pc.Pc.End(InventedPc.Volanta);
 
+        await Fly(host, source);
         await ClosingHostTests.Gone(host, tools);
         await ClosingHostTests.Countdown(host, tools);
         Assert.Equal(firstEnded ? [discord] : new[] { discord, InventedPc.Volanta }, pc.Pc.Asked.Select(r => r.Path).Order());

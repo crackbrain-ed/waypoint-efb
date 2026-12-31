@@ -503,7 +503,8 @@
       "any2gsx",
       "pegasus"
     ],
-    "canCancel": true
+    "canCancel": true,
+    "atGate": "stands"
   },
   "values": {
     "aircraft": {

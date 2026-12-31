@@ -302,7 +302,8 @@
       "any2gsx",
       "vpilot"
     ],
-    "canCancel": true
+    "canCancel": true,
+    "atGate": "stands"
   },
   "values": {
     "aircraft": {
