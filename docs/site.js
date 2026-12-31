@@ -241,13 +241,19 @@ const STORY = [[0, 0, FL.readyT], [1, 0, FL.bookT], [2, 4, FL.planT], [3, 8, FL.
 const demo = (() => {
   let at = -1, want = 0, alone = 0, going = false, seen = true, t = 0, asked = 0, last = 0, told = "";
   const step = () => STORY[at][0], of = (n, a = alone) => shots[n + a * STORY.length];
-  // The picture is there to be shown; false when it did not come.
+  // The picture is there to be shown; false when it did not come: the next call asks for it again.
   const got = (e) => {
     for (const x of $$("[data-srcset],[data-src]", e)) for (const a of ["srcset", "src"]) if (x.dataset[a]) {
       x[a] = x.dataset[a];
       delete x.dataset[a];
     }
-    return $("img", e).decode().then(() => true, () => false);
+    return $("img", e).decode().then(() => true, () => {
+      if (!e.matches(".on")) for (const x of $$("[srcset],[src]", e)) for (const a of ["srcset", "src"]) if (x.hasAttribute(a)) {
+        x.dataset[a] = x.getAttribute(a);
+        x.removeAttribute(a);
+      }
+      return false;
+    });
   };
   const fetchAll = async (a) => {
     for (let n = 0; n <= END; n++) await got(of(n, a));
@@ -259,10 +265,11 @@ const demo = (() => {
     $("#press").dataset.clock = c;
     tell();
   };
-  const put = (n, came) => {
+  const put = (n) => {
     const old = $(".shot.on", screen), now = of(n);
     at = n;
-    if (came && old != now) {
+    if (n == END) going = false;
+    if (old != now) {
       for (const s of shots) {
         s.classList.toggle("on", s == now);
         s.classList.toggle("was", s == old && !calm.matches);
@@ -286,12 +293,19 @@ const demo = (() => {
   };
   // The step changes only when its picture can be shown, so the monitor is never empty.
   const go = (n, a = alone) => {
+    const was = alone;
     want = n;
     alone = a;
     const e = of(n);
     screen.setAttribute("aria-busy", "true");
     return got(e).then((came) => {
-      if (want == n && alone == a) put(n, came);
+      if (want != n || alone != a) return;
+      if (came) return put(n);
+      alone = was;
+      want = at;
+      t = STORY[at][1];
+      screen.removeAttribute("aria-busy");
+      stop();
     });
   };
   const hotspots = () => {
@@ -314,9 +328,7 @@ const demo = (() => {
     if (at && at != want) t = Math.min(t, STORY[want][1]);
     else if (at && t >= STORY[at + 1][1]) {
       if (at + 1 == END) t = STORY[END][1];
-      go(at + 1).then(() => {
-        if (at == END) stop();
-      });
+      go(at + 1);
     }
     if (at) {
       const a = min(STORY[at - 1][2]), b = min(STORY[at][2]);
@@ -374,7 +386,7 @@ const demo = (() => {
     }, { rootMargin: "-40px 0px" }).observe($("#press"));
   }, start() {
     $("#steps").hidden = next.hidden = false;
-    put(0, true);
+    put(0);
     [...nets.children].forEach((b, i) => {
       b.onclick = () => choose(i);
       b.onpointerenter = () => got(of(0, i));
