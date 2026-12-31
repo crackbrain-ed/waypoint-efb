@@ -45,9 +45,9 @@ function lineBefore({ s, book, kind, online, scenario, type, hhmm, planMade, app
   };
 }
 
-/** The head of a flight that is not there yet: what was chosen so far. */
-function headBefore(form: Form, { callsign, airline, type }: { callsign: string; airline: string | null; type: string | null }): Partial<StageHead> {
-  return { callsign: callsign || null, from: form.to ? form.from : null, to: form.to, free: null, meta: [airline, type].filter(Boolean).join(', ') };
+/** The head of a flight that is not there yet: what was chosen so far. The aircraft's type is only remembered, so it is not said. */
+function headBefore(form: Form, { callsign, airline }: { callsign: string; airline: string | null }): Partial<StageHead> {
+  return { callsign: callsign || null, from: form.to ? form.from : null, to: form.to, free: null, meta: airline ?? '' };
 }
 const netBefore = (nets: Form['nets']): { state: NetState; text: string; short?: string } | null => { const state = !nets ? null : nets.value === 'online' ? 'notYet' : 'offline'; return state && { state, text: netWords[state], short: netShort[state] }; };
 
@@ -79,7 +79,7 @@ export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot;
   return {
     // Dots run to the stop only while wayPoint is at it.
     activity: steps?.work ? { kind: 'run' as const, work: true, from: line.start, to: stopAt.book, doneAt: null } : null, steps: steps && steps.steps.length > 0 ? { under: form.steps!.stop, act: 'act.jumpseat', steps: steps.steps, work: steps.work } : null,
-    type, line, head: headBefore(form, { callsign: planned && form.to && !held ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null, type }), 
+    type, line, head: headBefore(form, { callsign: planned && form.to && !held ? f.callsign : '', airline: f.airline ? f.identity?.name ?? null : null }), 
     // The last callsign is online still: that this flight is not would say the opposite.
     net: live.stillConnected(s) ? null : netBefore(form.nets),
     picture: pictureOf(line, { callsign: null, meta: '', clock: '', more: { title: '', rows: [] }, from: form.from, to: form.to, free: null }, null), foot: footBefore(form, town, planned),
