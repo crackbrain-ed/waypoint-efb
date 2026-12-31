@@ -115,15 +115,20 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
             }
         }
         var speed = sample.OnGround == true ? sample.GroundSpeedKt : null;
-        if (stage == FlightStage.TaxiIn) return s.Landed(at, speed, place, dt, first, rules);
+        var landed = stage == FlightStage.TaxiIn;
+        // What became of a roll nobody watched is not known.
+        if (landed && first && s.Now?.Part == GroundPart.TakeOffRoll) s = s with { Now = new(GroundPart.TaxiIn, null, GroundSource.Movement) };
+        // Until the roll-out has ended a gain in speed is a touch-and-go.
+        if (landed && s.Now?.Part is not (GroundPart.TaxiIn or GroundPart.TakeOffRoll)) return s.Landed(at, speed, place, dt, first, rules);
         if (s.Now?.Part == GroundPart.TakeOffRoll && !first) return s.Rolling(at, speed, dt, rules);
         var thrust = sample.Thrust();
-        if (thrust is { } now && speed < rules.TakeOffRollKt && s.Now?.Part is GroundPart.TaxiOut or GroundPart.LinedUp)
+        if (thrust is { } now && speed < rules.TakeOffRollKt && s.Now?.Part is GroundPart.TaxiOut or GroundPart.LinedUp or GroundPart.TaxiIn)
             s = s with { IdlePct = Math.Min(now.Most, s.IdlePct ?? now.Most) };
         // Every engine: one alone also taxis. Thrust that is low or not read says nothing.
         var strong = thrust?.Least >= s.IdlePct + rules.TakeOffThrustShare * (100 - s.IdlePct);
         s = s.See(at, sample, speed, off, engines, place, dt, first, rules)
             .Gaining(at, speed, place is null ? sample.OnRunway != false && along != false : null, sample.SimRate is > 0 and var rate ? rate : 1, dt, first, rules);
+        if (landed) return s with { Slow = null, Now = s.Roll(strong, rules) ?? s.Now };
         return s.Leaving(at, speed, off, engines, pushing, place, sample.PushbackAttached == true, strong, dt, enters, first, rules);
     }
 
@@ -178,6 +183,15 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         return this with { Gains = new(0, first ? null : at), GainsFromKt = speed, GainsToKt = speed, GainsUnread = 0 };
     }
 
+    /// <summary>The place and the speed alone may be a fast taxi's: its top speed, its gain or its thrust tells the roll.</summary>
+    private GroundView? Roll(bool strong, StageRules rules)
+    {
+        var shown = Told && Shown == GroundPart.TakeOffRoll
+            && (strong || (ShownFor?.Held >= rules.PlaceConfirm && (ShownTopKt >= rules.RollSureKt || Gains?.Held >= rules.PlaceConfirm)));
+        return shown ? new(GroundPart.TakeOffRoll, ShownFor!.Since, GroundSource.Movement)
+            : Gains?.Held >= rules.RollConfirm ? new(GroundPart.TakeOffRoll, Gains.Since, GroundSource.Movement) : null;
+    }
+
     /// <summary>A roll ends in the air, which is another stage, or slow again. No place is needed for its end.</summary>
     private GroundState Rolling(DateTimeOffset at, double? speed, double dt, StageRules rules)
     {
@@ -186,7 +200,9 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         return this with
         {
             Slow = null, Shown = null, ShownFor = null, ShownTopKt = null, Back = null, Taxis = null, Gains = null, GainsFromKt = null, GainsToKt = null, GainsUnread = 0, InLine = true,
-            Rejected = new(Now!.Since, slow.Since), Now = new(GroundPart.TaxiOut, slow.Since, GroundSource.Movement),
+            // The rejected ones are told as those before the flight.
+            Rejected = Stage == FlightStage.TaxiIn ? Rejected : new(Now!.Since, slow.Since),
+            Now = new(Stage == FlightStage.TaxiIn ? GroundPart.TaxiIn : GroundPart.TaxiOut, slow.Since, GroundSource.Movement),
         };
     }
 
@@ -208,18 +224,15 @@ public sealed record GroundState(FlightStage Stage, DateTimeOffset? From)
         };
         if (Stage == FlightStage.Prepare) return s;
         var goesOn = !first && Now?.Part == GroundPart.Pushback;
-        strong &= s.Shown == GroundPart.TakeOffRoll;
-        var shown = s.Told && (strong || s.ShownFor?.Held >= rules.PlaceConfirm) ? s.Shown : null;
-        // The place and the speed alone may be a fast taxi's.
-        if (shown == GroundPart.TakeOffRoll && !(strong || s.ShownTopKt >= rules.RollSureKt || s.Gains?.Held >= rules.PlaceConfirm)) shown = null;
+        var shown = s.Told && s.Shown != GroundPart.TakeOffRoll && s.ShownFor?.Held >= rules.PlaceConfirm ? s.Shown : null;
         // Once it taxied, only a tug pushes it again.
         if (shown == GroundPart.Pushback && (s.Pushed || (!tug && Now?.Part is GroundPart.TaxiOut or GroundPart.LinedUp))) shown = null;
         return s with
         {
             Now = pushes == true ? new(GroundPart.Pushback, goesOn ? Now!.Since : enters ? From : !first && Pushing == false ? at : null, GroundSource.Handling)
+                : s.Roll(strong, rules) is { } roll ? roll
                 : shown is { } part ? Now?.Part == part ? Now with { From = GroundSource.Movement }
-                    : new(part, part is GroundPart.LinedUp or GroundPart.TakeOffRoll ? s.ShownFor!.Since : s.Since(s.ShownFor!), GroundSource.Movement)
-                : s.Gains?.Held >= rules.RollConfirm ? new(GroundPart.TakeOffRoll, s.Gains.Since, GroundSource.Movement)
+                    : new(part, part is GroundPart.LinedUp ? s.ShownFor!.Since : s.Since(s.ShownFor!), GroundSource.Movement)
                 : Now?.Part == GroundPart.TaxiOut ? Now
                 : s.Taxis?.Held >= rules.TaxiOutConfirm ? new(GroundPart.TaxiOut, s.Since(s.Taxis), GroundSource.Movement)
                 // Without the handling nothing says when it ends: it lasts until the taxi.
