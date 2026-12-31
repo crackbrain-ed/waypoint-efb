@@ -316,7 +316,7 @@ function onEdges(p: LinePicture, ends: Ends, was: { from: number; to: number; fi
 }
 
 /** The aircraft on a leg: so much for the root of a place's pixels, held between the two lengths. Then the room beside the leg where the line goes on, as a share of the leg. */
-const GROWS = 9.9, LEG = { wide: [80, 200, 0.3], small: [PLANE_LEAST, 88, 0.15] } as const;
+const GROWS = 7.4, LEG = { wide: [60, 150, 0.3], small: [PLANE_LEAST, 66, 0.15] } as const;
 /** A leg in the room there is. Nothing that changes with a reading goes into it, so it stands still from one stop to the next. */
 function legIn(p: LinePicture, { from, to }: Drawn, width: number, edge: number, last: number) {
   const small = width < SMALL, fade = (small ? FADE_SMALL : FADE) + EDGE, [low, high, beside] = LEG[small ? 'small' : 'wide'], ends = [from <= p.start, to >= last], plane = (px: number) => clamp(GROWS * Math.sqrt(px), low, high);
@@ -609,7 +609,8 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
       return;
     }
     // The landing that was not made keeps its mark where its name has no room.
-    if (faint && n.id === 'left-ld' && free(mark)) { taken.push(mark); stops.push({ ...dot, stop: { ...n, label: '' }, last: '', look: 'full' }); }
+    const ring = { ...mark, left: mark.left + 2, right: mark.right - 2, top: mark.top + 2, bottom: mark.bottom - 2 };
+    if (faint && n.id === 'left-ld' && free(ring)) { taken.push(ring); stops.push({ ...dot, stop: { ...n, label: '' }, last: '', look: 'full' }); }
     else if (!under && !taken.some((t) => meet(t, { left: x - DOT, right: x + DOT, top: y - DOT, bottom: y + DOT }))) stops.push(dot);
   };
   byRank.filter(({ r }) => r >= 9).forEach(place);

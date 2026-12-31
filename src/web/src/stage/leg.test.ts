@@ -182,3 +182,10 @@ test('on a phone the whole flight names the stop at work, the take-off and the l
     assert.ok(stops.some((s) => /^(left-)?ld$/.test(s.stop.id) && s.look !== 'dot') && Math.abs(v.x(p.start) - 33) < 0.01, name);
   }
 });
+
+test('on a phase the aircraft is at most 150 px long, 66 on a phone, and never so small that it can not be told', () => {
+  for (const [name, [of]] of Object.entries(legs)) for (const size of SIZES) {
+    const { v } = seen(picture(of()), size), { left, right } = aircraftBox(picture(of()), v, 0), [least, most] = v.small ? [46, 66] : [60, 150];
+    assert.ok(right - left >= least - 0.01 && right - left <= most + 0.01, `${name} ${size[0]}: ${right - left}`);
+  }
+});
