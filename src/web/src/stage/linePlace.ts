@@ -76,7 +76,7 @@ export interface LineModel {
   /** Where the flight left the line in the air, and the heights it goes on with from there. */
   branches?: { at: number; heights: [number, number][] }[];
   /** What stays of the plan beside the branch: its own heights and stops, faint. */
-  left?: { from: number; to: number; heights: [number, number][]; nodes: LineNode[] } | null;
+  left?: { from: number; to: number; fades?: true; heights: [number, number][]; nodes: LineNode[] } | null;
 }
 
 export const drawn: Record<GateId, { icon: string; label: string; above: boolean }> = {

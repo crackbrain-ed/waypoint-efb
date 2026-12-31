@@ -40,7 +40,7 @@ export interface Fork {
 /** So far after a fork on the ground the next take-off is, and the stand it comes back to. */
 const AGAIN = 2.2, TO_STAND = 2.4;
 /** The landing: so far after the fork of a flight that goes elsewhere, and of a go-around, which begins so far before the runway. In between the go-around is level. What was booked lands so far past the end of the line, so that no two landings are on it. */
-const PAST = 1.3, LANDS = 3.4, ROUND = 4.3, BEFORE_RUNWAY = 0.9, LEVEL: [number, number] = [1.2, 2.1];
+const PAST = 2.1, LANDS = 3.4, ROUND = 4.3, BEFORE_RUNWAY = 0.9, LEVEL: [number, number] = [1.2, 2.1];
 /** So far along its branch the aircraft is at once, for the branch to be seen behind it. */
 const CLEAR = 1;
 /** From the take-off of a line that ended at a stand to the one of the line that begins there. */
@@ -181,10 +181,12 @@ export function forked(line: LineModel): LineModel {
   // What was planned at the last fork. A rejected take-off is on its plan again with the next one, a go-around with its landing.
   // Elsewhere it stays, whatever comes after that.
   const off = going ?? (flies ? last : undefined), leaves = off ? on(off.at) : fork, by = !off ? fork - gateAt.to : off === f.air[0] && going ? leaves - off.at : f.base + lands[f.air.indexOf(off)] - gateAt.ld;
-  const turns = Math.max(leaves, gateAt.tod + by), plannedLd = gateAt.ld + by, booked = going ? Math.max(plannedLd, landing + gateAt.on - gateAt.ld + PAST) : plannedLd;
-  const beyond = (x: number) => (x + by <= turns ? x + by : x + by >= plannedLd ? x + by - plannedLd + booked : turns + ((x + by - turns) * (booked - turns)) / (plannedLd - turns));
+  const plannedTop = gateAt.tod + by, plannedLd = gateAt.ld + by, booked = going ? Math.max(plannedLd, landing + gateAt.on - gateAt.ld + PAST) : plannedLd;
+  // Once it has landed elsewhere the plan comes down only behind the stand.
+  const begins = Math.max(leaves, plannedTop), turns = going && !flies && leaves < plannedTop ? Math.max(plannedTop, landing + gateAt.on - gateAt.ld - 0.4) : begins;
+  const beyond = (x: number) => (x + by < begins ? x + by : x + by >= plannedLd ? x + by - plannedLd + booked : turns + ((x + by - begins) * (booked - turns)) / (plannedLd - begins));
   const left = !(open || off) || !f.plan.length ? null : {
-    from: leaves, to: off && !going ? leaves + BEFORE_RUNWAY + 2 : beyond(gateAt.on), heights: f.plan.map(([x, h]): [number, number] => [beyond(x), h]),
+    from: leaves, to: off && !going ? leaves + BEFORE_RUNWAY + 2 : beyond(gateAt.on), ...(off && !going && { fades: true as const }), heights: f.plan.map(([x, h]): [number, number] => [beyond(x), h]),
     nodes: PLANNED.filter((id) => gateAt[id] + by > leaves + 0.05 && (!off || (going ? id !== 'on' : id === 'ld'))).map((id) => ({ ...stop(`left-${id}`, beyond(gateAt[id]), drawn[id].icon, drawn[id].label), above: drawn[id].above, note: id === 'ld' ? off?.booked ?? null : null, state: 'ahead' as const })),
   };
   const recorded = f.recorded && line.heights.length > 0, height = along(f.plan, going?.at ?? 0) ?? 0, was = recorded && going ? along(line.heights, going.at) : null, scale = was ? Math.min(1, height / was) : 1;

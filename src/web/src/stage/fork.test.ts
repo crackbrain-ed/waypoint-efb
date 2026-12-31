@@ -9,7 +9,7 @@ import { silence } from '../testing/missingViews.ts';
 import { load } from '../testing/snapshots.ts';
 import { around, rejected, returned, stageViews } from '../testing/stageViews.ts';
 import { live } from '../wire/select.ts';
-import { drawnOf, layoutOf, viewOf, type LinePicture } from '../ui/line/geometry.ts';
+import { drawnOf, endOfLine, layoutOf, planPaths, track, viewOf, wide, type Box, type LinePicture } from '../ui/line/geometry.ts';
 import { drawnAt, type Fork, type Leaves } from './fork.ts';
 import { pathOf } from './debrief/path.ts';
 import { interruptedOf } from './interrupted.ts';
@@ -184,6 +184,14 @@ test('landed at another airport without a word: the branch is there with the lan
   assert.ok(back.aircraft.at >= drawn(stageViews.stages.taxiIn()[0]).aircraft.at, 'the landing is not a step back');
 });
 
+test('parked elsewhere without a word, the airport is the one its stand was read at', () => {
+  const s = load('on-stand'), at = (airport: string) => { s.flight!.keptPlaces = [{ stage: 'onStand', at: s.flight!.figures.onBlocksAt, name: 'Stand 12', airport, rollBegan: null }]; return pictureOf(pathOf(s, null, false), { from: 'XEXA', to: 'XEXB' }, null).model.nodes; };
+  Object.assign(s.flight!, { staysOpen: 'elsewhere' });
+  const turn = at('XEXC').find((n) => n.id === 'turn');
+  assert.deepEqual([turn?.label, turn?.time, at('XEXC').find((n) => n.id === 'ld')!.note, at('XEXA').find((n) => n.id === 'turn')?.label], ['Diverted', null, 'XEXC', 'Turned back']);
+  assert.ok(!at('XEXB').some((n) => n.id === 'turn'));
+});
+
 test('each go-around is a short branch, and with the landing the first approach goes', () => {
   for (const n of [1, 2, 4]) {
     const p = drawn(round(n)), down = stageViews.stages.taxiIn()[0];
@@ -262,6 +270,40 @@ test('a flight that went elsewhere looks in the debrief as it did live, and its 
   }
 });
 
+test('what stays of the plan, and each branch, stand clear of every stop, name and aircraft, at every width', () => {
+  const debrief = (name: 'returned' | 'back' | 'elsewhere' | 'around' | 'rejected, parked') => { const { told, debrief: d } = debriefViews[name](); return pictureOf(pathOf(storedFlight(told, d), d, false), { from: 'XEXA', to: 'XEXB' }, null).model; };
+  const all = goes('elsewhere', 'vatsim-approach', 6), down = stageViews.stages.taxiIn()[0];
+  Object.assign(rejected(all, 60).flight!, { goArounds: [later(all, -8)] });
+  Object.assign(down.flight!, { goingTo: goes('elsewhere', 'vatsim-cruise').flight!.goingTo });
+  const pictures: Record<string, ReturnType<typeof drawn>> = {
+    rejected: drawn(taxi('taxiOut', 0)), twice: drawn(taxi('taxiOut', 9, 0)), returned: drawn(returned(stageViews.stages.loaded()[0])), around: drawn(round(1)), 'around twice': drawn(round(2)), all: drawn(all),
+    back: drawn(goes('back')), 'back, late': drawn(goes('back', 'vatsim-approach', 9)), 'back in descent': drawn(goes('back', 'vatsim-descent')), elsewhere: drawn(goes('elsewhere', 'vatsim-cruise', 12)), 'taxi in': drawn(down), 'unsaid, back': drawn(gone('XEXA')), unsaid: drawn(gone('XEXC')),
+    ...Object.fromEntries((['returned', 'back', 'elsewhere', 'around', 'rejected, parked'] as const).map((name) => [`debrief, ${name}`, debrief(name)])),
+  };
+  const wrong: string[] = [];
+  for (const [name, told] of Object.entries(pictures)) for (const [width, height] of [[1304, 398], [1192, 384], [712, 864], [360, 250], [390, 300]]) {
+    const p = { ...told, nodes: endOfLine(told.nodes, width < 600 && told.camera.part === 'whole').nodes }, now = drawnOf(p), v = viewOf(p, now, { width, height, edge: width < 600 ? 18 : 40 }), { stops, aircraft, taken, plan } = layoutOf(p, now, v), first = Math.min(p.left?.from ?? Infinity, ...(p.branches ?? []).map((b) => b.at));
+    const at = (d: string) => [...d.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map((m) => ({ x: +m[1], y: +m[2] })), hits = (points: { x: number; y: number }[], b: Box) => points.some(({ x, y }) => x > b.left && x < b.right && y > b.top && y < b.bottom);
+    const words = (s: typeof stops[number]): Box => { const half = Math.max(wide(s.stop.label), wide(s.last)) / 2; return { left: s.wordsX - half, right: s.wordsX + half, top: s.wordY - 11, bottom: (s.last ? s.timeY : s.wordY) + 3 }; }, mark = (s: typeof stops[number]): Box => { const r = s.look === 'dot' ? 5 : 14; return { left: s.x - r, right: s.x + r, top: s.y - r, bottom: s.y + r }; };
+    const left = p.left && plan ? planPaths(v, p.left, taken).flatMap(({ d }) => at(d)) : [], branch = first < Infinity ? at(track(v, first, Math.max(...p.stretches.map((s) => s.to)))) : [], tell = (what: string) => wrong.push(`${name} at ${width}: ${what}`);
+    if (aircraft && hits(left, aircraft)) tell('the plan touches the aircraft');
+    for (const s of stops) {
+      if (s.look !== 'dot') { if (hits(left, words(s))) tell(`the plan touches the name of ${s.stop.id}`); if (hits(branch, words(s))) tell(`the branch touches the name of ${s.stop.id}`); }
+      if (s.faint ? hits(branch, mark(s)) : s.stop.at > first + 0.01 && hits(left, mark(s))) tell(`a line touches ${s.stop.id}`);
+      // Not only cut out there: the plan goes on over the stop.
+      if (p.left && plan && !p.left.fades && !s.faint && s.stop.at > p.left.from + 1.5 && s.stop.at <= p.left.to && v.y(s.stop.at) - v.over(s.stop.at) < 20) tell(`the plan runs at ${s.stop.id}`);
+    }
+    const ld = p.left?.nodes.find((n) => n.id === 'left-ld'), x = ld ? v.x(ld.at) : -1;
+    if (plan && x > 0 && x < width && !stops.some((s) => s.stop.id === 'left-ld')) tell('the plan has no landing');
+    if (/^debrief, (back|elsewhere)/.test(name) && !plan) tell('the plan is gone');
+    // The debrief has the time of the landing and of each time the flight left its line.
+    for (const n of told.camera.part === 'whole' ? p.nodes : []) if (/^(ld|turn|around|rejected)/.test(n.id) && !stops.some((s) => s.stop.id === n.id && s.look !== 'dot')) tell(`${n.id} has no time`);
+    // A line that ends has its landing, with its name.
+    if (p.left?.fades && plan !== stops.some((s) => s.faint && s.look === 'full')) tell('the plan goes to nothing');
+  }
+  assert.deepEqual(wrong, []);
+});
+
 test('the branch leaves the line at its height, and what stays of the plan begins there too', () => {
   for (const s of [goes('back'), goes('elsewhere', 'vatsim-cruise'), goes('back', 'vatsim-descent'), round(1), round(2), gone('XEXA')]) {
     const p = drawn(s), v = viewOf(p, drawnOf(p), { width: 1304, height: 398 });
@@ -321,10 +363,9 @@ test('leaving stands that were not read the line still goes on to the right, and
   Object.assign(stand.stage, { id: 'prepare' });
   f.figures.offBlocksAt = later(s, -5);
   assert.ok(drawn(s).nodes[0].at >= drawn(stand).aircraft.at && drawn(s).aircraft.at > drawn(before).aircraft.at);
-  const { told, debrief } = debriefViews.rejected(), first = new Date(Date.parse(debrief.figures.offBlocksAt!) - 20 * 60000).toISOString();
-  debrief.rejected![0].at = first;
+  const { told, debrief } = debriefViews['rejected, parked']();
   const p = pictureOf(pathOf(storedFlight(told, debrief), debrief, false), { from: 'XEXA', to: 'XEXB' }, null);
-  assert.deepEqual(ids(p.model).slice(0, 5), ['standBefore', 'rejected1', 'gateOut', 'off', 'taxiOut']);
+  assert.deepEqual(p.model.nodes.slice(0, 5).map((n) => [n.id, n.label, n.time]), [['standBefore', 'Parking 25', null], ['rejected1', 'Rejected', '09:43Z'], ['gateOut', 'Parking 12', null], ['off', 'Off blocks', '10:03Z'], ['taxiOut', 'Taxi out', null]]);
   assert.match(p.label, /after a rejected take-off$/);
   layouts(p.model);
   // Rejected again after that stand, and back at one: each stop has its own name.

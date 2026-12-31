@@ -21976,6 +21976,7 @@
    "left": {
     "from": 11.6,
     "to": 14.5,
+    "fades": true,
     "heights": [
      [
       0,
