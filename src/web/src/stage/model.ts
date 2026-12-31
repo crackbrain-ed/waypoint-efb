@@ -75,6 +75,12 @@ export function stageModel(s: Snapshot, page: Page): StageModel {
 /** The snapshot's own time, for the age of what is old. */
 export const nowOf = (s: Snapshot): string => live.now(s);
 
+/** Where in the flight the page is: its stage, and on the ground the stop it is at. None where the aircraft can't be placed. */
+export function momentOf(s: Snapshot, stage: ScreenStage, { own, aircraft }: Pick<LineModel, 'own' | 'aircraft'>): { flight: string; stage: string } | null {
+  const flight = live.flightId(s);
+  return flight && aircraft.placed ? { flight, stage: stage === 'taxiOut' || stage === 'taxiIn' ? `${stage} ${own}` : stage } : null;
+}
+
 /**
  * What the page hands back with the next snapshot, so that an aircraft that can't be placed is held where it was: the last place of this
  * flight, and that it has come near the landing.

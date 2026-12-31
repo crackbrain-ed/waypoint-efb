@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { after, beforeEach, test } from 'node:test';
 import type { Snapshot } from './state.ts';
 import { costScenes, costView, costWeathers, later } from './testing/costViews.ts';
+import { stageViews } from './testing/stageViews.ts';
 import { act, close, document, source, window } from './testing/dom.ts';
 import { openLine } from './testing/line.ts';
 import { parse } from '../../../design-system/line/tools/css.mjs';
@@ -58,6 +59,19 @@ test('risk 1: no scene asks for a frame without a reading, and none draws more t
     for (const [fast, hz] of [[1, 60], [60, 60], [60, 144]] as const) assert.deepEqual(over(play(page, 4, hz, (s) => later(told, s * fast)), false), [], `${scene} ${weather}, ${fast} times as fast on ${hz} Hz`);
     end();
   }
+});
+
+test('risk 1: another stage is one move of the whole page: the words are read out once, and then nothing runs', async () => {
+  const { page, end } = await openLine(stageViews.stages.linedUp()[0], { still: false });
+  play(page, 1, 60);
+  act(() => page.update(stageViews.stages.climb()[0]));
+  const said = [...document.querySelectorAll('main .wl-sentence [role="status"]')].map((e) => e.textContent);
+  assert.deepEqual([said.length, document.querySelectorAll('.wl-app-shell__was[inert]').length], [1, 1]);
+  const cost = play(page, 2, 60);
+  assert.ok(cost.drawn > 20 && cost.most <= FRAMES, JSON.stringify(cost));
+  assert.equal(document.querySelector('.wl-app-shell__was'), null);
+  assert.deepEqual(over(play(page, 2, 60), true), []);
+  end();
 });
 
 test('the aircraft does glide in these scenes, so the cap is tried', async () => {

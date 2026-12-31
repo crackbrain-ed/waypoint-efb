@@ -2,6 +2,9 @@
 // something is on its way. Hidden, in still mode and when nothing changed it asks for none. It draws at most `FRAMES` a second, and it looks how long
 // the frames take: where they are late for long, one movement after another stands (the ladder), so the sim has the PC.
 
+import { GLIDE } from './move.ts';
+
+export { GLIDE };
 /** What stands, in this order, when the frames stay late. The last is not a movement: the sky is then the flat ground. */
 export const LADDER = ['weather', 'activity', 'digits', 'camera', 'aircraft', 'sky'] as const;
 export type Moving = typeof LADDER[number];
@@ -64,8 +67,6 @@ export interface LineClock {
   look: () => void;
 }
 
-/** As --wl-motion-long. */
-export const GLIDE = 420;
 /** The frames of one look. */
 const FEW = 5;
 /** What moves goes in steps of this many milliseconds, or of a few of them, all at the same moments: `tick` counts them. */
