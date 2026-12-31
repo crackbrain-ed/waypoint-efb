@@ -92,7 +92,7 @@ export const flight = {
   'deb.flyOn': { ...ofFlight, on: 'Button "Fly on from here"', does: 'close, and start at this airport', send: ({ flight, disconnect }: Flight & { disconnect: boolean }) => postNext(flight, disconnect) },
   'deb.reportSend': { ...ofFlight, on: 'Button "Send it"', does: 'wayPoint presses it in the tracker', works: 'act.report', send: ({ flight }: Flight) => postPlan(flight, { type: 'reportSend' }) },
   'deb.leave': {
-    on: 'Link "Leave it to me"', does: "stop the tracker's countdown", who: 'all', snapshot: true, each: ofRound, newest: true,
+    on: 'Link "Leave it to me"; "Start the flight myself"', does: "stop the tracker's countdown, or its steps while it does not run", who: 'all', snapshot: true, each: ofRound, newest: true,
     // It is refused because its countdown is over, so the refusal outlives it: until another countdown, or another flight.
     over: (s: Snapshot, args: Round) => another(s, args) || (live.trackerCountdown(s) !== undefined && live.trackerRound(s) !== args.round),
     send: ({ flight, round }: Round) => postLeave(flight, round),

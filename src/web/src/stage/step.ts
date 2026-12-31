@@ -12,7 +12,7 @@ import { calledFor, nameOf, say } from '../wire/names.ts';
 import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
-import { kindOf, kinds, noteOf as noteOfStep, readAtText, stepOfAsk, twoLines, waitText } from './stepNote.ts';
+import { kindOf, kinds, noteOf as noteOfStep, readAtText, stepOfAsk, trackerAway, twoLines, waitText } from './stepNote.ts';
 import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, waysOut, endsFiling, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
@@ -198,7 +198,7 @@ const ofSim = (item: AskItem, flight: string): StageStep => {
 
 const isStart = (item: AskItem): boolean => item.id === 'sim' || isStartAsk(item.id as PlanAsk['id']);
 /** An ask about the apps says what is missing and what will not happen without it. */
-const aboutApps = (s: Snapshot, page: Page, ask: PlanAsk, step: StageStep): StageStep => (step.look === 'work' ? step : ask.id === 'startRest' ? ofRest(s, ask, step) : isStartAsk(ask.id) ? ofOne(s, ask, step) : step);
+const aboutApps = (s: Snapshot, page: Page, ask: PlanAsk, step: StageStep): StageStep => (step.look === 'work' ? step : ask.id === 'startRest' ? ofRest(s, ask, step) : isStartAsk(ask.id) || trackerAway(s, ask.id) ? ofOne(s, ask, step) : step);
 
 /** Nothing is asked: the step of Dispatch, or what became of the read of the plan. */
 function unasked(s: Snapshot, page: Page, flight: string): StageStep | null {

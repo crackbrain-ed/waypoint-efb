@@ -220,6 +220,16 @@ public sealed class PegasusAskTests
         skipped.Skip(AskId.TrackerStart, At(60));
         skipped.OnStand(At(3000));
         Assert.Null(skipped.StateOf(AskId.TrackerComplete));
+        // Left out, and the log shows the flight tracked all the same: its report is asked about.
+        foreach (var signs in new TrackerSign[][] { [TrackerSign.TrackingStarted], [TrackerSign.Flying], [TrackerSign.Completed] })
+        {
+            var tracked = Ready();
+            tracked.Skip(AskId.TrackerStart, At(60));
+            if (signs[0] == TrackerSign.Completed) tracked.OnStand(At(3000));
+            tracked.Tracker(Read(true, signs), true, At(3000));
+            tracked.OnStand(At(3001));
+            Assert.Equal(("open", true), (tracked.StateOf(AskId.TrackerComplete), tracked.StartLeftOut));
+        }
         var never = new PlanFlow(Id, Online, WithTracker, Pick, plugins: SimBriefPlugged.QuietWithTracker);
         never.OnStand(At(3000));
         Assert.Null(never.StateOf(AskId.TrackerComplete));

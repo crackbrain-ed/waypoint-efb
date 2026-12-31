@@ -2,6 +2,7 @@ using System.Text.Json;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Plans;
@@ -140,6 +141,22 @@ public sealed partial class PlanFlow
             }
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException) { }
+    }
+
+    /// <summary>The pilot left out the start in the tracker. A tracking that its log shows later closes that ask as seen, and this stays.</summary>
+    public bool StartLeftOut { get; private set; }
+
+    /// <summary>The tracker does not run and the pilot goes on without it: its refresh and its start are left out, also one not raised yet.</summary>
+    public (CommandResult Result, PlanEffects Effects) WithoutTracker(AskId id, DateTimeOffset now)
+    {
+        if (!_asks.TryGetValue(id, out var ask)) return (CommandResult.NoAsk, PlanEffects.None);
+        if (ask.Done) return (CommandResult.AskClosed, PlanEffects.None);
+        List<PlanEvent> events = [];
+        if (!_asks.ContainsKey(AskId.TrackerStart)) _asks[AskId.TrackerStart] = new() { RaisedAt = now };
+        foreach (var both in new[] { AskId.TrackerRefresh, AskId.TrackerStart })
+            if (IsOpen(both)) Close(events, both, "skipped", null, now);
+        Advance(now, events);
+        return (CommandResult.Ok, new(events));
     }
 
     /// <summary>Closes an ask on what wayPoint saw its own press come to.</summary>
