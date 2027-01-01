@@ -116,12 +116,51 @@ test('risk 1: for a flight of the airline only its listed flights can be taken; 
 });
 
 test('risk 1: an aircraft that someone has booked can not be taken', async () => {
-  const b = await openBefore(beforeViews.craft()), held = b.options()[1];
-  assert.match(held.textContent!, /XX-AAB.*booked by someone/);
+  const b = await openBefore(beforeViews.craft()), held = b.options().at(-1)!, was = b.value('fly.pick.craft'), groups = [...document.querySelectorAll('.wl-select-box__group')].map((g) => g.textContent);
+  assert.match(held.textContent!, /XX-AAB/);
+  assert.deepEqual([groups.at(-1), /booked/.test(held.textContent!)], ['Booked by another pilot', false]);
   assert.equal(held.getAttribute('aria-disabled'), 'true');
   b.page.click(held);
   await tick();
-  assert.equal(b.value('fly.pick.craft'), 'Choose');
+  assert.equal(b.value('fly.pick.craft'), was);
+  b.end();
+});
+
+test('the flights that are open stay as they are while an hour goes by, and opened again they are sorted anew', async () => {
+  const view = beforeViews.hour(), b = await openBefore(view), rows = () => b.options().map((o) => o.textContent), was = rows(), box = b.boxOf('fly.lists.aircraft');
+  act(() => b.page.update({ ...view.snapshot, now: '2026-06-10T10:50:00Z' }));
+  await tick();
+  assert.deepEqual(rows(), was);
+  act(() => { document.activeElement!.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  await tick();
+  assert.equal(rows().length, 0);
+  b.page.click(box);
+  await tick();
+  assert.match(rows()[0]!, /^XAMPLE9.*5 min ago/);
+  b.end();
+});
+
+test('a reading that comes by itself waits until the flights are opened again; after the press that reads them again its flights come', async () => {
+  const view = beforeViews.hour(), b = await openBefore(view), calls = () => b.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), was = calls();
+  const told = async (version: string, more: object) => { Object.assign(view.lists!, { version, ...more }); act(() => b.page.update({ ...view.snapshot, lists: { version, at: view.lists!.at } } as never)); for (let i = 0; i < 4; i++) await tick(); };
+  const more = (callsign: string) => [...view.lists!.flights, { ...view.lists!.flights[0], callsign, departs: '09:52', scheduledAt: '2026-06-10T09:52:00Z' }];
+  const again = async () => { b.page.click([...document.querySelectorAll<HTMLElement>('[role="dialog"] [data-press="fly.lists.read"], .wl-select-box__read [data-press="fly.lists.read"]')][0]); await tick(); };
+  await told('v2', { readAt: '2026-06-10T09:50:10Z', flights: more('XSELF') });
+  assert.deepEqual(calls(), was);
+  await again();
+  await told('v3', { at: 'reading' });
+  assert.deepEqual(calls(), was, 'it still reads');
+  await told('v4', { at: 'ready', readAt: '2026-06-10T09:50:40Z', flights: more('XASKED') });
+  assert.deepEqual(calls().slice(0, 2), ['XSELF', 'XASKED']);
+  // One press takes one reading; one that brought nothing takes none that comes later.
+  const now = calls();
+  await told('v5', { readAt: '2026-06-10T09:51:00Z', flights: more('XLATER') });
+  assert.deepEqual(calls(), now);
+  await again();
+  await told('v6', { at: 'reading' });
+  await told('v7', { at: 'noAnswer' });
+  await told('v8', { at: 'ready', readAt: '2026-06-10T09:52:00Z' });
+  assert.deepEqual(calls(), now);
   b.end();
 });
 

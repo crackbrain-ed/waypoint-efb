@@ -1,8 +1,8 @@
 // The page before a flight: where to, the boxes of the form with their lists, the case that stands before Dispatch, and Dispatch. It draws
 // what stage/form.ts gives, and the last flights under it.
-import { useContext, useMemo, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAirport } from '../../airports.ts';
-import type { FormBox, FormLine, FormLink } from '../../stage/form.ts';
+import { keptOpen, type FormBox, type FormLine, type FormLink } from '../../stage/form.ts';
 import { eventTexts, linkWords } from '../../stage/events.ts';
 import { aroundForm } from '../../stage/formLine.ts';
 import { endsOf } from '../../stage/light.ts';
@@ -42,12 +42,19 @@ const MODES = { label: 'Weather as', brief: 'Briefing', press: 'wx.side' } as co
 const BESIDE = 4;
 type Held = ReturnType<typeof useBefore>;
 
-function Box({ box, held }: { box: FormBox; held: Held }) {
-  const { airports, free, search, again, failed, notes, wire, id, first, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
+function Box({ box: now, held }: { box: FormBox; held: Held }) {
+  const [opened, setOpened] = useState(false), before = useRef<FormBox | null>(null), asked = useRef<{ at: string | null; ran: boolean } | null>(null);
+  const { at = null, runs = false } = now.reading ?? {}, came = asked.current !== null && !runs && at !== asked.current.at, box = opened && !came ? keptOpen(before.current, now) : now;
+  useEffect(() => {
+    if (!opened || box === now) before.current = opened ? now : null;
+    // The press is answered by the reading that follows it, also where that brought nothing: a later one is not the pilot's.
+    if (asked.current) { if (!opened || came || (asked.current.ran && !runs)) asked.current = null; else if (runs) asked.current.ran = true; }
+  });
+  const { airports, free, search, again, failed, notes, wire, id, first, reading, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
   return (
-    <SelectBox {...drawn} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: held.first }} onPick={(to) => held.pick(box, to)} failed={fails}
+    <SelectBox {...drawn} onOpen={setOpened} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: held.first }} onPick={(to) => held.pick(box, to)} failed={fails}
       search={search ? { hint: search, ...(airports && { onSearch: held.airports, failed: 'The airports were not read.', press: 'fly.airports.find' }) } : undefined}
-      free={free && { check: held.checks[free], onTake: (text) => held.take(box, text) }} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: () => held.again(box) }} />
+      free={free && { check: held.checks[free], onTake: (text) => held.take(box, text) }} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: () => { asked.current = { at, ran: false }; held.again(box); } }} />
   );
 }
 

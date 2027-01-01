@@ -117,7 +117,7 @@ export function planElsewhere(plan: MadePlan, from: { icao: string; source: 'sim
 export interface AircraftChoice {
   registration: string;
   type: string | null;
-  /** The words after the type: "your last", "booked by another pilot". */
+  /** The words after the type: "flown last". */
   note: string | null;
   held: boolean;
   /** A SimBrief airframe's id, when the choice is one. */
@@ -135,21 +135,21 @@ const byType = (choices: AircraftChoice[], note: (type: string | null) => string
   return [...groups.values()];
 };
 
+/** The groups of the airline's aircraft, in their order. */
+export const FLEET = { here: 'In your sim', not: 'Not in your sim', unknown: 'Not known', booked: 'Booked by another pilot' } as const;
+const bare = (registration: string) => registration.toUpperCase().replaceAll('-', '');
+
 /**
- * The airline's allowed fleet for the flight, grouped by type: the pilot's last aircraft first, then those whose type
- * is in the sim, then the rest; one booked by another pilot is marked and can't be chosen.
+ * The airline's allowed fleet for the flight: what is free and in the sim, what is not in it, and what another pilot has booked.
+ * The airline writes a type as "Example Twinjet XTWN-200", the sim as a code: where no word of the name is a code of the sim, it is not known.
  */
-export function fleetGroups(fleet: FleetRow[], sim: OfferedAircraft[], lastFlown: string | null): AircraftGroup[] {
-  const simTypes = new Set(sim.map((a) => a.aircraftType).filter(Boolean));
-  const simRegs = new Set(sim.map((a) => a.registration));
-  const rank = (f: FleetRow) => (f.registration === lastFlown ? 0 : simRegs.has(f.registration) ? 1 : f.typeName && simTypes.has(f.typeName) ? 2 : 3);
-  const choices = [...fleet].sort((a, b) => rank(a) - rank(b) || a.registration.localeCompare(b.registration)).map((f) => ({
-    registration: f.registration, type: f.typeName, held: f.bookedByAnother,
-    note: f.bookedByAnother ? 'booked by another pilot' : f.registration === lastFlown ? 'your last' : simRegs.has(f.registration) ? 'in your sim' : null,
-  }));
-  const groups = byType(choices, (type) => (type === null ? null : simTypes.has(type) ? 'in your sim' : 'not in your sim'));
-  // The groups with an aircraft in the sim before the others.
-  return groups.sort((a, b) => Number(a.note === 'not in your sim') - Number(b.note === 'not in your sim'));
+export function fleetGroups(fleet: FleetRow[], sim: OfferedAircraft[], lastFlown: string | null): { title: string; choices: AircraftChoice[] }[] {
+  // The aircraft flown last is offered without being in the sim: only what a livery tells of it shows that it is.
+  const there = sim.filter((a) => a.source !== 'last' || a.livery || a.typeFrom === 'found');
+  const registrations = new Set(there.map((a) => bare(a.registration))), codes = new Set(there.map((a) => a.aircraftType)), last = lastFlown && bare(lastFlown);
+  const titleOf = (f: FleetRow) => (f.bookedByAnother ? FLEET.booked : registrations.has(bare(f.registration)) ? FLEET.here : f.typeName?.toUpperCase().split(/[^A-Z0-9]+/).some((word) => codes.has(word)) ? FLEET.not : FLEET.unknown);
+  const isLast = (f: FleetRow) => bare(f.registration) === last, all = [...fleet].sort((a, b) => Number(isLast(b)) - Number(isLast(a)) || a.registration.localeCompare(b.registration));
+  return Object.values(FLEET).map((title) => ({ title, choices: all.filter((f) => titleOf(f) === title).map((f) => ({ registration: f.registration, type: f.typeName, held: f.bookedByAnother, note: isLast(f) ? 'flown last' : null })) })).filter((g) => g.choices.length);
 }
 
 /** The airline a callsign names: its three letters before a number. Null where it names none. */
@@ -187,7 +187,7 @@ export function ownGroups(offer: Snapshot['offer'], airline: string | null = nul
   const last = offer?.lastFlown ?? null;
   const sim = (offer?.aircraft ?? []).map((a) => ({
     registration: a.registration, type: a.aircraftType, held: false,
-    note: a.registration === last ? 'your last' : a.source === 'sim' ? 'in the sim now' : a.livery ?? null,
+    note: a.registration === last ? 'flown last' : a.source === 'sim' ? 'in the sim now' : a.livery ?? null,
   }));
   const { own, near } = fitting(offer?.aircraft ?? [], airline);
   const choicesOf = (list: OfferedAircraft[]) => list.map((a) => sim.find((c) => c.registration === a.registration)!);
