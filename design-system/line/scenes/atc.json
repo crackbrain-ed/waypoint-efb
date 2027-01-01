@@ -3022,10 +3022,36 @@
      "icao": "XEXA",
      "word": null,
      "icon": null,
-     "age": null,
-     "none": "No weather report",
+     "age": "10:07Z",
+     "ageSaid": "Old reading of",
+     "none": null,
      "forecast": null,
      "cells": [
+      {
+       "key": "dep.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "258° 18 kt",
+       "wind": {
+        "toDeg": 78,
+        "kt": 18,
+        "gustKt": null
+       }
+      },
+      {
+       "key": "dep.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "dep.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": null
+      },
       {
        "key": "dep.runway",
        "wire": "foot.rwy",
@@ -3033,6 +3059,12 @@
        "label": "Runway",
        "text": "16",
        "muted": "plan"
+      },
+      {
+       "key": "dep.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
       }
      ],
      "sent": null,
@@ -3043,9 +3075,29 @@
       "title": "XEXA",
       "rows": [
        {
-        "wire": "more.why",
-        "label": "No weather report",
-        "text": "Active Sky's file is not read yet."
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "the sim"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Read",
+        "text": "10:07Z, 16 min ago. wayPoint has found no newer one."
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 258°, 18 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "-9 °C"
        }
       ]
      },

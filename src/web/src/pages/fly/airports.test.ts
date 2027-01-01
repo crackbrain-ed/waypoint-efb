@@ -74,8 +74,8 @@ test('risk 5: markup in a report, a name or a reason stands there as typed', asy
   other.end();
 });
 
-test('risk 4: without a report there is the sky and nothing on it, and an old report has its age and no picture', async () => {
-  for (const [view, said] of [['none', 'No weather report'], ['old', '2 h 34 min old']] as const) {
+test('risk 4: without a report there is the sky and nothing on it, and an old report has its time and no picture', async () => {
+  for (const [view, said] of [['none', 'No weather report'], ['old', 'Old report of 08:50Z']] as const) {
     const { page, end } = await openLine(airportViews[view]());
     assert.equal(page.all('.wl-conditions').length, 0, view);
     assert.ok(page.find('.wl-sky-ground').getAttribute('style'), 'the sky stays');
@@ -90,7 +90,7 @@ test('risk 4: without the connection the last weather has the time of its report
   const { page, end } = await openLine(s, { lost: true });
   assert.equal(page.all('.wl-conditions').length, 0);
   const said = page.find('.wl-weather-block').textContent!;
-  assert.ok(said.includes(`report of ${w.at!.slice(11, 16)}Z`), said);
+  assert.ok(said.includes(`Old report of ${w.at!.slice(11, 16)}Z`), said);
   assert.ok(!said.includes("The sim's weather differs"), 'the sim is not known now');
   end();
 });

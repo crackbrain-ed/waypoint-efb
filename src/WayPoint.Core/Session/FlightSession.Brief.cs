@@ -301,7 +301,7 @@ public sealed partial class FlightSession
         switch (_detector?.Stage)
         {
             case null or FlightStage.Prepare:
-                return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure, read, ForBrief(flight, plan, now)), null);
+                return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure is { Old: false } departure ? departure : null, read, ForBrief(flight, plan, now)), null);
             case FlightStage.Cruise:
                 (state.Arrival, state.Wind) = (null, null);
                 return (null, read is not null && !GoesElsewhere && PlannedOn(state, flight, plan, now) is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);

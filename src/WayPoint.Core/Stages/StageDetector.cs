@@ -11,7 +11,8 @@ public sealed record Confirmation(double Held, DateTimeOffset? Since);
 public sealed record AltitudePoint(double Time, double Feet, DateTimeOffset At, bool Seen);
 
 /// <summary>What the plan's route says about the place of the aircraft.</summary>
-public sealed record RouteAhead(double ToGoNm, bool TopOfDescentAhead, bool TopOfClimbBehind);
+/// <param name="TopOfDescentNm">Along the route to the plan's top of descent, 0 or less once it is behind; null when the plan has none.</param>
+public sealed record RouteAhead(double ToGoNm, bool TopOfDescentAhead, bool TopOfClimbBehind, double? TopOfDescentNm);
 
 /// <summary>Everything the detector remembers, as plain data.</summary>
 public sealed record DetectorState
@@ -435,9 +436,13 @@ public sealed class StageDetector
     }
 
     /// <summary>From this altitude up a level counts as cruise.</summary>
-    private double CruiseFrom()
+    /// <param name="plannedFt">Null without a plan, or when the aircraft can't be placed on its route.</param>
+    private double CruiseFrom(double? plannedFt)
     {
         var highest = _s.Highest!.Value;
+        // A climb may pass its planned level and come back to it. Far above that level the plan says nothing about this flight.
+        if (_s is { Stage: FlightStage.Climb, Top: null } && plannedFt is { } planned && planned < highest && highest - planned <= _rules.StepClimbFt)
+            highest = Math.Max(planned, highest - _rules.CruiseBandFt - _rules.DescentDropFt);
         // A climb far above the last level held says that this level was not the cruise.
         if (_s.Top is not { } top || highest - top > _rules.StepClimbFt) return highest - _rules.CruiseBandFt;
         return Math.Max(Math.Min(_s.Below ?? top, top - _rules.CruiseBandFt), highest - _rules.StepClimbFt);
@@ -471,6 +476,7 @@ public sealed class StageDetector
         var climbing = trend > _rules.StillTrendFpm;
         var descending = trend < -_rules.StillTrendFpm;
         var level = _s.Level[^1].Time - _s.Level[0].Time >= _rules.LevelSeconds;
+        var steady = trend is not null && !climbing && !descending && _s.Trend.TrueForAll(p => Math.Abs(p.Feet - plannedFt ?? double.MaxValue) <= _rules.SteadyLevelFt);
         var levelSince = _s.Level[0].Seen ? _s.Level[0].At : (DateTimeOffset?)null;
 
         // With another source of the altitude, and no word on how the two differ, the level it left is gone, and nothing tells the way down from the descent.
@@ -479,21 +485,21 @@ public sealed class StageDetector
         _s.Lowest = Math.Min(_s.Lowest ?? feet, feet);
 
         var held = _s.Level.Average(p => p.Feet);
-        var cruiseFrom = CruiseFrom();
+        var cruiseFrom = CruiseFrom(ahead is null ? null : plannedFt);
         // One level is held some feet higher or lower the next time.
         var inBand = held >= cruiseFrom - _rules.LevelRangeFt / 2;
         var far = ahead is null || (ahead.TopOfDescentAhead && ahead.ToGoNm > _rules.FarNmPer1000Ft * feet / 1000);
         // Low, near, past the plan's top of descent or with a height that can't be read, every way down is the descent.
         var mayChangeLevel = far && sample.HeightAboveGroundFt >= _rules.InferCruiseHeightFt;
 
-        bool Descends(double from)
+        bool Descends(double from, double drop)
         {
             if (lost) return true;
-            if (from - feet < _rules.DescentDropFt) _s.Leaving = null;
+            if (from - feet < drop) _s.Leaving = null;
             else if (descending) _s.Leaving ??= at;
             if (_s.Leaving is null) return false;
             if (level) return !(mayChangeLevel && inBand);
-            return trend <= _rules.StillTrendFpm && (!mayChangeLevel || feet <= cruiseFrom - _rules.DescentDropFt);
+            return trend <= _rules.StillTrendFpm && (!mayChangeLevel || feet <= cruiseFrom - drop);
         }
 
         switch (_s.Stage)
@@ -508,10 +514,10 @@ public sealed class StageDetector
                 }
                 break;
             case FlightStage.Climb:
-                if (Descends(_s.Highest.Value))
+                if (Descends(_s.Highest.Value, _rules.DescentDropFt))
                     Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
                 // Under the band it is a circuit, or a level on the way back up.
-                else if (level && (_s.Top is null ? FirstCruise(held, plannedFt, sample.HeightAboveGroundFt) : inBand))
+                else if ((level || steady) && (_s.Top is null ? FirstCruise(held, plannedFt, sample.HeightAboveGroundFt) : inBand))
                 {
                     Hold(feet, held);
                     Enter(FlightStage.Cruise, levelSince, StageBasis.Observed, changes);
@@ -520,10 +526,14 @@ public sealed class StageDetector
             case FlightStage.Cruise:
                 if (level && (_s.Leaving is null || inBand)) Hold(feet, held);
                 _s.LevelAltitude ??= feet;
+                // The short drop counts from the lower edge of the level, or a dip right after an early cruise would be the descent.
+                var underLevel = Math.Min(_s.LevelAltitude.Value, _s.Held - _rules.LevelRangeFt ?? double.MaxValue);
                 if (feet - _s.LevelAltitude > _rules.CruiseToClimbFt && climbing && ahead is not { TopOfClimbBehind: true })
                     Enter(FlightStage.Climb, at, StageBasis.Observed, changes);
                 // After a large climb that held no level, down is counted from its highest point.
-                else if (Descends(_s.Highest - _s.LevelAltitude > _rules.CruiseToClimbFt ? _s.Highest.Value : _s.LevelAltitude.Value))
+                else if (_s.Highest - _s.LevelAltitude > _rules.CruiseToClimbFt ? Descends(_s.Highest.Value, _rules.DescentDropFt)
+                    : ahead?.TopOfDescentNm <= _rules.NearDescentNm ? Descends(underLevel, _rules.NearDescentDropFt)
+                    : Descends(_s.LevelAltitude.Value, _rules.DescentDropFt))
                     Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
                 break;
             case FlightStage.Descent:

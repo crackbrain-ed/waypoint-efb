@@ -22,7 +22,7 @@ const press = { press: 'example', onPress: () => {} }, clear = other(RAIN, {}, '
 const FOGGY = other(DRY, CONDITIONS['Fog, overcast at 200 ft'], 'fog', 'weather-fog', '600 m', 'overcast, 200 ft'), STORM = other(RAIN, CONDITIONS['Thunderstorm, heavy rain'], 'thunderstorm, rain', 'weather-storm', '3 km', 'overcast, 2,500 ft');
 const SNOW = other(DRY, CONDITIONS['Heavy snow'], 'heavy snow', 'weather-snow', '800 m', 'overcast, 1,200 ft'), CLOUDY = other(RAIN, CONDITIONS['Few at 1,500, broken at 9,000 ft'], 'cloudy', 'cloud', 'over 10 km', 'broken, 9,000 ft');
 const none = (a: Airport): Airport => ({ ...a, weather: {}, block: { ...a.block, word: null, icon: undefined, cells: [], metar: null, none: 'No weather report' } });
-const old = (a: Airport): Airport => ({ ...a, weather: {}, block: { ...a.block, word: null, icon: undefined, age: '2 h old', cells: a.block.cells.filter((c) => !c.key.endsWith('atis')).map((c) => ({ ...c, muted: undefined })) } });
+const old = (a: Airport): Airport => ({ ...a, weather: {}, block: { ...a.block, age: '08:50Z', ageSaid: 'Old report of', cells: a.block.cells.filter((c) => !c.key.endsWith('atis')).map((c) => ({ ...c, muted: undefined })) } });
 const long = (a: Airport): Airport => ({ ...a, block: { ...a.block, name: `${a.block.name} Example City International`, cells: a.block.cells.map((c) => (c.key.endsWith('atis') ? { ...c, text: 'ATIS L', mark: 'new' } : c)) } });
 
 interface Look { lights: [Light, Light, Light]; from: Airport; to?: Airport; route?: number; stand?: boolean; picture?: boolean; mode?: 'metar' }

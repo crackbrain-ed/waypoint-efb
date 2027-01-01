@@ -23,7 +23,7 @@ const at = (weather: AirportWeather | null, change: (s: Snapshot) => void = () =
 };
 const minutesOld = (minutes: number) => new Date(Date.parse(NOW) - minutes * 60000).toISOString();
 
-test('risk 1: a report one minute under the limit is drawn, one minute over it is not, and its age stands with its words', () => {
+test('risk 1: a report one minute under the limit is drawn, one minute over it is not, and its time stands with its words', () => {
   const rain = { weather: ['RA'], windKt: 12, windFromDeg: 220 };
   for (const field of ['at', 'readAt'] as const) {
     const old = (m: number) => w(rain, { at: null, readAt: null, [field]: minutesOld(m) });
@@ -31,7 +31,7 @@ test('risk 1: a report one minute under the limit is drawn, one minute over it i
     assert.deepEqual(pictureOf(old(pictureFresh + 1), NOW), {});
     assert.equal(at(old(pictureFresh - 1)).age, null);
     const view = at(old(pictureFresh + 1));
-    assert.deepEqual([view.age, view.word, view.icon, view.cells[0].text], ['1 h 31 min old', null, null, '220° 12 kt']);
+    assert.deepEqual([view.age, view.ageSaid, view.word, view.icon, view.cells[0].text], ['08:53Z', field === 'at' ? 'Old report of' : 'Old reading of', 'rain', 'weather-rain', '220° 12 kt']);
   }
   assert.ok(isOld(w(rain, { at: null, readAt: null }), NOW), 'one that nobody can date is not of now');
 });
@@ -101,11 +101,11 @@ test('no report says so, and why it is not there stands one press away', () => {
 });
 
 test('risk 9: the source is the ATIS, the sim, or the name the catalogue gives', () => {
-  const source = (of: string | null) => at(w({}, { source: of as never })).list.rows.find((r) => r.wire === 'wx.source')?.text;
+  const source = (of: string | null, old = false) => at(w({}, { source: of as never, old })).list.rows.find((r) => r.wire === 'wx.source')?.text;
   const catalogue = wholeCatalogue();
   learn(catalogue);
   const app = catalogue.plugins.find((p) => p.id === withRole('weather'))!;
-  assert.deepEqual([source('atis'), source('sim'), source(app.id), source(null)], ['ATIS C', 'the sim, at your aircraft', app.name, undefined]);
+  assert.deepEqual([source('atis'), source('sim'), source('sim', true), source(app.id), source(null)], ['ATIS C', 'the sim, at your aircraft', 'the sim', app.name, undefined]);
   learn({ ...catalogue, plugins: catalogue.plugins.map((p) => (p.id === app.id ? { ...p, name: 'Example Weather' } : p)) });
   assert.equal(source(app.id), 'Example Weather');
   learn(catalogue);

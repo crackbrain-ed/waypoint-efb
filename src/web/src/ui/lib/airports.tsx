@@ -16,7 +16,7 @@ import { rowsOf, WeatherBlock, type WeatherBlockProps, type WeatherCell, type We
 export interface Airport {
   end: 'from' | 'to';
   icao: string;
-  word: string | null; icon: string | null; age: string | null; none: string | null; sent: string | null; sentAs: string; caution?: string; differs: string | null;
+  word: string | null; icon: string | null; age: string | null; ageSaid?: string; none: string | null; sent: string | null; sentAs: string; caution?: string; differs: string | null;
   cells: readonly (Omit<WeatherCell, 'icon'> & { icon?: string; wind?: { toDeg: number; kt: number; gustKt: number | null } })[];
   /** Its clocks, and the weather the forecast has for the landing. */
   times?: WeatherBlockProps['times']; forecast?: string | null;
@@ -51,7 +51,7 @@ export function Foot({ airports, phone, ground, form = false, crowded = false, m
   return <>
     {airports.length === 1 && airports[0].end === 'to' && !phone && <span />}
     {airports.map((a, i) => (
-      <WeatherBlock key={a.end} ref={i === 0 ? first : undefined} {...of(a)} modes={{ ...modes, metar: a.sentAs }} name={a.icao} town={form ? a.word : null} word={form ? null : a.word} icon={a.icon ?? undefined} age={a.age} none={a.none} metar={a.sent} caution={a.caution} cautionRoom={airports.some((x) => x.caution)} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires} event={event?.[a.end]} room={phone ? undefined : form ? 'form' : crowded && !ground ? 'none' : 'line'} rows={rows}
+      <WeatherBlock key={a.end} ref={i === 0 ? first : undefined} {...of(a)} modes={{ ...modes, metar: a.sentAs }} name={a.icao} town={form ? a.word : null} word={form ? null : a.word} icon={a.icon ?? undefined} age={a.age} ageSaid={a.ageSaid} none={a.none} metar={a.sent} caution={a.caution} cautionRoom={airports.some((x) => x.caution)} differs={a.differs} times={a.times} forecast={a.forecast} wires={wires} event={event?.[a.end]} room={phone ? undefined : form ? 'form' : crowded && !ground ? 'none' : 'line'} rows={rows}
         cells={a.cells.map(({ wind, ...c }) => ({ wire, ...c, icon: wind ? <WindArrow {...wind} /> : c.icon }))} />
     ))}
   </>;
