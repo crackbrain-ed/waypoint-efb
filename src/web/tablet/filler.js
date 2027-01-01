@@ -123,8 +123,19 @@
   // Pointer events, made from the mouse's
 
   if (!('onpointerdown' in window)) {
+    // What its mouse says of the buttons that are down can't be relied on: they are counted here, one bit for each.
+    var down = 0;
+    Object.defineProperty(window.MouseEvent.prototype, 'buttons', { get: function () { return down; }, configurable: true, enumerable: true });
+    var count = function (what, e) {
+      var bit = [1, 4, 2][e.button] || 0;
+      if (what === 'down') down |= bit;
+      else if (what === 'up') down &= ~bit;
+      // The page is never told of a button let go outside it: what leaves the page counts as let go.
+      else if (what === 'out' && !e.relatedTarget) down = 0;
+    };
     ['down', 'move', 'up', 'over', 'out'].forEach(function (what) {
       document.addEventListener('mouse' + what, function (e) {
+        count(what, e);
         var made = new window.MouseEvent('pointer' + what, {
           bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY,
           buttons: e.buttons, relatedTarget: e.relatedTarget,
