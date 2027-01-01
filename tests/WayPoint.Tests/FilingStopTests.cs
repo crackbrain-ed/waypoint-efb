@@ -443,6 +443,109 @@ public sealed class FilingStopTests : PlanSessionSetUp
         Assert.Equal("current", AskState("submitFiling"));
     }
 
+    /// <summary>What the network holds of the pilot, read every second: a prefile, or the plan of a connection, and the filings listed.</summary>
+    private void Holds(int seconds, Filing? prefile, NetworkPilot? pilot, params Filing[] listed)
+    {
+        for (var i = 0; i < seconds; i++, _t++)
+        {
+            _session.Tick(At(_t));
+            if (_session.NetworkRequest() is not { } ticket) continue;
+            _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(At(_t), pilot is null ? [] : [pilot with { Plan = pilot.Plan! with { FiledAt = At(_t) } }], [],
+                prefile is null ? [] : [new(NetFacts.Cid, prefile)]), At(_t)), Filings: new NetworkRead<FilingList>.Got(new(listed), At(_t))), At(_t));
+            Turn();
+        }
+    }
+
+    /// <summary>The plan is made at 00:40Z, after its filing. It leaves so many minutes before that.</summary>
+    [Theory]
+    [InlineData("prefile", -30, true)]
+    [InlineData("prefile", 50, true)]
+    [InlineData("prefile", 119, true)]
+    [InlineData("prefile", 121, false)]
+    [InlineData("connected", 50, true)]
+    [InlineData("connected", 121, false)]
+    [InlineData("connected, not listed", 50, false)]
+    [InlineData("connected, listed for the day before", 50, false)]
+    [InlineData("the day before", 50, false)]
+    [InlineData("callsign", 50, false)]
+    [InlineData("time", 50, false)]
+    [InlineData("time untold", 50, false)]
+    [InlineData("route", 50, false)]
+    [InlineData("level", 50, false)]
+    [InlineData("alternate", 50, false)]
+    [InlineData("alternate untold", 50, false)]
+    public void A_filing_older_than_the_plan_counts_only_when_it_is_this_plans_and_is_asked_about_else(string what, int past, bool counts)
+    {
+        WithVatsim();
+        _setup = _setup with { FileForMe = true };
+        _t = 14 * 3600 + 40 * 60;
+        Connect(_t);
+        var leaves = At(_t).AddMinutes(-past);
+        var id = Dispatch("900000102", _t, p => p with { Times = p.Times with { EstOut = leaves } });
+        var filed = Filed with { FiledAt = leaves.AddHours(-3), OffBlock = leaves.UtcDateTime.ToString("HHmm") };
+        filed = what switch
+        {
+            "callsign" => filed with { Callsign = "XAMPLE2" }, "time" => filed with { OffBlock = "2345" }, "time untold" => filed with { OffBlock = null },
+            "route" => filed with { Route = "XAAAB XAAAF" }, "level" => filed with { Altitude = "27000" }, "alternate" => filed with { Alternate = "XEXD" },
+            "alternate untold" => filed with { Alternate = null }, _ when what.EndsWith("the day before") => filed with { FiledAt = filed.FiledAt!.Value.AddDays(-1) }, _ => filed,
+        };
+        var online = what.StartsWith("connected");
+        Holds(5, online ? null : filed, online ? Pilot(filed) : null, what.EndsWith("not listed") ? [] : [filed]);
+        var ask = Flight(_t).Asks.Single(a => a.Id == "submitFiling");
+        Assert.Equal((counts ? "seen" : "current", counts ? "matches" : "waiting"), (ask.State, Check("filing")!.Value.State));
+        if (!counts) Assert.StartsWith("VATSIM already shows a plan of yours for these airports", ask.Line);
+        Assert.Empty(_jobs);
+        Assert.False(_session.MayFile(id, "900000102", At(_t)));
+        if (!counts || !online) return;
+        Holds(2, null, Pilot(filed with { Altitude = "27000" }), filed);
+        Assert.Equal(("seen", "differs"), (AskState("submitFiling"), Check("filing")!.Value.State));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_filing_that_stands_is_taken_once_over_a_restart_and_nothing_is_filed(bool seenBefore)
+    {
+        OnTheProgramsFile();
+        WithVatsim();
+        _setup = _setup with { FileForMe = true };
+        Connect(0);
+        _t = 20;
+        // Read back from the file, the plan is its document's own.
+        var (document, filed) = (Plans.Read("matching.json", "wp-test").Plan, Filed with { FiledAt = At(-3600), OffBlock = "1003" });
+        var id = Dispatch(document.RequestId, 30, p => p with { MadeAt = document.MadeAt });
+        if (seenBefore) Holds(5, filed, null);
+        _session.Shutdown(At(++_t));
+        Reopen();
+        Connect(++_t);
+        Assert.Equal((id, seenBefore ? "seen" : "current"), (_session.FlightId, AskState("submitFiling")));
+        if (seenBefore) Assert.Equal(("matches", "filed 09:00Z"), Check("filing"));
+        else Holds(5, filed, null);
+        Holds(100, null, null);
+        Assert.Equal(("seen", "matches"), (AskState("submitFiling"), Check("filing")!.Value.State));
+        Assert.Empty(_jobs);
+        Assert.False(_session.MayFile(id, document.RequestId, At(_t)));
+    }
+
+    [Fact]
+    public void A_filing_of_before_the_plan_is_never_taken_for_wayPoints_own_press()
+    {
+        WithVatsim();
+        _setup = _setup with { FileForMe = true };
+        Connect(0);
+        _t = 1;
+        var id = Dispatch("900000101", 1);
+        Turns(3);
+        Assert.True(_session.MayFile(id, Assert.Single(_jobs).PlanId, At(_t)));
+        // What the window says once it has waited for the filing in vain.
+        _session.FilingStepped(id, new(FilingAt.CantTell));
+        Holds(200, Filed with { FiledAt = At(-3600), OffBlock = "1003" }, null);
+        var ask = Flight(_t).Asks.Single(a => a.Id == "submitFiling");
+        Assert.Equal(("current", true), (ask.State, ask.MayBeFiled));
+        Assert.Single(_jobs);
+        Assert.False(_session.MayFile(id, "900000101", At(_t)));
+    }
+
     /// <summary>A filing newer than the plan, seen before or after the Dispatch began to look. The plan leaves at 10:03Z; the test's day begins at 09:58Z.</summary>
     [Theory]
     [InlineData("as planned", "seen")]

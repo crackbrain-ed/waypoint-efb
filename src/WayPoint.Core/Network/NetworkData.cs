@@ -12,6 +12,21 @@ public sealed record Filing(
     /// <summary>The off-block time it was filed with, UTC, as "1005"; null when it was not told.</summary>
     public string? OffBlock { get; init; }
 
+    /// <summary>The plan it was found standing for, though it was filed before that plan was made.</summary>
+    public string? StoodFor { get; init; }
+
+    public bool CountsFor(Plans.PlanSummary plan, DateTimeOffset since) => FiledAt > since || (FiledAt is not null && StoodFor == plan.RequestId);
+
+    /// <summary>A filing stands for a plan made after it until its off blocks is so long past.</summary>
+    private static readonly TimeSpan StandsFor = TimeSpan.FromHours(2);
+
+    /// <summary>It is this plan's in all that is compared, and nothing of it is untold: then it counts though the plan was made after it.</summary>
+    public bool Stands(Plans.PlanSummary plan, DateTimeOffset now) => Leaves is { } leaves && now - leaves <= StandsFor
+        // To the minute, with the seconds dropped or rounded.
+        && new[] { plan.Times.EstOut, plan.Times.SchedOut }.Any(t => t - leaves is { TotalSeconds: >= -30 and < 60 })
+        && Callsign?.Trim() is { Length: > 0 } callsign && callsign.Equals(plan.Callsign?.Trim(), StringComparison.OrdinalIgnoreCase)
+        && FilingComparison.Judge(plan, this).State == "matches";
+
     public bool SameAirports(Plans.PlanSummary plan) => !Other(Departure, plan.Origin.Icao) && !Other(Arrival, plan.Destination.Icao);
 
     /// <summary>
@@ -23,16 +38,24 @@ public sealed record Filing(
 
     private static bool Other(string? a, string? b) => a?.Trim() is { Length: > 0 } x && b?.Trim() is { Length: > 0 } y && !x.Equals(y, StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Its off blocks, told without a date: the next such time after it was filed, or one that had just passed.</summary>
+    private DateTimeOffset? Leaves
+    {
+        get
+        {
+            if (FiledAt is not { } filed || !TimeOnly.TryParseExact(OffBlock?.Trim() is { Length: 3 } early ? "0" + early : OffBlock?.Trim(), "HHmm", out var clock)) return null;
+            var from = filed.ToUniversalTime() - TimeSpan.FromHours(2);
+            var leaves = new DateTimeOffset(from.Date + clock.ToTimeSpan(), TimeSpan.Zero);
+            return leaves < from ? leaves + TimeSpan.FromDays(1) : leaves;
+        }
+    }
+
     /// <summary>Null when it can leave on the plan's day; else whether it has the plan's time.</summary>
     private bool? AnotherDay(Plans.PlanSummary plan)
     {
-        if (FiledAt is not { } filed || plan.Times.EstOut is not { } planned || !TimeOnly.TryParseExact(OffBlock?.Trim() is { Length: 3 } early ? "0" + early : OffBlock?.Trim(), "HHmm", out var clock)) return null;
-        // Told without a date: the next such time, or one that has just passed.
-        var from = filed.ToUniversalTime() - TimeSpan.FromHours(2);
-        var leaves = new DateTimeOffset(from.Date + clock.ToTimeSpan(), TimeSpan.Zero);
-        if (leaves < from) leaves += TimeSpan.FromDays(1);
+        if (plan.Times.EstOut is not { } planned || Leaves is not { } leaves) return null;
         // The filing link carries the one or the other.
-        var same = new[] { planned, plan.Times.SchedOut }.Any(t => t is { } its && (its.UtcDateTime.Hour, its.UtcDateTime.Minute) == (clock.Hour, clock.Minute));
+        var same = new[] { planned, plan.Times.SchedOut }.Any(t => t is { } its && (its.UtcDateTime.Hour, its.UtcDateTime.Minute) == (leaves.Hour, leaves.Minute));
         // Filed late, a plan still has the time that has passed.
         return (leaves - planned).Duration() < TimeSpan.FromHours(12) || (same && planned < leaves) ? null : same;
     }
