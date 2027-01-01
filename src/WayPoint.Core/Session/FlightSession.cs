@@ -1958,7 +1958,7 @@ public sealed partial class FlightSession
             Messages = _messages.View(),
             OffSince = _off.View(quiet),
             Altimeter = _altimeter,
-            Ground = GroundOf(flight, now)?.Now is { } part ? part with { Way = part.Part == GroundPart.TaxiOut ? flight.State.Way?.Shown : null } : null, Rejected = GroundOf(flight, now)?.Rejected,
+            Ground = GroundOf(flight, now)?.Now is { } part ? part with { Way = part.Part == GroundPart.TaxiOut ? flight.State.Way?.Shown : null, Runway = _runwayAhead.Shown?.Name } : null, Rejected = GroundOf(flight, now)?.Rejected,
             Rejections = RejectionsOf(flight), GoArounds = GoArounds(flight),
             AirportPlace = PlaceView(flight, now), KeptPlaces = KeptPlaces(flight),
             Atc = AtcView(now),
