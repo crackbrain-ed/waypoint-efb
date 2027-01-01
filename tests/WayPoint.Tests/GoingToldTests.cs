@@ -80,6 +80,7 @@ public sealed partial class GoingTests
         void NothingOfTheOther(bool ownOld = false)
         {
             var arrival = Flight(_t).Weather!.Arrival!;
+            if (!ownOld) Assert.Null(arrival.Report);
             Assert.Equal((ownOld, ownOld ? "XEXB" : null), (arrival.Old, arrival.Text?[..4]));
             foreach (var word in new[] { "wind", "09:50" }) Assert.DoesNotContain(word, BriefNow, StringComparison.OrdinalIgnoreCase);
         }

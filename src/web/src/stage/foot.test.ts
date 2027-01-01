@@ -229,6 +229,10 @@ test('wind shear stands first in the list, as a caution', () => {
   assert.deepEqual(to.list.rows[0], { wire: 'foot.said', label: 'Wind shear reported', text: 'runway 34', tag: 'caution', tone: 'caution', icon: 'wind' });
   assert.equal(to.list.rows.filter((r) => r.tone).length, 1);
   // It is on the page too, told in words or as it was sent, and only at the airport that has it.
+  const s = wholeReport(load('vatsim-cruise'));
+  arrivalOf(s).old = true;
+  const [, old] = both(s);
+  assert.deepEqual([old.caution, old.list.rows[0]], ['Wind shear reported: runway 34', { wire: 'foot.said', label: 'Wind shear reported', text: 'runway 34' }], 'an old one is no caution of now');
   for (const modes of [{}, { to: 'metar' as const }]) assert.deepEqual(both(wholeReport(load('vatsim-cruise')), { modes }).map((a) => a.caution), [undefined, 'Wind shear reported: runway 34']);
 });
 

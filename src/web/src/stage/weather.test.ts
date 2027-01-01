@@ -101,11 +101,11 @@ test('no report says so, and why it is not there stands one press away', () => {
 });
 
 test('risk 9: the source is the ATIS, the sim, or the name the catalogue gives', () => {
-  const source = (of: string | null) => at(w({}, { source: of as never })).list.rows.find((r) => r.wire === 'wx.source')?.text;
+  const source = (of: string | null, old = false) => at(w({}, { source: of as never, old })).list.rows.find((r) => r.wire === 'wx.source')?.text;
   const catalogue = wholeCatalogue();
   learn(catalogue);
   const app = catalogue.plugins.find((p) => p.id === withRole('weather'))!;
-  assert.deepEqual([source('atis'), source('sim'), source(app.id), source(null)], ['ATIS C', 'the sim, at your aircraft', app.name, undefined]);
+  assert.deepEqual([source('atis'), source('sim'), source('sim', true), source(app.id), source(null)], ['ATIS C', 'the sim, at your aircraft', 'the sim', app.name, undefined]);
   learn({ ...catalogue, plugins: catalogue.plugins.map((p) => (p.id === app.id ? { ...p, name: 'Example Weather' } : p)) });
   assert.equal(source(app.id), 'Example Weather');
   learn(catalogue);

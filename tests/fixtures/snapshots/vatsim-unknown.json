@@ -479,15 +479,15 @@
     "weather": {
       "departure": {
         "icao": "XEXA",
-        "source": "sim",
-        "letter": null,
+        "source": "atis",
+        "letter": "C",
         "was": null,
-        "at": null,
-        "readAt": "2026-01-10T10:03:02\u002B00:00",
+        "at": "2026-01-10T09:50:00\u002B00:00",
+        "readAt": "2026-01-10T10:02:00\u002B00:00",
         "report": {
-          "windFromDeg": 253,
+          "windFromDeg": 250,
           "windVariable": false,
-          "windKt": 12,
+          "windKt": 8,
           "gustKt": null,
           "swingFromDeg": null,
           "swingToDeg": null,
@@ -497,13 +497,26 @@
           "lowestM": null,
           "lowestSide": null,
           "runwayVisibility": [],
-          "weather": [],
+          "weather": [
+            "-RA"
+          ],
           "noWeather": false,
           "recent": [],
-          "clouds": [],
+          "clouds": [
+            {
+              "cover": "FEW",
+              "baseFt": 1200,
+              "kind": null
+            },
+            {
+              "cover": "BKN",
+              "baseFt": 2500,
+              "kind": null
+            }
+          ],
           "noClouds": false,
-          "temperatureC": 1,
-          "dewPointC": null,
+          "temperatureC": 7,
+          "dewPointC": 4,
           "qnhHpa": 1012,
           "qnhInHg": null,
           "windShear": [],
@@ -514,17 +527,21 @@
           "corrected": false,
           "special": false,
           "hasRemarks": false,
-          "approaches": [],
-          "transitionLevel": null,
+          "approaches": [
+            "ILS"
+          ],
+          "transitionLevel": 70,
           "missing": [],
           "notGiven": [],
           "unread": [],
           "moreUnread": false
         },
-        "text": null,
+        "text": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
         "why": null,
         "differs": null,
         "old": true,
+        "acrossKt": 8,
+        "acrossSide": "right",
         "zone": -120
       },
       "arrival": {

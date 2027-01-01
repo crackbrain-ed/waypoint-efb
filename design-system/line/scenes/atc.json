@@ -3077,7 +3077,7 @@
        {
         "wire": "wx.source",
         "label": "Weather read from",
-        "text": "the sim, at your aircraft"
+        "text": "the sim"
        },
        {
         "wire": "wx.source",

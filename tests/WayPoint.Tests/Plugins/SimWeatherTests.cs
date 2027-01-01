@@ -223,12 +223,37 @@ public sealed class SimWeatherTests : IDisposable
         Runs(drive, false);
         Assert.Equal((null, false), (Arrival(drive, 41).Report, Arrival(drive, 41).Old));
 
+        // At the stand the sim's own values are shown; after the take-off the last report is there again, not they.
+        const string departed = "XEXA 100950Z 25008KT 9999 07/05 Q1012";
+        Write($"XEXA::{departed}::*::1\r\n");
+        using var flown = Flight();
+        await ReadAt(flown, 30);
+        AirportWeatherView Departure(int second) => flown.Session.Snapshot(Support.At(second)).Flight!.Weather!.Departure;
+        Runs(flown.Play(60), false);
+        Assert.Equal(("sim", false), (Departure(60).Source, Departure(60).Old));
+        flown.Play(1200, 61);
+        Assert.Equal((departed, true), (Departure(1200).Text, Departure(1200).Old));
+        Write(Line);
+
         using var other = Flight();
         await ReadAt(other, 30);
         other.Back();
         var after = Arrival(other, 60);
         Assert.Equal((null, false), (after.Report, after.Old));
         Assert.EndsWith("Active Sky isn't running.", after.Why);
+    }
+
+    [Fact]
+    public async Task The_brief_before_the_flight_takes_nothing_from_an_old_report_of_the_departure()
+    {
+        using var drive = Flight();
+        Write("XEXA::XEXA 100950Z 25008KT 9999 07/05 Q1012::*::1\r\n");
+        await ReadAt(drive, 30);
+        IEnumerable<string> Lines(int second) => drive.Session.Snapshot(Support.At(second)).Flight!.Brief!.Lines.Select(l => l.Id);
+        Assert.Contains("departure", Lines(30));
+        Runs(drive, false);
+        Assert.True(drive.Session.Snapshot(Support.At(31)).Flight!.Weather!.Departure.Old);
+        Assert.DoesNotContain("departure", Lines(31));
     }
 
     private const string Atmos = @"C:\ExampleApps\REX\Atmos.exe";

@@ -129,7 +129,7 @@ test('an ATIS without a weather report can be read by the same switch, and stand
 
 test('an old report is muted as it was sent too', () => {
   const rule = css.split('\n').find((l) => l.includes('[data-old="true"]'))!;
-  assert.match(rule, /__now, .*__cell, .*\[data-old="true"\] \.wl-weather-block__metar \{ color: var\(--wl-color-muted\)/);
+  assert.match(rule, /__caution, .*__caution \.wl-weather-block__sign, .*__now, .*__cell, .*\[data-old="true"\] \.wl-weather-block__metar \{ color: var\(--wl-color-muted\)/);
   assert.equal(block({ age: '2 h old', mode: 'metar' }).find('section').getAttribute('data-old'), 'true');
 });
 

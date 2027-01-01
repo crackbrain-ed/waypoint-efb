@@ -36,7 +36,7 @@
   .wl-weather-block__was { position: absolute; right: 0; color: var(--wl-color-accent); font: var(--wl-type-small); }
   .wl-weather-block__sign { flex: none; color: var(--wl-color-muted); }
   .wl-weather-block__row > .wl-weather-block__sign { display: flex; }
-  .wl-weather-block[data-old="true"] .wl-weather-block__now, .wl-weather-block[data-old="true"] .wl-weather-block__cell, .wl-weather-block[data-old="true"] .wl-weather-block__metar { color: var(--wl-color-muted); }
+  .wl-weather-block[data-old="true"] .wl-weather-block__caution, .wl-weather-block[data-old="true"] .wl-weather-block__caution .wl-weather-block__sign, .wl-weather-block[data-old="true"] .wl-weather-block__now, .wl-weather-block[data-old="true"] .wl-weather-block__cell, .wl-weather-block[data-old="true"] .wl-weather-block__metar { color: var(--wl-color-muted); }
   .wl-weather-block__caution, .wl-weather-block__caution .wl-weather-block__sign { color: var(--wl-color-caution); }
   .wl-weather-block__differs { display: flex; align-items: center; gap: var(--wl-space-1); min-height: var(--wl-weather-block-row); }
   /* As it was sent it has the place of the rows it stands for: a switch moves nothing. */

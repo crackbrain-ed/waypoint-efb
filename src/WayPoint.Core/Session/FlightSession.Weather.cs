@@ -140,7 +140,9 @@ public sealed partial class FlightSession
             // The program's newer report does not give way to an older ATIS.
             if (view.IsBefore(before) && Read(null) is { Given: true } other) view = other;
             if (view.Report is null || view.IsBefore(before)) return (before ?? last.GetValueOrDefault((icao, !departing)))?.AsOld() ?? view;
-            return last[(icao, departing)] = view;
+            // The sim's own values are of where the aircraft is now: once it has left, the last report says more.
+            if (view.Given || before is not { Given: true }) last[(icao, departing)] = view;
+            return view;
         }
 
         // Without a plan nothing places the departure: the aircraft of a flight that has not moved stands there.
