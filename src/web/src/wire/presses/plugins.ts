@@ -22,7 +22,7 @@ const ofSetup = { who: 'all', with: 'setup' } as const;
 const ofPc = { who: 'pc', with: 'setup' } as const;
 
 export const plugins = {
-  'set.read': { on: '"Read again" where the settings could not be read', does: 'read the setup', who: 'all', newest: true, each: ({ turn }: Turn) => String(turn), send: (_: Turn) => getSetup() },
+  'set.read': { on: '"Check again" where the settings could not be read', does: 'read the setup', who: 'all', newest: true, each: ({ turn }: Turn) => String(turn), send: (_: Turn) => getSetup() },
 
   'acct.open': { on: '"Change", "Add", "Add key" and "Close" at an account', does: 'open its fields under the row, or close them', who: 'all' },
   'acct.where': { on: '"Where do I find it?"', does: 'open or close the steps', who: 'all' },
@@ -34,14 +34,14 @@ export const plugins = {
   'acct.key.save': { ...ofPc, on: 'Field with Save: the key of the real flights', does: 'save the key; it never comes back', kind: 'field', send: save },
   'acct.key.remove': { ...ofPc, on: '"Remove" at a key, and its answer in the dialog', does: 'take the key away', send: ({ remove, version }: Removed) => write(remove, version) },
   'acct.key.keep': { on: '"Keep it" in the dialog', does: 'close the dialog', who: 'all' },
-  'acct.key.usage': { ...ofSetup, on: '"Read again" at the usage; opening the account', does: 'read what was used', send: ({ version }: Shown) => postSetup(version, KEY.usage) },
+  'acct.key.usage': { ...ofSetup, on: '"Check again" at the usage; opening the account', does: 'read what was used', send: ({ version }: Shown) => postSetup(version, KEY.usage) },
   'acct.key.limit': { ...ofSetup, on: 'Field of the monthly limit', does: 'save the limit', kind: 'field', send: save },
   'acct.skip.planner': { ...ofSetup, on: "Link \"Skip\" at the planner's name", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, `${SITE.planner}/skip`) },
   'acct.skip.network': { ...ofSetup, on: "Link \"Skip\" at the network's ID", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, `${SITE.network}/skip`) },
   'acct.skip.airline': { ...ofSetup, on: "Link \"Skip\" at the airline's site", does: 'leave it out', send: ({ version }: Shown) => postSetup(version, 'airline/skip') },
 
   'plg.read': {
-    on: 'Opening Settings; "Read again"', does: 'read the plugins', who: 'all', newest: true, each: ({ turn }: Turn) => String(turn),
+    on: 'Opening Settings; "Check again"', does: 'read the plugins', who: 'all', newest: true, each: ({ turn }: Turn) => String(turn),
     send: async (_: Turn) => {
       const mine = asking(), now = await getPlugins();
       learn(now, mine);

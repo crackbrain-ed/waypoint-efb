@@ -127,6 +127,8 @@ public sealed class AircraftProfileTests
         const string wrong = "its aircraft profile is not valid";
         var manifest = new AircraftPlugin(File()).Manifest;
         Assert.Null(ManifestCheck.Refuse(manifest));
+        // No word of a plugin's own text is held against it.
+        Assert.True(ManifestCheck.IsLine("Press Read again.", ManifestCheck.LongestHelp));
         Assert.Equal(wrong, ManifestCheck.Refuse(manifest with { Variables = [] }));
         Assert.Equal(wrong, ManifestCheck.Refuse(manifest with { Id = "other" }));
         Assert.Equal(wrong, ManifestCheck.Refuse(manifest with { Profile = manifest.Profile! with { FlapNames = [""] } }));

@@ -254,7 +254,7 @@ test('risk 6: of 500 rows 200 are drawn, with the words how to find the others, 
 
 test('a list that is read, that could not be read and that is empty says so, in place of rows', () => {
   let again = 0;
-  const failed = { text: 'The list was not read.', again: 'Read again', press: 'again', onAgain: () => { again++; } }, one = box({ loading: true });
+  const failed = { text: 'The list was not read.', again: 'Check again', press: 'again', onAgain: () => { again++; } }, one = box({ loading: true });
   one.open();
   assert.deepEqual([rows().length, at('.wl-select-box__state').textContent], [0, 'Reading the list.']);
   assert.ok(listed());
@@ -331,11 +331,11 @@ test('what was read stands under the rows with its press; a row is found by a na
   let again = 0;
   const { button, place, open, with: redraw, end } = box({
     wire: { value: 'v', notes: 'n' }, search: { hint: 'Airport', press: 'find' }, options: [{ id: 'a', text: 'XEXB', note: 'near', find: 'Łódź lodz' }, { id: 'b', text: 'XEXC' }],
-    again: { said: 'Read 09:50Z.', text: 'Read again', name: 'Read the list again', press: 'read', onAgain: () => { again++; } },
+    again: { said: 'Read 09:50Z.', text: 'Check again', name: 'Read the list again', press: 'read', onAgain: () => { again++; } },
   });
   open();
   assert.equal(place.querySelector<HTMLElement>('.wl-select-box__value')!.dataset.v, 'v');
-  assert.deepEqual([at('.wl-select-box__read').textContent, at('.wl-select-box__note').dataset.v, at('.wl-select-box__typed').dataset.press], ['Read 09:50Z.Read again', 'n', 'find']);
+  assert.deepEqual([at('.wl-select-box__read').textContent, at('.wl-select-box__note').dataset.v, at('.wl-select-box__typed').dataset.press], ['Read 09:50Z.Check again', 'n', 'find']);
   for (const typed of ['Łódź', 'lodz']) { type(typed); assert.deepEqual(rows(), ['XEXB']); }
   assert.equal(at('[role="listbox"]').textContent!.includes('Łódź'), false);
   click(at('.wl-select-box__read button'));

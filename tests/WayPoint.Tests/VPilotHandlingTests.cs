@@ -48,6 +48,26 @@ public sealed class VPilotHandlingTests
         Assert.Equal(8, _handling.Counting!.SecondsLeft);
     }
 
+    [Theory]
+    [InlineData("stopped")]
+    [InlineData("off")]
+    [InlineData("other")]
+    [InlineData("gone")]
+    public void The_countdown_says_that_it_disconnects_and_only_while_it_will(string end)
+    {
+        Look(Parked());
+        Assert.Equal("wayPoint disconnects you from VATSIM. Press Stop to stay online.", _handling.Words.Disconnect);
+        if (end == "stopped") Assert.True(_handling.Stop(_handling.Counting!.Round));
+        Look(end switch
+        {
+            "off" => Parked() with { Link = Off },
+            "other" => Parked() with { Link = new VPilotState.Connected("OTHER1", "XTWN") },
+            "gone" => Parked() with { Link = new VPilotState.None() },
+            _ => Parked(),
+        });
+        Assert.DoesNotContain("disconnects you", _handling.Words.Disconnect ?? "");
+    }
+
     public static TheoryData<string> Missing() => new()
     {
         "switch", "plugin", "old", "connectedOther", "filing", "callsign", "type", "online", "sim", "airport", "air", "offBlocks",

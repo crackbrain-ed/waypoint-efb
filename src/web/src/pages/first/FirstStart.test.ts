@@ -165,13 +165,13 @@ test('without a connection it says so, keeps what is typed and sends nothing; wh
   const told = firstViews.apps(), half = await openFirst(told, { gets: { '/api/setup': () => (broken ? new Response('', { status: 500 }) : { ...told.view, version: 'v1' }) } });
   assert.match(half.page.text('.wl-page-first'), /Your setup was not read\./);
   broken = false;
-  await half.press('Read again');
+  await half.press('Check again');
   assert.equal(half.title(), '7 apps found');
   half.end();
   const plugins = await openFirst(firstViews.apps(), { gets: { '/api/plugins?with=page': () => (unlisted ? new Response('', { status: 500 }) : told.catalogue) } });
   assert.match(plugins.page.text('.wl-page-first'), /The apps were not read\./);
   unlisted = false;
-  await plugins.press('Read again');
+  await plugins.press('Check again');
   assert.equal(plugins.title(), '7 apps found');
   await plugins.next();
   assert.equal(plugins.title(), NAME, 'nothing holds the pilot up');

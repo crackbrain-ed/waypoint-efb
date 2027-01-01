@@ -75,13 +75,13 @@ test('V1b.3: no view of these pages offers what the core refuses there', async (
 
 test('the rules find what they are for: the faults the inspection named', () => {
   const press = (id: string, text: string) => `<button class="wl-button" data-press="${id}">${text}</button>`, faults = (markup: string) => viewFaults(drawn(markup)).length;
-  assert.equal(faults(`${press('evt.again', 'Read again')}<p>The list could not be read.</p>`), 0);
-  assert.equal(faults(`${press('evt.again', 'Read again')}${press('evt.again', 'Read again')}`), 1);
+  assert.equal(faults(`${press('evt.again', 'Check again')}<p>The list could not be read.</p>`), 0);
+  assert.equal(faults(`${press('evt.again', 'Check again')}${press('evt.again', 'Check again')}`), 1);
   assert.equal(faults('<p>Nothing was read so far.</p><p>Nothing was read so far. It comes later.</p>'), 1);
-  assert.equal(faults(`${press('evt.again', 'Try again')}<p>The list is old. Press Read again.</p>`), 1);
+  assert.equal(faults(`${press('evt.again', 'Try again')}<p>The list is old. Press Check again.</p>`), 1);
   assert.equal(faults(press('log.start', 'No flights yet. Start one.')), 1);
   assert.deepEqual(sameTwice(pressesIn({ link: { press: 'a', args: { id: 1 }, text: 'Set up' }, rows: [{ control: { press: 'a', args: { id: 1 }, text: 'Not set up' } }, { control: { press: 'a', args: { id: 2 }, text: 'Set up' } }] })), ['a {"id":1}: "Set up" and "Not set up"']);
-  assert.equal(refused(drawn(`${press('fly.signIn', 'Sign in')}${press('fly.events.read.airline', 'Read again')}`)).length, 1);
+  assert.equal(refused(drawn(`${press('fly.signIn', 'Sign in')}${press('fly.events.read.airline', 'Check again')}`)).length, 1);
   const reset = (more: string) => refused(drawn(`<button data-press="set.reset.open"${more}>Erase</button><p>${resetNow(false).reason}</p>`));
   assert.deepEqual([reset(''), reset(' disabled')], [['a reset during a flight'], []]);
   assert.ok(readFileSync(new URL('../../../WayPoint.App/ResetService.cs', import.meta.url), 'utf8').includes(`FlightOpenReason = "${resetNow(false).reason}"`), 'the reason is the core\'s');

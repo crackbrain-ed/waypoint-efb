@@ -53,9 +53,9 @@ const tableOf = (head: string): string[][] => {
   const rows = lines.slice(at + 2), end = rows.findIndex((l) => !l.startsWith('|'));
   return rows.slice(0, end < 0 ? undefined : end).map((l) => l.split('|').slice(1, -1).map((cell) => cell.trim().replaceAll('`', '')));
 };
-/** A phrase of the guide as it is looked for: whole, in every spelling of "can't" and "could not". */
+/** A phrase of the guide as it is looked for: whole, in every spelling of "can't" and "could not", a button (with a capital) as it is written. */
 const finds = (phrase: string) => new RegExp((/^\w/.test(phrase) ? '\\b' : '') + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  .replace("can't", "(can(['’]|&apos;)?t|can ?not)").replace('could not', "could( not|n(['’]|&apos;)t)") + (/\w$/.test(phrase) ? '\\b' : ''), 'i');
+  .replace("can't", "(can(['’]|&apos;)?t|can ?not)").replace('could not', "could( not|n(['’]|&apos;)t)") + (/\w$/.test(phrase) ? '\\b' : ''), /^[A-Z]/.test(phrase) ? '' : 'i');
 /** The first table of section 5. The second needs a reader. */
 export const NEVER = tableOf('| Say | Never |').flatMap(([, never]) => never.split(', ')).map((phrase) => ({ phrase, finds: finds(phrase) }));
 /** An honest text that has such a phrase in it. */

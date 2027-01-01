@@ -1,6 +1,6 @@
 // The history of the network, in words: its offer, what a read found, what was brought in. The network's name comes from the catalogue.
 import { dayText, hoursText, monthWord, plural } from '../insights.ts';
-import { READ_AGAIN } from '../phrases.ts';
+import { CHECK_AGAIN } from '../phrases.ts';
 import type { HistoryPreview, HistoryState, ImportedView } from '../state.ts';
 import { formatTime } from '../wire/format.ts';
 import { calledFor, plain, say } from '../wire/names.ts';
@@ -55,7 +55,7 @@ function readOf(now: HistoryState): ReadStep | null {
     lines: previewLines(preview), alert: preview.incomplete ?? undefined, ...(preview.sessions > 0 && { caption: told('Preview: what {network} has'), facts: factsOf('Sessions', preview.sessions, preview.onlineMinutes, preview.withRoute, preview.first) }),
     main: preview.new > 0 || preview.gainRoute > 0 ? { press: 'hist.bring', text: told('Bring in my {network} history'), preview: preview.stamp } : undefined, leave: { press: 'hist.drop', text: 'Not now' },
   };
-  if (state === 'failed') return { lines: [], alert: problem ?? told('Your {network} history was not read.'), main: { press: 'hist.read', text: READ_AGAIN } };
+  if (state === 'failed') return { lines: [], alert: problem ?? told('Your {network} history was not read.'), main: { press: 'hist.read', text: CHECK_AGAIN } };
   return null;
 }
 

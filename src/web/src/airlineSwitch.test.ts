@@ -19,7 +19,7 @@ test('a switch says how it went: a booking open, can not tell, not confirmed, no
   const unlooked = (left?: string) => airlineSays({ ...two().airline!, switch: { at: 'done', name: 'Sample Air', bookingNotLooked: true, left } }).words;
   assert.equal(unlooked('Example Air'), "vAMSYS now has you at Sample Air. wayPoint doesn't know if a booking is open at Example Air.");
   assert.equal(unlooked(), "vAMSYS now has you at Sample Air. wayPoint doesn't know if a booking is open at the airline you left.");
-  assert.equal(switched('notConfirmed'), "wayPoint pressed Sample Air, but vAMSYS did not confirm it. wayPoint doesn't know which airline is active. Read again.");
+  assert.equal(switched('notConfirmed'), "wayPoint pressed Sample Air, but vAMSYS did not confirm it. wayPoint doesn't know which airline is active. Check again.");
   assert.equal(switched('noAnswer'), "vAMSYS didn't answer, so wayPoint pressed nothing.");
   assert.equal(switched('signedOut'), "You're signed out of vAMSYS, so wayPoint pressed nothing. Sign in in the window.");
   assert.equal(switched('unreadable'), 'Your airlines were not read, so wayPoint pressed nothing.');

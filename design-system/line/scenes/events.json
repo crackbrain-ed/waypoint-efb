@@ -29,7 +29,7 @@
   "mine": "Only my airports",
   "globe": "On the globe",
   "own": "Your airline",
-  "again": "Read again",
+  "again": "Check again",
   "lands": "on when you land",
   "leaves": "on when you leave"
  },
@@ -138,7 +138,7 @@
      "read": "read 09:46Z",
      "again": {
       "does": "again",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.airline"
      },
      "beside": null,
@@ -177,7 +177,7 @@
      "read": "read 09:48Z",
      "again": {
       "does": "network",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.network"
      },
      "beside": null,
@@ -369,7 +369,7 @@
      "read": "read 09:46Z",
      "again": {
       "does": "again",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.airline"
      },
      "beside": null,
@@ -432,7 +432,7 @@
      "read": "read 09:48Z",
      "again": {
       "does": "network",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.network"
      },
      "beside": null,
@@ -580,7 +580,7 @@
      "read": "read 09:46Z",
      "again": {
       "does": "again",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.airline"
      },
      "beside": null,
@@ -598,7 +598,7 @@
      "read": "read 09:48Z",
      "again": {
       "does": "network",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.network"
      },
      "beside": null,
@@ -780,7 +780,7 @@
       "links": [
        {
         "does": "network",
-        "text": "Read again",
+        "text": "Check again",
         "press": "fly.events.read.network"
        }
       ]
@@ -1004,7 +1004,7 @@
      "read": "read 09:48Z",
      "again": {
       "does": "network",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.network"
      },
      "beside": null,
@@ -1213,7 +1213,7 @@
      "read": "read 09:46Z",
      "again": {
       "does": "again",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.airline"
      },
      "beside": null,
@@ -1281,7 +1281,7 @@
      "read": "read 09:48Z",
      "again": {
       "does": "network",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.network"
      },
      "beside": null,
@@ -1529,7 +1529,7 @@
      "read": "read 10:20Z",
      "again": {
       "does": "network",
-      "text": "Read again",
+      "text": "Check again",
       "press": "fly.events.read.network"
      },
      "beside": null,
@@ -1667,7 +1667,7 @@
     "links": [
      {
       "does": "load",
-      "text": "Read again",
+      "text": "Check again",
       "press": "evt.again"
      }
     ]

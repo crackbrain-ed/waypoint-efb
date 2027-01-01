@@ -34,7 +34,7 @@ public sealed class AirlineListsViewTests
             "ready" => View(ListsAt.Ready, true, two, fleet) with { Airline = new("Example Air", "operator", null) },
             "reading" => View(ListsAt.Reading, false, []),
             "signed-out" => View(ListsAt.SignedOut, false, []),
-            // A failed "Read again": the old list stays, with its time.
+            // A failed "Check again": the old list stays, with its time.
             "unreadable" => View(ListsAt.Unreadable, true, two),
             // The menu has no "Flights From": the rows say no airport, and the list only its name.
             "open-booking" => View(ListsAt.Ready, true, [.. two.Select(f => f with { From = null })]) with

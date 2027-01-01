@@ -140,7 +140,7 @@ test('risk 5: the report and the disconnect that count at once have a press each
   const t = top(debriefViews.both().told);
   assert.deepEqual(asked(t), [['report', 'quiet deb.leave'], ['disconnect', 'quiet dis.stop']]);
   assert.deepEqual(t.questions!.map((q) => (q.presses[0].args as { round: number }).round), [live.trackerCountdown(debriefViews.both().told)!.round, 3]);
-  assert.match(t.questions!.map((q) => q.sentence.text).join(' '), /^Sending your report in Pegasus in \d+ s\. Disconnecting XAMPLE1 in 24 s\.$/);
+  assert.match(t.questions!.map((q) => q.sentence.text).join(' '), /^Sending your report in Pegasus in \d+ s\. wayPoint disconnects you from VATSIM in 24 s\.$/);
   assert.deepEqual(presses(t), ['deb.done', 'deb.flyOn']);
   assert.deepEqual(asked(top(debriefViews.both().told, { asked: true }))!.map(([key]) => key), ['report', 'disconnect', 'question']);
 });
@@ -192,7 +192,12 @@ test('without a recorded landing the list with the flight has its way in on the 
 
 test('the disconnect counts with Stop, and says so when it is done', () => {
   const counts = debriefViews.disconnecting(), t = top(counts.told), at = t.questions![0], stop = at.presses[0];
-  assert.match(at.sentence.text, /^Disconnecting XAMPLE1 in 8 s\.$/);
+  const words = ['wayPoint disconnects you from VATSIM in 8 s.', 'Press Stop to stay online.'];
+  assert.deepEqual([at.sentence.text, at.sentence.second, stop.label], [...words, 'Stop']);
+  // Once it is stopped nothing says so any more.
+  const stopped = debriefViews.disconnecting().told;
+  Object.assign(asks(stopped, 'disconnect'), { countdown: undefined, activity: undefined, window: undefined, stoppedByPilot: true, said: true, line: 'Stopped. Disconnect in vPilot when you like.' });
+  assert.doesNotMatch(JSON.stringify([top(stopped).sentence, top(stopped).questions]), /disconnects you|Press Stop/);
   assert.deepEqual([t.act, t.questions!.length, stop.press, stop.name, (stop.args as { round: number }).round, t.buttons.link], ['act.disconnect', 1, 'dis.stop', 'Stop: disconnecting', 3, null]);
   // Before the debrief is there the ask stands by itself.
   const alone = askRows.disconnect.presses({ s: counts.told, ask: asks(counts.told, 'disconnect'), flight: 'f', lost: false, works: true }).ways[0];

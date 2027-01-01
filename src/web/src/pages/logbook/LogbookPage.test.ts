@@ -171,7 +171,7 @@ test('while it reads every tab has the ring and the rows, and a failed read says
   }
   await go('Flights');
   broken = false;
-  page.click(page.button('Read again'));
+  page.click(page.button('Check again'));
   await settle();
   assert.equal(page.all('[data-v="log.unread"]').length, 0);
   assert.equal(rows(page).length, Math.min(12, loadInsights('full').logbook.length));
@@ -446,7 +446,7 @@ test('a refused press says why, a failed read can be tried again, and bringing i
   refused.end();
   const failed = await openLogbook(at(twenty({ imported: null }), historyAt({ state: 'failed', problem: "The network didn't answer." })));
   assert.match(main(failed.page), /The network didn't answer\./);
-  failed.page.click(failed.page.button('Read again'));
+  failed.page.click(failed.page.button('Check again'));
   await tick();
   assert.equal(failed.sent[0].url, '/api/history/read');
   failed.end();
