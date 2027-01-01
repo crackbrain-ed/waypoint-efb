@@ -503,7 +503,7 @@ public sealed partial class PlanFlowTests
     {
         var plan = Plans.Read("matching.json").Plan;
         var off = DateTimeOffset.Parse("2026-01-10T23:50:00Z");
-        RoutePlace At_(double lon, double minutes, double kt, bool down = false) => Assert.IsType<RoutePlace>(PlanRoute.Place(plan, -35, lon, kt, off.AddMinutes(minutes), descending: down));
+        RoutePlace At_(double lon, double minutes, double kt, double? takeOffKt = null) => Assert.IsType<RoutePlace>(PlanRoute.Place(plan, -35, lon, kt, off.AddMinutes(minutes), takeOffKt: takeOffKt));
         double Landing(RoutePlace p) => (p.LandingAbout!.Value - off).TotalMinutes;
         // Slow in the climb, where the plan has it; then 10 minutes late after a hold, and 3 early.
         for (var lon = -24.96; lon < -23.8; lon += 0.05)
@@ -518,9 +518,11 @@ public sealed partial class PlanFlowTests
         Assert.Equal(32, Landing(At_(-23.1, 13.8333, 480)), 1);
         // The near miles go by the speed of now.
         Assert.Equal(At_(-24.8, 1.5, 200).Next!.DistanceNm / 200 * 60, At_(-24.8, 1.5, 200).Next!.Minutes!.Value, 3);
-        // The descent goes by it too, once the top is behind; a level-off low in the climb does not.
-        Assert.Equal(At_(-21.7, 27.5, 200, down: true).ToGoNm / 200 * 60, At_(-21.7, 27.5, 200, down: true).ToGoMinutes!.Value, 3);
-        Assert.Equal(At_(-24.4, 5, 200).LandingAbout, At_(-24.4, 5, 200, down: true).LandingAbout);
+        // Past the top it slows down from the speed of now to the one it took off at. Slower than that, it goes on as it is.
+        Assert.Equal(At_(-21.7, 27.5, 250, 150).ToGoNm / 200 * 60, At_(-21.7, 27.5, 250, 150).ToGoMinutes!.Value, 3);
+        Assert.Equal(At_(-21.7, 27.5, 120, 150).ToGoNm / 120 * 60, At_(-21.7, 27.5, 120, 150).ToGoMinutes!.Value, 3);
+        // The speed low in the climb says nothing of the descent.
+        Assert.Equal(At_(-24.4, 5, 160, 150).LandingAbout, At_(-24.4, 5, 300, 150).LandingAbout);
         // A plan without times has the speed of now.
         foreach (var none in new double?[] { null, 0 })
         {
@@ -528,6 +530,77 @@ public sealed partial class PlanFlowTests
             var old = Assert.IsType<RoutePlace>(PlanRoute.Place(bare, -35, -23.4, 420, off));
             Assert.Equal((old.ToGoNm / 420 * 60, old.TodNm!.Value / 420 * 60), (old.ToGoMinutes!.Value, old.TodMinutes!.Value));
         }
+    }
+
+    /// <summary>On the equator, 840 miles: 110 to the top of climb, 620 level at 414 kt, 110 down.</summary>
+    private static PlanSummary Long(double downMinutes)
+    {
+        const double top = 24, tod = top + 620 / 414d * 60;
+        var off = DateTimeOffset.Parse("2026-01-10T22:40:00Z");
+        var plan = Plans.Read("matching.json").Plan;
+        return plan with
+        {
+            Origin = new("XEXA", 0, 0), Destination = new("XEXB", 0, 14), Times = plan.Times with { EstOff = off, EstOn = off.AddMinutes(tod + downMinutes) },
+            Fixes = [new("TOC", 0, 110 / 60d, 36000, top * 60, null), new("XAAAA", 0, 7, 36000, (top + 310 / 414d * 60) * 60, null), new("TOD", 0, 730 / 60d, 36000, tod * 60, null),
+                new("XAAAB", 0, 750 / 60d, 30000, (tod + 20 / 235d * 60) * 60, null)],
+        };
+    }
+
+    /// <summary>The plan is 34 minutes for the way down, and it is flown in 20.</summary>
+    [Fact]
+    public void The_time_to_go_is_right_before_and_after_the_descent_begins_where_the_plan_s_way_down_is_too_long()
+    {
+        (double Nm, double Kt, double Lands)[] flown = [(135, 420, 23.5), (110, 420, 20), (93, 420, 17.4), (91, 425, 17), (76, 430, 15), (55, 410, 12), (35, 360, 9), (25, 245, 7), (13, 240, 4), (5, 180, 1.7)];
+        foreach (var (nm, kt, lands) in flown)
+        {
+            var place = Assert.IsType<RoutePlace>(PlanRoute.Place(Long(34), 0, 14 - nm / 60, kt, At(0), takeOffKt: 165));
+            Assert.True(Math.Abs(place.ToGoMinutes!.Value - lands) <= 3, $"{nm} NM: {place.ToGoMinutes:0.0} min, truly {lands}");
+        }
+    }
+
+    /// <summary>A flight played every 10 seconds, with the plan's way down as it is mostly planned, too long and too short.</summary>
+    [Theory]
+    [InlineData(22, 414, 110, null)]
+    [InlineData(34, 414, 110, null)]
+    [InlineData(16, 414, 110, null)]
+    // Another wind than planned.
+    [InlineData(22, 470, 110, null)]
+    [InlineData(22, 360, 110, null)]
+    // Down early, and late.
+    [InlineData(22, 414, 150, null)]
+    [InlineData(34, 430, 90, null)]
+    // Not seen to take off: the plan's own times to the end.
+    [InlineData(22, 414, 110, "joined")]
+    [InlineData(22, 414, 110, "no top")]
+    [InlineData(22, 414, 110, "no times")]
+    public void The_landing_time_does_not_jump_in_any_phase_of_a_flight(double planned, double cruise, double downAt, string? without)
+    {
+        var plan = Long(planned);
+        if (without == "no top") plan = plan with { Fixes = [.. plan.Fixes.Where(f => f.Ident != "TOD")] };
+        if (without == "no times") plan = plan with { Fixes = [.. plan.Fixes.Select(f => f with { SecondsFromTakeOff = null })] };
+        double? takeOff = without == "joined" ? null : 160;
+        var off = plan.Times.EstOff!.Value;
+        List<(double Nm, double Kt, DateTimeOffset About)> told = [];
+        var (nm, at) = (839d, off);
+        for (; nm > 1; at = at.AddSeconds(10))
+        {
+            var kt = nm > 730 ? 160 + (cruise - 160) * (840 - nm) / 110 : nm > downAt ? cruise : Math.Sqrt(140 * 140 + (cruise * cruise - 140 * 140) * nm / downAt);
+            var place = Assert.IsType<RoutePlace>(PlanRoute.Place(plan, 0, 14 - nm / 60, kt, at, takeOffKt: takeOff));
+            Assert.Equal(at.AddMinutes(place.ToGoMinutes!.Value), place.LandingAbout);
+            // ATC ahead is told by the same minutes.
+            Assert.Equal(place.ToGoMinutes!.Value, PlanRoute.MinutesAhead(plan, 0, 14 - nm / 60, place.ToGoNm, kt, null, takeOff)!.Value, 6);
+            Assert.True(place.Upcoming.Zip(place.Upcoming.Skip(1)).All(p => p.First.Minutes <= p.Second.Minutes));
+            // The list ahead and the time to go name one landing.
+            if (place.Upcoming[^1].Ident == "XEXB") Assert.Equal(place.ToGoMinutes!.Value, place.Upcoming[^1].Minutes!.Value, 6);
+            told.Add((nm, kt, place.LandingAbout!.Value));
+            nm -= kt / 360;
+        }
+        var climbs = without == "no times" ? 730 : 840;
+        foreach (var (a, b) in told.Zip(told.Skip(1)).Where(p => p.First.Nm <= climbs))
+            Assert.True((b.About - a.About).Duration() < TimeSpan.FromMinutes(0.5), $"{a.Nm:0} NM: {a.About:HH:mm:ss}, then {b.About:HH:mm:ss}");
+        // Down 40 miles before the plan is a little slower than is told.
+        if (without is null)
+            foreach (var t in told.Where(t => t.Nm < 200)) Assert.True((t.About - at).Duration() < TimeSpan.FromMinutes(downAt > 110 ? 4 : 3), $"{t.Nm:0} NM: {t.About:HH:mm:ss}, landed {at:HH:mm:ss}");
     }
 
     [Theory]
