@@ -27,10 +27,10 @@ public sealed class BookingStandingTests
         private int _before;
         private ScriptedVatsim? _vatsim;
 
-        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true, Func<TimeProvider, ScriptedVatsim>? vatsim = null)
+        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true, Func<TimeProvider, ScriptedVatsim>? vatsim = null, string? refreshed = null)
         {
             var (e, script) = (new Evening(), Path.Combine(folder.Path, "tracker.jsonl"));
-            await File.WriteAllLinesAsync(script, [$$"""{"at": 0, "window": "{{window}}"}"""]);
+            await File.WriteAllLinesAsync(script, [$$"""{"at": 0, "window": "{{window}}"}""", .. refreshed is null ? Array.Empty<string>() : [$$"""{"on": "refresh", "window": "{{refreshed}}", "after": 1}"""]]);
             (e.Pages.Says, e.Script) = (e.Page, new(script, () => TimeSpan.FromHours(1), e._source.Hand));
             if (!flies) e._source.Hand.Advance(TimeSpan.FromMinutes(5));
             e._vatsim = vatsim?.Invoke(e._source.Hand);
@@ -220,6 +220,67 @@ public sealed class BookingStandingTests
         await again.Host.Ok($"/api/flights/{id}/booking/without");
         Assert.Null(await again.Said(null, 90));
         Assert.Equal((id, true), (again.Host.Latest.Flight!.Id, again.Starts));
+    }
+
+    [Fact]
+    public async Task Risk_1_a_restart_after_book_again_has_pressed_books_nothing_and_asks_nothing()
+    {
+        using var folder = new TempFolder();
+        string id;
+        await using (var e = await Evening.Open(folder))
+        {
+            (id, e.Booked) = (e.Id, false);
+            await e.Said(BookingStands.Gone);
+            await e.Host.Ok($"/api/flights/{id}/booking/again");
+            Assert.True(await e.Host.Command((s, now) => s.BookingJobFor(id, null!) is { } job && s.MayBook(id, job.Site, job.Values, now)));
+        }
+        await using var again = await Evening.Open(folder, flies: false);
+        var said = (await again.Said(null, 30))!;
+        Assert.Equal((false, false), (said.Asks, again.Starts));
+        Assert.Equal([StandingPress.GoOn], said.Presses);
+        Assert.Equal(HttpStatusCode.Conflict, (await again.Host.Post($"/api/flights/{id}/booking/again")).Item1);
+        // Every job only looks, and after "Go on without a booking" the press still counts.
+        Assert.True(await again.Host.Command((s, _) => s.BookingJobFor(id, null!) is { LookOnly: true }));
+        await again.Host.Ok($"/api/flights/{id}/booking/without");
+        Assert.NotNull(await again.Host.Command((s, _) => s.OpenPress));
+    }
+
+    [Fact]
+    public async Task The_tracker_s_countdown_does_not_go_on_while_it_is_booked_again()
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder);
+        e.Booked = false;
+        await e.Said(BookingStands.Gone);
+        // No turn of the tracker came between the question and its answer.
+        Assert.NotNull(e.Host.Latest.Tracker);
+        await e.Host.Ok($"/api/flights/{e.Id}/booking/again");
+        await e.Said(null, 30);
+        Assert.Equal((null, false), (e.Host.Latest.Tracker, e.Starts));
+    }
+
+    [Theory]
+    [InlineData("still empty", 2)]
+    [InlineData("the pilot refreshed it", 1)]
+    [InlineData("the booking shows", 1)]
+    public async Task After_book_again_the_tracker_is_refreshed_once_more_and_no_third_time(string what, int refreshes)
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder, "noFlight", refreshed: what == "the booking shows" ? "booking" : null);
+        int Refreshes() => e.Script.Presses.Count(p => p == TrackerStep.Refresh);
+        e.Booked = false;
+        await e.Said(BookingStands.Gone);
+        await e.Host.Ok($"/api/flights/{e.Id}/booking/again");
+        await e.Said(null, 30);
+        Assert.Equal(1, Refreshes());
+        if (what == "the pilot refreshed it") await e.Host.Ok($"/api/flights/{e.Id}/asks/refreshPegasus/done");
+        (e.Booked, e.There) = (true, "778900");
+        Assert.True(await e.Host.Command((s, now) => s.Booked(e.Id, "778900", now)));
+        for (var i = 0; i < 2; i++)
+        {
+            await e.Said(null, 90);
+            Assert.Equal((refreshes, what == "the booking shows"), (Refreshes(), e.Starts));
+        }
     }
 
     [Fact]

@@ -441,6 +441,7 @@ public sealed partial class FlightSession
         _recorder.Touch();
         if (_booking is not { Step.At: BookingAt.Booked } said || said.FlightId != id) Booking(id, new(BookingAt.Booked), now);
         if (Plan is { } plan) Apply(again ? plan.BookedAgain(now) : plan.BookedAtAirline(now), now);
+        if (again && Handled()?.RefreshAgain() == true && Plan is { } its) Apply(its.RefreshAgain(now), now);
         _recorder.Flush(now);
         return true;
     }
