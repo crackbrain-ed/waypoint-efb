@@ -444,6 +444,23 @@ public sealed class OutsideCallsTests : IDisposable
         await VPilotHostTests.Until(() => Task.FromResult(pages.Windows.Count == 2 && pages.Window.Fronts == 1));
     }
 
+    [Theory]
+    [InlineData(false, 0, 1)]
+    [InlineData(true, 1, 0)]
+    public async Task A_window_that_only_tells_something_comes_behind_after_its_turn_unless_the_pilot_asked_for_it(bool pressed, int fronts, int behinds)
+    {
+        var pages = new ScriptedPages();
+        using var gate = new OutsidePages(pages, Calls(), _clock);
+        IPageWindow Open() => gate.Open(new("A page", new("https://dispatch.simbrief.com/options/custom"), new PageRules(SimBriefAddress.Origins), ""), _ => { });
+        Open();
+        var window = Open();
+        window.ShowBehind();
+        if (pressed) window.Front();
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await VPilotHostTests.Until(() => Task.FromResult(pages.Windows.Count == 2 && pages.Window.Fronts + pages.Window.Behinds > 0));
+        Assert.Equal((fronts, behinds), (pages.Window.Fronts, pages.Window.Behinds));
+    }
+
     private sealed class Told : IBookingJobTold
     {
         public readonly List<BookingStep> Steps = [];

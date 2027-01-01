@@ -57,6 +57,8 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     /// <summary>The programs that run as administrator, by their path.</summary>
     public HashSet<string> Administrators { get; } = new(StringComparer.OrdinalIgnoreCase);
     public List<string> Started { get; } = [];
+    /// <summary>Those of them that were to leave the front to the sim.</summary>
+    public List<string> Behind { get; } = [];
     /// <summary>The start options each of them got.</summary>
     public List<string> Options { get; } = [];
     public List<AppRun> Asked { get; } = [];
@@ -132,6 +134,12 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     public bool? Alive(AppRun run)
     {
         lock (_lock) return CantTell ? null : _running.GetValueOrDefault(run.Path) == run;
+    }
+
+    public Task<AppStarted> StartBehindAsync(string path, string options, CancellationToken ct)
+    {
+        lock (_lock) Behind.Add(path);
+        return StartAsync(path, options, ct);
     }
 
     public Task<AppStarted> StartAsync(string path, string options, CancellationToken ct)

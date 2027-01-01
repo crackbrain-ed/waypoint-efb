@@ -44,7 +44,7 @@ public sealed partial class SessionWorker
                     Interlocked.Add(ref _acts, starts.Count);
                     return starts;
                 });
-                foreach (var id in due) _appAttempts.Add(Acting(() => AttemptApp(id, null, null, _stop.Token)));
+                foreach (var id in due) _appAttempts.Add(Acting(() => AttemptApp(id, null, null, pressed: false, _stop.Token)));
             }
             finally { _appsTurn.Release(); }
         }
@@ -72,8 +72,9 @@ public sealed partial class SessionWorker
     /// <summary>One attempt, with the app as the settings have it now.</summary>
     /// <param name="approved">The hash the pilot said yes to, or null.</param>
     /// <param name="flight">The flight whose run asks for it; null for one that starts with wayPoint.</param>
+    /// <param name="pressed">The pilot asked for the app itself: it may come to the front.</param>
     /// <param name="ct">Cancelled once the start is not wanted any more.</param>
-    private async Task AttemptApp(string id, string? approved, string? flight, CancellationToken ct)
+    private async Task AttemptApp(string id, string? approved, string? flight, bool pressed, CancellationToken ct)
     {
         if (_plans!.Apps is not { } apps)
         {
@@ -155,7 +156,7 @@ public sealed partial class SessionWorker
             }
             ct.ThrowIfCancellationRequested();
             _log?.Invoke($"Starting {id}.");
-            var started = await parts.Starter.StartAsync(path, options, ct);
+            var started = await (pressed ? parts.Starter.StartAsync(path, options, ct) : parts.Starter.StartBehindAsync(path, options, ct));
             _log?.Invoke($"Starting {id}: {started.Result}.");
             if (started is { Result: AppStartResult.Started, Run: null } && app.Close)
                 _log?.Invoke($"{id}: wayPoint doesn't know its process, so it will not be asked to close.");
@@ -193,7 +194,7 @@ public sealed partial class SessionWorker
             return CommandResult.Ok;
         });
         // A second try takes the way of the first: what runs by then is not started again, and a changed file is asked about.
-        if (wanted is { } yes) _appAttempts.Add(Acting(() => AttemptApp(yes.Id, yes.Hash, yes.Flight, yes.Token)));
+        if (wanted is { } yes) _appAttempts.Add(Acting(() => AttemptApp(yes.Id, yes.Hash, yes.Flight, pressed: true, yes.Token)));
         return answer;
     }
 

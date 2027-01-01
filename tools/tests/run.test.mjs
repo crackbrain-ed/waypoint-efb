@@ -361,6 +361,7 @@ const NO_WINDOW = {
   'WayPoint.Tests.DesktopRig': 'It is the window the marked classes start.',
   'WayPoint.Tests.HeadlessEdge': 'It is the browser the marked classes start.',
   'WayPoint.Tests.TestRunShapeTests': 'It only looks the names up in the sources.',
+  'WayPoint.Tests.QuietTestProgram': 'Its copy of the test program runs in the modes without a window only.',
 };
 const unmarked = (texts) => texts.flatMap(classesIn).filter((c) => c.opens && !c.desktop && !NEEDS_DESKTOP[c.name] && !NO_WINDOW[c.name]).map((c) => c.name);
 

@@ -122,7 +122,7 @@ public sealed partial class FlightSession
     {
         if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id || Run is not { Held: true } run || !StartsKnown || !StartGate().Skipped)
             return CommandResult.NothingHeld;
-        run.PressedAt = now;
+        (run.PressedAt, run.Pressed) = (now, true);
         LetGo(run, now, elapsed);
         return CommandResult.Ok;
     }

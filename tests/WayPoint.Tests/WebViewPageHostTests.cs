@@ -234,6 +234,27 @@ public sealed class WebViewPageHostTests : IDisposable
     }
 
     [RuntimeTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_window_that_only_tells_something_is_shown_without_the_front_and_a_press_brings_it(bool onTop)
+    {
+        await using var pages = await LocalPages.Start();
+        using var host = Host_();
+        (host.MayShow, host.OnTop) = (() => true, () => onTop);
+        var window = (WebViewPageHost.Window)Open(host, pages);
+        await Js(window, "1");
+        var activated = 0;
+        _ui.Run(() => { ((Form)Control.FromHandle(window.Handle)!).Activated += (_, _) => activated++; return 0; });
+        window.ShowBehind();
+        await DesktopRig.Until(() => _ui.Run(() => window.Visible), "shown");
+        Assert.Equal((0, onTop), (_ui.Run(() => activated), DesktopRig.Topmost(_ui.Run(() => window.Handle))));
+        window.Hide();
+        await DesktopRig.Until(() => !_ui.Run(() => window.Visible), "hidden");
+        window.Front();
+        await DesktopRig.Until(() => _ui.Run(() => window.Visible && activated > 0), "brought to the front");
+    }
+
+    [RuntimeTheory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task A_window_hidden_on_a_screen_that_has_gone_is_shown_on_one_there_is(bool snapped)

@@ -97,6 +97,25 @@ public sealed class OwnTestWindow : IDisposable
     }
 }
 
+/// <summary>
+/// A copy of the test program in a folder of a test's own, for its modes without a window ("told", "tray"): no window test sees or
+/// waits for it. The folder's name holds spaces, and the part before the first one names a file as well.
+/// </summary>
+internal static class QuietTestProgram
+{
+    public static string In(string folder)
+    {
+        var home = Directory.CreateDirectory(Path.Combine(folder, "Example Tools & more")).FullName;
+        foreach (var part in new[] { ".dll", ".runtimeconfig.json" })
+            File.Copy(Path.Combine(AppContext.BaseDirectory, OwnTestWindow.Built + part), Path.Combine(home, OwnTestWindow.Built + part));
+        File.WriteAllText(Path.Combine(home, "quiet"), "");
+        File.WriteAllText(Path.Combine(folder, "Example.exe"), "not the one");
+        var exe = Path.Combine(home, OwnTestWindow.NewName() + ".exe");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, OwnTestWindow.Built + ".exe"), exe);
+        return exe;
+    }
+}
+
 /// <summary>The copy itself: its own name, its guard, and what is left of it.</summary>
 [Collection(WindowsProgramTests.Name)]
 public sealed class OwnTestWindowTests

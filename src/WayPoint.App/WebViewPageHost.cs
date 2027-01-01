@@ -142,6 +142,15 @@ public sealed class WebViewPageHost : IPageWindowHost
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
 
+    private const int ExtendedStyle = -20, OnTopStyle = 8;
+    private const uint SamePlace = 0x1 | 0x2, NotActive = 0x10;
+
+    [DllImport("user32.dll")]
+    private static extern int GetWindowLong(IntPtr window, int index);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+
     [DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int key);
 
@@ -168,7 +177,7 @@ public sealed class WebViewPageHost : IPageWindowHost
         private readonly WebViewPageHost _host;
         private readonly PageRequest _request;
         private readonly Action<PageEnd> _ended;
-        private Form? _form;
+        private PageForm? _form;
         private CoreWebView2Controller? _controller;
         private CoreWebView2? _core;
         private System.Windows.Forms.Timer? _timer;
@@ -198,6 +207,8 @@ public sealed class WebViewPageHost : IPageWindowHost
         internal volatile bool Closed;
         /// <summary>Whether it is to be on the screen, which <see cref="MayShow"/> still has to allow.</summary>
         private volatile bool _shown;
+        /// <summary>It came by itself and only tells something: put on the screen, now or later, it does not take the front.</summary>
+        private volatile bool _behind;
         private volatile string? _name;
 
         internal Window(WebViewPageHost host, PageRequest request, Action<PageEnd> ended) =>
@@ -474,9 +485,12 @@ public sealed class WebViewPageHost : IPageWindowHost
             }
             // Not before the browser is up: a form shown early takes the focus and a taskbar entry for nothing.
             if (_controller is null) return;
-            var shown = form.Visible;
+            var (shown, behind) = (form.Visible, _behind);
             if (!shown)
             {
+                form.Behind = behind;
+                // Windows activates one that is shown maximised, whatever it is told.
+                if (behind) form.WindowState = FormWindowState.Normal;
                 form.Show();
                 Interlocked.Increment(ref _host._shows);
             }
@@ -495,17 +509,22 @@ public sealed class WebViewPageHost : IPageWindowHost
             // A window behind wayPoint kept on top would never be seen. Set on the shown window: Windows drops it on a
             // window that was never shown.
             var top = _host.OnTop();
-            if (form.TopMost != top) form.TopMost = top;
+            if (behind)
+            {
+                // TopMost would activate it.
+                if ((GetWindowLong(form.Handle, ExtendedStyle) & OnTopStyle) != 0 != top) SetWindowPos(form.Handle, top ? -1 : -2, 0, 0, 0, 0, SamePlace | NotActive);
+            }
+            else if (form.TopMost != top) form.TopMost = top;
             if (front || !shown)
             {
-                if (form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;
+                if (!behind && form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;
                 // Its screen may have gone while it was hidden.
                 if (!WindowPlace.OnAScreen(form.Bounds, form.DeviceDpi))
                 {
                     var work = Screen.PrimaryScreen!.WorkingArea;
                     form.Location = new(work.X + (work.Width - form.Width) / 2, work.Y + (work.Height - form.Height) / 2);
                 }
-                form.Activate();
+                if (!behind) form.Activate();
             }
         }
 
@@ -607,15 +626,21 @@ public sealed class WebViewPageHost : IPageWindowHost
             catch (Exception x) when (x is InvalidOperationException or COMException) { }
         });
 
+        public void ShowBehind()
+        {
+            if (!_shown) (_behind, _shown) = (true, true);
+            _host._post?.Invoke(() => Follow(front: false));
+        }
+
         public void Front()
         {
-            _shown = true;
+            (_behind, _shown) = (false, true);
             _host._post?.Invoke(() => Follow(front: true));
         }
 
         public void Again()
         {
-            _shown = true;
+            (_behind, _shown) = (false, true);
             _host._post?.Invoke(() =>
             {
                 Follow(front: true);
@@ -647,15 +672,21 @@ public sealed class WebViewPageHost : IPageWindowHost
         /// The page window's frame: the wayPoint diamond as its icon, as wayPoint's own window has, and a title that says what
         /// it is for. The icon goes with the form.
         /// </summary>
-        internal static Form NewForm(string title)
+        internal static PageForm NewForm(string title)
         {
             var icon = TrayIcon.Draw();
-            var form = new Form
+            var form = new PageForm
             {
                 Text = title, Icon = icon, Size = new Size(1100, 820), StartPosition = FormStartPosition.CenterScreen, ShowInTaskbar = true,
             };
             form.Disposed += (_, _) => icon.Dispose();
             return form;
+        }
+
+        internal sealed class PageForm : Form
+        {
+            public bool Behind;
+            protected override bool ShowWithoutActivation => Behind;
         }
 
         internal void Release()

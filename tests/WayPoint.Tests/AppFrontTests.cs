@@ -25,5 +25,6 @@ public sealed class AppFrontTests
         var front = new WindowsAppFront(_ => "Pegasus", starter, _ => FrontPresence.None);
         Assert.Equal(FrontResult.Started, await front.BringAsync(ProgramId.Pegasus, CancellationToken.None));
         Assert.Equal([ProgramId.Pegasus], starter.Asked);
+        Assert.Empty(starter.Behind);
     }
 }

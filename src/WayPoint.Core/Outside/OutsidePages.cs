@@ -56,7 +56,7 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
     {
         private readonly object _gate = new();
         private IPageWindow? _window;
-        private bool _front, _closed;
+        private bool _front, _behind, _closed;
         private string? _name;
 
         public void Begin(TimeSpan wait, Func<IPageWindow> open)
@@ -76,6 +76,7 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
                 if (_name is not null) window.Name(_name);
                 if (_closed) window.Close();
                 else if (_front) window.Front();
+                else if (_behind) window.ShowBehind();
             }
         }
 
@@ -105,9 +106,15 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
             Window?.Again();
         }
 
+        public void ShowBehind()
+        {
+            lock (_gate) _behind = true;
+            Window?.ShowBehind();
+        }
+
         public void Hide()
         {
-            lock (_gate) _front = false;
+            lock (_gate) (_front, _behind) = (false, false);
             Window?.Hide();
         }
 
