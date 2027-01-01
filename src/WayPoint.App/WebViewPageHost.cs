@@ -198,6 +198,7 @@ public sealed class WebViewPageHost : IPageWindowHost
         internal volatile bool Closed;
         /// <summary>Whether it is to be on the screen, which <see cref="MayShow"/> still has to allow.</summary>
         private volatile bool _shown;
+        private volatile string? _name;
 
         internal Window(WebViewPageHost host, PageRequest request, Action<PageEnd> ended) =>
             (_host, _request, _ended) = (host, request, ended);
@@ -216,7 +217,7 @@ public sealed class WebViewPageHost : IPageWindowHost
                 WindowsThread.Here(_host._log);
                 CoreWebView2Environment.GetAvailableBrowserVersionString();
                 Directory.CreateDirectory(_host.ProfileFolder);
-                _form = NewForm(_request.Title);
+                _form = NewForm(_name ?? _request.Title);
                 UnseenWindows.Apply(_form);
                 _ = _form.Handle;
                 // Watched from the start: the window can be closed while the browser is still coming up.
@@ -627,6 +628,12 @@ public sealed class WebViewPageHost : IPageWindowHost
         {
             _shown = false;
             _host._post?.Invoke(() => Follow(front: false));
+        }
+
+        public void Name(string? title)
+        {
+            _name = title;
+            _host._post?.Invoke(() => { if (_form is { IsDisposed: false } form) form.Text = _name ?? _request.Title; });
         }
 
         public void Close()

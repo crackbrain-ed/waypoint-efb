@@ -49,7 +49,7 @@ export function useEventsPage({ told, lost, actions, still }: Pick<PageProps, 't
   const flight = flightOpen ? flightNow(told, screenStage(told)) : across?.flight ?? null, home = held?.open?.listCode ?? held?.from ?? null;
   const served = servedAirports(held?.flights ?? [], home, offer?.flown ?? [], offer?.plan ?? null);
   const now = view && eventsPage({
-    s: told, view, flight, served, airline, connected, reads: may, flightOpen, signedIn, refused: from.refused, waits: from.waits, networkReading: from.networkReading, all, picked: across?.airport ?? null, infoOf, silent: lost || from.failed || from.retrying,
+    s: told, view, flight, served, airline, connected, reads: may, flightOpen, signedIn, refused: from.refused, waits: from.waits, networkReading: from.networkReading, notices: held?.notices, all, picked: across?.airport ?? null, infoOf, silent: lost || from.failed || from.retrying,
   });
   // What is drawn stays the same until something of it changes: a snapshot comes every second.
   const kept = useRef(now), key = JSON.stringify(now), was = useRef(key);
@@ -61,7 +61,7 @@ export function useEventsPage({ told, lost, actions, still }: Pick<PageProps, 't
   const refused = (e: Error) => from.refuse('airline', e);
   const presses: Record<EventsLink['does'], (link: EventsLink) => void> = {
     connect: ({ plugin }) => go('settings', { plugin }), plugin: ({ plugin }) => go('settings', { plugin, switched: true }), flows: () => go('flows'), read: () => from.readAirline(true), again: () => from.readAirline(true), network: from.readNetwork, load: from.again,
-    signIn: () => { done(press('fly.signIn', { site: SITE.airline })).catch(refused); }, open: () => { done(press('fly.airline.open')).catch(refused); }, window: () => { done(press('fly.lists.show')).catch(refused); },
+    signIn: () => { done(press('fly.signIn', { site: SITE.airline })).catch(refused); }, open: () => { done(press('fly.airline.open')).catch(refused); }, window: () => { done(press('fly.lists.show')).catch(refused); }, notices: () => { done(press('fly.notices')).catch(refused); },
   };
   const onPress = (link: EventsLink) => presses[link.does](link), onOpen = (row: EventsRow) => void outside('evt.site', { page: row.page });
   return {

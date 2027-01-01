@@ -16,7 +16,6 @@ export const TOUCH_METHOD = "Rate, pitch and bank are the sim's values at main w
 export const UNCHANGED = "wayPoint isn't answering. Nothing was changed.";
 /** Why the airline's site was not read, by how the reading ended. */
 export const SITE_UNREAD: Partial<Record<ListsAt, string>> = {
-  noticesFirst: "wayPoint doesn't know this page of {airline}.",
   noAnswer: "{airline} didn't answer.", noWindow: "wayPoint can't open its own window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.",
 };
 /** What the airline's site wants read before it goes on. `n`: absent when not known. */

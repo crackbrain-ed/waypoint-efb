@@ -374,6 +374,7 @@ test('the outcome of a switch never goes unsaid, and "Open the window" is there 
   plain.end();
   const says = {
     unreadable: 'Your airlines were not read, so wayPoint pressed nothing.', signedOut: "You're signed out of vAMSYS, so wayPoint pressed nothing. Sign in in the window.",
+    bookingUnknown: "wayPoint doesn't know if a booking is open in vAMSYS. It did not switch your airline.",
     chooseInWindow: 'vAMSYS asks which airline. Choose it in the window.', notPressed: 'wayPoint could not make the press in vAMSYS. Nothing was pressed.',
   };
   for (const [at, words] of Object.entries(says)) for (const other of [false, true]) {

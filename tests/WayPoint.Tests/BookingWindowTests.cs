@@ -17,6 +17,8 @@ public sealed class BookingWindowTests
         public int Fronts, Agains, Hides, Clicks, Acts, Goes;
         public readonly List<string> Commands = [];
         public bool Closed;
+        public string? Called;
+        public void Name(string? title) => Called = title;
 
         /// <summary>Whether the page clicks, and what happens while it answers.</summary>
         public bool Does = true;
@@ -408,6 +410,7 @@ public sealed class BookingWindowTests
         (window.Address, window.Look) = (new("https://airline.example/phoenix/notams"), window.Look with { Notices = new(true, true, 2) });
         await Look(5);
         Assert.Equal((BookingAt.NoticesFirst, 2), (_told.Last!.At, _told.Last.Notices));
+        Assert.Equal("NOTAMs at vAMSYS · wayPoint", window.Called);
         // The pilot's button: the same window, and no other.
         _window.Book(Job());
         (window.Address, window.Look) = (new("https://airline.example/phoenix/notams/12"), window.Look with { Notices = null });
@@ -431,9 +434,10 @@ public sealed class BookingWindowTests
         Routes(blank with { Notices = new(true, false, 2) });
         await Look(1);
         Assert.Equal((BookingAt.NoticesFirst, 2), (_told.Last!.At, _told.Last.Notices));
+        Assert.NotNull(_pages.Last.Called);
         Routes(blank);
         await Look(1);
-        Assert.Equal(BookingAt.Yours, _told.Steps[^1]);
+        Assert.Equal((BookingAt.Yours, null), (_told.Steps[^1], _pages.Last.Called));
         _pages.Last.Request.Hidden!();
         Assert.Equal(BookingAt.Closed, _told.Steps[^1]);
         Assert.Equal((0, 0), (_pages.Last.Acts, _pages.Last.Goes));

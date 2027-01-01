@@ -4,6 +4,7 @@
   "POST /api/airline/events/read",
   "POST /api/airline/jumpseat",
   "GET /api/airline/lists",
+  "POST /api/airline/notices",
   "POST /api/airline/open",
   "POST /api/airline/read",
   "POST /api/airline/show",

@@ -618,7 +618,7 @@ export type AirlineSwitchAt = 'working' | 'done' | 'already' | 'bookingOpen' | '
  */
 export interface AirlineIdentity {
   name: string | null; from: 'select' | 'operator' | null; choices: number | null;
-  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null; /** Notices stood before the list: nobody looked for an open booking. */ bookingNotLooked?: true }; changed?: boolean;
+  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null; /** Notices stood before the list: nobody looked for an open booking. */ bookingNotLooked?: true; /** With it: the airline left; absent when not known. */ left?: string }; changed?: boolean;
 }
 export interface AirlineLists {
   airline?: AirlineIdentity;

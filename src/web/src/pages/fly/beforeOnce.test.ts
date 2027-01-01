@@ -2,6 +2,7 @@
 // sentence is said once, one button is filled, a button that is named is there, and nothing reads the airline again that the core would refuse.
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
+import { OPEN_NOTICES } from '../../phrases.ts';
 import type { AirlineLists, JumpseatAt, ListsAt } from '../../state.ts';
 import { LONGEST, airlineLists, before, beforeViews, jumpsTo, limited, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { openBefore as openPage } from '../../testing/openBefore.ts';
@@ -61,7 +62,11 @@ async function through() {
     const filled = buttons().filter((e) => !/wl-button--(quiet|link)/.test(e.className));
     if (filled.length > 1) once.push(`${name}: filled ${filled.map(said).join(', ')}`);
     // What is pressed at the airline or the planner is said to be there.
-    for (const [, label] of text.matchAll(/\b[Pp]ress (Read \w+ again|Open \w+|Jumpseat to (?:another airport|[A-Z]{4})|[A-Z]\w+)\b(?! (?:once )?there)/g)) { named++; if (!there.includes(label)) once.push(`${name}: names ${label}, has ${there.join(', ')}`); }
+    for (const [, label] of text.matchAll(/\b[Pp]ress (Read \w+ again|Open \w+|Jumpseat to (?:another airport|[A-Z]{4})|[A-Z]\w+)\b(?! (?:once )?there)/g)) {
+      named++;
+      // Dispatch gives its place to the NOTAMs, and stands there again once they are read.
+      if (!there.includes(label) && !(label === 'Dispatch' && there.includes(OPEN_NOTICES))) once.push(`${name}: names ${label}, has ${there.join(', ')}`);
+    }
 
     const jump = snapshot.jumpseat?.at, fleet = snapshot.offer?.kept?.row ? lists!.fleet?.at : undefined;
     const no = lists!.at === 'limited' || lists!.at === 'notInUse' || asks.includes(lists!.at) || asks.includes(fleet) || snapshot.sessions?.vamsys === 'signedOut' || asks.includes(jump) || jump === 'working';
