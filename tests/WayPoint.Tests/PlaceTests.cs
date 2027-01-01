@@ -81,13 +81,15 @@ public class PlaceTests
     [Fact]
     public void Lines_only_crossed_are_never_shown()
     {
-        var (hold, seen) = (PlaceHold.Empty, new List<string>());
+        var (hold, seen) = (PlaceHold.Empty, new List<(string Name, double At)>());
         foreach (var (at, sample) in Flown.Track)
         {
-            hold = hold.Next(T0.AddSeconds(at), PlaceFinder.Find([Flown.Map], sample));
-            if (hold.Shown?.Name is { } name && seen.LastOrDefault() != name) seen.Add(name);
+            hold = hold.Next(T0.AddSeconds(at), PlaceFinder.Find([Flown.Map], sample), [Flown.Map], sample);
+            if (hold.Shown?.Name is { } name && seen.LastOrDefault().Name != name) seen.Add((name, at));
         }
-        Assert.Equal(["Parking 25", "Taxiway J", "Taxiway B", "Runway 09", "Taxiway E", "Taxiway H", "Taxiway K", "Stand 4"], seen);
+        Assert.Equal(["Parking 25", "Taxiway J", "Taxiway B", "Runway 09", "Taxiway E", "Taxiway H", "Taxiway K", "Stand 4"], seen.Select(s => s.Name));
+        // First read at 318, 463 and 528.
+        Assert.Equal([321, 464, 529], seen.Where(s => s.Name is "Taxiway B" or "Taxiway H" or "Taxiway K").Select(s => s.At));
     }
 
     [Fact]
@@ -330,6 +332,101 @@ public class PlaceTests
         var hold = PlaceHold.Empty.Next(T0, place).Next(T0.AddSeconds(2), place).Next(T0.AddSeconds(1), place);
         Assert.Null(hold.Next(T0.AddSeconds(3), place).Shown);
         Assert.Equal(place, hold.Next(T0.AddSeconds(3), place).Next(T0.AddSeconds(4), place).Shown);
+    }
+
+    // ---- from one taxiway to another
+
+    /// <summary>J runs east to 0, a curve of R leaves it at -30 for the north, and what goes on east from 0 has the sign asked for.</summary>
+    private static AirportMap Junction(string onward, bool curve = true) => Map(
+        points: [new(-200, 0), new(0, 0), new(300, 0), new(-30, 0), new(-15, 4), new(-4, 15), new(0, 30), new(0, 300), new(0, -200)],
+        paths: [new(1, 30, 0, 1, 1), new(1, 30, 1, 2, 3), new(1, 23, 8, 7, 2), .. curve ? new TaxiPath[] { new(1, 23, 3, 4, 2), new(1, 23, 4, 5, 2), new(1, 23, 5, 6, 2) } : []],
+        names: ["", "J", "R", onward]);
+
+    /// <summary>Second by second from -100, 2 m beside the line; turning, round the curve to the north.</summary>
+    private static IEnumerable<(int T, Place? Read, Place? Shown)> Roll(AirportMap map, double kt, double phase, bool turns)
+    {
+        var hold = PlaceHold.Empty;
+        for (var t = 0; (t + phase) * kt * 0.5144 < 200; t++)
+        {
+            var (gone, arc) = ((t + phase) * kt * 0.5144 - 100, 30 * Math.PI / 2);
+            var turned = turns ? Math.Clamp((gone + 30) / arc, 0, 1) * Math.PI / 2 : 0;
+            var sample = (!turns || gone < -30 ? At(gone, 2) : gone + 30 < arc ? At(-30 + 30 * Math.Sin(turned), 30 - 30 * Math.Cos(turned)) : At(0, gone + 60 - arc))
+                with { HeadingTrueDeg = 90 - turned * 180 / Math.PI, GroundSpeedKt = kt };
+            var read = PlaceFinder.Find([map], sample);
+            hold = hold.Next(T0.AddSeconds(t), read, [map], sample);
+            yield return (t, read, hold.Shown);
+        }
+    }
+
+    [Theory]
+    [InlineData(5, false)]
+    [InlineData(15, false)]
+    [InlineData(15, true)]
+    [InlineData(25, true)]
+    public void Straight_across_another_taxiway_or_past_its_curve_the_name_stays(double kt, bool curve)
+    {
+        var crossed = 0;
+        for (var phase = 0.0; phase < 1; phase += 0.1)
+        {
+            var way = Roll(Junction("J", curve), kt, phase, turns: false).ToList();
+            crossed = Math.Max(crossed, way.Count(w => w.Read?.Name == "Taxiway R"));
+            Assert.All(way.SkipWhile(w => w.Shown is null), w => Assert.Equal("Taxiway J", w.Shown?.Name));
+        }
+        Assert.InRange(crossed, curve ? 2 : 1, 3);
+    }
+
+    /// <summary>J itself bends to the north, drawn in straight pieces of 30 degrees, and R crosses the middle of the bend at 15 degrees to it.</summary>
+    [Theory, InlineData(10), InlineData(25)]
+    public void Across_another_taxiway_in_a_bend_the_name_stays(double kt)
+    {
+        foreach (var run in new[] { 30, 60 })
+        {
+            var bend = Enumerable.Range(0, 4).Select(i => i * Math.PI / 6).Select(a => new TaxiPoint(-30 + 30 * Math.Sin(a), 30 - 30 * Math.Cos(a)));
+            var (sin, cos) = Math.SinCos(run * Math.PI / 180);
+            var (east, north) = (-30 + 30 * Math.Sin(Math.PI / 4), 30 - 30 * Math.Cos(Math.PI / 4));
+            TaxiPoint[] points = [new(-200, 0), .. bend, new(0, 300), new(east - 200 * sin, north - 200 * cos), new(east + 200 * sin, north + 200 * cos)];
+            var map = Map(points: points, names: ["", "J", "R"],
+                paths: [.. Enumerable.Range(0, points.Length - 3).Select(i => new TaxiPath(1, 30, i, i + 1, 1)), new(1, 23, points.Length - 2, points.Length - 1, 2)]);
+            for (var phase = 0.0; phase < 1; phase += 0.1)
+                Assert.All(Roll(map, kt, phase, turns: true).SkipWhile(w => w.Shown is null), w => Assert.Equal("Taxiway J", w.Shown?.Name));
+        }
+    }
+
+    [Theory]
+    [InlineData("J", true, "Taxiway R")]
+    [InlineData("K", false, "Taxiway K")]
+    [InlineData("33", false, null)]
+    public void The_taxiway_turned_or_rolled_onto_shows_within_2_s_and_the_one_before_goes(string onward, bool turns, string? name)
+    {
+        for (var phase = 0.0; phase < 1; phase += 0.1)
+        {
+            var way = Roll(Junction(onward, curve: turns), 15, phase, turns).ToList();
+            var last = way.Last(w => w.Read?.Name == "Taxiway J").T;
+            Assert.Equal("Taxiway J", way.Single(w => w.T == last).Shown?.Name);
+            Assert.All(way.Where(w => w.T > last + 4), w => Assert.Equal(new(PlaceKind.Taxiway, name, "XEXA"), w.Shown));
+            var first = way.First(w => w.T > last && w.Read == new Place(PlaceKind.Taxiway, name, "XEXA")).T;
+            Assert.InRange(way.First(w => w.Shown == new Place(PlaceKind.Taxiway, name, "XEXA")).T - first, 1, 2);
+        }
+    }
+
+    [Theory, InlineData(PlaceKind.Runway), InlineData(PlaceKind.Stand), InlineData(PlaceKind.None)]
+    public void Into_and_out_of_a_runway_a_stand_or_nothing_it_takes_3_s_as_before(PlaceKind kind)
+    {
+        Place j = new(PlaceKind.Taxiway, "Taxiway J", "XEXA"), k = j with { Name = "Taxiway K" }, other = new(kind, null, "XEXA");
+        var (map, along) = (Junction("K"), At(100, 0) with { HeadingTrueDeg = 90 });
+        string Shown(params Place[] read)
+        {
+            var (hold, seen) = (PlaceHold.Empty, "");
+            foreach (var (t, place) in read.Index())
+            {
+                hold = hold.Next(T0.AddSeconds(t), place, [map], along);
+                seen += hold.Shown == j ? "J" : hold.Shown == k ? "K" : hold.Shown == other ? "o" : "-";
+            }
+            return seen;
+        }
+        Assert.Equal("---JJJJooooK", Shown(j, j, j, j, other, other, other, other, k, k, k, k));
+        Assert.Equal("---JJJJJK", Shown(j, j, j, j, other, k, k, k, k));
+        Assert.Equal("---JJK", Shown(j, j, j, j, k, k));
     }
 
     // ---- invented airports, in metres from the reference
