@@ -268,6 +268,7 @@ public sealed partial class PlanFlow
             BookingAt.NoRuntime when step.NoPart => $"wayPoint can't book in {_site.Name} now. {BookInBrowser}",
             BookingAt.NoRuntime => $"{Core.Words.NoWindow} {BookInBrowser}",
             BookingAt.Limited when step.Again is not null => step.Shown!,
+            BookingAt.Limited when step.GaveUp => $"{step.Shown} Press {BookingAgainWords}, or book in your browser.",
             BookingAt.Limited => $"{step.Shown} {BookingAgainWords} then, or book in your browser.",
             BookingAt.NotRecorded => $"wayPoint can't save the flight, so it did not press.{again}",
             BookingAt.Moved => "An engine ran or the aircraft moved, so wayPoint does not book this flight.",

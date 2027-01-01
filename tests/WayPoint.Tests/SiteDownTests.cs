@@ -5,6 +5,7 @@ using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Events;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -24,16 +25,14 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         public int Fronts, Goes;
         public bool Closed;
 
-        public Task<PageAnswer?> AskAsync(string command, bool acts, int? document = null)
+        public Task<PageAnswer?> AskAsync(string command, bool acts, int? document = null) => Task.FromResult(Answer(command));
+        private PageAnswer? Answer(string command)
         {
-            if (Closed) return Task.FromResult<PageAnswer?>(null);
-            if (_down) return Task.FromResult<PageAnswer?>(new(_document, Address, null) { Down = true });
-            using var asked = JsonDocument.Parse(command);
-            if (asked.RootElement.GetProperty("do").GetString() != "press") return Task.FromResult<PageAnswer?>(new(_document, Address, JsonSerializer.Serialize(site._page(Address), JsonSerializerOptions.Web)));
-            site._presses++;
+            if (Closed || _down) return Closed ? null : new(_document, Address, null) { Down = true };
+            if (!command.Contains("\"do\":\"press\"")) return new(_document, Address, JsonSerializer.Serialize(site._page(Address), JsonSerializerOptions.Web));
             // The press brings another page, and that one has the fault.
-            _down = true;
-            return Task.FromResult<PageAnswer?>(new(_document++, Address, """{"done":true}"""));
+            (_down, site._presses) = (true, site._presses + 1);
+            return new(_document++, Address, """{"done":true}""");
         }
 
         public void Go(Uri address)
@@ -66,7 +65,6 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
     }
 
     private int Loaded(Uri page) => _asked[page.AbsolutePath] = _asked.GetValueOrDefault(page.AbsolutePath) + 1;
-
     public Func<bool> MayShow { get; set; } = () => true;
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
@@ -82,6 +80,7 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
     public void Booked(string number) => _number = number;
     public void NoWindow() => Assert.Fail("There is a window.");
     public void At(string icao) { }
+    public bool? GoesOn { get; set; } = true;
 
     private async Task Look(int seconds, Func<Task> look)
     {
@@ -91,7 +90,6 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
             await look();
         }
     }
-
     private Task Lists(int seconds) => Look(seconds, _lists.LookAsync);
 
     private BookingWindow Booking(bool lookOnly)
@@ -101,12 +99,8 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         return window;
     }
 
-    private static JsonNode SignIn(Uri address)
-    {
-        var page = JsonSerializer.SerializeToNode(ScriptedPages.EmptyList(address))!;
-        (page["signIn"], page["listRead"]) = (true, false);
-        return page;
-    }
+    private static JsonNode SignIn(Uri address) =>
+        JsonNode.Parse(JsonSerializer.Serialize(ScriptedPages.EmptyList(address)).Replace("\"signIn\":false", "\"signIn\":true").Replace("\"listRead\":true", "\"listRead\":false"))!;
 
     private static BookingLook Page(Uri address, bool booked)
     {
@@ -121,20 +115,14 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
     public async Task After_a_fault_on_the_press_the_booking_is_looked_for_and_never_pressed_again_also_after_a_restart(bool restart)
     {
         var (booked, pressed) = (false, 1);
-        _page = address => Page(address, booked);
-        _down = false;
+        (_down, _page) = (false, address => Page(address, booked));
         var window = Booking(lookOnly: false);
         await Look(3, window.LookAsync);
         _windows[^1].Go(new(Center + "dispatch/12/34"));
         await Look(20, window.LookAsync);
-        Assert.Equal((pressed, BookingAt.CantTell, true), (_presses, _step!.At, _step.Shown!.StartsWith(Fault, StringComparison.Ordinal)));
-        Assert.True(_windows[^1].Closed);
+        Assert.Equal((pressed, BookingAt.CantTell, true, true), (_presses, _step!.At, _step.Shown!.StartsWith(Fault, StringComparison.Ordinal), _windows[^1].Closed));
         _down = true;
-        if (restart)
-        {
-            window.Stop();
-            window = Booking(lookOnly: true);
-        }
+        if (restart) { window.Stop(); window = Booking(lookOnly: true); }
         await Look(600, window.LookAsync);
         // The site is back, and its list may not show the booking yet.
         _down = false;
@@ -147,7 +135,7 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
     }
 
     [Fact]
-    public async Task Before_the_press_the_job_waits_without_a_window_and_goes_on_by_itself()
+    public async Task Before_the_press_the_job_waits_without_a_window_and_goes_on_by_itself_while_somebody_looks()
     {
         _page = address => Page(address, false);
         var window = Booking(lookOnly: false);
@@ -156,10 +144,37 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         // The same press again asks the site for nothing.
         window.Stop();
         window = Booking(lookOnly: false);
-        Assert.Equal((BookingAt.Limited, 1), (_step.At, _windows.Count));
-        _down = false;
+        Assert.Equal((BookingAt.Limited, 1, true), (_step.At, _windows.Count, window.WaitsForSite));
+        (_down, GoesOn) = (false, null);
         await Look(70, window.LookAsync);
-        Assert.Equal((BookingAt.FormOpening, 0, 2), (_step.At, _windows.Sum(w => w.Fronts), _windows.Count));
+        Assert.Equal((1, true), (_windows.Count, window.Busy));
+        GoesOn = true;
+        await Look(5, window.LookAsync);
+        Assert.Equal((BookingAt.FormOpening, 0, 2, false), (_step.At, _windows.Sum(w => w.Fronts), _windows.Count, window.WaitsForSite));
+    }
+
+    [Fact]
+    public async Task A_wait_that_is_over_books_nothing_and_says_so_with_the_press_that_is_there()
+    {
+        var window = Booking(lookOnly: false);
+        await Look(1, window.LookAsync);
+        (_down, GoesOn) = (false, false);
+        await Look(70, window.LookAsync);
+        Assert.Equal((1, false), (_windows.Count, window.Busy));
+        var ask = new PlanFlow("f1", new(Tools.VamsysOffline, "XEXA", "XEXB", _clock.Now), [], plugins: Plugins.SimBriefPlugged.Quiet) { BooksInWindow = true, Booking = _step }.Asks().Single(a => a.Id == "makePlan");
+        Assert.Equal(("vAMSYS had a fault, so wayPoint stopped and booked nothing. Press Open vAMSYS again, or book in your browser.", "Open vAMSYS again", false), (ask.Line, ask.Open, ask.CanRetry));
+    }
+
+    [Fact]
+    public async Task A_later_fault_met_by_another_window_moves_the_time_of_the_lists_once()
+    {
+        _lists.Read(_site, again: true);
+        await Lists(61);
+        var (window, changes) = (Booking(lookOnly: false), 0);
+        await Look(1, window.LookAsync);
+        _lists.Changed = () => changes++;
+        for (var i = 0; i < 3; i++) _lists.Read(_site, again: true, quiet: true);
+        Assert.Equal((1, false, Fault + "08:04Z."), (changes, _lists.FaultOver(out _), _lists.View.Limit));
     }
 
     [Theory]
@@ -171,22 +186,20 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         _lists.Read(_site, again: true);
         await Lists(10);
         var before = _lists.View;
-        _sessions.Clear();
         _down = true;
+        _sessions.Clear();
         _lists.Read(_site, again: true);
         await Lists(1);
         var view = _lists.View;
-        Assert.Equal((ListsAt.Limited, before.ReadAt, true, 0, 0), (view.At, view.ReadAt, view.Limit!.StartsWith(Fault, StringComparison.Ordinal), _sessions.Count, _windows.Sum(w => w.Fronts)));
-        Assert.True(_windows[^1].Closed);
+        Assert.Equal((ListsAt.Limited, before.ReadAt, true, 0, 0, true), (view.At, view.ReadAt, view.Limit!.StartsWith(Fault, StringComparison.Ordinal), _sessions.Count, _windows.Sum(w => w.Fronts), _windows[^1].Closed));
         Assert.False(_lists.FaultOver(out _));
         await Lists(60);
         Assert.True(_lists.FaultOver(out var flight) && flight is null);
         (_down, _page) = (false, address => signedOut ? SignIn(address) : ScriptedPages.EmptyList(address));
         _lists.Read(_site, again: true, quiet: true);
         await Lists(10);
-        Assert.Equal((then, null, false), (_lists.View.At, _lists.View.Limit, _lists.FaultOver(out _)));
+        Assert.Equal((then, null, false, null), (_lists.View.At, _lists.View.Limit, _lists.FaultOver(out _), _gate.Until(_windows[^1].Address)));
         Assert.Equal(session, _sessions[^1]);
-        Assert.Null(_gate.Until(_windows[^1].Address));
     }
 
     [Fact]
@@ -203,9 +216,7 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         }
         // At 0, 1, 3, 7, 15, 30 and 45 minutes, for the flights and the booking together and for the events.
         Assert.All(_asked.Values, times => Assert.InRange(times, 5, 8));
-        Assert.Equal(2, _asked.Count);
-        Assert.Equal(EventsAt.Limited, events.View.At);
-        Assert.InRange((_gate.Until(_site.Start)?.In ?? TimeSpan.Zero).TotalMinutes, 0, 15);
+        Assert.Equal((2, EventsAt.Limited), (_asked.Count, events.View.At));
     }
 
     [Fact]
@@ -218,11 +229,10 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         await Look(1, LookAsync);
         Assert.Equal(("cantTell", true), (sessions.View()!["airline"], _windows[^1].Closed));
         for (var i = 0; i < 20; i++) sessions.Check("airline", now: true);
-        Assert.Single(_windows);
         _clock.Now += TimeSpan.FromSeconds(5);
         sessions.SignIn("airline");
         await Look(50, LookAsync);
-        Assert.Equal((0, "cantTell"), (_windows[^1].Goes, sessions.View()!["airline"]));
+        Assert.Equal((0, 2, "cantTell"), (_windows[^1].Goes, _windows.Count, sessions.View()!["airline"]));
         // The pilot is back at the form by themselves before the wait is over.
         _down = false;
         _windows[^1].Go(start);

@@ -45,14 +45,12 @@ public sealed record PageAnswer(int Document, Uri Address, string? Json)
 /// <summary>For a window the pilot sees: once the wait is over its start is opened anew, and only from the error page that still stands there.</summary>
 public sealed class ErrorPage
 {
-    private int _document;
-    private DateTimeOffset _until;
-    private bool _left;
+    private (int Document, DateTimeOffset Until, bool Left) _seen;
 
     public bool Over(PageAnswer down, DateTimeOffset now)
     {
-        if (down.Document != _document) (_document, _until, _left) = (down.Document, down.Again ?? now + Outside.OutsidePages.FirstWait, false);
-        return !_left && now >= _until && (_left = true);
+        if (down.Document != _seen.Document) _seen = (down.Document, down.Again ?? now + Outside.OutsidePages.FirstWait, false);
+        return !_seen.Left && now >= _seen.Until && (_seen.Left = true);
     }
 }
 

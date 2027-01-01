@@ -41,6 +41,8 @@ public interface IBookingJobTold
     bool SwitchedOn => true;
     /// <summary>This wayPoint acts. While it doesn't, nothing is done in the window, which stays as it is. Any thread.</summary>
     bool MayAct => true;
+    /// <summary>A job that may press goes on after a fault of the site. Null: not while nobody looks; false: no more. Any thread.</summary>
+    bool? GoesOn => true;
     /// <summary>The route list departs from this one airport.</summary>
     void At(string icao);
 }
@@ -66,6 +68,8 @@ public interface IBookingHandOver
     Outside.OutsideHold? Until(BookingSite site, bool onBooking) => null;
     /// <summary>A job is running.</summary>
     bool Busy => false;
+    /// <summary>That job has no window and waits for a site that is down.</summary>
+    bool WaitsForSite => false;
     /// <summary>A press or wayPoint's own way to it is under way: the window does not merely wait for the pilot.</summary>
     bool Works => Busy;
 }
@@ -102,7 +106,6 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         public BookingStep? Told;
         /// <summary>The one press, from before the session is asked for it.</summary>
         public OnePress? Press;
-        /// <summary>The page had the press, and did not say that it was not made.</summary>
         public bool MayHaveBooked;
         public bool Shown = job.ByHand || job.Show;
         public string? Page;
@@ -127,6 +130,8 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
     {
         get { lock (_gate) return _running is not null; }
     }
+
+    public bool WaitsForSite { get { lock (_gate) return _running is { Fault: not null }; } }
 
     public bool Works
     {
@@ -174,7 +179,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             _running = null;
         }
         var limited = host.Until(start);
-        var down = limited is { Why: OutsideWhy.Down } && !job.ByHand;
+        var down = limited is { Why: OutsideWhy.Down } && !job.ByHand && (job.LookOnly || job.Told.GoesOn != false);
         if (limited is not null && !down)
         {
             job.Told.Step(new(BookingAt.Limited, Shown: limited.Words));
@@ -190,8 +195,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         _ = Watch(running);
     }
 
-    /// <summary>Outside the gate: it may report the end at once.</summary>
-    /// <returns>False: the job is over.</returns>
+    /// <summary>Outside the gate: it may report the end at once. False: the job is over.</summary>
     private bool OpenWindow(Running running)
     {
         var to = running.Source.Place!;
@@ -214,11 +218,8 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
     private void SiteDown(Running running, IPageWindow window, PageAnswer down)
     {
         var now = clock.GetUtcNow();
-        if (running.Hand is not null)
-        {
-            if (running.Error.Over(down, now)) window.Go(running.Start);
-            return;
-        }
+        if (running.Hand is not null && running.Error.Over(down, now)) window.Go(running.Start);
+        if (running.Hand is not null) return;
         lock (_gate)
         {
             if (_running != running || running.Steps.Step is { Works: false, Waits: false } step && !(running.MayHaveBooked && step.At == BookingAt.CantTell)) return;
@@ -278,16 +279,18 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
     }
 
     /// <summary>The pilot closed the window: the job ends, and the site opens again only on a press.</summary>
-    private void PilotClosed(Running running)
+    private void PilotClosed(Running running) => Over(running, new(BookingAt.Closed), "closed by the pilot");
+
+    private void Over(Running running, BookingStep step, string why)
     {
         lock (_gate)
         {
             if (_running != running) return;
             End(running);
             _running = null;
-            running.Job.Told.Step(new(BookingAt.Closed));
+            running.Job.Told.Step(step);
         }
-        Note(running, "closed by the pilot");
+        Note(running, why);
     }
 
     private void Ended(Running running, PageEnd end)
@@ -337,7 +340,9 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             if (!Current(running) || (running.Hand is null && !running.Job.Told.MayAct)) return;
             if (running.Fault is { Again: { } again })
             {
-                if (clock.GetUtcNow() < again) return;
+                var goesOn = running.Job.LookOnly ? true : running.Job.Told.GoesOn;
+                if (goesOn == false) Over(running, new(BookingAt.Limited, Shown: $"{running.Source.Name} had a fault, so wayPoint stopped and booked nothing.") { GaveUp = true }, "stopped after a fault");
+                if (goesOn != true || clock.GetUtcNow() < again) return;
                 running.GoesOn();
                 if (OpenWindow(running)) Tell(running);
                 return;
@@ -347,11 +352,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             // The page was so at this time, however long the plugin takes to read it.
             var seen = clock.GetUtcNow();
             if (!Current(running)) return;
-            if (answer is { Down: true })
-            {
-                SiteDown(running, window, answer);
-                return;
-            }
+            if (answer is { Down: true }) { SiteDown(running, window, answer); return; }
             var look = await running.Source.ReadBookingAsync(answer, running.Stop.Token);
             if (!Current(running)) return;
             if (answer?.Address is { } address) Page(running, running.Paths.Shown(address));

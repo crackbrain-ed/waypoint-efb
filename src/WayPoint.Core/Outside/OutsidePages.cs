@@ -17,8 +17,7 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
 
     internal static readonly TimeSpan FirstWait = TimeSpan.FromMinutes(1), LongestWait = TimeSpan.FromMinutes(15);
 
-    /// <param name="Page">The page that had the fault.</param>
-    /// <param name="Inner">The page asked for was fine, and one opened from it was not.</param>
+    /// <param name="Inner">The page asked for was fine, and Page, opened from it, was not.</param>
     private sealed record Fault(string Page, bool Inner, int Times, DateTimeOffset Until);
 
     /// <summary>By the page wayPoint asked for, so a page that is down holds back no other one.</summary>
@@ -45,11 +44,8 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
         {
             var (key, now) = (Key(asked), clock.GetUtcNow());
             var old = _faults.GetValueOrDefault(key);
-            if (!answer.Down)
-            {
-                if (old is { Inner: false } || old?.Page == answer.Address.AbsolutePath) _faults.Remove(key);
-                return null;
-            }
+            if (!answer.Down && (old is { Inner: false } || old?.Page == answer.Address.AbsolutePath)) _faults.Remove(key);
+            if (!answer.Down) return null;
             // Another window met the same fault.
             if (old?.Until > now) return old.Until;
             var times = old is null || now - old.Until > TimeSpan.FromHours(1) ? 0 : old.Times;

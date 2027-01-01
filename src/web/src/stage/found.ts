@@ -107,7 +107,6 @@ export function foundCase(s: Snapshot, f: FormFly): BeforeCase | null {
   // The form says them by itself where it lists the flights.
   if (free && (!f.airline || (notices && f.listed))) return null;
   const [text, second] = says(row, f, now).map((x) => x && say(x)), again = ids.includes('lookAgain') && row.again && row.again > now && `wayPoint can look again at ${formatTime(row.again)}.`;
-  // Why it was not read comes with its time.
   const limit = places('limited') && f.lists.view?.limit, more = joined(second, again && (limit || again));
   const count = f.lists.view?.notices;
   return {

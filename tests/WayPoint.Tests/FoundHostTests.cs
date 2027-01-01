@@ -144,7 +144,6 @@ public sealed class FoundHostTests
     public async Task With_the_airlines_site_down_the_flight_goes_on_and_the_look_goes_on_by_itself_once_it_answers(bool waits)
     {
         await using var site = await Site.Open(booked: true);
-        site.Host.Hub.Subscribe();
         site.Pages.Down = true;
         await site.Host.Ok("/api/flights", Dispatch);
         await site.Until(s => Site.Question(s) is not null);
@@ -153,15 +152,17 @@ public sealed class FoundHostTests
         Assert.Contains("goOn", row.GetProperty("links").EnumerateArray().Select(l => l.GetString()).Append(row.GetProperty("main").GetString()));
         if (waits)
         {
-            site.Pages.Down = false;
+            (site.Pages.Down, var looks) = (false, site.Looks.Count);
             site.Pages.Clock.Advance(TimeSpan.FromMinutes(1));
+            // A turn of the worker, and nobody has wayPoint on a screen.
+            await site.Host.AppsAnswered();
+            Assert.Equal(looks, site.Looks.Count);
+            site.Host.Hub.Subscribe();
+            await site.Host.AppsAnswered();
             await site.Until(s => Site.Question(s) == "planProven");
         }
-        else
-        {
-            await site.Host.Ok("/api/found/go-on");
-            Assert.True(Site.Flies(await site.Host.State()));
-        }
+        else await site.Host.Ok("/api/found/go-on");
+        Assert.Equal(!waits, Site.Flies(await site.Host.State()));
         Assert.All(site.Pages.Windows, w => Assert.Equal((0, 0), (w.Fronts + w.Behinds, w.Pressed.Count)));
     }
 

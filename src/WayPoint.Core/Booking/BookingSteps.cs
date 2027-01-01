@@ -37,6 +37,8 @@ public sealed record BookingStep(BookingAt At, string? Label = null, string? Fli
     public DateTimeOffset? NotMade { get; init; }
     /// <summary>The airline's site has a fault, which Shown says: the job waits, and goes on by itself at this time.</summary>
     public DateTimeOffset? Again { get; init; }
+    /// <summary>With Limited: that wait is over, and nothing was booked.</summary>
+    public bool GaveUp { get; init; }
     public bool Works => At <= BookingAt.Booked;
     /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
     public bool Waits => At is BookingAt.SignedOut or BookingAt.ChooseAirline or BookingAt.RobotCheck or BookingAt.NoticesFirst;

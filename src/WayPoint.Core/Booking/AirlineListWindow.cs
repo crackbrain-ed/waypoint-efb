@@ -173,8 +173,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <summary>With Limited: why the flights could not be read.</summary>
     public OutsideHold? Held { get { lock (_gate) return _at == ListsAt.Limited ? _limit : null; } }
 
-    /// <summary>A fault of the site kept the flights, or one flight's aircraft, from being read, and its wait is over.</summary>
-    /// <param name="flight">Null: the flights.</param>
+    /// <summary>A fault of the site kept the flights, or one flight's aircraft, from being read, and its wait is over. No flight: the flights.</summary>
     public bool FaultOver(out RowKey? flight)
     {
         lock (_gate)
@@ -207,9 +206,10 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             lock (_gate)
             {
-                if (_at != ListsAt.Limited) return limited;
-                // No longer the time that was said before.
-                _limit = limited.Why == OutsideWhy.Down ? _limit : limited;
+                // No longer the time that was said before: another window of the page may have moved it.
+                var next = limited.Why == OutsideWhy.Down ? OutsideHold.Tries(source(airline)!.Name, limited.At, clock.GetUtcNow()) : limited;
+                if (_at != ListsAt.Limited || (next.Why, next.At) == (_limit?.Why, _limit?.At)) return limited;
+                _limit = next;
                 Bump();
             }
             Changed();
@@ -597,11 +597,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             {
                 if (running.Switching is not null) SwitchOver(running, null);
                 else if (running.Steps.Listed) Finish(running);
-                else if (NotOpened(running, ListsAt.Limited, OutsideHold.Tries(running.Source.Name, down.Again, now)))
-                {
-                    log?.Invoke("airline lists: the site has a fault");
-                    Changed();
-                }
+                else if (NotOpened(running, ListsAt.Limited, OutsideHold.Tries(running.Source.Name, down.Again, now))) Changed();
                 return;
             }
             var look = await running.Source.ReadAsync(first);

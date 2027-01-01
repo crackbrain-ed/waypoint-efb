@@ -26,7 +26,6 @@ public sealed record OutsideHold(OutsideWhy Why, DateTimeOffset At, TimeSpan In,
     public static OutsideHold Refused(string name, DateTimeOffset at, DateTimeOffset now, bool tries = false) => new(OutsideWhy.Refused, at, at - now,
         $"{name} asked wayPoint to wait. It {(tries ? "tries" : "can ask")} again at {OutsideCalls.Clock(at, now)}.");
 
-    /// <summary>The site answered its page with a fault.</summary>
     /// <param name="again">What wayPoint may do again then, on a press; null: it tries again by itself.</param>
     public static OutsideHold Down(string name, DateTimeOffset at, DateTimeOffset now, string? again = null) => new(OutsideWhy.Down, at, at - now,
         $"{name} has a fault. wayPoint {(again is null ? "tries" : $"can {again}")} again at {OutsideCalls.Clock(at, now)}.");

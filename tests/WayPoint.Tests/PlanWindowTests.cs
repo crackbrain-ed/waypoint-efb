@@ -14,7 +14,6 @@ internal sealed class ScriptedPages : IPageWindowHost
     public bool Unavailable;
     /// <summary>What every page says to every look, for the airline's lists and events; null for the pages as they are.</summary>
     public Func<Uri, object?>? Says;
-    /// <summary>The site answers every page with a fault.</summary>
     public bool Down;
     /// <summary>What a filing page shows instead of the link's values.</summary>
     public Dictionary<string, string?> Shown { get; } = [];
