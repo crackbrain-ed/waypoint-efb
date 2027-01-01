@@ -26,8 +26,8 @@ public sealed partial class VamsysPlugin : IBookingPage, IJumpseatPage, IBooksFl
         [.. Texts(r, "messages", PressLimits.LongestMessage).Take(PressLimits.MostMessages).Where(m => m.Length > 0 && m != Harmless)], Of(r, "robot").GetBoolean(),
         Of(r, "pageSizeOffered").GetBoolean(), Value(r, "pageMark") ?? "")
     {
-        // It came later: an answer without it says nothing of it.
-        Changed = r.Bool("changed") == true,
+        // They came later: an answer without them says nothing of them.
+        Changed = r.Bool("changed") == true, Notices = Notices(r),
     };
 
     private static JumpseatLook Box(JsonElement r) => new(Of(r, "ready").GetBoolean(), Of(r, "origin").GetDouble(), Said(Of(r, "host")), Said(Of(r, "path")), Of(r, "signIn").GetBoolean(),
@@ -35,7 +35,7 @@ public sealed partial class VamsysPlugin : IBookingPage, IJumpseatPage, IBooksFl
         Of(r, "search").GetBoolean(), Of(r, "loading").GetBoolean(), Count(r, "options"), Count(r, "matches"), Said(Of(r, "mark")),
         [.. Of(r, "messages").EnumerateArray().Select(Said)], Maybe(r, "arrived"), Maybe(r, "menu"), Of(r, "same").GetBoolean())
     {
-        Changed = r.Bool("changed") == true,
+        Changed = r.Bool("changed") == true, Notices = Notices(r),
     };
 
     private static int Count(JsonElement of, string name) => of.Whole(name) ?? throw new InvalidOperationException();

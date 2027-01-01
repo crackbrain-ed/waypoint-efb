@@ -27,6 +27,8 @@ export function makeOld(window) {
   // That engine gives the lists of matchMedia and has no name for their interface.
   without(window, 'MediaQueryList');
   without(window.CSS, 'escape');
+  // The filler counts the buttons itself: what Edge says of them must not hide a fault in that.
+  without(window.MouseEvent?.prototype, 'buttons');
   without(window.navigator, 'clipboard');
   without(window, 'queueMicrotask', 'Intl', 'PointerEvent', 'onpointerdown', 'ResizeObserver', 'IntersectionObserver', 'AbortController', 'AbortSignal',
     'HTMLDialogElement', 'structuredClone', 'reportError', 'requestIdleCallback', 'createImageBitmap', 'visualViewport', 'WeakRef', 'BigInt', 'globalThis');

@@ -291,6 +291,18 @@ public sealed class SignInTests
         foreach (var json in new[] { null, "", "null", "[]", "1", "\"signedIn\"", "{", "{}" }) Assert.Null(await Says(json));
     }
 
+    [Theory]
+    [InlineData("/phoenix/notams", false, true, SessionState.SignedIn)]
+    [InlineData("/phoenix/flight-center/routes", true, false, SessionState.SignedIn)]
+    [InlineData("/phoenix/notams", false, false, null)]
+    public async Task Notices_the_pilot_must_read_are_shown_to_one_who_is_signed_in(string path, bool said, bool listed, SessionState? expected)
+    {
+        var page = BuiltInPages().SignIn(SessionSite.Vamsys)!;
+        var look = Look(SessionSite.Vamsys);
+        (look["path"], look["listRead"], look["notices"]) = (path, false, new JsonObject { ["said"] = said, ["listed"] = listed, ["unread"] = null });
+        Assert.Equal(expected, (await page.Judge(new(1, new(page.Start, path), look.ToJsonString()))).State);
+    }
+
     // K8.1: each judges as the core's own steps do, for every page a window may come to.
 
     private static readonly bool[] Both = [false, true];

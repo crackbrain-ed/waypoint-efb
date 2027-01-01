@@ -191,7 +191,7 @@ public sealed partial class SessionWorker
         ListsAt.SignedOut => EventsAt.SignedOut,
         ListsAt.ChooseAirline => EventsAt.ChooseAirline,
         ListsAt.RobotCheck => EventsAt.RobotCheck,
-        ListsAt.Unreadable => EventsAt.Unreadable,
+        ListsAt.Unreadable or ListsAt.NoticesFirst => EventsAt.Unreadable,
         ListsAt.NoAnswer => EventsAt.NoAnswer,
         ListsAt.NoWindow => EventsAt.NoWindow,
         ListsAt.Limited => EventsAt.Limited,

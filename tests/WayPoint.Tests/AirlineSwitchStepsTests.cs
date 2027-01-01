@@ -16,10 +16,10 @@ public sealed class AirlineSwitchStepsTests
     private static readonly AirlineCard Example = AirlineIdentityTests.Two[0], Sample = AirlineIdentityTests.Two[1];
 
     private static AirlineLook Look(Uri at, string? pilot = "EXA0000", bool listRead = true, bool open = false, IReadOnlyList<AirlineCard>? cards = null,
-        bool changed = false, bool signIn = false) =>
+        bool changed = false, bool signIn = false, MustRead? notices = null) =>
         new(true, 7, at.AbsolutePath, signIn, false, listRead, false, false, "m", [], null, null, null, null, [])
         {
-            Pilot = pilot, BookingOpen = open, Airlines = cards?.ToImmutableList(), Page = VamsysPages.PageOf(at), Changed = changed,
+            Pilot = pilot, BookingOpen = open, Airlines = cards?.ToImmutableList(), Page = VamsysPages.PageOf(at), Changed = changed, Notices = notices,
         };
 
     /// <summary>A switch to the picked airline, with the time moving a second each look.</summary>
@@ -109,6 +109,47 @@ public sealed class AirlineSwitchStepsTests
         var at = otherPage ? Dashboard : Routes;
         Assert.Equal(AirlineSwitchAt.BookingUnknown, At(s.Until(Look(at, listRead: false), at, 1)));
         Assert.Empty(s.Acts);
+    }
+
+    private static readonly Uri NoticeList = new("https://airline.example/phoenix/notams");
+
+    private static AirlineLook Before(string? pilot, bool said = true, bool open = false) => Look(NoticeList, pilot, listRead: false, open: open, notices: new(said, true, 3));
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Notices_before_the_list_leave_out_the_look_for_a_booking_and_the_press_is_made_once(bool said)
+    {
+        var s = new Switching(Sample);
+        Assert.Equal(new SwitchNext.Go(Choice), s.Until(Before("EXA0000", said), NoticeList, 1));
+        Assert.True(s.Steps.BookingNotLooked);
+        Assert.IsType<SwitchNext.Act>(s.Next(Look(Choice, cards: AirlineIdentityTests.Two), Choice, 2));
+        Assert.IsType<SwitchNext.Nothing>(s.Steps.Acted(true));
+        Assert.IsType<SwitchNext.Nothing>(s.Until(Look(Choice, cards: AirlineIdentityTests.Two), Choice, 2, seconds: 3));
+        // The next airline has notices of its own: its header says whose page it is.
+        Assert.Equal(AirlineSwitchAt.Done, At(s.Next(Before("EXB0001", said), NoticeList, 3)));
+        Assert.Single(s.Acts);
+    }
+
+    [Fact]
+    public void Before_notices_the_airline_already_active_is_known_by_the_header_and_an_open_booking_still_refuses()
+    {
+        var already = new Switching(Sample);
+        Assert.Equal(new SwitchNext.Go(Choice), already.Until(Before("EXB0001"), NoticeList, 1));
+        Assert.Equal(AirlineSwitchAt.Already, At(already.Next(Look(Choice, cards: AirlineIdentityTests.Two), Choice, 2)));
+        Assert.Empty(already.Acts);
+        var open = new Switching(Sample);
+        Assert.Equal(AirlineSwitchAt.BookingOpen, At(open.Until(Before("EXA0000", open: true), NoticeList, 1)));
+        Assert.Equal((false, 0), (open.Steps.BookingNotLooked, open.Acts.Count));
+        // A list that is read is looked at as ever, also with the sentence on it.
+        var read = new Switching(Sample);
+        var rows = Look(Routes, notices: new(true, false, 3)) with { Rows = [new("XEXB", "XEXA", null, null, null, null, null, null, null, [])] };
+        Assert.Equal(new SwitchNext.Go(Choice), read.Until(rows, Routes, 1));
+        Assert.False(read.Steps.BookingNotLooked);
+        // Sent back to the list before the press, what was left out there before no longer counts.
+        var back = new Switching(Sample);
+        back.Until(Before("EXA0000"), NoticeList, 1);
+        Assert.Equal((new SwitchNext.Go(Routes), false), (back.Next(Look(Choice, changed: true), Choice, 2), back.Steps.BookingNotLooked));
     }
 
     [Fact]

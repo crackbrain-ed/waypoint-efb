@@ -43,7 +43,7 @@ public sealed partial class AirlineSource
         static string? Value(string? text) => text is null ? null : Cut(text);
         return look with
         {
-            Path = OutsideText.Cut(path, AirlineLimits.LongestPath), PageMark = Cut(mark), From = Value(look.From), To = Value(look.To), Aircraft = Value(look.Aircraft),
+            Notices = Held(look.Notices), Path = OutsideText.Cut(path, AirlineLimits.LongestPath), PageMark = Cut(mark), From = Value(look.From), To = Value(look.To), Aircraft = Value(look.Aircraft),
             Callsign = Value(look.Callsign), Time = Value(look.Time), TimeKind = Value(look.TimeKind), Network = Value(look.Network),
             Departures = [.. from.Take(PressLimits.MostDepartures).Select(Cut)], Zones = [.. zones.Take(PressLimits.MostZones).Select(Cut)],
             Messages = [.. messages.Take(PressLimits.MostMessages).Select(m => OutsideText.Cut(m, PressLimits.LongestMessage))],
@@ -59,7 +59,7 @@ public sealed partial class AirlineSource
         static string? Airport(string? text) => text is null ? null : Cut(text, PressLimits.LongestAirport);
         return look with
         {
-            Host = Cut(host, PressLimits.LongestHost), Path = Cut(path, AirlineLimits.LongestPath), Mark = Cut(mark, PressLimits.LongestMark), At = Airport(look.At), Chosen = Airport(look.Chosen),
+            Notices = Held(look.Notices), Host = Cut(host, PressLimits.LongestHost), Path = Cut(path, AirlineLimits.LongestPath), Mark = Cut(mark, PressLimits.LongestMark), At = Airport(look.At), Chosen = Airport(look.Chosen),
             Arrived = Airport(look.Arrived), Menu = Airport(look.Menu), Messages = [.. messages.Take(PressLimits.MostMessages).Select(m => Cut(m, PressLimits.LongestMessage))],
         };
     }
