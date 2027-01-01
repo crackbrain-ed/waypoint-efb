@@ -1,4 +1,3 @@
-/* StepNote: What a step of the flight is at, in two lines, with its presses. */
 @layer wl-components {
   .wl-step-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--wl-space-3) var(--wl-space-10); }
   .wl-step-note__presses { display: grid; justify-items: end; gap: var(--wl-space-2); }

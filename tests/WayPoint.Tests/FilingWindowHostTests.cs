@@ -24,6 +24,8 @@ internal sealed class ScriptedVatsim(TimeProvider clock) : INetworkSource
     public bool Planless;
     /// <summary>What <see cref="Connected"/> is connected as.</summary>
     public string Callsign = "XAMPLE1";
+    /// <summary>The lists are whole, so a plan that is not there is missing.</summary>
+    public bool Whole = true;
     /// <summary>What another pilot is connected as.</summary>
     public string? Other;
 
@@ -37,7 +39,7 @@ internal sealed class ScriptedVatsim(TimeProvider clock) : INetworkSource
         List<NetworkPilot> pilots = Connected is { } on ? [new(Cid, Callsign, "2000", null, on)] : Planless ? [new(Cid, Callsign, "2000", null, null)] : [];
         if (Other is { } other) pilots.Add(new("9000009", other, "2000", null, null));
         IReadOnlyList<NetworkPrefile> prefiles = Prefile is { } held ? [new(Cid, held)] : [];
-        return Task.FromResult<NetworkRead<NetworkFeed>>(new NetworkRead<NetworkFeed>.Got(new(now, pilots, [], prefiles), now));
+        return Task.FromResult<NetworkRead<NetworkFeed>>(new NetworkRead<NetworkFeed>.Got(new(now, pilots, [], prefiles) { PlansWhole = Whole }, now));
     }
 
     public Task<NetworkRead<AtisList>> ReadAtisAsync(CancellationToken ct) =>
@@ -283,16 +285,27 @@ public sealed class FilingWindowHostTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task A_plan_already_standing_for_the_airports_is_left_and_the_button_shows_a_window_that_only_looks(bool connected)
+    [InlineData(false, null)]
+    [InlineData(true, null)]
+    [InlineData(false, "1003")]
+    [InlineData(true, "1003")]
+    public async Task A_plan_already_standing_for_the_airports_is_left_and_the_button_shows_a_window_that_only_looks(bool connected, string? offBlock)
     {
         await using var run = await Run.Start();
-        var older = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-2));
-        if (connected) run.Vatsim.Connected = older;
+        var older = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-2)) with { OffBlock = offBlock };
+        if (connected) (run.Vatsim.Connected, run.Vatsim.Filed) = (older, older);
         else run.Vatsim.Prefile = older;
         await run.Planned();
         await run.Feed();
+        if (offBlock is not null)
+        {
+            // Nothing differs and nothing is untold: it is this plan's filing.
+            await run.Ask(a => Is(a, "seen"));
+            await run.Quiet();
+            Assert.Empty(run.Pages.Windows);
+            Assert.Null(run.Record!.PressedAt);
+            return;
+        }
         var ask = await run.Ask(a => Line(a).Contains("already shows"));
         Assert.Equal(("stopped", "Look at the form"), (Window(ask), ask.GetProperty("open").GetString()));
         // Nothing differs and the pilot files nothing by hand yet: no values.
@@ -587,6 +600,7 @@ public sealed class FilingWindowHostTests
     [InlineData("flight")]
     [InlineData("stale")]
     [InlineData("standing")]
+    [InlineData("flight before online")]
     public async Task A_press_is_refused_once_it_no_longer_fits(string what)
     {
         await using var run = await Run.Start();
@@ -594,11 +608,10 @@ public sealed class FilingWindowHostTests
         await run.Feed();
         await run.Ask(a => Window(a) == "working");
         var planId = run.Record!.PlanId;
-        if (what == "standing")
-        {
-            run.Vatsim.Prefile = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-2));
-            await run.Feed();
-        }
+        var older = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-2));
+        if (what == "standing") run.Vatsim.Prefile = older;
+        if (what == "flight before online") run.Vatsim.Connected = older with { Departure = "XEXB", Arrival = "XEXA" };
+        if (what is "standing" or "flight before online") await run.Feed();
         if (what == "stale") run.Source.Hand.Advance(TimeSpan.FromMinutes(5));
         var may = await run.Host.Command((s, now) =>
             s.MayFile(what == "flight" ? "other" : run.Id, what == "plan" ? "other" : planId, now));
@@ -739,16 +752,19 @@ public sealed class FilingWindowHostTests
         await run.Until(() => run.Pages.Windows.Count == 1);
     }
 
-    [Fact]
-    public async Task While_the_callsign_before_is_online_nothing_is_filed_and_a_fresh_feed_without_it_goes_on()
+    [Theory]
+    [InlineData("XOTHER9", "XEXB")]
+    [InlineData("XAMPLE1", "XEXB")]
+    [InlineData("XAMPLE1", null)]
+    public async Task While_the_callsign_before_is_online_nothing_is_filed_and_a_fresh_feed_without_it_goes_on(string callsign, string? from)
     {
         await using var run = await Run.Start();
         // The flight before went the other way.
-        run.Vatsim.Connected = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow()) with { Departure = "XEXB", Arrival = "XEXA" };
-        run.Vatsim.Callsign = "XOTHER9";
+        run.Vatsim.Connected = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow()) with { Departure = from, Arrival = "XEXA" };
+        run.Vatsim.Callsign = callsign;
         await run.Planned();
         await run.Feed();
-        var ask = await run.Ask(a => Line(a) == "You are still connected as XOTHER9. Disconnect in vPilot: wayPoint files after that.");
+        var ask = await run.Ask(a => Line(a) == $"You are still connected as {callsign}. Disconnect in vPilot: wayPoint files after that.");
         Assert.Equal(("waiting", null), (Window(ask), Words(ask)));
         // No fresh feed is no proof that the pilot is off.
         run.Vatsim.Silent = true;

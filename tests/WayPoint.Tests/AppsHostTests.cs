@@ -191,7 +191,7 @@ public sealed class AppsHostTests
         var pc = new InventedPc();
         await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
         Assert.Equal(
-            new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/apps/updates/skip", "/api/hand", "/api/setup/apps/app", "/api/setup/apps/project", "/api/setup/apps/scan", "/api/setup/flows/swap",
+            new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/apps/updates/skip", "/api/hand", "/api/flights/{id}/booking/back", "/api/setup/apps/app", "/api/setup/apps/project", "/api/setup/apps/scan", "/api/setup/flows/swap",
                 "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/closing/administrator", "/api/setup/app-versions", "/api/setup/notifications/sound", "/api/setup/notifications/where", "/api/setup/notifications/test", "/api/setup/notifications/sim", "/api/setup/name", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove", "/api/pc/open", "/tablet/cards", "/tablet/here",
                 "/api/tablet", "/api/tablet/add", "/api/tablet/remove", "/api/tablet/folder" }
                 .Order().ToList(),
@@ -369,6 +369,7 @@ public sealed class AppsHostTests
         await host.Command((_, _) => true);
         Assert.Equal(1, looked);
         Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
+        Assert.Empty(pc.Pc.Behind);
         Assert.Empty(Notices(await host.State()));
         var (status, body) = await host.Post($"/api/apps/notices/{key}", new { start = true });
         Assert.Equal((HttpStatusCode.Conflict, "notice-over"), (status, body.Code()));
@@ -409,6 +410,8 @@ public sealed class AppsHostTests
         await host.Command((_, _) => true);
         await Turn(host, pc);
         Assert.Equal(then == "again" ? 2 : 1, pc.Pc.Started.Count);
+        // The start with wayPoint leaves the front to the sim, the pilot's press does not.
+        Assert.Single(pc.Pc.Behind);
         var left = Notices(await host.State());
         if (then == "changed") Assert.Equal("changed", Assert.Single(left).GetProperty("kind").GetString());
         else Assert.Empty(left);
@@ -744,6 +747,32 @@ public sealed class AppsHostTests
         }
         Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
         Assert.Contains(ProgramId.Msfs2024, starter.Asked);
+    }
+
+    [Fact]
+    public async Task The_flights_run_starts_apps_behind_the_sim_and_Start_the_rest_only_changes_that_for_its_own()
+    {
+        const string discord = @"C:\ExampleApps\Discord\Discord.exe";
+        var pc = new InventedPc();
+        // MSFS can't be started, so the run stops there.
+        var starting = pc.Starting with { Starter = new NotingStarter { Answer = _ => WayPoint.Core.Starting.StartResult.Refused } };
+        await using var host = await Host.Start(apps: pc.Parts, starting: starting);
+        await host.SetUp();
+        await Scan(host);
+        await On(host, "volanta", "onStart");
+        await host.Ok("/api/flights", Calls.Free);
+        await Turn(host, pc);
+        await Turn(host, pc);
+        Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
+        Assert.Equal(pc.Pc.Started, pc.Pc.Behind);
+
+        await On(host, "discord", "onStart");
+        var id = (await host.State()).GetProperty("flight").GetProperty("id").GetString();
+        await host.Ok($"/api/flights/{id}/starting/rest");
+        await Turn(host, pc);
+        await Turn(host, pc);
+        Assert.Equal([InventedPc.Volanta, discord], pc.Pc.Started);
+        Assert.Equal([InventedPc.Volanta], pc.Pc.Behind);
     }
 
     [Fact]

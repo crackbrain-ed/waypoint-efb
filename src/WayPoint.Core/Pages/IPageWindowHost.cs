@@ -64,6 +64,11 @@ public interface IPageWindow
     void Front();
     // Front on a press of the pilot's: a window that stands on an error opens its start afresh.
     void Again() => Front();
+    /// <summary>
+    /// The window is wanted on the screen for what it shows: it leaves the front to the sim. Only where nothing in it waits
+    /// for the pilot; one that is wanted already stays as it is.
+    /// </summary>
+    void ShowBehind() => Front();
     /// <summary>The window is not wanted on the screen. Nothing happens to a hidden one.</summary>
     void Hide();
     /// <summary>What the window is called from now on; null: its own title again.</summary>

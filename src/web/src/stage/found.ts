@@ -30,7 +30,8 @@ function pressOf(id: FoundPress, row?: FoundRow): FormLink {
 const DOUBT = 'Not known';
 const asks: Partial<Record<ListsAt, string>> = { signedOut: "You're signed out of {airline}.", chooseAirline: '{airline} asks which airline.', robotCheck: '{airline} asks whether you are a person.' };
 /** Why the bookings were not read. */
-const unread = (why?: ListsAt, count?: number): string => say(why === 'noticesFirst' ? noticesFirst(count) : asks[why!] ?? SITE_UNREAD[why!] ?? DOUBT).replace(/\.$/, '');
+export const whyUnread = (why?: ListsAt, count?: number): string | null => { const said = why === 'noticesFirst' ? noticesFirst(count) : asks[why!] ?? SITE_UNREAD[why!]; return said ? say(said) : null; };
+const unread = (why?: ListsAt, count?: number): string => (whyUnread(why, count) ?? DOUBT).replace(/\.$/, '');
 const readAt = (at?: string) => (at ? `read ${formatTime(at)}` : undefined);
 const joined = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ') || undefined;
 /** A plan of another day has its day. */

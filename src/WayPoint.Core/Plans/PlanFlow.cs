@@ -157,6 +157,8 @@ public sealed partial class PlanFlow
     private DateTimeOffset? _readAt;
     /// <summary>The last read of this run gave a plan. A plan taken up from the file is no reading.</summary>
     private bool _readWorked;
+    /// <summary>The planner answered since the flight was booked.</summary>
+    private bool _readSinceBooked;
     /// <summary>The program of this flow that loads by a plan of its own; null when it has none.</summary>
     private readonly Filled<ILoadingStatus>? _loader;
     private Answer<LoadingStatus>? _loaderSaid;
@@ -358,7 +360,7 @@ public sealed partial class PlanFlow
             _read = "idle";
             return PlanEffects.None;
         }
-        _readWorked = read is PlanAnswer.Got;
+        _readWorked = _readSinceBooked = read is PlanAnswer.Got;
         if (read is not PlanAnswer.Got got)
         {
             (_read, _message) = ("failed", read.Problem(_planner.Planner));
@@ -624,8 +626,8 @@ public sealed partial class PlanFlow
     {
         if (!_online || StateOf(AskId.MakePlan) != "seen") return;
         if (!_asks.ContainsKey(AskId.SubmitFiling)) _asks[AskId.SubmitFiling] = new() { RaisedAt = now };
-        if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > (FiledSince is { } since && since < _picked!.MadeAt ? since : _picked!.MadeAt)
-            && filed.CanBeOf(_picked, FilingPressed))
+        if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.CountsFor(_picked!, FiledSince is { } since && since < _picked!.MadeAt ? since : _picked!.MadeAt)
+            && filed.CanBeOf(_picked, FilingPressed) && !(filed.FiledAt <= FilingGoneAt))
             Close(events, AskId.SubmitFiling, "seen",
                 $"Filed on {_names.Network}{(filed.Callsign is { } c ? $" as {c}" : "")}, {filed.FiledAt!.Value.UtcDateTime:HH:mm}Z", now);
         if (!IsOpen(AskId.SubmitFiling) && _connectDue is null && Loaded())
@@ -760,7 +762,7 @@ public sealed partial class PlanFlow
     private void Advance(DateTimeOffset now, List<PlanEvent> events)
     {
         if (NoPlanComes || _picked is null) return;
-        if (_asks[AskId.MakePlan].Open && Judged(_picked) is Verdict.Tonights)
+        if (_asks[AskId.MakePlan].Open && !_booksAgain && Judged(_picked) is Verdict.Tonights)
             Close(events, AskId.MakePlan, "seen",
                 $"Plan read, made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
 
@@ -878,6 +880,7 @@ public sealed partial class PlanFlow
                     : Handling is { On: true } shown && AskIds.Tracker(id) && shown.Of(id) is { Hidden: true } ? $"Open {TheTracker}" : null,
                 MayBeBooked = id == AskId.MakePlan && _airline && ask.Open && MayBeBooked,
                 OpenPress = id == AskId.MakePlan && _airline && ask.Open ? OpenPressShown : null,
+                Back = id == AskId.MakePlan && ask.Open && Back is { } back ? back with { ByHand = SaysHow } : null,
                 CanRetry = ask.Open && (id == AskId.MakePlan && _airline && MayRetry || id == AskId.SubmitFiling && FilingLimited),
                 MayBeFiled = id == AskId.SubmitFiling && ask.Open && MayBeFiled,
                 Reads = id == AskId.MakePlan && _airline && ask.Open && BookedNoPlan,

@@ -1,4 +1,3 @@
-/* EveningSlip: One evening from Dispatch to on stand, yours under the plan. */
 @layer wl-components {
   .wl-evening-slip__flown, .wl-evening-slip__plan, .wl-evening-slip__mark { fill: none; stroke: var(--wl-color-chart); stroke-width: calc(var(--wl-size-line) - var(--wl-size-hair)); stroke-linejoin: round; }
   .wl-evening-slip__plan { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 2 5; }
@@ -25,7 +24,7 @@
   .wl-evening-slip__cell[data-on] { fill: var(--wl-color-chart); fill-opacity: .26; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-icon-stroke); }
   .wl-evening-slip__cell[data-open] { stroke-dasharray: 4; }
   .wl-evening-slip__band { position: relative; }
-  .wl-evening-slip__cells { display: block; width: 100%; height: 100%; overflow: visible; }
+  .wl-evening-slip__cells { width: 100%; height: 100%; overflow: visible; }
   .wl-evening-slip__part { display: grid; align-content: center; min-height: var(--wl-size-hit); }
   .wl-evening-slip__part[data-look] { position: absolute; bottom: 0; white-space: nowrap; }
   .wl-evening-slip__part[data-look="cell"] { top: 0; bottom: auto; padding: 0 var(--wl-space-2); }

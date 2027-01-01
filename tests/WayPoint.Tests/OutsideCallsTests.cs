@@ -217,7 +217,7 @@ public sealed class OutsideCallsTests : IDisposable
         {
             Asked++;
             Most = Math.Max(Most, Interlocked.Increment(ref Together));
-            if (Held is { } held) await held.Task;
+            if (Held is { } held) await held.Task.WaitAsync(ct);
             Interlocked.Decrement(ref Together);
             return answer(request);
         }
@@ -257,6 +257,63 @@ public sealed class OutsideCallsTests : IDisposable
         // The PC's own programs are not outside.
         for (var i = 0; i < 400; i++) (await http.GetAsync("http://127.0.0.1:1/status")).Dispose();
         Assert.Equal(402, server.Asked);
+    }
+
+    private const string Ops = "ExampleOps", OpsCall = "https://" + ExampleAir.Host + "/place";
+
+    /// <summary>The invented airline with a gap of 4 seconds: one wait is waited out, two are more than the gate waits.</summary>
+    private OutsideCalls OpsCalls()
+    {
+        var air = new ExampleAir().Manifest;
+        return new(null, _clock, _ => { }, new([air with { Sites = [air.Sites[0] with { Gap = TimeSpan.FromSeconds(4) }] }]));
+    }
+
+    [Fact]
+    public async Task A_call_given_up_while_it_waits_is_no_turn()
+    {
+        var (server, calls) = (new Server(_ => Says(HttpStatusCode.OK)), OpsCalls());
+        using var http = Through(server, calls);
+        (await http.GetAsync(OpsCall)).Dispose();
+        using var stop = new CancellationTokenSource();
+        var given = http.GetAsync(OpsCall, stop.Token);
+        Assert.Equal(2, calls.Today()[Ops]);
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => given);
+        var next = http.GetAsync(OpsCall);
+        Assert.False(next.IsCompleted, "Neither refused nor sent before the gap after the first call is over.");
+        _clock.Advance(TimeSpan.FromSeconds(4));
+        (await next).Dispose();
+        Assert.Equal((2, 2), (server.Asked, calls.Today()[Ops]));
+    }
+
+    [Fact]
+    public async Task A_call_given_up_once_it_was_sent_keeps_its_turn()
+    {
+        var (server, calls) = (new Server(_ => Says(HttpStatusCode.OK)) { Held = new() }, OpsCalls());
+        using var http = Through(server, calls);
+        using var stop = new CancellationTokenSource();
+        var sent = http.GetAsync(OpsCall, stop.Token);
+        Assert.Equal(1, server.Asked);
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sent);
+        Assert.Equal((1, TimeSpan.FromSeconds(4)), (calls.Today()[Ops], calls.Take(Ops).Wait));
+    }
+
+    /// <summary>A page at the same site takes its turn without waiting for the calls.</summary>
+    [Fact]
+    public async Task A_call_given_up_gives_back_no_turn_another_took_meanwhile()
+    {
+        var (server, calls) = (new Server(_ => Says(HttpStatusCode.OK)), OpsCalls());
+        using var http = Through(server, calls);
+        (await http.GetAsync(OpsCall)).Dispose();
+        using var stop = new CancellationTokenSource();
+        var given = http.GetAsync(OpsCall, stop.Token);
+        _clock.Advance(TimeSpan.FromSeconds(3));
+        Assert.Equal(TimeSpan.FromSeconds(5), calls.Take(Ops).Wait);
+        stop.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => given);
+        Assert.Equal((1, 3), (server.Asked, calls.Today()[Ops]));
+        Assert.Equal(_clock.GetUtcNow().AddSeconds(9), calls.Until(Ops)!.At);
     }
 
     [Fact]
@@ -385,6 +442,23 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Single(pages.Windows);
         _clock.Advance(TimeSpan.FromSeconds(2));
         await VPilotHostTests.Until(() => Task.FromResult(pages.Windows.Count == 2 && pages.Window.Fronts == 1));
+    }
+
+    [Theory]
+    [InlineData(false, 0, 1)]
+    [InlineData(true, 1, 0)]
+    public async Task A_window_that_only_tells_something_comes_behind_after_its_turn_unless_the_pilot_asked_for_it(bool pressed, int fronts, int behinds)
+    {
+        var pages = new ScriptedPages();
+        using var gate = new OutsidePages(pages, Calls(), _clock);
+        IPageWindow Open() => gate.Open(new("A page", new("https://dispatch.simbrief.com/options/custom"), new PageRules(SimBriefAddress.Origins), ""), _ => { });
+        Open();
+        var window = Open();
+        window.ShowBehind();
+        if (pressed) window.Front();
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await VPilotHostTests.Until(() => Task.FromResult(pages.Windows.Count == 2 && pages.Window.Fronts + pages.Window.Behinds > 0));
+        Assert.Equal((fronts, behinds), (pages.Window.Fronts, pages.Window.Behinds));
     }
 
     private sealed class Told : IBookingJobTold

@@ -3,6 +3,7 @@ using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using WayPoint.Core.Weather;
 using static WayPoint.Tests.Support;
@@ -120,6 +121,89 @@ public sealed partial class PlanSessionTests
         Assert.True((ForLanding.For - place.LandingAbout!.Value).Duration() <= LandingForecast.Same, $"{ForLanding.For:HH:mm}, {place.LandingAbout:HH:mm}");
     }
 
+    /// <summary>The plan takes off at 10:08, reaches its top of climb at 10:20 and lands at 10:43.</summary>
+    [Fact]
+    public void Risk_8_off_the_route_the_landing_asked_for_is_as_late_as_the_last_gate_seen()
+    {
+        const int takeOff = 480 + 20 * 60;
+        Connect(0);
+        Picked();
+        _t = 2;
+        Go(takeOff - 300 - _t, _ => Ground());
+        Go(300, t => Ground(10, true, lon: -25 + t * 1e-6));
+        Forecasts(1);
+        Go(300, t => North(500 + (t - takeOff) * 18, t - takeOff));
+        Assert.Equal(FlightStage.Climb, At_(_t).Stage.Id);
+        Assert.IsType<CantTellPlace>(Flight(_t).Place);
+        AsksFor(2580 + 20 * 60);
+
+        // The climb takes ten minutes longer than planned.
+        Go(1020, t => North(500 + (t - takeOff) * 18, t - takeOff));
+        Go(600, t => North(24260, t - takeOff));
+        Assert.Equal(FlightStage.Cruise, At_(_t).Stage.Id);
+        AsksFor(2580 + 30 * 60);
+    }
+
+    [Fact]
+    public void Risk_8_off_the_route_in_the_descent_the_landing_asked_for_is_as_late_as_the_top_of_descent()
+    {
+        const int takeOff = 480 + 20 * 60, descends = 1710 + 45 * 60;
+        OffTheRoute(takeOff, descends - takeOff);
+        Go(400, t => North(Level - (t - descends) * 20, t - takeOff));
+        Assert.Contains(Flight(_t).Stages, s => s.Id == FlightStage.Descent);
+        AsksFor(2580 + 45 * 60);
+    }
+
+    [Fact]
+    public void Risk_8_off_the_route_a_step_climb_does_not_move_the_landing_asked_for()
+    {
+        const int takeOff = 480 + 40 * 60, steps = takeOff + 1320;
+        OffTheRoute(takeOff, steps - takeOff);
+        AsksFor(2580 + 40 * 60);
+        Go(300, t => North(Level + (t - steps) * 20, t - takeOff));
+        Go(300, t => North(Level + 6000, t - takeOff));
+        Assert.Contains(Flight(_t).Stages, s => s is { Id: FlightStage.Cruise, Repeat: true });
+        AsksFor(2580 + 40 * 60);
+    }
+
+    private const int Level = 24260;
+
+    /// <summary>Climbs in the plan's twelve minutes and holds its level, so many seconds after the take-off in all.</summary>
+    private void OffTheRoute(int takeOff, int seconds)
+    {
+        Connect(0);
+        Picked();
+        _t = 2;
+        Go(takeOff - 300 - _t, _ => Ground());
+        Go(300, t => Ground(10, true, lon: -25 + t * 1e-6));
+        Forecasts(1);
+        Go(seconds, t => North(Math.Min(Level, 500 + (t - takeOff) * 33), t - takeOff));
+        Assert.Equal(FlightStage.Cruise, At_(_t).Stage.Id);
+        Assert.IsType<CantTellPlace>(Flight(_t).Place);
+    }
+
+    [Fact]
+    public void Off_the_route_without_a_take_off_seen_the_landing_asked_for_is_the_plan_s()
+    {
+        Connect(0);
+        Picked();
+        _t = 1680;
+        Go(300, t => North(20000 + (t - 1680) * 10, 100 + t - 1680));
+        Assert.Null(Flight(_t).Figures.TakeOffAt);
+        Assert.IsType<CantTellPlace>(Flight(_t).Place);
+        Forecasts(1);
+        AsksFor(2580);
+    }
+
+    /// <summary>Away to 60 miles north of the route.</summary>
+    private static SimSample North(double altitude, double flown) => Air(altitude, flown, 2000) with { Latitude = -35 + Math.Min(flown * 0.01, 1) };
+
+    private void AsksFor(double landing)
+    {
+        var apart = (ForLanding.For - At(landing)).Duration();
+        Assert.True(apart <= LandingForecast.Same, $"Asked for {ForLanding.For:HH:mm}, lands about {At(landing):HH:mm}");
+    }
+
     /// <summary>A notification is shown once for each id: a letter that comes back has another.</summary>
     [Fact]
     public void Each_change_is_shown_also_when_a_letter_comes_back()
@@ -174,6 +258,49 @@ public sealed partial class PlanSessionTests
         Assert.Null(ArrivalAlert);
         AtisList(Atis("D", "LANDING RUNWAY 06R. QNH 1013."));
         Assert.Null(ArrivalAlert);
+    }
+
+    /// <summary>The ATIS is of 09:50, the program's reports of 09:20 and then of 10:05.</summary>
+    [Fact]
+    public void Of_two_sources_in_turns_the_older_report_never_takes_the_place_of_the_newer()
+    {
+        Cruise();
+        _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)true));
+        void Program(string time, int qnh) => _session.SkyRead(new(At(_t), new Dictionary<string, string> { ["XEXB"] = $"XEXB 10{time}Z 22012KT 9999 07/04 Q{qnh}" }), At(_t));
+        (string?, int?, bool) Shown() => Flight(_t).Weather!.Arrival is { } w ? (w.Source, w.Report?.QnhHpa, w.Old) : default;
+        var told = Atis("K", "INFORMATION K TIME 0950Z. WIND 220 DEGREES 12 KNOTS. QNH 1013.");
+        _session.SkyRead(null, At(_t));
+        AtisList(told);
+        Assert.Equal(("atis", 1013, false), Shown());
+        Program("0920", 1009);
+        AtisList();
+        Assert.Equal(("atis", 1013, true), Shown());
+        Program("1005", 1005);
+        Assert.Equal(("activeSky", 1005, false), Shown());
+        _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)false));
+        Assert.Equal(("activeSky", 1005, true), Shown());
+        // Online again with its older report: what is online is of now.
+        AtisList(told);
+        Assert.Equal(("atis", 1013, false), Shown());
+        // A letter that comes back with another time is the newer word of the same source.
+        AtisList(Atis("L", "INFORMATION L TIME 1015Z. WIND 220 DEGREES 12 KNOTS. QNH 1003."));
+        AtisList(Atis("M", "INFORMATION M TIME 1010Z. WIND 220 DEGREES 12 KNOTS. QNH 1002."));
+        Assert.Equal(("atis", 1002, false), Shown());
+    }
+
+    [Fact]
+    public void An_ATIS_without_weather_is_shown_and_not_the_report_before_it()
+    {
+        Cruise();
+        AtisList(Atis("K", "INFORMATION K TIME 0950Z. WIND 220 DEGREES 12 KNOTS. QNH 1013."));
+        AtisList(Atis("L", "INFORMATION L. LANDING RUNWAY 06R."));
+        var now = Flight(_t).Weather!.Arrival!;
+        Assert.Equal(("L", "INFORMATION L. LANDING RUNWAY 06R.", false), (now.Letter, now.Text, now.Old));
+        Assert.Null(now.Report);
+        // Gone from the list: the last weather comes back, marked.
+        AtisList();
+        now = Flight(_t).Weather!.Arrival!;
+        Assert.Equal((1013, true), (now.Report?.QnhHpa, now.Old));
     }
 
     [Fact]

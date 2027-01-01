@@ -88,8 +88,8 @@ public sealed partial class SessionWorker
                     if (give.Entry.Tool is null) _appStarts.Attempting(give.Entry.Id);
                     return (give.FlightId, give.Entry, Token: (CancellationToken?)Wanted(give.FlightId, give.Entry.Id));
                 });
-                if (attempt is (var flight, { Tool: { } tool }, { } token)) _starts.Add(Acting(() => Attempt(parts, flight, tool, token)));
-                else if (attempt is (var forFlight, { } app, { } ct)) _starts.Add(Acting(() => AttemptApp(app.Id, null, forFlight, ct)));
+                if (attempt is (var flight, { Tool: { } tool } entry, { } token)) _starts.Add(Acting(() => Attempt(parts, flight, tool, entry.Pressed, token)));
+                else if (attempt is (var forFlight, { } app, { } ct)) _starts.Add(Acting(() => AttemptApp(app.Id, null, forFlight, app.Pressed, ct)));
             }
             finally { _startingTurn.Release(); }
         }
@@ -121,7 +121,7 @@ public sealed partial class SessionWorker
     /// <summary>The attempts made so far.</summary>
     public Task StartsAnswered() => Task.WhenAll(_starts);
 
-    private async Task Attempt(StartingParts parts, string flight, string tool, CancellationToken ct)
+    private async Task Attempt(StartingParts parts, string flight, string tool, bool pressed, CancellationToken ct)
     {
         StartResult result;
         try
@@ -138,7 +138,7 @@ public sealed partial class SessionWorker
             {
                 ct.ThrowIfCancellationRequested();
                 _log?.Invoke($"Starting {tool}.");
-                result = await parts.Starter.StartAsync(tool, ct);
+                result = await (pressed ? parts.Starter.StartAsync(tool, ct) : parts.Starter.StartBehindAsync(tool, ct));
                 _log?.Invoke($"Starting {tool}: {result}.");
             }
         }

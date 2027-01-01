@@ -17,7 +17,9 @@ import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remin
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
+import { planGoneStep } from './planGone.ts';
 import type { StageSentence } from './sentence.ts';
+import { standingStep } from './standing.ts';
 import { appsUnder, ofOne, ofRest, ofRun, throughSays, trackerAt } from './starting.ts';
 import type { Page } from './values.ts';
 import { isSlow, LONGER, workedFor } from './working.ts';
@@ -59,7 +61,7 @@ const promise = (at: string | null, line: string): string | null => (at === 'pre
 const BEGINS_MS = 60000;
 /** The ask is there a moment before wayPoint begins what it does by itself. That is no question. */
 const begins = (s: Snapshot, ask: PlanAsk, st: CoreStep | null, mine: boolean): boolean =>
-  mine && st?.why === 'notBegun' && !ask.window && !ask.activity && !ask.countdown && !ask.stalled && ask.anyway === undefined && live.planReadAt(s) !== 'failed' && Date.parse(live.now(s)) - Date.parse(st.since) < BEGINS_MS;
+  mine && !ask.back && st?.why === 'notBegun' && !ask.window && !ask.activity && !ask.countdown && !ask.stalled && ask.anyway === undefined && live.planReadAt(s) !== 'failed' && Date.parse(live.now(s)) - Date.parse(st.since) < BEGINS_MS;
 /** wayPoint does the step by itself, with the pilot's switches as they are. */
 const byItself = (s: Snapshot, ask: PlanAsk): boolean => (ask.id === 'makePlan' ? !!(isAirline(live.start(s)?.scenario) ? live.switches(s)?.bookForMe : live.switches(s)?.makePlan) : doneByWayPoint(ask.id, live.switches(s)));
 
@@ -88,7 +90,7 @@ function offPress(s: Snapshot, stop: StopId | null, lost: boolean): AskPress[] {
   return off ? [{ press: 'plg.toPlugins', label: `${nameOf(off)} is off: see Plugins`, icon: 'plug', args: { plugin: off }, disabled: lost }] : [];
 }
 
-function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight: string): StageStep {
+function ofAsk(s: Snapshot, page: Page, item: { ask: PlanAsk }, flight: string): StageStep {
   const { ask } = item, row = rowOf(s, ask), map = (act: ActivityId | null) => (act ? page.acts?.[act] : undefined), mine = byItself(s, ask), st = stepOfAsk(s, ask.id, row.stop === 'book'), soon = begins(s, ask, st, mine), kind = st && kindOf(st), again = kind === 'again';
   const look = soon || again ? 'work' as const : lookOf(s, ask, map(row.act)), works = look === 'work', c: AskCase = { s, ask, flight, lost: page.lost, works };
   const { filled: main = null, ways, copies = [] } = row.presses(c), own = ways.filter((w): w is AskPress => !!w), quiet = ask.countdown ? own[0] : null, rest = waysOut(c, st, main, own.filter((w) => w !== quiet)), at = ask.activity?.at ?? null;
@@ -97,12 +99,12 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const unread = ask.id === 'makePlan' && !works && live.planReadAt(s) === 'failed' ? live.planRead(s)?.message ?? null : null, missing = !works && notThere(c) && (!unread || ask.line.includes(unread));
   // What the world has to do first is no question, and no button is filled for it.
   const waits = !works && !unread && !missing && kind === 'waits' && (ask.window === 'limited' || ask.window === 'waiting' || st?.on === 'feed' || (at === 'waiting' && !ask.line.startsWith(NEEDS))), holds = waits || soon || again, filled = holds ? null : main;
-  const said = askSays(c, row, main?.label), since = ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
+  const said = askSays(c, row, main?.label), since = ask.back?.looks ? ask.back.since : ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
   const counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
   const { text, second: more } = counts ? { text: counts } : twoLines(works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : missing ? said.text : unread ?? said.text), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
   const ahead = promise(at, ask.line), since2 = st && kind === 'waits' && (works || waits) && !counts ? waitText(st) : undefined, read = page.lost && readAtText(live.now(s));
   const second = joined(more, counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') : works ? joined(slow && LONGER, ahead && !text.includes(ahead) && !more?.includes(ahead) && ahead, !slow && ask.anyway === false && said.second, older)
-    : unread && !missing ? joined(kept(s), said.text, said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c)), since2, read);
+    : unread && !missing ? joined(kept(s), said.text.replace(unread, '').trim(), said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c)), since2, read);
   // What the tracker does next is said when it comes.
   const now = row.act === 'act.tracker' && (works || waits) && !page.lost ? second?.replace(/Then wayPoint [^.]*\.|Since [^.]*\./g, '').replace(/\s+/g, ' ').trim() || undefined : second;
   // Where it stopped and only the pilot goes on, it is their turn.
@@ -121,7 +123,7 @@ function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight
   const stand = again && st?.try ? `try ${st.try}` : waits ? 'waits' : soon ? 'next' : null;
   return {
     key: ask.id, stop: row.stop, act, look: turn && stands === 'stopped' ? 'turn' : stands, sentence, activity: activity ?? (act ? { state: works ? 'work' : stands as 'turn' | 'failed' | 'stopped', steps: [], moves: 'nothing' } : null),
-    steps: works ? all : [],
+    steps: works && !ask.back?.looks ? all : [],
     filled, quiet, ways: [...(holds && main ? [main] : []), ...rest, ...offPress(s, row.stop, page.lost)].map((w) => (soon || st?.state === 'waiting' || again ? endsFiling(w) : w)), copies, ...((stands === 'failed' || stands === 'stopped') && !waits && { wrong: true as const }), ...(stand && { stand }),
   };
 }
@@ -234,8 +236,14 @@ const once = (step: StageStep): StageStep => {
 export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const flight = live.flightId(s);
   if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
+  // One question at a time: without a booking the filing is no use. A countdown goes on beside it, and can be stopped.
+  const question = standingStep(s, page, flight) ?? planGoneStep(s, flight, page.lost);
+  if (question) {
+    const also = [ofTracker(s, page), ...(live.asks(s) ?? []).filter((a) => a.countdown && a.state === 'current').map((ask) => ofAsk(s, page, { ask }, flight))].filter((x) => x !== null);
+    return { ...question, ...(also.length > 0 && { also }) };
+  }
   const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
-  const asked = item ? (item.ask ? aboutApps(s, page, item.ask, ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;
+  const asked = item ? (item.ask ? aboutApps(s, page, item.ask, ofAsk(s, page, item as { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;
   const run = ofRun(s, page, flight, !!asked, !!item && isStart(item), !before), plain = asked || run || !before ? null : unasked(s, page, flight);
   const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
   // With no press of its own the difference stands after the ask, whose presses are the way on.

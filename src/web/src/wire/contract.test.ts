@@ -85,21 +85,21 @@ test('every reader is in a row of the maps, or tells a press how it stands', () 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
   Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker unsentReportElsewhere unsentReportCount unsentReportAt stillConnected parkedDisconnect update appUpdates backup crashedLastTime hand source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs steps found',
-  'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel atGate quiet afterRejected emergency afterEmergency staysOpen endQuestion startedAgainAt endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground rejected rejections goArounds airportPlace keptPlaces notHeadingThere goingAsk hungAsk trackerGone goingTo',
+  'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel bookingStanding planGone atGate quiet afterRejected emergency afterEmergency staysOpen endQuestion startedAgainAt endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground rejected rejections goArounds airportPlace keptPlaces notHeadingThere goingAsk hungAsk trackerGone goingTo',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed attached backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
   Debrief: 'end real id aircraft source startedAt endedAt ended start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt aways method metrics landing flight gates notes words summary band limits type first approach rejected goArounds emergencies keptPlaces goingTo',
   Touchdown: 'at rateFpm pitchDeg bankDeg fuelKg windFromDeg windSpeedKt peakG g word gReason limit',
   SetupView: 'stored scenarios featured featuredAt simbrief vatsim airline tools makePlan simBriefInBrowser bookForMe fileForMe connectForMe handlePegasus startTools closeAdministrators chartsButton briefFigures realWorld flows suggestedOrder wallpaper notifications version toolsChosen detected finishedLater identifier vatsimId vPilot airlineSite proof proofProblem closing starting pegasus window appVersions apps callMe',
   Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg tripFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
-  AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
+  AirportWeather: 'icao source letter was at readAt report old text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to step',
   LogRow: 'id date from to toReason landedAt ended plannedTo atStand aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runwayToCome runway across windLeft windAhead side exact',
   TrendPoint: 'id date rate inBand median latest best g word',
   TypeCard: 'key name flights firstFlown lastFlown blockMinutes rate stable fuelReason rates airframes trend g landings limit sets',
   Plugin: 'id name group icon tint benefit version programVersion state reason ticked yours whenOff isOff use settings',
   PluginCatalogue: 'plugins page',
-  PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked openPress reads mayBeFiled canRetry inRest activity',
+  PlanAsk: 'id state kind title line raisedAt closedAt fact canDone countdown anyway said amber window differs until stalled offers open mayBeBooked openPress back reads mayBeFiled canRetry inRest activity',
   'Insights.home': 'week scores form latest run scoresMixed',
 };
 const knownValues = 'aircraft altitude autopilot enginesRunning flapName flapPositions flaps fuel groundSpeed heading heightAboveGround indicatedSpeed mach '

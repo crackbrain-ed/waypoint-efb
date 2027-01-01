@@ -50,7 +50,7 @@ public sealed record AwayView(string Step, DateTimeOffset Since, bool Offline, s
     public string? IfGone { get; init; }
     /// <summary>Back, with the plan wayPoint filed on this return attached.</summary>
     public bool Filed { get; init; }
-    /// <summary>Back, with a plan on the pilot's own connection. Not after "Carry on without it".</summary>
+    /// <summary>Back, with a plan on the pilot's own connection. Not after "Go on without it".</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Attached { get; init; }
     /// <summary>By when the pilot is needed again, about. Null while connected, and when it is not known.</summary>

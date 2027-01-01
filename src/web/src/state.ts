@@ -390,6 +390,8 @@ export interface PlanAsk {
   /** A press may have booked and has no answer, so wayPoint only looks. `of` says whose it is: this flight's, an earlier flight's, or `note`
    * where wayPoint can't read whether there is one. `at` goes back with "No booking there", which may be said while `mayEnd` is true. */
   openPress?: { of: 'flight' | 'earlier' | 'note'; button: string; at: string | null; mayEnd: boolean };
+  /** On the booking ask, where coming back to wayPoint looks for the booking. `why`: what the latest look said: `ready`, no booking for this flight; `none`, the site is at another airline. `unsure`: one with the flight's airports is there, and it may be from before the flight. */
+  back?: { looks: boolean; since: string | null; why: ListsAt | null; byHand: boolean; unsure?: boolean };
   /** Booked, and the plan did not come by itself: the press that reads it is the one to make now. Left out when false. */
   reads?: boolean;
   /** The plan may be filed already: the ask does not offer to file it again. Left out when false. */
@@ -600,6 +602,15 @@ export interface FlightRow {
   today: boolean | null; scheduledAt: string | null;
 }
 export interface FleetRow { registration: string; typeName: string | null; bookedByAnother: boolean }
+/** The flight's booking, looked at once more as its tracker starts (WayPoint.Core/Session/FlightSession.Standing.cs). `from`, `to`: of another booking, where they are not the flight's; without them `sameAirports`, or they were not read. */
+export interface BookingStanding {
+  at: 'reading' | 'stands' | 'gone' | 'changed' | 'notKnown'; why?: ListsAt | null; readAt?: string | null; from?: string | null; to?: string | null; otherNumber: boolean; sameAirports: boolean;
+  /** The pilot is asked, and the tracker waits for the answer. */
+  asks: boolean;
+  /** "Fly this booking" was pressed, and the look before it runs. */
+  looks: boolean;
+  presses: ('bookAgain' | 'flyBooking' | 'goOn')[];
+}
 export interface FleetView {
   flight: { to: string; callsign: string | null; departs: string | null };
   at: ListsAt; readAt: string | null; from: string | null; aircraft: FleetRow[];
@@ -841,6 +852,8 @@ export interface WeatherTrend {
 export interface AirportWeather {
   icao: string; source: 'atis' | 'activeSky' | 'sim' | null; letter: string | null; was: string | null;
   at: string | null; readAt: string | null; report: WeatherReport | null;
+  /** No source gives a newer one: it is the last that was read. */
+  old?: boolean;
   /** The report's original words: text only. */
   text: string | null; why: string | null;
   differs: { windFromDeg: number | null; windKt: number | null; qnhHpa: number | null } | null;
@@ -1282,6 +1295,10 @@ export interface Snapshot {
     active: boolean;
     /** The pilot may cancel it: it has not left the blocks. */
     canCancel?: boolean;
+    /** Absent until it was looked at again, and once the pilot has answered. */
+    bookingStanding?: BookingStanding;
+    /** The plan that was filed is no longer on the network, and the pilot is asked; without "fileAgain" wayPoint may not file it. */
+    planGone?: { presses: ('fileAgain' | 'fileMyself' | 'goOn')[] };
     /** Dispatched and not off blocks: at the stand, MSFS went, a restart found it gone, or found the flight long past its time. "Stop for tonight" is offered. */
     atGate?: 'stands' | 'simGone' | 'allGone' | 'longAgo';
     /** A critical phase of an active flight: the core raises nothing that can wait. */

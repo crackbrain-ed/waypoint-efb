@@ -256,7 +256,7 @@ These depend on the meaning, so the reviewer holds them.
 | Squawk, while it is checked | "Squawk: ask ATC" |
 | A live value where the plan has one | The plan's value with the tag "plan" |
 | No sim | "Sim not connected." The line stays, the aircraft is dim, no live value, no sky |
-| No weather report | "No report", and no weather picture. An old report stands with its age. |
+| No weather report | "No report", and no weather picture. An old report stands with a small clock and its time. |
 | No place or no time for the sky | The flat ground tone. Never a guessed light. |
 | Where an action stands | "at work" with its time, and no small step is marked done |
 

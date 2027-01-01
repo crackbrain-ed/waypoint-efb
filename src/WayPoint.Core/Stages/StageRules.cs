@@ -24,6 +24,8 @@ public sealed record StageRules
     public double InferCruiseHeightFt { get; init; } = 10_000;
     /// <summary>From the climb the first level is the cruise this near to the planned one.</summary>
     public double PlannedLevelFt { get; init; } = 2_000;
+    /// <summary>Steady this near to the planned level for the length of the trend, it is the cruise without waiting out <see cref="LevelSeconds"/>.</summary>
+    public double SteadyLevelFt { get; init; } = 300;
     /// <summary>Without a plan: after so long in the air and so high above the departure.</summary>
     public double UnplannedCruiseSeconds { get; init; } = 10 * 60;
     public double UnplannedCruiseFt { get; init; } = 10_000;
@@ -33,6 +35,9 @@ public sealed record StageRules
     public double LowLevelFt { get; init; } = 1_000;
     public double CruiseToClimbFt { get; init; } = 4_000;
     public double DescentDropFt { get; init; } = 1_000;
+    /// <summary>In cruise, from <see cref="NearDescentNm"/> before the planned top of descent on.</summary>
+    public double NearDescentDropFt { get; init; } = 500;
+    public double NearDescentNm { get; init; } = 5;
     /// <summary>How far under the highest level held a level still counts as cruise.</summary>
     public double CruiseBandFt { get; init; } = 4_000;
     /// <summary>The largest step climb whose lower level still counts as cruise.</summary>

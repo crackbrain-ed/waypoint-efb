@@ -1,4 +1,3 @@
-/* Sections: The list of a page's sections, and the one that is chosen beside it. */
 @layer wl-components {
   /* Only the rows scroll: the name never lies over one. */
   .wl-sections { --wl-sections-gap: var(--wl-space-10); display: grid; grid-template: minmax(0, 1fr) / calc(var(--wl-space-page) + var(--wl-size-label)) minmax(0, 1fr); }

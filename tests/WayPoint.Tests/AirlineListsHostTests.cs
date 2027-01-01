@@ -184,6 +184,17 @@ public sealed class AirlineListsWholeWayTests
     }
 
     [RuntimeFact]
+    public async Task A_list_without_a_booking_names_its_airport_and_the_pilot()
+    {
+        using var ui = new UiThread();
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "no-booking", booksForMe: true);
+        var view = await ReadAll(host);
+        Assert.Equal(["XAMPLE109"], Callsigns(view));
+        Assert.Equal(("XEXA", false, null, true), (view.GetProperty("from").GetString(), view.GetProperty("cut").GetBoolean(), host.Lists.View.Open, host.Lists.Pilot is not null));
+    }
+
+    [RuntimeFact]
     public async Task An_open_booking_is_said_with_its_route_and_reading_it_presses_nothing()
     {
         using var ui = new UiThread();

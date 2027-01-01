@@ -68,7 +68,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   };
   // On a phone the presses lie under the thumb: one that can't be taken back asks once more.
   const pressed = (b: AskPress, of = ONE) => { if (phone && b.again) { opener.current = at(of, b.press); setSure(b); } else run(b); };
-  const busy = (b: AskPress) => (chain.at ? b.press === chain.at : running.some((r) => r.id === b.press));
+  const busy = (b: AskPress) => !!b.busy || (chain.at ? b.press === chain.at : running.some((r) => r.id === b.press));
   const off = (b: AskPress) => b.disabled || (!!chain.at && !busy(b)) || (!busy(b) && running.length > 0 && (actions.waits as (id: PressId, args: unknown) => boolean)(b.press as PressId, b.args));
   const press = (kind: 'quiet', b: AskPress) => <Button kind={kind} icon={b.icon ?? undefined} press={b.press} name={b.name} disabled={off(b)} busy={busy(b)} onPress={() => pressed(b)}>{b.label}</Button>;
   const here = (b: StageButton | null): b is StageButton => !!b && may(b.press as PressId, place);

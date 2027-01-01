@@ -15,6 +15,7 @@ import { live } from '../wire/select.ts';
 import type { ActivityMap } from './activity.ts';
 import type { StageButton } from './buttons.ts';
 import type { StopId } from './linePlace.ts';
+import { whyUnread } from './found.ts';
 import { missingNames, restLabel, withoutLabel } from './starting.ts';
 import { inOrder, noteOuts, trackerAway } from './stepNote.ts';
 
@@ -41,6 +42,8 @@ export interface AskRow {
 export const nameFor = (role: Role): string | null => { const name = calledFor(role); return name === plain[role] ? null : name; };
 
 const press = ({ flight, lost }: Pick<AskCase, 'flight' | 'lost'>, id: string, label: string, icon: string | null = null, args: object = {}): AskPress => ({ press: id, label, icon, args: { flight, ...args }, disabled: lost });
+/** The flight whose booking the pilot makes at the airline: the core wants to hear of their return. */
+export const awaitsReturn = (s: Snapshot): string | null => (live.asks(s)?.some((a) => a.back) ? live.flightId(s) ?? null : null);
 export const readPress = (c: Pick<AskCase, 'flight' | 'lost'>, label = 'Read plan again') => press(c, 'dis.read', label, 'refresh');
 const skip = (c: AskCase, label = 'Not this time'): AskPress => ({ ...press(c, 'dis.skip', label, 'skipped', { ask: c.ask.id }), ...(asksAgain({ type: 'skip', ask: c.ask.id }) && { again: true }) });
 const done = (c: AskCase, label = 'Done'): AskPress => ({ ...press(c, 'dis.done', label, 'check', { ask: c.ask.id }), ...(asksAgain({ type: 'done', ask: c.ask.id }) && { again: true }) });
@@ -78,13 +81,21 @@ const BOOK = 'Book it for me';
  * the note of presses is read again, wayPoint may book.
  */
 const onlyLooks = (ask: PlanAsk): boolean => (ask.openPress ? !!ask.openPress.at : !!ask.mayBeBooked && /^Check your booking\b/.test(ask.title));
+/** What a look on the way back to wayPoint said, before how to book; null where there is nothing of it to say. */
+function backSays({ ask }: AskCase): { text: string; second?: string } | null {
+  const { looks, why, byHand, unsure } = ask.back ?? {};
+  if (looks) return { text: 'Looking for your booking.' };
+  const said = unsure ? "wayPoint doesn't know if your flight is booked." : why && (why === 'ready' ? say('{airline} shows no booking for this flight yet.') : why === 'none' ? say('{airline} is at another airline.') : whyUnread(why) ?? say('{airline} was not read again.'));
+  if (byHand) return { text: `${ask.title}.`, second: [said, ask.line].filter(Boolean).join(' ') };
+  return said ? { text: said, second: ask.line } : null;
+}
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
   // Where the sentence asks for the plan that is there, it is the main button; else it stands with the other ways.
   const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && /\bpress Use this plan\b/i.test(ask.line);
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}),
-    read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
+    late = /\bpress Read plan again\b/i.test(ask.line), read = late ? readPress(c) : press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // Nothing there goes on before they are read: no way round them is offered but leaving the booking out.
   if (airline && ask.activity?.at === 'noticesFirst') return { filled: open, ways: [skips] };
   // The pilot has looked: the word that ends a press nobody can tell the end of.
@@ -92,7 +103,7 @@ const makePlan = (c: AskCase): AskPresses => {
   const retry = airline && ask.canRetry ? press(c, 'dis.retry', onlyLooks(ask) ? LOOK_FOR : TRY_AGAIN, 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;
   const again = airline && saidBooked(ask) && !pluginOff(s, 'plan');
   return {
-    filled, copies: airline ? bookingCopies(s, ask) : [],
+    filled, copies: airline && !late ? bookingCopies(s, ask) : [],
     ways: [
       none, ...[use, open, retry, again ? readPress(c) : read].filter((p) => p !== filled),
       !airline && ask.window === 'stopped' && press(c, 'dis.browser', 'Use my browser instead', 'external'), skips,
@@ -187,7 +198,7 @@ const tracker = (stop: StopId | null, act: ActivityId): AskRow => ({ stop, act, 
 export const askRows: Record<PlanAsk['id'], AskRow> = {
   jumpseat: { stop: 'book', act: 'act.jumpseat', icon: 'swap', presses: (c) => own(c) },
   // Its booking is the first half of it: the plan's stop has it once the flight is booked.
-  makePlan: { stop: 'plan', act: 'act.plan', icon: 'route-plane', presses: makePlan },
+  makePlan: { stop: 'plan', act: 'act.plan', icon: 'route-plane', presses: makePlan, says: backSays },
   submitFiling: {
     stop: 'file', act: 'act.file', icon: 'globe', presses: submitFiling,
     says: ({ s, ask }) => (ask.window || live.filing(s)?.canOpen || (unseen(ask) && ask.mayBeFiled) ? null
@@ -276,7 +287,7 @@ function refreshEnds({ line }: PlanAsk): string {
 export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest' || trackerAway(s, ask.id)) return null;
   if (unseen(ask) && ask.amber) return CANT_CHECK;
-  if (/wayPoint (sees|will see|goes on by itself|files after that|reads the plan after that)/i.test(ask.line)) return null;
+  if (/wayPoint (sees|will see|goes on by itself|files after that|looks for your booking|reads the plan after that)/i.test(ask.line)) return null;
   // Done there is for a flight that is tracking already: one that is started now wayPoint sees.
   if (/\bpress Done\b/i.test(ask.line) && (ask.id !== ASK.start || unseen(ask))) return null;
   if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';

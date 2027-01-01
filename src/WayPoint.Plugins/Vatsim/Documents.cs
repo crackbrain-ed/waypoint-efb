@@ -20,6 +20,8 @@ public sealed record VatsimFeed(DateTimeOffset? UpdatedAt, List<VatsimPilot> Pil
 {
     /// <summary>A position may be online that is not among them: the list was missing, or an entry could not be read.</summary>
     public bool ControllersMissing { get; init; }
+    /// <summary>Pilots and prefiles were both there with somebody in them, and every entry was read.</summary>
+    public bool PlansWhole { get; init; }
 }
 
 /// <summary>
@@ -41,7 +43,7 @@ public static class VatsimDocument
     {
         if (root.ValueKind != JsonValueKind.Object || Get(root, "pilots") is not { ValueKind: JsonValueKind.Array } pilots) return null;
         var made = Time(Text(Get(root, "general"), "update_timestamp"));
-        return new VatsimFeed(
+        var feed = new VatsimFeed(
             made,
             List(pilots, p => Text(p, "cid") is { } cid && Text(p, "callsign") is { } callsign
                 ? new VatsimPilot(cid, new(callsign, Text(p, "transponder"), Text(Get(p, "flight_plan"), "assigned_transponder"),
@@ -53,6 +55,11 @@ public static class VatsimDocument
                 ? new VatsimPrefile(cid, FeedPlan(plan, Text(p, "callsign"), Text(p, "last_updated"))) : null))
         {
             ControllersMissing = Get(root, "controllers") is not { ValueKind: JsonValueKind.Array } all || all.EnumerateArray().Any(Unread),
+        };
+        return feed with
+        {
+            PlansWhole = feed is { Pilots.Count: > 0, Prefiles.Count: > 0 } && feed.Pilots.Count == pilots.GetArrayLength()
+                && feed.Prefiles.Count == Get(root, "prefiles")!.Value.GetArrayLength(),
         };
     });
 

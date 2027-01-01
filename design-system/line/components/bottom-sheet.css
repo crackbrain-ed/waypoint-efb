@@ -1,4 +1,3 @@
-/* BottomSheet: The same panel on a phone, from the bottom edge, with its title and a close button. */
 @layer wl-components {
   .wl-bottom-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--wl-layer-popover); max-height: var(--wl-size-sheet); --wl-bottom-sheet-under: var(--wl-space-5); padding: 0 var(--wl-space-3) var(--wl-bottom-sheet-under); overflow-y: auto; border-top: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m) var(--wl-radius-m) 0 0; background: var(--wl-color-raised); overscroll-behavior: contain; animation: wl-bottom-sheet-open var(--wl-motion-short) linear; }
   .wl-bottom-sheet--list { display: flex; flex-direction: column; overflow: hidden; }

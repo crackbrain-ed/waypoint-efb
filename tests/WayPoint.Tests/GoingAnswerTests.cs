@@ -100,6 +100,22 @@ public sealed partial class GoingTests
     }
 
     [Fact]
+    public void The_last_report_of_the_booked_airport_is_never_shown_at_another()
+    {
+        Begin();
+        UpTo(30000);
+        _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)true));
+        _session.SkyRead(new(At(_t), new Dictionary<string, string> { ["XEXB"] = "XEXB 100950Z 22012KT 9999 07/04 Q1001" }), At(_t));
+        (string, int?, bool) Shown() => Flight(_t).Weather!.Arrival is { } w ? (w.Icao, w.Report?.QnhHpa, w.Old) : default;
+        Assert.Equal(("XEXB", 1001, false), Shown());
+        _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)false));
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Other, "XEXC"));
+        Assert.Equal(("XEXC", null, false), Shown());
+        Assert.Equal(CommandResult.Ok, Press(GoingPress.Other, "XEXB"));
+        Assert.Equal(("XEXB", 1001, true), Shown());
+    }
+
+    [Fact]
     public void A_second_press_and_an_answer_to_a_question_that_is_gone_change_nothing()
     {
         var ask = AskedBack();

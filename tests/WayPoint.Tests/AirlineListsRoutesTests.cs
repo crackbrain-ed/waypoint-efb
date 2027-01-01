@@ -157,7 +157,7 @@ public sealed class AirlineListsRoutesTests
         await Press(host, again: false);
         await Until(pages, async () => await EventsAre(host) == "unreadable");
         Assert.Equal("window-open", (await Refused(host)).Item2);
-        Assert.Equal((1, false), (shown.Fronts, shown.Closed));
+        Assert.Equal((0, 1, false), (shown.Fronts, shown.Behinds, shown.Closed));
         shown.Request.Hidden!();
         Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
         Assert.True(shown.Closed);
@@ -246,6 +246,19 @@ public sealed class AirlineListsRoutesTests
         Assert.Equal(2, EventWindows(pages).Count);
         var lists = await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists");
         Assert.Equal(("ready", "noAnswer"), (lists.GetProperty("at").GetString(), lists.GetProperty("fleet").GetProperty("at").GetString()));
+    }
+
+    /// <summary>The window the pilot books in is the one a booking has.</summary>
+    [Fact]
+    public async Task The_window_of_the_events_goes_before_the_one_for_booking_opens()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
+        Assert.False(Assert.Single(EventWindows(pages)).Closed);
+        await host.Ok("/api/airline/open");
+        Assert.True(Assert.Single(EventWindows(pages)).Closed);
+        Assert.Single(pages.Windows, w => !w.Closed);
     }
 
     /// <summary>A3-R1: the aircraft take the last turn that is not a booking's.</summary>

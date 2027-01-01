@@ -94,7 +94,7 @@ public sealed class AirlineScriptTests : IDisposable
         using var host = new WebViewPageHost(_folder.Path, _ui.Post, new RecordingUrlOpener(), localOnly: true);
         var window = host.Open(new("Test", new Uri(pages.Origin, "/none"), new PageRules([pages.Origin]), Both), _ => { });
         var files = Directory.GetFiles(Folder, "*.html").Select(f => Path.GetFileName(f)!).ToList();
-        Assert.Equal(15, files.Count);
+        Assert.Equal(16, files.Count);
         foreach (var name in files)
         {
             file = name;

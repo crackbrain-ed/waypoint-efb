@@ -1,4 +1,3 @@
-/* RowGroup: The rows of one section, some under a word of their own. */
 @layer wl-components {
   .wl-row-group { overflow-wrap: break-word; }
   /* The name of the section has the line. A press may be higher than its words. */

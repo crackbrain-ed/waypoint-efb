@@ -45,8 +45,9 @@ export interface WeatherBlockProps {
   onMode: (mode: 'brief' | 'metar') => void;
   /** The words of the switch, and its press's id. */
   modes: { label: string; brief: string; metar: string; press: string };
-  /** The age of a report that is too old; its values are muted then. */
+  /** The time of an old report, beside a small clock; its values are muted then. `ageSaid`: what a screen reader hears before it. */
   age?: string | null;
+  ageSaid?: string;
   /** Where the report is from, when it is not the airport's own. */
   source?: string | null;
   /** A danger the report tells of, as one line under the name, also over the report as it was sent. */
@@ -92,7 +93,7 @@ export function rowsOf(airports: readonly (readonly WeatherCell[])[], least = 0)
 }
 
 /** One airport's weather, clocks, runway and ATIS: exactly what it is given, in words or as the report was sent. Its rows are always there: what is missing leaves its row empty, so both airports have the same value at the same height. */
-export function WeatherBlock({ ref, name, word, icon, forecast, cells, wires, times, metar, atis, mode, onMode, modes, age, source, caution, cautionRoom, differs, more, none, event, town, room, rows = ALL }: WeatherBlockProps) {
+export function WeatherBlock({ ref, name, word, icon, forecast, cells, wires, times, metar, atis, mode, onMode, modes, age, ageSaid, source, caution, cautionRoom, differs, more, none, event, town, room, rows = ALL }: WeatherBlockProps) {
   const sent = metar || atis, raw = mode === 'metar' && !!sent, title = <span className="wl-weather-block__name" data-long={name.length > CODE || undefined}>{name}</span>;
   return (
     <section ref={ref} className="wl-weather-block" data-old={!!age || undefined} data-raw={raw || undefined} data-room={room} aria-label={name}>
@@ -101,7 +102,7 @@ export function WeatherBlock({ ref, name, word, icon, forecast, cells, wires, ti
         <h3 className="wl-weather-block__title">{more
           ? <button type="button" className="wl-weather-block__open" data-press={more.press} aria-haspopup="dialog" aria-expanded={more.open} onClick={(e) => more.onPress(e.currentTarget)}>{title}<Icon name="chevron-down" size={18} /></button>
           : title}{town && <span className="wl-weather-block__town">, {town}</span>}</h3>
-        {age && <span className="wl-weather-block__age">{age}</span>}
+        {age && <span className="wl-weather-block__age"><Icon name="stale" size={18} />{ageSaid && <span className="wl-said">{ageSaid} </span>}{age}</span>}
         {sent && (
           <Choice small label={modes.label} value={raw ? 'metar' : 'brief'} press={modes.press} onPick={(id) => onMode(id as 'brief' | 'metar')} options={[{ id: 'brief', text: modes.brief }, { id: 'metar', text: modes.metar }]} />
         )}

@@ -30,6 +30,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         public readonly SemaphoreSlim One = new(1, 1);
         public IPageWindow? Window;
         public bool Shown;
+        public bool Quiet;
         public ListsAt Told = ListsAt.Reading;
         public SessionState? Session;
         /// <summary>The usernames the pages of the list showed: one, or it can't be told whose list it is.</summary>
@@ -76,6 +77,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private string? _cardsWhy;
 
     private OpenBooking? _open;
+    private bool _noTurn;
     private BookingMark? _mark;
 
     /// <summary>For the code of an airport the list gives by name only.</summary>
@@ -93,6 +95,18 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     public ListsAt Told
     {
         get { lock (_gate) return _running?.Told ?? ListsAt.Reading; }
+    }
+
+    /// <summary>Both in one: asked one by one, a reading that ends in between would be lost.</summary>
+    public (bool Busy, ListsAt At) Stands
+    {
+        get { lock (_gate) return _running is { } running ? (true, running.Told) : (false, _ended); }
+    }
+
+    /// <summary>The latest reading saw an open booking, and the site's limit had no page left for it.</summary>
+    public bool NoTurn
+    {
+        get { lock (_gate) return _noTurn; }
     }
 
     /// <summary>A switch of the airline is under way.</summary>
@@ -164,18 +178,19 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <summary>Reads the flights. Without <paramref name="again"/> a held reading serves, as does one under way.</summary>
     /// <param name="opening">Told before a window is opened, and not when what is held serves or none may be opened.</param>
     /// <param name="needed">The pilot can't go on without it, as with the first one: it may take the turns kept for a booking.</param>
+    /// <param name="quiet">Never brought before the pilot, and never on the turns kept for a booking.</param>
     /// <returns>Why nothing was read, while what is held stays. With nothing held the view says it.</returns>
-    public OutsideHold? Read(BookingSite airline, bool again, Action? opening = null, bool needed = false)
+    public OutsideHold? Read(BookingSite airline, bool again, Action? opening = null, bool needed = false, bool quiet = false)
     {
         lock (_gate)
         {
             // One under way serves, unless it stopped on a page it can't read: then it starts again.
             if (_running is { Flight: null, Told: not ListsAt.Unreadable }) return null;
             if (!again && _readAt is { } at && clock.GetUtcNow() - at < Kept) return null;
-            needed |= _readAt is null;
+            needed |= _readAt is null && !quiet;
         }
         if (!needed && source(airline)?.Place is { } to && host.Until(to.Flights, Events.AirlineEventsWindow.KeptForBooking) is { } limited) return limited;
-        Open(airline, null, null, opening);
+        Open(airline, null, null, opening, quiet: quiet);
         return null;
     }
 
@@ -321,7 +336,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         lock (_gate) return _running?.Press?.TakeBack() == true;
     }
 
-    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false, bool notices = false)
+    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false, bool notices = false, bool quiet = false)
     {
         var to = source(airline);
         Running running;
@@ -355,6 +370,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             if (_running is { } old) CutShort(old);
             running = Begin(airline, to, flight, from);
+            running.Quiet = quiet;
             if (notices) running.ForNotices = running.Shown = true;
         }
         Changed();
@@ -782,6 +798,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             else
             {
                 _flights = steps.Rows.Select(r => ListText.Flight(r, day)).ToList();
+                _noTurn = steps.BookingOpen && steps.BookedAt is null && running.To.Booking is { } its && host.Until(its, Events.AirlineEventsWindow.KeptForBooking) is not null;
                 _open = steps.BookingOpen ? OpenBooking.Of(steps.BookedFrom, steps.BookedTo, steps.ListName, Airports) : null;
                 _mark = steps.BookingOpen ? new(steps.BookedAt is { } page ? running.To.Paths.Number(page) : null, steps.BookedPlan) : null;
                 _pilot = running.Pilots.Count == 1 ? running.Pilots.Single() : null;
@@ -857,11 +874,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (notices) NoticesSeen(running);
             // A failed "Read again" keeps the old list, with its time; the reason is what is said.
             Settle(running, at);
-            // A page wayPoint can't read is shown as it is, with the reason said on Fly: the pilot sees what wayPoint saw.
-            if (at == ListsAt.Unreadable && running.Window is { } shown)
+            // A page wayPoint can't read is shown as it is, with the reason said on Fly: the pilot sees what wayPoint saw. Nothing waits there.
+            if (at == ListsAt.Unreadable && !running.Quiet && running.Window is { } shown)
             {
                 running.Shown = true;
-                shown.Front();
+                shown.ShowBehind();
             }
             else if (over || at is ListsAt.Unreadable or ListsAt.NoAnswer)
             {

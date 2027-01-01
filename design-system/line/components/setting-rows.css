@@ -1,4 +1,3 @@
-/* SettingRows: Settings drawn from what the page says of each. */
 @layer wl-components {
   .wl-setting-rows__switch, .wl-setting-rows__sign { display: inline-flex; }
   .wl-setting-rows__sign { color: var(--wl-color-muted); }

@@ -13,9 +13,17 @@ namespace WayPoint.Tests;
 internal sealed class NotingStarter : IToolStarter
 {
     public List<string> Asked { get; } = [];
+    /// <summary>Those of them that were to leave the front to the sim.</summary>
+    public List<string> Behind { get; } = [];
     public Func<string, StartResult> Answer { get; set; } = _ => StartResult.Started;
     /// <summary>While set, a start has not returned; the call ignores its token, as a Windows call would.</summary>
     public TaskCompletionSource? Held { get; set; }
+
+    public Task<StartResult> StartBehindAsync(string tool, CancellationToken ct)
+    {
+        lock (Asked) Behind.Add(tool);
+        return StartAsync(tool, ct);
+    }
 
     public async Task<StartResult> StartAsync(string tool, CancellationToken ct)
     {
@@ -90,6 +98,8 @@ public sealed class StartingHostTests
             foreach (var tool in s.Starter.Asked) s.Watch.Set(tool, true);
         }
         Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], s.Starter.Asked);
+        // No press asked for them: they leave the front to the sim.
+        Assert.Equal(s.Starter.Asked, s.Starter.Behind);
         Assert.Equal("activeSky:running msfs2024:running", await States(host));
         Assert.Contains(host.Log, l => l == "Starting activeSky: Started.");
         // No path reaches the log or the page.
@@ -266,11 +276,14 @@ public sealed class StartingHostTests
         await Turn(host, s, 31);
         // The program's own poll may have taken this look.
         await host.Until(state => state.GetProperty("flight").GetProperty("starting").GetProperty("missing").GetArrayLength() == 1);
+        Assert.Equal([ProgramId.ActiveSky], s.Starter.Behind);
         var second = new TaskCompletionSource();
         s.Starter.Held = second;
         await host.Ok($"/api/flights/{await Id(host)}/starting/rest");
         await Turn(host, s);
         await WaitUntil(() => { lock (s.Starter.Asked) return s.Starter.Asked.Count == 2; });
+        // The press may bring it to the front, the run's own start did not.
+        Assert.Equal([ProgramId.ActiveSky], s.Starter.Behind);
         s.Starter.Answer = _ => StartResult.NeedsAdmin;
         first.SetResult();
         await WaitUntil(() => host.Log.ToList().Contains("Starting activeSky: NeedsAdmin."));

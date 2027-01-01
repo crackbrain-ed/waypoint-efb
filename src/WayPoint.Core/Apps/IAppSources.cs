@@ -61,6 +61,9 @@ public interface IAppStarter
 {
     /// <param name="options">What the pilot typed for it, passed on as it is; empty for none.</param>
     Task<AppStarted> StartAsync(string path, string options, CancellationToken ct);
+
+    /// <summary>A start of wayPoint's own, with no press behind it: its window is shown and leaves the front to the sim.</summary>
+    Task<AppStarted> StartBehindAsync(string path, string options, CancellationToken ct) => StartAsync(path, options, ct);
 }
 
 /// <summary>Read-only: whether programs run. Null means can't tell.</summary>

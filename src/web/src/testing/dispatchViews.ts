@@ -1,5 +1,5 @@
 // Dispatch as the page is given it at each of its stops, by the views of its gallery scene.
-import type { PlanAsk, Snapshot } from '../state.ts';
+import type { BookingStanding, PlanAsk, Snapshot } from '../state.ts';
 import { LONG, type Modes } from './footViews.ts';
 import { load } from './snapshots.ts';
 import { toldFor } from './steps.ts';
@@ -38,6 +38,38 @@ const talking = (s: Snapshot): Snapshot => {
   return s;
 };
 const failed = (): Snapshot => rests('vatsim-file-working', 'pageChanged', 'wayPoint did not file: the page is not the form it knows. Look over the form, then file it there.', { open: 'Look at the form' });
+/** The tracker is about to start, the aircraft is being loaded, and the booking is looked at again. */
+export function standing(at: BookingStanding['at'], more: Partial<BookingStanding> = {}): Snapshot {
+  const s = load('vamsys-pegasus-start'), f = s.flight!, asks = at === 'gone' || at === 'changed';
+  s.setup.fileForMe = true;
+  f.loading = load('plan-loading').flight!.loading;
+  // Another booking is filed anew, so that flight is filed and connected.
+  if (at === 'changed') {
+    const { network, asks: all, values } = load('vatsim-connected').flight!;
+    f.start!.scenario = 'vamsysVatsim';
+    f.values!.network = values!.network;
+    f.network = network;
+    f.asks = [...f.asks!, ...all!.filter((a) => a.id === 'submitFiling' || a.id === 'connect')];
+  }
+  f.bookingStanding = { at, readAt: s.now, otherNumber: at === 'changed', sameAirports: false, asks, looks: false, presses: at === 'gone' ? ['bookAgain', 'goOn'] : at === 'changed' ? ['flyBooking', 'goOn'] : [], ...(at === 'changed' && { from: 'XEXA', to: 'XEXD' }), ...more };
+  return s;
+}
+/** The plan was filed and seen, and the network's list no longer has it. */
+export function planGone(presses: NonNullable<Snapshot['flight']>['planGone'] & object = { presses: ['fileAgain', 'fileMyself', 'goOn'] }): Snapshot {
+  const s = load('vatsim-connect');
+  s.setup.fileForMe = presses.presses.includes('fileAgain');
+  s.flight!.planGone = presses;
+  return s;
+}
+/** The pilot books by hand, and coming back to wayPoint looks for the booking. `why`: what the latest look said. */
+export const byHand = (why: NonNullable<PlanAsk['back']>['why'] = null, unsure = false): Snapshot => rests('vamsys-window-working', 'yours', 'Set network VATSIM and SimBrief on, then press Create Booking. When you come back, wayPoint looks for your booking.', {
+  title: 'Book your flight in vAMSYS', open: 'Open vAMSYS', back: { looks: false, since: null, why, byHand: true, ...(unsure && { unsure }) } });
+/** That look, so many seconds after it began. */
+export const looksBack = (seconds = 3): Snapshot => after('vamsys-window-working', seconds, (s, ask) => {
+  Object.assign(ask, { title: 'Looking for your booking', line: 'Looking in vAMSYS.', back: { looks: true, since: ask.activity!.since, why: null, byHand: false } });
+  delete ask.activity;
+  toldFor(s, ask, 'finding');
+});
 export const dispatchViews = {
   book: () => [after('vamsys-window-working', 1), false], plan: () => [after('plan-window-working', 4), false], wait: () => [after('plan-window-pressed', 13), false],
   fill: () => [after('vatsim-file-working', 6), false], file: () => [human(), false], sent: () => [after('vatsim-file-pressed', 12), false], conn: () => [after('vatsim-connect-sent', 3), false],
@@ -100,5 +132,13 @@ export const dispatchViews = {
   // A foot with much to say under the small steps: a very long ATIS as it was sent, and wind shear.
   longAtis: () => { const s = after('vatsim-file-working', 6); s.flight!.weather!.departure!.text = LONG; return [s, false, { from: 'metar' }]; },
   shear: () => { const s = after('vatsim-file-working', 6); s.flight!.weather!.departure!.report!.windShear = ['16']; return [s, false]; },
+  // The booking is gone as the tracker starts, also where wayPoint does not book, or is another one: to another airport, to the same, and after the press that looks once more.
+  bookGone: () => [standing('gone'), false], bookGoneOff: () => [standing('gone', { presses: ['goOn'] }), false], bookOther: () => [standing('changed'), false],
+  bookOtherSame: () => [standing('changed', { from: null, to: null, sameAirports: true, why: 'noAnswer' }), false], bookOtherLooks: () => [standing('changed', { looks: true, presses: ['goOn'] }), false],
+  // The plan is no longer on the network, also where wayPoint does not file.
+  planGone: () => [planGone(), false], planGoneOff: () => [planGone({ presses: ['fileMyself', 'goOn'] }), false],
+  backWaits: () => [byHand(), false], backLooks: () => [looksBack(), false], backNone: () => [byHand('ready'), false], backSignedOut: () => [byHand('signedOut'), false],
+  // The booking is there, and its plan is not.
+  planLate: () => [rests('vamsys-window-working', 'noPlanYet', "Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS, then press Read plan again.", { title: 'Booked XEXA to XEXB in vAMSYS', window: 'booked', mayBeBooked: true, reads: true }), false],
   asks: () => [load('vamsys-window-stopped'), false], byHand: () => [load('vamsys-book-offline'), false], lost: () => [after('vatsim-file-working', 6), true],
 } satisfies Record<string, () => [Snapshot, boolean, Modes?]>;

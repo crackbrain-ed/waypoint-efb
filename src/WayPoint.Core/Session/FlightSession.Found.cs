@@ -248,9 +248,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>When the open booking was flown: a completed flight has its number, and its report is out, or may be. Null otherwise.</summary>
-    private DateTimeOffset? FlownBooking()
+    private DateTimeOffset? FlownBooking() => _airlineSeen?.Mark?.Number is { } number ? FlownAt(number) : null;
+
+    private DateTimeOffset? FlownAt(string number)
     {
-        if (_airlineSeen?.Mark?.Number is not { } number) return null;
         // The flight on screen: its report may have gone out a moment ago.
         if (_flight is { Status: FlightStatus.Completed } ended && ended.State.Booking?.Number == number && ended.State.Report is { MayBeOut: true })
             return ended.EndedAt ?? ended.StartedAt;

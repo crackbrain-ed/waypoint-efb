@@ -15,7 +15,7 @@
         "code": [],
         "standIn": "AirlineStand.Open", "seen": "example" },
       { "id": "gone", "start": true, "during": true, "means": "a booking that was there is cancelled or has run out",
-        "code": [],
+        "code": ["BookingStands.Gone"],
         "standIn": "AirlineStand.Set", "seen": "example" },
       { "id": "flown", "start": true, "during": false, "means": "the booking is still listed and its flight has a report",
         "code": [],
@@ -24,7 +24,7 @@
         "code": ["BookingRecord.PressedAt", "BookingPress", "BookingAt.NoAnswer"],
         "standIn": "PageStandWindow.Silent", "seen": "example" },
       { "id": "changed", "start": true, "during": true, "means": "the booking has another aircraft, time or route than when it was made",
-        "code": [],
+        "code": ["BookingStands.Changed"],
         "standIn": "AirlineStand.Open", "seen": "example" }
     ] },
     { "id": "place", "default": "there", "states": [
@@ -810,6 +810,7 @@
   ],
   "enums": {
     "WayPoint.Core.Booking.BookingAt": { "SignedOut": "airline.out", "ChooseAirline": "airline.choose", "RobotCheck": "airline.check", "BookingOpen": "booking.open", "AlreadyBooked": "booking.open", "Elsewhere": "place.elsewhere", "ListUnread": "airline.changed", "NotReady": "airline.changed", "NoButton": "airline.changed", "PageChanged": "airline.changed", "Missing": "airline.changed", "CantTell": "airline.changed", "NoAnswer": "booking.pressed", "NotRecorded": "store.fails", "OtherAirline": "airline.other", "NoRuntime": "airline.down", "NoPlanYet": "plan.late", "Limited": "airline.limited", "NoticesFirst": "airline.choose", "Opening": "passes", "Finding": "passes", "FormOpening": "passes", "Aircraft": "passes", "Setting": "passes", "Checking": "passes", "Pressed": "passes", "Booked": "passes", "Yours": "passes", "NoFlight": "passes", "SeveralFlights": "passes", "NoAircraft": "passes", "SeveralAircraft": "passes", "NoTimeZone": "passes", "DayUnclear": "passes", "Differs": "passes", "Refused": "passes", "NotPressed": "passes", "Moved": "passes", "Closed": "passes" },
+    "WayPoint.Core.Session.BookingStands": { "Gone": "booking.gone", "Changed": "booking.changed", "Stands": "booking.open", "Reading": "passes", "NotKnown": "passes" },
     "WayPoint.Core.Booking.BookingPageKind": { "AirlineChoice": "airline.choose", "Other": "airline.changed", "Booking": "booking.open", "Routes": "passes", "Dispatch": "passes" },
     "WayPoint.Core.Booking.Lists.ListsAt": { "Ready": "airline.in", "SignedOut": "airline.out", "ChooseAirline": "airline.choose", "RobotCheck": "airline.check", "Unreadable": "airline.changed", "NoAnswer": "airline.down", "NoWindow": "airline.down", "Limited": "airline.limited", "NotInUse": "plugin.off", "NoticesFirst": "airline.choose", "None": "passes", "Reading": "passes" },
     "WayPoint.Core.Events.EventsAt": { "Ready": "airline.in", "SignedOut": "airline.out", "ChooseAirline": "airline.choose", "RobotCheck": "airline.check", "Unreadable": "airline.changed", "NoAnswer": "airline.down", "NoWindow": "airline.down", "Limited": "airline.limited", "NotInUse": "plugin.off", "NoticesFirst": "airline.choose", "None": "passes", "Reading": "passes" },
@@ -866,6 +867,9 @@
     "WayPoint.Core.Plans.StandReady": { "NotYet": "handling.idle", "Boarding": "handling.done", "BoardingAndFuel": "handling.done" }
   },
   "noStates": {
+    "WayPoint.Core.Session.PlanGonePress": "the presses at a plan that is no longer on the network; that is the filing not there, and the presses add no state",
+    "WayPoint.Core.Session.StandingPress": "the presses at a booking that is gone or another one; the states they answer are in the list; it adds none",
+    "WayPoint.Core.Session.StandingLook": "what makes wayPoint look at the booking again; what it finds is in the list as the booking; it adds none",
     "WayPoint.Core.Booking.NoticesWait.Then": "what one look at the airline's notices leads to; the state it ends in is in the list as noticesFirst; it adds none",
     "WayPoint.Core.Session.SaidBy": "who said how a flight ended; it adds none",
     "WayPoint.Core.Session.EndKind": "how a flight that is over ended; what is still open then are the asks and the closing, which are in the list; it adds none",
@@ -1087,6 +1091,8 @@
     "FlightBrief.Arriving": { "sends": ["flight.brief.kind"], "besides": ["ATIS", "Alternate", "Plan", "Runway", "Thunderstorms", "alternate", "atis", "crosswind", "fuel", "headwind", "none", "plan", "planned", "runway", "tailwind", "unread"] },
     "FlightWords.Summary": { "sends": ["flight.brief.kind", "flight.sector.warnings[].kind"], "besides": ["None", "Reported", "Yes", "atis", "landing", "plan", "stable", "times"] },
     "NetworkFlow.CallsignCheck": { "sends": ["flight.checks[].state"], "besides": ["callsign", "filed", "planned"] },
+    "NetworkFlow.Differs": { "sends": ["flight.checks[].state"], "besides": [] },
+    "NetworkFlow.Untold": { "sends": ["flight.checks[].state"], "besides": [] },
     "NetworkFlow.FilingCheck": { "sends": ["flight.checks[].state"], "besides": ["filing"] },
     "PlanFlow.AircraftCheck": { "sends": ["flight.checks[].state"], "besides": ["aircraft"] },
     "PlanFlow.Checks": { "sends": ["flight.checks[].state"], "besides": ["N0", "atOrigin", "seen", "tonights"] },

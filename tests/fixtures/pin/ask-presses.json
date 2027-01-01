@@ -1,10 +1,11 @@
 {
   "lines": [
-    "Booked, but the plan is not in SimBrief yet. Press I've booked it in a moment.",
     "Booked. SimBrief is switched off, so wayPoint reads no plan. Press I've booked it to go on.",
     "In your browser, choose your flight. Set network Offline and SimBrief on, then press Create Booking. Press I've booked it here after that: wayPoint then reads the plan.",
     "In your browser, choose your flight. Set network Offline, then press Create Booking. Press I've booked it here after that. SimBrief is switched off, so wayPoint reads no plan.",
+    "No answer from SimBrief. Press Read plan again.",
     "Press Send to VATSIM on your booking at your airline's site.",
+    "SimBrief doesn't know that name or pilot ID. Press Read plan again.",
     "SimBrief is filled in. Press Generate Flight there: wayPoint reads the plan after that.",
     "SimBrief is open in your browser, filled in. Press Generate Flight there, then press I've generated it.",
     "SimBrief showed a plan, but wayPoint can't find it yet. Press I've generated it.",

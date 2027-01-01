@@ -58,6 +58,37 @@ public sealed class NetworkFlowTests
         Assert.Equal("No connection to VATSIM.", View(74).Why);
     }
 
+    /// <summary>"gone" has no plan of the pilot's; "same" is that feed read twice, "old" one made five minutes before, "part" one with a list that is empty or not whole.</summary>
+    [Theory]
+    [InlineData("gone gone", true)]
+    [InlineData("gone", false)]
+    [InlineData("gone same same", false)]
+    [InlineData("gone silent gone", false)]
+    [InlineData("gone same gone", false)]
+    [InlineData("gone part gone", false)]
+    [InlineData("gone old gone", false)]
+    [InlineData("old old old", false)]
+    [InlineData("part part part", false)]
+    [InlineData("unstamped unstamped", false)]
+    [InlineData("silent silent silent", false)]
+    [InlineData("gone online gone", false)]
+    [InlineData("gone other gone", false)]
+    [InlineData("gone gone silent", false)]
+    public void A_plan_is_missing_only_after_two_fresh_feeds_in_a_row_without_it(string feeds, bool missing)
+    {
+        var (at, stamp) = (0, 0.0);
+        foreach (var feed in feeds.Split(' '))
+        {
+            at += 20;
+            stamp = feed switch { "same" => stamp, "old" => at - 300, _ => at };
+            NetworkRead<NetworkFeed> read = feed == "silent" ? new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)
+                : new NetworkRead<NetworkFeed>.Got(new(feed == "unstamped" ? null : At(stamp), feed == "online" ? [Pilot()] : [], [],
+                    feed == "other" ? [new(Id.Value, Attached with { Departure = "XEXB", Arrival = "XEXA" })] : []) { PlansWhole = feed != "part" }, At(at));
+            _flow.Apply(new(read), Id, Plan, At(at));
+        }
+        Assert.Equal(missing, _flow.MissingAt is not null);
+    }
+
     [Fact]
     public void Another_members_entry_is_not_the_pilot()
     {
@@ -176,6 +207,58 @@ public sealed class NetworkFlowTests
         Assert.Equal(("differs", "XAMPLE1 on VATSIM with no flight plan"), (check.State, check.Note));
         Feed(25, Pilot(plan: Attached));
         Assert.Equal("matches", _flow.CallsignCheck(Plan, false)!.State);
+        // The plan of the flight before, flown with the same callsign.
+        Feed(40, Pilot(plan: Attached with { Departure = "XEXB", Arrival = "XEXA" }));
+        check = _flow.CallsignCheck(Plan, false)!;
+        Assert.Equal(("differs", "departure filed XEXB, plan XEXA, destination filed XEXA, plan XEXB"), (check.State, check.Note));
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
+        again.Restore(_flow.Records());
+        Assert.Equal(check, again.CallsignCheck(Plan, false));
+        Feed(55, Pilot(plan: Attached with { Departure = null }));
+        Assert.Equal("Not known: the departure can't be compared", _flow.CallsignCheck(Plan, false)!.Note);
+    }
+
+    /// <summary>A file written by 1.0.21 has no airports with the connection; one the network told none of says so.</summary>
+    [Theory]
+    [InlineData("""{"callsign":"XAMPLE1","planAttached":true}""", "matches")]
+    [InlineData("""{"callsign":"XAMPLE1","planAttached":false}""", "differs")]
+    [InlineData(null, "cantTell")]
+    public void A_connection_kept_without_its_airports_is_not_judged_by_them(string? kept, string state)
+    {
+        Feed(10, Pilot(plan: Attached with { Departure = null, Arrival = null }));
+        var row = Assert.Single(_flow.Records());
+        for (var i = 0; i < 2; i++)
+        {
+            var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
+            again.Restore([row with { Detail = kept ?? row.Detail }]);
+            Assert.Equal(state, again.CallsignCheck(Plan, false)!.State);
+            // Kept and read back once more, it says the same.
+            row = Assert.Single(again.Records());
+            kept = null;
+        }
+    }
+
+    [Fact]
+    public void A_listed_filing_does_not_count_when_the_connected_plan_is_another()
+    {
+        var listed = Attached with { FiledAt = At(-3600), OffBlock = "1003" };
+        Feed(10, Pilot(plan: listed with { Altitude = "27000", FiledAt = At(10) }));
+        Filings(10, listed);
+        Assert.Null(_flow.Filed);
+        Feed(25, Pilot(plan: listed with { FiledAt = At(25) }));
+        Assert.Equal(At(-3600), _flow.Filed?.FiledAt);
+    }
+
+    [Fact]
+    public void A_prefile_of_an_old_feed_does_not_count()
+    {
+        void Prefile(double at, PlanSummary? plan) => _flow.Apply(new(new NetworkRead<NetworkFeed>.Got(
+            new(At(at), [], [], [new(Id.Value, Attached with { FiledAt = At(-3600), OffBlock = "1003" })]), At(at))), Id, plan, At(at));
+        Prefile(10, null);
+        _flow.Apply(new(Filings: new NetworkRead<FilingList>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(610));
+        Assert.Null(_flow.Filed);
+        Prefile(620, Plan);
+        Assert.Equal(At(-3600), _flow.Filed?.FiledAt);
     }
 
     [Fact]

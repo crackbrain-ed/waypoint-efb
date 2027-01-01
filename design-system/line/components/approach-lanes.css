@@ -1,4 +1,3 @@
-/* ApproachLanes: The last approaches over each other, the newest bright. */
 @layer wl-components {
   .wl-approach-lanes__name { fill: var(--wl-color-text); font: var(--wl-type-body-strong); }
   .wl-approach-lanes__gate { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); stroke-dasharray: 3 5; }

@@ -48,10 +48,12 @@ public sealed partial class FlightSession
             (p.BookPressed, p.BookedAlready) = (OnlyLooks, booking is { Known: true });
             (p.EarlierPress, p.PressNote) = (EarlierPress, PressNote);
             (p.OwnPress, p.PilotBooked) = (OwnPress, PilotBooked);
-            p.BookingUnseen = BookingUnseen;
+            p.Back = BackNow(_flight);
+            (p.BookingUnseen, p.BooksAgain) = (BookingUnseen, BooksAgain(_flight));
             (p.AirlineOut, p.BookingLooks) = (KeptOut(AirlineId) || Site.Books is null, BookingLooks);
             p.Handling = TrackerSaid(p.FlightId);
             p.Client = ClientSaid(p.FlightId);
+            TellGone(_flight, p);
             (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), FilingPressedNow);
             p.FiledSince = _flight.State.Filing is { Before: true, Of: { } filed } ? filed.MadeAt : null;
             if (_network is { } network && network.FlightId == p.FlightId) (network.FiledSince, network.Pressed, network.Seen) = (p.FiledSince, p.FilingPressed, p.StateOf(AskId.SubmitFiling) == "seen");
@@ -76,6 +78,7 @@ public sealed partial class FlightSession
     private void RestorePlan(StoredFlight flight)
     {
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
+        AskStandingAgain(flight);
         if (flight.Start is not { } start || Scenarios.Of(start) is not { HasPlan: true } on) return;
         // A blank flow until the rows are read; it reads nothing meanwhile.
         _plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival);
@@ -324,7 +327,7 @@ public sealed partial class FlightSession
     }
 
     // The start asks are the run's, not the plan's: they work on a free flight too.
-    public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask)
+    public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => AnswersStanding(id, ask) ? GoOnUnbooked(id, now) : ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask)
         ? AnswerStart(id, AskedFor(ask), done: false, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.None, now) : TrackerSaid(id)?.Of(ask) is { NotRunning: true }
         ? WithoutTracker(id, ask, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
 

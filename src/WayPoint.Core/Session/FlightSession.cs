@@ -973,7 +973,7 @@ public sealed partial class FlightSession
             Id = flight.Id, Status = FlightStatus.Open, Source = _source, StartedAt = flight.Start.At, Start = flight.Start,
             State = new SavedState
             {
-                Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking,
+                Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking, Standing = flight.State.Standing, PlanStanding = flight.State.PlanStanding,
                 Starts = flight.State.Starts, Filing = flight.State.Filing, Client = flight.State.Client, TakenOff = flight.State.TakenOff,
                 TrackedBefore = flight.State.TrackedBefore,
             },
@@ -1557,7 +1557,7 @@ public sealed partial class FlightSession
             State = new SavedState
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
-                Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown,
+                Booking = flight.State.Booking, Standing = flight.State.Standing, PlanStanding = flight.State.PlanStanding, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown,
                 SilentInAir = flight.State.SilentInAir, SimStartedAt = flight.State.SimStartedAt, TrackedBefore = flight.State.TrackedBefore, Starts = flight.State.Starts,
                 Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
                 ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom, FirstLanding = flight.State.FirstLanding, Emergencies = flight.State.Emergencies,
@@ -1849,15 +1849,19 @@ public sealed partial class FlightSession
         return new(stage, Since(_flight, stage), null);
     }
 
-    /// <summary>
-    /// Since when the aircraft is in this stage now. For level flight and the descent that is the top, the first time
-    /// only: after a step climb or a go-around it is the row's own time.
-    /// </summary>
+    /// <summary>Since when it is in this stage now: for the first level flight and descent the top, for a climb that went on its first row,
+    /// after a step climb or a go-around the row's own time.</summary>
     private DateTimeOffset? Since(StoredFlight flight, FlightStage stage)
     {
         var rows = flight.Stages;
         var index = rows.FindLastIndex(s => s.Stage == stage);
         if (index < 0) return null;
+        if (stage == FlightStage.Climb)
+        {
+            var standing = rows.Standing().ToList();
+            var last = standing.FindLastIndex(s => s.Stage == stage);
+            return standing[standing.FindLastIndex(last, s => s.Stage != stage) + 1].At;
+        }
         var earlier = stage switch { FlightStage.Cruise => FlightStage.Cruise, FlightStage.Descent => FlightStage.Approach, _ => (FlightStage?)null };
         if (earlier is null || rows.Take(index).Any(s => s.Stage == earlier)) return rows[index].At;
         return TopAt(flight, stage);
@@ -1920,8 +1924,8 @@ public sealed partial class FlightSession
         StageRow? before = null;
         foreach (var row in flight.Stages.Standing())
         {
-            // With the descent between them gone, it is one cruise.
-            var goesOn = row.Stage == FlightStage.Cruise && before?.Stage == FlightStage.Cruise;
+            // With the descent between them gone, it is one cruise or one climb.
+            var goesOn = row.Stage is FlightStage.Cruise or FlightStage.Climb && before?.Stage == row.Stage;
             before = row;
             if (goesOn) continue;
             if (row.Stage is not { } stage) continue;
@@ -1937,7 +1941,7 @@ public sealed partial class FlightSession
         {
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],
-            CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
+            BookingStanding = StandingNow(flight, now), PlanGone = PlanGoneNow(flight), CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
             Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight), EndQuestion = EndQuestionOf(flight), StartedAgainAt = StartedAgainAt(flight),

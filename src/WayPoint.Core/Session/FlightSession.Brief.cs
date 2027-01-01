@@ -280,10 +280,15 @@ public sealed partial class FlightSession
     private LeavingTimes? ForBrief(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
         BeforeTakeOff(flight, plan, now) is not { } times ? null : times.About ? times with { Landing = HeldLanding(flight, plan, now) } : times;
 
-    /// <summary>The estimate, else the plan's time; null without both, and while the aircraft can't be seen to fly there.</summary>
+    /// <summary>The estimate, else the plan's time moved with the flight; null without both, and while the aircraft can't be seen to fly there.</summary>
     private DateTimeOffset? LandingTime(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
         BeforeTakeOff(flight, plan, now)?.Landing is { } expected ? expected
-        : _heading.NotThere ? null : PlaceOf(plan, _sample, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn;
+        : _heading.NotThere ? null : PlaceOf(plan, _sample, now) is RoutePlace { LandingAbout: { } about } ? about
+        : PlanTimes.LandingAfter(plan, flight.Stages, DescentSeen(flight));
+
+    /// <summary>Before its stage the top of descent is only how far the level has gone so far.</summary>
+    private DateTimeOffset? DescentSeen(StoredFlight flight) =>
+        flight.Stages.Standing().Any(s => s.Stage == FlightStage.Descent) ? TopAt(flight, FlightStage.Descent) : null;
 
     /// <summary>The box for this stage, and in cruise the warned stretch; both null where there is none.</summary>
     private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)
@@ -296,7 +301,7 @@ public sealed partial class FlightSession
         switch (_detector?.Stage)
         {
             case null or FlightStage.Prepare:
-                return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure, read, ForBrief(flight, plan, now)), null);
+                return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure is { Old: false } departure ? departure : null, read, ForBrief(flight, plan, now)), null);
             case FlightStage.Cruise:
                 (state.Arrival, state.Wind) = (null, null);
                 return (null, read is not null && !GoesElsewhere && PlannedOn(state, flight, plan, now) is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);
