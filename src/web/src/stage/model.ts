@@ -27,7 +27,7 @@ import { taxiIn, taxiOut } from './taxi.ts';
 import { forksOf } from './fork.ts';
 import { flown, withGoing, type GoingQuestion } from './going.ts';
 import { withHung } from './interrupted.ts';
-import { withTrackerGone } from './tracking.ts';
+import { withLastReport, withTrackerGone } from './tracking.ts';
 import { untold } from './untold.ts';
 import { withMenu, type StageWays } from './ways.ts';
 import type { LastPlace, Page, StageValue } from './values.ts';
@@ -81,7 +81,7 @@ export function stageModel(told: Snapshot, page: Page): StageModel {
   const s = flown(told), stage = screenStage(s), drawn = elsewhere(s) ? null : built[stage]?.(s, page);
   if (!drawn) return { built: false, stage };
   const early = stage === 'prepare' && ticketShown(s) ? dispatch(s, page) : null;
-  const all = withEmergency(s, page, withTrackerGone(s, page, withGoing(s, page, withMenu(s, page, withCall(withHung(s, page, withParked(s, page, withEnding(s, page, early ?? withStep(s, page, drawn))))))))), { picture } = all, { model } = picture, camera = heldView(s, model, all.line.fork, page.last);
+  const all = withEmergency(s, page, withLastReport(s, page, withTrackerGone(s, page, withGoing(s, page, withMenu(s, page, withCall(withHung(s, page, withParked(s, page, withEnding(s, page, early ?? withStep(s, page, drawn)))))))))), { picture } = all, { model } = picture, camera = heldView(s, model, all.line.fork, page.last);
   return { built: true, stage, ...all, picture: { ...picture, model: { ...model, camera } } };
 }
 

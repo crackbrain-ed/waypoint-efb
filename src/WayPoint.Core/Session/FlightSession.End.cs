@@ -200,6 +200,7 @@ public sealed partial class FlightSession
             _recorder.Release();
         }
         LeaveHeldReport(flight);
+        Overtake(flight, now);
         LetGo();
         _generation++;
     }

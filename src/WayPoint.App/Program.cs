@@ -260,7 +260,7 @@ internal static class Program
             _comeback = Comeback.Begin(options, args, log.Write);
             _ = Task.Run(worker.ReadAheadAsync);
 
-            var exit = new ExitQuestion([worker.NotSavedAsync], ExitWindow.Ask, end, log.Write);
+            var exit = new ExitQuestion([worker.NotSavedAsync, worker.EndOpenAsync], ExitWindow.Ask, end, log.Write);
             DesktopWindow? window = null;
             SynchronizationContext.SetSynchronizationContext(windows);
             using (var tray = new TrayIcon(() => window?.Open(), () => exit.Press(), log.Write, pin))

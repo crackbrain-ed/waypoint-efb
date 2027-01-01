@@ -1,4 +1,5 @@
 using System.Globalization;
+using WayPoint.Core.Session;
 
 namespace WayPoint.App;
 
@@ -43,6 +44,19 @@ internal sealed class ExitQuestion(IReadOnlyList<Func<Task<string?>>> reasons, F
         if (last?.UtcDateTime is not { } at) return $"Your flight is not saved yet, and wayPoint keeps trying to save it. It is lost when you exit. {gone}";
         var when = at.ToString(at.Date == now.UtcDateTime.Date ? "HH:mm'Z'" : "d MMM, HH:mm'Z'", CultureInfo.InvariantCulture);
         return $"Your flight was last saved at {when}, and wayPoint keeps trying to save it. What came after is lost when you exit. {gone}";
+    }
+
+    public static string EndOpen(EndLeftOpen end)
+    {
+        var report = end.Callsign.Length == 0 ? "Your report" : $"The report for {end.Callsign}";
+        if (end.MayBeSent) return $"{report} may already be sent. Look in {end.Tracker} before you exit.";
+        return end switch
+        {
+            { Asks: true, Report: true } => $"{report} waits for your answer. wayPoint asks again when you start it.",
+            { Asks: true } => "How your flight ended waits for your answer. wayPoint asks again when you start it.",
+            { Sends: true } => $"{report} was not seen as sent. wayPoint doesn't send it once you exit.",
+            _ => $"{report} was not seen as sent. Look in {end.Tracker} before you exit.",
+        };
     }
 }
 

@@ -23,6 +23,7 @@ import { OfpLink, OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 import { sentenceProps, useEarly } from '../stageParts.tsx';
 import { useChain } from './chain.ts';
+import { useOneReport } from './oneReport.ts';
 import { useAsked } from './useAsked.ts';
 import { askedOf, haltOf, NOT_ON_A_PHONE, notesOf, ONE, underStop, VALUES, wordsOf } from './steps.ts';
 
@@ -52,7 +53,9 @@ export interface Asks {
 export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
   const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), low = useLowPhone(), smallPc = useSmallPc(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
+  const mayAnswer = useOneReport();
   const run = (b: AskPress) => {
+    if ((b.press === 'fly.reportSent' || b.press === 'fly.withoutReport') && !mayAnswer(b.args.flight as string)) return;
     switch (b.press) {
       case 'more.bring': return front.bring(b.args.ask as string);
       case 'dis.later': return front.putAway(b.args.flight as string);

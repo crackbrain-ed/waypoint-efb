@@ -1016,6 +1016,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         return s.NotSaved is { } flight ? ExitQuestion.NotSaved(flight.LastSavedAt, now) : null;
     });
 
+    /// <summary>Which end of a flight the pilot is still asked about; null for none.</summary>
+    public Task<string?> EndOpenAsync() => Command((s, now) => s.LeftOpen(now) is { } open ? ExitQuestion.EndOpen(open) : null);
+
     /// <summary>One that failed is told, one that hangs is left behind: neither keeps the last save from being made.</summary>
     private async Task Ended(params Task[] parts)
     {

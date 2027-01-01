@@ -302,13 +302,15 @@ public sealed class DesktopWindowTests : IDisposable
         second.Open();
         await DesktopRig.Until(() => second.OnScreen, "back");
         var form = _rig.Form(second);
+        // Also where a close asks about an open report before it ends wayPoint.
+        _rig.ToTray = false;
         foreach (var reason in new[] { CloseReason.ApplicationExitCall, CloseReason.WindowsShutDown })
         {
             var closing = new FormClosingEventArgs(reason, false);
             _rig.On(() => typeof(Form).GetMethod("OnFormClosing", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(form, [closing]));
             Assert.False(closing.Cancel);
         }
-        Assert.Equal(0, _rig.Browser);
+        Assert.Equal((0, 0), (_rig.Browser, _rig.Exits));
     }
 
     [RuntimeFact]
