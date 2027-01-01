@@ -99,6 +99,7 @@ public sealed class JumpseatRoutesTests
             var (status, body) = await Host.Post(path, new { icao, notThrough });
             return (status, status == HttpStatusCode.Accepted ? "" : body.Code());
         }
+        public async Task<string> Refusal(string icao) => (await Host.Post("/api/airline/jumpseat", new { icao, notThrough = false })).Item2.GetProperty("error").GetProperty("message").GetString()!;
         public async Task Begin(string icao = "XEXA") => Assert.Equal((HttpStatusCode.Accepted, ""), await Press(icao));
 
         public IReadOnlyList<ScriptedWindow> Windows => Pages.Windows.Where(w => w.Request.Title == "Jumpseat in vAMSYS · wayPoint").ToList();
@@ -236,6 +237,7 @@ public sealed class JumpseatRoutesTests
         Assert.NotEqual("", a.File);
         Assert.Equal("noAirport", (await a.View())!.Value.GetProperty("at").GetString());
         Assert.Equal((HttpStatusCode.Conflict, "jumpseat-open"), await a.Press());
+        Assert.Equal("wayPoint does not know yet what the last jumpseat did. Press Check vAMSYS again first.", await a.Refusal("XEXA"));
     }
 
     [Fact]
@@ -601,6 +603,7 @@ public sealed class JumpseatRoutesTests
     {
         await using var a = await Airline.Open();
         Assert.Equal((HttpStatusCode.Conflict, "no-airport"), await a.Press("XEXB"));
+        Assert.Equal("wayPoint must know where vAMSYS has you first. Press Check vAMSYS again.", await a.Refusal("XEXB"));
         await a.Host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "", to = "" });
         Assert.Equal((HttpStatusCode.Conflict, "flight-open"), await a.Press());
         Assert.Empty(a.Windows);
