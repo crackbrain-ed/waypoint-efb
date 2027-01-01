@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { atEdge, atEdges } from '../lib/letters.ts';
 import { usePhone } from '../lib/phone.ts';
 import { Digits } from './Digits.tsx';
@@ -49,11 +49,27 @@ export const isDrawn = ({ state, figure, sign, next }: Pick<ValueProps, 'state' 
 /** So many letters of a tag stand whole beside "Level" in a third of a phone's width: "QNH 1013". */
 const BESIDE = 8;
 
+/** A value whose button becomes text, or text a button, keeps the focus that was on it or in its open list. It is taken from nothing else. */
+function useKeptFocus(open: boolean) {
+  const at = useRef<HTMLElement | null>(null), had = useRef(false), wasOpen = useRef(open);
+  // React lets go of the old element while it still has the focus.
+  const its = useCallback((element: HTMLElement | null) => { if (!element) had.current = at.current === document.activeElement; at.current = element; }, []);
+  useLayoutEffect(() => {
+    const now = at.current, ours = had.current || (wasOpen.current && !open);
+    had.current = false;
+    wasOpen.current = open;
+    if (!ours || !now || document.activeElement !== document.body) return;
+    if (!now.matches('button')) now.tabIndex = -1;
+    now.focus({ preventScroll: true });
+  });
+  return its;
+}
+
 /** The parts of a small and of the large value. The last visible one is always the last child: the height and the line a row stands on come from it. */
 export function Reading({ block, kind, wire, label, figure, drawn, unit, tag, icon, state = 'ok', sign, old, was, under, toDeg, more, whole, next }: ValueProps & {
   block: 'wl-value' | 'wl-lead-value'; kind?: string;
 }) {
-  const phone = usePhone();
+  const phone = usePhone(), its = useKeptFocus(more?.open ?? false);
   if (!isDrawn({ state, figure, sign, next })) return null;
   const shown = state === 'sign' ? null : figure || null, stale = Boolean(shown && old), aged = typeof old === 'string' && stale;
   // On a phone a caution with its sign, or a long tag, would cut the label: it stands under the figure then, a caution in place of
@@ -101,7 +117,7 @@ export function Reading({ block, kind, wire, label, figure, drawn, unit, tag, ic
     </>
   );
   const name = [block, kind && `${block}--${kind}`, (second || low) && `${block}--under`, was && shown && !stale && `${block}--was`, more && !apart && `${block}--more`].filter(Boolean).join(' ');
-  const said = { className: name, 'data-v': wire, 'data-whole': whole || undefined, 'data-state': stale ? 'stale' : shown || !sign ? 'ok' : 'sign' };
+  const said = { ref: its, className: name, 'data-v': wire, 'data-whole': whole || undefined, 'data-state': stale ? 'stale' : shown || !sign ? 'ok' : 'sign' };
   return more && !apart
     ? <button {...said} {...press}>{inside}</button>
     : <div {...said}>{inside}</div>;

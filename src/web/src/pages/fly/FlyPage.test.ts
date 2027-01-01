@@ -341,6 +341,29 @@ test('the open menu that loses its last entry gives the focus to the online stat
   }
 });
 
+test('a speed that is read again keeps the focus that was on it or in its list, and takes it from nobody', async (t) => {
+  t.after(() => { media.phone = false; });
+  const places = { button: 'its own', list: 'its own', another: 'another', taken: 'another', nobody: 'nobody' };
+  for (const [scene, wire] of [['vatsim-cruise', 'air.ias'], ['vatsim-cruise', 'air.gs'], ['vatsim-climb', 'air.vs']]) for (const phone of [false, true]) for (const [from, then] of Object.entries(places)) {
+    media.phone = phone;
+    const { page, end } = await openLine(pause(load(scene))), button = valueOf(page, wire), at = `${wire}, ${from}${phone ? ', phone' : ''}`;
+    if (from === 'another') valueOf(page, 'air.wind').focus(); else if (from !== 'nobody') button.focus();
+    if (from === 'list' || from === 'taken') { page.click(button); assert.ok(panel()!.contains(document.activeElement), at); }
+    // Something else takes the focus while the list is open.
+    if (from === 'taken') valueOf(page, 'air.wind').focus();
+    page.update(load(scene));
+    await tick();
+    const value = page.find(`[data-v="${wire}"]`), has = document.activeElement;
+    assert.ok(!value.matches('button') && !panel(), at);
+    assert.equal(has === value ? 'its own' : has === document.body ? 'nobody' : has === valueOf(page, 'air.wind') ? 'another' : 'lost', then, at);
+    // Old once more, it is the same button for the keyboard.
+    page.update(pause(load(scene)));
+    await tick();
+    assert.ok(then !== 'its own' || (document.activeElement === valueOf(page, wire) && valueOf(page, wire).tabIndex === 0), at);
+    end();
+  }
+});
+
 test('off the network by itself there is one way back in the window, wide, narrow and on a phone, on the PC and on another device', async (t) => {
   t.after(() => { media.width = Infinity; media.phone = false; });
   const views = { taxiOut: stageViews.stages.taxiOut, flying: stageViews.cruise.flying, nosim: stageViews.missing.nosim, stand: stageViews.dispatch.off } as Record<string, () => [Snapshot, boolean]>;
