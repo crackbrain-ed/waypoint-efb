@@ -35,7 +35,8 @@ public sealed class AirlineListStepsTests
     {
         private int _document = 1;
         public Uri Address = start;
-        public string Title = "";
+        private string? _own;
+        public string Title { get; set => (field, _own) = (value, _own ?? value); } = null!;
         public bool OnlyTurnsPages;
         public bool SignIn, Robot, ListRead = true, Closed;
         /// <summary>The choice page's own look says "sign-in", as the real one may (its search box).</summary>
@@ -87,6 +88,7 @@ public sealed class AirlineListStepsTests
         public void Go(Uri address) => (Address, _document, Goes) = (BookedNumber is { } number && address.AbsolutePath.EndsWith("/booking") ? new(address + "/" + number) : address, _document + 1, Goes + 1);
         public void Front() => Fronts++;
         public void Hide() => Hides++;
+        public void Name(string? title) => Title = title ?? _own;
         public void Close() => Closed = true;
     }
 
@@ -719,6 +721,22 @@ public sealed class AirlineListStepsTests
         else window.Hidden!();
         await reading.Look(8);
         Assert.Equal((ListsAt.Ready, true, there ? 3 : 4, there ? 2 : 0), (reading.At, window.Closed, reading.Pages.Opened.Count, reading.Window.Fronts));
+    }
+
+    [Fact]
+    public async Task A_window_opened_for_the_notices_has_the_sign_ins_name_while_the_site_asks_for_that()
+    {
+        var reading = await ReadWith("EXA0000", Two);
+        var own = reading.Window.Title;
+        reading.Lists.ShowNotices(reading.Site);
+        var window = reading.Window;
+        (window.SignIn, window.Rows, window.ListRead) = (true, [], false);
+        await reading.Look(8);
+        Assert.Equal((ListsAt.SignedOut, own, false), (reading.At, window.Title, window.Closed));
+        window.SignIn = false;
+        Blocked(window, Three, "EXA0000");
+        await reading.Look(8);
+        Assert.Equal((ListsAt.NoticesFirst, "NOTAMs at vAMSYS · wayPoint"), (reading.At, window.Title));
     }
 
     [Theory]

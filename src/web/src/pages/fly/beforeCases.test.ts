@@ -48,7 +48,7 @@ test('NOTAMs to read: their number, one button in the place of Dispatch, and not
     const b = await openBefore({ ...before('vamsysVatsim', booked), lists: airlineLists({ at: 'noticesFirst', notices, ...(!flights && { flights: [], fleet: null, readAt: null }) }) });
     assert.equal(words(b), `vAMSYS has ${text1} you must read first. Read ${text2} there, then press Dispatch.`);
     assert.deepEqual(labels(b), ['Open the NOTAMs']);
-    assert.doesNotMatch(b.page.find('.wl-app-shell__stage').textContent!, /sign|know this page/i);
+    assert.doesNotMatch(b.page.find('.wl-app-shell__stage').textContent!, /sign in|signed out|know this page/i);
     b.end();
   }
   const view = caseViews.notices(), b = await openBefore(view);

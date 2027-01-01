@@ -119,6 +119,8 @@ test('the words of the airline’s events are the plan’s', () => {
     ['notInUse', "Your airline's plugin is not working.", ['open']],
   ];
   for (const [at, words, presses] of all) assert.deepEqual(state({ at, ...none }), { words, presses, ...(at === 'reading' ? { reads: true } : {}) }, at);
+  for (const readAt of [null, '2026-01-10T09:02:00Z']) for (const [notices, many] of [[3, '3 NOTAMs'], [1, '1 NOTAM'], [undefined, 'NOTAMs']] as const)
+    assert.equal(state({ at: 'noticesFirst', readAt, events: [] }, { notices })!.words, `${readAt ? 'No newer list: ' : ''}vAMSYS has ${many} you must read first.`);
   assert.equal(state({ at: 'ready', ...none }, { name: null })!.words, 'Your airline has no events on now.');
   assert.deepEqual(state({}, { connected: false }), { words: "Connect vAMSYS to see your airline's events.", presses: ['connect'] });
   assert.deepEqual(state({}, { reads: false })!.presses, ['flows']);

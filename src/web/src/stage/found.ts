@@ -30,18 +30,18 @@ function pressOf(id: FoundPress, row?: FoundRow): FormLink {
 const DOUBT = 'Not known';
 const asks: Partial<Record<ListsAt, string>> = { signedOut: "You're signed out of {airline}.", chooseAirline: '{airline} asks which airline.', robotCheck: '{airline} asks whether you are a person.' };
 /** Why the bookings were not read. */
-const unread = (why?: ListsAt): string => say(asks[why!] ?? SITE_UNREAD[why!] ?? DOUBT).replace(/\.$/, '');
+const unread = (why?: ListsAt, count?: number): string => say(why === 'noticesFirst' ? noticesFirst(count) : asks[why!] ?? SITE_UNREAD[why!] ?? DOUBT).replace(/\.$/, '');
 const readAt = (at?: string) => (at ? `read ${formatTime(at)}` : undefined);
 const joined = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ') || undefined;
 /** A plan of another day has its day. */
 const madeAt = (at: string, now: string) => (at.slice(0, 10) === now.slice(0, 10) ? formatTime(at) : `${shortDate(at)}, ${formatTime(at)}`);
 
 /** One place while the look runs. */
-function placeLine({ place, at, why, readAt: when }: FoundPlaceView, noBooking: boolean): FoundLine {
+function placeLine({ place, at, why, readAt: when }: FoundPlaceView, noBooking: boolean, count?: number): FoundLine {
   const name = say(`{${place}}`), icon = at === 'read' ? 'check' : at === 'notRead' ? 'minus' : 'hourglass';
   if (at === 'waiting') return { icon, name, text: 'Not read yet', quiet: true };
-  if (at === 'notRead') return { icon, name, text: place === 'airline' ? unread(why) : DOUBT, quiet: true };
-  if (at === 'reading') return { icon, name, text: why ? unread(why) : { airline: 'Reading your bookings', tracker: 'Reading your flight', planner: 'Reading your plan' }[place] };
+  if (at === 'notRead') return { icon, name, text: place === 'airline' ? unread(why, count) : DOUBT, quiet: true };
+  if (at === 'reading') return { icon, name, text: why ? unread(why, count) : { airline: 'Reading your bookings', tracker: 'Reading your flight', planner: 'Reading your plan' }[place] };
   return place === 'airline' ? { icon, name, text: noBooking ? 'No booking open' : 'You have a booking', at: readAt(when) } : { icon, name, text: `Read ${formatTime(when!)}` };
 }
 
@@ -49,7 +49,9 @@ const BOOKED: readonly FoundCase[] = ['staysBooked', 'routeUnread', 'flown', 'pl
 /** The booking and its plan, when each was read or made. */
 function lines({ rows, places }: Found, now: string): FoundLine[] {
   const its = rows.find((r) => BOOKED.includes(r.case)), none = rows.find((r) => r.case === 'unread');
-  if (!its) return none ? [{ icon: 'minus', name: 'Booking', text: unread(places.find((p) => p.place === 'airline')?.why), quiet: true, at: readAt(none.readAt) }] : [];
+  const why = places.find((p) => p.place === 'airline')?.why;
+  // The sentence above says how many there are.
+  if (!its) return none ? [{ icon: 'minus', name: 'Booking', text: why === 'noticesFirst' ? 'Not known until the NOTAMs are read' : unread(why), quiet: true, at: readAt(none.readAt) }] : [];
   const { plan } = its, from = (role: string, when?: string) => [say(role), when].filter(Boolean).join(', '), read = places.find((p) => p.place === 'planner')?.readAt;
   const booking: FoundLine = { icon: 'ticket', name: 'Booking', text: its.from && its.to ? `${its.from} to ${its.to}` : DOUBT, ...(!its.from && { quiet: true }), at: from('{airline}', readAt(its.readAt)) };
   const one: Partial<Record<FoundCase, FoundLine>> = {
@@ -79,6 +81,11 @@ function says({ case: id, from, to, plan, flownAt }: FoundRow, f: FormFly, now: 
 }
 const icons: Partial<Record<FoundCase, string>> = { endNotOver: 'info', tracked: 'flight', endInTracker: 'flight', signedOut: 'needs-you', unread: 'unknown' };
 
+/** The notices the airline wants read first, and the press that shows them. */
+export const noticesSay = (count: number | undefined, second: string): Pick<BeforeCase, 'press' | 'sentence'> => ({
+  press: { press: 'fly.notices', text: OPEN_NOTICES, icon: 'external' }, sentence: { tone: 'turn', icon: 'hand', tag: 'Your turn', text: say(noticesFirst(count)), second },
+});
+
 /** Null: nothing is asked, and the form stands as it is. */
 export function foundCase(s: Snapshot, f: FormFly): BeforeCase | null {
   const found = live.found(s), now = live.now(s);
@@ -87,7 +94,7 @@ export function foundCase(s: Snapshot, f: FormFly): BeforeCase | null {
   const all = { id: 'found' as const, wire: 'pre.case.found', bare: true as const };
   if (found.since) {
     const why = found.until ? undefined : found.places.find((p) => p.place === 'airline')?.why, ask = why && asks[why];
-    const shown: FoundShown = { rows: found.places.map((p) => placeLine(p, !!found.noBooking)), looks: true, booked: false, planned: false }, sentence: StageSentence = ask
+    const shown: FoundShown = { rows: found.places.map((p) => placeLine(p, !!found.noBooking, f.lists.view?.notices)), looks: true, booked: false, planned: false }, sentence: StageSentence = ask
       ? { tone: 'turn', icon: 'hand', tag: 'Your turn', text: say(ask), second: 'Answer it there. wayPoint goes on by itself.' } : { tone: 'working', icon: 'hourglass', text: 'wayPoint looks at what you have.', second: '90 seconds at most. Nothing is booked meanwhile.' };
     return { ...all, holds: true, title: 'Looking', route: { from: f.leaves, to: null }, sentence, press: ask ? { ...pressOf('signIn'), ...(why !== 'signedOut' && { text: 'Open the window' }) } : null, links: ask ? [...(found.goesOn ? [pressOf('goOn')] : []), pressOf('withoutAirline')] : [], found: shown };
   }
@@ -99,12 +106,10 @@ export function foundCase(s: Snapshot, f: FormFly): BeforeCase | null {
   // The form says them by itself where it lists the flights.
   if (free && (!f.airline || (notices && f.listed))) return null;
   const [text, second] = says(row, f, now).map((x) => x && say(x)), again = ids.includes('lookAgain') && row.again && row.again > now && `wayPoint can look again at ${formatTime(row.again)}.`, more = joined(second, again);
-  const count = f.lists.view?.notices, first: Partial<BeforeCase> = notices ? {
-    press: { press: 'fly.notices', text: OPEN_NOTICES, icon: 'external' }, links: ids.flatMap((id) => (id ? [pressOf(id, row)] : [])),
-    sentence: { tone: 'turn', icon: 'hand', tag: 'Your turn', text: say(noticesFirst(count)), second: joined(`${readThere(count)}. wayPoint looks again by itself.`, again)! },
-  } : {};
+  const count = f.lists.view?.notices;
   return {
     id: 'found', wire: all.wire, holds: !free, ...(!free && { bare: true as const, route: its ? { from: its.from!, to: its.to! } : { from: f.leaves, to: null } }), press: row.main && pressOf(row.main, row), links: row.links.map((id) => pressOf(id, row)),
-    sentence: { tone: 'plain', icon: icons[row.case] ?? 'ticket', text: text!, ...(more && { second: more }) }, found: { rows: lines(found, now), looks: false, booked: !free && found.rows.some((r) => BOOKED.includes(r.case)), planned: row.case === 'planProven' }, ...first,
+    sentence: { tone: 'plain', icon: icons[row.case] ?? 'ticket', text: text!, ...(more && { second: more }) }, found: { rows: lines(found, now), looks: false, booked: !free && found.rows.some((r) => BOOKED.includes(r.case)), planned: row.case === 'planProven' },
+    ...(notices && { ...noticesSay(count, joined(`${readThere(count)}.`, again)!), links: ids.flatMap((id) => (id ? [pressOf(id, row)] : [])) }),
   };
 }

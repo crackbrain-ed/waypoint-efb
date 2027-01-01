@@ -49,7 +49,7 @@ export function useEventsPage({ told, lost, actions, still }: Pick<PageProps, 't
   const flight = flightOpen ? flightNow(told, screenStage(told)) : across?.flight ?? null, home = held?.open?.listCode ?? held?.from ?? null;
   const served = servedAirports(held?.flights ?? [], home, offer?.flown ?? [], offer?.plan ?? null);
   const now = view && eventsPage({
-    s: told, view, flight, served, airline, connected, reads: may, flightOpen, signedIn, refused: from.refused, waits: from.waits, networkReading: from.networkReading, all, picked: across?.airport ?? null, infoOf, silent: lost || from.failed || from.retrying,
+    s: told, view, flight, served, airline, connected, reads: may, flightOpen, signedIn, refused: from.refused, waits: from.waits, networkReading: from.networkReading, notices: held?.notices, all, picked: across?.airport ?? null, infoOf, silent: lost || from.failed || from.retrying,
   });
   // What is drawn stays the same until something of it changes: a snapshot comes every second.
   const kept = useRef(now), key = JSON.stringify(now), was = useRef(key);

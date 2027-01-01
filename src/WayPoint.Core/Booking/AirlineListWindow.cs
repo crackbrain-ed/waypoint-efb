@@ -850,7 +850,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 running.Shown = false;
                 running.Window?.Hide();
             }
-            if (!running.ForNotices && (notices || running.Told == ListsAt.NoticesFirst)) running.Window?.Name(notices ? PageTitles.Notices(running.To.Name) : null);
+            // A window opened for the notices is the sign-in's once the site asks for that.
+            if (notices || running.Told == ListsAt.NoticesFirst || (running.ForNotices && at != ListsAt.Reading))
+                running.Window?.Name(notices ? PageTitles.Notices(running.To.Name) : running.ForNotices ? running.To.Title : null);
             running.Told = at;
             if (notices) NoticesSeen(running);
             // A failed "Read again" keeps the old list, with its time; the reason is what is said.

@@ -201,6 +201,8 @@ public sealed class AirlineSwitchGapTests
         await r.Look(20);
         var view = r.Lists.View;
         Assert.Equal((ListsAt.NoticesFirst, 2, false, name), (view.At, view.Notices, r.Lists.Busy, view.Airline.Name));
+        // Before the press a booking was looked for, so there is no airline left to name.
+        Assert.Equal((false, null), (view.Airline.Switch!.BookingNotLooked, view.Airline.Switch.Left));
         Assert.Equal((AirlineSwitchAt.Done, name is null ? 0 : 1), (view.Airline.Switch!.At, view.Airline.List!.Count(c => c.Current)));
         Assert.Equal((3, 0), (r.Opened.Count, r.Window.Inner.Goes));
     }

@@ -3,7 +3,7 @@
 import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
-import { noticesFirst, OPEN_NOTICES, READ_AGAIN, readThere, SITE_UNREAD } from '../phrases.ts';
+import { READ_AGAIN, readThere, SITE_UNREAD } from '../phrases.ts';
 import type { JumpseatAt, ListsAt, Snapshot } from '../state.ts';
 import { knownTool, roleOf, withRole } from '../tools.ts';
 import { knowsWay } from '../viewModel.ts';
@@ -13,7 +13,7 @@ import { live } from '../wire/select.ts';
 import { activityOf, type ActivityMap } from './activity.ts';
 import type { StageButton } from './buttons.ts';
 import type { FormFly, FormLink } from './form.ts';
-import { foundCase, type FoundShown } from './found.ts';
+import { foundCase, noticesSay, type FoundShown } from './found.ts';
 import type { StageSentence } from './sentence.ts';
 import { parkedOff } from './parkedOff.ts';
 import type { SmallStep } from './step.ts';
@@ -204,7 +204,7 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
     if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say("You're signed out of {airline}.")), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
     else if (f.listed && asks) add(!(said && said in ASKS) && { id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
     // Once they are read the pilot presses Dispatch: nothing starts by itself.
-    else if (f.listed && noticesOf(f)) add(said !== 'noticesFirst' && { id: 'notices', wire: 'pre.case.blocked', holds: true, sentence: { tone: 'turn', icon: 'hand', tag: 'Your turn', text: say(noticesFirst(f.lists.view?.notices)), second: `${readThere(f.lists.view?.notices)}, then press Dispatch.` }, press: { press: 'fly.notices', text: OPEN_NOTICES, icon: 'external' }, links: [] });
+    else if (f.listed && noticesOf(f)) add(said !== 'noticesFirst' && { id: 'notices', wire: 'pre.case.blocked', holds: true, ...noticesSay(f.lists.view?.notices, `${readThere(f.lists.view?.notices)}, then press Dispatch.`), links: [] });
   }
   const plan = f.otherFlight && f.madePlan;
   if (plan && !account) {

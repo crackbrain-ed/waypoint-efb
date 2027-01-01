@@ -2,6 +2,7 @@
   { "says": "{airline} asks which airline.", "reads": "vAMSYS asks which airline." },
   { "says": "{airline} asks whether you are a person.", "reads": "vAMSYS asks whether you are a person." },
   "Answer it there. wayPoint goes on by itself.",
+  { "says": "{there}, then press Dispatch.", "reads": "Read them there, then press Dispatch." },
   { "says": "Jumpseat in {airline}", "reads": "Jumpseat in vAMSYS" },
   { "says": "Read where {airline} has you", "reads": "Read where vAMSYS has you" },
   "You are at {airport}",

@@ -195,6 +195,8 @@ internal sealed class ScriptedWindow : IPageWindow
         Front();
     }
     public void Hide() => Hides++;
+    public string? Named { get; private set; }
+    public void Name(string? title) => Named = title;
     public void Close() => Closed = true;
 }
 
