@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Stages;
@@ -105,6 +106,32 @@ public class FlightTopsTests
         Assert.Null(With(unseen));
         Assert.Equal(top.Descent, With(unseen, cruise));
         Assert.Equal(S.Cruise, WayPoint.Core.Insights.Gaps.StageAt([.. stages.SkipLast(1), unseen, cruise], Support.At(higher + 50)));
+    }
+
+    /// <summary>A level-off on the way up is long enough for a top. The cruise told after half a minute has its own time, from then on.</summary>
+    [Fact]
+    public void The_cruise_at_the_planned_level_has_the_time_it_began_from_its_first_moment()
+    {
+        using var rig = new Rig(setup: Plans.Setup).Connect();
+        Assert.Equal(CommandResult.Ok, rig.Session.Start(Plans.Start(Tools.SimBriefOffline), Support.At(0)));
+        var ticket = rig.Session.PressedTicket();
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
+        rig.Session.PlanArrived(ticket, read with { Plan = read.Plan with { InitialAltitudeFt = 36000 } }, Support.At(1));
+        rig.Parked().Taxi().Climb(558).Level(150, 20000);
+        rig.Run(458, Climbing(rig.T, 20000)).Level(40, 36000);
+
+        StageRow[] Rows() => [.. rig.Store.Load(rig.Id)!.Stages];
+        DateTimeOffset? FromTheFile(StageRow[] rows) => FlightTops.From(rig.Store.LoadTrack(rig.Id), rows, FlightFigures.Times(rows).TakeOff, null).Climb;
+        Assert.Equal([S.Prepare, S.TaxiOut, S.Climb, S.Cruise], rig.Now.Flight!.Stages.Select(e => e.Id));
+        var began = Rows()[^1].At;
+        Assert.InRange((began!.Value - Support.At(rig.T - 40)).TotalSeconds, -15, 5);
+        Assert.Equal((began, began, began), (At(rig.Now, S.Cruise), rig.Now.Stage.Since, FromTheFile(Rows())));
+        // A cruise that began unseen has no time, and not the level-off's.
+        Assert.Null(FromTheFile([.. Rows()[..^1], Rows()[^1] with { At = null }]));
+
+        rig.Level(110, 36000);
+        Assert.Equal(began, At(rig.Now, S.Cruise));
+        Assert.InRange((FromTheFile(Rows())!.Value - began.Value).TotalSeconds, -5, 5);
     }
 
     private static Func<int, WayPoint.Core.Sim.SimSample> Climbing(int start, double from) => t => Air(from + (t - start + 1) * 35, t);

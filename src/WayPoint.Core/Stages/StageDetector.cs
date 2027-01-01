@@ -11,7 +11,8 @@ public sealed record Confirmation(double Held, DateTimeOffset? Since);
 public sealed record AltitudePoint(double Time, double Feet, DateTimeOffset At, bool Seen);
 
 /// <summary>What the plan's route says about the place of the aircraft.</summary>
-public sealed record RouteAhead(double ToGoNm, bool TopOfDescentAhead, bool TopOfClimbBehind);
+/// <param name="TopOfDescentNm">Along the route to the plan's top of descent, 0 or less once it is behind; null when the plan has none.</param>
+public sealed record RouteAhead(double ToGoNm, bool TopOfDescentAhead, bool TopOfClimbBehind, double? TopOfDescentNm);
 
 /// <summary>Everything the detector remembers, as plain data.</summary>
 public sealed record DetectorState

@@ -167,11 +167,51 @@ public sealed partial class PlanSessionTests
             Forecasts(read);
             Fly(50, 30);
             Assert.Equal(FlightStage.Climb, At_(_t).Stage.Id);
+            Assert.Equal(_store.Load(id)!.Stages[^1].At, At_(_t).Stage.Since);
             Forecasts(0);
             Down(60);
             Assert.Equal(FlightStage.Descent, At_(_t).Stage.Id);
         }
         Assert.Equal(1, told);
+    }
+
+    /// <summary>Over its level and back down to it, without a plan: for a while that is told as the descent.</summary>
+    [Fact]
+    public void A_descent_told_in_the_climb_leaves_the_list_once_it_climbs_on_and_the_climb_keeps_its_time()
+    {
+        OnTheProgramsFile();
+        Connect(0);
+        _t = 2;
+        Go(5, _ => Ground());
+        Taxi();
+        var feet = 500d;
+        void Fly(int seconds, double feetPerSecond) => Go(seconds, t => Air(feet += feetPerSecond, t));
+        FlightStage[] Shown() => [.. Flight(_t).Stages.Select(s => s.Id)];
+        FlightStage[] climbs = [FlightStage.Prepare, FlightStage.TaxiOut, FlightStage.Climb];
+        Fly(1140, 35);
+        var takeOff = Flight(_t).Stages[^1].At;
+        Assert.NotNull(takeOff);
+        Fly(180, -35);
+        Assert.Equal([.. climbs, FlightStage.Descent], Shown());
+        void ClimbsOn()
+        {
+            Assert.Equal(climbs, Shown());
+            Assert.Equal((FlightStage.Climb, takeOff, takeOff), (At_(_t).Stage.Id, At_(_t).Stage.Since, Flight(_t).Stages[^1].At));
+        }
+        Fly(55, 35);
+        ClimbsOn();
+        var id = _session.FlightId!;
+        Assert.Equal(FlightStage.Descent, _store.Load(id)!.Stages[^2].Stage);
+
+        _session.Shutdown(At(_t));
+        Reopen();
+        Connect(_t);
+        Fly(3, 0);
+        if (Flight(_t).Status == WayPoint.Core.Recording.FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Fly(3, 0);
+        ClimbsOn();
+        Fly(150, 0);
+        Assert.Equal([.. climbs, FlightStage.Cruise], Shown());
     }
 
     /// <summary>105 miles to go are not far for 25,000 ft. Without the route the first 2,000 ft down could still be a level change.</summary>
