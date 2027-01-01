@@ -42,6 +42,9 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
     /// <summary>The press was made, or nobody can tell that it was not.</summary>
     public bool Pressed { get; private set; }
 
+    /// <summary>Notices stood before the route list: whether a booking is open could not be looked at there.</summary>
+    public bool BookingNotLooked { get; private set; }
+
     /// <summary>The picked airline's name, as it was shown.</summary>
     public string Name => picked.Name;
 
@@ -59,15 +62,16 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
                 var kind = look.Page;
                 // The site has the pilot at no airline: the first choice is the pilot's own, in the window.
                 if (kind == AirlinePage.Choice) return Over(AirlineSwitchAt.ChooseInWindow);
-                var seen = string.Join('\n', document, look.Path, look.Mark, look.ListRead, look.BookingOpen, look.Robot);
+                var seen = string.Join('\n', document, look.Path, look.Mark, look.ListRead, look.BookingOpen, look.Robot, look.Notices);
                 if (seen != _same) (_same, _sameSince) = (seen, now);
                 var still = now - _sameSince;
                 // Whether a booking is open is read on the route list alone, once it settled.
-                if (kind != AirlinePage.Flights || !look.ListRead || look.Robot)
+                var notices = !look.Robot && look.Rows.Count == 0 && look.Notices?.InTheWay(otherAsked: true) == true;
+                if (!notices && (kind != AirlinePage.Flights || !look.ListRead || look.Robot))
                     return now - since >= limits.Trouble && still >= limits.Trouble ? Over(AirlineSwitchAt.BookingUnknown) : Wait;
                 if (still < limits.Settled) return Wait;
                 if (look.BookingOpen) return Over(AirlineSwitchAt.BookingOpen);
-                _before = look.Pilot;
+                (_before, BookingNotLooked) = (look.Pilot, notices);
                 (_stage, _since, _document) = (Stage.Choice, now, document);
                 return new SwitchNext.Go(choice);
             }
@@ -115,7 +119,7 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
         if (document == _changedDocument) return Wait;
         _changedDocument = document;
         if (++_changes > AirlineListSteps.MostChanges) return Over(Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.Unreadable);
-        if (!Pressed) (_stage, _same, _before) = (Stage.Routes, null, null);
+        if (!Pressed) (_stage, _same, _before, BookingNotLooked) = (Stage.Routes, null, null, false);
         (_since, _document) = (now, document);
         return new SwitchNext.Go(routes);
     }

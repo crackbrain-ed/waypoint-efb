@@ -593,7 +593,7 @@ export interface FlowLine {
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
-export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse';
+export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse' | 'noticesFirst';
 export interface FlightRow {
   to: string; from: string | null; callsign: string | null; operator: string | null; types: string[];
   departs: string | null; arrives: string | null; duration: string | null; days: string | null;
@@ -618,12 +618,14 @@ export type AirlineSwitchAt = 'working' | 'done' | 'already' | 'bookingOpen' | '
  */
 export interface AirlineIdentity {
   name: string | null; from: 'select' | 'operator' | null; choices: number | null;
-  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null }; changed?: boolean;
+  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null; /** Notices stood before the list: nobody looked for an open booking. */ bookingNotLooked?: true }; changed?: boolean;
 }
 export interface AirlineLists {
   airline?: AirlineIdentity;
   /** With `limited`: what to say, with the time vAMSYS may be read again. */
   limit?: string | null;
+  /** With noticesFirst: how many the airline wants read before its site goes on; absent when not known. */
+  notices?: number;
   /** With notInUse: the airline's plugin does not work, and why. */
   off?: string | null;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;

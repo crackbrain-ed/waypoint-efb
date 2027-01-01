@@ -18,7 +18,7 @@ public sealed record FleetRow(string Registration, string? TypeName, bool Booked
 /// <summary>What names one row of the list.</summary>
 public sealed record RowKey(string To, string? Callsign, string? Departs);
 
-public enum ListsAt { None, Reading, Ready, SignedOut, ChooseAirline, RobotCheck, Unreadable, NoAnswer, NoWindow, Limited, NotInUse }
+public enum ListsAt { None, Reading, Ready, SignedOut, ChooseAirline, RobotCheck, Unreadable, NoAnswer, NoWindow, Limited, NotInUse, NoticesFirst }
 
 public sealed record FormFigures(string? Passengers, string? Level, string? Alternate);
 
@@ -76,6 +76,9 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     /// <summary>How long that still is.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? LimitSeconds { get; init; }
+    /// <summary>With <see cref="ListsAt.NoticesFirst"/>: how many the pilot has to read at the airline; null when that is not known.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? Notices { get; init; }
     /// <summary>With <see cref="ListsAt.NotInUse"/>: the airline's plugin does not work, and why.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Off { get; init; }
@@ -83,7 +86,7 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     /// <summary>What was read stays, with its time; nothing of it is read again while the plugin is off.</summary>
     public AirlineListsView With(string? off) => off is null ? this : this with
     {
-        At = ListsAt.NotInUse, Limit = null, LimitSeconds = null, Off = off, Fleet = Fleet is { At: not (ListsAt.None or ListsAt.Ready) } fleet ? fleet with { At = ListsAt.NotInUse } : Fleet,
+        At = ListsAt.NotInUse, Notices = null, Limit = null, LimitSeconds = null, Off = off, Fleet = Fleet is { At: not (ListsAt.None or ListsAt.Ready) } fleet ? fleet with { At = ListsAt.NotInUse } : Fleet,
     };
 }
 
@@ -208,6 +211,8 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     public bool Cut { get; private set; }
     public IReadOnlyList<AirlineAircraft> Aircraft { get; private set; } = [];
     public string? From { get; private set; }
+    /// <summary>With NoticesFirst: how many, when it was read.</summary>
+    public int? Notices { get; private set; }
     public FormFigures? Figures { get; private set; }
     public bool BookingOpen { get; private set; }
     public string? ListName { get; private set; }
@@ -241,12 +246,12 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         {
             _loadingSince ??= now;
             (_same, _robotSince) = (null, null);
-            if (now - _loadingSince >= limits.Load) At = ListsAt.NoAnswer;
+            if (now - _loadingSince >= limits.Load && At != ListsAt.NoticesFirst) At = ListsAt.NoAnswer;
             return Wait;
         }
         _loadingSince = null;
         var seen = string.Join('\n', document, look.Origin, look.Path, look.Mark, look.ListRead, look.More, look.From,
-            look.Offered, string.Join('|', look.Aircraft));
+            look.Notices, look.Offered, string.Join('|', look.Aircraft));
         if (seen != _same) (_same, _sameSince) = (seen, now);
         var still = now - _sameSince;
 
@@ -270,6 +275,14 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
             At = ListsAt.ChooseAirline;
             return Wait;
         }
+        // After a sign-in the pilot may have opened the notices themselves: then only the sentence counts, and the route list is asked for below.
+        if (look.Rows.Count == 0 && look.Notices is { } notices && notices.InTheWay(!_signedOut && !_chose))
+        {
+            if (still >= limits.Settled) (At, Notices) = (ListsAt.NoticesFirst, notices.Unread);
+            return Wait;
+        }
+        // The pilot reads them: until the flights are there nothing is opened.
+        if (At == ListsAt.NoticesFirst && kind != AirlinePage.Flights) return Wait;
         if (kind == AirlinePage.Flights)
         {
             (_signedOut, _chose) = (false, false);

@@ -92,7 +92,7 @@ public sealed partial class AirlineSource(Filled<IAirline> airline, Filled<IAirl
                 Maybe(r.Duration), Maybe(r.Days), [.. r.Zones.OfType<string>().Take(AirlineLimits.MostZones).Select(Text)]))],
             Airlines = cards, AirlinesWhy = why, Pilot = look.Pilot is { } pilot && AirlineCard.IsUsername(pilot) ? pilot : null,
             ListName = Maybe(look.ListName)?.Trim() is { Length: > 0 } name ? name : null, BookedFrom = Code(look.BookedFrom), BookedTo = Code(look.BookedTo),
-            BookedPlan = look.BookedPlan is { Length: > 0 and <= 32 } plan && plan.All(char.IsAsciiLetterOrDigit) ? plan : null,
+            Notices = Held(look.Notices), BookedPlan = look.BookedPlan is { Length: > 0 and <= 32 } plan && plan.All(char.IsAsciiLetterOrDigit) ? plan : null,
         };
     }
 
@@ -114,13 +114,17 @@ public sealed partial class AirlineSource(Filled<IAirline> airline, Filled<IAirl
             && cards.DistinctBy(c => c.Pilot, StringComparer.Ordinal).Count() == cards.Count ? (cards, null) : (null, "badCard");
     }
 
+    /// <summary>One that tells of nothing is none, and a number past all sense is not told.</summary>
+    private static MustRead? Held(MustRead? notices) => notices is not ({ Said: true } or { Listed: true }) ? null
+        : notices.Unread is > 0 and <= AirlineLimits.MostNotices ? notices : notices with { Unread = null };
+
     private static AirlineEventsLook? Held(AirlineEventsLook look)
     {
         if (look is not { Path: not null, Mark: not null, Length: >= 0, Cards: { } cards }) return null;
         var read = cards.Take(AirlineLimits.MostCards)
             .Where(c => c is { Id.Length: > 0 and <= AirlineLimits.LongestPath, Href.Length: <= AirlineLimits.LongestPath, Name: not null, Says: not null }).ToList();
         return read.Count == 0 && cards.Count > 0 ? null
-            : look with { Says = Held(look.Says), Cards = [.. read.Select(c => c with { Name = NameOf(c.Name), Says = Held(c.Says)! })] };
+            : look with { Notices = Held(look.Notices), Says = Held(look.Says), Cards = [.. read.Select(c => c with { Name = NameOf(c.Name), Says = Held(c.Says)! })] };
     }
 
     // Joiners in a name are part of it, such as in a flag.

@@ -20,7 +20,7 @@ public sealed partial class VamsysPlugin
         return new(true, Said(Of(r, "path")), Of(r, "signIn").GetBoolean(), Of(r, "robot").GetBoolean(),
             [.. Of(r, "cards").EnumerateArray().Take(AirlineLimits.MostCards).Select(c =>
                 EventText.Card(Said(Of(c, "id")), Said(Of(c, "href")), Maybe(c, "name"), Lines(Of(c, "lines"), MostLinesOfACard)))],
-            Of(r, "more").GetBoolean(), Maybe(r, "mark") ?? "", lines.Count, lines.Count == 0 ? null : EventText.Page(lines));
+            Of(r, "more").GetBoolean(), Maybe(r, "mark") ?? "", lines.Count, lines.Count == 0 ? null : EventText.Page(lines)) { Notices = Notices(r) };
     }
 
     private static List<string> Lines(JsonElement of, int most) =>

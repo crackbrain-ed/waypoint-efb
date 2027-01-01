@@ -50,6 +50,8 @@ public sealed class AirlineSwitchGapTests
         /// <summary>The airline the header shows.</summary>
         public string Pilot = "EXA0000";
         public OutsideHold? Held;
+        /// <summary>What the pages of the next windows tell of notices that stand before them.</summary>
+        public object? Notices;
         /// <summary>How the next windows end before they are open; or they fail.</summary>
         public PageEnd? Ends;
         public bool Fails;
@@ -77,7 +79,7 @@ public sealed class AirlineSwitchGapTests
         public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
         {
             if (Fails) throw new InvalidOperationException("Invented failure.");
-            var page = new Page(new(request.Start) { Pilot = Pilot, Airlines = AirlineListStepsTests.Two }, request, ended);
+            var page = new Page(new(request.Start) { Pilot = Pilot, Airlines = AirlineListStepsTests.Two, Notices = Notices, ListRead = Notices is null, Rows = Notices is null ? ["XEXB"] : [] }, request, ended);
             Opened.Add(page);
             if (Ends is { } end)
             {
@@ -182,6 +184,40 @@ public sealed class AirlineSwitchGapTests
         Assert.True(r.BusyInTheGap);
         Assert.Equal((ListsAt.Limited, ListsAt.Limited, Hold, 2), (r.Lists.View.At, r.Lists.Ended, r.Lists.Held, r.Opened.Count));
         await r.ReadsAgain();
+    }
+
+    [Theory]
+    [InlineData("EXB0001", "Sample Air")]
+    [InlineData("EXC0002", null)]
+    public async Task A_switch_to_an_airline_with_notices_to_read_never_leaves_the_old_one_named(string header, string? name)
+    {
+        Reading r = new();
+        await r.Switched(inTheGap: () =>
+        {
+            // Nothing says yet which airline it is, and the old one is not claimed.
+            Assert.Equal((null, 0), (r.Lists.View.Airline.Name, r.Lists.View.Airline.List!.Count(c => c.Current)));
+            (r.Notices, r.Pilot, r.InTheGap) = (new { said = true, listed = true, unread = 2 }, header, null);
+        });
+        await r.Look(20);
+        var view = r.Lists.View;
+        Assert.Equal((ListsAt.NoticesFirst, 2, false, name), (view.At, view.Notices, r.Lists.Busy, view.Airline.Name));
+        Assert.Equal((AirlineSwitchAt.Done, name is null ? 0 : 1), (view.Airline.Switch!.At, view.Airline.List!.Count(c => c.Current)));
+        Assert.Equal((3, 0), (r.Opened.Count, r.Window.Inner.Goes));
+    }
+
+    [Fact]
+    public async Task A_switch_made_from_before_the_notices_says_that_no_booking_was_looked_for()
+    {
+        Reading r = new();
+        r.Lists.Read(r.Site, again: false);
+        await r.Look(8);
+        r.Notices = new { said = true, listed = true, unread = 2 };
+        r.Lists.Switch(r.Site, "902", null, r.Told.Add);
+        await r.Look(20);
+        Assert.Equal([AirlineSwitchAt.Done], r.Told);
+        Assert.Equal(new AirlineSwitch(AirlineSwitchAt.Done, "Sample Air") { BookingNotLooked = true }, r.Lists.View.Airline.Switch);
+        Assert.Equal(["pick"], r.Opened[1].Inner.Acts);
+        Assert.Empty(r.Window.Inner.Acts);
     }
 
     [Theory]

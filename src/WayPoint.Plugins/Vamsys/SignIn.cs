@@ -13,7 +13,7 @@ public sealed partial class VamsysPlugin : ISignInPage
     [GeneratedRegex(@"^/phoenix/flight-center/booking/[A-Za-z0-9-]{1,32}\z", RegexOptions.CultureInvariant)]
     private static partial Regex Booking();
 
-    private sealed record Look(bool Ready, bool SignIn, bool Robot, string Path, bool AdditionalBooking, bool ListRead, bool Form);
+    private sealed record Look(bool Ready, bool SignIn, bool Robot, string Path, bool AdditionalBooking, bool ListRead, bool Form, MustRead? Notices);
 
     public Answer<SignInLook> Judge(SeenPage page)
     {
@@ -31,7 +31,8 @@ public sealed partial class VamsysPlugin : ISignInPage
         // vAMSYS shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
         if (path == Choice) return null;
         if (look.SignIn) return false;
-        var signedIn = look.AdditionalBooking || (path == Routes && look.ListRead) || (IsDispatch(path) && look.Form) || Booking().IsMatch(path);
+        // Notices are shown to a pilot who is signed in, and to no other.
+        var signedIn = look.Notices is { Said: true } or { Listed: true } || look.AdditionalBooking || (path == Routes && look.ListRead) || (IsDispatch(path) && look.Form) || Booking().IsMatch(path);
         return signedIn ? true : null;
     }
 
@@ -44,7 +45,7 @@ public sealed partial class VamsysPlugin : ISignInPage
             || root.Bool("additionalBooking") is not { } additional || root.Bool("listRead") is not { } listRead
             || Shown(root, "from") is not { } from || Shown(root, "aircraft") is not { } aircraft) return null;
         // The same cut as every text of a page gets; a longer path is no page of the site.
-        return new(ready, signIn, robot, path.Length > LongestPath ? "" : path, additional, listRead, from || aircraft);
+        return new(ready, signIn, robot, path.Length > LongestPath ? "" : path, additional, listRead, from || aircraft, Notices(root));
     }
 
     /// <summary>Whether the form shows this field; what stands in it is not looked at. Null for neither a text nor null.</summary>
