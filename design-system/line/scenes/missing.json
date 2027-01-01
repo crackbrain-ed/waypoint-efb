@@ -5114,7 +5114,7 @@
       "on": [
        {
         "press": "away.end",
-        "label": "Carry on without it",
+        "label": "Go on without it",
         "disabled": false
        }
       ],

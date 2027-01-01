@@ -52,16 +52,16 @@ test('every wait after the connect has a way on, and the form opens again for wh
   };
   const byHand = { byHand: true };
   assert.deepEqual(words('lookingForPlan'), [undefined]);
-  assert.deepEqual(words('lookingForPlan', byHand), ['File it myself', 'Carry on without it']);
-  assert.deepEqual(words('planUnread'), [undefined, 'Carry on without it']);
-  assert.deepEqual(words('planUnread', byHand), ['File it myself', 'Carry on without it']);
-  assert.deepEqual(words('planWaits'), [undefined, 'Carry on without it']);
-  assert.deepEqual(words('planByHand'), ['File it myself', 'Carry on without it']);
-  assert.deepEqual(words('planGone'), ["File SimBrief's plan", 'File it myself', 'Carry on without it']);
+  assert.deepEqual(words('lookingForPlan', byHand), ['File it myself', 'Go on without it']);
+  assert.deepEqual(words('planUnread'), [undefined, 'Go on without it']);
+  assert.deepEqual(words('planUnread', byHand), ['File it myself', 'Go on without it']);
+  assert.deepEqual(words('planWaits'), [undefined, 'Go on without it']);
+  assert.deepEqual(words('planByHand'), ['File it myself', 'Go on without it']);
+  assert.deepEqual(words('planGone'), ["File SimBrief's plan", 'File it myself', 'Go on without it']);
   assert.deepEqual(words('planChanged', byHand), ['Keep this plan', 'File it myself']);
-  assert.deepEqual(words('filing', { button: 'Look at the form' }), ['Look at the form', 'Carry on without it']);
+  assert.deepEqual(words('filing', { button: 'Look at the form' }), ['Look at the form', 'Go on without it']);
   assert.deepEqual(words('filing'), [undefined]);
-  assert.deepEqual(words('filingUnknown'), ['Look at myVATSIM', 'Carry on without it']);
+  assert.deepEqual(words('filingUnknown'), ['Look at myVATSIM', 'Go on without it']);
   for (const step of ['connecting', 'connectByHand'] as const) assert.deepEqual(words(step), [undefined, 'Stay away']);
 });
 

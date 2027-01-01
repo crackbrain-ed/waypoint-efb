@@ -296,6 +296,9 @@ export type PlanPost =
   // With `site`: the airline's site or myVATSIM in the pilot's browser, whatever wayPoint does itself.
   | { type: 'filingOpen'; site?: true }
   | { type: 'filingRead' }
+  // The plan is no longer on the network: filed once more after a look, or gone on without.
+  | { type: 'fileAgain' }
+  | { type: 'withoutFiling' }
   | { type: 'track' }
   // Another pilot is online with the callsign: the countdown to connecting starts all the same.
   | { type: 'connectAnyway' }
@@ -328,6 +331,8 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'notBooked') return post<Snapshot>(`${flight}/booking/none`, { press: what.press });
   if (what.type === 'filingOpen') return post<Snapshot>(`${flight}/filing/open`, what.site ? { site: true } : undefined);
   if (what.type === 'filingRead') return post<Snapshot>(`${flight}/filing/read`);
+  if (what.type === 'fileAgain') return post<Snapshot>(`${flight}/filing/again`);
+  if (what.type === 'withoutFiling') return post<Snapshot>(`${flight}/filing/without`);
   if (what.type === 'trackerOpen') return post<Snapshot>(`${flight}/pegasus/open`);
   if (what.type === 'reportSend') return post<Snapshot>(`${flight}/report/send`);
   if (what.type === 'reportSent') return post<Snapshot>(`${flight}/report/sent`);

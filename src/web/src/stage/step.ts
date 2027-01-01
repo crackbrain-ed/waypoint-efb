@@ -17,6 +17,7 @@ import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remin
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
+import { planGoneStep } from './planGone.ts';
 import type { StageSentence } from './sentence.ts';
 import { appsUnder, ofOne, ofRest, ofRun, throughSays, trackerAt } from './starting.ts';
 import type { Page } from './values.ts';
@@ -234,6 +235,12 @@ const once = (step: StageStep): StageStep => {
 export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const flight = live.flightId(s);
   if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
+  const gone = planGoneStep(s, flight, page.lost);
+  if (gone) {
+    // A countdown goes on beside it, and can be stopped.
+    const tracker = ofTracker(s, page);
+    return { ...gone, ...(tracker && { also: [tracker] }) };
+  }
   const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
   const asked = item ? (item.ask ? aboutApps(s, page, item.ask, ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;
   const run = ofRun(s, page, flight, !!asked, !!item && isStart(item), !before), plain = asked || run || !before ? null : unasked(s, page, flight);

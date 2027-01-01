@@ -26,7 +26,7 @@ const BY_HAND = 'Disconnect in vPilot', TO_PASTE = 'what to paste in vPilot.';
 const MYSELF = 'File it myself', LOOK = 'Look at myVATSIM';
 const press = (words: string, name: Extract<PlanPost, { type: 'away' }>['press']): AwayPressed => ({ words, what: { type: 'away', press: name } });
 const stayConnected = [press('Stay connected', 'stay')];
-const carryOn = press('Carry on without it', 'end');
+const carryOn = press('Go on without it', 'end');
 const connectNow = press('Connect now', 'connect');
 const fileAgain = press("File SimBrief's plan", 'file');
 const myself: AwayPressed = { words: MYSELF, icon: 'external', what: { type: 'filingOpen', site: true } };

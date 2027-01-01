@@ -218,6 +218,7 @@ export const live = {
   mayTrack: (s: Snapshot) => s.flight?.network?.canTrack,
   onlineReadAt: (s: Snapshot) => s.flight?.network?.readAt,
   filing: (s: Snapshot) => s.flight?.network?.filing,
+  planGone: (s: Snapshot) => s.flight?.planGone,
   filingState: (s: Snapshot) => s.flight?.network?.filing.state,
   connect: (s: Snapshot) => s.flight?.network?.connect,
   squawk: (s: Snapshot) => s.flight?.network?.squawk?.assigned,
