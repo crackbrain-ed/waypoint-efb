@@ -153,6 +153,31 @@ public sealed class LatestFileTests : IDisposable
         Assert.Equal(new ProgramBuild(Version.Parse(version), build), LatestFile.Parse(Encoding.UTF8.GetBytes(text)));
 
     [Theory]
+    [InlineData("1.0.2203", "1.0.22", 3)]
+    [InlineData("1.0.2210", "1.0.22", 10)]
+    [InlineData("1.1.1", "1.1.1", 1)]
+    [InlineData("1.1.101", "1.1.1", 1)]
+    [InlineData("1.0.99999", "1.0.999", 99)]
+    public void A_version_alone_from_100_on_is_a_package_number(string package, string version, int build) =>
+        Assert.Equal(new ProgramBuild(Version.Parse(version), build), Package(package));
+
+    [Fact]
+    public void With_a_build_beside_it_a_version_is_what_it_says() =>
+        Assert.Equal(new ProgramBuild(new(1, 0, 2203), 4), LatestFile.Parse("""{"version":"1.0.2203","build":4}"""u8.ToArray()));
+
+    [Fact]
+    public void Package_numbers_rise_with_each_build_and_each_version()
+    {
+        string[] packages = ["1.0.2203", "1.0.2204", "1.0.2210", "1.0.2299", "1.0.2301", "1.0.10001", "1.1.1"];
+        for (var i = 1; i < packages.Length; i++) Assert.True(Package(packages[i])!.CompareTo(Package(packages[i - 1])) > 0, packages[i]);
+    }
+
+    private static ProgramBuild? Package(string number) => LatestFile.Parse(Encoding.UTF8.GetBytes($$"""{"version":"{{number}}"}"""));
+
+    [Theory]
+    [InlineData("""{"version":"1.0.2200"}""")]
+    [InlineData("""{"version":"1.0.100"}""")]
+    [InlineData("""{"version":"1.0.100001"}""")]
     [InlineData("")]
     [InlineData("<html></html>")]
     [InlineData("[]")]

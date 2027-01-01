@@ -1,6 +1,6 @@
 // wayPoint itself: its version and the update, the report, the two resets, and the pages about it.
 import { finishing, flightOpen } from '../flightEnd.ts';
-import { DOWNLOAD, updateWords } from '../update.ts';
+import { DOWNLOAD, newerName, updateWords } from '../update.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { BUILD, VERSION } from '../version.ts';
 import { formatTime, shortDate } from '../wire/format.ts';
@@ -34,8 +34,8 @@ function versionRow({ s, where, early }: WaypointTold): SettingRow {
   if (where === 'tablet' || !update) return { ...row, ...(where === 'tablet' && { elsewhere: PC_ONLY }) };
   const { state, checkedAt, couldNotCheck } = update, later = updateWaits(s), flying = later !== null, pc = where === 'pc', { title, body } = updateWords(update);
   const says = state === 'newer' ? `${title}. ${flying ? later : body}`
-    : state === 'installing' ? `Getting wayPoint ${update.version}. It closes and starts again by itself.`
-      : state === 'ready' ? `Version ${update.version} is ready. ${flying ? later : 'Restart to update.'}`
+    : state === 'installing' ? `Getting wayPoint ${newerName(update)}. It closes and starts again by itself.`
+      : state === 'ready' ? `Version ${newerName(update)} is ready. ${flying ? later : 'Restart to update.'}`
         : couldNotCheck ? null : state === 'latest' ? 'This is the latest version.' : state === 'ahead' ? 'This build is newer than the published one.' : null;
   const idle = state !== 'installing' && state !== 'ready', puts = !flying && (state === 'ready' || (state === 'newer' && update.inApp));
   const press = (what: 'check' | 'install', text: string): RowPress => ({ press: 'update.press', args: { press: what }, text });

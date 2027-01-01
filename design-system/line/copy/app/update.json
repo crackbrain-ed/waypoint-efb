@@ -5,6 +5,7 @@
   "The update was not installed.",
   "You have {VERSION}.",
   "build {BUILD}",
+  "{version} build {build}",
   "Version {version} is ready",
   "Build {build} is out"
 ]
