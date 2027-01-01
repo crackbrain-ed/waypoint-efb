@@ -58,9 +58,9 @@ test('the runway goes where the top has it, and comes back where it does not; af
 
 test('local first, then Zulu: the departure has now, the arrival the landing, and after it now', () => {
   const said = (s: Snapshot, more?: FootOptions) => both(s, more).map((a) => a.times.said);
-  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 UTC, now', 'Local about 08:44, about 10:44 UTC, landing, day']);
+  assert.deepEqual(said(load('vatsim-cruise')), ['Local 08:24, 10:24 UTC, now', 'Local about 08:43, about 10:43 UTC, landing, day']);
   assert.deepEqual(said(load('vatsim-taxi-in')), ['Local 08:45, 10:45 UTC, now', 'Local 08:45, 10:45 UTC, now']);
-  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 UTC', 'Local about 08:44, about 10:44 UTC, landing, day']);
+  assert.deepEqual(said(load('vatsim-cruise'), { lost: true }), ['Local 08:24, 10:24 UTC', 'Local about 08:43, about 10:43 UTC, landing, day']);
   // Without a landing to come nobody says one.
   assert.equal(said(stageViews.cruise.offroute()[0])[1], 'Local 08:24, 10:24 UTC, now');
 });
@@ -100,7 +100,7 @@ test('risk 2: without a zone there is the Zulu time alone, and nothing stands fo
     const s = load('vatsim-cruise');
     arrivalOf(s).zone = zone;
     const { times } = both(s)[1];
-    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:44Z', 'about 10:44 UTC, landing, day']);
+    assert.deepEqual([times.local, times.zulu, times.said], [null, '10:43Z', 'about 10:43 UTC, landing, day']);
   }
 });
 
@@ -141,7 +141,7 @@ test('an old report keeps its words and values with its own time; no forecast, n
     Object.assign(arrivalOf(s), { old, at, differs });
     Object.assign(arrivalOf(s).report!, { noChange: true });
     const [, to] = both(s);
-    assert.deepEqual([to.age, to.ageSaid, to.forecast, to.differs, to.picture, to.times.zulu], [`${at.slice(11, 16)}Z`, 'Old report of', null, null, {}, '10:44Z']);
+    assert.deepEqual([to.age, to.ageSaid, to.forecast, to.differs, to.picture, to.times.zulu], [`${at.slice(11, 16)}Z`, 'Old report of', null, null, {}, '10:43Z']);
     assert.ok(to.cells.every((c) => !c.then && !c.mark && !c.key.endsWith('.atis')));
     assert.deepEqual([to.word, to.icon, cells(to)], [fresh.word, fresh.icon, cells(fresh)]);
     assert.equal(to.list.rows.find((r) => r.label === 'Report of')!.text, list);

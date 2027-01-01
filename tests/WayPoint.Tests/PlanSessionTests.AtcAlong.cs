@@ -1,5 +1,6 @@
 using WayPoint.Tests.Plugins;
 using WayPoint.Core.Network;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -91,6 +92,21 @@ public sealed partial class PlanSessionTests
         Assert.All(rows, r => Assert.NotNull(r.To));
         Assert.Equal(_store.Load(id)!.EndedAt, rows[^1].To);
         NoHole(rows);
+    }
+
+    /// <summary>It took off at 300 kt, and slows down to that from the 420 it has now.</summary>
+    [Fact]
+    public void ATC_ahead_in_the_descent_has_the_minutes_of_the_time_to_go()
+    {
+        Online();
+        Departs();
+        FlyTo(-22, null);
+        Hear(Centre("XEYY_CTR", -21.5, -20));
+        Go(16, _ => Air(20000, 0) with { Longitude = -22, GroundSpeedKt = 420 });
+        var next = Assert.Single(Flight(_t).Atc!.Next);
+        var plan = Plans.Read("matching.json").Plan;
+        Assert.Equal(PlanRoute.MinutesAhead(plan, -35, -22, next.DistanceNm!.Value, 420, null, 300)!.Value, next.Minutes!.Value, 6);
+        Assert.True(next.Minutes > next.DistanceNm / 420 * 60 + 0.1);
     }
 
     [Fact]

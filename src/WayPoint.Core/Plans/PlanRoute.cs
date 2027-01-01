@@ -37,6 +37,7 @@ public static class PlanRoute
     public const double SlowKt = 50;
     private const double StepNm = 5;
     private const int UpcomingFixes = 3;
+    private const double LevelNm = 5;
 
     public const string NoRoute = "The plan has no route to place the aircraft on.";
     public const string NoPosition = "The aircraft doesn't report its position.";
@@ -50,7 +51,7 @@ public static class PlanRoute
     private static double Faster(double? simRate) => simRate is > 0 and var rate ? rate : 1;
 
     /// <summary>The pilot's minutes to so many miles ahead on the route: the plan's from here to there, so what was gained or lost is in them. Null when too slow to tell.</summary>
-    /// <param name="takeOffKt">The ground speed this flight took off at, near the one it lands at. Null when not known: the descent is then the plan's.</param>
+    /// <param name="takeOffKt">The ground speed this flight took off at, near the one it lands at. Null when not known: past the top of descent the speed of now counts.</param>
     public static double? MinutesAhead(PlanSummary plan, double? lat, double? lon, double nm, double? groundSpeedKt, double? simRate, double? takeOffKt = null) =>
         Locate(plan, lat, lon) is Located at ? Timed(plan, at, groundSpeedKt, simRate, takeOffKt)(at.Here + nm) : Minutes(nm, groundSpeedKt, simRate);
 
@@ -69,16 +70,18 @@ public static class PlanRoute
         }
         double? ByPlan(double along) => Minutes(along - at.Here, groundSpeedKt, simRate) is not { } now ? null
             : !bySpeed && At(along) - At(at.Here) is >= 0 and var left ? left / 60 / Faster(simRate) : now;
-        if (bySpeed || takeOffKt is not { } slow || groundSpeedKt is not { } speed || Top("TOD") is not { } top) return ByPlan;
+        if (bySpeed || Top("TOD") is not { } top) return ByPlan;
+        var past = at.Here >= top;
+        if (takeOffKt is not { } slow) return past ? along => Minutes(along - at.Here, groundSpeedKt, simRate) : ByPlan;
 
-        // The speed at the top is the plan's at first and the flown one when there, so passing it moves no time.
-        var level = Top("TOC") is { } toc && toc < top ? toc : 0;
-        var fast = at.Here >= top || !((top - level) / (At(top) - At(level)) * 3600 is > SlowKt and < double.PositiveInfinity and var planned) ? speed
-            : planned + Math.Clamp((at.Here - level) / (top - level), 0, 1) * (speed - planned);
-        var (from, land) = (Math.Max(top, at.Here), Math.Min(slow, fast));
+        // Before the top its speed is the plan's, so a hold or a turn moves no time. A tiny leg to it says nothing of the speed.
+        var start = at.Along.LastOrDefault(a => a <= top - LevelNm);
+        var fast = past ? groundSpeedKt : (top - start) / (At(top) - At(start)) * 3600;
+        if (fast is not (> SlowKt and < double.PositiveInfinity and var kt) || !past && top < LevelNm) return ByPlan;
+        var (from, end, land) = (Math.Max(top, at.Here), at.Along[^1], Math.Min(slow, kt));
         // From there it slows down evenly in time: over the miles the square of the speed falls evenly.
-        double Down(double nm) => nm * 120 / (fast + Math.Sqrt(fast * fast - (fast * fast - land * land) * nm / (at.Along[^1] - from))) / Faster(simRate);
-        return along => along <= from ? ByPlan(along) : ByPlan(from) + Down(along - from);
+        double Down(double nm) => nm * 120 / (kt + Math.Sqrt(kt * kt - (kt * kt - land * land) * nm / (end - from))) / Faster(simRate);
+        return along => along <= from ? ByPlan(along) : ByPlan(from) + (end > from ? Down(Math.Min(along, end) - from) : 0);
 
         double? Top(string ident) => at.Fixes.FindIndex(f => f.Ident == ident) is >= 0 and var i ? at.Along[i] : null;
     }
