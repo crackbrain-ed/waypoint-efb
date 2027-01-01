@@ -16,8 +16,8 @@ export interface Answered<T> {
 /** The line the pilot can act on stands after what the core said. */
 export const withFix = <T,>(out: Outcome<T>): Outcome<T> => (out.end === 'refused' && out.fix ? { ...out, says: `${out.says} ${out.fix}` } : out);
 
-/** `ask`: the reading, with a number of its own. Null where nothing may be asked. `again`: how long after an answer the next one is asked for. */
-export function useAnswer<T>(ask: ((turn: number) => Promise<Outcome<T>>) | null, run: Held['run'], again: (view: T | null) => number | null = () => null): Answered<T> {
+/** `ask`: the reading, with a number of its own. Null where nothing may be asked. `again`: how long after an answer the next one is asked for. `of`: what the answer hangs on: another one is read then. */
+export function useAnswer<T>(ask: ((turn: number) => Promise<Outcome<T>>) | null, run: Held['run'], again: (view: T | null) => number | null = () => null, of = ''): Answered<T> {
   const [view, setView] = useState<T | null>(null), [why, setWhy] = useState<string | null>(null);
   const [answers, setAnswers] = useState(0), wait = ask && again(view);
   const turn = useRef(0), pressing = useRef(false), gone = useRef(false), now = useRef(ask), may = ask !== null;
@@ -35,7 +35,7 @@ export function useAnswer<T>(ask: ((turn: number) => Promise<Outcome<T>>) | null
       setAnswers((n) => n + 1);
     });
   }, []);
-  useEffect(() => { if (may) read(); }, [may, read]);
+  useEffect(() => { if (may) read(); }, [may, of, read]);
   useEffect(() => {
     if (wait === null) return;
     const id = window.setTimeout(read, wait);

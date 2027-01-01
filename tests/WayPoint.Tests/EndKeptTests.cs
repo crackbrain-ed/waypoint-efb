@@ -42,14 +42,15 @@ public sealed class EndKeptTests : EndRunsSetUp
     }
 
     /// <summary>Seconds of the closing as the worker makes them: what is to be asked is in the file before it is asked.</summary>
-    private void Closing(int seconds, bool answers = true)
+    private void Closing(int seconds, bool answers = true, LeftOpen? left = null)
     {
         for (var i = 0; i < seconds; i++)
         {
             _now = _now.AddSeconds(1);
             _session.Tick(_now);
+            if (_session.TakeAppsOpen(_now) is { } open) _closing.StillOpen(open);
             if (_session.TakeAppsLeft(_now) is { } asked) _closing.GoOn(asked);
-            Dictionary<string, bool?> running = new() { [Sky] = !answers || !_closed.Contains(Sky), [Pega] = !_closed.Contains(Pega) };
+            Dictionary<string, bool?> running = new() { [Sky] = !answers || left is not null || !_closed.Contains(Sky), [Pega] = !_closed.Contains(Pega) };
             var guard = _session.ReportSettled is { } settled ? ClosingRules.WithReportSettled(_guard, settled.Report) : _guard;
             var ask = _closing.Step(new([Sky, Pega], true, _simRuns, _session.OffBlocksUnfinished(), running, new Dictionary<string, ClosingWait?> { [Pega] = guard })
                 { SimLinked = _session.SimLinked, EndWaits = _session.EndWaits, AtGate = _session.KeptAtGate }, _now - T0);
@@ -58,10 +59,53 @@ public sealed class EndKeptTests : EndRunsSetUp
             {
                 if (Now.Flight is not null) Assert.Contains(tool, Kept.Ended!.Apps!.Asked);
                 _closed.Add(tool);
-                if (answers) _closing.Answered(_closing.View()!.Round, tool, new(CloseResult.Closed));
+                if (answers) _closing.Answered(_closing.View()!.Round, tool, tool == Sky && left is { } why ? new(CloseResult.LeftOpen, why) : new(CloseResult.Closed));
             }
             Seen();
         }
+    }
+
+    [Fact]
+    public void An_app_left_open_is_still_told_after_Done_and_a_restart_and_is_not_asked_again()
+    {
+        Land();
+        Look(3, Looks.Empty.Told());
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(_id, _now));
+        Closing(3);
+        MsfsCloses();
+        Closing(45, left: LeftOpen.Declined);
+        Assert.Equal(CommandResult.Ok, _session.Done(_id, _now));
+        Closing(2, left: LeftOpen.Declined);
+        ClosingToolView Told() => Assert.Single(_closing.View()!.Tools);
+        var (before, asked) = (Told(), _closed.Count);
+        Assert.Equal((Sky, "leftOpen", "declined"), (before.Id, before.State, before.Why));
+        Again(sim: false);
+        Closing(60, left: LeftOpen.Declined);
+        Assert.Equal((before, asked), (Told(), _closed.Count));
+        // The flight itself is as it was: put away, and among the flown ones.
+        Assert.Equal((true, false), (Now.Flight!.Closed, Now.FlightOpen));
+        Assert.Contains(Now.Recent, r => r.Id == _id);
+        // Closed by the pilot, nothing of it is told any more, nor after the next start.
+        Closing(5);
+        Assert.Null(_closing.View());
+        Assert.Null(Kept.Ended!.Apps!.Left);
+    }
+
+    [Fact]
+    public void One_of_the_pilots_own_apps_left_open_keeps_the_run_it_had()
+    {
+        Land();
+        Look(3, Looks.Empty.Told());
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(_id, _now));
+        LeftKept left = new("abc", "declined", true, App: true, new(4711, 638_700_000_000, @"C:\Example\tool.exe"));
+        _session.ClosingSeen(null, StepCase.Made, false, kept: new(AppsAt.Closed, ["abc"]) { Left = [left] });
+        Assert.Equal(CommandResult.Ok, _session.Done(_id, _now));
+        Again(sim: false);
+        Assert.Equal([left], _session.TakeAppsOpen(_now)!);
+        Assert.Null(_session.TakeAppsOpen(_now));
+        WayPoint.Core.Apps.AppStarts starts = new();
+        starts.RanBefore(left.Id, left.Run!);
+        Assert.Equal(left.Run, starts.Runs["abc"]);
     }
 
     private void Seen() => _session.ClosingSeen(_closing.View(), _closing.Over, _closing.Holds, kept: _closing.Kept);

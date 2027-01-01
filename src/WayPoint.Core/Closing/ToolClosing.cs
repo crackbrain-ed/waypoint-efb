@@ -39,7 +39,11 @@ public sealed record ClosingFacts(
 
 /// <summary>What the flight's file is to say of the round: null in <paramref name="Is"/> while the sim runs.</summary>
 /// <param name="Asked">The tools asked to close since the sim went.</param>
-public sealed record ClosingKept(Session.AppsAt? Is, IReadOnlyList<string> Asked);
+public sealed record ClosingKept(Session.AppsAt? Is, IReadOnlyList<string> Asked)
+{
+    /// <summary>What still runs after the round.</summary>
+    public IReadOnlyList<Session.LeftKept> Left { get; init; } = [];
+}
 
 /// <summary>
 /// Decides when the tools are asked to close, once per exit of the sim. Single-threaded, with no clock and no IO of
@@ -71,7 +75,7 @@ public sealed class ToolClosing
     private TimeSpan _waitsSince;
     private readonly List<(string Tool, string Why, bool Administrator)> _left = [];
     private readonly List<string> _pendingApps = [];
-    private readonly List<(string App, LeftOpen Why, bool Administrator)> _leftApps = [];
+    private readonly List<(string App, string Why, bool Administrator)> _leftApps = [];
     private List<AdministratorView> _administrators = [];
     private readonly List<string> _askApps = [];
 
@@ -93,9 +97,23 @@ public sealed class ToolClosing
     {
         Phase.Running when _simRuns => new(null, []),
         Phase.Counting or Phase.EndWaits or Phase.Closing => new(Session.AppsAt.Open, [.. _went]),
-        Phase.Used when !_flightSince && _over is { } over => new(over == Session.StepCase.LeftOut ? Session.AppsAt.KeptOpen : Session.AppsAt.Closed, [.. _went]),
+        Phase.Used when !_flightSince && _over is { } over => new(over == Session.StepCase.LeftOut ? Session.AppsAt.KeptOpen : Session.AppsAt.Closed, [.. _went])
+            { Left = [.. _left.Select(l => new Session.LeftKept(l.Tool, l.Why, l.Administrator)), .. _leftApps.Select(l => new Session.LeftKept(l.App, l.Why, l.Administrator, App: true))] },
         _ => null,
     };
+
+    /// <summary>A round is not over: it counts down, asks a program to close, or waits to ask it.</summary>
+    public bool Works => _phase is Phase.Counting or Phase.Closing || (_phase == Phase.Asking && _closeNow);
+
+    /// <summary>After a restart: what the round left open is told again, and nothing of it is asked to close.</summary>
+    public void StillOpen(IReadOnlyList<Session.LeftKept> left)
+    {
+        if (_phase != Phase.Unseen) return;
+        Reset(Phase.Used);
+        _over = Session.StepCase.Made;
+        _left.AddRange(left.Where(l => !l.App).Select(l => (l.Id, l.Why, l.Administrator)));
+        _leftApps.AddRange(left.Where(l => l.App).Select(l => (l.Id, l.Why, l.Administrator)));
+    }
 
     /// <summary>After a restart in a round that was not over: the sim is looked for first, and the countdown begins in full.</summary>
     public void GoOn(IReadOnlyList<string> asked)
@@ -313,7 +331,7 @@ public sealed class ToolClosing
     public void AnsweredApp(int round, string id, ToolClosed answer)
     {
         if (_phase != Phase.Closing || round != _round || !_pendingApps.Remove(id)) return;
-        if (answer.Result == CloseResult.LeftOpen) _leftApps.Add((id, answer.Why ?? LeftOpen.CantTell, answer.Administrator));
+        if (answer.Result == CloseResult.LeftOpen) _leftApps.Add((id, Word(answer.Why ?? LeftOpen.CantTell), answer.Administrator));
         Settle();
     }
 
@@ -334,7 +352,7 @@ public sealed class ToolClosing
                 tools.AddRange(_waiting.Select(w => new ClosingToolView(w.Tool, "waiting", w.Why)));
                 tools.AddRange(_pendingApps.Select(a => new ClosingToolView(a, "closing", null) { App = true }));
                 tools.AddRange(_left.Select(l => new ClosingToolView(l.Tool, "leftOpen", l.Why) { Administrator = l.Administrator }));
-                tools.AddRange(_leftApps.Select(l => new ClosingToolView(l.App, "leftOpen", Word(l.Why)) { App = true, Administrator = l.Administrator }));
+                tools.AddRange(_leftApps.Select(l => new ClosingToolView(l.App, "leftOpen", l.Why) { App = true, Administrator = l.Administrator }));
                 return tools.Count == 0 ? null : new(_pending.Count + _pendingApps.Count > 0 ? "closing" : "left", _round, null, tools);
             default:
                 return null;
@@ -399,7 +417,7 @@ public sealed class ToolClosing
         {
             var running = facts.AppsRunning.GetValueOrDefault(app);
             if (running == false) continue;
-            if (running is null) _leftApps.Add((app, LeftOpen.CantTell, false));
+            if (running is null) _leftApps.Add((app, Word(LeftOpen.CantTell), false));
             else
             {
                 _pendingApps.Add(app);

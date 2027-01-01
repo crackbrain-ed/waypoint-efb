@@ -81,5 +81,5 @@ export const settingsViews: Record<string, () => SettingsView> = {
   topOnDevice: () => make({ device: true, to: undefined }),
   phoneOnDevice: () => make({ device: true, to: 'Phone and tablet', others: withPin() }),
   waypointOnDevice: () => make({ device: true, to: 'wayPoint', snapshot: updating(), view: { ...view(), appVersions: { on: false, made: '2026-01-01' } } }),
-  waypointInFlight: () => make({ to: 'wayPoint', view: { ...view(), appVersions: { on: true, made: '2025-12-14', tooOld: true } }, snapshot: { ...updating(), flight: snapshot().flight }, others: others({ reset: resetNow(false) }) }),
+  waypointInFlight: () => make({ to: 'wayPoint', view: { ...view(), appVersions: { on: true, made: '2025-12-14', tooOld: true } }, snapshot: { ...updating(), flight: { ...snapshot().flight!, active: true } }, others: others({ reset: resetNow(false) }) }),
 };

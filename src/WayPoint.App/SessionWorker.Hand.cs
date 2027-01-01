@@ -102,6 +102,10 @@ public sealed partial class SessionWorker
         || (_plans?.Handling is { } tracker && s.TrackerAwaited(tracker.Clock.GetElapsedTime(_handlingFrom)))
         || s.Snapshot(now) is var told && (told.Tracker is not null || told.Flight?.Asks.Any(a => a.Countdown is not null) == true);
 
+    /// <summary>After each work item: what would be cut of a flight's end that the flight itself no longer shows.</summary>
+    private void SeeEnd() => _session.EndAtWork(_closing.Works || _busy.Count + _busyApps.Count > 0 || _pressing is not null || _sending is not null
+        || _plans?.Filing?.Works == true || (_plans?.Handling is { } tracker && _session.TrackerAwaited(tracker.Clock.GetElapsedTime(_handlingFrom))));
+
     /// <summary>Whether its report is sent nobody here can tell, so no app is closed after it.</summary>
     private bool NotDispatchedHere(FlightSession s) => _tookOver && !s.DispatchedHere;
 

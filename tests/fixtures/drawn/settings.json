@@ -22,6 +22,7 @@
   "set.rows",
   "set.theme",
   "set.tips",
+  "update.line",
   "wall"
  ],
  "presses": [
@@ -105,7 +106,8 @@
   "set.window.closeToTray",
   "set.window.keepAwake",
   "set.window.onTop",
-  "set.window.startWithWindows"
+  "set.window.startWithWindows",
+  "update.press"
  ],
  "activities": [
   "act.backup",
