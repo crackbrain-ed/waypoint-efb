@@ -18,6 +18,8 @@ const since = '2026-01-10T10:02:00+00:00', now = '2026-01-10T10:03:00+00:00', sc
 const its = (r: TableRow) => ({ ...stepIn(r, since), ...(r.step === 'program' && { program: toolOfAsk(ASK.startTracker, scenario)! }) });
 /** All that a press can need is there, so what is missing is the press itself. */
 const at: OutCase = { flight: 'example', lost: false, scenario, round: 1, rest: true, press: 'example' };
+/** A capital, or a name as its owner writes it: wayPoint, vAMSYS. */
+const BEGINS = /^(?:[A-Z]|[a-z]+[A-Z])/;
 const page = { lost: false, acts: activities as Activities };
 const drawn = (s: Parameters<typeof stageModel>[0], lost = false): StageDrawing => { const m = stageModel(s, { ...page, lost }); assert.ok(m.built); return m; };
 
@@ -28,7 +30,7 @@ test('every row of the table is drawn: a kind, two lines without a gap, one fill
     kinds.add(kind);
     assert.equal(note === null, ['done', 'doneByHand'].includes(r.state), of);
     if (!note) continue;
-    for (const line of [note.text, note.second]) if (line !== undefined) assert.ok(/^[A-Zw].*\.$/.test(line) && !/[{}]|undefined|null|  /.test(line), `${of}: ${line}`);
+    for (const line of [note.text, note.second]) if (line !== undefined) assert.ok(BEGINS.test(line) && line.endsWith('.') && !line.startsWith('VAMSYS') && !/[{}]|undefined|null|  /.test(line), `${of}: ${line}`);
     assert.notEqual(note.text, note.second, of);
     // What needs the pilot says so, and gives a cause or something to do. What failed is red, whatever is asked.
     if (['needs', 'failed'].includes(kind)) assert.ok(note.tag === TURN || (note.tone === 'failed' && note.second), of);
