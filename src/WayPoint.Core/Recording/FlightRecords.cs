@@ -104,6 +104,10 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.BookingStanding? Standing { get; set; }
 
+    /// <summary>That the network showed the flight's plan, and when it was gone from there. Null in older files and before that.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.PlanStanding? PlanStanding { get; set; }
+
     /// <summary>
     /// A silence, restart or reload of an active flight ended where wayPoint can't tell that the aircraft stayed: it may
     /// have left the blocks unseen, so the flight can no longer be cancelled.

@@ -71,7 +71,7 @@ test('on a phone what cannot be taken back asks once more', async () => {
   try {
     const { page, sent, end } = await open('planGone');
     page.click(button(page, 'away.end'));
-    assert.match(over()!.textContent!, /Carry on without it\?.*It can't be taken back\./);
+    assert.match(over()!.textContent!, /Go on without it\?.*It can't be taken back\./);
     page.click(over()!.querySelector<HTMLElement>('[data-press="dis.again"]')!);
     await tick();
     assert.ok(over() === null && sent.length === 0);

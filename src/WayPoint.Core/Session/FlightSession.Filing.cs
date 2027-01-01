@@ -25,7 +25,7 @@ public sealed partial class FlightSession
     /// <summary>The held flight's filing record: its plan and its one press.</summary>
     public FilingRecord? FilingRecordOf => _flight?.State.Filing;
 
-    private void DropFiling() => (_filing, _filingChecked, _filingStarted, _filingByHand) = (null, null, null, null);
+    private void DropFiling() => (_filing, _filingChecked, _filingStarted, _filingByHand, _filesAgain) = (null, null, null, null, null);
 
     /// <summary>The flight and its flow while their filing ask is open.</summary>
     private (StoredFlight Flight, PlanFlow Plan)? FilingAsk(string id, PlanFlow? held = null) =>
@@ -44,7 +44,7 @@ public sealed partial class FlightSession
     public bool FilingHeld(string id) => !_rowsUnread && (FilesForMe || FilingSent) && (AwayOf(_flight) is null ? FilingAsk(id) is not null : AwayFiling(id) is not null);
 
     /// <summary>The one press of this filing is used: the flight's, or the one of a return to the network.</summary>
-    private bool FilingPressedNow => (AwayOf(_flight) is { } away ? away.FiledAt : _flight?.State.Filing?.PressedAt) is not null;
+    private bool FilingPressedNow => (AwayOf(_flight) is { } away ? away.FiledAt : FilingOf(_flight)?.PressedAt) is not null;
 
     /// <summary>By the flight's own time too: the plan's is the planner's clock, which may be ahead of the PC's.</summary>
     private bool? FiledBeforeBackup(StoredFlight flight, PlanSummary plan) =>
@@ -90,12 +90,12 @@ public sealed partial class FlightSession
         _recorder.Flush(_clockNow, stamp: false);
     }
 
-    private bool AwaitsProof(StoredFlight flight) => flight.State.Filing?.PressedAt is { } at && _clockNow - at < ProofWait;
+    private bool AwaitsProof(StoredFlight flight) => FilingOf(flight)?.PressedAt is { } at && _clockNow - at < ProofWait;
 
     /// <summary>Why this flight can no longer be filed by wayPoint; null while it can.</summary>
-    private static FilingStep? Unfit(StoredFlight flight, PlanFlow plan) =>
+    private FilingStep? Unfit(StoredFlight flight, PlanFlow plan) =>
         flight.State.MovedUnseen || flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)) ? new(FilingAt.Moved)
-        : flight.State.Filing?.PlanId != plan.Picked?.RequestId ? new(FilingAt.NoLongerFits)
+        : FilingOf(flight)?.PlanId != plan.Picked?.RequestId ? new(FilingAt.NoLongerFits)
         // A booked flight's plan that is not the booking's says what differs: the plan's value, then the booking's.
         : plan.BookingDifference is { } d ? new(FilingAt.ChecksDiffer, d.Field, d.Planned, d.Booked)
         : !plan.FilingChecksPass ? new(FilingAt.ChecksDiffer) : null;
@@ -116,7 +116,7 @@ public sealed partial class FlightSession
             _recorder.Touch();
             _recorder.Flush(now, stamp: false);
         }
-        if (flight.State.Filing is not { MayBeFiled: false } || _filingStarted == flight.Id || _filingByHand == flight.Id) return null;
+        if (FilingOf(flight) is not { MayBeFiled: false } || _filingStarted == flight.Id || _filingByHand == flight.Id) return null;
         if (plan.Picked is not { } picked || Network is not { } network) return null;
         if (Unfit(flight, plan) is { } unfit) return Stop(unfit);
         if (_filingChecked?.FlightId != flight.Id) _filingChecked = (flight.Id, now);
@@ -162,10 +162,11 @@ public sealed partial class FlightSession
         if (ActsHeld || !FilesForMe || !FilingHeld(id)) return false;
         if (AwayFiling(id) is { } away) return MayFileAgain(away, planId, now);
         if (FilingAsk(id) is not var (flight, plan)) return false;
-        if (flight.State.Filing is not { MayBeFiled: false } record) return false;
+        if (FilingOf(flight) is not { MayBeFiled: false } record) return false;
         if (WhyNoPress(flight, plan, planId, now) is { } why) return Held(why);
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(FilingAt.NotRecorded);
         flight.State.Filing = record with { PressedAt = now, Of = plan.Picked is { } picked ? FiledFlight.Of(picked) : null };
+        if (_filesAgain == id) (flight.State.PlanStanding, _filesAgain) = (flight.State.PlanStanding! with { Again = true }, null);
         _clockNow = now;
         _recorder.Touch();
         if (!_recorder.Flush(now)) return Held(FilingAt.NotRecorded);
@@ -183,7 +184,7 @@ public sealed partial class FlightSession
     {
         var unfit = Unfit(flight, plan);
         if (unfit is { At: FilingAt.Moved }) return FilingAt.Moved;
-        if (flight.State.Filing?.PlanId != planId || _filingByHand == flight.Id || unfit is not null
+        if (FilingOf(flight)?.PlanId != planId || _filingByHand == flight.Id || unfit is not null
             || plan.Picked is not { } picked || Network is not { } network) return FilingAt.NoLongerFits;
         if (FiledBeforeBackup(flight, picked) is not false) return FilingAt.CantTell;
         if (!network.Fresh(now) || network.FeedAt < BackupShown) return FilingAt.Unread;
@@ -197,7 +198,7 @@ public sealed partial class FlightSession
     {
         if (ActsHeld || !FilesForMe || !FilingHeld(id) || OnNetwork.Filing?.Plugin != network) return false;
         if (AwayFiling(id) is { } away) return away.FiledAt is not null && WhyNoPressAgain(away, planId, now) is null;
-        return FilingAsk(id) is var (flight, plan) && flight.State.Filing?.PressedAt is not null && WhyNoPress(flight, plan, planId, now) is null;
+        return FilingAsk(id) is var (flight, plan) && FilingOf(flight)?.PressedAt is not null && WhyNoPress(flight, plan, planId, now) is null;
     }
 
     /// <summary>A step of the window's job.</summary>
@@ -233,8 +234,8 @@ public sealed partial class FlightSession
             return AwayFiling(id) is not { } away ? null : _filing is { } again && again.FlightId == id ? again.Step : away.FiledAt is null ? null : new(FilingAt.CantTell);
         if (FilingAsk(id, plan) is not var (flight, _)) return null;
         if (_filing is { } held && held.FlightId == id) return held.Step;
-        if (flight.State.Filing is { Before: true, PressedAt: null, ByHand: true }) return new(FilingAt.CantTell);
-        if (flight.State.Filing is not { PressedAt: { } at } press) return null;
+        if (FilingOf(flight) is { Before: true, PressedAt: null, ByHand: true }) return new(FilingAt.CantTell);
+        if (FilingOf(flight) is not { PressedAt: { } at } press) return null;
         // No window waits for the proof of a press made before the stop: the feed shows it by then, or the pilot is asked.
         return press.Before && AwaitsProof(flight) ? new(FilingAt.Pressed, Until: at + ProofWait) : new(FilingAt.CantTell);
     }
@@ -289,7 +290,7 @@ public sealed partial class FlightSession
         if (plan.Picked is not { } picked || OnNetwork.Filing is not { } on || on.AddressOf(picked) is not { } address)
             return (CommandResult.NoFilingLink, null, null);
         // Pressed: the held window as it stands, else the form without the values, so nothing invites a second filing.
-        if (flight.State.Filing is { PressedAt: not null } or { Before: true, ByHand: true })
+        if (FilingOf(flight) is { PressedAt: not null } or { Before: true, ByHand: true })
             return (CommandResult.Ok, null, new(id, picked.RequestId, new UriBuilder(address) { Query = "" }.Uri, null, true, told) { On = on });
         var step = _filing is { } h && h.FlightId == id ? h.Step : null;
         if (_filingStarted == id && step is { } going && (going.Works || going.Waits) && on.TextIn(address) is { } text)

@@ -24,6 +24,8 @@ internal sealed class ScriptedVatsim(TimeProvider clock) : INetworkSource
     public bool Planless;
     /// <summary>What <see cref="Connected"/> is connected as.</summary>
     public string Callsign = "XAMPLE1";
+    /// <summary>The lists are whole, so a plan that is not there is missing.</summary>
+    public bool Whole = true;
     /// <summary>What another pilot is connected as.</summary>
     public string? Other;
 
@@ -37,7 +39,7 @@ internal sealed class ScriptedVatsim(TimeProvider clock) : INetworkSource
         List<NetworkPilot> pilots = Connected is { } on ? [new(Cid, Callsign, "2000", null, on)] : Planless ? [new(Cid, Callsign, "2000", null, null)] : [];
         if (Other is { } other) pilots.Add(new("9000009", other, "2000", null, null));
         IReadOnlyList<NetworkPrefile> prefiles = Prefile is { } held ? [new(Cid, held)] : [];
-        return Task.FromResult<NetworkRead<NetworkFeed>>(new NetworkRead<NetworkFeed>.Got(new(now, pilots, [], prefiles), now));
+        return Task.FromResult<NetworkRead<NetworkFeed>>(new NetworkRead<NetworkFeed>.Got(new(now, pilots, [], prefiles) { PlansWhole = Whole }, now));
     }
 
     public Task<NetworkRead<AtisList>> ReadAtisAsync(CancellationToken ct) =>

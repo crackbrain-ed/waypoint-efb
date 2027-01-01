@@ -98,6 +98,7 @@
   "dis.connectAnyway",
   "dis.copy",
   "dis.done",
+  "dis.fileAgain",
   "dis.filingOpen",
   "dis.filingRead",
   "dis.flyBooking",
@@ -112,6 +113,7 @@
   "dis.usePlan",
   "dis.values",
   "dis.withoutBooking",
+  "dis.withoutFiling",
   "fly.openTracker",
   "head.time",
   "line.whole",
@@ -146,8 +148,8 @@
   "": []
  },
  "scenes": {
-  "pc": 769,
-  "device": 834,
+  "pc": 791,
+  "device": 856,
   "book": 0
  }
 }

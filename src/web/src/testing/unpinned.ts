@@ -26,6 +26,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   // The example is flown without a G, so its answers hold the reason alone.
   'live.touchdownG': [S, 'TouchdownView.G'], 'live.touchdownWord': [S, 'TouchdownView.Word'], 'live.touchdownLimit': [S, 'TouchdownView.Limit'],
   'live.standing': [S, 'FlightView.BookingStanding'],
+  'live.planGone': [S, 'FlightView.PlanGone'],
   'live.staysOpen': [S, 'FlightView.StaysOpen'], 'live.endQuestion': [S, 'FlightView.EndQuestion'], 'live.startedAgainAt': [S, 'FlightView.StartedAgainAt'], 'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],

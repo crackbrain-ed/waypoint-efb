@@ -122,7 +122,7 @@ public sealed partial class FlightSession
     private StepSeen? FileStep(StoredFlight flight, PlanFlow plan)
     {
         if (!On.Online || plan.StateOf(AskId.SubmitFiling) is not { } ask) return null;
-        var pressed = flight.State.Filing?.PressedAt is not null;
+        var pressed = FilingOf(flight)?.PressedAt is not null;
         if (Closed(ask, pressed) is { } over) return new(StepId.File, over);
         var step = FilingStepOf(flight.Id, plan);
         if (step is null) return new(StepId.File, pressed ? StepCase.PressUnknown : StepCase.NotBegun);

@@ -285,7 +285,7 @@ public sealed class OneHandTests
         Assert.Equal((0, 0, 0, false), (tools.Closer.Asked.Count, starter.Asked.Count, pc.Pc.Started.Count, second.VPilot.Listening));
 
         await Refused(second, "/api/flights", JustFly, "other-has-hand");
-        foreach (var path in new[] { "plan/open", "booking/retry", "booking/again", "filing/open", "starting/anyway", "starting/rest", "away/now", "vpilot/anyway", "vpilot/again" })
+        foreach (var path in new[] { "plan/open", "booking/retry", "booking/again", "filing/open", "filing/again", "starting/anyway", "starting/rest", "away/now", "vpilot/anyway", "vpilot/again" })
             await Refused(second, $"/api/flights/example/{path}", null, "other-has-hand");
         await Refused(second, "/api/flights/example/booking/fly", new { to = "XEXC" }, "other-has-hand");
         await Refused(second, "/api/flights/example/next", new { disconnect = true }, "other-has-hand");

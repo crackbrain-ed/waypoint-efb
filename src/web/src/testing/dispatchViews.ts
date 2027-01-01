@@ -54,6 +54,13 @@ export function standing(at: BookingStanding['at'], more: Partial<BookingStandin
   f.bookingStanding = { at, readAt: s.now, otherNumber: at === 'changed', sameAirports: false, asks, looks: false, presses: at === 'gone' ? ['bookAgain', 'goOn'] : at === 'changed' ? ['flyBooking', 'goOn'] : [], ...(at === 'changed' && { from: 'XEXA', to: 'XEXD' }), ...more };
   return s;
 }
+/** The plan was filed and seen, and the network's list no longer has it. */
+export function planGone(presses: NonNullable<Snapshot['flight']>['planGone'] & object = { presses: ['fileAgain', 'fileMyself', 'goOn'] }): Snapshot {
+  const s = load('vatsim-connect');
+  s.setup.fileForMe = presses.presses.includes('fileAgain');
+  s.flight!.planGone = presses;
+  return s;
+}
 export const dispatchViews = {
   book: () => [after('vamsys-window-working', 1), false], plan: () => [after('plan-window-working', 4), false], wait: () => [after('plan-window-pressed', 13), false],
   fill: () => [after('vatsim-file-working', 6), false], file: () => [human(), false], sent: () => [after('vatsim-file-pressed', 12), false], conn: () => [after('vatsim-connect-sent', 3), false],
@@ -119,5 +126,7 @@ export const dispatchViews = {
   // The booking is gone as the tracker starts, also where wayPoint does not book, or is another one: to another airport, to the same, and after the press that looks once more.
   bookGone: () => [standing('gone'), false], bookGoneOff: () => [standing('gone', { presses: ['goOn'] }), false], bookOther: () => [standing('changed'), false],
   bookOtherSame: () => [standing('changed', { from: null, to: null, sameAirports: true, why: 'noAnswer' }), false], bookOtherLooks: () => [standing('changed', { looks: true, presses: ['goOn'] }), false],
+  // The plan is no longer on the network, also where wayPoint does not file.
+  planGone: () => [planGone(), false], planGoneOff: () => [planGone({ presses: ['fileMyself', 'goOn'] }), false],
   asks: () => [load('vamsys-window-stopped'), false], byHand: () => [load('vamsys-book-offline'), false], lost: () => [after('vatsim-file-working', 6), true],
 } satisfies Record<string, () => [Snapshot, boolean, Modes?]>;

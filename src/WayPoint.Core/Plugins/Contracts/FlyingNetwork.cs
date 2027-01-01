@@ -63,6 +63,8 @@ public sealed record NetworkLook(DateTimeOffset? MadeAt, OwnConnection? Mine, Fi
     public DateTimeOffset? KeptFrom { get; init; }
     /// <summary>A station may be online that is not in the list, because it could not be read. Then nobody is said to be missing anywhere.</summary>
     public bool StationsMissing { get; init; }
+    /// <summary>Who flies and what is filed ahead were both read to the last entry, and neither was empty: a plan that is not told is not on the network. False where that is not known.</summary>
+    public bool PlansWhole { get; init; }
 }
 
 /// <summary>Where a station is.</summary>

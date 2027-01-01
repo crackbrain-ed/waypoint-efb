@@ -52,6 +52,7 @@ public sealed partial class FlightSession
             (p.AirlineOut, p.BookingLooks) = (KeptOut(AirlineId) || Site.Books is null, BookingLooks);
             p.Handling = TrackerSaid(p.FlightId);
             p.Client = ClientSaid(p.FlightId);
+            TellGone(_flight, p);
             (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), FilingPressedNow);
             p.FiledSince = _flight.State.Filing is { Before: true, Of: { } filed } ? filed.MadeAt : null;
             if (_network is { } network && network.FlightId == p.FlightId) (network.FiledSince, network.Pressed, network.Seen) = (p.FiledSince, p.FilingPressed, p.StateOf(AskId.SubmitFiling) == "seen");

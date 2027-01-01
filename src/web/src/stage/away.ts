@@ -46,7 +46,7 @@ const stay = press('away.stay', 'Stay online'), connect = press('away.connect', 
 /** The way out of a return: off by choice, or still off a connection that ended. */
 const stop: Press = (c) => press('away.cancel', c.away.unasked ? 'Stay off' : 'Stay away')(c);
 const anyway = press('away.connect', 'Connect anyway', 'headset');
-const carryOn = press('away.end', 'Carry on without it', null, { again: true });
+const carryOn = press('away.end', 'Go on without it', null, { again: true });
 const myself = press('dis.filingOpen', 'File it myself', 'external', { site: true });
 const fileAgain = press('away.file', 'File it again', 'refresh', { again: true });
 const mine: Press = (c) => (c.away.byHand ? myself(c) : null), carryOnMine: Press = (c) => (c.away.byHand ? carryOn(c) : null);

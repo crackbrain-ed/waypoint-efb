@@ -112,6 +112,27 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         return ForAirportsOf(plan, _pilot?.Plan) ? _pilot!.Plan : null;
     }
 
+    /// <summary>The newest feed has this flight's own plan: filed ahead, or on the pilot's connection.</summary>
+    public bool Shows(PlanSummary plan) => new[] { _prefile, _pilot?.Plan }.Any(f => ForAirportsOf(plan, f) && f!.CanBeOf(plan, Pressed));
+    public bool WasOnline => _connectedAt is not null;
+
+    private bool _missed;
+    /// <summary>The stamp of the second fresh feed in a row with no plan and no connection of the pilot's; null otherwise.</summary>
+    public DateTimeOffset? MissingAt { get; private set; }
+    public void MissesAnew() => (_missed, MissingAt) = (false, null);
+
+    private void LookForPlan(NetworkRead<NetworkFeed> read, DateTimeOffset? before, DateTimeOffset now)
+    {
+        // Another plan of theirs there is the check's to tell: this one may have been changed.
+        if (read is NetworkRead<NetworkFeed>.Got { Value: { PlansWhole: true, UpdatedAt: { } stamp } } && !(stamp <= before)
+            && (now - stamp).Duration() <= FreshFor && _pilot is null && _prefile is null) (_missed, MissingAt) = (true, _missed ? stamp : null);
+        else MissesAnew();
+    }
+
+    /// <summary>When the flight's filing was gone from the network: none made before counts, until the network shows it again.</summary>
+    public DateTimeOffset? GoneAt { get; set; }
+    private bool Gone(Filing? f) => f?.FiledAt <= GoneAt;
+
     private static bool ForAirportsOf(PlanSummary plan, Filing? f) => f is not null
         && string.Equals(f.Departure?.Trim(), plan.Origin.Icao, StringComparison.OrdinalIgnoreCase)
         && string.Equals(f.Arrival?.Trim(), plan.Destination.Icao, StringComparison.OrdinalIgnoreCase);
@@ -136,6 +157,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         (_pilot, _prefile, _members, Filed) = (null, null, [], null);
         (_feedAt, _feedStamp, _seenAt, _connectedAt, _disconnectedAt, _connectedAs) = (null, null, null, null, null, null);
         (_planAttached, _attached, _absent, CheckPending) = (false, default, false, false);
+        MissesAnew();
         return true;
     }
 
@@ -150,6 +172,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
 
     public void Apply(NetworkAnswer answer, MemberId id, PlanSummary? plan, DateTimeOffset now)
     {
+        var before = _feedStamp;
         switch (answer.Feed)
         {
             case NetworkRead<NetworkFeed>.Got got:
@@ -173,6 +196,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                 (_why, _held) = (no.Why, no.Held);
                 break;
         }
+        if (answer.Feed is { } feed) LookForPlan(feed, before, now);
         if (answer.Atis is { } read) _atisUntold = read is NetworkRead<AtisList>.NoAnswer { Why: NoAnswerReason.NotGiven };
         if (answer.Atis is NetworkRead<AtisList>.Got atis)
         {
@@ -224,7 +248,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     /// counts for nothing. Nor does one that can only be another flight's, until this flight's own was seen: from then on it is compared.
     /// </summary>
     public Filing? FiledFor(PlanSummary? plan) => plan is null || (Newer(plan) is { } filed && (Seen || filed.CanBeOf(plan, Pressed))) ? Filed : null;
-    private Filing? Newer(PlanSummary plan) => Filed?.CountsFor(plan, Since(plan)) == true ? Filed : null;
+    private Filing? Newer(PlanSummary plan) => Filed?.CountsFor(plan, Since(plan)) == true && !Gone(Filed) ? Filed : null;
 
     /// <summary>
     /// A filing of before the plan that the last feed shows and that is this plan's. Never after wayPoint's own press: that one is waited for.
@@ -232,9 +256,9 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     private Filing? Standing(PlanSummary plan, DateTimeOffset now)
     {
         if (Pressed || !Fresh(now)) return null;
-        if (_prefile?.Stands(plan, now) == true) return _prefile;
+        if (!Gone(_prefile) && _prefile?.Stands(plan, now) == true) return _prefile;
         // A connection doesn't tell when its plan was filed: the list does.
-        return _pilot is not { Plan: { } own } ? null : _members.Where(f => f.Stands(plan, now))
+        return _pilot is not { Plan: { } own } ? null : _members.Where(f => !Gone(f) && f.Stands(plan, now))
             .Select(f => own with { Callsign = _pilot.Callsign, FiledAt = f.FiledAt }).Where(f => f.Stands(plan, now)).MaxBy(f => f.FiledAt);
     }
 
@@ -257,7 +281,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         // Its time is the last position update, not the filing, so it only corrects a filing already taken.
         var connected = held is not null && _pilot?.Plan is { } own ? own with { Callsign = null } : null;
         var after = _members.Append(_prefile).Append(connected)
-            .Where(f => f?.FiledAt > Since(plan)).Select(f => f!).OrderBy(f => f.FiledAt).ToList();
+            .Where(f => f?.FiledAt > Since(plan) && !Gone(f)).Select(f => f!).OrderBy(f => f.FiledAt).ToList();
         if (after.Count == 0)
         {
             if (held is null && Standing(plan, now) is { } stands) (Filed, _seenAt, _corrected) = (stands with { StoodFor = plan.RequestId }, now, false);

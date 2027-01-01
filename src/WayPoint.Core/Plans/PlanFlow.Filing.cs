@@ -12,6 +12,15 @@ public sealed partial class PlanFlow
     /// <summary>A filing after this is the flight's, also when its plan was made later: that of a press before the stop.</summary>
     public DateTimeOffset? FiledSince { get; set; }
 
+    /// <summary>When the flight's filing was gone from the network: one made before closes the ask no more.</summary>
+    public DateTimeOffset? FilingGoneAt { get; set; }
+
+    /// <summary>It is filed once more, or passed over: its ask is open again.</summary>
+    public void FileAgain()
+    {
+        if (_asks.TryGetValue(AskId.SubmitFiling, out var ask) && ask is { Done: true, Close: "seen" }) (ask.Done, ask.ClosedAt, ask.Fact) = (false, null, null);
+    }
+
     /// <summary>The press that filed this flight before a Dispatch of it was stopped; null when there was none.</summary>
     public Recording.FilingRecord? PressedBefore(PlanSummary plan) =>
         _cancelled.Select(c => c.Filing).FirstOrDefault(f => f is { MayBeFiled: true } && f.Of?.Same(plan) == true);

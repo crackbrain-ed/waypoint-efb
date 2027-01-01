@@ -17,6 +17,7 @@ import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remin
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
+import { planGoneStep } from './planGone.ts';
 import type { StageSentence } from './sentence.ts';
 import { standingStep } from './standing.ts';
 import { appsUnder, ofOne, ofRest, ofRun, throughSays, trackerAt } from './starting.ts';
@@ -235,11 +236,11 @@ const once = (step: StageStep): StageStep => {
 export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const flight = live.flightId(s);
   if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
-  // A countdown goes on beside it, and can be stopped.
-  const booking = standingStep(s, page, flight);
-  if (booking) {
+  // One question at a time: without a booking the filing is no use. A countdown goes on beside it, and can be stopped.
+  const question = standingStep(s, page, flight) ?? planGoneStep(s, flight, page.lost);
+  if (question) {
     const also = [ofTracker(s, page), ...(live.asks(s) ?? []).filter((a) => a.countdown && a.state === 'current').map((ask) => ofAsk(s, page, { ask }, flight))].filter((x) => x !== null);
-    return { ...booking, ...(also.length > 0 && { also }) };
+    return { ...question, ...(also.length > 0 && { also }) };
   }
   const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
   const asked = item ? (item.ask ? aboutApps(s, page, item.ask, ofAsk(s, page, item as { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;

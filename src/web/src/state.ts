@@ -1295,6 +1295,8 @@ export interface Snapshot {
     canCancel?: boolean;
     /** Absent until it was looked at again, and once the pilot has answered. */
     bookingStanding?: BookingStanding;
+    /** The plan that was filed is no longer on the network, and the pilot is asked; without "fileAgain" wayPoint may not file it. */
+    planGone?: { presses: ('fileAgain' | 'fileMyself' | 'goOn')[] };
     /** Dispatched and not off blocks: at the stand, MSFS went, a restart found it gone, or found the flight long past its time. "Stop for tonight" is offered. */
     atGate?: 'stands' | 'simGone' | 'allGone' | 'longAgo';
     /** A critical phase of an active flight: the core raises nothing that can wait. */
