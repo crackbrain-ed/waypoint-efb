@@ -36,7 +36,7 @@ public sealed partial class FlightSession
         // Faster than a taxi only a runway is looked for: a stand or a taxiway is then only passed.
         var looks = usable && sample.Slew != true && (sample.OnRunway == true || sample.GroundSpeedKt < _stageRules.RollOutKt);
         _placeNow = looks ? PlaceFinder.Find(_maps, sample) : null;
-        _placeHeld = _placeHeld.Next(at, _placeNow);
+        _placeHeld = _placeHeld.Next(at, _placeNow, _maps, sample);
     }
 
     /// <summary>By the app's own list, for a take-off roll where no place is read. Null where the list has no runway near, or the heading is not read.</summary>

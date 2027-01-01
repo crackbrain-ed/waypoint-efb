@@ -26,7 +26,7 @@ export function flown(s: Snapshot): Snapshot {
   const times: PlanTimes = { ...plan.times, offBlocks, takeOff, topOfClimb: passed(s, 'cruise', to) && topOfClimb, topOfDescent: passed(s, 'descent', to) && topOfDescent, landing: null, onBlocks: null };
   const { destinationRunway: _, ...rest } = plan;
   // The departure's place stays: going back it is the arrival's too.
-  const made = withPlan(s, { ...rest, to: to.airport, alternate: null, initialAltitudeFt: null, landingFuelKg: null, times, fixes: to.kind === 'back' ? plan.fixes.slice(0, 1) : [] });
+  const made = withPlan(s, { ...rest, to: to.airport, alternate: null, initialAltitudeFt: null, landingFuelKg: null, tripFuelKg: null, times, fixes: to.kind === 'back' ? plan.fixes.slice(0, 1) : [] });
   flownPlans.set(s, made);
   bookedOf.set(made, s);
   return made;

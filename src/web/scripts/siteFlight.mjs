@@ -31,7 +31,7 @@ function flight(told, now) {
   s.source = 'real'; s.lists = { ...s.lists, airline: { ...s.lists?.airline, name: FLIGHT.airline } }; f.start.scenario = 'vamsysVatsim';
   for (const [key, value] of Object.entries({ callsign: FLIGHT.callsign, registration: FLIGHT.registration, departureTime: time(FLIGHT.offBlocks), network: 'vatsim', aircraftType: FLIGHT.type })) if (f.values?.[key]) Object.assign(f.values[key], { value, source: 'pilot', reason: null });
   f.asks = f.asks?.filter((a) => a.state !== 'waiting');
-  if (f.plan) Object.assign(f.plan, { registration: FLIGHT.registration, initialAltitudeFt: 36000, paxCount: FLIGHT.passengers, blockFuelKg: 8600, takeoffFuelKg: 8400, landingFuelKg: 2700, originRunway: '27', destinationRunway: '18R',
+  if (f.plan) Object.assign(f.plan, { registration: FLIGHT.registration, initialAltitudeFt: 36000, paxCount: FLIGHT.passengers, blockFuelKg: 8600, takeoffFuelKg: 8400, landingFuelKg: 2700, tripFuelKg: 5700, originRunway: '27', destinationRunway: '18R',
     times: { offBlocks: time(FLIGHT.offBlocks), takeOff: when(0), topOfClimb: when(TOC), topOfDescent: when(TOD), landing: when(whole), onBlocks: time(clock(TAKE_OFF + minutes(whole) + 7)) },
     fixes: [...FIXES.slice(1, -1).map(([ident, lat, lon], i) => ({ ident, lat, lon, nm: flown[i + 1] })), ...[['TOC', TOC], ['TOD', TOD]].map(([ident, nm]) => ({ ident, lat: at(nm)[0], lon: at(nm)[1], nm }))].sort((a, b) => a.nm - b.nm).map(({ nm, ...fix }) => ({ ...fix, altitudeFt: height(nm), minutesFromTakeOff: minutes(nm) })) });
   for (const [side, runway, zone] of [['departure', '27', 120], ['arrival', '18R', 60]]) {

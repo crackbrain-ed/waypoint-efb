@@ -536,6 +536,7 @@ public sealed record SectorWeatherView(string Gate, IReadOnlyList<PlanWind> Wind
 public sealed record SectorWarningView(string Kind, string? Near, double AheadNm, DateTimeOffset? From, DateTimeOffset Until, double? TopFt, bool LevelTold);
 
 public sealed record PlanDurations(int? TaxiOutMin, int? AirMin, int? TaxiInMin, int? BlockMin);
+/// <param name="BurnKg">The trip fuel the plan states; null where it states none.</param>
 /// <param name="Converted">The plan was made in pounds.</param>
 public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? LandingKg, bool Converted);
 

@@ -1408,7 +1408,7 @@
     "callsign": "XAMPLE1",
     "fuel": {
       "blockKg": 6500,
-      "burnKg": 3100,
+      "burnKg": 2900,
       "landingKg": 3400,
       "converted": false
     },

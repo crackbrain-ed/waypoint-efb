@@ -52,7 +52,8 @@
   "fuel": {
     "plan_ramp": "6500",
     "plan_takeoff": "6300",
-    "plan_landing": "3400"
+    "plan_landing": "3400",
+    "enroute_burn": "2900"
   },
   "weights": {
     "pax_count": "120"

@@ -63,7 +63,7 @@ public static partial class SimBriefDocument
                     SchedOut = Time(times, "sched_out"), SchedIn = Time(times, "sched_in"),
                     EnduranceSeconds = Duration(times, "endurance"),
                 },
-                Fuel = new(Kg(fuel, "plan_ramp"), Kg(fuel, "plan_takeoff"), Kg(fuel, "plan_landing")),
+                Fuel = new(Kg(fuel, "plan_ramp"), Kg(fuel, "plan_takeoff"), Kg(fuel, "plan_landing")) { TripKg = Kg(fuel, "enroute_burn") },
                 Passengers = Number(Get(root, "weights"), "pax_count") is { } pax and >= 0 and < PlanLimits.Passengers ? (int)pax : null,
                 Fixes = fixes.ToImmutable(),
                 DepartureRunway = Text(Get(root, "origin"), "plan_rwy"), ArrivalRunway = Text(Get(root, "destination"), "plan_rwy"),

@@ -49,7 +49,7 @@ public sealed partial class WorldTests
     {
         ["planner#plan"] =
         [
-            "origin.pos_lat", "origin.pos_long", "destination.pos_lat", "destination.pos_long", "files.directory", "files.pdf.name", "files.pdf.link", "general.initial_altitude",
+            "origin.pos_lat", "origin.pos_long", "destination.pos_lat", "destination.pos_long", "files.directory", "files.pdf.name", "files.pdf.link", "general.initial_altitude", "fuel.enroute_burn",
             "times.taxi_out", "navlog[].fuel_totalused", "navlog[].wind_dir", "navlog[].wind_spd",
         ],
         ["weather#forecast"] = ["[].fcsts[].clouds", "[].fcsts[].clouds[].cover", "[].fcsts[].clouds[].base"],
@@ -356,6 +356,10 @@ public sealed partial class WorldTests
             case "planner#durations":
                 var spans = Leaves((await Ask(PlanAt)).Body).Where(l => l.All(t => Regex.IsMatch(t, @"^\d\d:\d\d:\d\d$"))).Select(l => l.Key);
                 return new { durations = "HH:MM:SS", fields = InOrder(spans, said) };
+            case "planner#tripFuel":
+                var fuel = JsonNode.Parse((await Ask(PlanAt)).Body)!["fuel"]!;
+                int Kg(string name) => int.Parse((string)fuel[name]!);
+                return new { fields = new[] { "fuel.enroute_burn" }, isTakeoffLessLanding = Kg("enroute_burn") == Kg("plan_takeoff") - Kg("plan_landing") };
             case "planner#signedOut": return new { form = (await Said(await Ready(Planning))).GetProperty("buttons").GetInt32() > 0 };
             case "planner#form":
                 string[] names = [.. said["filled"]!.AsArray().Select(f => (string)f!)];
