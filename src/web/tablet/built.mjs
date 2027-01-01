@@ -50,16 +50,25 @@ for (const f of ours) assert.ok(readFileSync(new URL(f, dist)).equals(readFileSy
 assert.deepEqual(strange(css, ours.map((f) => `/${f}`)), [], 'each face of the PC\'s page has the files of its own family');
 assert.deepEqual(ours.filter((f) => !f.endsWith('.txt') && !faces(css).some(({ urls }) => urls.includes(`/${f}`))), [], 'the page\'s styles ask for every font file');
 
-// The tablet reads the whole script before it draws anything. Before the design system Line (V1) it had 1,559,234 bytes; 1.3 times that is the most.
-const V1 = 1559234, TIMES = 1.3, size = bytes(script).length;
-assert.ok(size <= V1 * TIMES, `the tablet's script has ${size} bytes, ${(size / V1).toFixed(3)} times what it had before V1: over ${TIMES}`);
+// The tablet reads all its scripts before it draws anything. Before the design system Line (V1) the page's had 1,559,234 bytes; 1.3 times that is the most.
+const V1 = 1559234, TIMES = 1.3, size = [filler, helper, script].reduce((all, f) => all + bytes(f).length, 0);
+assert.ok(size <= V1 * TIMES, `the tablet's scripts have ${size} bytes, ${(size / V1).toFixed(3)} times what it had before V1: over ${TIMES}`);
 
-// The scenes of the wallpapers: each lies here once, as it is in the repository. The script asks for the files and does not hold their text.
-const art = new URL('../../../design-system/wallpapers/', import.meta.url), scenes = readdirSync(art).filter((f) => f.endsWith('.svg'));
-const svgs = files.filter((f) => scenes.includes(own(f))), page = read(`assets/${script}`);
-assert.deepEqual(svgs.map(own).sort(), scenes.sort(), 'the scenes of the wallpapers: every file once');
+// The scenes of the wallpapers and the drawings of the aircraft: each lies here once, as it is in the repository. The script asks for the files and does not hold their text.
+const art = new URL('../../../design-system/wallpapers/', import.meta.url), craft = new URL('aircraft/', art), pictures = (from) => readdirSync(from).filter((f) => f.endsWith('.svg')).sort();
+const scenes = pictures(art), drawings = pictures(craft), svgs = files.filter((f) => f.endsWith('.svg')), page = read(`assets/${script}`);
+assert.deepEqual(svgs.map(own).filter((f) => !drawings.includes(f)).sort(), scenes, 'the scenes of the wallpapers: every file once');
+assert.deepEqual(svgs.map(own).filter((f) => drawings.includes(f)).sort(), drawings, 'the drawings of the aircraft: every file once');
+// One is read while the page is open, in the middle of a flight.
+const MOST = 16384;
+for (const f of drawings) {
+  const drawing = readFileSync(new URL(f, craft), 'utf8');
+  assert.ok(Buffer.byteLength(drawing) <= MOST, `${f} has more than ${MOST} bytes`);
+  // Its size stays the same when a build writes its outlines with fewer letters.
+  assert.ok(!page.includes(/viewBox="([^"]*)/.exec(drawing)[1]), `no drawing of ${f} in the script`);
+}
 for (const f of svgs) {
-  const scene = readFileSync(new URL(own(f), art));
+  const scene = readFileSync(new URL(own(f), drawings.includes(own(f)) ? craft : art));
   assert.ok(bytes(f).equals(scene), `${f} as it is in the repository`);
   assert.ok(page.includes(`/tablet/assets/${f}`), `the script asks for ${f}`);
   // Past its first tag, which all of them have.
@@ -75,4 +84,4 @@ assert.deepEqual(readdirSync(at, { recursive: true }).filter((f) => !/^[A-Za-z0-
 const known = ['crackbrain-ed.github.io', 'creativecommons.org', 'github.com', 'react.dev', 'www.w3.org'];
 const hosts = [...`${read(`assets/${script}`)}${read(`assets/${filler}`)}${read(`assets/${helper}`)}${read(`assets/${style}`)}`.matchAll(/(?:\b(?:https?|wss?):|["'`(])\/\/([\w-]+(?:\.[\w-]+)+)/g)].map((m) => m[1]);
 assert.deepEqual([...new Set(hosts)].filter((h) => !known.includes(h)), [], 'no address of another host in the scripts and the styles');
-console.log(`dist/tablet: ${script} (${size} bytes, ${(size / V1).toFixed(3)} times V1's), ${filler}, ${helper}, ${style}`);
+console.log(`dist/tablet: ${script} (${size} bytes of scripts, ${(size / V1).toFixed(3)} times V1's), ${filler}, ${helper}, ${style}`);
