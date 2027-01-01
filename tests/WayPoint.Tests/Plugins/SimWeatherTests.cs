@@ -23,14 +23,14 @@ public sealed class SimWeatherTests : IDisposable
 
     private string Snapshot => Path.Combine(_pc.Roaming, "HiFi", "AS_FS", "Weather", "current_wx_snapshot.txt");
 
-    private void Write(byte[] all)
+    private void Write(byte[] all, int at = 0)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Snapshot)!);
         File.WriteAllBytes(Snapshot, all);
-        File.SetLastWriteTimeUtc(Snapshot, Support.At(0).UtcDateTime);
+        File.SetLastWriteTimeUtc(Snapshot, Support.At(at).UtcDateTime);
     }
 
-    private void Write(string text) => Write(Encoding.Latin1.GetBytes(text));
+    private void Write(string text, int at = 0) => Write(Encoding.Latin1.GetBytes(text), at);
 
     private PluginRegistry Registry(IEnumerable<Func<IPlugin>>? plugins = null) => Registries.Start(plugins ?? WayPoint.Plugins.BuiltIn.All, _log.Enqueue,
         Services.HostParts(new FixtureLoopback(_pc.Home, () => TimeSpan.Zero), PluginPc.Local(_pc.Finder, _ => true), PluginOutside.Nothing, PluginPages.Nothing));
@@ -124,6 +124,90 @@ public sealed class SimWeatherTests : IDisposable
         Assert.Equal(["XEXB"], FlownWeather.Of(new(now.AddHours(1), one), ["XEXA", "XEXB"], now)!.Metars.Keys);
         Assert.Null(FlownWeather.Of(new(DateTimeOffset.MaxValue, one), ["XEXB"], now));
         Assert.NotNull(FlownWeather.Of(new(DateTimeOffset.MinValue, one), ["XEXB"], now));
+    }
+
+    private const string Old = "XEXB 100950Z 23014KT 9999 06/04 Q1009";
+    private const string Later = "XEXB 101010Z 25016KT 9999 06/04 Q1008";
+
+    /// <summary>A flight to XEXB with the weather program running.</summary>
+    private static StageSnapshotTests.Drive Flight()
+    {
+        var drive = new StageSnapshotTests.Drive(() => Plans.Setup).StartOffline().Read("matching.json");
+        Runs(drive, true);
+        return drive;
+    }
+
+    private static void Runs(StageSnapshotTests.Drive drive, bool runs) => drive.Session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)runs));
+
+    /// <summary>The file as it now is, read by the flight at that second.</summary>
+    private async Task<AirportWeatherView> ReadAt(StageSnapshotTests.Drive drive, int second)
+    {
+        var airports = drive.Session.SkyAirports();
+        Assert.Contains("XEXB", airports);
+        var said = await Read([.. airports]);
+        drive.Session.SkyRead(said.Is(out var told) ? FlownWeather.Of(told, airports, Support.At(second)) : null, Support.At(second));
+        return Arrival(drive, second);
+    }
+
+    private static AirportWeatherView Arrival(StageSnapshotTests.Drive drive, int second) => drive.Session.Snapshot(Support.At(second)).Flight!.Weather!.Arrival!;
+
+    [Fact]
+    public async Task The_report_stays_until_a_file_written_a_little_late_is_read()
+    {
+        using var drive = Flight();
+        Write(Line);
+        for (var second = 0; second <= 16 * 60; second += 30) Assert.Equal((second, Old), (second, (await ReadAt(drive, second)).Text));
+        Write($"XEXB::{Later}::*::1\r\n", 16 * 60 + 5);
+        Assert.Equal(Old, Arrival(drive, 16 * 60 + 29).Text);
+        Assert.Equal(Later, (await ReadAt(drive, 16 * 60 + 30)).Text);
+    }
+
+    [Fact]
+    public async Task A_file_that_is_no_longer_renewed_goes_and_its_report_keeps_its_own_time()
+    {
+        using var drive = Flight();
+        Write(Line);
+        foreach (var second in new[] { 30, 17 * 60, 18 * 60 })
+        {
+            var view = await ReadAt(drive, second);
+            Assert.Equal((second, Old, Support.At(-600), Support.At(0)), (second, view.Text, view.At, view.ReadAt));
+        }
+        var gone = await ReadAt(drive, 18 * 60 + 1);
+        Assert.Equal((null, null, null), (gone.Source, gone.Report, gone.At));
+        Assert.EndsWith("Active Sky's file was not read or is old.", gone.Why);
+    }
+
+    [Theory]
+    [InlineData("half")]
+    [InlineData("empty")]
+    [InlineData("locked")]
+    public async Task A_read_that_fails_during_the_renewal_takes_no_report_away(string how)
+    {
+        using var drive = Flight();
+        Write(Line);
+        Assert.Equal(Old, (await ReadAt(drive, 30)).Text);
+        const int renewed = 16 * 60;
+        Write(how switch { "half" => "XEXA::XEXA 101010Z 00000KT::*\r\n" + "XEXB::XEXB 101010Z 250", "empty" => "", _ => Line }, renewed);
+        using (how == "locked" ? new FileStream(Snapshot, FileMode.Open, FileAccess.ReadWrite, FileShare.None) : null)
+        {
+            var view = await ReadAt(drive, renewed + 10);
+            Assert.Equal((Old, Support.At(-600), Support.At(0)), (view.Text, view.At, view.ReadAt));
+        }
+        Write($"XEXB::{Later}::*::1\r\n", renewed + 20);
+        Assert.Equal(Later, (await ReadAt(drive, renewed + 40)).Text);
+    }
+
+    [Fact]
+    public async Task The_report_goes_with_the_program_at_once()
+    {
+        using var drive = Flight();
+        Write(Line);
+        Assert.Equal(Old, (await ReadAt(drive, 30)).Text);
+        Runs(drive, false);
+        var closed = Arrival(drive, 31);
+        Assert.Null(closed.Report);
+        Assert.EndsWith("Active Sky isn't running.", closed.Why);
+        Assert.Empty(drive.Session.SkyAirports());
     }
 
     private const string Atmos = @"C:\ExampleApps\REX\Atmos.exe";
