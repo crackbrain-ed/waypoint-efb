@@ -61,6 +61,15 @@ export function planGone(presses: NonNullable<Snapshot['flight']>['planGone'] & 
   s.flight!.planGone = presses;
   return s;
 }
+/** The pilot books by hand, and coming back to wayPoint looks for the booking. `why`: what the latest look said. */
+export const byHand = (why: NonNullable<PlanAsk['back']>['why'] = null, unsure = false): Snapshot => rests('vamsys-window-working', 'yours', 'Set network VATSIM and SimBrief on, then press Create Booking. When you come back, wayPoint looks for your booking.', {
+  title: 'Book your flight in vAMSYS', open: 'Open vAMSYS', back: { looks: false, since: null, why, byHand: true, ...(unsure && { unsure }) } });
+/** That look, so many seconds after it began. */
+export const looksBack = (seconds = 3): Snapshot => after('vamsys-window-working', seconds, (s, ask) => {
+  Object.assign(ask, { title: 'Looking for your booking', line: 'Looking in vAMSYS.', back: { looks: true, since: ask.activity!.since, why: null, byHand: false } });
+  delete ask.activity;
+  toldFor(s, ask, 'finding');
+});
 export const dispatchViews = {
   book: () => [after('vamsys-window-working', 1), false], plan: () => [after('plan-window-working', 4), false], wait: () => [after('plan-window-pressed', 13), false],
   fill: () => [after('vatsim-file-working', 6), false], file: () => [human(), false], sent: () => [after('vatsim-file-pressed', 12), false], conn: () => [after('vatsim-connect-sent', 3), false],
@@ -128,5 +137,8 @@ export const dispatchViews = {
   bookOtherSame: () => [standing('changed', { from: null, to: null, sameAirports: true, why: 'noAnswer' }), false], bookOtherLooks: () => [standing('changed', { looks: true, presses: ['goOn'] }), false],
   // The plan is no longer on the network, also where wayPoint does not file.
   planGone: () => [planGone(), false], planGoneOff: () => [planGone({ presses: ['fileMyself', 'goOn'] }), false],
+  backWaits: () => [byHand(), false], backLooks: () => [looksBack(), false], backNone: () => [byHand('ready'), false], backSignedOut: () => [byHand('signedOut'), false],
+  // The booking is there, and its plan is not.
+  planLate: () => [rests('vamsys-window-working', 'noPlanYet', "Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS, then press Read plan again.", { title: 'Booked XEXA to XEXB in vAMSYS', window: 'booked', mayBeBooked: true, reads: true }), false],
   asks: () => [load('vamsys-window-stopped'), false], byHand: () => [load('vamsys-book-offline'), false], lost: () => [after('vatsim-file-working', 6), true],
 } satisfies Record<string, () => [Snapshot, boolean, Modes?]>;

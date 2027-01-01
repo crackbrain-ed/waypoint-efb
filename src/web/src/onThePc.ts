@@ -10,6 +10,7 @@ export const WINDOW_ROUTES = [
   '/api/flights/{id}/booking/retry',
   '/api/flights/{id}/booking/again',
   '/api/flights/{id}/booking/fly',
+  '/api/flights/{id}/booking/back',
   '/api/flights/{id}/filing/open',
   '/api/flights/{id}/filing/again',
   '/api/flights/{id}/network/track',

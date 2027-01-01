@@ -7,8 +7,8 @@ namespace WayPoint.Core.Session;
 
 public enum BookingStands { Reading, Stands, Gone, Changed, NotKnown }
 
-/// <summary>What makes wayPoint look at the booking again: each once in a flight, and "Fly this booking" at each press.</summary>
-public enum StandingLook { TrackerStart, TrackerEmpty, FlyBooking }
+/// <summary>What makes wayPoint look at the booking again: each once in a flight, "Fly this booking" at each press, and Back at each return to an open booking step.</summary>
+public enum StandingLook { TrackerStart, TrackerEmpty, FlyBooking, Back }
 
 /// <summary>GoOn: "Go on without a booking", or without the tracker where the booking is another.</summary>
 public enum StandingPress { BookAgain, FlyBooking, GoOn }
@@ -46,6 +46,23 @@ public sealed record StandingSeen(ListsAt At, bool Whole = false, bool SamePilot
 {
     /// <summary>A booking is open, and the site's limit had no page left for it.</summary>
     public bool NoTurn { get; init; }
+    /// <summary>The list named nobody, so nobody can tell whose it is.</summary>
+    public bool PilotUnread { get; init; }
+    /// <summary>It was made since the flight began; null: the reading of then does not prove it.</summary>
+    public bool? Made { get; init; }
+}
+
+/// <summary>What the airline showed as the flight began. In memory only.</summary>
+/// <param name="Proven">The bookings were read whole: none was open, or the one with this number.</param>
+public sealed record BookingsBefore(bool Proven, string? Number = null)
+{
+    /// <param name="old">The pilot was at the airline after that reading, or had a flight.</param>
+    public static BookingsBefore Of(AirlineListsView view, BookingMark? mark, bool old) =>
+        new(!old && view.At == ListsAt.Ready && (view.Open is null ? view is { Cut: false, From: not null } : mark?.Number is not null), mark?.Number);
+
+    public bool? MadeSince(string? number) => !Proven || number is null ? null : number != Number;
+
+    public override string ToString() => $"{Proven}";
 }
 
 /// <summary>Whether the flight's booking still stands as its tracker starts. Only the tracker waits, and only for the answer to a question.</summary>
@@ -69,6 +86,7 @@ public sealed partial class FlightSession
     /// <summary>The look at the airline that is due now; null while there is none.</summary>
     public StandingLook? StandingDue()
     {
+        if (BackDue) return StandingLook.Back;
         if (ActsHeld || _flight is not { Status: FlightStatus.Open, State: { Booking.Known: true } state } flight || StandingOver(flight) || _standingReads == flight.Id) return null;
         if (_fliesBooking == flight.Id) return StandingLook.FlyBooking;
         if (StandingAsks(flight) || state.Standing is { GoesOn: true } || Watching is not { } handling) return null;
@@ -79,6 +97,11 @@ public sealed partial class FlightSession
     /// <summary>Saved before a page is asked for. False: it can't be saved, and nothing may be read.</summary>
     public bool StandingBegins(StandingLook look, DateTimeOffset now)
     {
+        if (look == StandingLook.Back)
+        {
+            (_back, _backReads) = (null, (_flight!.Id, now));
+            return true;
+        }
         var before = _flight!.State.Standing ?? new([]);
         _standingReads = _flight.Id;
         return KeepStanding(_flight, look == StandingLook.FlyBooking ? before : before with { Made = [.. before.Made, look] }, now);
