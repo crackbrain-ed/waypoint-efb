@@ -193,8 +193,8 @@ export function DebriefRows<R extends string, D extends FlownApproach<R>>({ belo
         <Facts wire="deb.times" facts={times.legs} />
       </Section>
       <Section {...part} wire="deb.fuel" title={say.fuel} sub={fuel.reason} how={fuel.how} at="wide">{fuel.facts.length > 0 && <Facts wire="deb.fuel" facts={fuel.facts} />}</Section>
-      {end && <Section {...part} wire="deb.end" title={end.lines.title}><EndSaid {...end} /></Section>}
       {evening && <Section {...part} wire="deb.evening" title={say.evening} how={evening.how} at="narrow"><p>{evening.text}</p></Section>}
+      {end && <Section {...part} wire="deb.end" title={end.lines.title}><EndSaid {...end} /></Section>}
       {summary && <Section {...part} wire="deb.say" title={say.summary}><ul>{summary.lines.map((l) => <li key={l.id}>{l.text}</li>)}</ul>{summary.foot && <p className="wl-page-logbook__quiet">{summary.foot}</p>}</Section>}
     </div>
   );
