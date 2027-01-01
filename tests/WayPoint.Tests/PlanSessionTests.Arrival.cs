@@ -3,6 +3,7 @@ using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using WayPoint.Core.Weather;
 using static WayPoint.Tests.Support;
@@ -118,6 +119,51 @@ public sealed partial class PlanSessionTests
         Go(120, t => Air(500 + (t - from) * 34, t - from, 2000));
         var place = Assert.IsType<RoutePlace>(PlanRoute.Place(Plans.Read("matching.json").Plan, -35, -25 + 119 * 0.001, 300, At(_t - 1)));
         Assert.True((ForLanding.For - place.LandingAbout!.Value).Duration() <= LandingForecast.Same, $"{ForLanding.For:HH:mm}, {place.LandingAbout:HH:mm}");
+    }
+
+    /// <summary>The plan takes off at 10:08, reaches its top of climb at 10:20 and lands at 10:43.</summary>
+    [Fact]
+    public void Risk_8_off_the_route_the_landing_asked_for_is_as_late_as_the_last_gate_seen()
+    {
+        const int takeOff = 480 + 20 * 60;
+        Connect(0);
+        Picked();
+        _t = 2;
+        Go(takeOff - 300 - _t, _ => Ground());
+        Go(300, t => Ground(10, true, lon: -25 + t * 1e-6));
+        Forecasts(1);
+        Go(300, t => North(500 + (t - takeOff) * 18, t - takeOff));
+        Assert.Equal(FlightStage.Climb, At_(_t).Stage.Id);
+        Assert.IsType<CantTellPlace>(Flight(_t).Place);
+        AsksFor(2580 + 20 * 60);
+
+        // The climb takes ten minutes longer than planned.
+        Go(1020, t => North(500 + (t - takeOff) * 18, t - takeOff));
+        Go(600, t => North(24260, t - takeOff));
+        Assert.Equal(FlightStage.Cruise, At_(_t).Stage.Id);
+        AsksFor(2580 + 30 * 60);
+    }
+
+    [Fact]
+    public void Off_the_route_without_a_take_off_seen_the_landing_asked_for_is_the_plan_s()
+    {
+        Connect(0);
+        Picked();
+        _t = 1680;
+        Go(300, t => North(20000 + (t - 1680) * 10, 100 + t - 1680));
+        Assert.Null(Flight(_t).Figures.TakeOffAt);
+        Assert.IsType<CantTellPlace>(Flight(_t).Place);
+        Forecasts(1);
+        AsksFor(2580);
+    }
+
+    /// <summary>Away to 60 miles north of the route.</summary>
+    private static SimSample North(double altitude, double flown) => Air(altitude, flown, 2000) with { Latitude = -35 + Math.Min(flown * 0.01, 1) };
+
+    private void AsksFor(double landing)
+    {
+        var apart = (ForLanding.For - At(landing)).Duration();
+        Assert.True(apart <= LandingForecast.Same, $"Asked for {ForLanding.For:HH:mm}, lands about {At(landing):HH:mm}");
     }
 
     /// <summary>A notification is shown once for each id: a letter that comes back has another.</summary>
