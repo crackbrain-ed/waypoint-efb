@@ -84,7 +84,6 @@
   "Leave it to me",
   {"says":"wayPoint disconnects you from {network}","reads":"wayPoint disconnects you from VATSIM"},
   "Press Stop to stay online.",
-  "{title} in {seconds} s.",
   "Stop",
   "It asks for administrator rights and Windows' prompt was not accepted.",
   "wayPoint can't find its file.",

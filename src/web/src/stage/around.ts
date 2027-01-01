@@ -57,7 +57,7 @@ function countdown(s: Snapshot, { lost, page }: AroundPage): AroundLine | null {
   if (!c || (c.press !== 'close.keep' && page === 'flight')) return null;
   const { title, body, count } = countdownBanner(s, lost, () => {}, () => {}, () => {})!, closing = c.press === 'close.keep' ? live.closing(s) : null;
   return {
-    id: 'count', ...(closing && { wire: 'close.count', act: 'act.closing' }), ...caution, title, ...(body && { body }), count, actions: [{ label: c.label, press: c.press, args: c.args }], ...(closing?.tools.length && { apps: appsOf(closing, live.closesAdministrators(s) === true) }),
+    id: 'count', ...(closing && { wire: 'close.count', act: 'act.closing' }), ...caution, title: say(title), ...(body && { body }), count, actions: [{ label: c.label, press: c.press, args: c.args }], ...(closing?.tools.length && { apps: appsOf(closing, live.closesAdministrators(s) === true) }),
   };
 }
 
