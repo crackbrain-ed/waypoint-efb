@@ -176,6 +176,15 @@ public sealed class NetworkFlowTests
         Assert.Equal(("differs", "XAMPLE1 on VATSIM with no flight plan"), (check.State, check.Note));
         Feed(25, Pilot(plan: Attached));
         Assert.Equal("matches", _flow.CallsignCheck(Plan, false)!.State);
+        // The plan of the flight before, flown with the same callsign.
+        Feed(40, Pilot(plan: Attached with { Departure = "XEXB", Arrival = "XEXA" }));
+        check = _flow.CallsignCheck(Plan, false)!;
+        Assert.Equal(("differs", "departure filed XEXB, plan XEXA, destination filed XEXA, plan XEXB"), (check.State, check.Note));
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
+        again.Restore(_flow.Records());
+        Assert.Equal(check, again.CallsignCheck(Plan, false));
+        Feed(55, Pilot(plan: Attached with { Departure = null }));
+        Assert.Equal("Not known: the departure can't be compared", _flow.CallsignCheck(Plan, false)!.Note);
     }
 
     [Fact]

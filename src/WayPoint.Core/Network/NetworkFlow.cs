@@ -41,6 +41,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     private bool _corrected;
     private string? _connectedAs;
     private bool _planAttached;
+    private (string? From, string? To) _attached;
     /// <summary>The network doesn't tell a pilot's filed plans: that none was seen says nothing.</summary>
     private bool _filingsUntold;
     /// <summary>The network gives no ATIS at all: a list that is not there is no failed read.</summary>
@@ -106,12 +107,16 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     public Filing? StandingFor(PlanSummary plan)
     {
         if (FiledFor(plan) is not null) return null;
-        bool Same(Filing? f) => f is not null
-            && string.Equals(f.Departure?.Trim(), plan.Origin.Icao, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(f.Arrival?.Trim(), plan.Destination.Icao, StringComparison.OrdinalIgnoreCase);
-        if (Same(_prefile) && !(_prefile!.FiledAt > Since(plan))) return _prefile;
-        return Same(_pilot?.Plan) ? _pilot!.Plan : null;
+        if (ForAirportsOf(plan, _prefile) && !(_prefile!.FiledAt > Since(plan))) return _prefile;
+        return ForAirportsOf(plan, _pilot?.Plan) ? _pilot!.Plan : null;
     }
+
+    private static bool ForAirportsOf(PlanSummary plan, Filing? f) => f is not null
+        && string.Equals(f.Departure?.Trim(), plan.Origin.Icao, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(f.Arrival?.Trim(), plan.Destination.Icao, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The pilot is connected with a plan that is not known to be for this plan's airports: controllers work with it, so none is filed over it.</summary>
+    public bool OnAnotherPlan(PlanSummary plan) => _pilot?.Plan is { } held && !ForAirportsOf(plan, held);
 
     /// <summary>Parked with engines off counts from the first moment it was seen.</summary>
     public void Parked(bool parked, DateTimeOffset at) => ParkedSince = parked ? ParkedSince ?? at : null;
@@ -129,7 +134,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         if (was is null || id is null || was == id.Value) return false;
         (_pilot, _prefile, _members, Filed) = (null, null, [], null);
         (_feedAt, _feedStamp, _seenAt, _connectedAt, _disconnectedAt, _connectedAs) = (null, null, null, null, null, null);
-        (_planAttached, _absent, CheckPending) = (false, false, false);
+        (_planAttached, _attached, _absent, CheckPending) = (false, default, false, false);
         return true;
     }
 
@@ -159,7 +164,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                 if (_pilot is not null)
                 {
                     (_connectedAt, _disconnectedAt) = (_connectedAt ?? now, null);
-                    (_connectedAs, _planAttached) = (_pilot.Callsign, _pilot.Plan is not null);
+                    (_connectedAs, _planAttached, _attached) = (_pilot.Callsign, _pilot.Plan is not null, (_pilot.Plan?.Departure, _pilot.Plan?.Arrival));
                 }
                 else if (_connectedAt is not null) _disconnectedAt ??= now;
                 break;
@@ -295,15 +300,19 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         return verdict.State switch
         {
             "matches" => new("filing", "matches", $"filed {Time(filed.FiledAt)}"),
-            "differs" => new("filing", "differs", string.Join(", ",
-                verdict.Differences.Select(d => $"{Named(d.Field)} filed {d.Filed}, plan {d.Planned}"))),
-            _ => new("filing", "cantTell", $"Not known: the {string.Join(" and ", verdict.CantTell.Select(Named))} can't be compared"),
+            "differs" => Differs("filing", verdict.Differences),
+            _ => Untold("filing", verdict.CantTell),
         };
     }
 
+    private static CheckView Differs(string check, IEnumerable<Difference> differences) =>
+        new(check, "differs", string.Join(", ", differences.Select(d => $"{Named(d.Field)} filed {d.Filed}, plan {d.Planned}")));
+
+    private static CheckView Untold(string check, IEnumerable<string> fields) => new(check, "cantTell", $"Not known: the {string.Join(" and ", fields.Select(Named))} can't be compared");
+
     private string? Expected(PlanSummary plan) => FiledFor(plan)?.Callsign ?? plan.Callsign;
 
-    /// <summary>The callsign on the network against the filed one, and that a plan is attached.</summary>
+    /// <summary>The callsign on the network against the filed one, and that a plan for this plan's airports is attached.</summary>
     /// <param name="now">Given, another pilot's use of the callsign is told before this one connects. Never for a check that is stored.</param>
     public CheckView? CallsignCheck(PlanSummary? plan, bool connectSkipped, DateTimeOffset? now = null)
     {
@@ -317,7 +326,9 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         if (Expected(plan) is not { } expected) return new("callsign", "cantTell", "Not known: no callsign to compare with");
         if (!_connectedAs.Equals(expected, StringComparison.OrdinalIgnoreCase))
             return new("callsign", "differs", $"{_connectedAs} on {on.Name}, {(FiledFor(plan)?.Callsign is null ? "planned" : "filed")} {expected}");
-        return _planAttached ? new("callsign", "matches", _connectedAs) : new("callsign", "differs", $"{_connectedAs} on {on.Name} with no flight plan");
+        if (!_planAttached) return new("callsign", "differs", $"{_connectedAs} on {on.Name} with no flight plan");
+        var (differences, untold) = FilingComparison.Airports(plan, _attached.From, _attached.To);
+        return differences.Count > 0 ? Differs("callsign", differences) : untold.Count > 0 ? Untold("callsign", untold) : new("callsign", "matches", _connectedAs);
     }
 
     private sealed record Compared(
@@ -373,7 +384,13 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? StoodFor { get; init; }
     }
-    private sealed record CallsignDetail(string? Callsign, bool PlanAttached);
+    private sealed record CallsignDetail(string? Callsign, bool PlanAttached)
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? From { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? To { get; init; }
+    }
 
     /// <summary>The callsign a flight's records say it was connected with, or null.</summary>
     public static string? ConnectedAs(IReadOnlyList<ExternalRecord> records)
@@ -394,7 +411,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         if (Filed is { FiledAt: { } filed } f)
             records.Add(new(on.Id + FilingRow, filed, on.Name, _seenAt ?? filed, false, JsonSerializer.Serialize(
                 new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route) { AlternateUntold = f.Alternate is null, OffBlock = f.OffBlock, StoodFor = f.StoodFor }, Json)));
-        var callsign = JsonSerializer.Serialize(new CallsignDetail(_connectedAs, _planAttached), Json);
+        var callsign = JsonSerializer.Serialize(new CallsignDetail(_connectedAs, _planAttached) { From = _attached.From, To = _attached.To }, Json);
         if (_connectedAt is { } connected) records.Add(new(on.Id + ConnectedRow, connected, on.Name, connected, false, callsign));
         if (_disconnectedAt is { } gone) records.Add(new(on.Id + DisconnectedRow, gone, on.Name, gone, false, callsign));
         return records;
@@ -419,7 +436,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                         break;
                     case ConnectedRow when JsonSerializer.Deserialize<CallsignDetail>(record.Detail, Json) is { } c:
                         // The file's connect time is the earlier one; its callsign only when this run saw no connection.
-                        if (_connectedAt is null) (_connectedAs, _planAttached) = (c.Callsign, c.PlanAttached);
+                        if (_connectedAt is null) (_connectedAs, _planAttached, _attached) = (c.Callsign, c.PlanAttached, (c.From, c.To));
                         _connectedAt = record.At;
                         break;
                     case DisconnectedRow when _disconnectedAt is null && !seenConnection:
