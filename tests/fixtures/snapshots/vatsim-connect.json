@@ -521,70 +521,15 @@
       },
       "arrival": {
         "icao": "XEXB",
-        "source": "atis",
-        "letter": "K",
-        "was": null,
-        "at": "2026-01-10T09:50:00\u002B00:00",
-        "readAt": "2026-01-10T10:00:00\u002B00:00",
-        "report": {
-          "windFromDeg": 220,
-          "windVariable": false,
-          "windKt": 12,
-          "gustKt": 22,
-          "swingFromDeg": null,
-          "swingToDeg": null,
-          "visibilityM": 10000,
-          "visibilityOrMore": true,
-          "visibilitySide": null,
-          "lowestM": null,
-          "lowestSide": null,
-          "runwayVisibility": [],
-          "weather": [
-            "-SHRA"
-          ],
-          "noWeather": false,
-          "recent": [],
-          "clouds": [
-            {
-              "cover": "SCT",
-              "baseFt": 1800,
-              "kind": "CB"
-            },
-            {
-              "cover": "BKN",
-              "baseFt": 3000,
-              "kind": null
-            }
-          ],
-          "noClouds": false,
-          "temperatureC": 7,
-          "dewPointC": 4,
-          "qnhHpa": 1012,
-          "qnhInHg": null,
-          "windShear": [],
-          "windShearAll": false,
-          "noChange": false,
-          "trend": [],
-          "automatic": false,
-          "corrected": false,
-          "special": false,
-          "hasRemarks": false,
-          "approaches": [
-            "ILS"
-          ],
-          "transitionLevel": null,
-          "missing": [],
-          "notGiven": [],
-          "unread": [],
-          "moreUnread": false
-        },
-        "text": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
-        "why": null,
+        "source": null,
+        "letter": "L",
+        "was": "K",
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": "XEXB INFORMATION L.",
+        "why": "Its ATIS gives no weather. Active Sky\u0027s file is not read yet.",
         "differs": null,
-        "old": true,
-        "acrossKt": 10,
-        "acrossGustKt": 19,
-        "acrossSide": "left",
         "zone": -120,
         "atLanding": {
           "for": "2026-01-10T10:43:00\u002B00:00",

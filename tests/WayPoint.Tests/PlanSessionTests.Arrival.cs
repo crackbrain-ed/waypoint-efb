@@ -193,15 +193,30 @@ public sealed partial class PlanSessionTests
         Assert.Equal(("atis", 1013, true), Shown());
         Program("1005", 1005);
         Assert.Equal(("activeSky", 1005, false), Shown());
-        // Online again with its older report: the program's is the newer one, and still of now.
-        AtisList(told);
-        Assert.Equal(("activeSky", 1005, false), Shown());
         _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)false));
         Assert.Equal(("activeSky", 1005, true), Shown());
+        // Online again with its older report: what is online is of now.
+        AtisList(told);
+        Assert.Equal(("atis", 1013, false), Shown());
         // A letter that comes back with another time is the newer word of the same source.
         AtisList(Atis("L", "INFORMATION L TIME 1015Z. WIND 220 DEGREES 12 KNOTS. QNH 1003."));
         AtisList(Atis("M", "INFORMATION M TIME 1010Z. WIND 220 DEGREES 12 KNOTS. QNH 1002."));
         Assert.Equal(("atis", 1002, false), Shown());
+    }
+
+    [Fact]
+    public void An_ATIS_without_weather_is_shown_and_not_the_report_before_it()
+    {
+        Cruise();
+        AtisList(Atis("K", "INFORMATION K TIME 0950Z. WIND 220 DEGREES 12 KNOTS. QNH 1013."));
+        AtisList(Atis("L", "INFORMATION L. LANDING RUNWAY 06R."));
+        var now = Flight(_t).Weather!.Arrival!;
+        Assert.Equal(("L", "INFORMATION L. LANDING RUNWAY 06R.", false), (now.Letter, now.Text, now.Old));
+        Assert.Null(now.Report);
+        // Gone from the list: the last weather comes back, marked.
+        AtisList();
+        now = Flight(_t).Weather!.Arrival!;
+        Assert.Equal((1013, true), (now.Report?.QnhHpa, now.Old));
     }
 
     [Fact]

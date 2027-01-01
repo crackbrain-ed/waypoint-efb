@@ -7555,55 +7555,22 @@
     {
      "end": "to",
      "icao": "XEXB",
-     "word": "light rain showers",
-     "icon": "weather-rain",
-     "age": "09:50Z",
-     "ageSaid": "Old report of",
-     "none": null,
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No weather report",
      "forecast": null,
      "cells": [
-      {
-       "key": "arr.wind",
-       "wire": "foot.wind",
-       "label": "Wind",
-       "text": "220° 12 kt, gusts 22, crosswind 10",
-       "wind": {
-        "toDeg": 40,
-        "kt": 12,
-        "gustKt": 22
-       }
-      },
-      {
-       "key": "arr.visibility",
-       "wire": "foot.vis",
-       "icon": "eye",
-       "label": "Visibility",
-       "text": "over 10 km"
-      },
-      {
-       "key": "arr.cloud",
-       "wire": "foot.cloud",
-       "icon": "cloud",
-       "label": "Cloud",
-       "text": "3,000 ft",
-       "muted": "CB"
-      },
       {
        "key": "arr.runway",
        "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
-       "text": "34, ILS",
+       "text": "34",
        "muted": "plan"
-      },
-      {
-       "key": "arr.qnh",
-       "wire": "foot.qnh",
-       "icon": "gauge",
-       "text": "QNH 1012"
       }
      ],
-     "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+     "sent": "XEXB INFORMATION L.",
      "sentAs": "ATIS",
      "differs": null,
      "picture": {},
@@ -7611,44 +7578,9 @@
       "title": "XEXB",
       "rows": [
        {
-        "wire": "wx.source",
-        "label": "Weather read from",
-        "text": "ATIS K"
-       },
-       {
-        "wire": "wx.source",
-        "label": "Report of",
-        "text": "09:50Z, 11 min ago. wayPoint has found no newer one."
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Wind",
-        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
-       },
-       {
-        "wire": "foot.vis",
-        "label": "Visibility",
-        "text": "More than 10 km in light rain showers"
-       },
-       {
-        "wire": "foot.cloud",
-        "label": "Cloud",
-        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
-       },
-       {
-        "wire": "foot.temp",
-        "label": "Temperature",
-        "text": "7 °C, dew point 4 °C"
-       },
-       {
-        "wire": "foot.rwy",
-        "label": "Approach",
-        "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Its ATIS gives no weather. Active Sky's file is not read yet."
        }
       ]
      },
@@ -39857,55 +39789,22 @@
     {
      "end": "to",
      "icao": "XEXB",
-     "word": "light rain showers",
-     "icon": "weather-rain",
-     "age": "09:50Z",
-     "ageSaid": "Old report of",
-     "none": null,
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No weather report",
      "forecast": null,
      "cells": [
-      {
-       "key": "arr.wind",
-       "wire": "foot.wind",
-       "label": "Wind",
-       "text": "220° 12 kt, gusts 22, crosswind 10",
-       "wind": {
-        "toDeg": 40,
-        "kt": 12,
-        "gustKt": 22
-       }
-      },
-      {
-       "key": "arr.visibility",
-       "wire": "foot.vis",
-       "icon": "eye",
-       "label": "Visibility",
-       "text": "over 10 km"
-      },
-      {
-       "key": "arr.cloud",
-       "wire": "foot.cloud",
-       "icon": "cloud",
-       "label": "Cloud",
-       "text": "3,000 ft",
-       "muted": "CB"
-      },
       {
        "key": "arr.runway",
        "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
-       "text": "34, ILS",
+       "text": "34",
        "muted": "plan"
-      },
-      {
-       "key": "arr.qnh",
-       "wire": "foot.qnh",
-       "icon": "gauge",
-       "text": "QNH 1012"
       }
      ],
-     "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+     "sent": "XEXB INFORMATION L.",
      "sentAs": "ATIS",
      "differs": null,
      "picture": {},
@@ -39913,44 +39812,9 @@
       "title": "XEXB",
       "rows": [
        {
-        "wire": "wx.source",
-        "label": "Weather read from",
-        "text": "ATIS K"
-       },
-       {
-        "wire": "wx.source",
-        "label": "Report of",
-        "text": "09:50Z, 11 min ago. wayPoint has found no newer one."
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Wind",
-        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
-       },
-       {
-        "wire": "foot.vis",
-        "label": "Visibility",
-        "text": "More than 10 km in light rain showers"
-       },
-       {
-        "wire": "foot.cloud",
-        "label": "Cloud",
-        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
-       },
-       {
-        "wire": "foot.temp",
-        "label": "Temperature",
-        "text": "7 °C, dew point 4 °C"
-       },
-       {
-        "wire": "foot.rwy",
-        "label": "Approach",
-        "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Its ATIS gives no weather. Active Sky's file is not read yet."
        }
       ]
      },
@@ -42259,55 +42123,22 @@
     {
      "end": "to",
      "icao": "XEXB",
-     "word": "light rain showers",
-     "icon": "weather-rain",
-     "age": "09:50Z",
-     "ageSaid": "Old report of",
-     "none": null,
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No weather report",
      "forecast": null,
      "cells": [
-      {
-       "key": "arr.wind",
-       "wire": "foot.wind",
-       "label": "Wind",
-       "text": "220° 12 kt, gusts 22, crosswind 10",
-       "wind": {
-        "toDeg": 40,
-        "kt": 12,
-        "gustKt": 22
-       }
-      },
-      {
-       "key": "arr.visibility",
-       "wire": "foot.vis",
-       "icon": "eye",
-       "label": "Visibility",
-       "text": "over 10 km"
-      },
-      {
-       "key": "arr.cloud",
-       "wire": "foot.cloud",
-       "icon": "cloud",
-       "label": "Cloud",
-       "text": "3,000 ft",
-       "muted": "CB"
-      },
       {
        "key": "arr.runway",
        "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
-       "text": "34, ILS",
+       "text": "34",
        "muted": "plan"
-      },
-      {
-       "key": "arr.qnh",
-       "wire": "foot.qnh",
-       "icon": "gauge",
-       "text": "QNH 1012"
       }
      ],
-     "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+     "sent": "XEXB INFORMATION L.",
      "sentAs": "ATIS",
      "differs": null,
      "picture": {},
@@ -42315,44 +42146,9 @@
       "title": "XEXB",
       "rows": [
        {
-        "wire": "wx.source",
-        "label": "Weather read from",
-        "text": "ATIS K"
-       },
-       {
-        "wire": "wx.source",
-        "label": "Report of",
-        "text": "09:50Z, 11 min ago. wayPoint has found no newer one."
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Wind",
-        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
-       },
-       {
-        "wire": "foot.vis",
-        "label": "Visibility",
-        "text": "More than 10 km in light rain showers"
-       },
-       {
-        "wire": "foot.cloud",
-        "label": "Cloud",
-        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
-       },
-       {
-        "wire": "foot.temp",
-        "label": "Temperature",
-        "text": "7 °C, dew point 4 °C"
-       },
-       {
-        "wire": "foot.rwy",
-        "label": "Approach",
-        "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Its ATIS gives no weather. Active Sky's file is not read yet."
        }
       ]
      },

@@ -135,11 +135,11 @@ public sealed partial class FlightSession
 
         AirportWeatherView Newest(string icao, bool departing)
         {
-            AirportWeatherView Read(AtisFound? atis) => AirportWeather.At(icao, atis, program, _sky, runs, departing ? here : null, now, _lastSampleAt);
-            var (view, before) = (Read(Network?.AtisText(icao, departing, now)), last.GetValueOrDefault((icao, departing)));
-            // The program's newer report does not give way to an older ATIS.
-            if (view.IsBefore(before) && Read(null) is { Given: true } other) view = other;
-            if (view.Report is null || view.IsBefore(before)) return (before ?? last.GetValueOrDefault((icao, !departing)))?.AsOld() ?? view;
+            var view = AirportWeather.At(icao, Network?.AtisText(icao, departing, now), program, _sky, runs, departing ? here : null, now, _lastSampleAt);
+            var before = last.GetValueOrDefault((icao, departing));
+            // An ATIS that is online is of now, also without weather: its letter and its runway never give way to an old report.
+            if (view is { Report: null, Text: not null }) return view;
+            if (view.Report is null || view.Source != "atis" && view.IsBefore(before)) return (before ?? last.GetValueOrDefault((icao, !departing)))?.AsOld() ?? view;
             // The sim's own values are of where the aircraft is now: once it has left, the last report says more.
             if (view.Given || before is not { Given: true }) last[(icao, departing)] = view;
             return view;
