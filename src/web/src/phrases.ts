@@ -3,7 +3,7 @@ import type { ListsAt } from './state.ts';
 
 export const TRY_AGAIN = 'Try again';
 export const LOOK_FOR = 'Look for the booking';
-export const READ_AGAIN = 'Read again';
+export const CHECK_AGAIN = 'Check again';
 export const UNREAD_STATE = 'Not read';
 export const UNANSWERED = "wayPoint isn't answering.";
 /** Why nothing of the flights was read, when it is the file itself. */

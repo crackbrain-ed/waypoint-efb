@@ -57,7 +57,7 @@ export const pages = {
   'flows.add.open': { on: '"Add an app"; "Locate" at an app that is not found', does: 'open the dialog', who: 'pc' },
   'flows.add.tab': { on: 'Installed, Running now, Browse', does: 'where to look', who: 'pc' },
   'flows.add.close': { on: '"Cancel" in "Add an app"', does: 'close the dialog', who: 'pc' },
-  'flows.add.list': { on: '"Add an app", a tab of it, "Read again"', does: 'the apps to choose from', who: 'pc', newest: true, each: ({ from }: { from: 'installed' | 'running' }) => from, send: ({ from }: { from: 'installed' | 'running' }) => getAppChoices(from) },
+  'flows.add.list': { on: '"Add an app", a tab of it, "Check again"', does: 'the apps to choose from', who: 'pc', newest: true, each: ({ from }: { from: 'installed' | 'running' }) => from, send: ({ from }: { from: 'installed' | 'running' }) => getAppChoices(from) },
   'flows.add.browse': { on: '"Browse" in "Add an app"', does: "Windows' file window", who: 'pc', opens: 'yes', send: () => postAppBrowse() },
   'flows.startTool.start': { ...ofSetup, on: 'Switch "Start it" of a tool', does: 'start the tool', kind: 'switch', send: ({ version, id, start }: Shown & { id: string; start: boolean }) => postSetup(version, 'starting/tool', { id, start }) },
   'flows.startTool.close': { ...ofSetup, on: 'Switch "Close it when MSFS closes" of a tool', does: 'close the tool afterwards', kind: 'switch', send: ({ version, id, close }: Shown & { id: string; close: boolean }) => postSetup(version, 'closing/tool', { id, close }) },

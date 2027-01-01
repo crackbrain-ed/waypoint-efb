@@ -1,7 +1,7 @@
 // The Logbook's first words and its flights: the landing that is chosen, the list, and what was brought in. The
 // view comes from the core as it is; here it becomes figures and sentences.
 import { blockText, dayText, plural } from '../insights.ts';
-import { READ_AGAIN } from '../phrases.ts';
+import { CHECK_AGAIN } from '../phrases.ts';
 import type { ImportedRow, Insights, LogRow, ScoreSummary, Snapshot } from '../state.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
@@ -16,7 +16,7 @@ import { G_METHOD, landingSay, leadUnit, limitSay, touchOf, type Touch } from '.
 export const newestOf = (s: Snapshot): string | undefined => live.recent(s)?.[0]?.id;
 
 /** Said of the whole Logbook, on each of its tabs. */
-export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: 'Your flights were not read.', again: READ_AGAIN, none: 'Start a flight', first: 'No flights yet.' };
+export const words = { title: 'Logbook', tabs: 'Parts of the Logbook', unread: 'Your flights were not read.', again: CHECK_AGAIN, none: 'Start a flight', first: 'No flights yet.' };
 /** While older flights are worked out, which rests while a flight is recorded. The count stands beside the sentence, so that it is not read aloud each time it goes down. */
 export const waitingSay = ({ waiting, withoutValues }: Pick<Insights, 'waiting' | 'withoutValues'>, rests: boolean) =>
   (waiting ? { rests, says: rests ? 'Your older flights are worked out again after this flight.' : 'Working out your older flights again.', left: withoutValues ? `${plural(withoutValues, 'flight')} to go. Averages, runs and records come back when they are done.` : `${plural(waiting, 'flight')} to go. What goes by the runway comes when they are done.` } : null);

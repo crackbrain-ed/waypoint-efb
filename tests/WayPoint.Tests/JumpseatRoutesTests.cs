@@ -630,7 +630,7 @@ public sealed class JumpseatRoutesTests
         Assert.NotNull(calls.Until(OutsideSite.VamsysJumpseat));
     }
 
-    /// <summary>Each of them tells the pilot to press "Read vAMSYS again" (jumpseat.ts).</summary>
+    /// <summary>Each of them tells the pilot to press "Check vAMSYS again" (jumpseat.ts).</summary>
     [Theory]
     [InlineData("refused")]
     [InlineData("unknown")]

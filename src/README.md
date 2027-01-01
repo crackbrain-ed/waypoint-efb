@@ -496,9 +496,9 @@ Every request and every page wayPoint opens by itself goes through `OutsideCalls
 
 With **Book for me in vAMSYS** on (the vAMSYS sheet in **Flows**, on from the start), `AirlinePages.Automatic` in `src/WayPoint.Core/Booking` lets wayPoint read and book. vAMSYS's Acceptable Use Policy, section 8 (https://vamsys.co.uk/legal/acceptable-use), forbids automated access without their agreement, and wayPoint has none yet: the switch says that your account could be affected. Off, wayPoint reads your airline only when you press **Dispatch**, to see whether you have a booking open, and books nothing. Without one Fly shows **Pick your flight in vAMSYS** with **Open vAMSYS**, and From is the airport the page last showed, with its time.
 
-The lists are read when Fly is open in front of you with vAMSYS chosen (a reading of the last 10 minutes serves again) or when you press **Read again**, and the aircraft when you pick a flight; never behind another window, on a timer or after a sleep.
+The lists are read when Fly is open in front of you with vAMSYS chosen (a reading of the last 10 minutes serves again) or when you press **Check again**, and the aircraft when you pick a flight; never behind another window, on a timer or after a sleep.
 
-Fly reads your airline's route list, and the aircraft list of the flight you pick, in wayPoint's own vAMSYS window. It reads only: it presses a page size, the next page, the flight's **Dispatch** link and the aircraft field, types nothing and books nothing. A list is kept in memory with the time it was read, for 10 minutes, never in a file or a log; **Read again** reads it anew. While you are signed out, choosing an airline or at a robot check, the card says so and its button shows the window. Booking and Dispatch end a reading.
+Fly reads your airline's route list, and the aircraft list of the flight you pick, in wayPoint's own vAMSYS window. It reads only: it presses a page size, the next page, the flight's **Dispatch** link and the aircraft field, types nothing and books nothing. A list is kept in memory with the time it was read, for 10 minutes, never in a file or a log; **Check again** reads it anew. While you are signed out, choosing an airline or at a robot check, the card says so and its button shows the window. Booking and Dispatch end a reading.
 
 Flights that fly today come first, by time, then those of which wayPoint doesn't know the days, then the rest. The departure offered is the scheduled time while it is still ahead, else a few minutes from now; you can change it under **Change**. When the list has no From column, the aircraft read brings it, and Dispatch waits for it.
 
@@ -589,7 +589,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `very-long` | 21 pages: the list is cut and says so |
 | `no-flights` | No flights listed |
 | `no-booking` | The list as it stands with no booking open |
-| `list-changed` | **Read again** gives another list |
+| `list-changed` | **Check again** gives another list |
 | `no-from` | No From column: the aircraft read brings it |
 | `no-list-zone` | The times name no zone |
 | `fleet-booked` | An aircraft booked by another pilot |
@@ -846,7 +846,7 @@ No automated run does these: they act on the real PC.
 wayPoint knows some aircraft by itself: the names of their flap steps, and switches the sim's own values don't show. For another aircraft you can write a profile. It is one small file with data and nothing that runs.
 
 1. Settings, Plugins, Aircraft, **Open the folder** (on the PC). It is the folder `profiles` in wayPoint's data folder.
-2. Save the profile there as a `.json` file, then press **Read again**. It is listed with the badge **Yours**.
+2. Save the profile there as a `.json` file, then press **Check again**. It is listed with the badge **Yours**.
 3. Switch it on. Until then nothing of it counts, and after every change of the file it is off again.
 
 An invented aircraft with everything a profile can hold:

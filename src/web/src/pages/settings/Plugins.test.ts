@@ -306,7 +306,7 @@ test('F7.7: the pilot\'s own profiles say Yours, have a switch each, say why one
   assert.deepEqual([sent[0].url, sent[0].body], ['/api/plugins/aircraft.own/settings', { key: 'open' }]);
   const reads = holds.reads.length;
   section('Plugins');
-  page.click(page.button('Read again: aircraft profiles'));
+  page.click(page.button('Check again: aircraft profiles'));
   await tick();
   assert.deepEqual(holds.reads.slice(reads), ['plugins']);
   end();
@@ -373,7 +373,7 @@ test('an empty list, one that fails and one that is slow each say so', async () 
   assert.match(failing.page.text(), /Your settings were not read\.\s*The file is locked\./);
   assert.equal(failing.page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row, #window-onTop, #notify-needsYou').length, 0);
   delete failing.holds.fails;
-  failing.page.click(failing.page.button('Read again'));
+  failing.page.click(failing.page.button('Check again'));
   await tick();
   assert.ok(failing.page.all(':is([data-v="acct.rows"], [data-v="plg.rows"]) .wl-row').length > 10);
   failing.end();

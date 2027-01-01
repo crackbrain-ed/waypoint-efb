@@ -14,5 +14,5 @@ export const events = {
   'evt.turn': { on: 'The globe: drag, arrow keys, plus, minus, an airport on it', does: 'turn the globe, or choose an airport', who: 'all' },
   'evt.larger': { on: 'Plus beside the globe', does: 'make it larger', who: 'all' },
   'evt.smaller': { on: 'Minus beside the globe', does: 'make it smaller', who: 'all' },
-  'evt.again': { on: 'Button "Read again" where the events could not be read', does: 'ask wayPoint for them again', who: 'all' },
+  'evt.again': { on: 'Button "Check again" where the events could not be read', does: 'ask wayPoint for them again', who: 'all' },
 } as const satisfies Record<string, PressRow>;

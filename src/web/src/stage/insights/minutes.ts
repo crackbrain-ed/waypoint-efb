@@ -1,6 +1,6 @@
 // What was so at one minute of a flight, in words: under its evening, where the aircraft stands. What the recording does not hold is "not known".
 import { PIECE_WORDS } from '../../insights.ts';
-import { READ_AGAIN } from '../../phrases.ts';
+import { CHECK_AGAIN } from '../../phrases.ts';
 import { REASON_WORDS } from '../../score.ts';
 import type { AtcMoment, FlightMoments, Moment, MomentPhase } from '../../state.ts';
 import { stageName } from '../../viewModel.ts';
@@ -9,7 +9,7 @@ import { alongText } from './flight.ts';
 import { groundUnder, type Field } from './heights.ts';
 import { MOMENT_NAMES, placeAt, spanOf, STEPS, type Place, type Slip, type Stop } from './slip.ts';
 
-export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight', unread: "The minutes of this flight were not read.", again: READ_AGAIN, nothing: 'Nothing was recorded at this minute.' };
+export const minuteWords = { control: 'The minutes of this flight', reading: 'Reading the minutes of this flight', unread: "The minutes of this flight were not read.", again: CHECK_AGAIN, nothing: 'Nothing was recorded at this minute.' };
 
 export interface Value { id: string; name: string; text: string; under?: string }
 /** `wind`: against the way flown, where it is known in the air and at the touchdown. */

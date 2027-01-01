@@ -121,7 +121,7 @@ test('H9.5: each catch with its day, its words and its badge, and the days count
   const { caught } = of(eveningsViews.full());
   assert.equal(caught.sub, 'Last 30 days: 4 catches on 3 evenings.');
   assert.deepEqual(caught.items.map((i) => [i.when, i.title, i.detail, i.badge].join(' | ')), [
-    '7 Jan | The callsign differed | Filed as XAMPLE1, connected as XAMPLE2 | Fixed', '2 Jan | A newer plan was read |  | Read again',
+    '7 Jan | The callsign differed | Filed as XAMPLE1, connected as XAMPLE2 | Fixed', '2 Jan | A newer plan was read |  | Plan read',
     '2 Jan | The aircraft was not at the departure airport |  | Still so at off blocks', '20 Dec 2025 | The aircraft differed from the plan | XTWN in the plan, XPRP in the sim | Still so at off blocks',
   ]);
   const view = full();

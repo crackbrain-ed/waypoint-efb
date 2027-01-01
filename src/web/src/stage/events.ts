@@ -8,7 +8,7 @@ import {
 import type { PcPage } from '../onThePc.ts';
 import type { ScreenStage } from '../flightScreen.ts';
 import { SITE } from '../oldNames.ts';
-import { noticesFirst, OPEN_NOTICES, READ_AGAIN } from '../phrases.ts';
+import { noticesFirst, OPEN_NOTICES, CHECK_AGAIN } from '../phrases.ts';
 import type { AirlineLists, Snapshot } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
 import { withRole } from '../tools.ts';
@@ -162,7 +162,7 @@ export function linkWords(view: EventsView | null, served: ReadonlySet<string>, 
 
 export const words = {
   title: 'Events', back: 'Fly', way: 'On your way:', all: 'All events', mine: 'Only my airports', globe: 'On the globe', own: 'Your airline',
-  again: READ_AGAIN, lands: 'on when you land', leaves: 'on when you leave',
+  again: CHECK_AGAIN, lands: 'on when you land', leaves: 'on when you leave',
 };
 /** What the globe always says. */
 export const globe = {
@@ -176,7 +176,7 @@ export interface EventsLink { does: EventsDo; text: string; press: string; plugi
 export interface EventsSay { text: string; reads: boolean; links: EventsLink[] }
 
 const links: Record<EventsPress, { text: string; press: string }> = {
-  connect: { text: 'Connect {airline}', press: 'plg.toAccount' }, flows: { text: 'Open Flows', press: 'plg.toFlows' }, read: { text: 'Read now', press: 'fly.events.read.airline' }, again: { text: READ_AGAIN, press: 'fly.events.read.airline' },
+  connect: { text: 'Connect {airline}', press: 'plg.toAccount' }, flows: { text: 'Open Flows', press: 'plg.toFlows' }, read: { text: 'Read now', press: 'fly.events.read.airline' }, again: { text: CHECK_AGAIN, press: 'fly.events.read.airline' },
   signIn: { text: 'Sign in', press: 'fly.signIn' }, open: { text: 'Open {airline}', press: 'fly.airline.open' }, window: { text: 'Open the window', press: 'fly.lists.show' }, notices: { text: OPEN_NOTICES, press: 'fly.notices' },
 };
 const linkFor = (does: EventsPress): EventsLink => ({ does, ...links[does], text: say(links[does].text), ...(does === 'connect' && { plugin: withRole('airline') }) });

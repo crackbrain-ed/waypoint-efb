@@ -129,7 +129,7 @@ test('risk 4 and E13.7: a flight with nothing read of the airline says the same 
   p.end();
 });
 
-test('risk 6: the page reads the airline once as it opens; "Read again" goes while it reads and while the limit holds, which is said', async () => {
+test('risk 6: the page reads the airline once as it opens; "Check again" goes while it reads and while the limit holds, which is said', async () => {
   const p = await openEvents(eventsViews.full()), url = '/api/airline/events/read', reads = () => p.sent.filter((x) => x.url === url);
   assert.deepEqual(reads().map((x) => x.body), [{ again: false }]);
   await reads()[0].answer({}, 202);

@@ -14,7 +14,7 @@
   "vAMSYS already has you at {name}. Nothing was pressed.",
   "You have an open booking in vAMSYS. wayPoint does not switch airlines while one is open.",
   "wayPoint doesn't know if a booking is open in vAMSYS. It did not switch your airline.",
-  "wayPoint pressed {name}, but vAMSYS did not confirm it. wayPoint doesn't know which airline is active. Read again.",
+  "wayPoint pressed {name}, but vAMSYS did not confirm it. wayPoint doesn't know which airline is active. Check again.",
   "vAMSYS no longer lists {name} as it was shown. Nothing was pressed.",
   "Your airlines were not read, so wayPoint pressed nothing.",
   "You're signed out of vAMSYS, so wayPoint pressed nothing. Sign in in the window.",
