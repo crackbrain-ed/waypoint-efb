@@ -369,7 +369,7 @@ public sealed class EndRunsTests : EndRunsSetUp
     private static readonly string[] OnTheStand =
     [
         "ClientHandling.cs Ready", "FlightSession.Airline.cs JudgeOnStand", "FlightSession.Client.cs ToDisconnect",
-        "FlightSession.EndKept.cs EndLeft", "FlightSession.EndKept.cs KeepApps", "FlightSession.EndKept.cs KeepOnStand", "FlightSession.EndKept.cs LeaveStand", "FlightSession.EndKept.cs SeeClientOff", "FlightSession.EndKept.cs StampStand",
+        "FlightSession.EndKept.cs EndLeft", "FlightSession.EndKept.cs KeepApps", "FlightSession.EndKept.cs KeepOnStand", "FlightSession.EndKept.cs KeepRuns", "FlightSession.EndKept.cs LeaveStand", "FlightSession.EndKept.cs SeeClientOff", "FlightSession.EndKept.cs StampStand",
         "FlightSession.EndRuns.cs EndRuns", "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished",
         "FlightSession.EndRuns.cs OnStand", "FlightSession.EndRuns.cs ReportSettled", "FlightSession.Network.cs JudgeDisconnect", "FlightSession.Network.cs NetworkRequest",
         "FlightSession.ParkedDisconnect.cs HasEnded", "FlightSession.ParkedDisconnect.cs SayDisconnect", "FlightSession.Plan.cs Answer", "FlightSession.Report.cs OpenReport",

@@ -122,7 +122,7 @@ public sealed record Snapshot(
         _ => false,
     };
     /// <summary>Its debrief has the button "Done". The page asks the same in doneIsThere.</summary>
-    private bool DoneIsThere => Flight is { Status: FlightStatus.Completed, Closed: false, EndQuestion: null, Report: not { AfterRestart: true } } && ParkedDisconnect?.At is null;
+    private bool DoneIsThere => Flight is { OnStand: true, EndQuestion: null, Report: not { AfterRestart: true } } && ParkedDisconnect?.At is null;
 
     /// <summary>Why an update or a reset waits; null: it need not.</summary>
     /// <param name="inFlight">What is said during the flight.</param>

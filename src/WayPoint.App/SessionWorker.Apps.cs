@@ -15,6 +15,8 @@ public sealed partial class SessionWorker
     private readonly AppStarts _appStarts = new();
     /// <summary>Apps asked to close and not answered yet. Used on the session's channel only.</summary>
     private readonly HashSet<string> _busyApps = [];
+    /// <summary>Runs wayPoint started that were seen gone.</summary>
+    private readonly HashSet<AppRun> _ranOut = [];
 
     private async Task PollForApps()
     {

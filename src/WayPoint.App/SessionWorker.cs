@@ -279,8 +279,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var needs = _closing.Needs(On(s, apps.Count), Elapsed());
             var view = _closing.View();
             SeeClosing(s);
-            // Closed, kept open by the pilot, or not to be closed any more.
-            if (_hasHand && setup.Loaded && (apps.Count == 0 || _closing.Over is not null)) s.KeepRuns([], now);
+            // Before the pace of the looks: an update may restart wayPoint right after Done.
+            if (setup.Loaded && (On(s, apps.Count) || (_hasHand && apps.Count == 0)))
+                s.KeepRuns(_closing.Over is null ? [.. apps.Where(a => !_ranOut.Contains(a.Run)).Select(a => new RunKept(a.Id, a.Run))] : [], now);
             // The ticked tools, and those still named on the page.
             var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
                 .Concat(view?.Tools.Where(t => !t.App).Select(t => t.Id) ?? []).Distinct().ToList();
@@ -316,7 +317,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var taken = _closing.TakeApps();
             var askApps = apps.Where(a => taken.Contains(a.Id)).ToList();
             SeeClosing(s);
-            s.KeepRuns(_closing.Over is null ? [.. apps.Where(a => alive.GetValueOrDefault(a.Id) != false).Select(a => new RunKept(a.Id, a.Run))] : [], now);
+            _ranOut.UnionWith(apps.Where(a => alive.GetValueOrDefault(a.Id) == false).Select(a => a.Run));
             // On its way out until its close is answered, whatever the view still says.
             _busy.UnionWith(ask);
             _busyApps.UnionWith(askApps.Select(a => a.Id));

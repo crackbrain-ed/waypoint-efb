@@ -1,5 +1,5 @@
 // wayPoint itself: its version and the update, the report, the two resets, and the pages about it.
-import { flightOpen } from '../flightEnd.ts';
+import { finishing, flightOpen } from '../flightEnd.ts';
 import { DOWNLOAD, updateWords } from '../update.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { BUILD, VERSION } from '../version.ts';
@@ -26,7 +26,7 @@ export interface WaypointTold {
 const PRESS_DONE = 'Press Done on Fly first.';
 
 /** Why an update and a reset wait for a flight; null: they need not. */
-export const updateWaits = (s: Snapshot): string | null => (!flightOpen(s) ? null : doneIsThere(s) ? PRESS_DONE : s.finishing ? 'It can wait until wayPoint has finished your flight.' : 'It can wait until after the flight.');
+export const updateWaits = (s: Snapshot): string | null => (!flightOpen(s) ? null : doneIsThere(s) ? PRESS_DONE : finishing(s) ? 'It can wait until wayPoint has finished your flight.' : 'It can wait until after the flight.');
 
 /** During a flight an update waits: the row tells of it and has no press that puts it in. */
 function versionRow({ s, where, early }: WaypointTold): SettingRow {
