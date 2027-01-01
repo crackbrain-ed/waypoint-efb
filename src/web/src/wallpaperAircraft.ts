@@ -34,6 +34,12 @@ export function resolveKnown(code: string | null | undefined, types: Types): { i
   return id === undefined ? null : { id, ...types.aircraft[id] };
 }
 
+/** A drawing as long as the type's own, with nothing in it: the line draws the plain plane for it, or nothing where it has an outline of one point. */
+export function roomOf(aircraft: Drawing, empty: boolean): string {
+  // The drawings are in units of 0.1 m, with 4 units beside them on each side.
+  return `<svg viewBox="0 0 ${aircraft.length * 10 + 8} 1">${empty ? '<path d="M0 0"/>' : ''}</svg>`;
+}
+
 /** scene: the wallpaper SVG text. slot: its entry in slots.json. aircraft: an entry of types.json. drawing: that aircraft's SVG text for slot.view. */
 export function place({ scene, slot, aircraft, drawing, phase = slot.phase }: { scene: string; slot: Slot; aircraft: Drawing; drawing: string; phase?: Phase }): string {
   const att = phase === slot.phase ? slot : PHASES[phase];
