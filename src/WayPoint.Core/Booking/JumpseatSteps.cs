@@ -20,6 +20,8 @@ public enum JumpseatAt
     OtherAirline, OpenedAnew, Elsewhere,
     // Nothing was pressed. NotPressed: all fitted, and the press never went to the page.
     NotPressed, AlreadyThere, NotOffered, Several, BookingOpen, NoButton, UnknownPage, NotLoaded, NotSaved, Limited, NoWindow,
+    // The pilot reads the airline's notices in the window; wayPoint goes on by itself after it, before the press and after it.
+    NoticesFirst,
 }
 
 /// <summary>What Fly says of the jumpseat.</summary>
@@ -31,6 +33,9 @@ public sealed record JumpseatView(JumpseatAt At, string Icao)
     /// <summary>wayPoint's own limit lets no jumpseat out before this.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? Until { get; init; }
+    /// <summary>With NoticesFirst: how many the pilot has to read; null when that is not known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Notices { get; init; }
 }
 
 /// <summary>What the pilot pressed for, as Fly showed it.</summary>
@@ -79,14 +84,21 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits, Airline
     private bool _said, _menu;
     private string? _message;
     private int _refused;
+    private readonly NoticesWait _notices = new(limits);
+    private int? _unread;
 
     public JumpseatAt At { get; private set; } = JumpseatAt.Working;
+    public int? Notices => At == JumpseatAt.NoticesFirst ? _unread : null;
 
     /// <summary>The last check before the press said no: the next look tells why.</summary>
     public void NotReady() => (_refused, _same) = (_refused + 1, null);
 
     /// <summary>Clicked, or nobody can tell.</summary>
-    public void PressMade(DateTimeOffset now) => _pressedAt = now;
+    public void PressMade(DateTimeOffset now)
+    {
+        _pressedAt = now;
+        _notices.Opened();
+    }
 
     /// <param name="unread">The page did answer, and the airline's plugin can't tell what.</param>
     public JumpseatNext Look(JumpseatLook? look, Uri? address, int document, DateTimeOffset now, bool unread = false)
@@ -94,15 +106,18 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits, Airline
         if (look is null || !look.Ready || address is null || look.Path != address.AbsolutePath || look.Host != address.Authority)
         {
             if (_pressedAt is not null) return After(null, now);
+            // A notice the pilot opened may be no page that can be looked at.
+            if (At == JumpseatAt.NoticesFirst && !_notices.Opening) return Wait;
             _loadingSince ??= now;
             (_same, _robotSince) = (null, null);
             return now - _loadingSince < limits.Load ? Wait : unread ? Strange : new JumpseatNext.Stop(JumpseatAt.NotLoaded);
         }
-        if (_pressedAt is not null) return After(look, now);
         _loadingSince = null;
+        _notices.Seen((document, look.Origin, look.Path), look.Robot);
         var seen = string.Join('\n', document, look with { Messages = [] });
         if (seen != _same) (_same, _sameSince) = (seen, now);
         var still = now - _sameSince;
+        if (_pressedAt is not null) return After(look, now);
 
         if (look.SignIn)
         {
@@ -124,6 +139,7 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits, Airline
             (_anew, At) = (true, JumpseatAt.ChooseAirline);
             return Wait;
         }
+        if (NoticesFirst(look, kind == BookingPageKind.Routes, now) is { } notices) return notices;
         // Whose pages these are now is not what the pilot pressed for: the press is theirs to make again.
         if (_anew) return (kind == BookingPageKind.Routes || !SignInPages.Is(look.Path)) && still >= limits.AfterSignIn ? new JumpseatNext.Stop(JumpseatAt.OpenedAnew) : Wait;
         if (kind == BookingPageKind.Routes)
@@ -136,9 +152,29 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits, Airline
         {
             if (SignInPages.Is(look.Path) || still < limits.AfterSignIn) return Wait;
             (_checked, At) = (false, JumpseatAt.Working);
+            _notices.Opened();
             return new JumpseatNext.Reopen();
         }
         return still >= limits.Trouble ? Strange : Wait;
+    }
+
+    /// <returns>Null: none stand in the way of this page.</returns>
+    private JumpseatNext? NoticesFirst(JumpseatLook look, bool through, DateTimeOffset now)
+    {
+        var waits = At == JumpseatAt.NoticesFirst;
+        switch (_notices.Look(look.Notices, waits, through, now - _sameSince))
+        {
+            case NoticesWait.Then.GoOn:
+                return null;
+            case NoticesWait.Then.Reopen:
+                return new JumpseatNext.Reopen();
+            case NoticesWait.Then.Say:
+                if (!waits || look.Notices is not { Reading: true }) _unread = look.Notices!.Unread;
+                // The box is begun anew after them; the press is not one of these.
+                (At, _checked, _boxed, _opened, _searched, _listed, _chosen) = (JumpseatAt.NoticesFirst, false, false, false, false, false, false);
+                break;
+        }
+        return Wait;
     }
 
     private static JumpseatNext Strange => new JumpseatNext.Stop(JumpseatAt.UnknownPage, Show: true);
@@ -205,6 +241,13 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits, Airline
 
     private JumpseatNext After(JumpseatLook? look, DateTimeOffset now)
     {
+        if (look is null && At == JumpseatAt.NoticesFirst) return Wait;
+        if (look is { SignIn: false, Robot: false })
+        {
+            if (NoticesFirst(look, through: true, now) is { } notices) return notices;
+            // Its answer is waited for afresh, and nothing is opened.
+            if (At == JumpseatAt.NoticesFirst) (At, _pressedAt) = (JumpseatAt.Working, now);
+        }
         // Only the airline that was pressed for answers for it.
         if (look is { Same: true } && paths.Routes == look.Path.TrimEnd('/'))
         {

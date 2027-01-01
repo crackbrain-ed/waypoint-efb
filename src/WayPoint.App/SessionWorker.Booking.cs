@@ -206,7 +206,8 @@ public sealed partial class SessionWorker
                 worker._plans?.Opener.Open(fallback);
                 return;
             }
-            if (step is { NotMade: { } recorded, NoPart: true }) worker.NoTurn(recorded);
+            // The site got no press, so its turn is free for the one after the notices.
+            if (step is { NotMade: { } recorded } and ({ NoPart: true } or { At: BookingAt.NoticesFirst })) worker.NoTurn(recorded);
             if (Over) return;
             if (id == "" && step.At == BookingAt.Closed) worker.BackFromBookings(s, now);
             // The pilot comes back from the page of the booking they fly: one read for the plan they made there.

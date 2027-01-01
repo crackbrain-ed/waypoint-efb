@@ -400,7 +400,7 @@ export interface PlanAsk {
   inRest?: boolean;
   /** Where the core stands with what it does for this ask: its own state by its name, since when, and in seconds the core's own limit for
    * that state. Left out on a closed ask and where wayPoint does nothing. */
-  activity?: { at: string; since: string; slowAfter?: number };
+  activity?: { at: string; since: string; slowAfter?: number; /** At noticesFirst: how many; absent when not known. */ notices?: number };
 }
 
 export interface DifferenceSide { name: string; value: string | null }
@@ -636,9 +636,9 @@ export interface AirlineLists {
 /** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */
 export type JumpseatAt = 'working' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'reading' | 'noAnswer' | 'done' | 'notDone' | 'refused'
   | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notPressed' | 'notLoaded' | 'notSaved'
-  | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere';
+  | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere' | 'noticesFirst';
 /** `says` is the limit's words, where vAMSYS has the pilot or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
-export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string }
+export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string; /** At noticesFirst: how many; absent when not known. */ notices?: number }
 
 export interface Airframe { id: string; name: string; registration: string | null; aircraftType: string | null }
 
@@ -1202,7 +1202,7 @@ export interface EndQuestion {
 export type StepAt =
   | 'working' | 'waiting' | 'tryingAgain' | 'needsYou' | 'skipped' | 'doneByHand' | 'done';
 export type StepOn =
-  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
+  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'notices' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
   | 'simGone' | 'screen' | 'tracker' | 'trackerBooking' | 'report' | 'flightEnd' | 'yourAnswer';
 export type StepWhy =
   | 'notBegun' | 'yours' | 'youStopped' | 'youLeftOut' | 'stepLeftOut' | 'switchedOff' | 'signInExpired' | 'otherBookingOpen' | 'alreadyBooked'

@@ -20,6 +20,7 @@ public sealed class BookingWindowTests
 
         /// <summary>Whether the page clicks, and what happens while it answers.</summary>
         public bool Does = true;
+        public bool NoticesCame;
         public Action OnPress = () => { };
 
         public Task<PageAnswer?> AskAsync(string command, bool acts, int? document = null)
@@ -31,7 +32,7 @@ public sealed class BookingWindowTests
             if (what == "press") Clicks++;
             var json = what == "look"
                 ? JsonSerializer.Serialize(Look with { Path = Address.AbsolutePath }, new JsonSerializerOptions(JsonSerializerDefaults.Web))
-                : Does ? """{"done":true}""" : """{"done":false}""";
+                : NoticesCame && acts ? """{"done":false,"notices":true}""" : Does ? """{"done":true}""" : """{"done":false}""";
             PageAnswer? answer = Closed ? null : new(1, Address, json);
             if (what == "press") OnPress();
             return Task.FromResult(answer);
@@ -234,6 +235,17 @@ public sealed class BookingWindowTests
     }
 
     [Fact]
+    public async Task Notices_that_come_up_before_the_click_give_the_press_back_and_are_said()
+    {
+        _window.Book(Job());
+        OnForm();
+        _pages.Last.NoticesCame = true;
+        for (var i = 0; i < 40 && _pages.Last.Clicks == 0; i++) await Look(1);
+        Assert.Equal((BookingAt.NoticesFirst, Told.Recorded, 1), (_told.Last!.At, _told.Last.NotMade, _pages.Last.Clicks));
+        Assert.DoesNotContain(BookingAt.NotPressed, _told.Steps);
+    }
+
+    [Fact]
     public async Task A_booking_still_open_stops_the_next_flight_with_no_press()
     {
         _window.Book(Job());
@@ -389,6 +401,23 @@ public sealed class BookingWindowTests
     }
 
     [Fact]
+    public async Task The_window_the_pilot_reads_the_notices_in_stays_and_loads_nothing()
+    {
+        _window.Book(Job());
+        var window = _pages.Last;
+        (window.Address, window.Look) = (new("https://airline.example/phoenix/notams"), window.Look with { Notices = new(true, true, 2) });
+        await Look(5);
+        Assert.Equal((BookingAt.NoticesFirst, 2), (_told.Last!.At, _told.Last.Notices));
+        // The pilot's button: the same window, and no other.
+        _window.Book(Job());
+        (window.Address, window.Look) = (new("https://airline.example/phoenix/notams/12"), window.Look with { Notices = null });
+        await Look(600);
+        Assert.Equal((false, 0, 0, 0), (window.Closed, window.Goes, window.Hides, window.Acts));
+        Assert.Same(window, _pages.Last);
+        Assert.DoesNotContain(BookingAt.SignedOut, _told.Steps);
+    }
+
+    [Fact]
     public async Task By_hand_a_sign_in_and_a_robot_check_are_the_pilots()
     {
         ByHand();
@@ -399,6 +428,9 @@ public sealed class BookingWindowTests
         Routes(blank with { Robot = true });
         await Look(10);
         Assert.Equal(BookingAt.RobotCheck, _told.Steps[^1]);
+        Routes(blank with { Notices = new(true, false, 2) });
+        await Look(1);
+        Assert.Equal((BookingAt.NoticesFirst, 2), (_told.Last!.At, _told.Last.Notices));
         Routes(blank);
         await Look(1);
         Assert.Equal(BookingAt.Yours, _told.Steps[^1]);

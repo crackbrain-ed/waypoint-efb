@@ -96,7 +96,7 @@ public sealed partial class SessionWorker
         if (!SwitchedOn(plugin)) return Is<IFlyingNetwork>(plugin) && plans.Setup.Of(plugin).Member is not null ? CommandResult.FilingOff : CommandResult.SwitchOff;
         var airline = Is<IAirline>(plugin);
         if (airline && Jumpseating)
-            return _jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck && plans.Jumpseat!.Show() ? CommandResult.Ok : CommandResult.Jumpseating;
+            return _jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck or JumpseatAt.NoticesFirst && plans.Jumpseat!.Show() ? CommandResult.Ok : CommandResult.Jumpseating;
         // A step on that site has its own window: it is shown by the step's own rule, and no second one opens.
         if (airline && _plans.Lists is { Busy: true } lists && _plans.Booking?.Busy != true)
         {

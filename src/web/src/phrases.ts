@@ -19,5 +19,10 @@ export const SITE_UNREAD: Partial<Record<ListsAt, string>> = {
   noticesFirst: "wayPoint doesn't know this page of {airline}.",
   noAnswer: "{airline} didn't answer.", noWindow: "wayPoint can't open its own window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.",
 };
+/** What the airline's site wants read before it goes on. `n`: absent when not known. */
+export const noticesCount = (n?: number | null): string => (!n ? 'NOTAMs' : n === 1 ? '1 NOTAM' : `${n} NOTAMs`);
+export const noticesFirst = (n?: number | null, site = '{airline}'): string => `${site} has ${noticesCount(n)} you must read first.`;
+export const readThere = (n?: number | null): string => (n === 1 ? 'Read it there' : 'Read them there');
+export const OPEN_NOTICES = 'Open the NOTAMs';
 /** The status of the plan beside the label "Plan", which already says of what. */
 export const bareStatus = (line: string) => line.replace(/^Plan (\w)/, (_, first: string) => first.toUpperCase());

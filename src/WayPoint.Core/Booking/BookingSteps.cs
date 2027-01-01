@@ -16,6 +16,8 @@ public enum BookingAt
     PageChanged, NoAnswer, NotRecorded, NotPressed, OtherAirline, Moved, CantTell, Closed, NoRuntime, NoPlanYet,
     // wayPoint's own limit: Shown says when it may again.
     Limited,
+    // The airline wants notices read before its site goes on: the pilot reads them in the window.
+    NoticesFirst,
 }
 
 /// <param name="Label">The field concerned.</param>
@@ -29,11 +31,13 @@ public sealed record BookingStep(BookingAt At, string? Label = null, string? Fli
     public bool Looked { get; init; }
     /// <summary>With CantTell: wayPoint has no window to look in, so the airline's site is in the pilot's browser.</summary>
     public bool InBrowser { get; init; }
+    /// <summary>With NoticesFirst: how many the pilot has to read; null when that is not known.</summary>
+    public int? Notices { get; init; }
     /// <summary>The press recorded with this time was not made, and that is certain. Only the job that was to make it says so: a look never does.</summary>
     public DateTimeOffset? NotMade { get; init; }
     public bool Works => At <= BookingAt.Booked;
     /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
-    public bool Waits => At is BookingAt.SignedOut or BookingAt.ChooseAirline or BookingAt.RobotCheck;
+    public bool Waits => At is BookingAt.SignedOut or BookingAt.ChooseAirline or BookingAt.RobotCheck or BookingAt.NoticesFirst;
 }
 
 /// <summary>What is to be done after a look at the page.</summary>
@@ -90,6 +94,7 @@ public sealed class BookingSteps
     /// <summary>The visit this flight's own form was last seen in, agreeing.</summary>
     private int _formVisit;
     private bool _formSeen, _openSeen, _openNow, _signedOut, _chose;
+    private readonly NoticesWait _notices;
     private readonly HashSet<string> _oldNumbers = [];
 
     /// <summary>A second try: nothing is done until the route list shows that no booking is open.</summary>
@@ -107,6 +112,7 @@ public sealed class BookingSteps
         _pilot = pilot;
         (_today, _checkFirst) = (today, checkFirst);
         (_paths, _values, _lookOnly, _limits) = (paths, values, lookOnly, limits ?? new BookingLimits());
+        _notices = new(_limits);
         Step = new(BookingAt.Opening);
     }
 
@@ -121,11 +127,20 @@ public sealed class BookingSteps
     /// <param name="noPart">Not clicked, because the page was never asked to.</param>
     /// <param name="other">Not clicked, because the page is open at another airline.</param>
     /// <param name="recorded">The time the press was written down with.</param>
-    public void PressMade(bool? clicked, DateTimeOffset now, DateTimeOffset recorded, bool other = false, bool noPart = false)
+    /// <param name="notices">Not clicked, because notices came up before it.</param>
+    public void PressMade(bool? clicked, DateTimeOffset now, DateTimeOffset recorded, bool other = false, bool noPart = false, bool notices = false)
     {
+        if (clicked == false && notices)
+        {
+            // The pilot may book by hand while they read, so the list shows first that none is open.
+            _checkFirst = true;
+            Step = new(BookingAt.NoticesFirst) { NotMade = recorded };
+            return;
+        }
         _pressed = true;
         // Not clicked: nothing is to be waited for, and the pilot's own press still counts.
         _pressedAt = clicked == false ? null : now;
+        _notices.Opened();
         Step = new(clicked switch { true => BookingAt.Pressed, false => other ? BookingAt.OtherAirline : BookingAt.NotPressed, null => BookingAt.CantTell })
         {
             NoPart = noPart, NotMade = clicked == false ? recorded : null,
@@ -150,7 +165,8 @@ public sealed class BookingSteps
         {
             _loadingSince ??= now;
             (_same, _robotSince) = (null, null);
-            if (!_pressed && !Seen && now - _loadingSince >= _limits.Load) Say(new(unread ? BookingAt.PageChanged : BookingAt.NoAnswer));
+            // A notice the pilot opened may be no page that can be looked at.
+            if (!_pressed && !Seen && (Step.At != BookingAt.NoticesFirst || _notices.Opening) && now - _loadingSince >= _limits.Load) Say(new(unread ? BookingAt.PageChanged : BookingAt.NoAnswer));
             return Wait;
         }
         _loadingSince = null;
@@ -161,10 +177,11 @@ public sealed class BookingSteps
             (_document, _origin, _path, _same) = (document, look.Origin, look.Path, null);
             _acts.Clear();
         }
+        _notices.Seen(_visit, look.Robot);
         var seen = string.Join('\n', look.From, look.To, look.Aircraft, look.AircraftOptions, look.Callsign, look.Time, look.TimeKind,
             string.Join(',', look.Zones), look.Network,
             look.ReadyToDispatch, look.Buttons, look.ListRead, look.Matches, look.More, string.Join(',', look.Departures),
-            string.Join('|', look.Messages), look.Robot, look.PageMark, look.PageSizeOffered);
+            string.Join('|', look.Messages), look.Robot, look.PageMark, look.PageSizeOffered, look.Notices);
         if (seen != _same) (_same, _sameSince) = (seen, now);
 
         var kind = _paths.Kind(address);
@@ -214,6 +231,12 @@ public sealed class BookingSteps
                     return Wait;
                 }
             }
+            // The press is used, so nothing is opened after them: its answer is waited for afresh.
+            if (Step.At is BookingAt.Pressed or BookingAt.NoticesFirst && !look.SignIn && !look.Robot)
+            {
+                if (NoticesFirst(look, through: true, now) is { } notices) return notices;
+                if (Step.At == BookingAt.NoticesFirst) (Step, _pressedAt) = (new(BookingAt.Pressed), now);
+            }
             // Refused: the form is still there and says so.
             if (Step.At == BookingAt.Pressed && kind == BookingPageKind.Dispatch && look.Messages.Count > 0
                 && now - _pressedAt >= _limits.Settled)
@@ -259,6 +282,7 @@ public sealed class BookingSteps
             Say(new(BookingAt.BookingOpen));
             return Wait;
         }
+        if (NoticesFirst(look, kind == BookingPageKind.Routes || (kind == BookingPageKind.Dispatch && !_checkFirst), now) is { } first) return first;
         if (_openNow)
         {
             // Only a route list without an open booking clears it.
@@ -300,6 +324,7 @@ public sealed class BookingSteps
         {
             (_signedOut, _chose) = (false, false);
             Say(new(BookingAt.Opening));
+            _notices.Opened();
             return new BookingNext.Reopen();
         }
         if (!_signedOut && !_chose && now - _sameSince >= _limits.Trouble) Say(new(BookingAt.PageChanged));
@@ -357,6 +382,7 @@ public sealed class BookingSteps
             if (still >= _limits.Settled) Say(new(BookingAt.AlreadyBooked));
             return Wait;
         }
+        if (!Seen && NoticesFirst(look, kind == BookingPageKind.Routes, now) is { } notices) return notices;
         if (kind == BookingPageKind.Routes)
         {
             (_signedOut, _chose) = (false, false);
@@ -372,9 +398,29 @@ public sealed class BookingSteps
             if (SignInPages.Is(look.Path) || still < _limits.AfterSignIn) return Wait;
             (_signedOut, _chose) = (false, false);
             Say(new(BookingAt.Opening));
+            _notices.Opened();
             return new BookingNext.Reopen();
         }
         if (!Seen && still >= _limits.Trouble) Say(new(BookingAt.PageChanged));
+        return Wait;
+    }
+
+    /// <returns>Null: none stand in the way of this page.</returns>
+    private BookingNext? NoticesFirst(BookingLook look, bool through, DateTimeOffset now)
+    {
+        var waits = Step.At == BookingAt.NoticesFirst;
+        switch (_notices.Look(look.Notices, waits, through, now - _sameSince))
+        {
+            case NoticesWait.Then.GoOn:
+                return null;
+            case NoticesWait.Then.Reopen:
+                return new BookingNext.Reopen();
+            case NoticesWait.Then.Say:
+                // The list is begun anew after them.
+                (_signedOut, _chose, _turnedFrom) = (false, false, null);
+                if (!waits || look.Notices is not { Reading: true }) Say(new(BookingAt.NoticesFirst) { Notices = look.Notices!.Unread });
+                break;
+        }
         return Wait;
     }
 
@@ -393,7 +439,7 @@ public sealed class BookingSteps
         // The site shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
         if (paths.Kind(address) == BookingPageKind.AirlineChoice) return null;
         if (look.SignIn) return SessionState.SignedOut;
-        var signedIn = look.AdditionalBooking || paths.Kind(address) switch
+        var signedIn = look.Notices is not null || look.AdditionalBooking || paths.Kind(address) switch
         {
             BookingPageKind.Routes => look.ListRead,
             BookingPageKind.Dispatch => look.From is not null || look.Aircraft is not null,
