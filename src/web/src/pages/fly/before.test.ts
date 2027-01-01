@@ -140,6 +140,30 @@ test('the flights that are open stay as they are while an hour goes by, and open
   b.end();
 });
 
+test('a reading that comes by itself waits until the flights are opened again; after the press that reads them again its flights come', async () => {
+  const view = beforeViews.hour(), b = await openBefore(view), calls = () => b.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), was = calls();
+  const told = async (version: string, more: object) => { Object.assign(view.lists!, { version, ...more }); act(() => b.page.update({ ...view.snapshot, lists: { version, at: view.lists!.at } } as never)); for (let i = 0; i < 4; i++) await tick(); };
+  const more = (callsign: string) => [...view.lists!.flights, { ...view.lists!.flights[0], callsign, departs: '09:52', scheduledAt: '2026-06-10T09:52:00Z' }];
+  const again = async () => { b.page.click([...document.querySelectorAll<HTMLElement>('[role="dialog"] [data-press="fly.lists.read"], .wl-select-box__read [data-press="fly.lists.read"]')][0]); await tick(); };
+  await told('v2', { readAt: '2026-06-10T09:50:10Z', flights: more('XSELF') });
+  assert.deepEqual(calls(), was);
+  await again();
+  await told('v3', { at: 'reading' });
+  assert.deepEqual(calls(), was, 'it still reads');
+  await told('v4', { at: 'ready', readAt: '2026-06-10T09:50:40Z', flights: more('XASKED') });
+  assert.deepEqual(calls().slice(0, 2), ['XSELF', 'XASKED']);
+  // One press takes one reading; one that brought nothing takes none that comes later.
+  const now = calls();
+  await told('v5', { readAt: '2026-06-10T09:51:00Z', flights: more('XLATER') });
+  assert.deepEqual(calls(), now);
+  await again();
+  await told('v6', { at: 'reading' });
+  await told('v7', { at: 'noAnswer' });
+  await told('v8', { at: 'ready', readAt: '2026-06-10T09:52:00Z' });
+  assert.deepEqual(calls(), now);
+  b.end();
+});
+
 test('risk 3: of what is typed for where to only four letters are taken, and nothing is asked for less', async () => {
   const b = await openBefore(before('simbriefOffline')), field = b.of('fly.pick.where') as HTMLInputElement, was = b.asked().length;
   for (const text of ['../../x', '<img onerror=alert(1)>', '12 34', 'XE?']) { write(field, text); write(field, ''); }

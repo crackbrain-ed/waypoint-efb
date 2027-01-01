@@ -38,6 +38,7 @@
   "Registration or type",
   "type not known",
   "booked by another pilot",
+  "wayPoint could not match some types with your sim.",
   "Not known: wayPoint could not match the type with your sim.",
   "The aircraft {name} allows on {flight}.",
   "this flight",

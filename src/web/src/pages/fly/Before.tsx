@@ -43,13 +43,18 @@ const BESIDE = 4;
 type Held = ReturnType<typeof useBefore>;
 
 function Box({ box: now, held }: { box: FormBox; held: Held }) {
-  const [opened, setOpened] = useState(false), before = useRef<FormBox | null>(null), box = opened ? keptOpen(before.current, now) : now;
-  useEffect(() => { if (!opened || box === now) before.current = opened ? now : null; });
-  const { airports, free, search, again, failed, notes, wire, id, first, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
+  const [opened, setOpened] = useState(false), before = useRef<FormBox | null>(null), asked = useRef<{ at: string | null; ran: boolean } | null>(null);
+  const { at = null, runs = false } = now.reading ?? {}, came = asked.current !== null && !runs && at !== asked.current.at, box = opened && !came ? keptOpen(before.current, now) : now;
+  useEffect(() => {
+    if (!opened || box === now) before.current = opened ? now : null;
+    // The press is answered by the reading that follows it, also where that brought nothing: a later one is not the pilot's.
+    if (asked.current) { if (!opened || came || (asked.current.ran && !runs)) asked.current = null; else if (runs) asked.current.ran = true; }
+  });
+  const { airports, free, search, again, failed, notes, wire, id, first, reading, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
   return (
     <SelectBox {...drawn} onOpen={setOpened} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: held.first }} onPick={(to) => held.pick(box, to)} failed={fails}
       search={search ? { hint: search, ...(airports && { onSearch: held.airports, failed: 'The airports were not read.', press: 'fly.airports.find' }) } : undefined}
-      free={free && { check: held.checks[free], onTake: (text) => held.take(box, text) }} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: () => held.again(box) }} />
+      free={free && { check: held.checks[free], onTake: (text) => held.take(box, text) }} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: () => { asked.current = { at, ran: false }; held.again(box); } }} />
   );
 }
 

@@ -74,6 +74,8 @@ export interface FormBox {
   airports?: true;
   free?: keyof typeof checks; need?: true; loading?: true; disabled?: true; empty?: string;
   failed?: { text: string; again: string; press: string };
+  /** When the flights were last read, and whether they are being read now. */
+  reading?: { at: string | null; runs: boolean };
   /** What was read stands here, and can be read again. */
   again?: { text?: string; link?: string; press: string; name: string };
 }
@@ -193,7 +195,7 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
     ...(ways.length > 0 && { first: { label: 'First', ways } }), id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
     value: f.row ? { id: flightKey(f.row), text: f.row.callsign ?? f.row.to } : undefined,
     ...(listRead(f) && { explain: `The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}.${view?.cut ? ' The list is longer than wayPoint keeps.' : ''}` }),
-    empty: listRead(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again,
+    empty: listRead(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading },
     // That it reads is said under the boxes, with the way to its window.
     ...(!listRead(f) && !reading && may && !shown && { failed: { text: said, again: READ_AGAIN, press: 'fly.lists.read' } }),
   };
@@ -237,7 +239,7 @@ function craftBox({ s, fly: f }: FormTold): FormBox {
       group: !unread && (groups.length > 1 || g.title === FLEET.booked) ? g.title : undefined,
     })));
     if (unread) options.sort((a, b) => Number(!!a.disabled) - Number(!!b.disabled) || Number(!!b.note) - Number(!!a.note) || a.text.localeCompare(b.text));
-    const why = !options.length ? null : unread ?? (groups.some((g) => g.title === FLEET.unknown) ? 'Not known: wayPoint could not match the type with your sim.' : null);
+    const why = !options.length ? null : unread ?? (!groups.some((g) => g.title === FLEET.unknown) ? null : groups.length > 1 ? 'wayPoint could not match some types with your sim.' : 'Not known: wayPoint could not match the type with your sim.');
     const read = f.fleet?.at === 'ready', refused = f.fleetRefused || (!read && f.row) ? noFleetOf(f) : null;
     return {
       ...base, press: 'fly.pick.craft', value, options, explain: f.row ? [`The aircraft ${rowAirline(f.row, f.identity)} allows on ${f.row.callsign ?? 'this flight'}.`, why].filter(Boolean).join(' ') : 'They come with the flight.', empty: refused ?? (f.row ? 'The list holds no aircraft.' : 'Choose the flight first.'),
@@ -255,16 +257,17 @@ function craftBox({ s, fly: f }: FormTold): FormBox {
   };
 }
 
-const waysOn = (box: FormBox) => box.first?.ways.filter((w) => w.on).map((w) => w.id).join();
+const waysOn = (box: FormBox) => box.first?.ways.filter((w) => w.on).map((w) => w.id).join() ?? '';
 /**
  * The airline's flights and aircraft while their list is open: the rows, their order and their words stay as they were when it opened, so that
- * none moves under the hand. One that went or was booked since can't be chosen; a new one comes when the list is opened again.
+ * none moves under the hand. One that went or was booked since can't be chosen; a new one comes when the list is opened again, or after the
+ * pilot's own press that reads it again.
  */
 export function keptOpen(before: FormBox | null, now: FormBox): FormBox {
   const airlines = now.id === 'flight' || (now.id === 'craft' && !now.free);
   if (!airlines || !before?.options.length || before.loading || before.failed || now.loading || now.failed || waysOn(before) !== waysOn(now)) return now;
   const rows = new Map(now.options.map((o) => [o.id, o]));
-  return { ...now, explain: before.explain, options: before.options.map((o) => ({ ...o, disabled: o.disabled ?? (rows.has(o.id) ? rows.get(o.id)!.disabled : 'no longer listed') })) };
+  return { ...now, explain: before.explain, first: before.first, options: before.options.map((o) => ({ ...o, disabled: o.disabled ?? (rows.has(o.id) ? rows.get(o.id)!.disabled : 'no longer listed') })) };
 }
 
 /** The types of the planner, where the aircraft does not tell its own. */

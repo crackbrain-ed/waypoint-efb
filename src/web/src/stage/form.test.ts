@@ -149,6 +149,9 @@ test('risk 3: while a list is open no row moves or changes its words, over the h
   assert.notDeepEqual(hour.options, open.options);
   assert.deepEqual(keptOpen(open, hour).options.map((o) => ({ ...o, disabled: undefined })), open.options.map((o) => ({ ...o, disabled: undefined })));
   assert.deepEqual(keptOpen(open, read).options.map((o) => [o.text, o.disabled]), [['XAMPLE1', undefined], ['XAMPLE2', 'no longer listed'], ['XAMPLE3', undefined]]);
+  // The events come while it is open: no row moves, and the ways to sort stay away until it is opened again.
+  const ways = [{ id: 'now', text: 'Events now', on: false, press: 'x' }], events = keptOpen(open, { ...hour, first: { label: 'First', ways } });
+  assert.deepEqual([shown(events), events.first], [shown(open), undefined]);
   // The sim is read to its end meanwhile: neither the rows nor the words over them move.
   const fleet = [craft('XX-AAE'), craft('XX-AAA')], craftOpen = boxOf('craft', { fleet, scan: 'looking' }), done = keptOpen(craftOpen, boxOf('craft', { fleet }));
   assert.deepEqual([shown(done), done.explain], [shown(craftOpen), craftOpen.explain]);
@@ -162,7 +165,8 @@ test('risk 4: "Not in your sim" is said only where the name of the type has a co
   const fleet = [craft('XX-AAC', 'Example Twinjet XTWN-200'), craft('XX-AAD', 'Example Jet 700'), craft('XX-AAE', null), craft('XX-AAF', 'XTWNX'), craft('XX-AAB', 'XTWN', true), craft('XX-AAA')];
   const read = boxOf('craft', { fleet });
   assert.deepEqual(read.options.map((o) => [o.group, o.text]), [['In your sim', 'XX-AAA'], ['Not in your sim', 'XX-AAC'], ['Not known', 'XX-AAD'], ['Not known', 'XX-AAE'], ['Not known', 'XX-AAF'], ['Booked by another pilot', 'XX-AAB']]);
-  assert.match(read.explain!, /Not known: wayPoint could not match the type with your sim\.$/);
+  assert.match(read.explain!, / wayPoint could not match some types with your sim\.$/);
+  assert.match(boxOf('craft', { fleet: fleet.slice(1, 2) }).explain!, / Not known: wayPoint could not match the type with your sim\.$/);
   // Flown last is not yet in the sim.
   const last = { ...entry('XX-AAA', 'XTWN', 'remembered'), source: 'last' };
   assert.deepEqual(boxOf('craft', { fleet, sim: [last] }).options.map((o) => o.group).slice(0, 5), Array(5).fill('Not known'));
