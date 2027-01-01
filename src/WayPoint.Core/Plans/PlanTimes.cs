@@ -39,4 +39,11 @@ public static class PlanTimes
         if (t.EstOff + late < now) late = now - t.EstOff!.Value;
         return new(t.EstOff + late, t.EstOn + late, late != TimeSpan.Zero);
     }
+
+    /// <summary>The plan's landing, as late or early as the latest gate that was seen and has a time on the plan.</summary>
+    public static DateTimeOffset? LandingAfter(PlanSummary p, DateTimeOffset? takeOff, DateTimeOffset? topOfClimb, DateTimeOffset? topOfDescent)
+    {
+        var t = From(p);
+        return t.Landing + (topOfDescent - t.TopOfDescent ?? topOfClimb - t.TopOfClimb ?? takeOff - t.TakeOff ?? TimeSpan.Zero);
+    }
 }

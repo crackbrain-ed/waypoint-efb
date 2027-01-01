@@ -36,7 +36,7 @@ export interface LineNode {
   id: GateId | 'gateOut' | 'taxiOut' | 'taxiIn' | StopId | `rejected${number}` | `around${number}` | 'turn' | 'stand' | 'standBefore' | `left-${GateId}`; at: number; icon: string; label: string;
   /** Under the label: that the gate was passed or not seen, the taxiway, or beside its time the stand. */
   note: string | null;
-  /** When, and whether that was seen, is an estimate or is the plan's. `passed`: that time of the plan has gone by, or the one of a gate before it, or it can't be so beside a time that was seen or estimated. */
+  /** When, and whether that was seen, is an estimate or is the plan's. `passed`: that time of the plan has gone by, or the one of a gate before it. */
   time: { at: string; kind: 'seen' | 'estimate' | 'plan'; passed?: true } | null;
   state: 'done' | 'ahead' | 'at' | 'working' | 'turn' | 'failed' | 'skipped';
   /** Its plugin is off: the step is the pilot's. */
@@ -87,6 +87,7 @@ export const drawn: Record<GateId, { icon: string; label: string; above: boolean
 
 /** When the descent was first seen to begin: after a go-around the flight climbs again, and that gate stays behind it. */
 const descentAt = (s: Snapshot): string | null => live.stages(s)?.find((e) => e.id === 'descent')?.at ?? null;
+const levelAt = (s: Snapshot): string | null => live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null;
 type Ahead = { at: string; kind: 'estimate' | 'plan' };
 /** The real time off blocks and the plan's time for the taxi, else the plan's take-off; null once both have gone by. `taxis`: only then is there an estimate. */
 export function takeOffAhead(s: Snapshot, taxis = true): Ahead | null {
@@ -104,14 +105,25 @@ function lateBy(s: Snapshot): number {
   const late = (screenStage(s) === 'prepare' ? Math.max(0, now - planned) : left - planned) || 0;
   return Math.max(late, takeOff ? now - Date.parse(takeOff) : late);
 }
-/** The plan's time as much later or earlier as the flight goes; null where it was not seen to leave. */
-function moved(s: Snapshot, plan: string): Ahead | null {
-  return live.figures(s)?.offBlocksAt && live.planOffBlocks(s) ? { at: plus(plan, lateBy(s)), kind: 'estimate' } : null;
+/** So much later or earlier than the plan the gates ahead come, in ms: in the air as the latest gate that was seen. Null: the plan's times stand. */
+function delayOf(s: Snapshot): number | null {
+  const stage = screenStage(s), f = live.figures(s), times = live.plan(s)?.times;
+  if (stage === 'prepare') return lateBy(s) || null;
+  if (stage === 'taxiOut') return f?.offBlocksAt && times?.offBlocks ? lateBy(s) : null;
+  const seen = [[descentAt(s), times?.topOfDescent], [levelAt(s), times?.topOfClimb], [f?.takeOffAt, times?.takeOff], [f?.offBlocksAt, times?.offBlocks]].find(([at, plan]) => at && plan);
+  return seen ? Date.parse(seen[0]!) - Date.parse(seen[1]!) : null;
+}
+/** The landing before the take-off: late or early the time the core asked the forecast for comes first. */
+function landingAhead(s: Snapshot): Ahead | null {
+  const plan = live.planLanding(s), late = lateBy(s);
+  if (!plan) return null;
+  return late || delayOf(s) !== null ? { at: live.weatherAtLanding(s)?.for ?? plus(plan, late), kind: 'estimate' } : { at: plan, kind: 'plan' };
 }
 
-/** The gate at the end of a taxi that has begun: with a time that is still ahead, or without one. */
-function afterTaxi(s: Snapshot, g: Gate, next: Ahead | null): Gate {
-  if (!next || Date.parse(next.at) <= Date.parse(live.now(s))) return { ...g, at: null, kind: null, note: '', difference: null };
+const noTime = (g: Gate): Gate => ({ ...g, at: null, kind: null, note: '', difference: null });
+/** A gate with a time that is still ahead, or without one. */
+function withTime(s: Snapshot, g: Gate, next: Ahead | null): Gate {
+  if (!next || Date.parse(next.at) <= Date.parse(live.now(s))) return noTime(g);
   return { ...g, ...next, note: '', difference: next.kind === 'estimate' ? g.plan && delayText(next.at, g.plan) : null };
 }
 
@@ -120,16 +132,29 @@ const passedOf = (s: Snapshot, at: number): number => { const { length } = rejec
 /** The gates of the band. One that the band has ahead and the aircraft is past already is behind: seen, or passed. */
 export function gatesOf(s: Snapshot, lost: boolean, at: number): Gate[] {
   const here = passedOf(s, at);
-  const { stage, gates } = flightBand(s, lost), f = live.figures(s);
-  return gates.map((g) => {
+  const { stage, gates } = flightBand(s, lost), f = live.figures(s), delay = delayOf(s);
+  const moved = (plan: string | null): Ahead | null => (delay === null || !plan ? null : { at: plus(plan, delay), kind: 'estimate' });
+  return inOrder(gates.map((g) => {
     if (g.state === 'done' || g.state === 'missed') return g;
-    if (g.id === 'to' && f?.offBlocksAt && here <= gateAt.to) return afterTaxi(s, g, takeOffAhead(s, stage === 'taxiOut'));
-    const later = stage === 'taxiOut' && g.id !== 'to' && g.plan ? moved(s, g.plan) : null;
-    if (later) return afterTaxi(s, g, later);
-    if (g.id === 'on' && g.at && g.kind === 'estimate' && stage === 'taxiIn') return afterTaxi(s, g, { at: g.at, kind: g.kind });
-    if (gateAt[g.id] >= here) return g;
-    const seen = g.id === 'off' ? f?.offBlocksAt : g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? live.stages(s)?.find((e) => e.id === 'cruise')?.at ?? null : null;
+    if (g.id === 'to' && f?.offBlocksAt && here <= gateAt.to) return withTime(s, g, (stage === 'taxiOut' ? null : moved(g.plan)) ?? takeOffAhead(s, stage === 'taxiOut'));
+    if (g.id === 'on' && g.at && g.kind === 'estimate' && stage === 'taxiIn') return withTime(s, g, { at: g.at, kind: g.kind });
+    if (gateAt[g.id] >= here) {
+      const next = g.id === 'off' || g.kind !== 'plan' ? null : g.id === 'ld' && (stage === 'prepare' || stage === 'taxiOut') ? landingAhead(s) : moved(g.plan);
+      return next?.kind === 'estimate' ? withTime(s, g, next) : g;
+    }
+    const seen = g.id === 'off' ? f?.offBlocksAt : g.id === 'tod' ? descentAt(s) : g.id === 'toc' ? levelAt(s) : null;
     return seen ? { ...g, state: 'done', at: seen, kind: 'seen', note: '', difference: g.plan && delayText(seen, g.plan) } : { ...g, at: null, kind: null, note: 'passed', difference: null };
+  }));
+}
+/** No time ahead is earlier than one before it: such a gate stands without its time. */
+function inOrder(gates: Gate[]): Gate[] {
+  let latest = -Infinity;
+  return gates.map((g) => {
+    if (!g.at) return g;
+    const at = Date.parse(g.at);
+    if (at < latest && g.state !== 'done') return noTime(g);
+    latest = Math.max(latest, at);
+    return g;
   });
 }
 
@@ -140,13 +165,11 @@ export const gateOf = (s: Snapshot, id: GateId): Gate => gatesOf(s, false, gateA
 const lateAtGate = (s: Snapshot): boolean => screenStage(s) === 'prepare' && Date.parse(live.planOffBlocks(s) ?? '') < Date.parse(live.now(s));
 /** When it left or will leave. Null: now, or not known. */
 export const leavesAt = (s: Snapshot): string | null => (lateAtGate(s) ? null : gateOf(s, 'off').at ?? live.planOffBlocks(s) ?? null);
-/** When it will land. Late or early on the ground the time the core asked the forecast for comes first. A silent sim tells none in the air. */
+/** When it will land. A silent sim tells none in the air. */
 export function landsAt(s: Snapshot): { at: string; kind: TimeKind } | null {
   const stage = screenStage(s), about = live.landingAbout(s);
   if (stage !== 'prepare' && stage !== 'taxiOut') return about && !unheard(s) ? { at: about, kind: 'estimate' } : null;
-  const plan = live.planLanding(s), late = lateBy(s), { at, kind } = gateOf(s, 'ld');
-  if (plan && late) return { at: live.weatherAtLanding(s)?.for ?? plus(plan, late), kind: 'estimate' };
-  return at && kind ? { at, kind } : null;
+  return landingAhead(s);
 }
 
 /** Where the aircraft is now, by the sim's own name. Null where none is read, and at another airport than the one of that end. */
@@ -184,8 +207,6 @@ export function nodesOf(s: Snapshot, lost: boolean, at: number, stands = true, d
       state: behind ? 'done' : 'ahead',
     };
   });
-  const time = (n: LineNode | undefined) => (n?.time ? Date.parse(n.time.at) : NaN), told = nodes.filter((n) => n.time && n.time.kind !== 'plan');
-  for (const n of nodes) if (n.time?.kind === 'plan' && told.some((x) => (x.at < n.at ? time(x) > time(n) : time(x) < time(n)))) n.time.passed = true;
   // Seen, and the aircraft still stands there.
   const stop = nodes.find((n) => (n.id === 'off' || n.id === 'ld' || (n.id === 'on' && n.time)) && n.at === here && n.state === 'done'), ground = live.ground(s);
   if (stop && stands) stop.state = 'at';

@@ -280,10 +280,15 @@ public sealed partial class FlightSession
     private LeavingTimes? ForBrief(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
         BeforeTakeOff(flight, plan, now) is not { } times ? null : times.About ? times with { Landing = HeldLanding(flight, plan, now) } : times;
 
-    /// <summary>The estimate, else the plan's time; null without both, and while the aircraft can't be seen to fly there.</summary>
+    /// <summary>The estimate, else the plan's time moved with the flight; null without both, and while the aircraft can't be seen to fly there.</summary>
     private DateTimeOffset? LandingTime(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
         BeforeTakeOff(flight, plan, now)?.Landing is { } expected ? expected
-        : _heading.NotThere ? null : PlaceOf(plan, _sample, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn;
+        : _heading.NotThere ? null : PlaceOf(plan, _sample, now) is RoutePlace { LandingAbout: { } about } ? about
+        : PlanTimes.LandingAfter(plan, FlightFigures.Times(flight.Stages).TakeOff, TopSeen(flight, FlightStage.Cruise), TopSeen(flight, FlightStage.Descent));
+
+    /// <summary>Before its stage a top is only how far the level has gone so far.</summary>
+    private DateTimeOffset? TopSeen(StoredFlight flight, FlightStage stage) =>
+        flight.Stages.Standing().Any(s => s.Stage == stage) ? TopAt(flight, stage) : null;
 
     /// <summary>The box for this stage, and in cruise the warned stretch; both null where there is none.</summary>
     private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)
