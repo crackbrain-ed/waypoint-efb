@@ -161,6 +161,65 @@ public sealed class PlanGoneTests
         Assert.Equal(HttpStatusCode.Conflict, (await Press(run, "again")).Item1);
     }
 
+    /// <summary>At the origin with the client ready, so that wayPoint would connect by itself, and the plan gone.</summary>
+    private static async Task<VPilotHostTests.Run> ReadyToConnect(TempFolder folder)
+    {
+        var run = await VPilotHostTests.Run.Start(folder: folder);
+        await run.Filed();
+        run.Vatsim.Prefile = run.Vatsim.Filed;
+        await run.Feed();
+        run.Vatsim.Prefile = null;
+        await run.Feed();
+        await run.Feed();
+        await run.Host.Command((_, _) => true);
+        Assert.NotNull(run.Host.Latest.Flight!.PlanGone);
+        return run;
+    }
+
+    private static async Task<VPilotHostTests.Run> Restarted(VPilotHostTests.Run run, TempFolder folder)
+    {
+        var (id, filed) = (run.Id, run.Vatsim.Filed);
+        await run.DisposeAsync();
+        var again = await VPilotHostTests.Run.Start(folder: folder);
+        (again.Id, again.Vatsim.Filed) = (id, filed);
+        await again.Sim(40);
+        await again.Feed();
+        await again.Sim(80);
+        return again;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task While_it_is_asked_wayPoint_does_not_connect_by_itself(bool restart)
+    {
+        using var folder = new TempFolder();
+        var run = await ReadyToConnect(folder);
+        if (restart) run = await Restarted(run, folder);
+        await using var ends = run;
+        await run.Turns(20);
+        Assert.Empty(run.VPilot.Sent);
+        Assert.NotNull(run.Host.Latest.Flight!.PlanGone);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task After_Go_on_without_it_wayPoint_connects_as_before_and_files_nothing(bool restart)
+    {
+        using var folder = new TempFolder();
+        var run = await ReadyToConnect(folder);
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/without");
+        if (restart) run = await Restarted(run, folder);
+        await using var ends = run;
+        await run.Turns(1);
+        await run.Counting("connect");
+        Assert.Empty(run.VPilot.Sent);
+        await run.Turns(20);
+        Assert.Equal([new ClientCommand(true, "XAMPLE1", "XTWN")], run.VPilot.Sent);
+        Assert.Null(await run.Host.Command((s, _) => s.FilingRecordOf?.PressedAt));
+    }
+
     [Fact]
     public async Task The_pilots_own_way_leaves_the_filing_to_them_and_is_all_there_is_with_filing_off()
     {

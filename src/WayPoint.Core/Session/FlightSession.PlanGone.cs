@@ -99,13 +99,14 @@ public sealed partial class FlightSession
         return CommandResult.Ok;
     }
 
-    /// <summary>"Go on without it": the filing is passed over, as it can be before it is made.</summary>
+    /// <summary>"Go on without it": the filing is passed over, and the one that was seen counts again, so wayPoint connects by the same rules as before.</summary>
     public CommandResult GoOnUnfiled(string id, DateTimeOffset now)
     {
         if (_flight is not { } flight || flight.Id != id || !PlanGone(flight)) return CommandResult.QuestionChanged;
         return Answer(id, AskId.SubmitFiling, plan =>
         {
             plan.FileAgain();
+            EndPlanStanding(flight, null);
             return plan.Skip(AskId.SubmitFiling, now);
         }, now);
     }
