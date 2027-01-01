@@ -632,6 +632,9 @@ public sealed partial class PlanFlowTests
         Assert.Equal((false, false), Tops(-23.4, plan with { Fixes = [.. plan.Fixes.Where(f => f.Ident is not ("TOC" or "TOD"))] }));
         Assert.InRange(PlanRoute.Ahead(plan, -35, -23.4)!.ToGoNm, 117, 122);
         Assert.Null(PlanRoute.Ahead(plan, -33, -23.4));
+        double? Miles(double lon, PlanSummary? of = null) => PlanRoute.Ahead(of ?? plan, -35, lon)!.TopOfDescentNm;
+        Assert.Equal((true, true, true, true), (Miles(-24.95) is > 117 and < 120, Miles(-22.6) is > 2.5 and < 3.5, Miles(-22.54) is > -0.1 and < 0.1, Miles(-21.5) is > -53 and < -49));
+        Assert.Null(Miles(-23.4, plan with { Fixes = [.. plan.Fixes.Where(f => f.Ident != "TOD")] }));
     }
 
     [Fact]
