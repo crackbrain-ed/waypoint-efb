@@ -180,6 +180,39 @@ public partial class StageDetectorTests
     public void A_way_down_is_the_descent_when_it_leaves_the_cruise_levels_or_can_be_nothing_else(string flown, string rows) => Gives(rows, new(flown));
 
     [Theory]
+    [InlineData("plan360 far 404 341 360 =150")]
+    [InlineData("plan360 far 404 360 =150")]
+    [InlineData("plan360 far 364 356 360 =150")]
+    [InlineData("plan360 far 355 341 360 =150")]
+    [InlineData("plan360 far 404 330 =310")]
+    public void Back_down_to_the_planned_level_before_any_cruise_is_still_the_climb(string flown) => Gives("Climb Cruise", new(flown));
+
+    [Theory]
+    [InlineData("plan360 far 404 100", "Climb Descent:394>310")]
+    [InlineData("plan360 far 404 fpm6000 100", "Climb Descent:394>310")]
+    [InlineData("plan360 far 404 315 =150", "Climb Descent:394>315")]
+    // At the latest 10,000 ft under the highest point.
+    [InlineData("plan300 far 360 200", "Climb Descent:350>260")]
+    public void A_way_down_from_above_the_planned_level_is_the_descent_well_under_it(string flown, string rows) => Gives(rows, new(flown));
+
+    [Theory]
+    // The planned level was never passed, or lies too far under the flight to say anything.
+    [InlineData("plan360 far 250 100", "Climb Descent:240>200")]
+    [InlineData("plan360 far 340 200", "Climb Descent:330>290")]
+    [InlineData("plan100 far 360 200", "Climb Descent:350>310")]
+    [InlineData("plan270 far 360 200", "Climb Descent:350>310")]
+    // No plan, off the route, near or past the top of descent, low, or a height that can't be read.
+    [InlineData("far 404 341 360 =150", "Climb Descent:394>354 Climb Cruise")]
+    [InlineData("plan360 off 404 341 360 =150", "Climb Descent:394>354 Climb Cruise")]
+    [InlineData("plan360 nm150 404 360 =150", "Climb Descent:394>394")]
+    [InlineData("plan360 tod 404 360 =150", "Climb Descent:394>394")]
+    [InlineData("plan120 far ground5000 140 110", "Climb Descent:130>130")]
+    [InlineData("plan360 far unread 404 360 =150", "Climb Descent:394>394")]
+    // After a first cruise the levels held count.
+    [InlineData("plan380 far 360 =150 404 200", "Climb Cruise Descent:394>314")]
+    public void Elsewhere_the_planned_level_holds_no_descent_back(string flown, string rows) => Gives(rows, new(flown));
+
+    [Theory]
     // A level-off on the way up.
     [InlineData("41 =290", "Climb")]
     [InlineData("41 =290 360 =150", "Climb Cruise")]
@@ -213,6 +246,15 @@ public partial class StageDetectorTests
         Assert.InRange((cruise.At!.Value - At(0)).TotalSeconds, 100, 125);
     }
 
+    [Fact]
+    public void The_cruise_after_a_climb_over_the_planned_level_is_told_once_level_with_the_second_it_began()
+    {
+        var evening = new Evening("plan360 far 404 341 360 =110");
+        Assert.DoesNotContain(evening.Changes, c => c.Stage == S.Cruise);
+        evening.Fly("=1");
+        Assert.Equal(new StageChange(S.Cruise, At(1448), StageBasis.Observed), evening.Changes[^1]);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(5)]
@@ -231,6 +273,8 @@ public partial class StageDetectorTests
     [InlineData("far 380 =150 340 =150 | 300", "Climb Cruise Descent:330>330")]
     [InlineData("far 360 =150 403.5 =150 | 360 =300", "Climb Cruise")]
     [InlineData("far 360 =150 unread 340 read | =150", "Climb Cruise Descent:347>347 Cruise")]
+    [InlineData("plan360 far 404 380 | 341 360 =150", "Climb Cruise")]
+    [InlineData("plan360 far 404 380 | 100", "Climb Descent:394>310")]
     public void A_restart_neither_loses_nor_doubles_a_level_change(string flown, string rows)
     {
         Gives(rows, new(flown.Replace("| ", "")));
