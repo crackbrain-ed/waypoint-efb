@@ -83,7 +83,7 @@ public sealed partial class FlightSession
         if (segments.Any(s => (s == state.Segment && LeftBlocks(live)) || LeftBlocks(NamedStage(flight, s))
             || (!prepareNow && HasFlownIn(flight, s))))
             return true;
-        if (unopened) return null;
+        if (unopened || (live == FlightStage.Prepare && state.Detector.JoinedRunning)) return null;
         // A segment that moved or ran an engine and has no named stage may have left the blocks. An older Prepare row
         // does not answer for it: after a lost link with engines running neither Prepare nor Taxi out can be named.
         if (segments.Any(s => (s == 0 && flight.Active || state.Kept.Any(k => k.Segment == s))
