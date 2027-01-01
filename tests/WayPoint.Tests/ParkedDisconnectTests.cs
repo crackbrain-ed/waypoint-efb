@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -26,9 +27,14 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
     private void Land(string after = "after5", string name = "returned-flight-second", string scenario = Tools.SimBriefVatsim)
     {
         After(after);
-        Fly(name, scenario: scenario);
+        Fly(name, scenario: scenario, atTheGate: Online);
         _id = Id;
     }
+
+    /// <summary>The network shows the pilot online.</summary>
+    private void Online() => _session.ApplyNetwork(_session.NetworkRequest()!, new(new NetworkRead<NetworkFeed>.Got(new(_now, [NetFacts.Pilot()], [], []), _now)), _now);
+
+    private bool Reminded => Now.Flight!.Asks.Any(a => a.Id == "disconnect");
 
     /// <summary>Looks until this is so. The seconds it took; -1 when it never was.</summary>
     private int Until(Func<bool> so, int most = 2000, TrackerLook? look = null)
@@ -72,6 +78,65 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
         _client = Connected;
         Look(2400, Nothing);
         Assert.Equal((1, null), (_acts.Count, Said));
+        // Nor is its end wayPoint's.
+        _client = new ClientState.Disconnected();
+        Look(3, Nothing);
+        Assert.Null(Said);
+    }
+
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void A_connection_that_goes_on_after_the_disconnect_and_ends_later_is_not_said_to_be_ended_by_wayPoint(bool ended)
+    {
+        Land(name: "returned-flight");
+        Warned();
+        if (ended) Assert.Equal(CommandResult.Ok, _session.End(_id, _now));
+        Assert.InRange(Until(() => _acts.Count > 0), 118, 122);
+        _client = Connected;
+        Look(40, Nothing);
+        _client = new ClientState.Disconnected();
+        Look(3, Nothing);
+        Assert.Equal((1, null), (_acts.Count, Said));
+    }
+
+    [Fact]
+    public void After_a_wait_the_warning_stands_for_two_whole_minutes_again()
+    {
+        var (timer, at) = (new WayPoint.Core.NetworkClient.ParkedDisconnect(), TimeSpan.Zero);
+        int Looks(bool waits, int most)
+        {
+            for (var i = 1; i <= most; i++)
+                if (timer.Step("flight", TimeSpan.FromMinutes(5), waits, at += TimeSpan.FromSeconds(1), T0 + at)) return i;
+            return -1;
+        }
+        Assert.Equal((-1, true), (Looks(false, 250), timer.At is not null));
+        Assert.Equal((-1, null), (Looks(true, 5), timer.At));
+        Assert.InRange(Looks(false, 500), 120, 122);
+    }
+
+    [Fact]
+    public void The_reminder_waits_while_the_time_runs()
+    {
+        Land("after30");
+        Look(700, Nothing);
+        Online();
+        Assert.Equal((false, true), (Reminded, Now.DisconnectComes));
+        After("never");
+        Look(1, Nothing);
+        Online();
+        Assert.True(Reminded);
+    }
+
+    [Fact]
+    public void Once_the_reminder_is_passed_over_no_time_runs()
+    {
+        Land("never");
+        Look(700, Nothing);
+        Online();
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(_id, AskId.Disconnect, _now));
+        After("after5");
+        Look(900, Nothing);
+        Assert.Equal((0, null, false), (_acts.Count, Said, Now.DisconnectComes));
     }
 
     [Fact]
@@ -179,6 +244,17 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
     }
 
     [Fact]
+    public void Stay_connected_holds_when_the_setting_becomes_at_the_stand()
+    {
+        Land();
+        Warned();
+        Assert.Equal(CommandResult.Ok, _session.StayConnected(_id, _now));
+        After("atStand");
+        Look(60, Nothing);
+        Assert.Empty(_acts);
+    }
+
+    [Fact]
     public void Stay_connected_is_in_the_file_first_and_holds_over_a_restart()
     {
         FailsOnce? failing = null;
@@ -193,8 +269,14 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
         Look(1200, Nothing);
         Restart();
         _session.Handle(new SimConnected(_now, "Example sim"));
-        Look(1200, Nothing);
-        Assert.Equal((0, null), (_acts.Count, Said));
+        Look(700, Nothing);
+        After("after5");
+        Look(700, Nothing);
+        Assert.Equal((0, null, _id), (_acts.Count, Said, _session.FlightId));
+        // What is left is the pilot's.
+        Online();
+        Assert.Equal((true, null), (Reminded, Now.Flight!.StartedAgainAt));
+        Assert.Equal(CommandResult.Ok, _session.DisconnectAtEnd(_id, _now, _now - T0, _client).Result);
     }
 
     [Theory]
@@ -256,11 +338,21 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
 
     [Theory]
     [InlineData("runs"), InlineData("stays"), InlineData("loads"), InlineData("now")]
+    [InlineData("stayed before"), InlineData("disconnected before")]
     public void After_End_this_flight_its_time_goes_on(string what)
     {
         Land(name: "returned-flight");
         Warned();
-        Assert.Equal((CommandResult.Ok, _id), (_session.End(_id, _now), Said?.FlightId));
+        if (what == "stayed before") Assert.Equal(CommandResult.Ok, _session.StayConnected(_id, _now));
+        if (what == "disconnected before")
+        {
+            Assert.InRange(Until(() => _acts.Count > 0), 118, 122);
+            Look(3, Nothing);
+            _client = Connected;
+            Look(3, Nothing);
+            _acts.Clear();
+        }
+        Assert.Equal((CommandResult.Ok, what.EndsWith("before", StringComparison.Ordinal) ? null : _id), (_session.End(_id, _now), Said?.FlightId));
         if (what == "stays") Assert.Equal(CommandResult.Ok, _session.StayConnected(_id, _now));
         if (what == "loads") _session.Handle(new SimFlightLoaded(_now, false, false));
         if (what == "now") Assert.False(_session.DisconnectAtEnd(_id, _now, _now - T0, _client).Command!.Connect);

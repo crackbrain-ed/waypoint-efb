@@ -9,9 +9,12 @@ namespace WayPoint.Core.Session;
 /// <summary>The session's side of "Disconnect after parking", with minutes set.</summary>
 public sealed partial class FlightSession
 {
+    /// <summary>A connection that ends later than this after wayPoint asked may be the pilot's doing.</summary>
+    private static readonly TimeSpan EndsWithin = TimeSpan.FromSeconds(30);
+
     private readonly ParkedDisconnect _parkedOff = new();
     /// <summary>A flight the pilot ended on the ground and that is no longer held, with its client still connected. A restart, a load and another flight forget it.</summary>
-    private (string FlightId, string Callsign, FlightRoles? Roles, string Client, DateTimeOffset Since, DateTimeOffset? SentAt)? _left;
+    private (string FlightId, string Callsign, FlightRoles? Roles, string Client, DateTimeOffset Since, DateTimeOffset? SentAt, DateTimeOffset? OffAt)? _left;
     /// <summary>The flight whose disconnect the time gave, until its answer: that one can still be taken back.</summary>
     private string? _timed;
 
@@ -83,11 +86,25 @@ public sealed partial class FlightSession
 
     /// <param name="stands">It ended on the ground, and nothing was loaded since.</param>
     private void LeaveConnected(string flightId, string callsign, FlightRoles? roles, string client, DateTimeOffset since, bool stands) =>
-        (_stillConnected, _left) = (callsign, stands ? (flightId, callsign, roles, client, since, null) : null);
+        (_stillConnected, _left) = (callsign, stands ? (flightId, callsign, roles, client, since, null, null) : null);
 
     /// <summary>Asked again until the command is out: what the time was counted for may be gone.</summary>
     private bool StillTimed(string flightId) => TimerOn && ParkedOff(_sample) && (_left?.FlightId == flightId
         || (_flight is { } flight && flight.Id == flightId && HasEnded(flight) && flight.State.Ended?.StayedAt is null));
+
+    /// <summary>What wayPoint disconnected is its own only where the connection ended soon after, and until there is another one.</summary>
+    private void SeeTimedOff(DateTimeOffset now)
+    {
+        var on = _link is ClientState.Connected;
+        if (_left is { SentAt: { } sent } left)
+        {
+            if (left.OffAt is null ? now - sent > EndsWithin : on) _left = null;
+            else if (_link is ClientState.Disconnected) _left = left with { OffAt = left.OffAt ?? now };
+        }
+        if (_flight is not { State: { Ended: { TimerAt: { } asked } end, Client.OffAt: { } off } } flight || (!on && off - asked <= EndsWithin)) return;
+        flight.State.Ended = end with { TimerAt = null };
+        _recorder.Touch();
+    }
 
     /// <summary>What the time gave did not disconnect, or was not sent.</summary>
     private void TimerFailed(string flightId)
@@ -130,7 +147,8 @@ public sealed partial class FlightSession
     private ParkedDisconnectView? ParkedDisconnectNow()
     {
         if (_left is { } left && _flight is null or { Start: null, Active: false })
-            return left.SentAt is { } sent ? _link is ClientState.Disconnected ? new(left.FlightId, left.Client, left.Callsign) { DoneAt = sent } : null : Warned(left.FlightId, left.Client, left.Callsign, left.Since);
+            return left.SentAt is null ? Warned(left.FlightId, left.Client, left.Callsign, left.Since)
+                : left.OffAt is { } ended ? new(left.FlightId, left.Client, left.Callsign) { DoneAt = ended } : null;
         if (_flight is not { } flight || !On.Online || Plan?.Picked?.Callsign?.ToUpperInvariant() is not { } callsign) return null;
         return flight.State is { Ended.TimerAt: not null, Client.OffAt: { } off }
             ? _link is ClientState.Connected ? null : new(flight.Id, OnNetwork.Names.Client, callsign) { DoneAt = off }
