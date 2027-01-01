@@ -115,7 +115,7 @@ public sealed partial class AirlineSource(Filled<IAirline> airline, Filled<IAirl
     }
 
     /// <summary>One that tells of nothing is none, and a number past all sense is not told.</summary>
-    private static MustRead? Held(MustRead? notices) => notices is not ({ Said: true } or { Listed: true }) ? null
+    private static MustRead? Held(MustRead? notices) => notices is not ({ Said: true } or { Listed: true } or { Reading: true }) ? null
         : notices.Unread is > 0 and <= AirlineLimits.MostNotices ? notices : notices with { Unread = null };
 
     private static AirlineEventsLook? Held(AirlineEventsLook look)

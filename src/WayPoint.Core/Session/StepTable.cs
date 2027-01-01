@@ -152,7 +152,7 @@ public static class StepTable
             (BookingAt.SeveralFlights, StepWhy.SeveralListed), (BookingAt.ListUnread, StepWhy.ListUnread), (BookingAt.NoAircraft, StepWhy.NoAircraft),
             (BookingAt.SeveralAircraft, StepWhy.SeveralAircraft), (BookingAt.NoTimeZone, StepWhy.DayUnclear), (BookingAt.DayUnclear, StepWhy.DayUnclear),
             (BookingAt.Differs, StepWhy.Differs), (BookingAt.Missing, StepWhy.FieldMissing), (BookingAt.NotReady, StepWhy.NotReady),
-            (BookingAt.Refused, StepWhy.Refused), (BookingAt.NoButton, StepWhy.NoButton), (BookingAt.PageChanged, StepWhy.PageChanged),
+            (BookingAt.Refused, StepWhy.Refused), (BookingAt.NoButton, StepWhy.NoButton), (BookingAt.PageChanged, StepWhy.PageChanged), (BookingAt.NoticesFirst, StepWhy.PageChanged),
             (BookingAt.NoAnswer, StepWhy.NoAnswer), (BookingAt.NotRecorded, StepWhy.NotSaved), (BookingAt.NotPressed, StepWhy.NotPressed),
             (BookingAt.OtherAirline, StepWhy.OtherAirline), (BookingAt.Moved, StepWhy.Moved), (BookingAt.Closed, StepWhy.WindowClosed),
             (BookingAt.NoRuntime, StepWhy.NoWindow));

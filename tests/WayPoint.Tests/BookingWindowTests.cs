@@ -389,6 +389,23 @@ public sealed class BookingWindowTests
     }
 
     [Fact]
+    public async Task The_window_the_pilot_reads_the_notices_in_stays_and_loads_nothing()
+    {
+        _window.Book(Job());
+        var window = _pages.Last;
+        (window.Address, window.Look) = (new("https://airline.example/phoenix/notams"), window.Look with { Notices = new(true, true, 2) });
+        await Look(5);
+        Assert.Equal((BookingAt.NoticesFirst, 2), (_told.Last!.At, _told.Last.Notices));
+        // The pilot's button: the same window, and no other.
+        _window.Book(Job());
+        (window.Address, window.Look) = (new("https://airline.example/phoenix/notams/12"), window.Look with { Notices = null });
+        await Look(600);
+        Assert.Equal((false, 0, 0, 0), (window.Closed, window.Goes, window.Hides, window.Acts));
+        Assert.Same(window, _pages.Last);
+        Assert.DoesNotContain(BookingAt.SignedOut, _told.Steps);
+    }
+
+    [Fact]
     public async Task By_hand_a_sign_in_and_a_robot_check_are_the_pilots()
     {
         ByHand();
@@ -399,6 +416,9 @@ public sealed class BookingWindowTests
         Routes(blank with { Robot = true });
         await Look(10);
         Assert.Equal(BookingAt.RobotCheck, _told.Steps[^1]);
+        Routes(blank with { Notices = new(true, false, 2) });
+        await Look(1);
+        Assert.Equal((BookingAt.NoticesFirst, 2), (_told.Last!.At, _told.Last.Notices));
         Routes(blank);
         await Look(1);
         Assert.Equal(BookingAt.Yours, _told.Steps[^1]);

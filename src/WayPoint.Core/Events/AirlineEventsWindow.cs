@@ -59,7 +59,7 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri list, Dictionary
             return End(_listDone ? EventsAt.Ready : EventsAt.NoAnswer);
         }
         _loadingSince = null;
-        var seen = string.Join('\n', document, look.Path, look.Mark, look.Length);
+        var seen = string.Join('\n', document, look.Path, look.Mark, look.Length, look.Notices);
         if (seen != _same) (_same, _sameSince) = (seen, now);
         var still = now - _sameSince;
         if (look.SignIn) return End(EventsAt.SignedOut);
@@ -70,6 +70,8 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri list, Dictionary
             return now - _robotSince >= limits.Robot ? End(EventsAt.Unreadable) : Wait;
         }
         _robotSince = null;
+        // Every page of an event was asked for, so none of them is the pilot's own way to the notices.
+        if (look.Notices?.InTheWay(otherAsked: true) == true) return still < limits.Settled ? Wait : End(_listDone ? EventsAt.Ready : EventsAt.NoticesFirst);
         return _listDone ? Detail(look, still, now) : List(look, document, still, now);
     }
 
@@ -393,7 +395,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
         var at = stopped is null ? steps.At : EventsAt.Ready;
         lock (_gate) if (_running != running) return;
         // Before the failure is held: an older "signed in" must not take its wait away.
-        if (at is EventsAt.Ready or EventsAt.SignedOut) session?.Invoke(at == EventsAt.Ready ? SessionState.SignedIn : SessionState.SignedOut);
+        if (at is EventsAt.Ready or EventsAt.SignedOut or EventsAt.NoticesFirst) session?.Invoke(at == EventsAt.SignedOut ? SessionState.SignedOut : SessionState.SignedIn);
         lock (_gate)
         {
             if (_running != running) return;

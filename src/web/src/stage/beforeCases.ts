@@ -56,7 +56,7 @@ export const signedOutOf = (f: FormFly): boolean => f.airlineOut || f.at === 'si
 /** The airline can't be read at all before that time. A press on the flights alone can come too early where the aircraft and a jumpseat may still be read. */
 export const atLimit = (f: FormFly): boolean => !!f.waits.flights && (f.at === 'limited' || f.fleet?.at === 'limited');
 /** While a jumpseat has the airline's window the core refuses every reading. */
-const HAS_WINDOW: readonly (JumpseatAt | undefined)[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck'];
+const HAS_WINDOW: readonly (JumpseatAt | undefined)[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'];
 /** Reading the airline again can bring something: the pilot has nothing to do first, and the core would not refuse it. */
 export const readable = (s: Snapshot, f: FormFly): boolean => !signedOutOf(f) && !asksOf(f) && f.at !== 'notInUse' && !atLimit(f) && !HAS_WINDOW.includes(live.jumpseatAt(s));
 /** The same for the flights, which also keep some of the turns for a booking. One reading under way serves. */

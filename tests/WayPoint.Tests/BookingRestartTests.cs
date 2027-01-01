@@ -492,7 +492,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(Press(id));
         Assert.False(Offered());
         List<BookingAt> ends = [BookingAt.Refused, BookingAt.ListUnread, BookingAt.PageChanged, BookingAt.NoAnswer, BookingAt.OtherAirline, BookingAt.NoRuntime],
-            waits = [BookingAt.SignedOut, BookingAt.ChooseAirline, BookingAt.RobotCheck];
+            waits = [BookingAt.SignedOut, BookingAt.ChooseAirline, BookingAt.RobotCheck, BookingAt.NoticesFirst];
         foreach (var looks in new[] { true, false })
         {
             _session.BookingLooks = looks;

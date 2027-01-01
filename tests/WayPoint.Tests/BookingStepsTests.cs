@@ -24,9 +24,9 @@ public sealed class BookingStepsTests
         Network = v.Network, NetworkOffered = true, ReadyToDispatch = true, Buttons = 1,
     };
 
-    private sealed class Driver(BookingValues? values = null, bool lookOnly = false)
+    private sealed class Driver(BookingValues? values = null, bool lookOnly = false, bool checkFirst = false)
     {
-        public BookingSteps Steps { get; } = new(VamsysPages.Paths, values ?? Values(), lookOnly);
+        public BookingSteps Steps { get; } = new(VamsysPages.Paths, values ?? Values(), lookOnly, checkFirst: checkFirst);
         public List<BookingNext> Asked { get; } = [];
         private double _t;
         private string _address = "";
@@ -48,6 +48,13 @@ public sealed class BookingStepsTests
                 if (next is BookingNext.Press or BookingNext.Finished) break;
             }
             return this;
+        }
+
+        /// <summary>A page that was loaded, be it at the same address.</summary>
+        public Driver Came(string address, BookingLook look, double seconds = 4)
+        {
+            _address = "";
+            return Show(address, look, seconds);
         }
 
         public void Press(bool? clicked = true) => Steps.PressMade(clicked, Support.At(_t), Support.At(_t));
@@ -505,9 +512,112 @@ public sealed class BookingStepsTests
         Assert.Equal(BookingAt.Booked, d.At);
     }
 
+    private const string NoticeList = "https://airline.example/phoenix/notams", OneNotice = NoticeList + "/12";
+
+    /// <summary>The airline's page of notices, or one of them.</summary>
+    private static BookingLook Notices(int? unread = null, bool said = false) => Blank with { Notices = new(said, true, unread) };
+    private static readonly BookingLook Read = Blank with { Notices = new(false, false, null) { Reading = true } };
+
+    private static BookingStep First(int? unread) => new(BookingAt.NoticesFirst) { Notices = unread };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Notices_are_waited_for_with_one_load_after_a_move_of_the_pilots_and_the_booking_then_goes_on_to_one_press(bool checkFirst)
+    {
+        var v = Values();
+        var d = new Driver(v, checkFirst: checkFirst).Show(NoticeList, Notices(3, said: true), 600);
+        Assert.Equal((First(3), 0), (d.Steps.Step, d.Asked.Count));
+        // One is read after the other. The list still marks the rest, so nothing is opened.
+        d.Show(OneNotice, Read, 600).Show(NoticeList, Notices(2), 600).Show(OneNotice, Read, 600);
+        Assert.Equal((First(2), 0), (d.Steps.Step, d.Asked.Count));
+        // The list says nothing any more: one look at the flights. Sent back, the address alone tells that they still stand.
+        d.Show(NoticeList, Notices(), 600);
+        Assert.IsType<BookingNext.Reopen>(Assert.Single(d.Asked));
+        d.Came(NoticeList, Notices(), 600);
+        Assert.Equal((First(null), 1), (d.Steps.Step, d.Asked.Count));
+        d.Show(OneNotice, Read, 600).Show(Base + "home", Blank, 600);
+        Assert.Equal((BookingAt.NoticesFirst, 2), (d.At, d.Asked.OfType<BookingNext.Reopen>().Count()));
+        d.Came(Routes, List);
+        Assert.Equal((BookingAt.FormOpening, "dispatch"), (d.At, Assert.Single(d.Acts)));
+        d.Show(Form, Filled(v), 5);
+        d.Press();
+        Assert.Equal((1, BookingAt.Pressed), (d.Presses, d.At));
+    }
+
+    [Fact]
+    public void Notices_after_the_press_bring_no_second_press_and_no_load()
+    {
+        var v = Values();
+        var d = new Driver(v).Show(Form, Filled(v), 5);
+        d.Press();
+        var asked = d.Asked.Count;
+        d.Show(NoticeList, Notices(2), 600);
+        Assert.Equal(First(2), d.Steps.Step);
+        d.Show(OneNotice, Read, 600);
+        Assert.Equal(First(2), d.Steps.Step);
+        d.Show(NoticeList, Notices(), 50);
+        Assert.Equal(BookingAt.Pressed, d.At);
+        d.Show(Routes, List, 50).Show(Form, Filled(v), 50);
+        Assert.Equal((BookingAt.CantTell, 1, asked), (d.At, d.Presses, d.Asked.Count));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_notice_the_pilot_has_open_is_never_taken_away(bool lookOnly)
+    {
+        // After a sign-in, after a security check and after the list: each of them else opens the flights from any other page.
+        foreach (var before in new[] { Blank with { SignIn = true }, Blank with { Robot = true }, Notices(1, said: true) })
+        {
+            var d = new Driver(lookOnly: lookOnly).Show(NoticeList, before, 8).Show(OneNotice, Read, 1200);
+            // What the page opens in its place, such as a document, can't be looked at.
+            d.Show(OneNotice, Read with { Ready = false }, 600);
+            Assert.Equal((BookingAt.NoticesFirst, 0), (d.At, d.Asked.Count));
+        }
+    }
+
+    [Fact]
+    public void A_security_check_before_the_notices_makes_no_row_of_loads()
+    {
+        var d = new Driver().Came(NoticeList, Blank with { Robot = true }, 2).Came(NoticeList, Notices(), 600);
+        Assert.Equal((BookingAt.NoticesFirst, 0), (d.At, d.Asked.Count));
+        d.Show(Base + "home", Blank, 20);
+        for (var i = 0; i < 3; i++) d.Came(NoticeList, Blank with { Robot = true }, 8);
+        d.Came(NoticeList, Notices(), 600);
+        Assert.Equal((BookingAt.NoticesFirst, 1), (d.At, d.Asked.Count));
+    }
+
+    [Fact]
+    public void Signed_in_to_a_list_of_notices_that_marks_none_the_flights_are_asked_for_once()
+    {
+        var d = new Driver().Show("https://vamsys.io/login", Blank with { SignIn = true }, 5).Show(NoticeList, Notices(), 20);
+        Assert.IsType<BookingNext.Reopen>(Assert.Single(d.Asked));
+        d.Came(NoticeList, Notices(), 600);
+        Assert.Equal((BookingAt.NoticesFirst, 1), (d.At, d.Asked.Count));
+    }
+
+    [Fact]
+    public void A_look_before_the_notices_finds_neither_a_booking_nor_none()
+    {
+        var d = new Driver(lookOnly: true).Show(NoticeList, Notices(1), 120);
+        Assert.Equal((First(1), 0), (d.Steps.Step, d.Asked.Count));
+        d.Show(Base + "home", Blank, 60);
+        Assert.IsType<BookingNext.Reopen>(Assert.Single(d.Asked));
+        d.Came(Routes, List);
+        Assert.Equal(new BookingStep(BookingAt.CantTell) { Looked = true }, d.Steps.Step);
+        // What it read stays, also where the pilot opens the notices after it.
+        d.Show(NoticeList, Notices(1), 60).Show(OneNotice, Read, 60);
+        Assert.Equal((true, 1), (d.Steps.Step.Looked, d.Asked.Count));
+    }
+
+    [Fact]
+    public void An_open_booking_is_said_before_the_notices() =>
+        Assert.Equal(BookingAt.BookingOpen, new Driver().Show(NoticeList, Notices(2) with { AdditionalBooking = true }, 20).At);
+
     [Fact]
     public void Which_steps_wait_for_the_pilot() =>
-        Assert.Equal([BookingAt.SignedOut, BookingAt.ChooseAirline, BookingAt.RobotCheck],
+        Assert.Equal([BookingAt.SignedOut, BookingAt.ChooseAirline, BookingAt.RobotCheck, BookingAt.NoticesFirst],
             Enum.GetValues<BookingAt>().Where(a => new BookingStep(a).Waits));
 
     public static TheoryData<string, string, SessionState?> Sessions => new()
@@ -517,6 +627,7 @@ public sealed class BookingStepsTests
         { Routes, "list", SessionState.SignedIn },
         { Routes, "unread", null },
         { Form, "from", SessionState.SignedIn },
+        { NoticeList, "notices", SessionState.SignedIn },
         { Form, "unread", null },
         { Booking, "unread", SessionState.SignedIn },
         { Base + "home", "open", SessionState.SignedIn },
@@ -538,6 +649,7 @@ public sealed class BookingStepsTests
         {
             "signIn" => Blank with { SignIn = true },
             "from" => Blank with { From = "XEXA" },
+            "notices" => Notices(2),
             "open" => Blank with { AdditionalBooking = true },
             "robot" => Blank with { Robot = true },
             "loading" => List with { Ready = false },

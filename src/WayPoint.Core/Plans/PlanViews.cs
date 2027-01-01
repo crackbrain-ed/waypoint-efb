@@ -121,6 +121,10 @@ public sealed record OpenPressView(string Of, string Button, DateTimeOffset? At,
 public sealed record AskActivity(
     string At, DateTimeOffset? Since = null, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? SlowAfter = null)
 {
+    /// <summary>At noticesFirst: how many the airline wants the pilot to read; left out when that is not known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Notices { get; init; }
+
     public static AskActivity Of(Enum at, TimeSpan? longest) =>
         new(System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(at.ToString()), SlowAfter: (int?)longest?.TotalSeconds);
 }

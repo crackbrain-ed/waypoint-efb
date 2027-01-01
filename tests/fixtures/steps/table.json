@@ -37,6 +37,7 @@
   {"step":"book","word":"refused","state":"needsYou","on":null,"why":"refused","outs":["lookAgain","didItMyself","notThisTime"],"limit":null,"tries":null,"once":true},
   {"step":"book","word":"noButton","state":"needsYou","on":null,"why":"noButton","outs":["lookAgain","didItMyself","notThisTime"],"limit":null,"tries":null,"once":true},
   {"step":"book","word":"pageChanged","state":"needsYou","on":null,"why":"pageChanged","outs":["lookAgain","didItMyself","notThisTime"],"limit":null,"tries":null,"once":true},
+  {"step":"book","word":"noticesFirst","state":"needsYou","on":null,"why":"pageChanged","outs":["lookAgain","didItMyself","notThisTime"],"limit":null,"tries":null,"once":true},
   {"step":"book","word":"noAnswer","state":"needsYou","on":null,"why":"noAnswer","outs":["lookAgain","didItMyself","notThisTime"],"limit":null,"tries":null,"once":true},
   {"step":"book","word":"notRecorded","state":"needsYou","on":null,"why":"notSaved","outs":["lookAgain","didItMyself","notThisTime"],"limit":null,"tries":null,"once":true},
   {"step":"book","word":"notPressed","state":"needsYou","on":null,"why":"notPressed","outs":["lookAgain","didItMyself","notThisTime"],"limit":null,"tries":null,"once":true},

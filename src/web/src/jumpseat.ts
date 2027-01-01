@@ -35,6 +35,7 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
     working: { words: readingWords('jumpseat', to), reads: true, presses: [{ does: 'show', words: 'Show the window' }] },
     signedOut: { words: "You're signed out of vAMSYS. Once you sign in, wayPoint reads your flights again.", presses: [{ does: 'show', words: 'Sign in to vAMSYS' }] },
     robotCheck: { words: 'vAMSYS asks whether you are a person. Answer it in the window; wayPoint goes on by itself.', presses: [{ does: 'show', words: 'Open the window' }] },
+    noticesFirst: { words: "wayPoint doesn't know this page of vAMSYS.", presses: [{ does: 'show', words: 'Open the window' }] },
     chooseAirline: { words: 'vAMSYS asks which airline.', presses: [{ does: 'show', words: 'Choose the airline' }] },
     reading: { words: readingWords('whereabouts'), reads: true, presses: [] },
     noAnswer: { words: `wayPoint pressed Submit, but vAMSYS didn't answer. ${readingWords('whereabouts')}`, reads: true, presses: [] },

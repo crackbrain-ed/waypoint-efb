@@ -49,6 +49,8 @@ public sealed class WindowAskTests
     [InlineData(BookingAt.SignedOut, "Sign in to vAMSYS")]
     [InlineData(BookingAt.RobotCheck, "Do the security check")]
     [InlineData(BookingAt.ChooseAirline, "Choose the airline")]
+    [InlineData(BookingAt.NoticesFirst, "Look at vAMSYS")]
+    [InlineData(BookingAt.NoticesFirst, "Look at vAMSYS", true)]
     [InlineData(BookingAt.NoFlight, "Choose the flight")]
     [InlineData(BookingAt.CantTell, null)]
     [InlineData(BookingAt.OtherAirline, null, true)]

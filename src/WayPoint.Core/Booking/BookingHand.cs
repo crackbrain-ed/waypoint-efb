@@ -31,7 +31,7 @@ public sealed class BookingHand(AirlinePaths paths)
             return null;
         }
         _robotSince = null;
-        Step = new(look.SignIn ? BookingAt.SignedOut : BookingAt.Yours);
+        Step = look.SignIn ? new(BookingAt.SignedOut) : look.Notices is { Said: true } or { Listed: true, Unread: not null } ? new(BookingAt.NoticesFirst) { Notices = look.Notices.Unread } : new(BookingAt.Yours);
         if (look.SignIn) return null;
         if (paths.Kind(address) == BookingPageKind.Dispatch && look.From is { } from) _form = (from, look.To, look.Callsign);
         if (paths.Number(address) is not { } number) return null;

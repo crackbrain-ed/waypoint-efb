@@ -27,7 +27,7 @@ const waysOn = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__side b
 const steps = (b: Open) => b.page.all('.wl-line__steps li').map((e) => e.textContent!.trim());
 
 const LISTS: ListsAt[] = ['none', 'reading', 'ready', 'signedOut', 'chooseAirline', 'robotCheck', 'unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'noticesFirst'];
-const JUMPS: JumpseatAt[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck', 'reading', 'noAnswer', 'done', 'notDone', 'refused', 'unknown', 'noAirport', 'alreadyThere', 'notOffered', 'several', 'bookingOpen', 'noButton', 'unknownPage', 'notPressed', 'notLoaded', 'notSaved', 'limited', 'noWindow', 'otherAirline', 'openedAnew', 'elsewhere'];
+const JUMPS: JumpseatAt[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck', 'reading', 'noAnswer', 'done', 'notDone', 'refused', 'unknown', 'noAirport', 'alreadyThere', 'notOffered', 'several', 'bookingOpen', 'noButton', 'unknownPage', 'notPressed', 'notLoaded', 'notSaved', 'limited', 'noWindow', 'otherAirline', 'openedAnew', 'elsewhere', 'noticesFirst'];
 const SWITCHES: AirlineSwitchAt[] = ['working', 'done', 'already', 'bookingOpen', 'bookingUnknown', 'notListed', 'unreadable', 'notConfirmed', 'signedOut', 'chooseInWindow', 'noAnswer', 'notPressed'];
 const extra: Partial<AirlineLists> = { limit: 'Ask again at 10:05Z.', off: 'Its plugin does not work.' };
 
@@ -60,7 +60,7 @@ test('risks 1, 3 and 5: every state of the jumpseat has the words and the presse
     for (const p of of.presses) assert.ok(shown.includes(p.words), `${at}: ${p.words} in ${shown.join(', ')}`);
     assert.ok(waysOn(b) > 0 || at === 'reading' || at === 'noAnswer', at);
     // While the core is at it, or waits for the pilot, no flight is started beside it.
-    assert.equal(!!dispatch(b) && !dispatch(b).disabled && ['working', 'reading', 'noAnswer', 'signedOut', 'chooseAirline', 'robotCheck'].includes(at), false, at);
+    assert.equal(!!dispatch(b) && !dispatch(b).disabled && ['working', 'reading', 'noAnswer', 'signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'].includes(at), false, at);
     assert.ok(!steps(b).some((x) => /^You are at.*done/.test(x)) || row.done.includes(at), at);
     b.end();
   }
@@ -187,7 +187,7 @@ test('risks 1 and 3: a jumpseat is said also where the list can not be read: it 
     const b = await openBefore(jumpsTo(at, { says: 'Example words.' }, lists)), view = jumpsTo(at, { says: 'Example words.' }), all = `${words(b)} ${text(b, '.wl-page-before__under')}`, of = `${at}, ${name}`;
     const said = jumpseatSays(view.snapshot.jumpseat!, null, 'Example Air', view.snapshot.now);
     assert.ok(all.includes(`${said.words}${said.as ?? ''}`.replaceAll('*', '').replace(/\.$/, '').trim().slice(0, 25)), `${of}: ${all}`);
-    assert.equal(!!dispatch(b), !['working', 'reading', 'noAnswer', 'signedOut', 'chooseAirline', 'robotCheck'].includes(at), of);
+    assert.equal(!!dispatch(b), !['working', 'reading', 'noAnswer', 'signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'].includes(at), of);
     if (dispatch(b)) assert.ok(!dispatch(b).disabled, of);
     else assert.ok(!/Press Dispatch/.test(all), of);
     const shown = b.page.all<HTMLElement>('.wl-app-shell__side button, .wl-page-before__under button');
@@ -199,7 +199,7 @@ test('risks 1 and 3: a jumpseat is said also where the list can not be read: it 
 });
 
 test('signed out by now: what became of the jumpseat is still said, and nothing starts another', async () => {
-  for (const at of JUMPS.filter((x) => !['working', 'signedOut', 'chooseAirline', 'robotCheck', 'reading', 'noAnswer'].includes(x))) {
+  for (const at of JUMPS.filter((x) => !['working', 'signedOut', 'chooseAirline', 'robotCheck', 'reading', 'noAnswer', 'noticesFirst'].includes(x))) {
     const view = jumpsTo(at, { says: 'No seat.' });
     Object.assign(view.snapshot, { sessions: { ...view.snapshot.sessions, vamsys: 'signedOut' } });
     const b = await openBefore(view);
