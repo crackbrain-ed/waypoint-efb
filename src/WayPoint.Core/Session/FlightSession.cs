@@ -234,6 +234,7 @@ public sealed partial class FlightSession
     {
         (_recentDue, _lastFlownDue, _arrivalDue, _airportsDue, _bookListed) = (true, true, true, true, false);
         _readAtStart = null;
+        _logbookVersion++;
         ForgetFlown();
         _airportIds.AddRange(finished);
     }
@@ -1807,7 +1808,7 @@ public sealed partial class FlightSession
             UnsentReportCount = _unsent.Count > 1 ? _unsent.Count : null, UnsentReportAt = _unsent.Count > 1 ? unsent?.At : null, StillConnected = _stillConnected,
             ParkedDisconnect = ParkedDisconnectNow(), DisconnectComes = ParkedCounts, DisconnectGoes = ParkedGoes(now),
             Finishing = !HoldsOpen && (_endAtWork || _flownOff is not null || ParkedCounts || ParkedGoes(now)),
-            Steps = StepsNow(state, now), Found = FoundNow(now), Hand = _hand,
+            Steps = StepsNow(state, now), Found = FoundNow(now), Suggestion = SuggestionNow(now), Hand = _hand,
         };
     }
 

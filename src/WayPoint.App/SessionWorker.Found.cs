@@ -85,7 +85,8 @@ public sealed partial class SessionWorker
             return;
         }
         var view = lists.View;
-        s.AirlineSeen(!(ReadsAirline || s.Looks) || AirlineOff is not null ? new(ListsAt.NotInUse, false, false, null, null, null) : new(view.At, lists.Busy, lists.Shown, view.ReadAt, view.Open, lists.Mark, lists.Held?.At));
+        s.AirlineSeen(!(ReadsAirline || s.Looks) || AirlineOff is not null ? new(ListsAt.NotInUse, false, false, null, null, null) : new(view.At, lists.Busy, lists.Shown, view.ReadAt, view.Open, lists.Mark, lists.Held?.At)
+            { Old = _bookingJob is { FlightId: "" } || view.ReadAt == _listBefore, Whole = view is { Cut: false, From: not null } });
     }
 
     /// <summary>After each work item: the look goes one step on.</summary>

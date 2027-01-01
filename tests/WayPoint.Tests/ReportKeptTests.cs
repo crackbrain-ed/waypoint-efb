@@ -52,8 +52,11 @@ public abstract class ReportKeptSetUp : IDisposable
     protected IReportKeeper Keeper() => ReportKeeperFile.For(_declares ?? _plugins, _folder.Path, _log.Add)!;
     protected string Kept => Path.Combine(_folder.Path, "pegasus-report.json");
 
+    /// <summary>The airports the session has a list of.</summary>
+    protected virtual WayPoint.Core.Airports.AirportDirectory? Listed => null;
+
     protected FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
-        () => _setup, null, Keeper(), _clock, _plugins);
+        () => _setup, null, Keeper(), _clock, _plugins) { Directory = Listed };
 
     protected void Restart(TimeSpan later = default, Action<StoredFlight>? change = null)
     {
