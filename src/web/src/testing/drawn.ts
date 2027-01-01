@@ -20,7 +20,7 @@ export const onTheLine: Record<string, RegExp> = {
   'out.charts.show': /data-press="out\.charts"/, 'out.ofp.show': /data-press="out\.ofp"/, 'out.radar.show': /data-press="net\.track"/,
   'line.position': /class="wl-aircraft"[^>]* transform="translate\(\d/, 'line.pitch': /class="wl-aircraft"[^>]* rotate\(/, 'line.aircraft': /<g class="wl-aircraft"[^>]*><path d="M/,
   'air.windahead': /class="wl-wind-arrow[^>]* data-plan="true"/, 'air.descent': /the planned descent\./i,
-  'line.places': />(?:Parking|Stand|Taxiway) \w+</,
+  'line.places': />(?:Parking|Stand|Taxiway|Runway) \w+</,
   'line.profile': /class="wl-line__path [^>]* d="M/, 'line.times': /class="wl-line-node__time"[^>]*>\d\d:\d\dZ/, 'line.start': /class="wl-line__start"/, 'air.turb': /class="wl-stretch" data-kind="turbulence"/, 'air.storms': /class="wl-stretch" data-kind="storms"/,
   // A callsign that is taken is its sentence with its own press.
   'away.taken': /class="wl-sentence"[^]*data-press="away\.back"/, 'away.stretch': /class="wl-line__path wl-line__path--away"/,

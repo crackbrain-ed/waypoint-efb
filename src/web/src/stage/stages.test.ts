@@ -382,6 +382,13 @@ test('risk 5: a stand and a taxiway have their name only as it was read, and nev
   }
 });
 
+test('under Take-off stands the runway the sim names there, also another one than the one in use, and nothing where none is read', () => {
+  const to = (view: View, change?: (s: Snapshot) => void, lost = false) => { const s = stageViews.stages[view]()[0]; change?.(s); const m = stageModel(s, { lost, last: null }); assert.ok(m.built); return [m.values.find((v) => v.wire === 'std.rwy')?.figure, node(m, 'to').note]; };
+  assert.deepEqual([to('taxiOut'), to('along'), to('linedUp')], [['16', null], ['16', 'Runway 34'], ['16', 'Runway 16']]);
+  assert.deepEqual(to('linedUp', (s) => { s.flight!.ground!.part = 'takeOffRoll'; }), ['16', 'Runway 16'], 'in the roll');
+  assert.deepEqual([to('along', undefined, true)[1], to('linedUp', (s) => { delete s.flight!.ground!.runway; })[1]], [null, null], 'the core is silent, or no name was read');
+});
+
 test('a sim that falls silent in the take-off roll leaves the aircraft at Take-off', () => {
   const s = stageViews.stages.taxiOut()[0], last = { flight: s.flight!.id, at: gateAt.to };
   part(s, undefined);

@@ -140,10 +140,17 @@ public static class PlaceFinder
     /// <summary>In metres, to where a take-off on this end begins.</summary>
     public static double ToEnd(AirportRunway runway, bool first, double lat, double lon)
     {
+        var (along, right) = FromEnd(runway, first, lat, lon);
+        return Length(along, right);
+    }
+
+    /// <summary>In metres from where a take-off on this end begins: along the runway, and to the right of its centreline.</summary>
+    public static (double Along, double Right) FromEnd(AirportRunway runway, bool first, double lat, double lon)
+    {
         var (sin, cos) = Math.SinCos(runway.HeadingDeg * Math.PI / 180);
         var (east, north) = Metres(runway.Latitude, runway.Longitude, lat, lon);
-        var back = first ? runway.LengthM / 2 : -runway.LengthM / 2;
-        return Length(east + sin * back, north + cos * back);
+        var (along, right) = (east * sin + north * cos, east * cos - north * sin);
+        return first ? (runway.LengthM / 2 + along, right) : (runway.LengthM / 2 - along, -right);
     }
 
     /// <summary>In metres, to the nearest point of its centreline.</summary>
