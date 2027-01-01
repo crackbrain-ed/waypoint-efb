@@ -322,6 +322,8 @@ export interface Plan {
   blockFuelKg: number | null;
   takeoffFuelKg: number | null;
   landingFuelKg: number | null;
+  /** As the planner states it. Null where it states none: never worked out from the other figures. */
+  tripFuelKg: number | null;
   paxCount: number | null;
   /** The plan was made in pounds: the page shows every weight of its flight in them (wire/format.ts). */
   converted: boolean;
@@ -398,7 +400,7 @@ export interface PlanAsk {
   inRest?: boolean;
   /** Where the core stands with what it does for this ask: its own state by its name, since when, and in seconds the core's own limit for
    * that state. Left out on a closed ask and where wayPoint does nothing. */
-  activity?: { at: string; since: string; slowAfter?: number };
+  activity?: { at: string; since: string; slowAfter?: number; /** At noticesFirst: how many; absent when not known. */ notices?: number };
 }
 
 export interface DifferenceSide { name: string; value: string | null }
@@ -453,7 +455,7 @@ export interface DebriefPlan {
   durations: { taxiOutMin: number | null; airMin: number | null; taxiInMin: number | null; blockMin: number | null };
   initialAltitudeFt: number | null;
   callsign: string | null;
-  fuel: { blockKg: number | null; burnKg: number | null; landingKg: number | null; /** The plan was made in pounds. */ converted: boolean };
+  fuel: { blockKg: number | null; /** The trip fuel the plan states. */ burnKg: number | null; landingKg: number | null; /** The plan was made in pounds. */ converted: boolean };
   fixes: PlanFix[];
   /** The plan's own runways, where it names them. */
   originRunway?: string;
@@ -591,7 +593,7 @@ export interface FlowLine {
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
-export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse';
+export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse' | 'noticesFirst';
 export interface FlightRow {
   to: string; from: string | null; callsign: string | null; operator: string | null; types: string[];
   departs: string | null; arrives: string | null; duration: string | null; days: string | null;
@@ -616,12 +618,14 @@ export type AirlineSwitchAt = 'working' | 'done' | 'already' | 'bookingOpen' | '
  */
 export interface AirlineIdentity {
   name: string | null; from: 'select' | 'operator' | null; choices: number | null;
-  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null }; changed?: boolean;
+  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null; /** Notices stood before the list: nobody looked for an open booking. */ bookingNotLooked?: true; /** With it: the airline left; absent when not known. */ left?: string }; changed?: boolean;
 }
 export interface AirlineLists {
   airline?: AirlineIdentity;
   /** With `limited`: what to say, with the time vAMSYS may be read again. */
   limit?: string | null;
+  /** With noticesFirst: how many the airline wants read before its site goes on; absent when not known. */
+  notices?: number;
   /** With notInUse: the airline's plugin does not work, and why. */
   off?: string | null;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
@@ -632,9 +636,9 @@ export interface AirlineLists {
 /** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */
 export type JumpseatAt = 'working' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'reading' | 'noAnswer' | 'done' | 'notDone' | 'refused'
   | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notPressed' | 'notLoaded' | 'notSaved'
-  | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere';
+  | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere' | 'noticesFirst';
 /** `says` is the limit's words, where vAMSYS has the pilot or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
-export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string }
+export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string; /** At noticesFirst: how many; absent when not known. */ notices?: number }
 
 export interface Airframe { id: string; name: string; registration: string | null; aircraftType: string | null }
 
@@ -1198,7 +1202,7 @@ export interface EndQuestion {
 export type StepAt =
   | 'working' | 'waiting' | 'tryingAgain' | 'needsYou' | 'skipped' | 'doneByHand' | 'done';
 export type StepOn =
-  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
+  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'notices' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
   | 'simGone' | 'screen' | 'tracker' | 'trackerBooking' | 'report' | 'flightEnd' | 'yourAnswer';
 export type StepWhy =
   | 'notBegun' | 'yours' | 'youStopped' | 'youLeftOut' | 'stepLeftOut' | 'switchedOff' | 'signInExpired' | 'otherBookingOpen' | 'alreadyBooked'

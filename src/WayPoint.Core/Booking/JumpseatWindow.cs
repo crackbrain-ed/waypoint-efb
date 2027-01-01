@@ -14,6 +14,8 @@ public sealed record JumpseatOver(JumpseatAt At, bool Pressed, bool Proof = fals
 public interface IJumpseatTold
 {
     void Step(JumpseatAt at);
+    /// <summary>It stands at NoticesFirst, with how many the pilot has to read; null when that is not known.</summary>
+    void Notices(int? unread) => Step(JumpseatAt.NoticesFirst);
     /// <summary>True only after the press is written down. When it says no, it has said why and stopped the window.</summary>
     Task<bool> MayPressAsync();
     /// <summary>
@@ -47,6 +49,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         public readonly SemaphoreSlim One = new(1, 1);
         public IPageWindow? Window;
         public JumpseatAt Said = JumpseatAt.Working;
+        public int? Notices;
         public bool Shown;
         /// <summary>The one press, from before the session is asked for it.</summary>
         public OnePress? Press;
@@ -292,6 +295,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         // The site shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
         : paths.Kind(address) == BookingPageKind.AirlineChoice ? null
         : look.SignIn ? SessionState.SignedOut
+        : look.Notices is not null ? SessionState.SignedIn
         : look is { Robot: false } && paths.Kind(address) == BookingPageKind.Routes ? SessionState.SignedIn : null;
 
     private async Task Press(Running running, IPageWindow window, JumpseatNext.Press press)
@@ -331,23 +335,28 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
     /// <summary>A change of where it stands. The window is shown while the pilot is needed, and put away once wayPoint goes on.</summary>
     private void Tell(Running running)
     {
-        var at = running.Steps.At;
+        var (at, notices) = (running.Steps.At, running.Steps.Notices);
         lock (_gate)
         {
-            if (_running != running || at == running.Said) return;
-            running.Said = at;
-            if (at != JumpseatAt.Working)
+            if (_running != running || (at == running.Said && notices == running.Notices)) return;
+            // Another number alone brings no window to the front.
+            var moved = at != running.Said;
+            if (moved && (at == JumpseatAt.NoticesFirst || running.Said == JumpseatAt.NoticesFirst))
+                running.Window?.Name(at == JumpseatAt.NoticesFirst ? PageTitles.Notices(running.To.Name) : null);
+            (running.Said, running.Notices) = (at, notices);
+            if (moved && at != JumpseatAt.Working)
             {
                 running.Shown = true;
                 running.Window?.Front();
             }
-            else if (running.Shown)
+            else if (moved && running.Shown)
             {
                 running.Shown = false;
                 running.Window?.Hide();
             }
         }
         log?.Invoke($"jumpseat: {at}");
-        running.Told.Step(at);
+        if (at == JumpseatAt.NoticesFirst) running.Told.Notices(notices);
+        else running.Told.Step(at);
     }
 }

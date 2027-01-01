@@ -127,15 +127,25 @@ export const foundViews = {
   unread: () => foundView([{ case: 'unread', main: 'lookAgain', links: ['goOn'] }], blind('noAnswer'), { at: 'noAnswer', fleet: null }),
   unreadLimit: () => foundView([{ case: 'unread', main: 'lookAgain', links: ['goOn'], again: '2026-06-10T10:04:00Z' }], blind('limited'), { ...limited, fleet: null }),
   unreadAsks: () => foundView([{ case: 'unread', main: 'lookAgain', links: ['signIn', 'goOn'] }], blind('robotCheck'), { at: 'robotCheck', fleet: null }),
+  unreadNotices: () => foundView([{ case: 'unread', main: 'lookAgain', links: ['goOn'] }], blind('noticesFirst'), { at: 'noticesFirst', notices: 3, fleet: null }),
   unreadOff: () => foundView([{ case: 'unread', main: 'goOn', links: ['openBookings'] }], blind('notInUse'), { at: 'notInUse', off: 'Its plugin does not work.', fleet: null }),
   unreadAlone: () => foundView([{ case: 'unread', main: 'lookAgain', links: [] }], { ...blind('noAnswer'), starts: false }, { at: 'noAnswer' }),
   endOpen: () => foundView([{ case: 'endNotOver', main: 'answerEnd', links: ['endAsItIs'], ...route, flight: 'example-9' }], {}, {}),
 } satisfies Record<string, () => BeforeView>;
 
+/** Two airlines at the site, and the one it is at; null: not known. */
+export const twoAirlines = (now: 'a1' | 'a2' | null): NonNullable<AirlineLists['airline']> => {
+  const list = [{ id: 'a1', name: 'Example Air', prefix: 'XEA', current: now === 'a1' }, { id: 'a2', name: 'Sample Air', prefix: 'XSA', current: now === 'a2' }];
+  return { name: list.find((a) => a.current)?.name ?? null, from: 'select', choices: 2, list };
+};
+
 /** The cases before Dispatch: the seven of the mock, and those that follow the nearest of them. */
 export const caseViews = {
   signedOut: () => signedOut(before('vamsysVatsim', flown)),
   asks: () => ({ ...before('vamsysVatsim', flown), lists: airlineLists({ at: 'robotCheck' }) }),
+  notices: () => ({ ...before('vamsysVatsim', flown), lists: airlineLists({ at: 'noticesFirst', notices: 3 }) }),
+  noticesWays: () => ({ ...before('vamsysVatsim', flown), lists: airlineLists({ at: 'noticesFirst', notices: 3, airline: twoAirlines('a1') }), open: 'fly.pick.way' }),
+  switchedUnlooked: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ airline: { ...twoAirlines('a2'), switch: { at: 'done', name: 'Sample Air', bookingNotLooked: true, left: 'Example Air' } } }) }),
   unsent: () => told(before('vamsysVatsim', flown), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }),
   unsentElsewhere: () => told(before('vamsysVatsim', flown), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus', unsentReportElsewhere: true }),
   unsentSeveral: () => told(before('vamsysVatsim', flown), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus', unsentReportCount: 5, unsentReportAt: '2026-06-09T18:20:00Z' }),

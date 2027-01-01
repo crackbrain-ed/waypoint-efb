@@ -10,6 +10,8 @@ public sealed record PlanView(
     double? BlockFuelKg, double? TakeoffFuelKg, double? LandingFuelKg, int? PaxCount, bool Converted,
     PlannedTimes Times, IReadOnlyList<PlanFixView> Fixes)
 {
+    /// <summary>As the planner states it; null where it states none.</summary>
+    public double? TripFuelKg { get; init; }
     /// <summary>Where the Charts button leads; null without both airports.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Charts { get; init; }
@@ -121,6 +123,10 @@ public sealed record OpenPressView(string Of, string Button, DateTimeOffset? At,
 public sealed record AskActivity(
     string At, DateTimeOffset? Since = null, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? SlowAfter = null)
 {
+    /// <summary>At noticesFirst: how many the airline wants the pilot to read; left out when that is not known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Notices { get; init; }
+
     public static AskActivity Of(Enum at, TimeSpan? longest) =>
         new(System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(at.ToString()), SlowAfter: (int?)longest?.TotalSeconds);
 }

@@ -31,7 +31,8 @@
     "recorded": [
       {"version": "no version", "seen": "2026-12-14"},
       {"version": "no version", "seen": "2026-12-15"},
-      {"version": "no version", "seen": "2026-12-16"}
+      {"version": "no version", "seen": "2026-12-16"},
+      {"version": "no version", "seen": "2026-12-29"}
     ],
     "parts": ["plan", "planner"],
     "example": ["plan.none", "plan.other", "plan.old", "plan.unproven", "plan.newer", "plan.down", "plan.keptUnread", "planner.expired", "planner.check", "planner.changed", "planner.down"]

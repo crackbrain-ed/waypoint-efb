@@ -13,7 +13,7 @@ public enum StepAt { Working, Waiting, TryingAgain, NeedsYou, Skipped, DoneByHan
 /// <summary>What a step waits on.</summary>
 public enum StepOn
 {
-    SignIn, AirlineChoice, SecurityCheck, SiteLimit, Booking, Plan, Filing, Feed, Disconnect, EarlierProgram, Sim, SimGone, Screen,
+    SignIn, AirlineChoice, SecurityCheck, Notices, SiteLimit, Booking, Plan, Filing, Feed, Disconnect, EarlierProgram, Sim, SimGone, Screen,
     Tracker, TrackerBooking, Report, FlightEnd, YourAnswer,
 }
 

@@ -79,6 +79,7 @@ export const dispatchViews = {
   unread: () => [open("wayPoint doesn't know if it pressed Create Booking before, so it does not press. Press No booking there only if vAMSYS shows none.", { of: 'note', at: null }, { ...LOOK, canRetry: true }), false],
   failed: () => [failed(), false],
   stopped: () => [rests('vamsys-window-working', 'closed', "vAMSYS's page is closed.", { open: 'Open vAMSYS again' }), false],
+  notices: () => [rests('vamsys-window-working', 'noticesFirst', 'vAMSYS has 3 NOTAMs you must read first. Read them there. wayPoint goes on by itself.', { open: 'Open the NOTAMs' }), false],
   // The tracker holds another flight: what to do there, and that wayPoint goes on.
   // The tracker's turn: its list is to be read again, the flight is to be started there. And a booking that is sent.
   refresh: () => [load('vamsys-refresh'), false], startThere: () => [load('vamsys-pegasus-start'), false], bookSent: () => [after('vamsys-window-pressed', 9), false],

@@ -13,6 +13,9 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     private readonly JumpseatWindow _window;
     private readonly List<string> _log = [], _did = [];
     private readonly List<JumpseatAt> _steps = [];
+    private readonly List<int?> _unread = [];
+    private readonly List<string?> _names = [];
+    void IPageWindow.Name(string? title) => _names.Add(title);
     private JumpseatLook _look = JumpseatStepsTests.Box with { Chosen = "XEXA" };
     private Uri _address = JumpseatStepsTests.Routes;
     private PageRequest _request = null!;
@@ -53,6 +56,11 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     void IDisposable.Dispose() { }
 
     void IJumpseatTold.Step(JumpseatAt at) => _steps.Add(at);
+    void IJumpseatTold.Notices(int? unread)
+    {
+        _steps.Add(JumpseatAt.NoticesFirst);
+        _unread.Add(unread);
+    }
     Task<bool> IJumpseatTold.MayPressAsync()
     {
         _did.Add("may");
@@ -163,6 +171,20 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
         await Look(1);
         Assert.Equal((1, 1), (_fronts, _hides));
         Assert.Equal([JumpseatAt.RobotCheck, JumpseatAt.Working], _steps);
+    }
+
+    [Fact]
+    public async Task The_window_stays_with_the_pilot_while_they_read_the_notices_and_each_number_is_told()
+    {
+        (_address, _look) = (new("https://airline.example/phoenix/notams"), _look with { Path = "/phoenix/notams", Notices = new(true, true, 2) });
+        await Look(300);
+        _look = _look with { Notices = new(true, true, 1) };
+        await Look(300);
+        Assert.Equal((1, 0, false, "/phoenix/notams"), (_fronts, _hides, _closed, _address.AbsolutePath));
+        Assert.Equal([JumpseatAt.NoticesFirst, JumpseatAt.NoticesFirst], _steps);
+        Assert.Empty(_did);
+        Assert.Equal([2, 1], _unread);
+        Assert.Equal(["NOTAMs at vAMSYS · wayPoint"], _names);
     }
 
     [Fact]

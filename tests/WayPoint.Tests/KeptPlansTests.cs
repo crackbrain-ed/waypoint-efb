@@ -154,7 +154,21 @@ public sealed class KeptPlansTests : IDisposable
         var plan = session.Snapshot(At(630)).Flight!.Plan!;
         Assert.Equal((true, "6,500 lb"), (plan.Converted, Weight.Text(plan.BlockFuelKg!.Value, plan.Converted)));
         string Burned(string id) => Debrief(session, id).Plan!.Fuel is var fuel ? Weight.Text(fuel.BurnKg!.Value, fuel.Converted) : "";
-        Assert.Equal(("3,100 lb", "3,100 kg"), (Burned("pounds"), Burned("kilograms")));
+        Assert.Equal(("2,900 lb", "2,900 kg"), (Burned("pounds"), Burned("kilograms")));
+    }
+
+    [Fact]
+    public void The_trip_fuel_of_a_flight_is_the_one_its_plan_states_and_none_is_worked_out()
+    {
+        foreach (var (id, trip) in new[] { ("states", "2750"), ("silent", "") })
+        {
+            DebriefSessionTests.Store(_store, id, 1);
+            _store.SavePlan(id, new(id, null, At(-800), At(-750), Plans.Text("matching.json").Replace("\"enroute_burn\": \"2900\"", $"\"enroute_burn\": \"{trip}\"")));
+        }
+        var session = New();
+        var (states, silent) = (Debrief(session, "states").Plan!.Fuel, Debrief(session, "silent").Plan!.Fuel);
+        Assert.Equal((6500d, 2750d, 3400d), (states.BlockKg, states.BurnKg, states.LandingKg));
+        Assert.Equal((6500d, null, 3400d), (silent.BlockKg, silent.BurnKg, silent.LandingKg));
     }
 
     /// <summary>The flight that comes back with an unread plan gets it, with its asks, once the planner answers.</summary>

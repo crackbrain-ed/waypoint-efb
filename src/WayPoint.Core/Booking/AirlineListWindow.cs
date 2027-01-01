@@ -42,6 +42,10 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         public Func<Task<bool>>? MayPress;
         public OnePress? Press;
         public Func<bool>? SwitchedOn;
+        /// <summary>The airline a switch leaves.</summary>
+        public string? Left;
+        /// <summary>The pilot pressed for the notices: once they put the window away, the flights are read once more, unseen.</summary>
+        public bool ForNotices;
         /// <summary>The page has the press, and it has not said itself that it did not make it.</summary>
         public bool Pressed => Press is { } press ? press.WentToThePage : Switching?.Pressed == true;
         /// <summary>The reading that follows a switch: it keeps what the switch said.</summary>
@@ -63,6 +67,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <summary>Each flight's aircraft as read, with when by the PC's clock: kept for the evening.</summary>
     private readonly Dictionary<RowKey, (FleetView Fleet, DateTimeOffset At)> _fleets = [];
     private OutsideHold? _limit;
+    private int? _notices;
     private ListsAt _ended;
     private AirlineIdentity _airline = AirlineIdentity.Unknown;
     private string? _pilot;
@@ -143,7 +148,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             {
                 var limit = _at == ListsAt.Limited || _fleet?.At == ListsAt.Limited ? _limit : null;
                 return new($"{_process}-{_version}", _at, _readShown, _from, _cut, _flights, _fleet)
-                    { Airline = _airline, Open = _open, Limit = limit?.Words, LimitSeconds = limit?.Seconds(clock.GetUtcNow()) };
+                    { Airline = _airline, Open = _open, Notices = _at == ListsAt.NoticesFirst || _fleet?.At == ListsAt.NoticesFirst ? _notices : null, Limit = limit?.Words, LimitSeconds = limit?.Seconds(clock.GetUtcNow()) };
             }
         }
     }
@@ -218,6 +223,16 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// </summary>
     public void Choose(BookingSite airline, Action? opening = null) => Open(airline, null, null, opening, choose: true);
 
+    /// <summary>
+    /// Shows the window on the notices the pilot must read, for the pilot: the page that lists the flights leads to them. Nothing is done
+    /// on them. Once the flights are there they are read, and the window goes.
+    /// </summary>
+    public void ShowNotices(BookingSite airline, Action? opening = null)
+    {
+        lock (_gate) if (_running is { Shown: true } or { Told: ListsAt.NoticesFirst } && Show()) return;
+        Open(airline, null, null, opening, notices: true);
+    }
+
     private static RowKey Key(FlightRow row) => new(row.To, row.Callsign, row.Departs);
 
     /// <summary>The row the key names, if the list still has it.</summary>
@@ -274,7 +289,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running is { } old) CutShort(old);
             running = _running = new(new AirlineListSteps(new BookingLimits(), null), from, null, clock.GetUtcNow())
             {
-                Switching = new(card, to.Flights, choice, new BookingLimits()), Asked = airline, Over = over, MayPress = mayPress, SwitchedOn = switchedOn,
+                Switching = new(card, to.Flights, choice, new BookingLimits()), Asked = airline, Over = over, MayPress = mayPress, SwitchedOn = switchedOn, Left = _airline.Name,
             };
             _airline = _airline with { Switch = new(AirlineSwitchAt.Working, card.Name) };
             Bump();
@@ -306,7 +321,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         lock (_gate) return _running?.Press?.TakeBack() == true;
     }
 
-    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false)
+    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false, bool notices = false)
     {
         var to = source(airline);
         Running running;
@@ -340,6 +355,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             if (_running is { } old) CutShort(old);
             running = Begin(airline, to, flight, from);
+            if (notices) running.ForNotices = running.Shown = true;
         }
         Changed();
         if (to.Place is not null) OpenWindow(running, choose);
@@ -352,7 +368,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         Running? made = null;
         // Only for the flights: when no airlines are held, after a switch, or when the header names none of them.
         Func<bool>? wanted = flight is null && to.Place is { Choice: not null } ? () => afterSwitch || CardsWanted(made!) : null;
-        _running = made = new(new AirlineListSteps(new BookingLimits(), flight, from, wanted), to, flight, clock.GetUtcNow())
+        Func<bool>? none = wanted is null ? null : () => { lock (_gate) return _cards is null && !made!.Shown; };
+        _running = made = new(new AirlineListSteps(new BookingLimits(), flight, from, wanted, none), to, flight, clock.GetUtcNow())
         {
             Asked = airline, AfterSwitch = afterSwitch,
         };
@@ -368,9 +385,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         // Only an account with several airlines has a page to choose one on.
         choose &= to.Choice is not null;
         // Outside the gate: it may report the end at once.
-        var window = host.Open(new(choose ? PageTitles.ChooseAirline : to.Title, choose ? to.Choice! : to.Flights, to.Rules, to.Script, () =>
+        var window = host.Open(new(choose ? PageTitles.ChooseAirline : running.ForNotices ? PageTitles.Notices(to.Name) : to.Title, choose ? to.Choice! : to.Flights, to.Rules, to.Script, () =>
         {
-            lock (_gate) running.Shown = false;
+            bool again;
+            lock (_gate) (running.Shown, again) = (false, running.ForNotices && _running == running);
+            if (again) Open(running.Asked!, null, null, null);
         }) { Plugin = running.Source.Plugin, Account = to.Account, OnlyTurnsPages = true }, end => WindowEnded(running, end));
         lock (_gate)
         {
@@ -451,7 +470,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             // Once pressed, nobody can tell which airline is active. Before its press was asked for, none was tried.
             var at = running.Pressed ? AirlineSwitchAt.NotConfirmed : running.Press is not null ? AirlineSwitchAt.NotPressed : AirlineSwitchAt.NoAnswer;
-            _airline = _airline with { Switch = new(at, switching.Name) };
+            _airline = _airline with { Switch = Said(at, switching, running.Left) };
             Bump();
             End(running);
             // The caller's answer only queues: it may be told under the gate.
@@ -462,6 +481,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         _ended = ListsAt.None;
         End(running);
     }
+
+    private static AirlineSwitch Said(AirlineSwitchAt at, AirlineSwitchSteps switching, string? left) => new(at, switching.Name) { BookingNotLooked = switching.BookingNotLooked, Left = switching.BookingNotLooked ? left : null };
 
     // Callers hold _gate.
     private void Settle(Running running, ListsAt at)
@@ -551,7 +572,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             }
             // The airline was switched elsewhere: the usernames seen so far may be the other airline's, and none is current now.
             if (look is { Changed: true }) ChangedElsewhere(running);
-            else if (look is { ListRead: true, Pilot: { } pilot }) running.Pilots.Add(pilot);
+            else if (look is { Pilot: { } pilot } && (look.ListRead || look.Notices is not null)) running.Pilots.Add(pilot);
             var next = running.Steps.Look(look, first?.Address, first?.Document ?? 0, now);
             switch (next)
             {
@@ -565,9 +586,16 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 case ListNext.OpenChoice when running.To.Choice is { } choice && host.Until(choice, Events.AirlineEventsWindow.KeptForBooking) is null:
                     window.Go(choice);
                     break;
+                case ListNext.OpenChoice when running.Steps.Blocked:
+                    running.Steps.NoChoice();
+                    break;
                 case ListNext.OpenChoice:
                     Finish(running);
                     return;
+                // The pilot opened the window meanwhile: what they are to read is there again.
+                case ListNext.ChoiceSeen when running.Shown:
+                    window.Go(running.To.Flights);
+                    break;
                 // The turns left are the booking's: then it is said without its route.
                 case ListNext.OpenBooking when running.To.Booking is { } booking && host.Until(booking, Events.AirlineEventsWindow.KeptForBooking) is null:
                     window.Go(booking);
@@ -588,6 +616,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         // The site shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
         : look.Page == AirlinePage.Choice ? null
         : look.SignIn ? SessionState.SignedOut
+        : look.Notices is not null ? SessionState.SignedIn
         : look.ListRead && look.Page == AirlinePage.Flights ? SessionState.SignedIn : null;
 
     /// <summary>The "Virtual Airline Changed" page: what was seen of the pilot goes, and no airline is marked current until read again.</summary>
@@ -597,13 +626,44 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             if (_running != running) return;
             running.Pilots.Clear();
-            var said = _airline with { Changed = true, List = _airline.List?.Select(c => c with { Current = false }).ToList() };
+            var said = NoneCurrent() with { Changed = true };
             if (said == _airline) return;
             _airline = said;
             Bump();
         }
         log?.Invoke("airline lists: changed elsewhere");
         Changed();
+    }
+
+    // Callers hold _gate. The pilot's airlines stay, and which of them the site is at is not known.
+    private AirlineIdentity NoneCurrent() => _airline with { Name = null, From = null, List = _airline.List?.Select(c => c with { Current = false }).ToList() };
+
+    // Callers hold _gate. What was read belongs to another airline than the one the site is at.
+    private void DropRead()
+    {
+        (_flights, _fleet, _open, _mark, _from, _cut, _readAt, _readShown, _pilot) = ([], null, null, null, null, false, null, null, null);
+        _fleets.Clear();
+        _airline = NoneCurrent();
+    }
+
+    // Callers hold _gate. No flights were read, but the header still says whose page it is.
+    private void NoticesSeen(Running running)
+    {
+        _notices = running.Steps.Notices;
+        if (_cards is null && running.Steps is { Blocked: true } steps) (_cards, _cardsWhy) = (steps.Cards, steps.CardsWhy);
+        if (running.Pilots.Count != 1)
+        {
+            if (running.Steps.Cards is not null) _airline = AirlineIdentity.Judge(_cards, _cardsWhy, null, _flights) with { Switch = _airline.Switch };
+            return;
+        }
+        var header = running.Pilots.Single();
+        if (_pilot is not null && !string.Equals(_pilot, header, StringComparison.OrdinalIgnoreCase))
+        {
+            DropRead();
+            _at = ListsAt.NoticesFirst;
+        }
+        else if (running.Flight is not null) return;
+        _airline = AirlineIdentity.Judge(_cards, _cardsWhy, header, _pilot is null ? null : _flights) with { Switch = running.AfterSwitch ? _airline.Switch : null };
     }
 
     /// <summary>One look in a switch, and what follows from it. At most one press, never a second.</summary>
@@ -664,13 +724,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             var again = at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed or AirlineSwitchAt.Already;
             _running = null;
             End(running);
-            _airline = _airline with { Switch = new(at, running.Switching!.Name) };
-            if (at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed)
-            {
-                (_flights, _fleet, _open, _mark, _from, _cut, _readAt, _pilot) = ([], null, null, null, null, false, null, null);
-                _fleets.Clear();
-                _airline = _airline with { List = _airline.List?.Select(c => c with { Current = false }).ToList() };
-            }
+            _airline = _airline with { Switch = Said(at, running.Switching!, running.Left) };
+            if (at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed) DropRead();
             Bump();
             if (again) next = Begin(running.Asked!, running.Source, null, null, afterSwitch: true);
             // Told before the view says it: the caller's answer only queues.
@@ -786,14 +841,20 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         var at = running.Steps.At;
         lock (_gate)
         {
-            if (_running != running || at == running.Told) return;
+            // A window the pilot sees stays with them on the notices; put away by them, the reading is over.
+            var (notices, over) = (at == ListsAt.NoticesFirst, at == ListsAt.NoticesFirst && !running.Shown);
+            if (_running != running || (at == running.Told && !over && !(notices && _notices != running.Steps.Notices))) return;
             // Put away again once reading goes on.
             if (at == ListsAt.Reading && running.Shown)
             {
                 running.Shown = false;
                 running.Window?.Hide();
             }
+            // A window opened for the notices is the sign-in's once the site asks for that.
+            if (notices || running.Told == ListsAt.NoticesFirst || (running.ForNotices && at != ListsAt.Reading))
+                running.Window?.Name(notices ? PageTitles.Notices(running.To.Name) : running.ForNotices ? running.To.Title : null);
             running.Told = at;
+            if (notices) NoticesSeen(running);
             // A failed "Read again" keeps the old list, with its time; the reason is what is said.
             Settle(running, at);
             // A page wayPoint can't read is shown as it is, with the reason said on Fly: the pilot sees what wayPoint saw.
@@ -802,7 +863,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 running.Shown = true;
                 shown.Front();
             }
-            else if (at is ListsAt.Unreadable or ListsAt.NoAnswer)
+            else if (over || at is ListsAt.Unreadable or ListsAt.NoAnswer)
             {
                 (_running, _ended) = (null, at);
                 End(running);

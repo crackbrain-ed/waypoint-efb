@@ -18,6 +18,10 @@ public static class PlaceFinder
 {
     public const double ReachM = 8_000;
     private const double MetresPerDegree = 111_319.5;
+    /// <summary>A taxiway crossed at less than this takes longer than the hold anyway.</summary>
+    private const double AlongMaxDeg = 20;
+    /// <summary>More than the heading is off a bend that is drawn in straight pieces of 30 degrees.</summary>
+    private const double BetterByDeg = 15;
 
     /// <summary>Null: not read, because no map reaches the aircraft, or it is not known to be on the ground, or where.</summary>
     public static Place? Find(IReadOnlyList<AirportMap> maps, SimSample sample)
@@ -76,7 +80,33 @@ public static class PlaceFinder
         return best is { } b ? new(PlaceKind.Stand, PlaceName.Stand(b.Stand), b.Map.Ident) : null;
     }
 
-    private static Place? Taxiway(IReadOnlyList<AirportMap> maps, double lat, double lon)
+    /// <summary>
+    /// True when the aircraft rolls along the taxiway it is on: in its line, and the one before is no longer under it or much less in line.
+    /// A taxiway only crossed, a branch only passed: the aircraft still follows the one before, in a bend too.
+    /// </summary>
+    public static bool RollsOnto(IReadOnlyList<AirportMap> maps, SimSample sample, Place before)
+    {
+        if (sample is not { Latitude: { } lat, Longitude: { } lon, HeadingTrueDeg: { } heading } || NearestPath(maps, lat, lon) is not { } on) return false;
+        var askew = Askew(on, heading);
+        return askew <= AlongMaxDeg && (NearestPath(maps, lat, lon, before) is not { } old || Askew(old, heading) - askew >= BetterByDeg);
+    }
+
+    /// <summary>In degrees from the path's line, either way along it.</summary>
+    private static double Askew((AirportMap Map, TaxiPath Path) on, double heading)
+    {
+        TaxiPoint a = on.Map.Points[on.Path.Start], b = on.Map.Points[on.Path.End];
+        var run = Math.Atan2(b.EastM - a.EastM, b.NorthM - a.NorthM) * 180 / Math.PI;
+        return 90 - Math.Abs(90 - Math.Abs(Geo.TurnDeg(run, heading)));
+    }
+
+    private static Place? Taxiway(IReadOnlyList<AirportMap> maps, double lat, double lon) =>
+        NearestPath(maps, lat, lon) is { } on ? Named(on.Map, on.Path) : null;
+
+    private static Place Named(AirportMap map, TaxiPath path) =>
+        new(PlaceKind.Taxiway, PlaceName.Taxiway((uint)path.NameIndex < (uint)map.Names.Count ? map.Names[path.NameIndex] : null), map.Ident);
+
+    /// <param name="only">Null: of any taxiway.</param>
+    private static (AirportMap Map, TaxiPath Path)? NearestPath(IReadOnlyList<AirportMap> maps, double lat, double lon, Place? only = null)
     {
         (AirportMap Map, TaxiPath Path)? best = null;
         var least = double.MaxValue;
@@ -90,12 +120,10 @@ public static class PlaceFinder
                 var path = map.Paths[i];
                 if (path.Type is not (1 or 4 or 5) || (uint)path.Start >= (uint)points.Count || (uint)path.End >= (uint)points.Count) continue;
                 var off = OffLine(east, north, points[path.Start], points[path.End]);
-                if (off <= path.WidthM / 2 && off < least) (best, least) = ((map, path), off);
+                if (off <= path.WidthM / 2 && off < least && (only is null || Named(map, path) == only)) (best, least) = ((map, path), off);
             }
         }
-        if (best is not { } b) return null;
-        var name = (uint)b.Path.NameIndex < (uint)b.Map.Names.Count ? b.Map.Names[b.Path.NameIndex] : null;
-        return new(PlaceKind.Taxiway, PlaceName.Taxiway(name), b.Map.Ident);
+        return best;
     }
 
     private static bool Reaches(AirportMap map, double lat, double lon, out double metres)

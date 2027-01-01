@@ -1,3 +1,25 @@
+  // Notices the airline wants read before its site goes on, as seen on 1 January 2027: the sentence, on any page, or the list the site sends
+  // the pilot to instead of the page asked for. They are the pilot's to read: nothing is pressed or followed while they stand.
+  var must = (function () {
+    var plain = function (text) { return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+    var says = function (el) { return plain(el.textContent).indexOf('you have some unread must read notices') >= 0; };
+    var shown = function (el) { return el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden'; };
+    var some = function (list, test) { return Array.prototype.some.call(list, test); };
+    // Judged at the innermost element that holds the sentence: one that is hidden says nothing.
+    var said = !!document.body && says(document.body) && some(document.body.querySelectorAll('*'), function (el) { return says(el) && !some(el.children, says) && shown(el); });
+    var listed = /^\/phoenix\/notams\/?$/.test(location.pathname) && (said || !signIn());
+    if (!said && !listed) return undefined;
+    var rows = Array.prototype.filter.call(document.querySelectorAll('tr.notam-must-read'), shown).length;
+    // With a next page there may be more of them.
+    var more = some(document.querySelectorAll('a, button'), function (el) {
+      return (/\bnext\b/.test(el.getAttribute('rel') || '') || /^next( page)?$/.test(plain(el.getAttribute('aria-label') || el.textContent))) && !el.disabled && shown(el);
+    });
+    return { said: said, listed: listed, unread: rows && !more ? rows : null, marked: rows > 0 };
+  })();
+  // Only a pilot who is signed in gets to see the sentence, whatever fields stand beside it.
+  if (must && must.said) signIn = function () { return false; };
+  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false, notices: true };
+
   // The jumpseat. It clicks the "Jumpseat" button of the route list, the box's airport picker, the one option that begins with the
   // asked code and the one Submit, and nothing else. That option alone also gets the mouse going down and up before its click: the
   // list takes an airport then. The code comes as data and is compared as a whole.
@@ -214,5 +236,6 @@
     known: j.known && j.submits.length === 1, at: cut(j.at), chosen: cut(chosen()), search: !!search,
     loading: !!box && lines(box, []).concat(list ? lines(list, []) : []).some(function (t) { return /^(loading|searching)\b/i.test(t); }),
     options: options.length, matches: matching().length, mark: options.length + ':' + hash,
-    messages: messages(), arrived: cut(arrived()), menu: cut(menu()), same: same(), changed: airlineChanged()
+    messages: messages(), arrived: cut(arrived()), menu: cut(menu()), same: same(), changed: airlineChanged(),
+    notices: must
   };

@@ -86,10 +86,13 @@ public sealed record AtisFound(bool Read, string? Letter, string? Was, string? T
 /// <summary>Picks the report for an airport: the ATIS, else the weather program's, else the sim where the aircraft stands.</summary>
 public static class AirportWeather
 {
-    /// <summary>A weather program writes its file anew every few minutes.</summary>
     /// <summary>What a weather program is called whose name is not known: its plugin is not there any more.</summary>
     public const string Unnamed = "the sim's weather program";
-    public static readonly TimeSpan SkyFresh = TimeSpan.FromMinutes(15);
+    /// <summary>
+    /// A weather program can take 15 minutes to write its file anew, and it is read twice a minute. The three on top are for a
+    /// file written late and for reads that met half of it.
+    /// </summary>
+    public static readonly TimeSpan SkyFresh = TimeSpan.FromMinutes(18);
     /// <summary>A report a little ahead of this PC's clock is still of now.</summary>
     private static readonly TimeSpan Ahead = TimeSpan.FromMinutes(15);
 

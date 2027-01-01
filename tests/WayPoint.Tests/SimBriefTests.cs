@@ -65,6 +65,7 @@ public sealed class SimBriefTests
         Assert.Equal(("900000002", "wp-test", "XEXA", "XEXB", "XEXC"), (p.RequestId, p.StaticId, p.Origin.Icao, p.Destination.Icao, p.Alternate));
         Assert.Equal(("XAMPLE1", "XTWN", 25000d, 120), (p.Callsign, p.AircraftIcao, p.InitialAltitudeFt, p.PaxCount));
         Assert.Equal(((double?)6500, (double?)6300, (double?)3400), (p.Fuel.RampKg, p.Fuel.TakeoffKg, p.Fuel.LandingKg));
+        Assert.Equal(2900, p.Fuel.TripKg);
         Assert.Equal((DateTimeOffset.Parse("2026-01-10T10:03:00Z"), 2100d), (p.Times.EstOut!.Value, p.Times.EnrouteSeconds!.Value));
         Assert.Equal(8, p.Fixes.Count);
         Assert.Equal((-35d, -25d), (p.Origin.Lat!.Value, p.Origin.Lon!.Value));

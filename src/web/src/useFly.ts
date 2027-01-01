@@ -341,6 +341,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     else if (press === 'signIn') signIn('vamsys').catch(refused);
     else if (press === 'open') listCalls.open?.().catch(refused);
     else if (press === 'window') lists.show();
+    else if (press === 'notices') lists.notices();
     else readEvents(true);
   };
   const waits = {

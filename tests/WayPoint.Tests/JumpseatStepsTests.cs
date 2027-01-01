@@ -278,6 +278,44 @@ public sealed class JumpseatStepsTests
         ToPress();
     }
 
+    private static readonly Uri NoticeList = new("https://airline.example/phoenix/notams"), OneNotice = new(NoticeList + "/12"), Home = new("https://airline.example/home");
+
+    private static JumpseatLook Notices(int? unread) => On(NoticeList) with { Notices = new(false, true, unread) };
+    private static readonly JumpseatLook Reading = On(OneNotice) with { Notices = new(false, false, null) { Reading = true } };
+
+    private void Waits(int? unread, JumpseatLook? look, Uri at)
+    {
+        Assert.IsType<JumpseatNext.Nothing>(For(600, look, at));
+        Assert.Equal((JumpseatAt.NoticesFirst, unread), (_steps.At, _steps.Notices));
+    }
+
+    [Fact]
+    public void Notices_before_the_jumpseat_are_waited_for_and_it_then_goes_on_to_one_press()
+    {
+        Acts("box", List);
+        Waits(2, Notices(2), NoticeList);
+        Waits(2, Reading, OneNotice);
+        Waits(2, null, OneNotice);
+        Assert.IsType<JumpseatNext.Reopen>(For(20, On(Home), Home));
+        // Sent back: the address alone tells it, and nothing more is opened.
+        Waits(null, Notices(null), NoticeList);
+        Waits(null, Reading, OneNotice);
+        ToPress();
+        Assert.Null(_steps.Notices);
+    }
+
+    [Fact]
+    public void Notices_after_the_press_are_only_looked_at_and_its_answer_is_waited_for_afresh()
+    {
+        ToPress();
+        Waits(1, Notices(1), NoticeList);
+        Waits(1, Reading, OneNotice);
+        Waits(1, null, OneNotice);
+        Assert.IsType<JumpseatNext.Nothing>(For(50, On(Home), Home));
+        Assert.Equal(JumpseatAt.Working, _steps.At);
+        Assert.Equal(new JumpseatNext.Answered(false, false, null), For(20, List));
+    }
+
     [Fact]
     public void One_sign_alone_is_no_proof_and_another_airport_none_at_all()
     {

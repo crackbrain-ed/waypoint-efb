@@ -3,7 +3,7 @@
 import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
-import { READ_AGAIN, SITE_UNREAD } from '../phrases.ts';
+import { READ_AGAIN, readThere, SITE_UNREAD } from '../phrases.ts';
 import type { JumpseatAt, ListsAt, Snapshot } from '../state.ts';
 import { knownTool, roleOf, withRole } from '../tools.ts';
 import { knowsWay } from '../viewModel.ts';
@@ -13,12 +13,12 @@ import { live } from '../wire/select.ts';
 import { activityOf, type ActivityMap } from './activity.ts';
 import type { StageButton } from './buttons.ts';
 import type { FormFly, FormLink } from './form.ts';
-import { foundCase, type FoundShown } from './found.ts';
+import { foundCase, noticesSay, type FoundShown } from './found.ts';
 import type { StageSentence } from './sentence.ts';
 import { parkedOff } from './parkedOff.ts';
 import type { SmallStep } from './step.ts';
 
-export type CaseId = 'unknownWay' | 'account' | 'signedOut' | 'asks' | 'jumpseat' | 'found' | 'otherPlan' | 'unsent' | 'jump' | 'stillConnected' | 'byHand';
+export type CaseId = 'unknownWay' | 'account' | 'signedOut' | 'asks' | 'notices' | 'jumpseat' | 'found' | 'otherPlan' | 'unsent' | 'jump' | 'stillConnected' | 'byHand';
 export interface BeforeCase {
   id: CaseId;
   /** Its row in the map of the values. */
@@ -52,13 +52,15 @@ const airlineOf = (f: FormFly): string => f.identity?.name ?? 'Your airline';
 export const ASKS: Partial<Record<ListsAt, string>> = { chooseAirline: '{airline} asks which airline.', robotCheck: '{airline} asks whether you are a person.' };
 /** What the airline's site asks now, for the flights or for the aircraft of one. */
 export const asksOf = (f: FormFly): string | null => ASKS[f.at] ?? (f.fleet && ASKS[f.fleet.at]) ?? null;
+/** The airline's site lists no flight before the pilot has read its notices. */
+export const noticesOf = (f: FormFly): boolean => f.at === 'noticesFirst' || f.fleet?.at === 'noticesFirst';
 export const signedOutOf = (f: FormFly): boolean => f.airlineOut || f.at === 'signedOut' || f.fleet?.at === 'signedOut';
 /** The airline can't be read at all before that time. A press on the flights alone can come too early where the aircraft and a jumpseat may still be read. */
 export const atLimit = (f: FormFly): boolean => !!f.waits.flights && (f.at === 'limited' || f.fleet?.at === 'limited');
 /** While a jumpseat has the airline's window the core refuses every reading. */
-const HAS_WINDOW: readonly (JumpseatAt | undefined)[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck'];
+const HAS_WINDOW: readonly (JumpseatAt | undefined)[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'];
 /** Reading the airline again can bring something: the pilot has nothing to do first, and the core would not refuse it. */
-export const readable = (s: Snapshot, f: FormFly): boolean => !signedOutOf(f) && !asksOf(f) && f.at !== 'notInUse' && !atLimit(f) && !HAS_WINDOW.includes(live.jumpseatAt(s));
+export const readable = (s: Snapshot, f: FormFly): boolean => !signedOutOf(f) && !asksOf(f) && !noticesOf(f) && f.at !== 'notInUse' && !atLimit(f) && !HAS_WINDOW.includes(live.jumpseatAt(s));
 /** The same for the flights, which also keep some of the turns for a booking. One reading under way serves. */
 export const flightsReadable = (s: Snapshot, f: FormFly): boolean => readable(s, f) && !f.waits.flights && f.at !== 'reading';
 /** One of the cases has this press, so nothing else offers it. */
@@ -201,6 +203,8 @@ export function casesOf(s: Snapshot, f: FormFly, pick: JumpseatPick, act: Activi
     const said = jumpseat?.holds ? live.jumpseat(s)?.at : null;
     if (f.listed && signedOut) add(said !== 'signedOut' && { id: 'signedOut', wire: 'pre.case.signedOut', holds: true, sentence: caution(say("You're signed out of {airline}.")), press: { press: 'fly.signIn', text: 'Sign in', icon: 'external', args: { airline: true } }, links: [] });
     else if (f.listed && asks) add(!(said && said in ASKS) && { id: 'asks', wire: 'pre.case.blocked', holds: true, sentence: { ...caution(say(asks), 'Answer it there. wayPoint goes on by itself.'), tone: 'turn', icon: 'hand', tag: 'Your turn' }, press: { press: 'fly.lists.show', text: 'Open the window', icon: 'external' }, links: [] });
+    // Once they are read the pilot presses Dispatch: nothing starts by itself.
+    else if (f.listed && noticesOf(f)) add(said !== 'noticesFirst' && { id: 'notices', wire: 'pre.case.blocked', holds: true, ...noticesSay(f.lists.view?.notices, `${readThere(f.lists.view?.notices)}, then press Dispatch.`), links: [] });
   }
   const plan = f.otherFlight && f.madePlan;
   if (plan && !account) {

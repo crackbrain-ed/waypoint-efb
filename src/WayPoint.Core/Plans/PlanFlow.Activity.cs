@@ -15,7 +15,7 @@ public sealed partial class PlanFlow
     /// <summary>Null for an ask wayPoint does nothing on, or not now.</summary>
     private AskActivity? ActivityOf(AskId id) => id switch
     {
-        AskId.MakePlan when _airline => Booking is { } step ? AskActivity.Of(step.At, Longest(step.At)) : null,
+        AskId.MakePlan when _airline => Booking is { } step ? AskActivity.Of(step.At, Longest(step.At)) with { Notices = step.Notices } : null,
         AskId.MakePlan => Making is { } step ? AskActivity.Of(step.At, Longest(step.At)) : null,
         AskId.SubmitFiling => Filing is { } step ? AskActivity.Of(step.At, Longest(step.At)) : null,
         AskId.Connect => Client?.ConnectAt is { } at ? AskActivity.Of(at, NetworkClient.ClientHandling.Longest(at)) : null,

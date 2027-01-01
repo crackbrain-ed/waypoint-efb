@@ -2,10 +2,15 @@
 // what stands still while the sim does, and whose names are in the sentences.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
+import { askQueue } from '../asks.ts';
+import { debriefText } from '../debrief.ts';
 import type { GroundPart, KeptPlace, PluginCatalogue, Snapshot, Value } from '../state.ts';
 import { silence } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
+import { goes } from '../testing/goingViews.ts';
+import { load, loadDebrief } from '../testing/snapshots.ts';
 import { around, inPounds, stageViews } from '../testing/stageViews.ts';
+import { ticketView } from '../ticket.ts';
 import { learn } from '../tools.ts';
 import { crowds, drawnOf, HIT, layoutOf, lifted, viewOf } from '../ui/line/geometry.ts';
 import { interruptedOf, lastStage } from './interrupted.ts';
@@ -640,6 +645,25 @@ test('a plan made in pounds reads as it was written, and the unit goes with the 
   stand.flight!.plan = null;
   Object.assign(stand.flight!.loading!, { fuelPlanKg: null, fuelNowKg: 5355 });
   assert.equal(told(stand, 'std.fuel')[0], '5,350 kg');
+});
+
+test('trip fuel is one figure, the one the plan states, and is never worked out from the others', () => {
+  const trips = (s: Snapshot) => { const m = stageModel(s, here); assert.ok(m.built); return [...m.list.rows, ...m.values.flatMap((v) => v.more.rows), ...Object.values(m.stops).flatMap((l) => l.rows)].filter((r) => r.label === 'Trip fuel').map((r) => r.text); };
+  for (const view of ['stand', 'taxiIn'] as const) {
+    const s = stageViews.stages[view]()[0];
+    for (const [states, figure] of [[2750, '2,750 kg'], [null, null]] as const) {
+      s.flight!.plan!.tripFuelKg = states;
+      const all = trips(s);
+      assert.ok(figure ? all.length > 0 && all.every((t) => t === figure) : all.length === 0, `${view}: ${all}`);
+    }
+  }
+  const ticket = (states: number | null) => { const s = load('plan-differs'); s.flight!.plan!.tripFuelKg = states; return ticketView(s, askQueue(s, null), null).open.values.find((v) => v.key === 'blockFuel')!.plan; };
+  assert.deepEqual([ticket(2750), ticket(null)], ['Trip 2,750 kg', undefined], 'the ticket');
+  assert.deepEqual(trips(goes('back', 'vatsim-taxi-in')), [], 'the trip that is flown is not the one of the plan');
+  const d = loadDebrief('example-plan'), of = () => debriefText(d).fuel.planned.find((p) => p.name === 'Trip fuel')!.value;
+  assert.equal(of(), '2,900 kg');
+  d.plan!.fuel.burnKg = null;
+  assert.equal(of(), null);
 });
 
 test('the line has the stand it leaves at one end and On blocks at the other, and every timed gate keeps its place', () => {

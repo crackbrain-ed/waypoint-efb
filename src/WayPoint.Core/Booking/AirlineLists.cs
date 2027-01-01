@@ -18,7 +18,7 @@ public sealed record FleetRow(string Registration, string? TypeName, bool Booked
 /// <summary>What names one row of the list.</summary>
 public sealed record RowKey(string To, string? Callsign, string? Departs);
 
-public enum ListsAt { None, Reading, Ready, SignedOut, ChooseAirline, RobotCheck, Unreadable, NoAnswer, NoWindow, Limited, NotInUse }
+public enum ListsAt { None, Reading, Ready, SignedOut, ChooseAirline, RobotCheck, Unreadable, NoAnswer, NoWindow, Limited, NotInUse, NoticesFirst }
 
 public sealed record FormFigures(string? Passengers, string? Level, string? Alternate);
 
@@ -76,6 +76,9 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     /// <summary>How long that still is.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? LimitSeconds { get; init; }
+    /// <summary>With <see cref="ListsAt.NoticesFirst"/>: how many the pilot has to read at the airline; null when that is not known.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? Notices { get; init; }
     /// <summary>With <see cref="ListsAt.NotInUse"/>: the airline's plugin does not work, and why.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Off { get; init; }
@@ -83,7 +86,7 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     /// <summary>What was read stays, with its time; nothing of it is read again while the plugin is off.</summary>
     public AirlineListsView With(string? off) => off is null ? this : this with
     {
-        At = ListsAt.NotInUse, Limit = null, LimitSeconds = null, Off = off, Fleet = Fleet is { At: not (ListsAt.None or ListsAt.Ready) } fleet ? fleet with { At = ListsAt.NotInUse } : Fleet,
+        At = ListsAt.NotInUse, Notices = null, Limit = null, LimitSeconds = null, Off = off, Fleet = Fleet is { At: not (ListsAt.None or ListsAt.Ready) } fleet ? fleet with { At = ListsAt.NotInUse } : Fleet,
     };
 }
 
@@ -96,6 +99,8 @@ public abstract record ListNext
     public sealed record OpenBooking : ListNext;
     /// <summary>The flights are read: the choice page is looked at once, for the pilot's airlines.</summary>
     public sealed record OpenChoice : ListNext;
+    /// <summary>Notices stand before the flights, and the choice page was looked at.</summary>
+    public sealed record ChoiceSeen : ListNext;
     /// <summary>All is read: the window goes.</summary>
     public sealed record Done : ListNext;
 }
@@ -172,7 +177,8 @@ public static class AirlineCommand
 /// flight's aircraft: the pages until its row, its Dispatch link, the form's aircraft list. Nothing else is pressed.
 /// </summary>
 /// <param name="cardsWanted">Asked once the flights are read: whether the choice page is looked at for the pilot's airlines.</param>
-public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, string? from = null, Func<bool>? cardsWanted = null)
+/// <param name="noCards">Asked where notices stand before the flights: no airlines are held, and the pilot does not see the window.</param>
+public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, string? from = null, Func<bool>? cardsWanted = null, Func<bool>? noCards = null)
 {
     private static readonly ListNext Wait = new ListNext.Nothing();
 
@@ -208,6 +214,8 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     public bool Cut { get; private set; }
     public IReadOnlyList<AirlineAircraft> Aircraft { get; private set; } = [];
     public string? From { get; private set; }
+    /// <summary>With NoticesFirst: how many, when it was read.</summary>
+    public int? Notices { get; private set; }
     public FormFigures? Figures { get; private set; }
     public bool BookingOpen { get; private set; }
     public string? ListName { get; private set; }
@@ -219,8 +227,10 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     /// <summary>The flights are all read; only the open booking's page is still looked at, since then.</summary>
     private DateTimeOffset? _bookingSince;
     private bool _choiceAsked;
+    /// <summary>The choice page is looked at because notices stand before the flights.</summary>
+    public bool Blocked { get; private set; }
     private int? _changedDocument;
-    public bool Listed => _bookingSince is not null || _choiceSince is not null;
+    public bool Listed => _bookingSince is not null || (_choiceSince is not null && !Blocked);
 
     // The pilot's button may open the list again: what was asked for in the document before is then asked for once more.
     public void Again() => _again = true;
@@ -241,12 +251,12 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         {
             _loadingSince ??= now;
             (_same, _robotSince) = (null, null);
-            if (now - _loadingSince >= limits.Load) At = ListsAt.NoAnswer;
+            if (now - _loadingSince >= limits.Load && At != ListsAt.NoticesFirst) At = ListsAt.NoAnswer;
             return Wait;
         }
         _loadingSince = null;
         var seen = string.Join('\n', document, look.Origin, look.Path, look.Mark, look.ListRead, look.More, look.From,
-            look.Offered, string.Join('|', look.Aircraft));
+            look.Notices, look.Offered, string.Join('|', look.Aircraft));
         if (seen != _same) (_same, _sameSince) = (seen, now);
         var still = now - _sameSince;
 
@@ -264,12 +274,27 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         }
         _robotSince = null;
         var kind = look.Page;
-        if (kind == AirlinePage.Choice)
+        if (kind == AirlinePage.Choice && !(Blocked && document == _choiceDocument))
         {
             _chose = true;
             At = ListsAt.ChooseAirline;
             return Wait;
         }
+        // After a sign-in the pilot may have opened the notices themselves: then only the sentence counts, and the route list is asked for below.
+        if (look.Rows.Count == 0 && look.Notices is { } notices && (notices.Reading || notices.InTheWay(!_signedOut && !_chose)))
+        {
+            if (still < limits.Settled) return Wait;
+            if (!notices.Reading) Notices = notices.Unread;
+            if (!_choiceAsked && !notices.Reading && noCards?.Invoke() == true)
+            {
+                (Blocked, _choiceAsked, _choiceSince, _choiceDocument) = (true, true, now, document);
+                return new ListNext.OpenChoice();
+            }
+            At = ListsAt.NoticesFirst;
+            return Wait;
+        }
+        // The pilot reads them: until the flights are there nothing is opened.
+        if (At == ListsAt.NoticesFirst && kind != AirlinePage.Flights) return Wait;
         if (kind == AirlinePage.Flights)
         {
             (_signedOut, _chose) = (false, false);
@@ -358,13 +383,21 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         if (look is null || !look.Ready || address is null || look.Path != address.AbsolutePath || document == _choiceDocument)
             return late ? Chosen(null, "notShown") : Wait;
         if (look.Page == AirlinePage.Choice)
-            return look.Airlines is { } cards ? Chosen(cards, null) : Chosen(null, look.AirlinesWhy ?? "notShown");
+            return look.Airlines is { } cards ? Chosen(cards, null, document) : Chosen(null, look.AirlinesWhy ?? "notShown", document);
         // Another page than the choice: the site went on without showing it.
         return look.SignIn || look.Robot ? late ? Chosen(null, "notShown") : Wait : Chosen(null, "notShown");
     }
 
-    private ListNext Chosen(IReadOnlyList<AirlineCard>? cards, string? why)
+    /// <summary>The choice page can't be opened now.</summary>
+    public void NoChoice() => Chosen(null, null);
+
+    private ListNext Chosen(IReadOnlyList<AirlineCard>? cards, string? why, int document = 0)
     {
+        if (Blocked)
+        {
+            (Cards, CardsWhy, At, _choiceSince, _choiceDocument) = (cards, why, ListsAt.NoticesFirst, null, document);
+            return new ListNext.ChoiceSeen();
+        }
         (Cards, CardsWhy, At) = (cards, why, ListsAt.Ready);
         return new ListNext.Done();
     }
@@ -385,7 +418,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         (Cut, From, BookingOpen, ListName, BookedFrom, BookedTo, BookedPlan, BookedAt) = (false, null, false, null, null, null, null, null);
         (_bookingSince, _choiceSince, _choiceAsked, _turnedFrom, _same, _sized, _signedOut, _chose) = (null, null, false, null, null, false, false, false);
         (_opened, _dispatched, Aircraft, Figures) = (false, false, [], null);
-        (Cards, CardsWhy, ChangedElsewhere, At) = (null, null, true, ListsAt.Reading);
+        (Cards, CardsWhy, ChangedElsewhere, Blocked, At) = (null, null, true, false, ListsAt.Reading);
         return new ListNext.Reopen();
     }
 

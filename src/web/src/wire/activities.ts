@@ -67,7 +67,7 @@ export const activities = {
     ],
     // Without a plan yet the booking is made all the same: Plan waits for it.
     done: ['booked', 'noPlanYet'],
-    yours: ['yours', 'signedOut', 'chooseAirline', 'robotCheck'],
+    yours: ['yours', 'signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'],
     failed: ['noFlight', 'severalFlights', 'listUnread', 'noAircraft', 'severalAircraft', 'noTimeZone', 'dayUnclear', 'differs', 'missing', 'notReady', 'refused', 'noButton', 'pageChanged', 'noAnswer',
       'notRecorded', 'notPressed', 'cantTell'],
     stopped: ['closed', 'noRuntime', 'limited', 'moved', 'elsewhere', 'otherAirline'],
@@ -79,7 +79,7 @@ export const activities = {
   'act.jumpseat': {
     does: 'Move by jumpseat', under: 'Book', state: 'jumpseat',
     steps: [{ name: "Jumpseat at the airline's site", at: ['working'] }, { name: 'Read where the airline has you', at: ['reading'] }],
-    done: ['done', 'alreadyThere'], yours: ['signedOut', 'chooseAirline', 'robotCheck'],
+    done: ['done', 'alreadyThere'], yours: ['signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'],
     failed: ['noAnswer', 'notDone', 'refused', 'unknown', 'noAirport', 'notOffered', 'several', 'noButton', 'unknownPage', 'notLoaded', 'notSaved', 'notPressed'],
     stopped: ['otherAirline', 'openedAnew', 'elsewhere', 'bookingOpen', 'limited', 'noWindow'],
     reads: ['live.jumpseat', 'live.jumpseatAt'], asks: ['jumpseat'], moves: { dots: 'Book' },
@@ -149,7 +149,7 @@ export const activities = {
   },
 
   'act.lists': {
-    does: "Read the airline's lists", under: 'the control', state: 'lists', steps: [{ name: 'Read', at: ['reading'] }], done: ['ready'], yours: ['signedOut', 'chooseAirline', 'robotCheck'],
+    does: "Read the airline's lists", under: 'the control', state: 'lists', steps: [{ name: 'Read', at: ['reading'] }], done: ['ready'], yours: ['signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'],
     failed: ['unreadable', 'noAnswer'], stopped: ['noWindow', 'limited'], aside: ['none', 'notInUse'], reads: ['lists.at'], moves: 'the ring on the control',
   },
   'act.sessions': {

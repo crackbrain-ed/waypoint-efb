@@ -695,6 +695,7 @@ manifest
 manual
 many
 map
+marked
 match
 matched
 matches
@@ -767,6 +768,7 @@ not
 note
 nothing
 notice
+notices
 notification
 notifications
 notlate

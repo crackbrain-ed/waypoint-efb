@@ -8,7 +8,7 @@ import {
 import type { PcPage } from '../onThePc.ts';
 import type { ScreenStage } from '../flightScreen.ts';
 import { SITE } from '../oldNames.ts';
-import { READ_AGAIN } from '../phrases.ts';
+import { noticesFirst, OPEN_NOTICES, READ_AGAIN } from '../phrases.ts';
 import type { AirlineLists, Snapshot } from '../state.ts';
 import { ticketShown } from '../ticket.ts';
 import { withRole } from '../tools.ts';
@@ -177,7 +177,7 @@ export interface EventsSay { text: string; reads: boolean; links: EventsLink[] }
 
 const links: Record<EventsPress, { text: string; press: string }> = {
   connect: { text: 'Connect {airline}', press: 'plg.toAccount' }, flows: { text: 'Open Flows', press: 'plg.toFlows' }, read: { text: 'Read now', press: 'fly.events.read.airline' }, again: { text: READ_AGAIN, press: 'fly.events.read.airline' },
-  signIn: { text: 'Sign in', press: 'fly.signIn' }, open: { text: 'Open {airline}', press: 'fly.airline.open' }, window: { text: 'Open the window', press: 'fly.lists.show' },
+  signIn: { text: 'Sign in', press: 'fly.signIn' }, open: { text: 'Open {airline}', press: 'fly.airline.open' }, window: { text: 'Open the window', press: 'fly.lists.show' }, notices: { text: OPEN_NOTICES, press: 'fly.notices' },
 };
 const linkFor = (does: EventsPress): EventsLink => ({ does, ...links[does], text: say(links[does].text), ...(does === 'connect' && { plugin: withRole('airline') }) });
 const says = (text: string, more: Partial<EventsState> = {}) => (): EventsState => ({ words: say(text), presses: [], ...more });
@@ -189,13 +189,14 @@ const airlineWords = (): EventsWords => ({
     ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
     signedOut: says("You're signed out of {airline}.", { presses: ['signIn'] }),
     unreadable: says("{airline}'s events were not read.", { presses: ['again', 'open'] }),
+    noticesFirst: (_, notices) => ({ words: say(noticesFirst(notices)), presses: ['notices'] }),
     noAnswer: says("{airline} didn't answer.", { presses: ['again'] }),
     noWindow: says("wayPoint can't open its own window on this PC. Your airline's events are not read.", { presses: ['open'] }),
     limited: says('Not read yet.', { presses: ['read'] }),
     chooseAirline: says('{airline} asks which airline.', { presses: ['window'] }),
     robotCheck: says('{airline} asks whether you are a person.', { presses: ['window'] }),
     notInUse: says("Your airline's plugin is not working.", { presses: ['open'] }),
-  } satisfies Record<EventsAt, (name: string | null) => EventsState>,
+  } satisfies Record<EventsAt, (name: string | null, notices?: number | null) => EventsState>,
   connect: say("Connect {airline} to see your airline's events."), flows: say("wayPoint reads your airline's events once Book for me in {airline} is on."), after: say('{airline} is read again after this flight.'),
 });
 
@@ -225,6 +226,8 @@ export interface EventsTold {
   connected: boolean; reads: boolean;
   /** A flight is open: nothing is read from the airline. */
   flightOpen: boolean; signedIn: boolean; refused: { airline: string | null; network: string | null }; waits: { airline: string | null; network: string | null }; networkReading: boolean;
+  /** How many notices the airline wants read first; absent when not known. */
+  notices?: number | null;
   /** Every event of the network, not only those at the pilot's airports. */
   all: boolean;
   /** The airport that was pressed. */
@@ -266,11 +269,11 @@ function airlinePart(told: EventsTold): EventsPart {
   const { s, view, airline, reads, flightOpen, waits } = told, at = read.airlineReadAt(view), w = airlineWords(), rows = own(told).map((e) => rowOf(e, told)), part = { title: airline ?? words.own, rows, none: null, more: null };
   if (isOff(s, 'airline')) return { ...part, read: readAt(at, view.now), again: null, beside: null, state: off('airline') };
   const failed = read.airlineAt(view) === 'notInUse';
-  const said = airlineState({ view, name: airline, connected: told.connected, reads, flightOpen, signedIn: told.signedIn, refused: told.refused.airline, waits: waits.airline }, w);
+  const said = airlineState({ view, name: airline, connected: told.connected, reads, flightOpen, signedIn: told.signedIn, refused: told.refused.airline, waits: waits.airline, notices: told.notices }, w);
   const state: EventsSay | null = !said || (said.reads && told.silent) ? null : { text: said.words, reads: !!said.reads, links: said.presses.filter((p) => !waits.airline || (p !== 'read' && p !== 'again')).map(linkFor) };
   const working = !!at && read.airlineAt(view) === 'reading' && !told.silent, wait = at ? (flightOpen ? w.after : waits.airline) : null;
   // One press reads again: where the state has it already, it does not stand twice, and signed out nothing can be read.
-  const again = !at || !told.connected || !reads || flightOpen || failed || working || wait || state?.links.some((l) => ['again', 'read', 'signIn'].includes(l.does)) ? null : linkFor('again');
+  const again = !at || !told.connected || !reads || flightOpen || failed || working || wait || state?.links.some((l) => ['again', 'read', 'signIn', 'notices'].includes(l.does)) ? null : linkFor('again');
   return { ...part, read: readAt(at, view.now), again, beside: working && !flightOpen ? { text: w.states.reading(airline).words, reads: true } : wait && told.connected && reads ? { text: wait, reads: false } : null, state };
 }
 

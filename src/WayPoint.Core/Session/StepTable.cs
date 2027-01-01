@@ -145,6 +145,7 @@ public static class StepTable
         Row(it, new(Waiting, StepOn.SignIn) { Outs = atSignIn }, BookingAt.SignedOut);
         Row(it, new(Waiting, StepOn.AirlineChoice) { Outs = outs }, BookingAt.ChooseAirline);
         Row(it, new(Waiting, StepOn.SecurityCheck) { Outs = outs }, BookingAt.RobotCheck);
+        Row(it, new(Waiting, StepOn.Notices) { Outs = [NotThisTime] }, BookingAt.NoticesFirst);
         Row(it, new(Waiting, StepOn.SiteLimit) { Outs = outs }, BookingAt.Limited);
         Needs(it, outs,
             (StepCase.NotBegun, StepWhy.NotBegun), (BookingAt.Yours, StepWhy.Yours), (BookingAt.BookingOpen, StepWhy.OtherBookingOpen),

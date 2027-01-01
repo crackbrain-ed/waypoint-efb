@@ -49,7 +49,7 @@ public static class OpenAsks
     private static int OfFlight(Snapshot s)
     {
         if (s.Flight is not { } f) return 0;
-        var jumpseat = s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck ? 1 : 0;
+        var jumpseat = s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck or JumpseatAt.NoticesFirst ? 1 : 0;
         var away = AwayAsks.Contains(f.Away?.Step ?? "") ? 1 : 0;
         return jumpseat + away + f.Status switch
         {

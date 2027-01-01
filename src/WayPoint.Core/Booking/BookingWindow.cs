@@ -393,7 +393,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
                 var said = await form.SaidAsync(running.Stop.Token);
                 var airline = PageSaid.Airline(said);
                 if (airline == "unread") Note(running, "airline not checked");
-                running.Steps.PressMade(PageSaid.Done(said), clock.GetUtcNow(), recorded, airline == "other");
+                running.Steps.PressMade(PageSaid.Done(said), clock.GetUtcNow(), recorded, airline == "other", notices: PageSaid.Notices(said));
                 if (running.Steps.Step.NotMade is not null) SayNotMade(false);
                 break;
             case Went.TakenBack:
@@ -459,6 +459,8 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
                 running.Shown = false;
                 running.Window?.Hide();
             }
+            if ((step.At == BookingAt.NoticesFirst) != (running.Told?.At == BookingAt.NoticesFirst))
+                running.Window?.Name(step.At == BookingAt.NoticesFirst ? PageTitles.Notices(running.Source.Place!.Name) : null);
             running.Told = step;
             running.Job.Told.Step(step);
         }

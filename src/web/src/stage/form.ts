@@ -9,7 +9,7 @@ import {
   callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
   type Fields,
 } from '../startFields.ts';
-import { READ_AGAIN, SITE_UNREAD, UNANSWERED } from '../phrases.ts';
+import { noticesCount, READ_AGAIN, SITE_UNREAD, UNANSWERED } from '../phrases.ts';
 import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
 import { flyLines } from '../tips.ts';
 import { withRole, type Role } from '../tools.ts';
@@ -18,7 +18,7 @@ import { formatNumber, formatTime } from '../wire/format.ts';
 import { calledFor, nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { ActivityMap } from './activity.ts';
-import { asksOf, atLimit, casesOf, flightsReadable, offers, readable, signedOutOf, jumpseatRow, jumpseatStep, type BeforeCase, type CaseId, type JumpseatPick, type JumpseatStep } from './beforeCases.ts';
+import { asksOf, atLimit, casesOf, flightsReadable, noticesOf, offers, readable, signedOutOf, jumpseatRow, jumpseatStep, type BeforeCase, type CaseId, type JumpseatPick, type JumpseatStep } from './beforeCases.ts';
 import { plainly, siteOf } from './events.ts';
 import type { FoundShown } from './found.ts';
 import type { StageSentence } from './sentence.ts';
@@ -148,7 +148,7 @@ const flownSays = ({ times: n, last }: FlownRoute) => (n === 1 ? `flown once, ${
 
 function wayBox({ s, fly: f }: FormTold, unknown: boolean): FormBox {
   const { list: airlines, working } = airlineSays(f.identity), here = f.leaves, n = f.lists.view?.flights.length ?? 0;
-  const leave = listRead(f) && here && n ? `${f.lists.view!.cut ? 'over ' : ''}${n} ${n === 1 ? 'flight' : 'flights'} from ${here}` : here ? `has you at ${here}` : undefined;
+  const leave = f.at === 'noticesFirst' ? `${noticesCount(f.lists.view?.notices)} to read` : listRead(f) && here && n ? `${f.lists.view!.cut ? 'over ' : ''}${n} ${n === 1 ? 'flight' : 'flights'} from ${here}` : here ? `has you at ${here}` : undefined;
   const none = (role: 'airline' | 'planner') => (f.accounts[role] ? undefined : 'not set up');
   const own: FormOption[] = airlines && !f.busy ? airlines.filter((a) => a.current || !f.openBooking).map((a) => ({ id: a.current ? 'airline' : `airline-${a.id}`, text: a.name, second: say('{airline}'), icon: icons.airline, note: a.current ? leave : undefined }))
     : [{ id: 'airline', text: airlineOf(f), second: say('{airline}'), icon: icons.airline, note: none('airline') ?? leave }];
@@ -161,7 +161,7 @@ function wayBox({ s, fly: f }: FormTold, unknown: boolean): FormBox {
   // The box has room for a short name beside the way. A longer one would be cut, and it stands under its stop on the line.
   const second = f.kind === 'free' || [...app].length > 24 ? undefined : app;
   return {
-    id: 'way', label: 'Fly with', press: 'fly.pick.way', wire: 'pre.how', notes: 'pre.how.note', icon: icons[f.kind], value: unknown ? undefined : { id: f.kind, text, second }, placeholder: 'Choose', options: all,
+    id: 'way', label: 'Fly with', press: 'fly.pick.way', wire: 'pre.how', notes: 'pre.how.note', icon: icons[f.kind], value: unknown || (f.kind === 'airline' && !own.some((o) => o.id === 'airline')) ? undefined : { id: f.kind, text, second }, placeholder: 'Choose', options: all,
     explain: airlines ? say('Another airline is changed in every {airline} window you have open.') : tip(s, 'Decides who books and where the plan comes from.'), ...(working && { disabled: true }),
   };
 }
@@ -214,7 +214,7 @@ function endedOf(f: FormFly): string | null {
 }
 
 /** What the pilot does first, before the airline can be read. The page asks for it, so a box only says that it comes after that. */
-const comesAfter = (f: FormFly): string | null => (signedOutOf(f) ? 'They come once you are signed in.' : asksOf(f) ? say('They come after your answer in {airline}.') : null);
+const comesAfter = (f: FormFly): string | null => (signedOutOf(f) ? 'They come once you are signed in.' : asksOf(f) ? say('They come after your answer in {airline}.') : noticesOf(f) ? 'They come once the NOTAMs are read.' : null);
 /** Why no flight is listed, while the list was not read. */
 const unreadOf = (f: FormFly): string => f.waits.flights ?? comesAfter(f) ?? (f.silent || f.at === 'notInUse' ? endedOf(f) : null) ?? stateOf(f.at);
 /** Why the aircraft of the chosen flight are not there. What stands under the boxes of the flights is not said again. */
@@ -408,11 +408,11 @@ function jumpBox({ s, fly: f, jumpseat, place }: FormTold): FormBox | null {
 const partOf = (id: string): string => `${nameOf(id)} is off.`;
 
 /** How a switch of the airline ended, in today's words. One that did not come about is a failure, or waits for the pilot. */
-function switchOf(f: FormFly): { text: string; tone: 'plain' | 'working' | 'failed' | 'caution'; window: boolean } | null {
+function switchOf(f: FormFly): { text: string; tone: 'plain' | 'working' | 'failed' | 'caution'; window: boolean; /** Too long to stand under another sentence. */ alone: boolean } | null {
   const { words: said, window, working } = airlineSays(f.identity), at = f.identity?.switch?.at;
   if (!said) return null;
   const failed = at && ['notPressed', 'noAnswer', 'unreadable', 'notConfirmed', 'notListed'].includes(at), asks = at ? ['signedOut', 'chooseInWindow', 'bookingOpen', 'bookingUnknown'].includes(at) : window;
-  return { text: words(said), tone: working ? 'working' : failed ? 'failed' : asks ? 'caution' : 'plain', window };
+  return { text: words(said), tone: working ? 'working' : failed ? 'failed' : asks ? 'caution' : 'plain', window, alone: at === 'done' && !!f.identity?.switch?.bookingNotLooked };
 }
 
 /** A case that is not in front: under the boxes, with all its presses. */
@@ -450,13 +450,13 @@ export function formOf(told: FormTold): Form {
     : unknown?.why === 'short' ? plain('Type all four letters, or leave it empty.')
     : unknown ? notFound(unknown.code, unknown.why === 'none')
       // The line of the place stands under it. What became of a switch takes its room.
-      : greets ? plain(greeting(name), turn ? undefined : tip(s, flyLines[f.kind]))
+      : greets ? plain(greeting(name), turn && !turn.alone ? undefined : tip(s, flyLines[f.kind]))
         : f.same ? caution(say('From and To are the same airport. {planner} needs two.'))
           : missing ? plain(asks(f)[missing])
             : f.airline && f.from.length < 4 ? { tone: 'working', icon: null, text: "Waiting for the flight's departure airport" }
               : lost ? null : all;
   // What became of a switch leads where it went wrong, and stands under a plain sentence else. Where neither is there it has a line of its own.
-  const joined = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ') || undefined, leads = !ours && bad && !lead, under = !ours && !bad && !lead && step?.tone === 'plain';
+  const joined = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(' ') || undefined, leads = !ours && bad && !lead, under = !turn?.alone && !ours && !bad && !lead && step?.tone === 'plain';
   const sentence: StageSentence | null = ours ?? (leads ? { tone: turn!.tone as 'failed' | 'caution', icon: turn!.tone === 'failed' ? 'failed' : 'needs-you', text: turn!.text, ...(step && { second: joined(step === all ? !f.disabled && 'You can still press Dispatch.' : step.text, step.second) }) }
     : under && turn ? plain(step.text, joined(turn.text, step.second)) : step);
   const outSaid = f.identity?.switch?.at === 'signedOut' && cases.some((c) => c.id === 'signedOut' || (c.id === 'jumpseat' && live.jumpseatAt(s) === 'signedOut') || (c.id === 'found' && (live.found(s)?.rows[0]?.case === 'signedOut' || live.found(s)?.places.some((p) => p.why === 'signedOut'))));
