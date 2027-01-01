@@ -22,9 +22,19 @@ public sealed record AirportWeatherView(
     [JsonIgnore]
     public string? Program { get; init; }
 
-    /// <summary>It is a report that was given, not the sim's own values.</summary>
+    /// <summary>No source gives one as new any more: it is shown with a mark, and nothing is worked out or told from it as from one of now.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Old { get; init; }
+
+    private bool Reported => Source is not (null or "sim");
+    /// <summary>It is a report that a source gives now, not the sim's own values.</summary>
     [JsonIgnore]
-    public bool Given => Source is not (null or "sim");
+    public bool Given => Reported && !Old;
+
+    public AirportWeatherView AsOld() => this with { Old = true, Was = null, Differs = null };
+
+    /// <summary>Another source made it earlier. What one source gives after another is its newer one, whatever time it names.</summary>
+    public bool IsBefore(AirportWeatherView? other) => other is { At: { } then } && At < then && Source != other.Source;
 
     /// <summary>The wind's part across the runway, as the arrival's brief says it; left out where the brief would have none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -47,7 +57,7 @@ public sealed record AirportWeatherView(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LandingForecast? AtLanding { get; init; }
 
-    public AirportWeatherView On(string? runway) => Given && Report is { } report && RunwayWind.Of(report, runway) is { } wind
+    public AirportWeatherView On(string? runway) => Reported && Report is { } report && RunwayWind.Of(report, runway) is { } wind
         ? this with { AcrossKt = wind.AcrossKt, AcrossGustKt = wind.AcrossGustKt, AcrossSide = wind.Side } : this;
 }
 

@@ -45986,9 +45986,10 @@
     {
      "end": "from",
      "icao": "XEXA",
-     "word": null,
-     "icon": null,
-     "age": "report of 09:50Z",
+     "word": "light rain",
+     "icon": "weather-rain",
+     "age": "09:50Z",
+     "ageSaid": "Old report of",
      "none": null,
      "forecast": null,
      "cells": [
@@ -46128,9 +46129,10 @@
     {
      "end": "to",
      "icao": "XEXB",
-     "word": null,
-     "icon": null,
-     "age": "report of 09:50Z",
+     "word": "light rain showers",
+     "icon": "weather-rain",
+     "age": "09:50Z",
+     "ageSaid": "Old report of",
      "none": null,
      "forecast": null,
      "cells": [

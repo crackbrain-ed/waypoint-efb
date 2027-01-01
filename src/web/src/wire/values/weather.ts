@@ -8,8 +8,8 @@ const NONE = { sign: 'No weather report' } as const;
 
 export const weather = {
   'wx.name': { shows: 'Airport code and name', reads: ['live.weatherIcao', 'airports.name'], page: "the draft's airports, before a flight", shape: ['airports.airportLine'], missing: { says: 'the code only' }, pace: 'once' },
-  'wx.brief': { shows: 'Wind, runway, visibility, cloud and QNH, with icons and words', reads: ['live.weatherFrom', 'live.weatherTo', 'live.weatherReport', 'live.weatherWhy', 'live.brief'], shape: ['stage/foot.ts', 'stage/footList.ts'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s' },
-  'wx.metar': { shows: 'The original text', reads: ['live.weatherText'], shape: ['text'], missing: NONE, stale: { says: 'its age beside the name' }, pace: '15 s' },
+  'wx.brief': { shows: 'Wind, runway, visibility, cloud and QNH, with icons and words', reads: ['live.weatherFrom', 'live.weatherTo', 'live.weatherReport', 'live.weatherWhy', 'live.brief'], shape: ['stage/foot.ts', 'stage/footList.ts'], missing: NONE, stale: { says: 'a clock and its time beside the name' }, pace: '15 s' },
+  'wx.metar': { shows: 'The original text', reads: ['live.weatherText'], shape: ['text'], missing: NONE, stale: { says: 'a clock and its time beside the name' }, pace: '15 s' },
   'wx.source': { shows: 'Source and age', reads: ['live.weatherSource', 'live.weatherAt', 'live.weatherReadAt', 'live.weatherLetter'], shape: ['stage/weather.ts', 'wire/names.ts', 'wire/format.ts'], missing: 'hide', pace: '15 s' },
   'wx.differs': { shows: 'The sim differs from the report', reads: ['live.weatherDiffers'], shape: ['weatherWords.differsWords'], missing: 'hide', pace: '15 s' },
   'wx.light.dep': {

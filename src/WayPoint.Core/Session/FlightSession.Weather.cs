@@ -12,6 +12,8 @@ namespace WayPoint.Core.Session;
 public sealed partial class FlightSession
 {
     private FlownWeather? _sky;
+    /// <summary>The last weather of each airport in this flight, by its end: the two can have an ATIS each. In memory only.</summary>
+    private (string Flight, Dictionary<(string Icao, bool Departing), AirportWeatherView> Last) _lastWeather = ("", []);
 
     /// <summary>Whether the sim's weather program runs; null when that can't be told or there is none.</summary>
     private bool? WeatherRuns => WeatherProgram is { } program ? Known(program.Id) : null;
@@ -117,7 +119,7 @@ public sealed partial class FlightSession
         var station = found?.Text is not { } text ? null
             : _atisStations.FirstOrDefault(a => a.For != AtisFor.Departure && a.Text == text && a.Airport.Equals(to, StringComparison.OrdinalIgnoreCase))?.Station;
         (_arrivalWatch ??= new(Alerts)).Look(to, station, found,
-            station is not null && WeatherOf(flight, now)?.Arrival is { Source: "atis" } arrival ? arrival.Report : null,
+            station is not null && WeatherOf(flight, now)?.Arrival is { Source: "atis", Given: true } arrival ? arrival.Report : null,
             _detector?.Stage, RaisesNothing(now), network.FreshFor, now);
     }
 
@@ -127,9 +129,19 @@ public sealed partial class FlightSession
         var (program, runs) = (WeatherProgram, WeatherRuns);
         // The sim tells the weather where the aircraft is: at the departure, while it stands or rolls there.
         var here = LoadedSample(now) is { OnGround: true } sample && AtDeparture(sample) ? sample : null;
-        return new(
-            AirportWeather.At(from, Network?.AtisText(from, true, now), program, _sky, runs, here, now, _lastSampleAt),
-            to is null ? null : AirportWeather.At(to, Network?.AtisText(to, false, now), program, _sky, runs, null, now));
+        if (_lastWeather.Flight != flight.Id) _lastWeather = (flight.Id, []);
+        var last = _lastWeather.Last;
+        return new(Newest(from, true), to is null ? null : Newest(to, false));
+
+        AirportWeatherView Newest(string icao, bool departing)
+        {
+            AirportWeatherView Read(AtisFound? atis) => AirportWeather.At(icao, atis, program, _sky, runs, departing ? here : null, now, _lastSampleAt);
+            var (view, before) = (Read(Network?.AtisText(icao, departing, now)), last.GetValueOrDefault((icao, departing)));
+            // The program's newer report does not give way to an older ATIS.
+            if (view.IsBefore(before) && Read(null) is { Given: true } other) view = other;
+            if (view.Report is null || view.IsBefore(before)) return (before ?? last.GetValueOrDefault((icao, !departing)))?.AsOld() ?? view;
+            return last[(icao, departing)] = view;
+        }
 
         // Without a plan nothing places the departure: the aircraft of a flight that has not moved stands there.
         bool AtDeparture(SimSample s) => Plan?.Picked is { } picked ? AtOrigin(picked, s) : flight.Stages.Count == 0 || flight.Stages.All(e => e.Stage is Stages.FlightStage.Prepare or Stages.FlightStage.TaxiOut);

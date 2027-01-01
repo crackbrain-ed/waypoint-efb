@@ -841,6 +841,8 @@ export interface WeatherTrend {
 export interface AirportWeather {
   icao: string; source: 'atis' | 'activeSky' | 'sim' | null; letter: string | null; was: string | null;
   at: string | null; readAt: string | null; report: WeatherReport | null;
+  /** No source gives a newer one: it is the last that was read. */
+  old?: boolean;
   /** The report's original words: text only. */
   text: string | null; why: string | null;
   differs: { windFromDeg: number | null; windKt: number | null; qnhHpa: number | null } | null;

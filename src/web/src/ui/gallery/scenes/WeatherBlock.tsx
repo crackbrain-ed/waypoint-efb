@@ -17,7 +17,7 @@ export default function Scene({ view = 'brief' }: { view?: string }) {
       <State name="Opens a list, and the sim differs"><Block of={RAIN} more={{ press: 'example', open: false, onPress: () => {} }} rows={['wind', 'visibility', 'qnh']} differs="The sim differs: 230° 6 kt, QNH 1009" /></State>
       <State name="Wind shear, as it was sent"><Block of={RAIN} mode="metar" caution="Wind shear reported: runway 34" /></State>
       <State name="Only an ATIS"><Block of={DRY} word={null} icon={undefined} metar={null} none="No weather report" atis="EXAMPLE CITY INFORMATION C, RUNWAY 07 IN USE" mode="metar" /></State>
-      <State name="An old report as it was sent"><Block of={RAIN} mode="metar" age="2 h old" /></State>
+      <State name="An old report as it was sent"><Block of={RAIN} mode="metar" age="08:50Z" ageSaid="Old report of" /></State>
     </div>
   );
   if (view === 'brief') return (
@@ -32,7 +32,7 @@ export default function Scene({ view = 'brief' }: { view?: string }) {
     <div className="g-states">
       <State name="A long name that opens a list"><Block of={RAIN} name="XEXB Example City International" more={{ press: 'example', open: false, onPress: () => {} }} /></State>
       <State name="As it was sent, a long one"><Block of={RAIN} mode="metar" metar={LONG} /></State>
-      <State name="An old report"><Block of={RAIN} word={null} icon={undefined} age="2 h old" source="Report of the sim" cells={RAIN.block.cells.filter((c) => !/atis/.test(c.key)).map((c) => ({ ...c, muted: undefined }))} /></State>
+      <State name="An old report"><Block of={RAIN} age="08:50Z" ageSaid="Old report of" source="Report of the sim" cells={RAIN.block.cells.filter((c) => !/atis/.test(c.key)).map((c) => ({ ...c, muted: undefined }))} /></State>
     </div>
   );
 }

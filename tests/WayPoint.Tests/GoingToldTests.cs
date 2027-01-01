@@ -71,14 +71,16 @@ public sealed partial class GoingTests
         if (back == "undo") Assert.Equal(CommandResult.Ok, Press(GoingPress.Undo, "XEXA"));
         else Fly(4, 90, -100);
         Assert.Null(Going);
-        NothingOfTheOther();
+        NothingOfTheOther(ownOld: true);
         Fly(0.2, 90, -100);
-        NothingOfTheOther();
+        NothingOfTheOther(ownOld: true);
         Assert.Equal((null, null), (KeptNow.Airport, KeptNow.Report));
 
-        void NothingOfTheOther()
+        // The booked airport's own last report is there again, as an old one: nothing is told from it.
+        void NothingOfTheOther(bool ownOld = false)
         {
-            Assert.Null(Flight(_t).Weather!.Arrival!.Report);
+            var arrival = Flight(_t).Weather!.Arrival!;
+            Assert.Equal((ownOld, ownOld ? "XEXB" : null), (arrival.Old, arrival.Text?[..4]));
             foreach (var word in new[] { "wind", "09:50" }) Assert.DoesNotContain(word, BriefNow, StringComparison.OrdinalIgnoreCase);
         }
     }

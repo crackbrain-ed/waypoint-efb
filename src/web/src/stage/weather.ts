@@ -29,7 +29,7 @@ export function mostly(r: WeatherReport): WeatherReport['clouds'][number] | null
 export const madeAt = (w: AirportWeather): string | null => [w.at, w.readAt].find((t) => t !== null && !Number.isNaN(Date.parse(t))) ?? null;
 export function isOld(w: AirportWeather, now: string): boolean {
   const at = madeAt(w);
-  return at === null || Date.parse(now) - Date.parse(at) > pictureFresh * 60000;
+  return !!w.old || at === null || Date.parse(now) - Date.parse(at) > pictureFresh * 60000;
 }
 
 /** The weather codes at the airport itself: what is nearby is in the words alone, and so is what nobody knows. */
