@@ -85,7 +85,7 @@ public abstract record ToastPress
 /// <summary>
 /// Which notifications the snapshots call for: an ask only the pilot can answer, a countdown before
 /// wayPoint acts by itself, the flight done once its report went out, and the flight's own alerts. Each is told once; it shows only with its switch on
-/// and the wayPoint window not in front, and goes again once it no longer holds, or when an emergency begins, which lets only a controller who calls through. The flight's own alerts are a toast on
+/// and the wayPoint window not in front (the warning before the disconnect after parking shows there too), and goes again once it no longer holds, or when an emergency begins, which lets only a controller who calls through. The flight's own alerts are a toast on
 /// every page of a window in front; on the lock screen they are not, so there the notification tells them. What is already there at the first
 /// look is never told: a restart says nothing old.
 /// </summary>
@@ -111,6 +111,8 @@ public sealed class ToastRules
     public IReadOnlyList<ToastChange> Look(Snapshot snapshot, NotificationSettings on, bool inFront, bool locked = false, PlaceFacts facts = default)
     {
         facts = facts with { OursInFront = inFront };
+        // Which page is in front is not known here, and no disconnect may come with its warning unseen.
+        Place PlaceOf(Toast t) => Places.Of(t.Kind, on.Where, t.Tag.StartsWith(Parked, StringComparison.Ordinal) ? facts with { OursInFront = false } : facts, locked);
         // Only a controller who calls is told, and what else shows goes. After it, what was not told yet and still holds is.
         var emergency = _looked && snapshot.Flight?.Emergency is not null;
         var now = Wanted(snapshot).Where(t => !emergency || t.Kind == ToastKind.AtcMessage).ToList();
@@ -148,7 +150,7 @@ public sealed class ToastRules
             if (toast.Changes)
             {
                 if (!_shown.Contains(toast.Tag) || !_told.Add($"{toast.Tag} changed")) continue;
-                if (Places.Of(toast.Kind, on.Where, facts, locked) is { Any: true } there) changes.Add(new ToastChange.Show(toast, there));
+                if (PlaceOf(toast) is { Any: true } there) changes.Add(new ToastChange.Show(toast, there));
                 else if (_shown.Remove(toast.Tag)) changes.Add(new ToastChange.Hide(toast.Tag));
                 continue;
             }
@@ -160,7 +162,7 @@ public sealed class ToastRules
             // It waits for the end of the critical phase. A countdown would go on unseen, so it never does.
             if (_looked && snapshot.Flight is { Quiet: true } && toast.Kind == ToastKind.NeedsYou && !_told.Contains(toast.Tag)) continue;
             if (!_told.Add(toast.Tag) || !_looked || _foundOpen.Contains(toast.Tag) || !Allowed(toast.Kind, on)) continue;
-            var place = Places.Of(toast.Kind, on.Where, facts, locked);
+            var place = PlaceOf(toast);
             if (!place.Any) continue;
             _shown.Add(toast.Tag);
             if (toast.Unproven) _unproven.Add(toast.Tag);

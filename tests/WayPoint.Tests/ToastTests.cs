@@ -439,13 +439,13 @@ public class ToastTests
         ParkedDisconnect = at is null && done is null ? null : new("example", "vPilot", s.Flight!.Values!.Callsign!.Value!) { At = at is { } a ? Support.At(a) : null, DoneAt = done is { } d ? Support.At(d) : null },
     } : null!;
 
-    /// <summary>A locked screen shows it, so it has no callsign. After it the same notification says what was done, without a sound.</summary>
+    /// <summary>It comes with wayPoint in front too: another page may be open there. A locked screen shows it, so it has no callsign. After it the same notification says what was done, without a sound.</summary>
     [Theory]
-    [InlineData(true), InlineData(false)]
-    public void The_warning_before_the_disconnect_is_told_once_and_changes_without_a_sound_when_it_is_done(bool held)
+    [InlineData(true, false), InlineData(false, false), InlineData(true, true), InlineData(false, true)]
+    public void The_warning_before_the_disconnect_is_told_once_and_changes_without_a_sound_when_it_is_done(bool held, bool front)
     {
         var (rules, sent) = Started(Parks(held: held));
-        void Look(Snapshot s, bool front = false) => Apply(rules.Look(s, AllOn, front), sent);
+        void Look(Snapshot s) => Apply(rules.Look(s, AllOn, front), sent);
         for (var i = 0; i < 3; i++) Look(Parks(at: 120 + i, held: held));
         var toast = Assert.Single(sent.Shown);
         Assert.Equal((ToastKind.Countdown, "Still connected", $"wayPoint disconnects vPilot at {Support.At(120).UtcDateTime:HH:mm}Z.", false), (toast.Kind, toast.Title, toast.Body, toast.Silent));
@@ -467,8 +467,8 @@ public class ToastTests
     {
         var (rules, sent) = Started(Quiet());
         void Look(Snapshot s, bool front = false) => Apply(rules.Look(s, AllOn, front), sent);
-        Look(Parks(at: 120));
-        Look(Quiet());
+        Look(Parks(at: 120), front: true);
+        Look(Quiet(), front: true);
         Assert.Equal((1, 1), (sent.Shown.Count, sent.Hidden.Count));
         // Nobody was told: what was done alone is no news.
         Look(Parks(done: 130));
@@ -476,9 +476,9 @@ public class ToastTests
         Look(Quiet());
         Look(Parks(at: 500));
         Assert.Equal(2, sent.Shown.Count);
-        // With the page in front the page says it, and the old words don't stay in Windows.
+        // The old words don't stay in Windows, whatever is in front by then.
         Look(Parks(done: 500), front: true);
-        Assert.Equal((2, 2), (sent.Shown.Count, sent.Hidden.Count));
+        Assert.Equal((3, 1, true), (sent.Shown.Count, sent.Hidden.Count, sent.Shown[2].Silent));
     }
 
     private static Snapshot Alerted(params FlightAlert[] alerts) => Quiet() is { } s ? s with { Flight = s.Flight! with { Alerts = alerts } } : null!;

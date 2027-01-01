@@ -192,6 +192,10 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
         Assert.Equal((CommandResult.StoreUnavailable, true), (_session.StayConnected(_id, _now), Warns));
         Assert.Equal(CommandResult.Ok, _session.StayConnected(_id, _now));
         Assert.Equal((null, _now), (Said, Kept.Ended!.StayedAt));
+        // Pressed again, on the phone or in the notification: the same answer, and nothing new in the file.
+        var stayed = _now;
+        Look(1, Nothing);
+        Assert.Equal((CommandResult.Ok, stayed), (_session.StayConnected(_id, _now), Kept.Ended!.StayedAt));
         Look(1200, Nothing);
         Restart();
         _session.Handle(new SimConnected(_now, "Example sim"));
