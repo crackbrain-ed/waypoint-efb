@@ -46,7 +46,7 @@ test('risk 5: On board, Fuel, Cargo and Runway are away exactly while it is aske
 test('risk a: each press goes out once with the booking that is shown, and what is refused goes with its question', async () => {
   for (const [s, press, path, body] of [
     [standing('gone'), 'dis.bookAgain', 'again', null], [standing('gone'), 'dis.withoutBooking', 'without', null], [standing('changed'), 'dis.withoutBooking', 'without', null],
-    [standing('changed'), 'dis.flyBooking', 'fly', { from: 'XEXA', to: 'XEXD' }], [standing('changed', { from: null, to: null }), 'dis.flyBooking', 'fly', { from: null, to: null }],
+    [standing('changed'), 'dis.flyBooking', 'fly', { from: 'XEXA', to: 'XEXD' }], [standing('changed', { from: null, to: null, sameAirports: true }), 'dis.flyBooking', 'fly', { from: null, to: null }],
   ] as const) {
     const { page, sent, end } = await openLine(s);
     for (let i = 0; i < 2; i++) { page.click(there(press)); await tick(); }
@@ -122,13 +122,48 @@ test('a countdown to connecting stays beside it and can be stopped', async () =>
 
 test('the sentences of a booking that is another one, and why a look told nothing', async () => {
   const says = async (s: Snapshot) => { const { end } = await openLine(s), text = said(); end(); return text; }, PLAN = 'Your plan is for XMP123, XEXA to XEXB.';
-  const other = await says(standing('changed')), same = await says(standing('changed', { from: null, to: null }));
+  const other = await says(standing('changed')), same = await says(standing('changed', { from: null, to: null, sameAirports: true }));
   assert.ok(other.includes('Your booking in vAMSYS is now XEXA to XEXD.') && other.includes(`${PLAN} Fly this booking takes its plan and files it.`) && other.includes('Go on without Pegasus'));
   assert.match(same, /vAMSYS now has a different booking for XEXA to XEXB\.\s*Your plan is for XMP123\. Fly this booking/);
   assert.ok((await says(standing('changed', { why: 'noAnswer' }))).includes(`vAMSYS didn't answer. ${PLAN}`));
   assert.ok((await says(standing('changed', { why: 'limited' }))).includes(`vAMSYS was not read again. ${PLAN}`));
   assert.ok((await says(standing('gone'))).includes('Book again: wayPoint looks once more, then books once. Without a booking, no report will be sent.'));
-  const unfiled = standing('changed');
-  unfiled.setup.fileForMe = false;
-  assert.ok(!(await says(unfiled)).includes('files it'), 'nothing is promised that wayPoint does not do');
+});
+
+test('airports that were not read are not named, and the link is the way on', async () => {
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    const { end } = await openLine(standing('changed', { from: null, to: null, presses: ['goOn'] }));
+    assert.match(said(), /vAMSYS now has a different booking\.\s*Your plan is for XMP123, XEXA to XEXB\./);
+    assert.doesNotMatch(said(), /Fly this booking/);
+    assert.deepEqual(presses(), ['dis.withoutBooking']);
+    end();
+  }
+});
+
+test('that it is filed stands there only where wayPoint files', async () => {
+  const unfiled: [string, (s: Snapshot) => void][] = [
+    ['filing is off', (s) => { s.setup.fileForMe = false; }], ['the plugin of the network is off', (s) => { s.plugins!.find((p) => p.id === 'vatsim')!.on = false; }], ['the flight is offline', (s) => { s.flight!.start!.scenario = 'vamsysOffline'; }],
+  ];
+  const promised: string[] = [];
+  for (const [what, change] of unfiled) {
+    const s = standing('changed');
+    change(s);
+    const { end } = await openLine(s);
+    if (!/Fly this booking takes its plan\.(?! and)/.test(said())) promised.push(what);
+    end();
+  }
+  assert.deepEqual(promised, []);
+});
+
+test('without the core nothing of it can be pressed', async () => {
+  for (const at of ['gone', 'changed'] as const) {
+    const s = standing(at), { page, sent, end } = await openLine(s), its = [at === 'gone' ? 'dis.bookAgain' : 'dis.flyBooking', 'dis.withoutBooking'];
+    page.update(s, true);
+    await tick();
+    for (const press of its) { assert.equal(there(press).disabled, true, press); page.click(there(press)); }
+    await tick();
+    assert.equal(sent.length, 0);
+    end();
+  }
 });

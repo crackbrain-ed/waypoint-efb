@@ -5,7 +5,7 @@ import type { BookingStanding, Snapshot } from '../state.ts';
 import { isOnline } from '../viewModel.ts';
 import { calledFor, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
-import type { AskPress } from './asks.ts';
+import { pluginOff, type AskPress } from './asks.ts';
 import { whyUnread } from './found.ts';
 import { withoutLabel } from './starting.ts';
 import type { StageStep } from './step.ts';
@@ -22,10 +22,10 @@ function gone(its: BookingStanding, again: boolean) {
 function changed(s: Snapshot, its: BookingStanding, flies: boolean) {
   const plan = live.plan(s) ?? live.start(s), route = plan?.from && plan.to ? `${plan.from} to ${plan.to}` : null, callsign = live.callsign(s)?.value ?? live.planCallsign(s);
   // Each pair of airports once: where the sentence has the plan's, the line under it has the callsign alone.
-  const moved = !!its.from && !!its.to, mine = moved ? [callsign, route].filter(Boolean).join(', ') : callsign;
-  const files = isOnline(live.start(s)?.scenario) && doneByWayPoint('submitFiling', live.switches(s));
+  const mine = its.sameAirports ? callsign : [callsign, route].filter(Boolean).join(', ');
+  const files = isOnline(live.start(s)?.scenario) && doneByWayPoint('submitFiling', live.switches(s)) && !pluginOff(s, 'file');
   return {
-    text: say(moved ? `Your booking in {airline} is now ${its.from} to ${its.to}.` : route ? `{airline} now has a different booking for ${route}.` : '{airline} now has a different booking.'),
+    text: say(its.from && its.to ? `Your booking in {airline} is now ${its.from} to ${its.to}.` : its.sameAirports && route ? `{airline} now has a different booking for ${route}.` : '{airline} now has a different booking.'),
     second: joined(looked(its), route && mine && `Your plan is for ${mine}.`, flies && (files ? 'Fly this booking takes its plan and files it.' : 'Fly this booking takes its plan.')),
   };
 }

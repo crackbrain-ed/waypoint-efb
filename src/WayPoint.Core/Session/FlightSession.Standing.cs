@@ -15,12 +15,15 @@ public enum StandingPress { BookAgain, FlyBooking, GoOn }
 
 /// <summary>Kept with the flight: a restart looks no second time and keeps the question.</summary>
 /// <param name="Why">With <see cref="BookingStands.NotKnown"/>; None: the reading can't be held against this flight. With a question: why the latest look left it, Ready where it did not.</param>
-/// <param name="From">With <see cref="BookingStands.Changed"/>: the airports booked now, null where they are still the flight's.</param>
+/// <param name="From">With <see cref="BookingStands.Changed"/>: the airports booked now, null where they are still the flight's or were not read.</param>
 public sealed record BookingStanding(IReadOnlyList<StandingLook> Made, BookingStands At = BookingStands.NotKnown, ListsAt Why = ListsAt.NoAnswer,
     DateTimeOffset? ReadAt = null, string? From = null, string? To = null, bool OtherNumber = false, bool GoesOn = false)
 {
     /// <summary>"Book again" was pressed, and no booking was seen since.</summary>
     public bool Again { get; init; }
+
+    /// <summary>With <see cref="BookingStands.Changed"/>: its airports were read and are the flight's. False without airports: they were not read.</summary>
+    public bool SameAirports { get; init; }
 
     /// <summary>With <see cref="BookingStands.Changed"/>: of the booking that was seen. In no view and in no log.</summary>
     public string? Number { get; init; }
@@ -30,6 +33,7 @@ public sealed record BookingStanding(IReadOnlyList<StandingLook> Made, BookingSt
 
 public sealed record BookingStandingView(BookingStands At, ListsAt? Why, DateTimeOffset? ReadAt, string? From, string? To, bool OtherNumber)
 {
+    public bool SameAirports { get; init; }
     /// <summary>The pilot is asked, and the tracker's start waits for the answer.</summary>
     public bool Asks { get; init; }
     /// <summary>"Fly this booking" was pressed: the look before it reads.</summary>
@@ -91,7 +95,7 @@ public sealed partial class FlightSession
         // A question that stands goes only with a look that answers it.
         var said = Judge(flight, before, seen);
         KeepStanding(flight, before.At is BookingStands.Gone or BookingStands.Changed && said.At == BookingStands.NotKnown ? before with { Why = said.Why } : said with { ReadAt = now }, now);
-        return flies && StandingAsks(flight) && said.At == BookingStands.Changed && (said.Number, said.From, said.To) == (before.Number, before.From, before.To);
+        return flies && StandingAsks(flight) && said.At == BookingStands.Changed && (said.Number, said.From, said.To, said.SameAirports) == (before.Number, before.From, before.To, before.SameAirports);
     }
 
     private BookingStanding Judge(StoredFlight flight, BookingStanding before, StandingSeen seen)
@@ -109,7 +113,7 @@ public sealed partial class FlightSession
         // The flight's own number with its airports proves the airline too, and so does the number that was shown.
         if (!seen.SamePilot && !(number == true && route == true) && !(before.Number is { } shown && shown == seen.Number)) return NotKnown(ListsAt.None);
         if (number == false || route == false)
-            return new(before.Made, BookingStands.Changed, ListsAt.Ready, From: route == true ? null : open.From, To: route == true ? null : open.To, OtherNumber: number == false) { Number = seen.Number };
+            return new(before.Made, BookingStands.Changed, ListsAt.Ready, From: route == true ? null : open.From, To: route == true ? null : open.To, OtherNumber: number == false) { Number = seen.Number, SameAirports = route == true };
         return number is null && route is null ? NotKnown(seen.NoTurn ? ListsAt.Limited : ListsAt.Unreadable) : new(before.Made, BookingStands.Stands);
     }
 
@@ -122,7 +126,7 @@ public sealed partial class FlightSession
         if (MayBookAgain(flight)) presses.Add(StandingPress.BookAgain);
         if (!looks && MayFlyBooking(flight, now)) presses.Add(StandingPress.FlyBooking);
         if (asks || BooksAgain(flight)) presses.Add(StandingPress.GoOn);
-        return new(said.At, said.Why == ListsAt.Ready || said.At == BookingStands.Stands ? null : said.Why, said.ReadAt, said.From, said.To, said.OtherNumber) { Asks = asks, Looks = looks, Presses = presses };
+        return new(said.At, said.Why == ListsAt.Ready || said.At == BookingStands.Stands ? null : said.Why, said.ReadAt, said.From, said.To, said.OtherNumber) { SameAirports = said.SameAirports, Asks = asks, Looks = looks, Presses = presses };
     }
 
     private bool MayBookAgain(StoredFlight flight) => StandingAsks(flight) && flight is { Active: false, State.Standing.At: BookingStands.Gone } && !ActsHeld && !_rowsUnread
@@ -150,7 +154,8 @@ public sealed partial class FlightSession
         return CommandResult.Ok;
     }
 
-    private bool MayFlyBooking(StoredFlight flight, DateTimeOffset now) => StandingAsks(flight) && flight.State.Standing!.At == BookingStands.Changed && !ActsHeld && !_rowsUnread && CanCancel(StateAt(now));
+    private bool MayFlyBooking(StoredFlight flight, DateTimeOffset now) => StandingAsks(flight)
+        && flight.State.Standing is { At: BookingStands.Changed } and ({ SameAirports: true } or { From: not null, To: not null }) && !ActsHeld && !_rowsUnread && CanCancel(StateAt(now));
 
     /// <summary>"Fly this booking": one look more, and only the booking that was shown is flown.</summary>
     public CommandResult FlyChanged(string id, (string? From, string? To) shown, DateTimeOffset now)

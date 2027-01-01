@@ -600,9 +600,9 @@ export interface FlightRow {
   today: boolean | null; scheduledAt: string | null;
 }
 export interface FleetRow { registration: string; typeName: string | null; bookedByAnother: boolean }
-/** The flight's booking, looked at once more as its tracker starts (WayPoint.Core/Session/FlightSession.Standing.cs). `from`, `to`: of another booking, where they are not the flight's. */
+/** The flight's booking, looked at once more as its tracker starts (WayPoint.Core/Session/FlightSession.Standing.cs). `from`, `to`: of another booking, where they are not the flight's; without them `sameAirports`, or they were not read. */
 export interface BookingStanding {
-  at: 'reading' | 'stands' | 'gone' | 'changed' | 'notKnown'; why?: ListsAt | null; readAt?: string | null; from?: string | null; to?: string | null; otherNumber: boolean;
+  at: 'reading' | 'stands' | 'gone' | 'changed' | 'notKnown'; why?: ListsAt | null; readAt?: string | null; from?: string | null; to?: string | null; otherNumber: boolean; sameAirports: boolean;
   /** The pilot is asked, and the tracker waits for the answer. */
   asks: boolean;
   /** "Fly this booking" was pressed, and the look before it runs. */

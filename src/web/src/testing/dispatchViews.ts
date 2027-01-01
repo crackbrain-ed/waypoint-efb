@@ -51,7 +51,7 @@ export function standing(at: BookingStanding['at'], more: Partial<BookingStandin
     f.network = network;
     f.asks = [...f.asks!, ...all!.filter((a) => a.id === 'submitFiling' || a.id === 'connect')];
   }
-  f.bookingStanding = { at, readAt: s.now, otherNumber: at === 'changed', asks, looks: false, presses: at === 'gone' ? ['bookAgain', 'goOn'] : at === 'changed' ? ['flyBooking', 'goOn'] : [], ...(at === 'changed' && { from: 'XEXA', to: 'XEXD' }), ...more };
+  f.bookingStanding = { at, readAt: s.now, otherNumber: at === 'changed', sameAirports: false, asks, looks: false, presses: at === 'gone' ? ['bookAgain', 'goOn'] : at === 'changed' ? ['flyBooking', 'goOn'] : [], ...(at === 'changed' && { from: 'XEXA', to: 'XEXD' }), ...more };
   return s;
 }
 export const dispatchViews = {
@@ -118,6 +118,6 @@ export const dispatchViews = {
   shear: () => { const s = after('vatsim-file-working', 6); s.flight!.weather!.departure!.report!.windShear = ['16']; return [s, false]; },
   // The booking is gone as the tracker starts, also where wayPoint does not book, or is another one: to another airport, to the same, and after the press that looks once more.
   bookGone: () => [standing('gone'), false], bookGoneOff: () => [standing('gone', { presses: ['goOn'] }), false], bookOther: () => [standing('changed'), false],
-  bookOtherSame: () => [standing('changed', { from: null, to: null, why: 'noAnswer' }), false], bookOtherLooks: () => [standing('changed', { looks: true, presses: ['goOn'] }), false],
+  bookOtherSame: () => [standing('changed', { from: null, to: null, sameAirports: true, why: 'noAnswer' }), false], bookOtherLooks: () => [standing('changed', { looks: true, presses: ['goOn'] }), false],
   asks: () => [load('vamsys-window-stopped'), false], byHand: () => [load('vamsys-book-offline'), false], lost: () => [after('vatsim-file-working', 6), true],
 } satisfies Record<string, () => [Snapshot, boolean, Modes?]>;
