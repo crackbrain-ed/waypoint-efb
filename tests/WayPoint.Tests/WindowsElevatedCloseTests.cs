@@ -321,17 +321,38 @@ public sealed class WindowsElevatedCloseTests
     [Fact]
     public async Task A_helper_still_running_keeps_the_ids_held_until_it_is_over()
     {
-        // A started program that does not end within the first wait: this test's own process, never the helper.
+        // A real program that runs until the test closes its input: never the helper.
         ProcessStartInfo? given = null;
+        StreamWriter? input = null;
+        var close = new WindowsElevatedClose(_ => Launch(info =>
+        {
+            given = info;
+            var runs = Process.Start(new ProcessStartInfo("cmd.exe", "/d /q") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true })!;
+            input = runs.StandardInput;
+            return runs;
+        }, TimeSpan.FromMilliseconds(50), TimeSpan.FromMinutes(2)), Gather, _ => false, null);
+        var handle = Handle(1);
+        try
+        {
+            Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(handle, 501, default));
+            Assert.EndsWith(@" 501:9:""\Device\Example\Tool.exe""", given!.Arguments);
+            handle.Dispose();
+            await Task.Delay(300);
+            Assert.False(handle.IsClosed);
+        }
+        finally { input?.Close(); }
+        await Until(() => handle.IsClosed);
+    }
+
+    [Fact]
+    public async Task A_helper_that_never_ends_lets_the_ids_go_after_the_longer_wait()
+    {
+        // This test's own process: it does not end while the test runs.
         var close = new WindowsElevatedClose(
-            _ => Launch(info => { given = info; return Process.GetCurrentProcess(); }, TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(800)),
-            Gather, _ => false, null);
+            _ => Launch(_ => Process.GetCurrentProcess(), TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(100)), Gather, _ => false, null);
         var handle = Handle(1);
         Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(handle, 501, default));
-        Assert.EndsWith(@" 501:9:""\Device\Example\Tool.exe""", given!.Arguments);
         handle.Dispose();
-        await Task.Delay(300);
-        Assert.False(handle.IsClosed);
         await Until(() => handle.IsClosed);
     }
 
