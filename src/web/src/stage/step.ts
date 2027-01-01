@@ -61,7 +61,7 @@ const promise = (at: string | null, line: string): string | null => (at === 'pre
 const BEGINS_MS = 60000;
 /** The ask is there a moment before wayPoint begins what it does by itself. That is no question. */
 const begins = (s: Snapshot, ask: PlanAsk, st: CoreStep | null, mine: boolean): boolean =>
-  mine && st?.why === 'notBegun' && !ask.window && !ask.activity && !ask.countdown && !ask.stalled && ask.anyway === undefined && live.planReadAt(s) !== 'failed' && Date.parse(live.now(s)) - Date.parse(st.since) < BEGINS_MS;
+  mine && !ask.back && st?.why === 'notBegun' && !ask.window && !ask.activity && !ask.countdown && !ask.stalled && ask.anyway === undefined && live.planReadAt(s) !== 'failed' && Date.parse(live.now(s)) - Date.parse(st.since) < BEGINS_MS;
 /** wayPoint does the step by itself, with the pilot's switches as they are. */
 const byItself = (s: Snapshot, ask: PlanAsk): boolean => (ask.id === 'makePlan' ? !!(isAirline(live.start(s)?.scenario) ? live.switches(s)?.bookForMe : live.switches(s)?.makePlan) : doneByWayPoint(ask.id, live.switches(s)));
 
@@ -99,7 +99,7 @@ function ofAsk(s: Snapshot, page: Page, item: { ask: PlanAsk }, flight: string):
   const unread = ask.id === 'makePlan' && !works && live.planReadAt(s) === 'failed' ? live.planRead(s)?.message ?? null : null, missing = !works && notThere(c) && (!unread || ask.line.includes(unread));
   // What the world has to do first is no question, and no button is filled for it.
   const waits = !works && !unread && !missing && kind === 'waits' && (ask.window === 'limited' || ask.window === 'waiting' || st?.on === 'feed' || (at === 'waiting' && !ask.line.startsWith(NEEDS))), holds = waits || soon || again, filled = holds ? null : main;
-  const said = askSays(c, row, main?.label), since = ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
+  const said = askSays(c, row, main?.label), since = ask.back?.looks ? ask.back.since : ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
   const counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
   const { text, second: more } = counts ? { text: counts } : twoLines(works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : missing ? said.text : unread ?? said.text), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
   const ahead = promise(at, ask.line), since2 = st && kind === 'waits' && (works || waits) && !counts ? waitText(st) : undefined, read = page.lost && readAtText(live.now(s));
@@ -123,7 +123,7 @@ function ofAsk(s: Snapshot, page: Page, item: { ask: PlanAsk }, flight: string):
   const stand = again && st?.try ? `try ${st.try}` : waits ? 'waits' : soon ? 'next' : null;
   return {
     key: ask.id, stop: row.stop, act, look: turn && stands === 'stopped' ? 'turn' : stands, sentence, activity: activity ?? (act ? { state: works ? 'work' : stands as 'turn' | 'failed' | 'stopped', steps: [], moves: 'nothing' } : null),
-    steps: works ? all : [],
+    steps: works && !ask.back?.looks ? all : [],
     filled, quiet, ways: [...(holds && main ? [main] : []), ...rest, ...offPress(s, row.stop, page.lost)].map((w) => (soon || st?.state === 'waiting' || again ? endsFiling(w) : w)), copies, ...((stands === 'failed' || stands === 'stopped') && !waits && { wrong: true as const }), ...(stand && { stand }),
   };
 }

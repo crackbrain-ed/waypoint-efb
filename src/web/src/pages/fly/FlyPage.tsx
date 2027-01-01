@@ -26,12 +26,14 @@ import { usePhone } from '../../ui/lib/phone.ts';
 import { useAround } from './airports.tsx';
 import { useDispatch } from './Dispatch.tsx';
 import { Answered } from './Going.tsx';
+import { useCameBack } from './useCameBack.ts';
 import { useFootEvents } from './footEvents.tsx';
 import { signWords } from './steps.ts';
 import { useLook } from './useLook.tsx';
 import { useWas } from './useWas.ts';
 
 function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawing: plain }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
+  useCameBack(told, place, actions);
   const was = useWas(told), drawing = useMemo(() => withWas(plain, was), [plain, was]);
   const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useLineDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
   const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, lost, drawing.stage, actions, phone && asks.waits), around = useAround({ told, lost, still, actions }, drawing, events.foot, was, (asks.questions?.length ?? 0) > 2), { nodes } = picture.model, moment = drawing.bare ? null : momentOf(told, drawing.stage, picture.model);

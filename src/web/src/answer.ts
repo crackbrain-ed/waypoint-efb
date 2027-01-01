@@ -324,6 +324,7 @@ export type PlanPost =
   // The booking is gone, or another one: booked once more, flown as it is shown, or gone on without.
   | { type: 'bookAgain' }
   | { type: 'withoutBooking' }
+  | { type: 'cameBack' }
   | { type: 'flyBooking'; from: string | null; to: string | null };
 
 /** Everything the pilot presses on a flight with a plan. */
@@ -335,6 +336,7 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'notBooked') return post<Snapshot>(`${flight}/booking/none`, { press: what.press });
   if (what.type === 'bookAgain') return post<Snapshot>(`${flight}/booking/again`);
   if (what.type === 'flyBooking') return post<Snapshot>(`${flight}/booking/fly`, { from: what.from, to: what.to });
+  if (what.type === 'cameBack') return post<Snapshot>(`${flight}/booking/back`);
   if (what.type === 'withoutBooking') return post<Snapshot>(`${flight}/booking/without`);
   if (what.type === 'filingOpen') return post<Snapshot>(`${flight}/filing/open`, what.site ? { site: true } : undefined);
   if (what.type === 'filingRead') return post<Snapshot>(`${flight}/filing/read`);

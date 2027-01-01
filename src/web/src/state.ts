@@ -390,6 +390,8 @@ export interface PlanAsk {
   /** A press may have booked and has no answer, so wayPoint only looks. `of` says whose it is: this flight's, an earlier flight's, or `note`
    * where wayPoint can't read whether there is one. `at` goes back with "No booking there", which may be said while `mayEnd` is true. */
   openPress?: { of: 'flight' | 'earlier' | 'note'; button: string; at: string | null; mayEnd: boolean };
+  /** On the booking ask, where coming back to wayPoint looks for the booking. `why`: what the latest look said: `ready`, no booking for this flight; `none`, the site is at another airline. */
+  back?: { looks: boolean; since: string | null; why: ListsAt | null; byHand: boolean };
   /** Booked, and the plan did not come by itself: the press that reads it is the one to make now. Left out when false. */
   reads?: boolean;
   /** The plan may be filed already: the ask does not offer to file it again. Left out when false. */
