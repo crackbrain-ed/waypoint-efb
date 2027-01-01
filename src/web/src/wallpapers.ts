@@ -8,9 +8,8 @@ import winterDawn from '../../../design-system/wallpapers/winter-dawn.svg';
 import springHills from '../../../design-system/wallpapers/spring-hills.svg';
 import summerCoast from '../../../design-system/wallpapers/summer-coast.svg';
 import autumnHills from '../../../design-system/wallpapers/autumn-hills.svg';
-import { fileText } from './answer.ts';
 import { place, resolve, sceneDataUrl, type Phase } from './wallpaperAircraft.ts';
-import { drawingText, sceneText, slots, types } from './wallpaperArt.ts';
+import { artOf, drawingText, sceneText, slots, types } from './wallpaperArt.ts';
 
 /** The pictures that ship with wayPoint, as the core names them: empty scenes, in the order of slots.json. */
 export const shippedWallpapers = [
@@ -26,16 +25,11 @@ export const shippedWallpapers = [
   { id: 'autumn-hills', name: 'Autumn hills', src: autumnHills },
 ];
 
-/** The scenes the tablet has read, as text. */
-const read = new Map<string, Promise<string>>();
-/** A scene's text out of the file that shows it. One that did not come is asked for again the next time. */
-function sceneFile(id: string): Promise<string> {
-  const had = read.get(id), src = shippedWallpapers.find((w) => w.id === id)?.src;
-  if (had) return had;
-  const now = (src ? fileText(src) : Promise.resolve(null)).then((text) => { if (text === null) throw new Error('not-loaded'); return text; });
-  read.set(id, now);
-  now.catch(() => { read.delete(id); });
-  return now;
+/** A scene's text out of the file that shows it. */
+async function sceneFile(id: string): Promise<string> {
+  const src = shippedWallpapers.find((w) => w.id === id)?.src;
+  if (!src) throw new Error('not-loaded');
+  return artOf(src);
 }
 
 export interface Composed { key: string; url: string }
