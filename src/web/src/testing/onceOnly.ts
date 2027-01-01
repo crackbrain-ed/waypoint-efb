@@ -33,6 +33,8 @@ const AWAY: Record<string, (a: AwayView, b: StageButton) => boolean> = {
 export function refused(s: Snapshot, b: StageButton): string | null {
   const f = s.flight, ask = f?.asks?.find((a) => a.id === b.args.ask);
   if (b.disabled) return null;
+  // The last flight's open report has presses of its own.
+  if (['fly.openTracker', 'fly.reportSent', 'fly.withoutReport'].includes(b.press) && b.args.flight && b.args.flight === s.unsentReportFlight) return null;
   if (b.args.flight !== undefined && b.args.flight !== f?.id) return 'is for another flight';
   if (b.press === 'away.leave') return f?.canStepAway && !f.away ? null : 'leaves where the core does not let go';
   if (Object.hasOwn(AWAY, b.press)) return f?.away && AWAY[b.press](f.away, b) ? null : `is not taken at the step ${f?.away?.step}`;

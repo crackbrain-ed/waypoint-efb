@@ -583,11 +583,11 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
     const under = aircraft && !faint && ax - long / 2 - MARK - 1 < x && x < ax + long / 2 + MARK + 1 && Math.abs(y - ay) < MARK * 2;
     // On the ground a taxi may stand on either side of the line, by the true width of its name: on a phone a pixel counts.
     const taxi = r < 4 && GROUND.includes(p.own ?? ''), k = taxi ? widthOf(n.label, 13) / 2 : half(n, p.words), last = lastLine(n, p.words), sign = under && (isGate(n) || n.state === 'at') ? wide(n.label) / 2 + BESIDE : 0, before = Math.max(k, sign);
-    // Beside an end of the line the words move in from the page's edge: over their mark, or as far as they need where the aircraft stands on it.
+    // Beside an end of the line the words move in from the page's edge: over their mark, or as far as they need where the aircraft stands on it. None are cut.
     const side = Math.max(v.edge ?? 0, EDGE), reach = sign ? Infinity : MARK, real = Math.max(widthOf(n.label, 13), widthOf(last, 13)) / 2;
     // Before the fade only a time that is longer than the name moves them in.
     const over = x + k + 2 - v.end, moves = TIMED.includes(n.id) && over > 0 && over <= MARK && x + wide(n.label) / 2 + 2 <= v.end;
-    const low = v.fadesIn ? x : Math.min(x + reach, side + Math.max(real, sign)), high = v.fadesOut ? x - (moves ? over : 0) : Math.max(x - reach, v.width - side - real);
+    const low = v.fadesIn ? x : Math.max(EDGE + real, Math.min(x + reach, side + Math.max(real, sign))), high = v.fadesOut ? x - (moves ? over : 0) : Math.min(v.width - EDGE - real, Math.max(x - reach, v.width - side - real));
     // The end of a leg keeps the room of the longest time, and its words stand on the edge whatever they are.
     const onEdge = leg && v.edge && (v.ends?.right && n.at === lastOf(p) ? v.width - v.edge - real : v.ends?.left && n.at === p.start ? v.edge + Math.max(real, sign) : null);
     const inside = onEdge || (x < low ? low : x > high ? high : x), dot = { stop: n, last, x, y, look: 'dot' as const, wordsX: inside, wordY: 0, timeY: 0, faint };

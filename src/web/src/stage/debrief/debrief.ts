@@ -183,7 +183,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   // A countdown has little time: its press stands beside its sentence, also where it is the only one.
   const beside = warns && !end ? several.map((q) => ({ ...q, presses: q.presses.map((p) => (p.kind === 'filled' ? { ...p, kind: 'quiet' as const } : p)) })) : several;
   const each = beside.map((q, i) => (i === beside.length - 1 && !ending ? { ...q, sentence: under(q.sentence) } : q)), questions = each.length > (counts || ending || open ? 0 : 1) ? each : null;
-  const besideRows: StageButtons = each.length && !ending ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;
+  const besideRows: StageButtons = own && each.length && !ending ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;
   const sentence = lost ? notAnswering(s, page) : ending ? under(ending.sentence) : questions ? null : wrong ? under(wrong) : now && under(now);
 
   const saved = own ? [row('deb.report', 'Flight', SAVED)] : [], corrected = reportSaid(d?.end), word = own ? corrected ? { figure: corrected === 'sent' ? 'Sent' : 'None', under: 'you said so', why: reportSeen(d!.end!) } : reportWord(s) : null;

@@ -44,9 +44,14 @@ function noFuel(s: Snapshot): Snapshot {
   Object.assign(s.flight!.place!, { planFuelHereKg: null });
   return s;
 }
+/** The tracker stopped in flight. */
+function trackerGone(s: Snapshot): Snapshot {
+  s.flight!.trackerGone = { since: new Date(Date.parse(s.now) - 120000).toISOString() };
+  return s;
+}
 /** `flight`: a cruise on the network. */
 export const missingViews = (flight: () => Snapshot) => ({
   nosim: (): [Snapshot, boolean] => [simOff(flight()), false], silent: (): [Snapshot, boolean] => [silence(flight()), false], hung: (): [Snapshot, boolean] => [hung(flight()), false], untold: (): [Snapshot, boolean] => [ambiguous(flight()), false],
   unsavedAway: (): [Snapshot, boolean] => [unsaved(at('away')), false], unsavedCalled: (): [Snapshot, boolean] => [unsaved(called(at('planWaits'))), false],
-  unsaved: (): [Snapshot, boolean] => [unsaved(flight()), false], nofuel: (): [Snapshot, boolean] => [noFuel(flight()), false],
+  unsaved: (): [Snapshot, boolean] => [unsaved(flight()), false], nofuel: (): [Snapshot, boolean] => [noFuel(flight()), false], trackerGone: (): [Snapshot, boolean] => [trackerGone(flight()), false],
 });

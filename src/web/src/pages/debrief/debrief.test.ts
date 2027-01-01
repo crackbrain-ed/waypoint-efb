@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { act, close, document, media, pageTools, source, window, type Page } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
-import { debriefViews, whole } from '../../testing/debriefViews.ts';
+import { debriefViews, unreadViews, whole } from '../../testing/debriefViews.ts';
 import { openLine, tick, until } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, twenty } from '../../testing/logbookViews.ts';
@@ -201,6 +201,14 @@ test("the pilot's own word stands in the list of the report; on a phone it asks 
     end();
   }
   media.phone = false;
+});
+
+test('on a phone the two presses beside an unread debrief share a row, so that the last step stays above the bar', async () => {
+  media.phone = true;
+  const { page, end } = await openDebrief(unreadViews['unread, report']()), row = page.all('.wl-app-shell__pair [data-press]').map((b) => b.textContent);
+  end();
+  media.phone = false;
+  assert.deepEqual(row, ['Fly on from here', 'Done']);
 });
 
 test('risk 6: a recent flight on the page before a flight opens the same page, and Back returns there', async () => {

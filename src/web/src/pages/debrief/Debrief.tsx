@@ -167,7 +167,7 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
           sentence: drawn && <div data-v="deb.say" ref={said} tabIndex={-1}>{drawn}</div>,
           asks: stand,
           values: <ValueGrid lead={lead && <LeadValue {...lead} />}>{props.filter((p) => !p.lead).map(({ lead: _, ...p }) => <Value key={p.wire} {...p} />)}</ValueGrid>,
-          actions: note ? !whole && hasPresses(note, phone) && <StepNote {...note} part="presses" /> : own ? pressed.length > 0 && pressed : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
+          actions: note ? !whole && hasPresses(note, phone) && <StepNote {...note} part="presses" /> : own ? pressed.length > 0 && (phone && pressed.length === 2 && questions?.some((q) => q.key === 'unread') ? <div className="wl-app-shell__pair">{pressed}</div> : pressed) : <Button kind="quiet" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>,
           moment,
           line: plane !== undefined && <Line model={{ ...picture.model, nodes: nodes.map((n) => ({ ...n, press: more.stop(n.id) })) }} label={picture.label} list={[...picture.list, ...around.said]} drawing={plane} still={still} moment={moment ?? { flight, stage: 'kept' }} look={legTo(nodes, more.at)}
             steps={top.steps && { under: hangs, words: stepWords, ...top.steps }} activity={top.moves}>{around.under}</Line>,

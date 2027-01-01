@@ -3,7 +3,7 @@ import Debrief from './debrief.tsx';
 
 /** The debrief from its head to its last row, in one picture: the other scene shows what a window holds. */
 export const views = ['done', 'cleared', 'first', 'unrecorded'];
-export const sizes: [number, number][] = [[1392, 4400], [390, 6500]];
+export const sizes: [number, number][] = [[1392, 4500], [390, 6500]];
 export const kept = sizes;
 export default function Whole({ view }: { view?: string }) { return <div className="g-whole"><Debrief view={view} /></div>; }
 /** Nothing of the rows is wider than the page, no word lies on another in a row, and none is cut off below. */
