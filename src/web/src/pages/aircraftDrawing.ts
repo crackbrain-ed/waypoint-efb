@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { drawingText, types } from '../wallpaperArt.ts';
-import { resolve } from '../wallpaperAircraft.ts';
+import { resolve, roomOf } from '../wallpaperAircraft.ts';
 import { Lost } from './Frame.tsx';
 
 const read = new Map<string, string>();
@@ -21,10 +21,5 @@ export function useAircraftDrawing(type: string | null, load: typeof drawingText
 /** The same for a line. In the tablet the line stands at once: until the drawing is there its room is empty, and where the file did not come the plain plane has the same room. */
 export function useLineDrawing(type: string | null, load?: typeof drawingText): string | null | undefined {
   const drawing = useAircraftDrawing(type, load);
-  return __TABLET__ && !drawing ? roomOf(type, drawing === undefined) : drawing;
-}
-/** A drawing as long as the type's own, with nothing in it: the line draws the plain plane for it, or nothing where it has an outline of one point. */
-export function roomOf(type: string | null, empty: boolean): string {
-  // The drawings are in units of 0.1 m, with 4 units beside them on each side.
-  return `<svg viewBox="0 0 ${resolve(type, types).length * 10 + 8} 1">${empty ? '<path d="M0 0"/>' : ''}</svg>`;
+  return __TABLET__ && !drawing ? roomOf(resolve(type, types), drawing === undefined) : drawing;
 }

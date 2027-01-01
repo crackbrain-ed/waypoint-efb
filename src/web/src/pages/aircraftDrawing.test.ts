@@ -5,7 +5,7 @@ import type { Types } from '../wallpaperAircraft.ts';
 import { act, close, createElement as h, createRoot, document, source } from '../testing/dom.ts';
 
 after(close);
-const { roomOf, useAircraftDrawing } = await source('/src/pages/aircraftDrawing.ts') as typeof import('./aircraftDrawing.ts');
+const { roomOf } = await source('/src/wallpaperAircraft.ts') as typeof import('../wallpaperAircraft.ts'), { useAircraftDrawing } = await source('/src/pages/aircraftDrawing.ts') as typeof import('./aircraftDrawing.ts');
 
 async function drawingOf(type: string | null, load?: (file: string) => Promise<string>) {
   const seen: (string | null | undefined)[] = [], place = document.createElement('div'), root = createRoot(place);
@@ -29,7 +29,7 @@ test('the room kept for a drawing makes its aircraft as long as the drawing does
   const folder = new URL('../../../../design-system/wallpapers/aircraft/', import.meta.url), { icao, aircraft } = JSON.parse(readFileSync(new URL('types.json', folder), 'utf8')) as Types;
   for (const [code, id] of Object.entries(icao)) {
     const own = unitsOf(readFileSync(new URL(aircraft[id].side.file, folder), 'utf8')), long = (units: number) => planeLength({ width: 1392 }, units);
-    assert.ok(own > 0 && Math.abs(long(unitsOf(roomOf(code, true))) - long(own)) < 0.5, code);
+    assert.ok(own > 0 && Math.abs(long(unitsOf(roomOf(aircraft[id], true))) - long(own)) < 0.5, code);
   }
 });
 
