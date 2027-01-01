@@ -14,6 +14,8 @@ public sealed record GroundView(GroundPart Part, DateTimeOffset? Since, GroundSo
 {
     /// <summary>In the taxi to the runway, how much of the way is behind, from 0 to 1. Put in for the page alone; null where nothing tells it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public double? Way { get; init; }
+    /// <summary>The runway the take-off begins on, read from the airport's map. Put in for the page alone; null while it is not near, not read or not sure.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Runway { get; init; }
 }
 
 /// <param name="Began">When the roll began; null when that was not seen.</param>

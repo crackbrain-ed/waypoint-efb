@@ -15,6 +15,8 @@ public sealed partial class FlightSession
     /// <summary>At the last sample; null when it was not read.</summary>
     private Place? _placeNow;
     private PlaceHold _placeHeld = PlaceHold.Empty;
+    /// <summary>The runway of the take-off ahead.</summary>
+    private PlaceHold _runwayAhead = PlaceHold.Empty;
     /// <summary>The take-off roll the aircraft is in: when it began and on which runway, as far as both are known.</summary>
     private (DateTimeOffset? Began, Place? Runway)? _roll;
     /// <summary>The highest since it was last read slow; null while that was not seen.</summary>
@@ -29,7 +31,7 @@ public sealed partial class FlightSession
     /// <summary>By then the way on the ground after a contact has told all it can.</summary>
     private static readonly TimeSpan LandingTold = TimeSpan.FromSeconds(15);
 
-    private void ForgetPlace() => (_maps, _placeNow, _placeHeld, _roll, _topKt, _rolledFrom, _rolledOn) = ([], null, PlaceHold.Empty, null, null, null, null);
+    private void ForgetPlace() => (_maps, _placeNow, _placeHeld, _runwayAhead, _roll, _topKt, _rolledFrom, _rolledOn) = ([], null, PlaceHold.Empty, PlaceHold.Empty, null, null, null, null);
 
     private void SeePlace(DateTimeOffset at, SimSample sample, bool usable)
     {
@@ -54,13 +56,13 @@ public sealed partial class FlightSession
         // Under an open question it stays as it was.
         if (flight.Status != FlightStatus.Open || _pause != 0) return;
         var ground = flight.State.Detector.Ground;
+        var from = Plan?.Picked?.Origin.Icao ?? flight.Start?.From;
+        _runwayAhead = RunwayAhead.Next(_runwayAhead, at, ground, _maps, from, _placeNow, sample);
         string? runway = null;
         double? left = null;
         if (ground is { Now.Part: GroundPart.TaxiOut, Rejected: null })
         {
-            var plan = Plan?.Picked;
-            var from = plan?.Origin.Icao ?? flight.Start?.From;
-            runway = RunwayOf(from is null || Network is not { } network ? [] : network.DepartureRunways(from, at), plan?.OriginRunway)?.Runway;
+            runway = RunwayOf(from is null || Network is not { } network ? [] : network.DepartureRunways(from, at), Plan?.Picked?.OriginRunway)?.Runway;
             left = TaxiWay.Left(_maps, Runways, from, runway, sample, _placeNow);
         }
         flight.State.Way = TaxiWay.Next(flight.State.Way, ground, runway, left);

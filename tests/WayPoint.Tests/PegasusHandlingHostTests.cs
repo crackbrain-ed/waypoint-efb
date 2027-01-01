@@ -292,6 +292,30 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal([TrackerStep.Complete, TrackerStep.Submit], on.Pressed);
     }
 
+    /// <summary>The pilot puts the flight away while a press in the tracker is not back.</summary>
+    [Fact]
+    public async Task An_update_waits_for_a_press_that_is_still_out_after_Done()
+    {
+        await using var run = await HandledRun.Start();
+        run.Window.Gate = new();
+        var flown = await run.Fly(() => run.Window.PressBegan.Task.IsCompleted);
+        UpdaterTests.FakeSource source = new();
+        await using var updater = await VPilotHostTests.Newer(run.Host, source);
+        await run.Host.Ok($"/api/flights/{flown.Id}/done", new { without = true });
+        // Past the time in which what a press came to may still show: only the press itself is left.
+        async Task Later()
+        {
+            run.Source.Hand.Advance(WayPoint.Core.Tracking.TrackerRules.TrackingWait + TimeSpan.FromSeconds(1));
+            await run.Host.Command((_, _) => true);
+        }
+        await Later();
+        Assert.Equal((true, WayPoint.Core.Updates.Updater.Result.FlightOpen), (run.Host.Latest.Flight!.Closed, updater.Install(() => { })));
+        run.Window.Gate.SetResult();
+        await run.Finish();
+        await Later();
+        Assert.Equal(WayPoint.Core.Updates.Updater.Result.Started, updater.Install(() => { }));
+    }
+
     [Fact]
     public async Task Off_in_mid_countdown_stops_the_calls()
     {

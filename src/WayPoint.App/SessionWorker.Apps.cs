@@ -15,6 +15,8 @@ public sealed partial class SessionWorker
     private readonly AppStarts _appStarts = new();
     /// <summary>Apps asked to close and not answered yet. Used on the session's channel only.</summary>
     private readonly HashSet<string> _busyApps = [];
+    /// <summary>Runs wayPoint started that were seen gone.</summary>
+    private readonly HashSet<AppRun> _ranOut = [];
 
     private async Task PollForApps()
     {
@@ -230,7 +232,9 @@ public sealed partial class SessionWorker
             view = tools.Count == 0 && view.Tools.Count > 0 ? null
                 : view with { Tools = tools, Administrator = administrators is { Count: > 0 } ? administrators : null };
         }
-        session.ClosingSeen(view, _closing.Over, _closing.Holds, view is { State: "asks" } ? _plans?.Setup.ToClose : null, _closing.Kept);
+        var kept = _closing.Kept;
+        if (kept?.Left.Any(l => l.App) == true) kept = kept with { Left = [.. kept.Left.Select(l => l.App ? l with { Run = _appStarts.Runs.GetValueOrDefault(l.Id) } : l)] };
+        session.ClosingSeen(view, _closing.Over, _closing.Holds, view is { State: "asks" } ? _plans?.Setup.ToClose : null, kept);
     }
 
     private async Task CloseApp(string id, AppRun run, int round)

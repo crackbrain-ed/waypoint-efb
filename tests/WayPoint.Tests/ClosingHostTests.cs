@@ -102,9 +102,13 @@ public sealed class ClosingHostTests
         await On(host);
         await Gone(host, tools);
         Assert.Equal("countdown", await State(host));
+        // No flight is there, and a restart now would leave them all open.
+        Assert.Equal((null, true), (host.Latest.Flight, host.Latest.FlightOpen));
         await Countdown(host, tools, 29);
         Assert.Empty(tools.Closer.Asked);
+        Assert.True(host.Latest.FlightOpen);
         await Countdown(host, tools, 1);
+        Assert.False(host.Latest.FlightOpen);
         Assert.Equal([ProgramId.ActiveSky, ProgramId.VPilot], tools.Closer.Asked.Select(a => a.Tool).Order());
         Assert.All(tools.Closer.Asked, a => Assert.EndsWith(Support.Programs.ProcessName(a.Tool) + ".exe", a.Executable));
         Assert.Null(await Closing(host));
@@ -302,6 +306,34 @@ public sealed class ClosingHostTests
         Assert.Contains(host.Log, line => line == "activeSky is left open: Declined.");
         // The round was told once, before its tools were asked.
         Assert.Equal([round], tools.Rounds);
+    }
+
+    [Fact]
+    public async Task A_program_left_open_is_still_named_after_Done_and_a_restart_and_not_asked_again()
+    {
+        using var folder = new TempFolder();
+        var (tools, source) = (new Tooling(), new PumpedSource());
+        tools.Closer.Answer = tool => tool == ProgramId.ActiveSky ? new(CloseResult.LeftOpen, LeftOpen.Declined) : new(CloseResult.Closed);
+        await using (var host = await Host.Start(source, folder: folder, closing: tools.Parts))
+        {
+            await host.SetUp();
+            await On(host);
+            var id = (await host.Ok("/api/flights", Calls.Free)).GetProperty("flight").GetProperty("id").GetString();
+            await AppsHostTests.Fly(host, source);
+            await Gone(host, tools);
+            await Countdown(host, tools);
+            Assert.Equal("left", await State(host));
+            await host.Ok($"/api/flights/{id}/done");
+            await host.PollClosing();
+        }
+        var asked = tools.Closer.Asked.Count;
+        PumpedSource later = new();
+        later.Hand.Advance(source.Hand.GetUtcNow() - later.Hand.GetUtcNow());
+        await using var again = await Host.Start(later, folder: folder, closing: tools.Parts);
+        await again.PollClosing();
+        await Countdown(again, tools);
+        var left = Assert.Single((await Closing(again))!.Value.GetProperty("tools").EnumerateArray());
+        Assert.Equal(("activeSky", "declined", asked), (left.GetProperty("id").GetString(), left.GetProperty("why").GetString(), tools.Closer.Asked.Count));
     }
 
     [Fact]

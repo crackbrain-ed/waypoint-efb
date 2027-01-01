@@ -1,7 +1,7 @@
 // wayPoint: its version, the report, the resets, and the pages about it.
 import { useContext, useState } from 'react';
 import { UNCHANGED } from '../../phrases.ts';
-import { resetKey, resetSays, resetTitle, VERSION_ROW, waypointRows, type ResetKind } from '../../stage/setWaypoint.ts';
+import { resetKey, resetSays, resetTitle, updateWaits, VERSION_ROW, waypointRows, type ResetKind } from '../../stage/setWaypoint.ts';
 import { ReportContext } from '../../useReport.ts';
 import { limitOf, useWait, type Wait } from '../../wait.ts';
 import { RowGroup } from '../../ui/form/RowGroup.tsx';
@@ -14,7 +14,7 @@ import { useAnswer, withFix } from './useAnswer.ts';
 
 export function Waypoint(group: GroupProps) {
   const { held, page: { actions: { press: send }, lost, told } } = group, where = whereOf(group), { open: report } = useContext(ReportContext);
-  const { view, why, read } = useAnswer(where === 'pc' && !lost ? (turn) => send('set.reset.read', { turn }) : null, held.run);
+  const { view, why, read } = useAnswer(where === 'pc' && !lost ? (turn) => send('set.reset.read', { turn }) : null, held.run, undefined, updateWaits(told) ?? '');
   const [early, setEarly] = useState<Wait | null>(null), waits = useWait(early);
   const [asks, setAsks] = useState<ResetKind | null>(null), [copy, setCopy] = useState(false), [word, setWord] = useState(''), [says, setSays] = useState<string | null>(null), [at, setAt] = useState<'asked' | 'sent' | 'restarting'>('asked');
 

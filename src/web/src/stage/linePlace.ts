@@ -34,7 +34,7 @@ export const TAXI_OUT = 1, TAXI_IN = 13.5;
 export type StopId = 'book' | 'plan' | 'file' | 'start' | 'connect';
 export interface LineNode {
   id: GateId | 'gateOut' | 'taxiOut' | 'taxiIn' | StopId | `rejected${number}` | `around${number}` | 'turn' | 'stand' | 'standBefore' | `left-${GateId}`; at: number; icon: string; label: string;
-  /** Under the label: that the gate was passed or not seen, the taxiway, or beside its time the stand. */
+  /** Under the label: that the gate was passed or not seen, the taxiway, the runway of the take-off, or beside its time the stand. */
   note: string | null;
   /** When, and whether that was seen, is an estimate or is the plan's. `passed`: that time of the plan has gone by, or the one of a gate before it. */
   time: { at: string; kind: 'seen' | 'estimate' | 'plan'; passed?: true } | null;
@@ -228,6 +228,7 @@ export function nodesOf(s: Snapshot, lost: boolean, at: number, stands = true, d
     { id: 'taxiOut', at: TAXI_OUT, icon: 'stage-taxi-out', label: 'Taxi out', above: false, note: way('taxiOut', 'from'), time: null, state: taxi(TAXI_OUT, 'to') },
     { id: 'taxiIn', at: TAXI_IN, icon: 'stage-taxi-in', label: 'Taxi in', above: false, note: way('taxiIn', 'to'), time: null, state: taxi(TAXI_IN, 'on') },
   );
+  if (!lost && ground?.runway) nodes.find((n) => n.id === 'to')!.note = ground.runway;
   // The band has the take-off ahead until the aircraft is in the air.
   if ((ground?.part === 'takeOffRoll' || ground?.part === 'linedUp' || (!ground && live.stage(s) === 'taxiOut')) && here === gateAt.to && stands) nodes.find((n) => n.id === 'to')!.state = 'at';
   return nodes.filter((n) => planned || n.state === 'done' || n.state === 'at').sort((a, b) => a.at - b.at);

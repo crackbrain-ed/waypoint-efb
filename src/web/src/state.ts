@@ -963,7 +963,7 @@ export interface AltimeterSetting {
 }
 
 /** The part of the ground the aircraft is in and what tells it (WayPoint.Core/Stages/GroundPart.cs). `since` is null when its beginning was not seen. */
-export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn' | 'linedUp' | 'takeOffRoll'; since: string | null; from: 'handling' | 'movement'; /** In the taxi to the runway, how much of the way to where the take-off begins is behind, 0 to 1; absent where nothing tells it. */ way?: number }
+export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn' | 'linedUp' | 'takeOffRoll'; since: string | null; from: 'handling' | 'movement'; /** In the taxi to the runway, how much of the way to where the take-off begins is behind, 0 to 1; absent where nothing tells it. */ way?: number; /** The runway the take-off begins on, as the sim names it; absent while it is not near, not read or not sure. */ runway?: string }
 
 /** Where on an airport the aircraft is (WayPoint.Core/Session/Snapshot.cs). `none`: on nothing the airport has. The name is the sim's own, null when it has none. */
 export interface AirportPlace { kind: 'none' | 'stand' | 'taxiway' | 'runway'; name: string | null; airport: string | null }
@@ -1270,6 +1270,8 @@ export interface Snapshot {
   parkedDisconnect?: { flightId: string; client: string; callsign: string; since?: string; at?: string; doneAt?: string };
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** No flight is open any more, and what ends the last one still runs; absent otherwise. */
+  finishing?: boolean;
   /** Newer versions of the pilot's apps; absent when there is none, and while a flight is open. */
   appUpdates?: AppUpdates;
   /** A backup that failed, or one to put in the place of a damaged flights file; absent when there is nothing to say. */

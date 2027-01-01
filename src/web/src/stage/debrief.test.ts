@@ -10,6 +10,7 @@ import { live } from '../wire/select.ts';
 import { askRows } from './asks.ts';
 import { belowOf } from './debrief/below.ts';
 import { debriefTop, type Asked } from './debrief/debrief.ts';
+import { doneIsThere } from './debrief/flight.ts';
 import { realOf } from './insights/flight.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
@@ -39,6 +40,18 @@ test('risk 1: every state of the report has its own words and steps', () => {
   assert.ok(steps(top(with_('pegasus-send', (s) => { s.flight!.steps = []; s.steps = []; })))!.every((x) => x.endsWith(': toCome')));
   assert.equal(top('pegasus-cant-tell').sentence!.text, asks(load('pegasus-cant-tell'), 'completePegasus').line, 'why it stopped is the word of the core');
   assert.match(top('pegasus-submit-countdown').questions![0].sentence.text, /^Sending your report in Pegasus in \d+ s\.$/);
+});
+
+test('a row elsewhere sends the pilot to "Done" exactly where the debrief has it', () => {
+  let there = 0, not = 0;
+  for (const [name, make] of Object.entries(debriefViews)) {
+    const { told, debrief, own } = make() as ReturnType<typeof debriefViews.done>;
+    if (!own) continue;
+    const has = Object.values(debriefTop(told, debrief, own, quiet)!.buttons).some((b) => b?.label === 'Done');
+    assert.equal(doneIsThere(told), has, name);
+    if (has) there++; else not++;
+  }
+  assert.ok(there && not);
 });
 
 test('after a restart in the middle of the end the plain line says so, and every step still comes before it', () => {

@@ -75,9 +75,10 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     }
 
     /// <summary>The pilot starts it: a run wayPoint did not start.</summary>
-    public AppRun Run(string path)
+    /// <param name="number">Windows gives the number of a program that ended to another one.</param>
+    public AppRun Run(string path, int? number = null)
     {
-        lock (_lock) return _running[path] = new(++_processes, _processes, path);
+        lock (_lock) return _running[path] = new(number ?? _processes + 1, ++_processes, path);
     }
 
     public void End(string path)

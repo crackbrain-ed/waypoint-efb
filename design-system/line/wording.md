@@ -63,7 +63,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "Sent. wayPoint checks that it is filed." **Not:** "wayPoint pressed Send and waits for VATSIM to show your flight plan. Nothing to press."
 - **Waiting** `waiting`: `Waiting for {what}.` then `Then {what follows}.` or `If none comes, {what to do, or that wayPoint says so}.`
   - Must: the thing waited for, by its name; how long when that is known; the step for the case that it does not come. Never "Loading", "Processing", three dots.
-  - Good: "Waiting for SimBrief's plan. If none comes, wayPoint says so here." **Not:** "wayPoint may have pressed Generate Flight."
+  - Good: "Waiting for SimBrief's plan. If none comes, wayPoint says so here." · "Press Done on Fly first." (the pilot's own press ends the wait) **Not:** "wayPoint may have pressed Generate Flight."
 - **Success** `success`: `{thing} {its new state or value}.` then `{what is left to do}.`
   - Must: the value in place of "Done". No praise, no "successfully". Nothing at all where a tick or a value shows it.
   - Good: "Back on VATSIM, plan attached." **Not:** "Done" as the state of a step that has a value

@@ -375,7 +375,14 @@ public sealed partial class FlightSession
     /// The end of wayPoint would cut something of a flight: one is open or interrupted, or completed and not done yet, or the client is
     /// still being disconnected for the last one. An old report on Start is none of these: it is kept over a restart.
     /// </summary>
-    public bool FlightUnderWay => !CanStart || (_flight is { } flight && OnStand(flight)) || _flownOff is not null;
+    public bool FlightUnderWay => HoldsOpen || _flownOff is not null;
+
+    private bool HoldsOpen => !CanStart || (_flight is { } flight && OnStand(flight));
+
+    private bool _endAtWork;
+
+    /// <summary>Whether the program still closes, sends or disconnects something.</summary>
+    public void EndAtWork(bool works) => _endAtWork = works;
 
     public CommandResult Start(StartRequest request, DateTimeOffset now) => Start(request, now, null);
 
@@ -1799,6 +1806,7 @@ public sealed partial class FlightSession
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = unsent?.Callsign, UnsentReportFlight = unsent?.FlightId, UnsentReportTracker = UnsentTracker(unsent)?.Id, UnsentReportElsewhere = unsent?.Elsewhere == true,
             UnsentReportCount = _unsent.Count > 1 ? _unsent.Count : null, UnsentReportAt = _unsent.Count > 1 ? unsent?.At : null, StillConnected = _stillConnected,
             ParkedDisconnect = ParkedDisconnectNow(), DisconnectComes = ParkedCounts, DisconnectGoes = ParkedGoes(now),
+            Finishing = !HoldsOpen && (_endAtWork || _flownOff is not null || ParkedCounts || ParkedGoes(now)),
             Steps = StepsNow(state, now), Found = FoundNow(now), Hand = _hand,
         };
     }
@@ -1950,7 +1958,7 @@ public sealed partial class FlightSession
             Messages = _messages.View(),
             OffSince = _off.View(quiet),
             Altimeter = _altimeter,
-            Ground = GroundOf(flight, now)?.Now is { } part ? part with { Way = part.Part == GroundPart.TaxiOut ? flight.State.Way?.Shown : null } : null, Rejected = GroundOf(flight, now)?.Rejected,
+            Ground = GroundOf(flight, now)?.Now is { } part ? part with { Way = part.Part == GroundPart.TaxiOut ? flight.State.Way?.Shown : null, Runway = _runwayAhead.Shown?.Name } : null, Rejected = GroundOf(flight, now)?.Rejected,
             Rejections = RejectionsOf(flight), GoArounds = GoArounds(flight),
             AirportPlace = PlaceView(flight, now), KeptPlaces = KeptPlaces(flight),
             Atc = AtcView(now),

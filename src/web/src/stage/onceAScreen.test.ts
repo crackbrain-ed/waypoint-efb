@@ -27,9 +27,11 @@ function phrasesTwice(sentences: string[], rows: { name: string; said?: string; 
   const below = new Set(rows.flatMap((x) => texts([x.name, x.said, x.words]).flatMap(threes)));
   return [...new Set(said.filter((three, i) => said.indexOf(three) < i || below.has(three)))];
 }
+/** The runway in use stands on top, and the one read ahead of the aircraft under Take-off: two facts, also where they are the same runway. */
+const readAhead = (n: { label: string; note: string | null }) => n.label === 'Take-off' && /^Runway \w+$/.test(n.note ?? '');
 function faultsOf(v: View): string[] {
   const top = [...(v.lead ? [v.lead] : []), ...v.values], said = [...(v.sentence ? [v.sentence] : []), ...(v.questions ?? []).map((q) => q.sentence)], rows = v.steps?.wide?.steps ?? [], nodes = besideRows(v.line.nodes, rows);
-  const values = top.map((x) => texts([x.figure, x.unit, x.under?.text, x.sign]).join(' ')), sentences = [...new Set(said.map((x) => texts([x.words, x.second]).join(' ')))], notes = nodes.flatMap((n) => texts([n.note, n.time])), head = texts([v.header.meta]);
+  const values = top.map((x) => texts([x.figure, x.unit, x.under?.text, x.sign]).join(' ')), sentences = [...new Set(said.map((x) => texts([x.words, x.second]).join(' ')))], notes = nodes.flatMap((n) => texts([readAhead(n) ? null : n.note, n.time])), head = texts([v.header.meta]);
   const places = [...values, ...sentences, ...notes, ...head], times = places.flatMap((t) => [...new Set(t.match(/\b\d\d:\d\d/g))]);
   // The hour of a time is no figure of its own.
   const has = (text: string, name: string) => ` ${text.replace(/[.,:](?!\d)/g, ' ')} `.includes(` ${name} `);
@@ -61,6 +63,8 @@ test('it finds a time, a figure, a name and a phrase that stand twice, and a wor
   assert.deepEqual(faultsOf(view(node(null, '10:03Z'))), ['10:03 stands twice']);
   assert.deepEqual(faultsOf(view({ header: { meta: 'Example Air, XTWN' } })), ['XTWN stands twice']);
   assert.deepEqual(faultsOf(view(node('vPilot'))), [], 'the row has it, and the stop leaves it out');
+  const runway = (label: string) => faultsOf(view({ values: [{ figure: '16' }], line: { nodes: [{ label, note: 'Runway 16', time: null }] } }));
+  assert.deepEqual([runway('Take-off'), runway('Landing')], [[], ['16 stands twice']]);
   assert.deepEqual(faultsOf(view({ steps: { wide: { steps: [{ name: 'vPilot' }, { name: 'vPilot' }] } } })), ['vPilot has two rows']);
   assert.equal(faultsOf(view({ sentence: { words: 'wayPoint files it. Nothing to press.' } })).length, 1);
   const steps = (sentence: Said, ...all: { name: string; said?: string }[]) => faultsOf(view({ sentence, steps: { wide: { steps: all } } }));

@@ -457,6 +457,7 @@ find
 finds
 finish
 finished
+finishing
 firewall
 firm
 first

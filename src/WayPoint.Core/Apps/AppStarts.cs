@@ -95,6 +95,9 @@ public sealed class AppStarts
         _notices.Remove(id);
     }
 
+    /// <summary>Started before wayPoint itself started again. One started since stands.</summary>
+    public void RanBefore(string id, AppRun run) => _runs.TryAdd(id, run);
+
     /// <summary>It runs: nothing is left to ask about its start.</summary>
     public void Seen(string id) => _notices.Remove(id);
 

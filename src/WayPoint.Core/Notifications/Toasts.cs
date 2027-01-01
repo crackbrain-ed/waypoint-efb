@@ -215,7 +215,7 @@ public sealed class ToastRules
     public static IEnumerable<Toast> Wanted(Snapshot snapshot)
     {
         // Told once per version and build, and never while a flight is open: the update waits for the flight anyway.
-        if (snapshot is { Update: { State: Updates.UpdateState.Newer, Prompt: true } update, Flight: null })
+        if (snapshot is { Update: { State: Updates.UpdateState.Newer, Prompt: true } update, FlightOpen: false })
             yield return new($"update-{update.Version}-{update.Build}", ToastKind.Update,
                 Clip($"wayPoint {update.Version}{(update.NewBuild ? $" build {update.Build}" : "")} is out", TitleLength),
                 "Open wayPoint to update. Your flights and settings stay.", [new("Open wayPoint", ToastPress.OpenAction)]);
