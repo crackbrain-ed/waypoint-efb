@@ -47,7 +47,7 @@ function faultsOf(v: View): string[] {
 }
 
 /** Who asks, a button by its name, what to load or set, and a controller's own words: said again where the pilot acts. */
-const ALLOWED = [/\b\w+ asks for a security check\./g, /\bSend to \w+/g, /\bLoad the \w+/g, /\bset network \w+/g, /\bcontact me on [\d.]+/g];
+const ALLOWED = [/\b\w+ asks for a security check\./g, /\bSend to \w+/g, /\bLoad the \w+/g, /\b[Ss]et network \w+/g, /\bcontact me on [\d.]+/g];
 
 test('no figure, time, name or phrase stands twice on a drawn screen, and no text has a word another one stands for', () => {
   assert.ok(drawn.length > 10);

@@ -88,6 +88,23 @@ public sealed class WindowAskTests
     }
 
     [Theory]
+    [InlineData(null)]
+    [InlineData(BookingAt.Yours)]
+    [InlineData(BookingAt.Closed)]
+    public void While_the_pilot_books_by_hand_and_a_return_looks_the_next_step_is_the_airline_s_page(BookingAt? at)
+    {
+        AskView Ask(bool looks, string network) => new PlanFlow("flight", new(network, "XEXA", "XEXB", Support.T0), [], plugins: Support.BuiltIns())
+        {
+            Booking = at is { } a ? new(a) : null, Back = new(looks, null, null, true),
+        }.Asks().Single(x => x.Id == "makePlan");
+        var ask = Ask(false, Tools.VamsysVatsim);
+        Assert.Equal(("Book your flight in vAMSYS", "Set network VATSIM and SimBrief on, then press Create Booking. When you come back, wayPoint looks for your booking.", "Open vAMSYS"), (ask.Title, ask.Line, ask.Open));
+        Assert.StartsWith("Set network Offline and SimBrief on,", Ask(false, Tools.VamsysOffline).Line);
+        ask = Ask(true, Tools.VamsysVatsim);
+        Assert.Equal(("Looking for your booking", "working", null, null, false), (ask.Title, ask.Window, ask.Open, ask.Activity, ask.CanRetry));
+    }
+
+    [Theory]
     [InlineData(3, false, "vAMSYS has 3 NOTAMs you must read first. Read them there. wayPoint goes on by itself.")]
     [InlineData(1, false, "vAMSYS has 1 NOTAM you must read first. Read it there. wayPoint goes on by itself.")]
     [InlineData(null, false, "vAMSYS has NOTAMs you must read first. Read them there. wayPoint goes on by itself.")]

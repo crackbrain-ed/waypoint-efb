@@ -16,7 +16,7 @@ public sealed class BookingStandingTests
     private const string Number = "778899";
     private static readonly SimSampled AtTheGate = Example().Signals().OfType<SimSampled>().First();
 
-    private sealed class Evening : IAsyncDisposable
+    internal sealed class Evening : IAsyncDisposable
     {
         private readonly PumpedSource _source = VamsysRunTests.AtTheStart();
         public readonly ScriptedPages Pages = new();
@@ -27,21 +27,22 @@ public sealed class BookingStandingTests
         private int _before;
         private ScriptedVatsim? _vatsim;
 
-        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true, Func<TimeProvider, ScriptedVatsim>? vatsim = null, string? refreshed = null)
+        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true, Func<TimeProvider, ScriptedVatsim>? vatsim = null, string? refreshed = null, bool booked = true, string dispatched = "")
         {
             var (e, script) = (new Evening(), Path.Combine(folder.Path, "tracker.jsonl"));
             await File.WriteAllLinesAsync(script, [$$"""{"at": 0, "window": "{{window}}"}""", .. refreshed is null ? Array.Empty<string>() : [$$"""{"on": "refresh", "window": "{{refreshed}}", "after": 1}"""]]);
+            e.Case = dispatched;
             (e.Pages.Says, e.Script) = (e.Page, new(script, () => TimeSpan.FromHours(1), e._source.Hand));
             if (!flies) e._source.Hand.Advance(TimeSpan.FromMinutes(5));
             e._vatsim = vatsim?.Invoke(e._source.Hand);
             e.Host = await Host.Start(e._source, vatsim: e._vatsim, folder: folder, pages: e.Pages, booksForMe: books, windows: e.Pages.Clock, pegasus: e.Script, watch: new FixedProgramWatch(), handling: new(e.Script, e._source.Hand));
             e.Host.Page();
             foreach (var signal in Example().Signals().TakeWhile(s => s is not SimSampled)) (await e._source.Sink).TryWrite(signal);
-            if (flies) await e.Fly();
+            if (flies) await e.Fly(booked);
             return e;
         }
 
-        private async Task Fly()
+        private async Task Fly(bool booked)
         {
             await VamsysRunTests.SetUp(Host);
             await Host.Setup("pegasus", new { on = true });
@@ -51,6 +52,8 @@ public sealed class BookingStandingTests
             Assert.True(await Pages.Clock.Until(async () => (await Host.State()).GetProperty("flight").GetProperty("start").ValueKind == JsonValueKind.Object, 60));
             Id = Host.Latest.Flight!.Id;
             foreach (var open in Pages.Windows.Where(w => !w.Closed)) open.Ended(WayPoint.Core.Pages.PageEnd.Crashed);
+            _before = Pages.Windows.Count;
+            if (!booked) return;
             Host.Opener.BookingMade(Number, _source.Clock.GetUtcNow().AddSeconds(1));
             Booked = await Host.Command((s, now) => s.Booked(Id, Number, now));
             await Host.Ok($"/api/flights/{Id}/plan/read", new { reason = "made" });

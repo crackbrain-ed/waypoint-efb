@@ -393,6 +393,7 @@
     "src/pages/flows/flowsScene.test.ts": "page-flows",
     "src/pages/flows/flowsTablet.test.ts": ["tablet", "page-flows"],
     "src/pages/fly/Away.test.ts": "page-fly",
+    "src/pages/fly/CameBack.test.ts": "page-fly",
     "src/pages/fly/Crowd.test.ts": "page-fly",
     "src/pages/fly/Dispatch.test.ts": "page-fly",
     "src/pages/fly/FlyPage.test.ts": ["page-fly", "page-shared", "answers"],

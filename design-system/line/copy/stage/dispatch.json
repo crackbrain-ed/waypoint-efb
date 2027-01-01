@@ -177,5 +177,9 @@
   { "says": "Your flight plan is no longer on {network}.", "reads": "Your flight plan is no longer on VATSIM." },
   "Without it, controllers see no plan for you.",
   "File it again",
-  "Go on without it"
+  "Go on without it",
+  "Looking for your booking.",
+  "wayPoint doesn't know if your flight is booked.",
+  { "says": "{airline} shows no booking for this flight yet.", "reads": "vAMSYS shows no booking for this flight yet." },
+  { "says": "{airline} is at another airline.", "reads": "vAMSYS is at another airline." }
 ]

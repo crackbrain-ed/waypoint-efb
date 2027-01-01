@@ -105,6 +105,7 @@ public sealed partial class FlightSession
         if (Closed(ask, booking?.PressedAt is not null) is { } over) return over;
         // Nobody said that it is booked, so what a look found is what it stands at.
         if (PilotBooked && !BookingUnseen) return StepCase.SaidDone;
+        if (BackReads(flight.Id)) return BookingAt.Finding;
         var step = BookingStepOf(flight.Id);
         if (OpenPress is not null && step is { Works: false, Waits: false, At: not (BookingAt.Limited or BookingAt.NoPlanYet) })
             return step is { At: BookingAt.CantTell, Looked: true } ? StepCase.NothingThere : StepCase.PressUnknown;

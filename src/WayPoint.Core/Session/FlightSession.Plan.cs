@@ -48,6 +48,7 @@ public sealed partial class FlightSession
             (p.BookPressed, p.BookedAlready) = (OnlyLooks, booking is { Known: true });
             (p.EarlierPress, p.PressNote) = (EarlierPress, PressNote);
             (p.OwnPress, p.PilotBooked) = (OwnPress, PilotBooked);
+            p.Back = BackNow(_flight);
             (p.BookingUnseen, p.BooksAgain) = (BookingUnseen, BooksAgain(_flight));
             (p.AirlineOut, p.BookingLooks) = (KeptOut(AirlineId) || Site.Books is null, BookingLooks);
             p.Handling = TrackerSaid(p.FlightId);
