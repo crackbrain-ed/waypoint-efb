@@ -108,6 +108,7 @@ internal static class QuietTestProgram
         var home = Directory.CreateDirectory(Path.Combine(folder, "Example Tools & more")).FullName;
         foreach (var part in new[] { ".dll", ".runtimeconfig.json" })
             File.Copy(Path.Combine(AppContext.BaseDirectory, OwnTestWindow.Built + part), Path.Combine(home, OwnTestWindow.Built + part));
+        File.WriteAllText(Path.Combine(home, "quiet"), "");
         File.WriteAllText(Path.Combine(folder, "Example.exe"), "not the one");
         var exe = Path.Combine(home, OwnTestWindow.NewName() + ".exe");
         File.Copy(Path.Combine(AppContext.BaseDirectory, OwnTestWindow.Built + ".exe"), exe);

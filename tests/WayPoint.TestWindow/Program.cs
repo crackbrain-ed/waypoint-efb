@@ -88,6 +88,12 @@ internal static class Program
             Tell();
             return;
         }
+        // The quiet copy has no window, whatever it is started with.
+        if (File.Exists(Path.Combine(AppContext.BaseDirectory, "quiet")) && mode != "tray")
+        {
+            Environment.ExitCode = 3;
+            return;
+        }
         if (mode == "helper")
         {
             StartHelper();

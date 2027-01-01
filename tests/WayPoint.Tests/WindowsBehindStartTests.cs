@@ -70,6 +70,16 @@ public sealed class WindowsBehindStartTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("another")]
+    public void The_quiet_copy_ends_at_once_when_it_is_started_with_anything_else(string options)
+    {
+        using var process = Process.Start(new ProcessStartInfo(QuietTestProgram.In(_folder.Path), options) { UseShellExecute = false })!;
+        Assert.True(process.WaitForExit(Support.Hung));
+        Assert.Equal(3, process.ExitCode);
+    }
+
     [Fact]
     public async Task A_start_Windows_refuses_says_the_same_both_ways()
     {

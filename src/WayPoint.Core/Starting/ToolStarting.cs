@@ -327,6 +327,8 @@ public sealed class ToolStarting
             }
         }
         TakeTurns(elapsed);
+        // The press is used up: what starts again by itself later has none behind it.
+        if (_entries.All(e => e.State != Waiting)) Pressed = false;
         return start;
     }
 
@@ -360,6 +362,8 @@ public sealed class ToolStarting
         // The pilot says it runs: it has its time to get ready as well.
         if (WaitsForSim && Sim is { Closed: true }) _simFrom ??= elapsed;
         if (!WaitsForSim || !BeforeIsSettled(elapsed)) return;
+        // What waits for MSFS starts minutes after the press: the pilot is in the sim by then.
+        if (!ready) Pressed = false;
         if (_simGone >= StartingRules.SimGoneLooks)
         {
             _halt = SimClosed;

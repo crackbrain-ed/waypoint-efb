@@ -750,6 +750,32 @@ public sealed class AppsHostTests
     }
 
     [Fact]
+    public async Task The_flights_run_starts_apps_behind_the_sim_and_Start_the_rest_only_changes_that_for_its_own()
+    {
+        const string discord = @"C:\ExampleApps\Discord\Discord.exe";
+        var pc = new InventedPc();
+        // MSFS can't be started, so the run stops there.
+        var starting = pc.Starting with { Starter = new NotingStarter { Answer = _ => WayPoint.Core.Starting.StartResult.Refused } };
+        await using var host = await Host.Start(apps: pc.Parts, starting: starting);
+        await host.SetUp();
+        await Scan(host);
+        await On(host, "volanta", "onStart");
+        await host.Ok("/api/flights", Calls.Free);
+        await Turn(host, pc);
+        await Turn(host, pc);
+        Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
+        Assert.Equal(pc.Pc.Started, pc.Pc.Behind);
+
+        await On(host, "discord", "onStart");
+        var id = (await host.State()).GetProperty("flight").GetProperty("id").GetString();
+        await host.Ok($"/api/flights/{id}/starting/rest");
+        await Turn(host, pc);
+        await Turn(host, pc);
+        Assert.Equal([InventedPc.Volanta, discord], pc.Pc.Started);
+        Assert.Equal([InventedPc.Volanta], pc.Pc.Behind);
+    }
+
+    [Fact]
     public async Task Only_what_was_started_is_closed_and_one_the_pilot_started_again_is_left_open()
     {
         var pc = new InventedPc();

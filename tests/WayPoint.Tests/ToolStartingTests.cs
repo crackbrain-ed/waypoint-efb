@@ -64,6 +64,8 @@ public class ToolStartingTests
         /// <summary>SimConnect takes wayPoint as soon as MSFS runs.</summary>
         public bool Linked { get; set; } = true;
         public List<(string Tool, int At)> Started { get; } = [];
+        /// <summary>Those of them the pilot's press brought.</summary>
+        public List<string> Pressed { get; } = [];
         public ToolStarting Run { get; set; }
         public int At { get; private set; }
 
@@ -78,9 +80,10 @@ public class ToolStartingTests
         public string? Turn(int after = 1)
         {
             At += after;
-            var start = Run.Step(Running, By(Refusal), Busy, Linked, TimeSpan.FromSeconds(At), Support.T0.AddSeconds(At))?.Tool;
-            if (start is { } tool) Started.Add((tool, At));
-            return start;
+            var start = Run.Step(Running, By(Refusal), Busy, Linked, TimeSpan.FromSeconds(At), Support.T0.AddSeconds(At));
+            if (start is { Tool: { } tool }) Started.Add((tool, At));
+            if (start is { Tool: { } its, Pressed: true }) Pressed.Add(its);
+            return start?.Tool;
         }
 
         /// <summary>wayPoint closed and opened; the programs are as they were.</summary>
@@ -120,6 +123,25 @@ public class ToolStartingTests
         while (w.At < seconds)
             if (w.Turn() is { } tool) w.Running[tool] = true;
         return w;
+    }
+
+    [Theory]
+    [InlineData(false, new[] { Sky, Msfs, Pilot, Pega }, new[] { Sky })]
+    [InlineData(true, new[] { Sky, Pilot, Pega }, new[] { Sky, Pilot, Pega })]
+    public void A_press_counts_for_what_starts_at_once_and_not_for_what_has_to_wait_for_MSFS(bool simReady, string[] started, string[] pressed)
+    {
+        var w = new World { Linked = simReady };
+        w.Running[Msfs] = simReady;
+        w.Until(1).Restart().Turn();
+        w.Started.Clear();
+        Assert.True(w.Rest());
+        Cooperative(w, w.At + 20);
+        w.Linked = true;
+        Cooperative(w, w.At + 20);
+        Assert.Equal(started, w.Started.Select(s => s.Tool));
+        Assert.Equal(pressed, w.Pressed);
+        // Used up: nothing that starts later has it.
+        Assert.False(w.Run.Pressed);
     }
 
     [Fact]
