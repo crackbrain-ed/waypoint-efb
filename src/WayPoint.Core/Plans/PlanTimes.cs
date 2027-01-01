@@ -39,4 +39,14 @@ public static class PlanTimes
         if (t.EstOff + late < now) late = now - t.EstOff!.Value;
         return new(t.EstOff + late, t.EstOn + late, late != TimeSpan.Zero);
     }
+
+    /// <summary>The plan's landing, as late or early as the latest gate that was seen and has a time on the plan.</summary>
+    public static DateTimeOffset? LandingAfter(PlanSummary p, IReadOnlyList<StageRow> stages, DateTimeOffset? topOfDescent)
+    {
+        var t = From(p);
+        var flown = stages.Standing().SkipWhile(s => s.Stage != FlightStage.Cruise).ToList();
+        // A cruise after another climb is a step's, or the one before it was a level on the way up: neither is the plan's top of climb.
+        var level = flown.SkipWhile(s => s.Stage != FlightStage.Climb).Any(s => s.Stage == FlightStage.Cruise) ? null : flown.FirstOrDefault()?.At;
+        return t.Landing + (topOfDescent - t.TopOfDescent ?? level - t.TopOfClimb ?? FlightFigures.Times(stages).TakeOff - t.TakeOff ?? TimeSpan.Zero);
+    }
 }
