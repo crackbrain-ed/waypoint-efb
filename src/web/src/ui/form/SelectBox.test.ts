@@ -65,10 +65,10 @@ test('risk 5: Enter, Space and the arrow down open it, and the focus is on the c
   end();
 });
 
-test('risk 5: up and down stop at the ends, Home and End jump, a letter goes to the row that starts with it', () => {
+test('risk 5: up and down pass what can not be taken and stop at the ends, Home and End jump, a letter goes to the row that starts with it', () => {
   const { open, end } = box();
   open();
-  for (const [name, to] of [['ArrowDown', 'YY-AAC'], ['ArrowUp', 'XX-AAB'], ['ArrowUp', 'XX-AAA'], ['ArrowUp', 'XX-AAA'], ['ArrowDown', 'XX-AAB'], ['End', 'YY-AAC'], ['Home', 'XX-AAA'], ['y', 'YY-AAC']]) {
+  for (const [name, to] of [['ArrowDown', 'YY-AAC'], ['ArrowUp', 'XX-AAA'], ['ArrowUp', 'XX-AAA'], ['ArrowDown', 'YY-AAC'], ['End', 'YY-AAC'], ['Home', 'XX-AAA'], ['y', 'YY-AAC']]) {
     key(name);
     assert.equal(on(), to, name);
   }
@@ -269,6 +269,13 @@ test('a list that is read, that could not be read and that is empty says so, in 
   key('Home');
   assert.equal(on(), 'XX-AAA', 'the keys go on when the rows come');
   one.end();
+});
+
+test('a row does not say again what the name of its group says, and the tab key does not stop at one that can not be taken', () => {
+  const { open, end } = box({ value: undefined, options: [{ id: '1', text: 'A', group: 'Gone', disabled: 'gone' }, { id: '2', text: 'B', group: 'Here', disabled: 'gone' }, { id: '3', text: 'C', group: 'Here' }] });
+  open();
+  assert.deepEqual(all('[role="option"]').map((r) => [r.querySelector('.wl-select-box__note')?.textContent, r.getAttribute('aria-disabled'), (r as HTMLElement).tabIndex]), [[undefined, 'true', -1], ['gone', 'true', -1], [undefined, null, 0]]);
+  end();
 });
 
 test('rows of a group stand under its name', () => {

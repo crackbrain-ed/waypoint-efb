@@ -1089,6 +1089,8 @@
     "FlightBrief.Arriving": { "sends": ["flight.brief.kind"], "besides": ["ATIS", "Alternate", "Plan", "Runway", "Thunderstorms", "alternate", "atis", "crosswind", "fuel", "headwind", "none", "plan", "planned", "runway", "tailwind", "unread"] },
     "FlightWords.Summary": { "sends": ["flight.brief.kind", "flight.sector.warnings[].kind"], "besides": ["None", "Reported", "Yes", "atis", "landing", "plan", "stable", "times"] },
     "NetworkFlow.CallsignCheck": { "sends": ["flight.checks[].state"], "besides": ["callsign", "filed", "planned"] },
+    "NetworkFlow.Differs": { "sends": ["flight.checks[].state"], "besides": [] },
+    "NetworkFlow.Untold": { "sends": ["flight.checks[].state"], "besides": [] },
     "NetworkFlow.FilingCheck": { "sends": ["flight.checks[].state"], "besides": ["filing"] },
     "PlanFlow.AircraftCheck": { "sends": ["flight.checks[].state"], "besides": ["aircraft"] },
     "PlanFlow.Checks": { "sends": ["flight.checks[].state"], "besides": ["N0", "atOrigin", "seen", "tonights"] },

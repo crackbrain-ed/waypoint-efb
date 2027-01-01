@@ -29,10 +29,10 @@ const ALL = ['XAMPLE1', 'XAMPLE3', 'XAMPLE5', 'XAMPLE7'];
 test('risk 2: each of the four puts its flights first, says so, hides none, and goes off when it is pressed again', async () => {
   const p = await flights();
   assert.deepEqual(ways().map(said), Object.values(FIRST));
-  assert.deepEqual([calls(), on(), texts('.wl-select-box__group')], [ALL, [], ['Today', 'Other days']]);
-  for (const [text, first, others] of [['Events now', ['XAMPLE3'], 'Your other flights'], ['Focus', ['XAMPLE1'], 'Your other flights'], ['Events', ['XAMPLE5', 'XAMPLE7'], 'Your other flights']] as const) {
+  assert.deepEqual([calls(), on(), texts('.wl-select-box__group')], [ALL, [], ['Within an hour', 'Today', 'Other days']]);
+  for (const [text, first, others] of [['Events now', ['XAMPLE3'], ['Within an hour', 'Today', 'Other days']], ['Focus', ['XAMPLE1'], ['Today', 'Other days']], ['Events', ['XAMPLE5', 'XAMPLE7'], ['Within an hour', 'Today']]] as const) {
     await press(text);
-    assert.deepEqual([calls(), on(), texts('.wl-select-box__group')], [[...first, ...ALL.filter((c) => !(first as readonly string[]).includes(c))], [text], [text, others]], text);
+    assert.deepEqual([calls(), on(), texts('.wl-select-box__group')], [[...first, ...ALL.filter((c) => !(first as readonly string[]).includes(c))], [text], [text, ...others]], text);
     // Closed and opened again, it is still said.
     p.page.click(document.querySelector('.wl-popover__close, .wl-bottom-sheet__close') ?? document.body);
     act(() => { document.dispatchEvent(new (document.defaultView!.KeyboardEvent)('keydown', { key: 'Escape', bubbles: true })); });

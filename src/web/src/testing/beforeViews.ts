@@ -186,8 +186,10 @@ export const beforeViews = {
   jumpLongName: () => ({ ...jumpsTo('several'), called: LONGEST }),
   first: () => before('vamsysVatsim'),
   ready: () => before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }),
-  craft: () => ({ ...before('vamsysVatsim', booked), open: 'fly.pick.craft' }),
+  craft: () => { const lists = airlineLists(); lists.fleet!.aircraft.push({ registration: 'XX-AAE', typeName: 'XTWN', bookedByAnother: false }); return { ...before('vamsysVatsim', booked, { lastFlown: 'XX-AAC' }), lists, open: 'fly.pick.craft' }; },
   flights: () => ({ ...before('vamsysVatsim'), open: 'fly.lists.aircraft', events: manyEvents(), first: 'now' as const }),
+  // Three leave within an hour of now, one of them has left.
+  hour: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ flights: [flight('XEXC', 'XAMPLE4', '06:15', '0:40'), flight('XEXB', 'XAMPLE2', '09:40', '0:40'), flight('XEXD', 'XAMPLE9', '10:45', '0:57'), ...airlineLists().flights] }), open: 'fly.lists.aircraft' }),
   ways: () => ({ ...before('vamsysVatsim', { ...booked, registration: 'XX-AAA' }), open: 'fly.pick.way' }),
   noFlight: () => ({ ...before('vamsysVatsim'), where: 'XEXE' }),
   own: () => before('simbriefVatsim', own),
