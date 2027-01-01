@@ -8,6 +8,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { altimeter } from './altimeter.ts';
 import { drawingOf } from './drawing.ts';
+import { reportLeft, timesFlown } from './ending.ts';
 import { gateAt, takeOffAhead, taxiPlace } from './linePlace.ts';
 import { onBlocks, timeOf } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
@@ -89,19 +90,19 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   const f = live.figures(s), plan = live.plan(s), until = new Date(runsUntil(s)).toISOString(), trip = plan?.takeoffFuelKg != null && plan.landingFuelKg !== null ? plan.takeoffFuelKg - plan.landingFuelKg : null;
   const { takeOff, landing } = plan?.times ?? {}, flown = live.flown(s), free = !plan || !hasPlan(live.start(s)?.scenario);
   const place = taxiPlace(s, page, 'in'), rolls = place.at === gateAt.ld;
-  const rows: StageRow[] = [
+  const asked = !!live.endQuestion(s), times: StageRow[] = asked ? [] : [
     f?.offBlocksAt ? simRow(s, page, 'more.block', 'Block time', `${lasted(f.offBlocksAt, until)} so far`) : row('more.why', 'Block time, not recorded', "wayPoint didn't see both ends of it."),
     f?.takeOffAt && f.landedAt ? row('more.airTime', 'Air time', lasted(f.takeOffAt, f.landedAt)) : row('more.why', 'Air time, not recorded', "wayPoint didn't see both ends of it."),
     ...planRow('more.airTime', 'Air time', takeOff && landing && lasted(takeOff, landing)),
-    ...(f?.landedAt ? [simRow(s, page, 'more.taxi', 'Taxi time', `${lasted(f.landedAt, until)} so far`)] : []), ...flaps(s, page),
+  ];
+  const rows: StageRow[] = [
+    ...times, ...(f?.landedAt && !asked ? [simRow(s, page, 'more.taxi', 'Taxi time', `${lasted(f.landedAt, until)} so far`)] : []), ...flaps(s, page),
     ...planRow('more.fuel.trip', 'Trip fuel', planWeight(s, trip)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)] : []),
   ];
-  // Parked elsewhere: which airport, then what it means.
-  const stays = live.staysOpen(s), first = stays ? stays.indexOf('. ') + 1 : 0;
-  const another = anotherRunway(s, 'to');
+  const stays = live.staysOpen(s), another = anotherRunway(s, 'to');
   return drawingOf(s, page, {
-    says: [stays ? { tone: 'turn', icon: 'stage-on-stand', text: stays.slice(0, first), second: stays.slice(first + 1) } : rolls ? (another ? { tone: 'plain', icon: 'landing', text: another } : null) : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.', ...(another && { second: another }) }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
-    values: [onBlocks(s, page, { title: 'On blocks', rows: [...ofPlan(s), aboutTime("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
+    says: [stays ? { tone: 'plain', icon: 'stage-on-stand', text: stays } : rolls ? (another ? { tone: 'plain', icon: 'landing', text: another } : null) : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.', ...(another && { second: another }) }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
+    values: asked ? [touchdown(s, 'deb.land'), ...timesFlown(s), reportLeft(s)] : [onBlocks(s, page, { title: 'On blocks', rows: [...ofPlan(s), aboutTime("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
     place, shape: { own: rolls ? 'ld' : place.at === gateAt.on ? 'on' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
   });
 }

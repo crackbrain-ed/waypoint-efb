@@ -365,6 +365,7 @@
           },
           "flow": ["simbrief","activeSky","msfs2024","gsx","any2gsx","vpilot"],
           "canCancel": true,
+          "atGate": "stands",
           "twin": {
             "source": "adsblol",
             "outcome": "route",
@@ -574,7 +575,8 @@
             "spans": [{"kind":"station","fromNm":0,"toNm":198.43919178198993,"here":true,"callsign":"SUEO_FSS","name":"Montevideo","frequency":"126.700"}]
           },
           "brief": "gone",
-          "canCancel": "gone"
+          "canCancel": "gone",
+          "atGate": "gone"
         },
         "values": {
           "aircraft": {"at":"2026-01-10T10:05:00+00:00"},

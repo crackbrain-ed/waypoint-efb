@@ -22,8 +22,8 @@ import type { Page } from './values.ts';
 
 export interface ListRow { wire: string; label: string; text?: string; tag?: string; app?: AppSign; /** The ask that a press on it brings forward. */ bring?: string }
 export interface List { title: string; /** Over the rows. */ why?: string; rows: ListRow[] }
-/** The flight that is dropped or ended, by its id. */
-export type Ending = { kind: 'cancel' | 'end'; flight: string };
+/** The flight that is dropped or ended, by its id. `tonight` is one press, without a question before it. */
+export type Ending = { kind: 'cancel' | 'end' | 'tonight'; flight: string };
 
 export interface More {
   /** Whole, as a narrow head may cut it. */
@@ -126,10 +126,11 @@ function record(s: Snapshot): List | null {
   };
 }
 
-/** Of the two ways out of an open flight only one is there at a time. */
+/** Of the ways out of a flight only one is there at a time. */
 export function endingOf(s: Snapshot): Ending | null {
   const flight = live.flightId(s);
-  return !flight ? null : live.mayCancel(s) ? { kind: 'cancel', flight } : live.status(s) === 'open' ? { kind: 'end', flight } : null;
+  // The question at its end has the press for it.
+  return !flight || live.endQuestion(s) ? null : live.atGate(s) && live.status(s) === 'open' ? { kind: 'tonight', flight } : live.mayCancel(s) ? { kind: 'cancel', flight } : live.status(s) === 'open' ? { kind: 'end', flight } : null;
 }
 /** The flight that was asked about is the one that is there. */
 export const sameFlight = (s: Snapshot, { flight }: Ending): boolean => live.flightId(s) === flight;

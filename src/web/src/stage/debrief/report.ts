@@ -87,6 +87,7 @@ export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | nul
 }
 
 /** The report in a word or two for its place among the values, and how it came to that. Null: this flight has no report. */
+export const NOT_SENT = 'Not sent';
 export function reportWord(s: Snapshot): { figure: string; under?: string; why: string } | null {
   const ask = live.asks(s)?.find((a) => a.id === ASK.complete), fact = ask?.fact ? `${ask.fact}.` : null;
   if (ask && live.report(s)?.mayBeSent) return { figure: 'May be sent', why: say('Look in {tracker} before you press anything.') };
@@ -95,6 +96,6 @@ export function reportWord(s: Snapshot): { figure: string; under?: string; why: 
     case 'seen': return { figure: 'Sent', under: say('by {tracker}'), why: fact ?? say('wayPoint saw {tracker} send it.') };
     case 'done': return { figure: 'Marked as sent', why: 'You said it is sent. wayPoint did not see it.' };
     case 'skipped': return { figure: 'Left out', why: 'You left it out for this flight.' };
-    default: return { figure: 'Not sent yet', why: ask!.line };
+    default: return { figure: live.endQuestion(s) ? NOT_SENT : 'Not sent yet', why: ask!.line };
   }
 }

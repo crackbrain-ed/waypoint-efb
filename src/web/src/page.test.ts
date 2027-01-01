@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { pageFor } from './page.ts';
 import type { Snapshot } from './state.ts';
+import { atEachEnd } from './testing/ends.ts';
 import { load, names, startNames } from './testing/snapshots.ts';
 
 /** The on-stand snapshot with its flight changed. */
@@ -29,6 +30,14 @@ test('the router table', () => {
     ['no flight', load('sim-off'), null, 'start'],
   ];
   for (const [what, snapshot, opened, page] of table) assert.equal(pageFor(snapshot, opened), page, what);
+});
+
+test('only a flight that is over gives its page to an opened debrief', () => {
+  const s = flight({ active: true });
+  assert.deepEqual(atEachEnd(s, (x) => pageFor(x, null)),
+    { goesOn: 'flight', interrupted: 'flight', parkedElsewhere: 'flight', reportOpen: 'flight', ended: 'flight', putAway: 'start', incomplete: 'start' });
+  assert.deepEqual(atEachEnd(s, (x) => pageFor(x, 'a')),
+    { goesOn: 'flight', interrupted: 'flight', parkedElsewhere: 'flight', reportOpen: 'debrief', ended: 'debrief', putAway: 'debrief', incomplete: 'debrief' });
 });
 
 test('every snapshot goes to the page its list says', () => {

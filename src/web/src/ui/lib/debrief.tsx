@@ -10,6 +10,7 @@ import { ProfileChart, type ProfileChartProps } from '../data/ProfileChart.tsx';
 import { ScoreParts } from '../data/ScoreParts.tsx';
 import { Menu } from '../overlay/Menu.tsx';
 import { Popover } from '../overlay/Popover.tsx';
+import { EndSaid } from './endSaid.tsx';
 import type { ApproachWords, FlownApproach } from './approach.ts';
 import { skylineOf } from './skyline.ts';
 
@@ -69,6 +70,8 @@ export interface BelowProps<R extends string, D extends FlownApproach<R>> {
   lost: boolean;
   onMute: (topic: string, forGood: boolean) => void;
   onCompare: () => void;
+  /** How it ended, with the way to correct it. Null while that is still asked. */
+  end: Parameters<typeof EndSaid>[0] | null;
 }
 type Around = Pick<BelowProps<string, FlownApproach>, 'words' | 'measured'>;
 
@@ -158,7 +161,7 @@ function Real({ real, title, busy, lost, onCompare }: { real: RealView; title: s
   );
 }
 
-export function DebriefRows<R extends string, D extends FlownApproach<R>>({ below, approach: recorded, approachWords, ends, names, words: say, measured, read, busy, lost, onMute, onCompare }: BelowProps<R, D>) {
+export function DebriefRows<R extends string, D extends FlownApproach<R>>({ below, approach: recorded, approachWords, ends, names, words: say, measured, read, busy, lost, onMute, onCompare, end }: BelowProps<R, D>) {
   const { first, scores, notes, noLanding, touch, approach, path, real, times, fuel, evening, summary } = below, around = { words: say, measured }, part = { measured };
   const chart = useMemo(() => <ApproachChart approach={recorded} words={approachWords} legend={say.legend} gearDown={say.gearDown} head={say.approachHead} gear={say.gear} none={say.none} />, [recorded, approachWords, say]);
   return (
@@ -191,6 +194,7 @@ export function DebriefRows<R extends string, D extends FlownApproach<R>>({ belo
       </Section>
       <Section {...part} wire="deb.fuel" title={say.fuel} sub={fuel.reason} how={fuel.how} at="wide">{fuel.facts.length > 0 && <Facts wire="deb.fuel" facts={fuel.facts} />}</Section>
       {evening && <Section {...part} wire="deb.evening" title={say.evening} how={evening.how} at="narrow"><p>{evening.text}</p></Section>}
+      {end && <Section {...part} wire="deb.end" title={end.lines.title}><EndSaid {...end} /></Section>}
       {summary && <Section {...part} wire="deb.say" title={say.summary}><ul>{summary.lines.map((l) => <li key={l.id}>{l.text}</li>)}</ul>{summary.foot && <p className="wl-page-logbook__quiet">{summary.foot}</p>}</Section>}
     </div>
   );

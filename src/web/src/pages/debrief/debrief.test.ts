@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { act, close, document, media, pageTools, source, window, type Page } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
-import { debriefViews, whole } from '../../testing/debriefViews.ts';
+import { debriefViews, unreadViews, whole } from '../../testing/debriefViews.ts';
 import { openLine, tick, until } from '../../testing/line.ts';
 import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, twenty } from '../../testing/logbookViews.ts';
@@ -203,6 +203,14 @@ test("the pilot's own word stands in the list of the report; on a phone it asks 
   media.phone = false;
 });
 
+test('on a phone the two presses beside an unread debrief share a row, so that the last step stays above the bar', async () => {
+  media.phone = true;
+  const { page, end } = await openDebrief(unreadViews['unread, report']()), row = page.all('.wl-app-shell__pair [data-press]').map((b) => b.textContent);
+  end();
+  media.phone = false;
+  assert.deepEqual(row, ['Fly on from here', 'Done']);
+});
+
 test('risk 6: a recent flight on the page before a flight opens the same page, and Back returns there', async () => {
   const { page, sent, end } = await openLine(load('start-recent'), { debrief: async () => whole() });
   page.click(page.button('Fly'));
@@ -349,4 +357,18 @@ test('a press on a stop brings the line closer to it and opens its list, once; c
     assert.deepEqual(sent, []);
     end();
   }
+});
+
+test('a stored flight whose report is open says so, with the presses for that flight alone', async () => {
+  const stored = debriefViews.stored(), id = stored.debrief!.id, open = (flight: string) => ({ ...stored, told: { ...stored.told, unsentReport: 'XAMPLE1', unsentReportFlight: flight, unsentReportTracker: 'pegasus' } });
+  const { page, sent, end } = await openDebrief(open(id));
+  assert.match(page.text('[data-v="deb.say"]'), /^The report for XAMPLE1 was not seen as sent\./);
+  assert.deepEqual(['fly.openTracker', 'fly.reportSent', 'fly.withoutReport', 'deb.back'].map((p) => press(page, p).length), [1, 1, 1, 1]);
+  page.click(press(page, 'fly.reportSent')[0]);
+  await settle();
+  assert.deepEqual(sent.map((x) => x.url), [`/api/flights/${id}/report/sent`]);
+  end();
+  const other = await openDebrief(open('another'));
+  assert.equal(press(other.page, 'fly.reportSent').length, 0);
+  other.end();
 });

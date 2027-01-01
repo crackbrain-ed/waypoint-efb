@@ -323,6 +323,27 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Fact]
+    public async Task Pegasus_gone_in_flight_is_told_and_nothing_is_looked_at_pressed_started_or_logged()
+    {
+        await using var run = await HandledRun.Start();
+        var (looks, log) = (0, 0);
+        await run.Fly(() =>
+        {
+            var gone = run.Host.Latest is { Flight: { } flight, Stage.Id: Core.Stages.FlightStage.Cruise } && flight.Status == Core.Recording.FlightStatus.Open;
+            if (gone && !run.Watch.States.ContainsKey(ProgramId.Pegasus)) (run.Watch.States[ProgramId.Pegasus], looks, log) = (false, run.Window.Looks, run.Host.Log.Count);
+            return run.Host.Latest.Flight?.TrackerGone is not null;
+        });
+        Assert.NotNull(run.Host.Latest.Flight!.TrackerGone);
+        Assert.Equal(looks, run.Window.Looks);
+        Assert.DoesNotContain(run.Host.Log.Skip(log), l => l.Contains("Pegasus", StringComparison.Ordinal));
+        Assert.Empty(run.Pressed);
+        Assert.Empty(run.Host.Front.Asked);
+        // The pilot's own press brings it.
+        await run.Host.Ok($"/api/flights/{run.Host.Latest.Flight.Id}/pegasus/open");
+        Assert.Equal([ProgramId.Pegasus], run.Host.Front.Asked);
+    }
+
+    [Fact]
     public async Task A_handled_flight_is_completed_submitted_and_Pegasus_closes_after_it()
     {
         var tools = new Tooling();
@@ -670,6 +691,28 @@ public sealed class PegasusOnePressNextFlightHostTests
         var log = await run.Host.Command((s, _) => s.TrackerLogNow()!);
         Assert.Equal((proven.Tracked, proven.Sent), (log.Tracked, log.Sent));
         Assert.False(await run.Host.Command((s, _) => s.TrackerReportProven));
+    }
+
+    /// <summary>The engines start in the second after Submit: the log and the window are read on for the last flight, and only for it.</summary>
+    [Fact]
+    public async Task A_report_on_its_way_out_is_seen_sent_over_the_next_flight()
+    {
+        await using var run = await HandledRun.Start();
+        await run.Fly(() => run.StandCountdown);
+        var old = run.Host.Latest.Flight!.Id;
+        Assert.False(await run.Host.Worker.UnderWayAsync());
+        Assert.Contains("XAMPLE1 was not seen as sent", await run.Host.Worker.EndOpenAsync());
+        await run.Run(60, () => run.Pressed.Count == 2);
+        await run.Sample(s => s with { EnginesRunning = [true, true, null, null] });
+        Assert.NotEqual(old, run.Host.Latest.Flight!.Id);
+        Assert.True(await run.Host.Worker.UnderWayAsync());
+        var next = run.Host.Latest.Flight.Id;
+        await run.Run(30, () => run.Host.Latest.UnsentReportFlight is null);
+        var (sent, own) = await run.Host.Command((s, now) => { s.Shutdown(now); return (s.Debrief(old, now).Debrief!.End!.Seen, s.Snapshot(now).Flight!); });
+        Assert.Equal((Core.Session.ReportIs.Sent, Core.Session.SaidBy.TrackerLog), (sent.Report, sent.ReportBy));
+        Assert.Equal((next, null), (own.Id, own.Report));
+        Assert.Null(await run.Host.Worker.EndOpenAsync());
+        Assert.Equal(2, run.Pressed.Count);
     }
 
     [Theory]

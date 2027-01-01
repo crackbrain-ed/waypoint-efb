@@ -23,7 +23,7 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 ## What you get
 
 - **Runs your apps.** Active Sky first, then MSFS, then what needs the sim. Any app on your PC can join, and you set when it starts and whether it closes after the flight. wayPoint asks them to close after MSFS closes, unless you press **Keep them open**.
-- **Handles Pegasus.** On an airline flight it presses Pegasus's buttons in your name and submits your flight report. If the flight did not go as planned, it leaves the report to you and says why. Both are on at first; switch them off in **Flows**.
+- **Handles Pegasus.** On an airline flight it presses Pegasus's buttons in your name and submits your flight report. If the flight did not end as planned, it asks you before it sends. Both are on at first; switch them off in **Flows**.
 - **Shows the ATC ahead.** Who is likely online where you are and next on your route, with the frequency.
 - **Warns about weather.** Thunderstorms and turbulence on your route, and the forecast for your destination.
 - **Reconnects you.** If VATSIM drops you, it asks, connects vPilot again, and files again if the plan is gone.
@@ -34,7 +34,7 @@ If a site needs you, for a sign-in or a security check, wayPoint asks. You can a
 
 What it leaves alone: nothing is booked, planned or filed before you press Dispatch. If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking, never sees a password and never writes into the aircraft.
 
-It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray. With **Close to the tray** off in Settings, closing exits it, except while a flight or a job of wayPoint is under way. With **Start with Windows** on, wayPoint starts in the tray when you sign in to Windows. It is off at first.
+It is a tray program with its own window: when you close the window, wayPoint keeps running in the tray. With **Close to the tray** off in Settings, closing exits it, except while a flight or a job of wayPoint is under way. **Exit** in the tray saves your flight first, and asks once if a report is still open. With **Start with Windows** on, wayPoint starts in the tray when you sign in to Windows. It is off at first.
 
 ### Every feature
 
@@ -46,7 +46,7 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 - **Your press first.** wayPoint books, plans and files only after you press Dispatch, and presses each site's button at most once per Dispatch. It compares the form with your flight first, and stops if something differs. It never cancels or changes a booking. If you have a booking open already, it asks whether you want to fly that one. Choosing vAMSYS on Fly also reads your airport and your airline's flights.
 - **Or do it yourself.** **Book the flight** and **Generate the plan** are on at first; switch either off in Flows and you press the button.
 - **Limits.** wayPoint limits how often it asks each online service, and leaves one alone for a while after it refuses.
-- **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing. After MSFS closes, wayPoint counts down and asks Any2GSX, GSX, Active Sky, vPilot and Pegasus to close, unless you press **Keep them open**. It never forces one. This is on by default, also once for everyone who updates to 1.0.6; switch it off at the foot of **Flows**.
+- **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing. After MSFS closes, wayPoint counts down and asks Any2GSX, GSX, Active Sky, vPilot and Pegasus to close, unless you press **Keep them open**. It never forces one. An app that runs as administrator stays open, unless you switch on **Also close apps that run as administrator** in **Flows**, on the PC. This closing is on by default, also once for everyone who updates to 1.0.6; switch it off at the foot of **Flows**.
 - **Callsign check.** If another pilot is online under your callsign, wayPoint says so before it connects.
 - **Events.** Your airline's events from vAMSYS and the VATSIM events in one list, and at the flight they count for. Your airline's events need **Book the flight** on in Flows.
 - **Jumpseat.** When vAMSYS has you at another airport than your aircraft, Fly offers a jumpseat there, or to another airport. wayPoint presses it in vAMSYS only after your press, and needs **Book the flight** on in Flows.
@@ -71,6 +71,10 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 - **Notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. On stand it tells you when GSX has finished boarding and fuelling. In flight, with a SimBrief plan, it tells you 5 minutes before top of descent. On VATSIM it tells you when a new ATIS at your destination has another runway or QNH. Once you taxi in it tells you your landing rate and G. Each can be switched off in **Settings › Notifications**, and so can their sound.
 - **In Windows or in the sim.** With wayPoint in the sim's tablet, a notification can also come as a card in MSFS. **Where** in **Settings › Notifications** is Automatic at first: in the sim while MSFS is in front, else in Windows. Or choose Windows, MSFS or both. What needs a press from you always comes in Windows too. **Send a test** says where it went.
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
+- **Your tracker in flight.** If Pegasus stops during the flight, wayPoint tells you and offers **Open Pegasus**. It never starts it by itself.
+- **MSFS hangs.** After two minutes without a sign of the sim, wayPoint asks: **Keep waiting** or **It crashed**. Only your answer interrupts the flight.
+- **Stop for tonight.** One press at the gate, under **More**, ends the evening before the flight. A booking and a filed plan stay, and wayPoint names them.
+- **After a restart.** A flight goes on where it was, and so does its end: nothing is sent or closed twice. If wayPoint itself goes down, it starts again by itself, in the tray.
 - **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. In the air it is kept as incomplete, without a score; parked, with its landing and debrief. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Honest values.** A value it cannot read says what is missing and why, or shows the plan value marked "plan". It never guesses.
 - **Read-only towards the sim.** It never writes into the aircraft and never unpauses the sim.
@@ -80,6 +84,8 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 <details>
 <summary><b>After the flight</b></summary>
 
+- **How it ended.** At your destination, back at your departure airport, at another airport, or stopped on the way. If you landed somewhere else, or the tracker was not running all the time, wayPoint asks before it sends the report: **Send it in Pegasus**, **No report** or **Later**. If it saw the end wrong, press **This is not right** in the debrief.
+- **Disconnect after parking.** Choose in **Flows** when wayPoint disconnects you from VATSIM: at the stand, 5, 10, 15 or 30 minutes after the engines are off, or never. With minutes it warns you 2 minutes before, and **Stay connected** keeps you online.
 - **Logbook.** Every flight is kept on your PC and has a page of its own, with its scores and its landing on the runway. Pick flights by type, landing place, approach, start of descent, touchdown or wind across, and copy them as CSV. Your VATSIM history can be imported.
 - **Your last flight.** Insights begins with what was different on it. Seven values, such as the start of descent and the touchdown, stand beside what is usual for you. The usual comes from your own flights, once there are 10 to compare with, for most values on the same type.
 - **The whole evening on one line.** Your flight over its plan, from Dispatch to on stand, with the wind along the way, rough air and where ATC was online. Move the aircraft along the line to see what was so at that minute.

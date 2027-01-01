@@ -21,6 +21,7 @@ import type { SelectOption } from '../../ui/form/SelectBox.tsx';
 import { folded, placeLine, townOf } from '../../wire/placeName.ts';
 import { useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
+import { useOneReport } from './oneReport.ts';
 
 const NEED = '[data-need="true"]';
 const boxAt = (press: string) => document.querySelector<HTMLElement>(`.wl-select-box[data-press="${press}"]`);
@@ -202,12 +203,9 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     else if (box.id === 'craft') { if (fly.row) fly.lists.aircraft(fly.row); }
     else fly.lists.again();
   };
-  const reported = useRef<{ flight: string; at: number } | null>(null);
+  const mayAnswer = useOneReport();
   const answer = (id: 'fly.reportSent' | 'fly.withoutReport', flight?: string) => {
-    // The next reminder comes to the same place: the second click of a double click is not an answer for it.
-    if (!flight || (reported.current && reported.current.flight !== flight && Math.abs(Date.now() - reported.current.at) < 700)) return;
-    reported.current = { flight, at: Date.now() };
-    fly.tell(done(press(id, { flight })));
+    if (flight && mayAnswer(flight)) fly.tell(done(press(id, { flight })));
   };
   const presses: Record<string, (args: NonNullable<FormLink['args']>) => void> = {
     'fly.signIn': ({ airline }) => fly.sign(airline ? SITE.airline : fly.signedOut ?? SITE.airline), 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose,
@@ -220,6 +218,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.recent.all': () => go('logbook'),
     'fly.jumpseat': ({ icao, notThrough }) => { if (icao) fly.lists.jumpseat(icao, !!notThrough); }, 'fly.jumpseat.other': () => setJumpseat(jumpseat.opened ? SHUT : { opened: true, to: '' }),
     'fly.openTracker': ({ flight }) => { if (flight) fly.tell(done(press('fly.openTracker', { flight }))); },
+    'end.stay': ({ flight }) => { if (flight) fly.tell(done(press('end.stay', { flight }))); }, 'end.disconnect': ({ flight }) => { if (flight) fly.tell(done(press('end.disconnect', { flight }))); },
     'fly.reportSent': ({ flight }) => answer('fly.reportSent', flight), 'fly.withoutReport': ({ flight }) => answer('fly.withoutReport', flight),
     'fly.lists.all': () => fly.setEventAirport(null), 'evt.site': ({ page }) => { if (page) void outside('evt.site', { page }); },
     // An own route begins where the aircraft stands, unless the airport was typed for the airline's own.

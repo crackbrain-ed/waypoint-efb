@@ -36,6 +36,20 @@ test('F14: "Stop Dispatch" stands beside the running step, asks what More asks, 
   }
 });
 
+test('"Stop for tonight" at the gate is one press at the step and in More: no question before it', async () => {
+  for (const from of ['step', 'more'] as const) {
+    const s = dispatchViews.book()[0];
+    s.flight!.atGate = 'stands';
+    const { page, sent, end } = await openLine(s);
+    assert.equal(stop().length, 0);
+    if (from === 'step') page.click(document.querySelector('.wl-app-shell__stage [data-press="more.tonight"]')!);
+    else { openMore(page); pressThere('more.tonight'); }
+    await tick();
+    assert.deepEqual([sent.map((x) => x.url), dialog()], [[`/api/flights/${s.flight!.id}/tonight`], null], from);
+    end();
+  }
+});
+
 test('F14: it is the last way out of what is asked, and with several questions it stands under them in a row of its own', async () => {
   /** What stands before it with the same sentence; null in a row of its own. */
   const before = () => { const outs = stop()[0].closest('.wl-step-note__outs'); return outs && [...outs.querySelectorAll('button')].slice(0, -1).map((b) => b.textContent!.trim()); };

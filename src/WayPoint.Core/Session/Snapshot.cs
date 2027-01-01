@@ -102,6 +102,13 @@ public sealed record Snapshot(
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
+    /// <summary>The disconnect after parking, while its warning stands and once it was made; null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NetworkClient.ParkedDisconnectView? ParkedDisconnect { get; init; }
+    /// <summary>It was asked for at the end of its warning, and the client has not said yet that it is off.</summary>
+    [JsonIgnore] public bool DisconnectGoes { get; init; }
+    /// <summary>Its time runs, also before the warning. The PC stays awake for it.</summary>
+    [JsonIgnore] public bool DisconnectComes { get; init; }
 
     /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -199,6 +206,10 @@ public record SetupBrief(
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool StartTools { get; init; }
 
+    /// <summary>wayPoint also closes apps that run as administrator, once Windows has asked the pilot. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CloseAdministrators { get; init; }
+
     /// <summary>The Charts button is shown. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ChartsButton { get; init; }
@@ -254,6 +265,12 @@ public sealed record FlightView(
     /// <summary>The question whether the aircraft goes back, or to another airport; null while there is none to show.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingAskView? GoingAsk { get; init; }
+    /// <summary>The question whether MSFS crashed; null while there is none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public HungAskView? HungAsk { get; init; }
+    /// <summary>The tracker stopped running in flight; null while it runs, and while that is not known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TrackerGoneView? TrackerGone { get; init; }
     /// <summary>Null while it goes to the booked destination, as far as anybody said.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public GoingToView? GoingTo { get; init; }
@@ -289,6 +306,9 @@ public sealed record FlightView(
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CanCancel { get; init; }
+    /// <summary>A dispatched flight that has not left the blocks: "stands", "simGone" once MSFS went, or "allGone" after a restart without it. Null anywhere else.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AtGate { get; init; }
     /// <summary>A critical phase of an active flight: no ask is raised or shown but a sign-in or a security check, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
@@ -304,6 +324,11 @@ public sealed record FlightView(
     /// <summary>Parked elsewhere than planned: the line that says so, and that the flight goes on until the pilot ends it. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StaysOpen { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndQuestionView? EndQuestion { get; init; }
+    /// <summary>When wayPoint started again in the middle of this flight's end, which goes on. Null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? StartedAgainAt { get; init; }
     /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
     [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
     /// <summary>The flight is over, and its report is still open. Left out when false.</summary>
@@ -387,6 +412,9 @@ public sealed record DebriefView(
     /// <summary>Null where it ended as planned, where nobody can say, and for a flight an older version ended.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EndedView? Ended { get; init; }
+    /// <summary>What was seen of its end and what the pilot corrected. Null while the question at its end is open.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EndTold? End { get; init; }
     /// <summary>Of a flight that did not end as planned, without what the plan says of its destination.</summary>
     public DebriefPlan? Plan { get; init; }
     /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>

@@ -86,6 +86,7 @@ public sealed class PluginScanTests
     private static readonly string[] Shipped =
     [
         "WayPoint.App.deps.json", "WayPoint.App.dll", "WayPoint.App.exe", "WayPoint.App.pdb", "WayPoint.App.runtimeconfig.json",
+        "WayPoint.CloseHelper.exe",
         "WayPoint.Core.dll", "WayPoint.Core.pdb", "WayPoint.Plugins.dll", "WayPoint.Plugins.pdb", "wayPoint.png",
     ];
 

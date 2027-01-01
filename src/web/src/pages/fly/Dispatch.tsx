@@ -23,6 +23,7 @@ import { OfpLink, OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
 import { sentenceProps, useEarly } from '../stageParts.tsx';
 import { useChain } from './chain.ts';
+import { useOneReport } from './oneReport.ts';
 import { useAsked } from './useAsked.ts';
 import { askedOf, haltOf, NOT_ON_A_PHONE, notesOf, ONE, underStop, VALUES, wordsOf } from './steps.ts';
 
@@ -36,7 +37,7 @@ export interface Asks {
   tight: boolean;
   buttons: ReactNode[];
   /** The presses of the one that is asked: its links stand with its sentence. */
-  note: Pick<StepNoteProps, 'filled' | 'quiet' | 'outs'>;
+  note: Pick<StepNoteProps, 'filled' | 'quiet' | 'answers' | 'outs'>;
   /** Several that stand at once, each with its sentence and its presses. */
   questions: Bands['asks'];
   press: (kind: 'quiet', button: StageButton) => ReactNode;
@@ -52,7 +53,9 @@ export interface Asks {
 export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: { outs } }: StageDrawing, { told, lost, place, actions, front, onEnding }: Pick<PageProps, 'told' | 'lost' | 'place' | 'actions' | 'front' | 'onEnding'>): Asks {
   const running = useSyncExternalStore(actions.subscribe, actions.running), phone = usePhone(), low = useLowPhone(), smallPc = useSmallPc(), go = useContext(PlacesContext), { open: report } = useContext(ReportContext), toast = useContext(ToastContext), outside = useOutside(actions), chain = useChain(actions), early = useEarly(actions, 'dis.read');
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
+  const mayAnswer = useOneReport();
   const run = (b: AskPress) => {
+    if ((b.press === 'fly.reportSent' || b.press === 'fly.withoutReport') && !mayAnswer(b.args.flight as string)) return;
     switch (b.press) {
       case 'more.bring': return front.bring(b.args.ask as string);
       case 'dis.later': return front.putAway(b.args.flight as string);
@@ -72,7 +75,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
 
   const asked = askedOf({ sentence, buttons, step }, here), many = !!step?.questions;
   // Without a step nothing is asked: what stands there then is no answer.
-  const answers = asked.map((q) => (!step ? [] : [q.filled, q.quiet, ...q.ways]).filter((b) => b !== null));
+  const answers = asked.map((q) => (!step ? [] : [q.filled, q.quiet, ...q.answers, ...q.ways]).filter((b) => b !== null));
   useAsked(JSON.stringify([step?.act, going?.key, asked.map((q, i) => [q.key, answers[i].map((b) => [b.press, b.args])])]), new Set(step ? [...answers.flat().map((b) => b.press), VALUES.press, 'report.open'] : going ? [...going.presses.map((b) => b.press), ...(going.where ? ['going.yes', 'going.other'] : [])] : []));
   const isOpen = (panel: Open['panel'], of: string) => open?.panel === panel && open.of === of;
   /** A button in its own question. */
@@ -86,9 +89,9 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   const ends = haltOf(stop), halt: StepPress[] = ends && here(ends) ? [{ press: ends.press, label: ends.label, icon: ends.icon, onPress: () => onEnding(stop!) }] : [];
   // With several questions it has a row of its own under them all, away from the press that clears one. A low phone has no room for that row: there it is the last way out of the last one.
   const apart = many && !low;
-  const notes = notesOf(asked, lost).map(({ filled, quiet, outs }, i): Asks['note'] => {
+  const notes = notesOf(asked, lost).map(({ filled, quiet, answers: equal, outs }, i): Asks['note'] => {
     const of = asked[i].key, all = (list: StageButton[]) => list.map((b) => own(b, of));
-    return { filled: filled && own(filled, of), quiet: quiet && own(quiet, of), outs: { on: all(outs.on.filter((b) => !phone || !NOT_ON_A_PHONE.includes(b.press))), without: all(outs.without), stop: [...all(outs.stop), ...(!apart && i === asked.length - 1 ? halt : [])] } };
+    return { filled: filled && own(filled, of), quiet: quiet && own(quiet, of), answers: all(equal), outs: { on: all(outs.on.filter((b) => !phone || !NOT_ON_A_PHONE.includes(b.press))), without: all(outs.without), stop: [...all(outs.stop), ...(!apart && i === asked.length - 1 ? halt : [])] } };
   });
   const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: <StepNote {...sentenceProps(q.sentence, lost, phone)} {...notes[i]} /> }));
   const links = (all: StepPress[]) => all.map(({ press: id, label, icon, ...p }) => <Button key={id} kind="link" start icon={icon ?? undefined} press={id} {...p}>{label}</Button>);

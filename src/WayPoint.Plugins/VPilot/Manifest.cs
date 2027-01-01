@@ -7,7 +7,7 @@ public sealed partial class VPilotPlugin : IPlugin
     // UTF-8 takes four bytes a character at most; a message's line is ASCII.
     private const int FirstLine = VPilotProtocol.Longest * 4;
 
-    public PluginManifest Manifest { get; } = new("vpilot", "vPilot", PluginKind.App, "1.0.20", PluginManifest.CurrentContract, "headset", "indigo",
+    public PluginManifest Manifest { get; } = new("vpilot", "vPilot", PluginKind.App, "1.0.21", PluginManifest.CurrentContract, "headset", "indigo",
         "wayPoint starts it after MSFS is ready.")
     {
         WhenOff = "wayPoint does not start it. Connecting has its own switch.",
@@ -29,14 +29,21 @@ public sealed partial class VPilotPlugin : IPlugin
             new("stop", RouteMethod.Post, "/api/flights/{id}/vpilot/stop"),
             new("anyway", RouteMethod.Post, "/api/flights/{id}/vpilot/anyway"),
             new("again", RouteMethod.Post, "/api/flights/{id}/vpilot/again"),
+            new("disconnectAfter", RouteMethod.Post, "/api/setup/vpilot/disconnect-after"),
+            new("stay", RouteMethod.Post, "/api/flights/{id}/vpilot/stay"),
         ],
         Settings =
         [
             new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },
             new("connectForMe", SettingKind.Info, "Connect vPilot for me")
             {
-                Help = "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.",
+                Help = "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It waits a few seconds, so you can stop it. \"Disconnect after parking\" says when it disconnects.",
                 Saved = "connectForMe", SavedBy = "connectForMe", Use = SettingUse.Connect, Link = "flows",
+            },
+            new("disconnectAfter", SettingKind.Choice, "Disconnect after parking")
+            {
+                Choices = [new("atStand", "At the stand"), new("after5", "5 min"), new("after10", "10 min"), new("after15", "15 min"), new("after30", "30 min"), new("never", "Never")],
+                Default = "atStand", Saved = "vpilotDisconnectAfter", SavedBy = "disconnectAfter", Use = SettingUse.DisconnectAfter,
             },
         ],
     };

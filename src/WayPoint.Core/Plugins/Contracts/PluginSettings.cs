@@ -43,7 +43,7 @@ public sealed record ValueShape(ShapeKind Kind, int From, int To);
 
 public sealed record SettingChoice(string Value, string Label);
 
-/// <summary>What wayPoint may do, or how, while a switch is on. The core asks for the switch of the use, never for one by its name.</summary>
+/// <summary>What wayPoint may do, or how. The core asks for the switch or the choice of the use, never for one by its name.</summary>
 public enum SettingUse
 {
     /// <summary>Make the plan at the planner.</summary>
@@ -60,6 +60,8 @@ public enum SettingUse
     Handle,
     /// <summary>Send the tracker's report.</summary>
     Submit,
+    /// <summary>When the network's client is disconnected at the end of a flight. A <see cref="SettingKind.Choice"/> of "atStand", "after" with its minutes, and "never".</summary>
+    DisconnectAfter,
 }
 
 /// <summary>One field of a plugin's row, as data. The core keeps the value, checks it and shows it.</summary>
@@ -81,6 +83,8 @@ public sealed record PluginSetting(string Key, SettingKind Kind, string Label)
     public int? Min { get; init; }
     public int? Max { get; init; }
     public ImmutableList<SettingChoice> Choices { get; init; } = [];
+    /// <summary>For a <see cref="SettingKind.Choice"/>: the one that holds while none is saved.</summary>
+    public string? Default { get; init; }
     /// <summary>A text passes when it is of one of them.</summary>
     public ImmutableList<ValueShape> Shapes { get; init; } = [];
     /// <summary>

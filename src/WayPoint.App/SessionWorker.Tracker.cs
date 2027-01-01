@@ -88,7 +88,9 @@ public sealed partial class SessionWorker
         await _trackerLog.WaitAsync(_stop.Token);
         try
         {
-            var seen = await tracking.ReadAsync(watch, _stop.Token, await Command((s, _) => s.HoldsFlight(watch) && s.ReportAwaited));
+            var (awaited, offBlocks, held) = await Command((s, _) => s.HoldsFlight(watch) ? (s.ReportAwaited, s.OffBlocksAt, s.AsksHeld) : (s.OvertakenLog(watch) is not null, null, false));
+            var seen = await tracking.ReadAsync(watch, _stop.Token, awaited, offBlocks);
+            if (held && seen.Readable) seen = seen with { NothingHeld = await tracking.NothingHeldAsync(_stop.Token) };
             await Command((s, now) => { s.TrackerArrived(watch, seen, now); return true; });
         }
         finally { _trackerLog.Release(); }
@@ -98,11 +100,13 @@ public sealed partial class SessionWorker
     {
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_handlingFrom);
         var taken = _trackerTaken;
-        var (watch, id, called, roles, flight) = await Command((s, now) =>
+        var (watch, id, called, roles, flight, overtaken) = await Command((s, now) =>
         {
             var watch = Acts && s.TrackerWants(now, Elapsed()) ? s.TrackerWatch() : null;
-            return (watch, s.TrackerId, s.TrackerName, watch is null ? null : s.TrackerOf(watch), s.TrackedFlight());
+            return (watch, s.TrackerId, s.TrackerName, watch is null ? null : s.TrackerOf(watch), s.TrackedFlight(),
+                Acts && watch is null ? s.OvertakenWants(now, Elapsed()) : null);
         });
+        if (overtaken is not null) await FollowOvertaken(plans, parts, overtaken, Elapsed);
         // No setting, no flight, nothing left to do: no process, log or window call.
         if (watch is null || id is null) return;
         var leaving = await Command((_, _) => _busy.Contains(id));
@@ -159,6 +163,16 @@ public sealed partial class SessionWorker
         });
     }
 
+    /// <summary>The report of the flight before is on its way out, and another flight began: it is only looked at.</summary>
+    private async Task FollowOvertaken(WorkerPlans plans, HandlingParts parts, OvertakenLook old, Func<TimeSpan> elapsed)
+    {
+        if (plans.Tracking.FirstOrDefault(t => t.Program == old.Tracker) is { } tracking) await ReadTrackerAsync(tracking, old.FlightId);
+        var (log, leaving) = await Command((s, _) => (s.OvertakenLog(old.FlightId), _busy.Contains(old.Tracker)));
+        var running = leaving ? false : (await Task.Run(() => plans.Watch.Running([old.Tracker]), _stop.Token)).GetValueOrDefault(old.Tracker);
+        var look = running == false ? new(WindowReach.NotRunning) : await Look(parts, old.Called, old.Roles, old.Flight);
+        await Command((s, now) => { s.OvertakenSeen(old.FlightId, running, look, log, now, elapsed()); return true; });
+    }
+
     /// <summary>The pilot's switches as they are saved now. The report has one of its own beside the first.</summary>
     private static bool SwitchedOn(WorkerPlans plans, string? tracker, string action) =>
         plans.Setup.Of(tracker) is var saved && saved.On(SettingUse.Handle) && (action != Capability.TrackerSubmit || saved.On(SettingUse.Submit));
@@ -203,6 +217,20 @@ public sealed partial class SessionWorker
         }
     }
 
+    /// <summary>"Send it" at the question of the end: kept first, then the window comes. The pilot sends the report there.</summary>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> SendItAsync(string id)
+    {
+        var answer = await HandCommand((s, now) => s.AnswerEnd(id, Core.Session.EndSaid.SendIt, now));
+        return answer.Item1 == CommandResult.Ok ? await OpenTrackerAsync(id) : answer;
+    }
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> NoReportAsync(string id) => Command((s, now) => s.AnswerEnd(id, Core.Session.EndSaid.NoReport, now));
+
+    /// <summary>"This is not right" on how it ended. Null takes back what was said.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> CorrectEndAsync(string id, EndTyped? typed) => Command((s, now) => s.CorrectEnd(id, typed, now));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> EndLaterAsync(string id) => Command((s, _) => s.EndLater(id));
+
     /// <summary>
     /// Brings the tracker's window forward, or starts it. Only for the flight held and the one of the reminder, each with its own tracker;
     /// any other flight changes nothing. Nothing is pressed in it.
@@ -212,14 +240,17 @@ public sealed partial class SessionWorker
         if (!(await Command((s, _) => s.TrackerToOpen(id))).Known) return await Command((_, _) => CommandResult.NoFlight);
         // Asked once more, last before anything is brought: "It's sent" or a Start may have come in between. Counted with the yes: the
         // hand is not given until it is over.
-        var (refused, tracker, called, held) = await Command((s, _) =>
+        var (refused, starts, tracker, called, held) = await Command((s, _) =>
         {
             var (known, tracker, called) = s.TrackerToOpen(id);
             CommandResult? no = NoAct is { } not ? not : !known ? CommandResult.NoFlight : _plans?.Front is null || tracker is null ? CommandResult.ToolNotFound : null;
-            if (no is null) Interlocked.Increment(ref _acts);
-            return (no, tracker, called, s.HoldsFlight(id));
+            var starts = no is null && !s.MayStartTracker(id);
+            if (no is null && !starts) Interlocked.Increment(ref _acts);
+            return (no, starts, tracker, called, s.HoldsFlight(id));
         });
         if (refused is { } why) return await Command((_, _) => why);
+        // It is on its way already: a second one is never started.
+        if (starts) return await Command((_, _) => CommandResult.Ok);
         FrontResult result;
         try { result = await _plans!.Front!.BringAsync(tracker!, _stop.Token); }
         catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
@@ -231,13 +262,17 @@ public sealed partial class SessionWorker
         finally { Interlocked.Decrement(ref _acts); }
         if (result == FrontResult.Hidden) _log?.Invoke($"Opening {called}: it runs with its window hidden, nothing started.");
         // A cancel committed during the action answers as no flight, not as a success. A reminder answered meanwhile is no fault.
-        return await Command((s, _) => held && !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
+        return await Command((s, _) =>
         {
-            FrontResult.NotFound => CommandResult.ToolNotFound,
-            FrontResult.Failed => CommandResult.ToolNotStarted,
-            // Running with its window in the tray: nothing was started or shown, and the pilot opens it there.
-            FrontResult.Hidden => CommandResult.ToolHidden,
-            _ => CommandResult.Ok,
+            if (result is FrontResult.NotFound or FrontResult.Failed) s.TrackerNotStarted(id);
+            return held && !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
+            {
+                FrontResult.NotFound => CommandResult.ToolNotFound,
+                FrontResult.Failed => CommandResult.ToolNotStarted,
+                // Running with its window in the tray: nothing was started or shown, and the pilot opens it there.
+                FrontResult.Hidden => CommandResult.ToolHidden,
+                _ => CommandResult.Ok,
+            };
         });
     }
 

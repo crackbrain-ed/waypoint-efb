@@ -56,6 +56,16 @@ test('the head says how many steps wayPoint does, and the two choices change whi
   told.end();
 });
 
+test('"Disconnect after parking" is saved with the setup it was chosen on', async () => {
+  const told = await openFlowsPage(flowsViews.connect()), { page } = told;
+  page.click(page.find('[data-press="flows.disconnectAfter"]'));
+  await tick();
+  page.click([...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent!.startsWith('10 min'))!);
+  await tick();
+  assert.deepEqual(said(told), ['chat/disconnect-after', { value: 'after10' }]);
+  told.end();
+});
+
 test('risk 1: for the report and the filing the switch, the words and the line are those of the saved setting, on and off', async () => {
   for (const on of [true, false]) {
     const view = flowsViews.line();
@@ -433,11 +443,13 @@ test("each option of an app posts that app's one change", async () => {
   await next();
   await press('[aria-label="Close my apps when MSFS closes"]');
   await next();
+  await press('[aria-label="Also close apps that run as administrator"]');
+  await next();
   await press('[data-press="flows.scan"]');
   await next();
   assert.deepEqual(sent, [
     ['apps/app', { id: 'x-1', moment: 'simRuns' }], ['apps/app', { id: 'x-1', close: false }], ['apps/app', { id: 'x-1', options: '-a <b>' }], ['apps/app', { id: 'x-1', on: false }], ['apps/app', { id: 'charts', on: true }],
-    ['closing/tool', { id: 'chat', close: false }], ['starting/tool', { id: 'chat', start: false }], ['closing', { on: false }], ['apps/scan', {}],
+    ['closing/tool', { id: 'chat', close: false }], ['starting/tool', { id: 'chat', start: false }], ['closing', { on: false }], ['closing/administrator', { on: true }], ['apps/scan', {}],
   ]);
   told.end();
 });

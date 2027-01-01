@@ -202,6 +202,69 @@ public sealed class ClosingFlightTests
     }
 
     [Fact]
+    public void A_dispatched_flight_is_kept_at_the_gate_over_the_sims_end_and_a_restart()
+    {
+        using var folder = new TempFolder();
+        string id;
+        using (var first = new Rig(folder))
+        {
+            Assert.False(first.Connect().Parked().Session.KeptAtGate);
+            Dispatch(first);
+            id = first.Id;
+            EnginesOnParked(first);
+            Assert.Equal("stands", first.Now.Flight!.AtGate);
+            first.Close();
+            first.T += 3600;
+            Assert.Equal((id, true, "simGone"), (first.Id, first.Session.KeptAtGate, first.Now.Flight!.AtGate));
+            first.Session.Shutdown(At(first.T));
+        }
+        using var rig = new Rig(folder) { T = 4000 };
+        Assert.Equal((id, true), (rig.Id, rig.Session.KeptAtGate));
+        Assert.Equal(CommandResult.Ok, rig.Session.StopForTonight(id, At(rig.T)));
+        Assert.Null(rig.Now.Flight);
+        Assert.Equal(0, rig.Count("flights"));
+    }
+
+    private static void Dispatch(Rig rig) => Assert.Equal(CommandResult.Ok, rig.Session.Start(new StartRequest("justFly", "XEXA", "XEXB"), At(rig.T)));
+
+    [Fact]
+    public void Once_it_left_the_blocks_it_is_not_at_the_gate_and_cannot_be_stopped_for_tonight()
+    {
+        using var rig = Started();
+        Dispatch(rig);
+        rig.Parked().Taxi(20);
+        foreach (var closed in new[] { false, true })
+        {
+            if (closed) rig.Close();
+            Assert.Equal((false, (string?)null), (rig.Session.KeptAtGate, rig.Now.Flight!.AtGate));
+            Assert.Equal(CommandResult.NotCancellable, rig.Session.StopForTonight(rig.Id, At(rig.T)));
+        }
+    }
+
+    [Fact]
+    public void A_flown_flight_that_is_over_is_not_at_the_gate()
+    {
+        using var rig = Started();
+        Dispatch(rig);
+        EnginesOnParked(rig).Close().Connect();
+        rig.Parked().Taxi().Climb().Level(30);
+        Stand(rig);
+        Assert.Equal((FlightStatus.Interrupted, (bool?)false), (rig.Now.Flight!.Status, Under(rig)));
+        Assert.False(rig.Session.KeptAtGate);
+        Assert.Equal(CommandResult.NotCancellable, rig.Session.StopForTonight(rig.Id, At(rig.T)));
+    }
+
+    [Fact]
+    public void A_flight_that_may_have_left_the_blocks_is_not_at_the_gate()
+    {
+        using var rig = Started();
+        Dispatch(rig);
+        rig.Run(1, _ => Ground(3, true));
+        Assert.Equal((FlightStage.Prepare, (bool?)null), (rig.Now.Stage.Id, Under(rig)));
+        Assert.False(rig.Session.KeptAtGate);
+    }
+
+    [Fact]
     public void Asking_changes_nothing_stored()
     {
         using var rig = Started().Taxi().Climb().Close();

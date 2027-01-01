@@ -236,6 +236,43 @@ public sealed class PlaceSessionTests : IDisposable
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_take_off_after_a_landing_without_parking_keeps_its_runway_and_its_roll_and_a_touch_and_go_neither(bool slows)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, LiftOff + Up - 1, true);
+        Assert.Equal(S.Climb, _rig.Now.Stage.Id);
+        _rig.T++;
+        if (slows) _rig.Run(10, _ => Way[391].Sample with { GroundSpeedKt = 20 });
+        var rolls = _rig.T;
+        foreach (var roll in Way[392..LiftOff]) _rig.Run(1, _ => roll.Sample);
+        _rig.Run(20, _ => At(LiftOff, flown: true));
+        Assert.Equal(S.Climb, _rig.Now.Stage.Id);
+        var climbs = Kept(_rig).Where(p => p.Item1 == S.Climb).ToList();
+        Assert.Equal(slows ? 2 : 1, climbs.Count);
+        if (slows) Assert.Equal((S.Climb, "Runway 09", "XEXA", Support.At(rolls)), climbs[1]);
+    }
+
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(-90, false)]
+    public void Without_a_place_a_roll_after_a_landing_follows_a_runway_of_the_app_s_own_list(double off, bool told)
+    {
+        var runways = ListedAt(Way[395].Sample, off);
+        Assert.Equal(1, runways.Count);
+        using var rig = new Rig(runways: runways);
+        rig.Connect();
+        Fly(rig, 0, LiftOff + Up - 1, true);
+        rig.T++;
+        rig.Run(10, _ => Way[391].Sample with { GroundSpeedKt = 20, OnRunway = true });
+        Assert.Equal((S.TaxiIn, GroundPart.TaxiIn), (rig.Now.Stage.Id, rig.Now.Flight!.Ground?.Part));
+        foreach (var roll in Way[392..LiftOff]) rig.Run(1, _ => roll.Sample with { OnRunway = true });
+        Assert.Equal((S.TaxiIn, told ? GroundPart.TakeOffRoll : GroundPart.TaxiIn), (rig.Now.Stage.Id, rig.Now.Flight!.Ground?.Part));
+    }
+
+    [Theory]
     [InlineData(false, "Runway 09")]
     [InlineData(true, null)]
     public void Where_the_map_has_the_aircraft_beside_every_runway_the_app_s_own_list_names_none(bool map, string? runway)
@@ -492,6 +529,88 @@ public sealed class PlaceSessionTests : IDisposable
                 told.Add($"{rig.Session.OffBlocksUnfinished()} {node.ToJsonString()}".Replace(id, "id").Replace(SimBriefAddress.StaticId(id), "static"));
             }
         }
+    }
+
+    /// <summary>Second 0 is on Parking 25, second 300 on a taxiway.</summary>
+    [Theory]
+    [InlineData(0, S.Prepare)]
+    [InlineData(300, S.TaxiOut)]
+    public void Joined_with_its_engines_running_the_place_tells_the_stage_and_nothing_leaves_by_it(int second, S told)
+    {
+        var sample = Way[second].Sample with { EnginesRunning = [true, true, null, null] };
+        var (without, with) = (Joined(null), Joined(Planned));
+        Assert.Equal((null, told), (without.Stage, with.Stage));
+        Assert.Subset(without.Left.ToHashSet(), with.Left.ToHashSet());
+        Assert.NotEmpty(without.Left);
+        Assert.True(with.Left.Count <= without.Left.Count);
+
+        (S? Stage, List<string> Left) Joined(AirportMap? map)
+        {
+            using var folder = new TempFolder();
+            using var rig = Open(folder);
+            rig.Session.TrackerPresses = PegasusNames.Shipped.Steps();
+            Assert.Equal(CommandResult.Ok, rig.Session.Start(Plans.Start(Tools.VamsysVatsim), Support.At(-2)));
+            var id = rig.Session.FlightId!;
+            rig.Session.PlanArrived(rig.Session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, Plans.Read("vamsys.json", SimBriefAddress.StaticId(id)), Support.At(-1));
+            var programs = new MsfsLoadingTests.Programs(rig);
+            rig.Connect();
+            if (map is not null) Maps(rig, map);
+            for (; rig.T < 300; rig.T++)
+            {
+                rig.Session.Handle(new SimSampled(Support.At(rig.T), sample));
+                rig.Session.Tick(Support.At(rig.T));
+                programs.Turn();
+            }
+            var now = rig.Now;
+            // Whether it came in or goes out is not known, so the sim's end closes no app.
+            Assert.Equal(map is null || told == S.Prepare ? null : true, rig.Session.OffBlocksUnfinished());
+            Assert.Equal(FlightStatus.Open, now.Flight!.Status);
+            Assert.Null(rig.Store.Load(id)!.State.Filing?.PressedAt);
+            Assert.DoesNotContain(programs.Commands, c => !c.Connect);
+            if (now.Stage.Id == S.Prepare)
+            {
+                rig.Run(2, _ => sample with { EnginesRunning = [false, false, null, null] });
+                Assert.False(rig.Session.OffBlocksUnfinished());
+            }
+            return (now.Stage.Id, [.. programs.Presses.Select(p => p.ToString()), .. programs.Commands.Select(c => c.ToString())]);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, S.TaxiOut)]
+    [InlineData(true, S.TaxiIn)]
+    public void A_flight_taken_up_on_a_stand_with_its_engines_running_keeps_its_own_stage(bool flown, S own)
+    {
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, flown ? 590 + Up : 300, flown);
+        var id = _rig.Id;
+        Assert.Equal(own, _rig.Now.Stage.Id);
+        Restart(_rig.T + 2);
+        _rig.Run(20, _ => Way[640].Sample with { EnginesRunning = [true, true, null, null] });
+        Assert.Equal((own, FlightStatus.Interrupted), (_rig.Now.Stage.Id, _rig.Now.Flight!.Status));
+        Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
+        _rig.Run(20, _ => Way[640].Sample with { EnginesRunning = [true, true, null, null] });
+        Assert.Equal((id, own, FlightStatus.Open), (_rig.Id, _rig.Now.Stage.Id, _rig.Now.Flight!.Status));
+    }
+
+    [Fact]
+    public void A_taxi_out_taken_up_after_MSFS_closed_is_not_back_at_the_gate_by_a_stand_with_its_engines_running()
+    {
+        SimSample Runs(int second, bool engines = true) => Way[second].Sample with { EnginesRunning = [engines, engines, null, null] };
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        Fly(_rig, 0, 300, false);
+        var id = _rig.Id;
+        _rig.Close();
+        Assert.Equal(CommandResult.Ok, _rig.Session.Resume(id, Support.At(_rig.T)));
+        _rig.Connect();
+        Maps(_rig, PlaceTests.Flown.Map);
+        _rig.Run(20, _ => Runs(640));
+        Assert.Equal((id, FlightStatus.Open, "Stand 4"), (_rig.Id, _rig.Now.Flight!.Status, _rig.Now.Flight.AirportPlace!.Name));
+        Assert.Equal((null, true), (_rig.Now.Stage.Id, _rig.Session.OffBlocksUnfinished()));
+        _rig.Run(20, _ => Runs(300));
+        Assert.Equal((S.TaxiOut, true), (_rig.Now.Stage.Id, _rig.Session.OffBlocksUnfinished()));
     }
 
     [Theory]

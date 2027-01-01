@@ -114,7 +114,7 @@ test('the line goes on to the new airport: a top that was not reached is not on 
 
 test('risk 3: parked there the end is asked as it was, and the stand has its name', () => {
   const parked = (going: boolean) => {
-    const s = goes('elsewhere', 'vatsim-taxi-in'), at = minutes(s, -1), stays = 'Parked at XEXC, not XEXB. The flight stays open until you press End this flight under More. wayPoint sends, disconnects and closes nothing.';
+    const s = goes('elsewhere', 'vatsim-taxi-in'), at = minutes(s, -1), stays = 'Parked at XEXC, not XEXB.';
     Object.assign(s.flight!, { staysOpen: stays, keptPlaces: [{ stage: 'onStand', at, name: 'Stand 4', airport: 'XEXC', rollBegan: null }] });
     s.flight!.figures.onBlocksAt = at;
     if (!going) delete s.flight!.goingTo;

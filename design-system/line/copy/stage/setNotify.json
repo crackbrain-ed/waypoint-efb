@@ -31,7 +31,7 @@
   "Your turn",
   "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it.",
   "Before wayPoint connects",
-  "A few seconds before wayPoint connects or disconnects you. Stop is on the notification.",
+  "Before wayPoint connects or disconnects you. You can stop it on the notification.",
   "Flight done",
   { "says": "The report was sent through {tracker}, with the landing rate and the air time.", "reads": "The report was sent through Pegasus, with the landing rate and the air time." },
   "Updates",

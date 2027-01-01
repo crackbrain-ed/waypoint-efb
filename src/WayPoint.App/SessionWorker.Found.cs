@@ -40,6 +40,23 @@ public sealed partial class SessionWorker
         return true;
     }
 
+    private bool _lookTakenUp;
+
+    /// <summary>A Dispatch whose look a restart cut short looks again, once, by the time it was pressed. What it finds is asked as ever.</summary>
+    private void TakeUpLook(FlightSession s, DateTimeOffset now)
+    {
+        if (_lookTakenUp || !_hasHand || _plans is not { Setup.Loaded: true }) return;
+        _lookTakenUp = true;
+        if (s.Looks) return;
+        if (s.CutShort(now) is not { } press || !s.CanStart || Jumpseating || !LooksFirst(press.Asked.Scenario) || s.Refused(press.Asked, now) is not null)
+        {
+            s.LeaveLook();
+            return;
+        }
+        s.LookFirst(press.Asked with { ProfileName = ProfileName(s, press.Asked.Airframe) }, now, press.At);
+        ReadForLook(s, again: false);
+    }
+
     private void ReadForLook(FlightSession s, bool again)
     {
         // The pilot's window at the airline has its one place: it goes, as a Dispatch always took it.

@@ -207,7 +207,8 @@
       }
     },
     "flow": [],
-    "canCancel": true
+    "canCancel": true,
+    "atGate": "stands"
   },
   "values": {
     "aircraft": {

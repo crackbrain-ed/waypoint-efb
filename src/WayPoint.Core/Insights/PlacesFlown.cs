@@ -62,7 +62,7 @@ public sealed class PlacesFlown(AirportDirectory directory, KnownAirports airpor
     }
 
     /// <summary>Where it landed. Null: it was never seen to land, or it can't be told where that was.</summary>
-    public string? EndOf(BookRow row) => !Landed(row) ? null
+    public string? EndOf(BookRow row) => row.Flight.Judged is { AirportBy: SaidBy.Pilot, Airport: { } said } ? said : !Landed(row) ? null
         : row.Flight.Judged is { } end && (end.Kind == EndKind.EndedAt || EndJudge.NotAsPlanned(end) is not null) ? end.Airport : Told(row.Flight.Destination, row.Flight.DestinationPlan, row.Flight.LastPlace);
 
     /// <summary>Where it began. Null: it can't be told.</summary>

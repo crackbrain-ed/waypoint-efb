@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'r
 import { FlowContext } from '../../flowView.ts';
 import type { PageId } from '../../page.ts';
 import { PlacesContext } from '../../places.ts';
+import { ADMINISTRATORS } from '../../stage/flows.ts';
 import { lineText, linesOf, type AroundLine, type LinePress } from '../../stage/around.ts';
 import { useTools } from '../../tools.ts';
 import { ReportContext } from '../../useReport.ts';
@@ -18,11 +19,12 @@ import type { SentId } from '../../wire/presses/index.ts';
 import type { Told } from '../registry.ts';
 
 /** The countdowns' own presses: one that came too late is refused after its line is gone. */
-const COUNTDOWNS: readonly SentId[] = ['close.keep', 'deb.leave', 'dis.stop'];
+const COUNTDOWNS: readonly SentId[] = ['close.keep', 'close.now', 'deb.leave', 'dis.stop'];
 /** The line as it reads after a press the core did not take: its words stand in the place of the second sentence. */
 const refusedAt = (line: AroundLine, r: Refusal): AroundLine => ({ ...line, tone: 'caution', icon: 'needs-you', body: [r.says, r.fix].filter(Boolean).join(' ') });
 
-const drawn = ({ tone, icon, count, wire, act, work, ...line }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), text: lineText(line) });
+/** What ticks stands between the two sentences. */
+const drawn = ({ tone, icon, count, wire, act, work, title, body }: AroundLine) => ({ tone, icon, count, wire, act, ...(work && { work: true }), ...(count && body ? { text: title, then: body } : { text: lineText({ title, body }) }) });
 
 /** That the settings can't be read, while a page is on its way. */
 export function SettingsLine({ told, lost, place, page }: Omit<LinesProps, 'actions' | 'scenario'>) {
@@ -43,12 +45,12 @@ export function Lines({ told, lost, place, page, scenario, actions }: LinesProps
   useEffect(() => { if (!crashed) setAnswered(false); }, [crashed]);
 
   const shown = asks.filter((l) => l.id !== 'crash' || !answered).map((line) => {
-    const said = [...line.actions.map((a) => a.press as SentId), ...(line.id === 'closing' ? COUNTDOWNS.slice(0, 1) : [])].map((id) => actions.refusal(id)).find((r) => r !== null);
+    const said = [...line.actions.map((a) => a.press as SentId), ...(line.id === 'closing' ? COUNTDOWNS.slice(0, 2) : [])].map((id) => actions.refusal(id)).find((r) => r !== null);
     return said ? refusedAt(line, said) : line;
   });
-  const there = new Set(shown.flatMap((l) => (l.id === 'closing' ? ['close.keep'] : l.actions.map((a) => a.press))));
+  const there = new Set(shown.flatMap((l) => (l.id === 'closing' ? ['close.keep', 'close.now'] : l.actions.map((a) => a.press))));
   // At a flight the other two stand at their steps, and are refused there.
-  const late = lost ? [] : (page === 'flight' ? COUNTDOWNS.slice(0, 1) : COUNTDOWNS).filter((id) => !there.has(id)).flatMap((id) => { const r = actions.refusal(id); return r ? [r] : []; });
+  const late = lost ? [] : (page === 'flight' ? COUNTDOWNS.slice(0, 2) : COUNTDOWNS).filter((id) => !there.has(id)).flatMap((id) => { const r = actions.refusal(id); return r ? [r] : []; });
   const lines: AroundLine[] = [...late.map((r): AroundLine => ({ id: 'count', tone: 'caution', icon: 'needs-you', title: r.says, body: r.fix ?? undefined, actions: [] })), ...shown];
   const [first, ...rest] = lines, gone = open === 'apps' ? !first?.apps : open === 'lines' && rest.length === 0;
   useEffect(() => { if (gone) close(); }, [gone]);
@@ -58,6 +60,10 @@ export function Lines({ told, lost, place, page, scenario, actions }: LinesProps
   const send = actions.press as (id: SentId, args?: unknown) => Promise<{ end: string }>;
   const go = async ({ press, args, href, done }: LinePress) => {
     if (href) return;
+    if (press === 'close.setting') {
+      close();
+      return goTo('flows', { row: ADMINISTRATORS });
+    }
     if (press === 'fly.apps.show') {
       const to = args as { scenario: ScenarioId; app: string }, { kind, online } = switchesOf(to.scenario);
       close();

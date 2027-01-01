@@ -515,6 +515,7 @@
       "any2gsx"
     ],
     "canCancel": true,
+    "atGate": "stands",
     "alerts": [
       {
         "id": "stand:1768039310000",

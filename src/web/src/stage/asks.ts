@@ -16,7 +16,7 @@ import type { ActivityMap } from './activity.ts';
 import type { StageButton } from './buttons.ts';
 import type { StopId } from './linePlace.ts';
 import { missingNames, restLabel, withoutLabel } from './starting.ts';
-import { inOrder, noteOuts } from './stepNote.ts';
+import { inOrder, noteOuts, trackerAway } from './stepNote.ts';
 
 /** `again`: it can't be taken back, so a phone asks once more. */
 export interface AskPress extends StageButton { again?: true }
@@ -123,7 +123,8 @@ const connect = (c: AskCase): AskPresses => {
   if (ask.countdown) return { ways: [{ ...press(c, 'dis.stop', 'Stop', 'stopped', { round: ask.countdown.round }), name: ask.id === 'disconnect' ? 'Stop: disconnecting' : 'Stop: connecting' }] };
   if (ask.anyway) return { filled: press(c, 'dis.connectAnyway', 'Connect anyway', 'headset'), ways: [skip(c)] };
   if (c.works) return { ways: [skip(c)] };
-  const again = ask.canRetry ? press(c, 'dis.connectAgain', TRY_AGAIN, 'refresh') : null, seen = unseen(ask) ? done(c) : null;
+  // After a restart nothing is known of the connect of before: this one is as the first.
+  const again = !ask.canRetry ? null : ask.activity ? press(c, 'dis.connectAgain', TRY_AGAIN, 'refresh') : press(c, 'dis.connectAgain', 'Connect now', 'headset'), seen = unseen(ask) ? done(c) : null;
   return { filled: again ?? seen, ways: [again && seen, skip(c)], copies: [...copy('Callsign', callsign), ...copy('Type', type)] };
 };
 function connectSays({ s, ask }: AskCase) {
@@ -166,6 +167,8 @@ const own = (c: AskCase, leave?: string): AskPresses => {
 };
 /** At the tracker: its window may be hidden, and only the pilot opens it. The way there comes first, the pilot's word that it is done beside it. */
 const atTracker = (c: AskCase): AskPresses => {
+  const away = trackerAway(c.s, c.ask.id);
+  if (away) return { filled: noteOuts(away, c).filled, ways: [] };
   const { ask } = c, open = press(c, 'fly.openTracker', ask.open ?? say('Open {tracker}'), 'external'), says = ask.canDone || unseen(ask) ? done(c) : null;
   return c.works ? { ways: [skip(c)] } : { filled: open, ways: [says, skip(c)] };
 };
@@ -269,7 +272,7 @@ function refreshEnds({ line }: PlanAsk): string {
  * Null while wayPoint works, and without the core, which sees nothing then.
  */
 export function closes({ s, ask, lost, works }: AskCase): string | null {
-  if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest') return null;
+  if (lost || works || ask.countdown || ask.anyway !== undefined || ask.id === 'startRest' || trackerAway(s, ask.id)) return null;
   if (unseen(ask) && ask.amber) return CANT_CHECK;
   if (/wayPoint (sees|will see|goes on by itself|files after that|reads the plan after that)/i.test(ask.line)) return null;
   // Done there is for a flight that is tracking already: one that is started now wayPoint sees.

@@ -117,6 +117,7 @@
   "more.cancel",
   "more.open",
   "more.stop",
+  "more.tonight",
   "more.value",
   "nav.place",
   "net.menu",
@@ -141,8 +142,8 @@
   "": []
  },
  "scenes": {
-  "pc": 713,
-  "device": 776,
+  "pc": 723,
+  "device": 787,
   "book": 0
  }
 }

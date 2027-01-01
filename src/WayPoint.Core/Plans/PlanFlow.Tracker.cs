@@ -2,6 +2,7 @@ using System.Text.Json;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
 using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Plans;
@@ -70,8 +71,36 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
+    /// <summary>wayPoint pressed on the way to the start before it was closed, and what became of that is still to be read.</summary>
+    private bool _pressedBefore;
+    private bool? _nothingHeld;
+    private DateTimeOffset _startPressedAt;
+
+    /// <summary>The log is to be read back for whether the tracker holds a flight at all.</summary>
+    public bool AsksHeld => _pressedBefore && _nothingHeld is null;
+
+    /// <summary>
+    /// The presses of before the restart are lost: the tracker started anew or never took them, and its log would show it by now. A start
+    /// of the pilot's own is never made wayPoint's.
+    /// </summary>
+    public bool PressesLost(DateTimeOffset now) => _pressedBefore && _readable && _nothingHeld == true && _trackedLines == 0 && now - _startPressedAt >= TrackerRules.TrackingWait;
+
+    /// <summary>The way to the start begins again, as at a first one. The file keeps the old presses, so another restart reads the log again.</summary>
+    public PlanEffects PrepareAnew(DateTimeOffset now)
+    {
+        _trackerPresses.ExceptWith(TrackerHandling.Prepares);
+        (_pressedBefore, _looksAgain, _otherTracked) = (false, false, false);
+        foreach (var id in new[] { AskId.TrackerRefresh, AskId.TrackerStart })
+            if (_asks.TryGetValue(id, out var ask) && ask.Close == "seen") (ask.Done, ask.ClosedAt, ask.Fact) = (false, null, null);
+        List<PlanEvent> events = [];
+        Advance(now, events);
+        return new(events);
+    }
+
     private void Count(TrackerSign sign, bool moved)
     {
+        if (sign == TrackerSign.ProgramStarted) _nothingHeld = true;
+        else if (sign != TrackerSign.StartFailed) _nothingHeld = false;
         switch (sign)
         {
             case TrackerSign.TrackingStarted:
@@ -100,15 +129,34 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
-    private void RestorePress(string? detail)
+    private void RestorePress(string? detail, DateTimeOffset at)
     {
         try
         {
             using var doc = JsonDocument.Parse(detail ?? "{}");
             if (doc.RootElement.TryGetProperty("step", out var step) && Enum.TryParse<TrackerStep>(step.GetString(), true, out var parsed))
+            {
                 _trackerPresses.Add(parsed);
+                if (parsed == TrackerStep.Start) _startPressedAt = at;
+            }
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException) { }
+    }
+
+    /// <summary>The pilot left out the start in the tracker. A tracking that its log shows later closes that ask as seen, and this stays.</summary>
+    public bool StartLeftOut { get; private set; }
+
+    /// <summary>The tracker does not run and the pilot goes on without it: its refresh and its start are left out, also one not raised yet.</summary>
+    public (CommandResult Result, PlanEffects Effects) WithoutTracker(AskId id, DateTimeOffset now)
+    {
+        if (!_asks.TryGetValue(id, out var ask)) return (CommandResult.NoAsk, PlanEffects.None);
+        if (ask.Done) return (CommandResult.AskClosed, PlanEffects.None);
+        List<PlanEvent> events = [];
+        if (!_asks.ContainsKey(AskId.TrackerStart)) _asks[AskId.TrackerStart] = new() { RaisedAt = now };
+        foreach (var both in new[] { AskId.TrackerRefresh, AskId.TrackerStart })
+            if (IsOpen(both)) Close(events, both, "skipped", null, now);
+        Advance(now, events);
+        return (CommandResult.Ok, new(events));
     }
 
     /// <summary>Closes an ask on what wayPoint saw its own press come to.</summary>
@@ -149,7 +197,7 @@ public sealed partial class PlanFlow
         // Nobody can tell yet, or the tracker asks: that it has not started the flight is not known.
         if (_looksAgain && !LogTracks && Handling is { On: true, Still: null or StillTracks.CantTell or StillTracks.Asks } again)
             return again.Still == StillTracks.Asks ? again.Start?.Line : again.Unsure;
-        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || _seenRunning || start == "seen"
+        if (!WithTracker || Handling is not { On: true } || !_readable || LogTracks || _seenRunning || start == "seen" || StartLeftOut
             || StateOf(AskId.MakePlan) != "seen" || StateOf(AskIds.Of(TrackerStep.Complete)) is not null) return null;
         // Off blocks the start goes before a refresh still open.
         var open = asks.Where(a => (a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Refresh)) || a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Start))) && a.State is "current" or "waiting").OrderByDescending(a => a.Amber).FirstOrDefault();

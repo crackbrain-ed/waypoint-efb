@@ -31,7 +31,7 @@ export const before = {
   'pre.case.unsure': { shows: 'your flight may already be booked', reads: ['live.asks', 'live.askWindow'], shape: ['stage/beforeCases.ts'], missing: 'never', pace: 'step' },
   'pre.case.jump': { shows: 'The airline has the pilot at another airport than the aircraft', reads: ['live.airlineAirport', 'live.offerFrom', 'live.jumpseat', 'live.jumpseatAt'], shape: ['jumpseat.jumpseatSays', 'jumpseat.hereRow'], missing: 'never', pace: 'press' },
   'pre.case.found': { shows: 'What was found before a flight of the airline, and the question', reads: ['live.found', 'lists.openBooking'], shape: ['stage/found.ts'], missing: 'hide', pace: 'step' },
-  'pre.case.stillConnected': { shows: 'The callsign that is still connected after flying on', reads: ['live.stillConnected'], shape: ['stage/beforeCases.ts'], missing: 'never', pace: 'step' },
+  'pre.case.stillConnected': { shows: 'The callsign that is still connected after flying on, and when wayPoint disconnects it', reads: ['live.stillConnected', 'live.parkedDisconnect'], shape: ['stage/parkedOff.ts', 'stage/beforeCases.ts'], missing: 'never', pace: 'step' },
   'pre.recent': { shows: 'Recent flights', reads: ['live.recent'], shape: ['stage/recent.ts'], missing: { says: "Your flights file was not read." }, pace: 'step' },
 
   'pre.with': { shows: 'That only the flights with the airport of an event are listed, or that there is none', reads: ['lists.flights'], shape: ['stage/form.ts'], missing: 'hide', pace: 'press' },

@@ -59,10 +59,10 @@ function honest(text) {
   }
   assert.equal(every.filter((s) => s.run === 'node tools/tests/run.mjs build').length, 1);
   // Every part runs, under its name, and one that fails does not end the others.
-  for (const [what, title, of] of [['net', '.NET tests', 6], ['page', 'Page tests', 3]]) {
+  for (const [what, title, of, run = `tools/tests/run.mjs ${what} `] of [['net', '.NET tests', 6], ['page', 'Page tests', 3], ['align', 'Alignment', 6, 'src/web/scripts/align.mjs --part ']]) {
     const parts = Array.from({ length: of }, (_, i) => i + 1).join(', ');
     assert.ok(code.includes(`  ${what}:\n    name: ${title} \${{ matrix.part }} of ${of}\n    strategy:\n      fail-fast: false\n      matrix:\n        part: [${parts}]\n    runs-on:`), what);
-    assert.equal(every.filter((s) => s.run === `node tools/tests/run.mjs ${what} \${{ matrix.part }}/${of}`).length, 1, what);
+    assert.equal(every.filter((s) => s.run === `node ${run}\${{ matrix.part }}/${of}`).length, 1, what);
   }
 }
 
@@ -99,6 +99,8 @@ test('R3: no step hides a failure or is passed over', () => refused(honest,
   ['run.mjs net ${{ matrix.part }}/6\n', 'run.mjs net ${{ matrix.part }}/6\n\n          || true\n'],
   ['run: node tools/tests/run.mjs page ${{ matrix.part }}/3', 'run: |\n          node tools/tests/run.mjs page ${{ matrix.part }}/3\n          echo done'],
   ['part: [1, 2, 3, 4, 5, 6]', 'part: [1, 2, 3, 4, 5]'],
+  ['align.mjs --part ${{ matrix.part }}/6', 'align.mjs --part ${{ matrix.part }}/7'],
+  ['align.mjs --part ${{ matrix.part }}/6', 'align.mjs before'],
   ['matrix.part }}/6', 'matrix.part }}/7'],
   ['          TMP: ${{ runner.temp }}\n', '          NODE_OPTIONS: --test-only\n'],
   ['fail-fast: false', 'fail-fast: true'],

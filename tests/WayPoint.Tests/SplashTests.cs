@@ -534,7 +534,7 @@ public sealed class SplashTests : IDisposable
         told.Clear();
         CrashLine.Written("example", told.Add, () => throw new InvalidOperationException("the splash itself"));
         Assert.Equal(["Crashed: example"], told);
-        Assert.Contains("CrashLine.Watch(log.Write, () => _splash?.End());", File.ReadAllText(Path.Combine(Root(), "src", "WayPoint.App", "Program.cs")));
+        Assert.Contains("CrashLine.Watch(log.Write, () => _splash?.End(), () => _comeback?.Leave());", File.ReadAllText(Path.Combine(Root(), "src", "WayPoint.App", "Program.cs")));
     }
 
     [RuntimeFact]

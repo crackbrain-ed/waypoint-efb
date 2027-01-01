@@ -1,6 +1,6 @@
 // All formatting and wording, as pure functions.
 import { TRY_AGAIN } from './phrases.ts';
-import type { LeftOpen, Snapshot, StageId } from './state.ts';
+import type { ClosingView, LeftOpen, Snapshot, StageId } from './state.ts';
 import { SCENARIO, TRACKER_CANT_TELL, UNTIL_TOLD } from './oldNames.ts';
 import { flownWith, knownTool, toolOf, withRole } from './tools.ts';
 import { formatTime } from './wire/format.ts';
@@ -158,17 +158,37 @@ export const leftOpenReasons: Record<LeftOpen, string> = {
   asking: 'is asking you something',
   otherPlace: 'runs from another folder',
   noPath: "wayPoint doesn't know where it is installed",
-  cantRead: "wayPoint can't read it; it may run as administrator",
-  refused: "Windows didn't let wayPoint ask it; it may run as administrator",
+  cantRead: "wayPoint can't read it",
+  refused: "Windows didn't let wayPoint ask it",
+  noHelper: "wayPoint's helper didn't start",
   cantTell: 'not known if it is running',
-  declined: "runs as administrator, and Windows' question wasn't answered with yes",
+  declined: "you didn't say Yes to Windows; close it yourself",
 };
-export const leftOpenReason = (why: LeftOpen | null) => leftOpenReasons[why ?? 'cantTell'] ?? leftOpenReasons.cantTell;
+export const AS_ADMINISTRATOR = 'runs as administrator';
+/** Why an app stays open. `asks`: with the setting on, Windows may be asked about one that runs as administrator. */
+export function leftOpenReason({ why, administrator }: Pick<ClosingView['tools'][number], 'why' | 'administrator'>, asks: boolean): string {
+  if (administrator && why === 'refused') return asks ? "Windows wasn't asked about it this time; close it yourself" : AS_ADMINISTRATOR;
+  const reason = leftOpenReasons[why ?? 'cantTell'] ?? leftOpenReasons.cantTell;
+  return administrator && why === 'stillOpen' ? `${reason}; close it yourself` : reason;
+}
 
 const info = (title: string, body = ''): BannerText => ({ tone: 'info', icon: 'info', title, body, id: 'closing' });
 
 /** An app of the pilot's brings its own name. */
 const name = (t: { id: string; name?: string }) => t.name ?? toolOf(t.id).name;
+
+/** So many of them are named, and the others are a figure. */
+const NAMED = 3;
+export function listed(names: readonly string[]): string {
+  const first = names.slice(0, names.length > NAMED ? NAMED : -1).join(', '), rest = names.length - NAMED, last = names.at(-1) ?? '';
+  return rest > 0 ? `${first} and ${rest} more` : first ? `${first} and ${last}` : last;
+}
+
+/** What Windows will ask about before the apps close. With the setting off it asks nothing. */
+export function windowsAsks({ setup, closing }: Snapshot): string {
+  const asked = setup.closeAdministrators ? closing?.administrator ?? [] : [];
+  return asked.length ? `Windows will ask once for administrator rights, to close ${listed(asked.map(name))}.` : '';
+}
 
 /** The line about closing the tools. None with the socket lost: the number would be old and the button could not reach wayPoint. */
 export function closingBanner(s: Snapshot | null, socketLost: boolean, keep: (round: number) => void): BannerText | null {
@@ -177,14 +197,14 @@ export function closingBanner(s: Snapshot | null, socketLost: boolean, keep: (ro
   const action = { label: 'Keep them open', run: () => keep(c.round) };
   switch (c.state) {
     case 'countdown':
-      return { ...needsYou('MSFS closed. Closing your apps', ''), id: 'closing', count: ` in ${c.secondsLeft} s`, action };
+      return { ...needsYou('MSFS closed. Closing your apps', windowsAsks(s)), id: 'closing', count: ` in ${c.secondsLeft} s`, action };
     case 'held':
       return { ...needsYou("MSFS closed. wayPoint doesn't know if it is back, so it waits before closing your apps.", ''), id: 'closing', action };
     case 'closing':
-      return info('MSFS closed. Closing your apps.');
+      return info(s.sim.state === 'off' ? 'MSFS closed. Closing your apps.' : 'Closing your apps.');
     case 'left':
       return info(`Still open: ${c.tools.map(name).join(', ')}`,
-        c.tools.map((t) => `${name(t)}: ${leftOpenReason(t.why)}.`).join(' '));
+        c.tools.map((t) => `${name(t)}: ${leftOpenReason(t, s.setup.closeAdministrators === true)}.`).join(' '));
     case 'flightCantTell':
       return info("MSFS closed. Your apps stay open: wayPoint doesn't know if a flight is under way.");
     default:

@@ -82,6 +82,8 @@ export const dispatchViews = {
   // The tracker holds another flight: what to do there, and that wayPoint goes on.
   // The tracker's turn: its list is to be read again, the flight is to be started there. And a booking that is sent.
   refresh: () => [load('vamsys-refresh'), false], startThere: () => [load('vamsys-pegasus-start'), false], bookSent: () => [after('vamsys-window-pressed', 9), false],
+  // The tracker did not run for a minute: it is started, left to the pilot, or gone on without.
+  trackerOff: () => [after('vamsys-refresh', 60, (s, ask) => { ask.line = 'Pegasus is not running.'; s.tools.find((t) => t.id === 'pegasus')!.state = 'notRunning'; toldFor(s, ask, 'notRunning'); }), false],
   otherFlight: () => [rests('vamsys-refresh', 'stopped', 'Pegasus has another flight loaded, not this one. wayPoint presses nothing there. Load this flight in Pegasus: wayPoint goes on by itself.', { window: undefined }), false],
   // The plan is not the flight that was typed, while the plan is asked for.
   planDiffers: () => [load('plan-differs'), false],

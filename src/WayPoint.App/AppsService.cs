@@ -19,6 +19,10 @@ public sealed record AppsParts(
 public sealed record AppRowView(string Id, string Name, bool Tool, bool On, AppMoment Moment, bool Close, string State,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Options = null)
 {
+    /// <summary>It runs, and is seen to run as administrator. Left out otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Administrator { get; init; }
+
     /// <summary>The project on GitHub, empty for none. Only for an app the pilot added, and only on the PC.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Project { get; init; }
@@ -177,7 +181,10 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
                 var name = detector.Programs.ProcessName(tool) + ".exe";
                 var sim = bySim.Any(p => System.IO.Path.GetFileName(p).Equals(name, StringComparison.OrdinalIgnoreCase)
                     || (toolPaths.GetValueOrDefault(tool) is { } own && SameFolderOrBelow(own, p)));
-                return new(app.Id, app.Name, true, false, app.Moment, false, State(tools.GetValueOrDefault(tool), sim));
+                return new(app.Id, app.Name, true, false, app.Moment, false, State(tools.GetValueOrDefault(tool), sim))
+                {
+                    Administrator = tools.GetValueOrDefault(tool) == true && toolPaths.GetValueOrDefault(tool) is { } at && parts.Watch.AsAdministrator(at),
+                };
             }
             var kept = stored.FirstOrDefault(a => a.Id == app.Id);
             var here = scan?.Found.FirstOrDefault(f => f.Id == app.Id);
@@ -193,7 +200,10 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         AppRowView Of(string id, string name, PilotApp? kept, string path) => new(
             id, name, false, kept?.On == true, MomentOf(id, kept), kept?.Close == true,
             !parts.Sources.Exists(path) ? "missing"
-                : State(running.GetValueOrDefault(path), bySim.Any(p => SamePath(p, path))));
+                : State(running.GetValueOrDefault(path), bySim.Any(p => SamePath(p, path))))
+        {
+            Administrator = running.GetValueOrDefault(path) == true && parts.Watch.AsAdministrator(path),
+        };
 
         AppRowView Versioned(AppRowView row) => Updates?.Of(row.Id) is not { } said ? row : row with
         {

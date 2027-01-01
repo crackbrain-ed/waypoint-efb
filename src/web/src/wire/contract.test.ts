@@ -84,13 +84,13 @@ test('every reader is in a row of the maps, or tells a press how it stands', () 
 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
-  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker unsentReportElsewhere unsentReportCount unsentReportAt stillConnected update appUpdates backup crashedLastTime hand source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs steps found',
-  'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel quiet afterRejected emergency afterEmergency staysOpen endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground rejected rejections goArounds airportPlace keptPlaces notHeadingThere goingAsk goingTo',
+  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker unsentReportElsewhere unsentReportCount unsentReportAt stillConnected parkedDisconnect update appUpdates backup crashedLastTime hand source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs steps found',
+  'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel atGate quiet afterRejected emergency afterEmergency staysOpen endQuestion startedAgainAt endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground rejected rejections goArounds airportPlace keptPlaces notHeadingThere goingAsk hungAsk trackerGone goingTo',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed attached backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
-  Debrief: 'real id aircraft source startedAt endedAt ended start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt aways method metrics landing flight gates notes words summary band limits type first approach rejected goArounds emergencies keptPlaces goingTo',
+  Debrief: 'end real id aircraft source startedAt endedAt ended start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt aways method metrics landing flight gates notes words summary band limits type first approach rejected goArounds emergencies keptPlaces goingTo',
   Touchdown: 'at rateFpm pitchDeg bankDeg fuelKg windFromDeg windSpeedKt peakG g word gReason limit',
-  SetupView: 'stored scenarios featured featuredAt simbrief vatsim airline tools makePlan simBriefInBrowser bookForMe fileForMe connectForMe handlePegasus startTools chartsButton briefFigures realWorld flows suggestedOrder wallpaper notifications version toolsChosen detected finishedLater identifier vatsimId vPilot airlineSite proof proofProblem closing starting pegasus window appVersions apps callMe',
+  SetupView: 'stored scenarios featured featuredAt simbrief vatsim airline tools makePlan simBriefInBrowser bookForMe fileForMe connectForMe handlePegasus startTools closeAdministrators chartsButton briefFigures realWorld flows suggestedOrder wallpaper notifications version toolsChosen detected finishedLater identifier vatsimId vPilot airlineSite proof proofProblem closing starting pegasus window appVersions apps callMe',
   Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
   AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to step',
@@ -385,7 +385,7 @@ test('risk 11: a press is marked as one that opens a window exactly where its ro
 const ofThePc = /^tests\/fixtures\/(pin\/(detector|flight-\w+|handled-\w+)|report\/links)\.json$/;
 /** `key` is also what a notice, an airport or a setting of a plugin goes by. These are all of them: a new one is looked at by hand and
  * written here. What stands beside it says nothing. The code of an invented airport or aircraft is no secret either. */
-const settingKeys = new Set(['key', 'id', 'site', 'signIn', 'bookForMe', 'tracker', 'identity', 'browser', 'makePlan', 'fileForMe', 'client', 'ceiling', 'startClose', 'connectForMe',
+const settingKeys = new Set(['key', 'id', 'site', 'signIn', 'bookForMe', 'tracker', 'identity', 'browser', 'makePlan', 'fileForMe', 'client', 'ceiling', 'startClose', 'connectForMe', 'disconnectAfter',
   'handle', 'submit', 'reads', 'n1']);
 const namesOne = (key: string, value: string) =>
   (key === 'key' && (settingKeys.has(value) || /^X[A-Z]{3}$/.test(value))) || (key === 'code' && /^(X[A-Z]{3}|X{1,2}-[A-Z]{3,4})$/.test(value));

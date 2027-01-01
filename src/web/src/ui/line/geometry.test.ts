@@ -38,6 +38,33 @@ test('the picture stands still when a time gets other words, or goes', () => {
   }
 });
 
+test('a leg stands still when the time at its end gets other words, or goes, and those words end on the page\'s edge', () => {
+  let held = 0;
+  for (const [name, { model }] of Object.entries(STAGES)) for (const room of ROOMS) {
+    const size = { ...room, edge: room.width < 600 ? 18 : 40 }, [from, to] = model.nodes.slice(-2).map((n) => n.at), where = `${name} at ${size.width}`;
+    const legs = [null, '10:39Z', 'plan 10:39Z', 'about 10:39Z'].map((time) => { const { v, all } = laid({ ...model, nodes: model.nodes.map((n) => (n.at === to ? { ...n, note: null, time } : n)), camera: { ...model.camera, part: 'leg', from, to } }, size); return { places: [v.x(from), v.x(to)], end: v.ends?.right ? all.stops.find((s) => s.stop.at === to) : undefined }; });
+    for (const { places, end } of legs) {
+      assert.deepEqual(places, legs[0].places, where);
+      if (!end || end.look === 'dot') continue;
+      held++;
+      assert.ok(Math.abs(end.wordsX + Math.max(widthOf(end.stop.label, 13), widthOf(end.last, 13)) / 2 - (size.width - size.edge)) < 0.6, `${where}: ${end.last}`);
+    }
+  }
+  assert.ok(held > 100, `${held} ends`);
+});
+
+test('a last line that is wider than the room beside its mark is not cut at either end of the line', () => {
+  const long = 'Exampletonianairline Crew Booking Centre', reach = widthOf(long, 13) / 2;
+  let held = 0;
+  for (const { model } of Object.values(STAGES)) for (const room of ROOMS) for (const one of [model.nodes[0], model.nodes.at(-1)!]) {
+    const size = { ...room, edge: room.width < 600 ? 18 : 28 }, { v, all } = laid({ ...model, nodes: model.nodes.map((n) => (n === one ? { ...n, note: long, time: null, state: 'failed' as const } : n)) }, size), end = all.stops.find((s) => s.stop.id === one.id);
+    if (!end || end.look === 'dot' || end.last !== long || v.fadesIn || v.fadesOut) continue;
+    held++;
+    assert.ok(end.wordsX - reach >= 0 && end.wordsX + reach <= size.width, `${one.id} at ${size.width}: ${end.wordsX - reach} to ${end.wordsX + reach}`);
+  }
+  assert.ok(held > 3, `${held} ends`);
+});
+
 test('the room kept for a time brings no further stop into the picture of a phone', () => {
   for (const width of [360, 390]) for (const at of [5, 6.2, 6.9, 7.6]) {
     const { all } = laid({ ...STAGES.cruise.model, aircraft: { ...STAGES.cruise.model.aircraft, at } }, { width, height: 364 });

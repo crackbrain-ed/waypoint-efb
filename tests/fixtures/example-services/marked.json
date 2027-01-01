@@ -672,6 +672,7 @@
       },
       "flow": ["exampleplanner","msfs2024"],
       "canCancel": true,
+      "atGate": "stands",
       "altimeter": {"hpa":1012,"kind":"other","wrong":null,"qnhHpa":null,"qnhInHg":null},
       "twin": {
         "source": "adsblol",
@@ -2001,6 +2002,7 @@
     "id": "{flight}",
     "aircraft": "Example Twinjet",
     "source": "replay",
+    "end": {"seen":{"kind":"arrived","airport":"XEXB","report":null,"reportBy":null},"to":"XEXB","reportToo":false},
     "startedAt": "2026-01-10T10:00:05+00:00",
     "endedAt": "2026-01-10T10:47:10+00:00",
     "start": {"scenario":"exampleFlight","from":"XEXA","to":"XEXB","at":"2026-01-10T10:00:03+00:00"},
@@ -2553,6 +2555,7 @@
         "id": "{flight}",
         "aircraft": "Example Twinjet",
         "source": "replay",
+        "end": {"seen":{"kind":"arrived","airport":"XEXB","report":null,"reportBy":null},"to":"XEXB","reportToo":false},
         "startedAt": "2026-01-10T10:00:05+00:00",
         "endedAt": "2026-01-10T10:47:10+00:00",
         "start": {"scenario":"exampleFlight","from":"XEXA","to":"XEXB","at":"2026-01-10T10:00:03+00:00"},

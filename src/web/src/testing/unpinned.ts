@@ -12,7 +12,7 @@ const S = 'WayPoint.Core/Session/Snapshot.cs', OFFER = 'WayPoint.Core/Aircraft/S
 export const unpinned: Partial<Record<ReaderId, [file: string, member: string | { text: string }]>> = {
   'live.recorderProblem': [S, 'RecorderView.Problem'], 'live.backupNotice': [S, 'Snapshot.Backup'], 'live.update': [S, 'Snapshot.Update'], 'live.appUpdates': [S, 'Snapshot.AppUpdates'],
   'live.hand': [S, 'Snapshot.Hand'], 'live.crashedLastTime': [S, 'Snapshot.CrashedLastTime'], 'live.showTips': [S, 'LookView.ShowTips'], 'live.figuresBrief': [S, 'SetupBrief.BriefFigures'], 'live.wallpaper': [S, 'Snapshot.Wallpaper'], 'live.boxes': [S, 'LookView.PanelOpacity'],
-  'live.disconnectsOnNext': [S, 'FlightView.DisconnectsOnNext'], 'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.unsentReportTracker': [S, 'Snapshot.UnsentReportTracker'], 'live.unsentReportElsewhere': [S, 'Snapshot.UnsentReportElsewhere'], 'live.unsentReportCount': [S, 'Snapshot.UnsentReportCount'], 'live.unsentReportAt': [S, 'Snapshot.UnsentReportAt'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
+  'live.disconnectsOnNext': [S, 'FlightView.DisconnectsOnNext'], 'live.unsentReport': [S, 'Snapshot.UnsentReport'], 'live.unsentReportFlight': [S, 'Snapshot.UnsentReportFlight'], 'live.unsentReportTracker': [S, 'Snapshot.UnsentReportTracker'], 'live.unsentReportElsewhere': [S, 'Snapshot.UnsentReportElsewhere'], 'live.unsentReportCount': [S, 'Snapshot.UnsentReportCount'], 'live.unsentReportAt': [S, 'Snapshot.UnsentReportAt'], 'live.parkedDisconnect': [S, 'Snapshot.ParkedDisconnect'], 'live.stillConnected': [S, 'Snapshot.StillConnected'],
   'live.airlineAirport': [S, 'Snapshot.AirlineAirport'], 'live.jumpseat': [S, 'Snapshot.Jumpseat'], 'live.jumpseatAt': ['WayPoint.Core/Booking/JumpseatSteps.cs', 'JumpseatView.At'],
   'live.listsAirline': [S, 'ListsStamp.Airline'], 'live.listsAt': [S, 'ListsStamp.At'],
   'live.scenarios': [S, 'SetupBrief.Scenarios'], 'live.found': [S, 'Snapshot.Found'],
@@ -25,7 +25,7 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'live.atcNext': [ATC, 'AtcAheadView.Next'], 'live.atcUnplaced': [ATC, 'AtcAheadView.NearUnplaced'],
   // The example is flown without a G, so its answers hold the reason alone.
   'live.touchdownG': [S, 'TouchdownView.G'], 'live.touchdownWord': [S, 'TouchdownView.Word'], 'live.touchdownLimit': [S, 'TouchdownView.Limit'],
-  'live.staysOpen': [S, 'FlightView.StaysOpen'], 'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
+  'live.staysOpen': [S, 'FlightView.StaysOpen'], 'live.endQuestion': [S, 'FlightView.EndQuestion'], 'live.startedAgainAt': [S, 'FlightView.StartedAgainAt'], 'live.messages': [S, 'FlightView.Messages'], 'live.offSince': [S, 'FlightView.OffSince'],
   'live.awayLine': [AWAY, 'AwayView.Line'],
   'live.awayObserver': [AWAY, 'AwayView.Observer'],
   'live.awayOnline': [AWAY, 'AwayView.Online'], 'live.awaySquawk': [AWAY, 'AwayView.Squawk'],
@@ -36,6 +36,8 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   'setup.featuredAt': [S, 'SetupBrief.FeaturedAt'], 'setup.trafficEnding': [SETUP, 'RealAccountView.Last4'],
   'setup.plannerInBrowser': [S, 'SetupBrief.PlanInBrowser'], 'setup.traffic': [SETUP, 'RealAccountView.HasKey'], 'setup.trafficUsage': [SETUP, 'RealAccountView.SourceLast30Days'],
   'setup.trafficLimit': [SETUP, 'RealAccountView.Ceiling'], 'setup.trafficLeft': [SETUP, 'RealAccountView.Left'], 'setup.picture': [SETUP, 'WallpaperSetup.Picture'], 'setup.ownPictures': [SETUP, 'WallpaperSetup.Own'],
+  // Left out while it is off.
+  'live.closesAdministrators': [S, 'SetupBrief.CloseAdministrators'], 'setup.closesAdministrators': [S, 'SetupBrief.CloseAdministrators'],
   // Pinned as nothing: no fixture holds a name.
   'setup.callMe': [SETUP, 'SetupView.CallMe'],
   'live.pluginReasons': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Reason'], 'live.pluginLines': ['WayPoint.Core/Setup/ProgramList.cs', 'PluginUse.Line'],
@@ -49,7 +51,9 @@ export const unpinned: Partial<Record<ReaderId, [file: string, member: string | 
   // Nor an emergency.
   'live.emergency': [S, 'FlightView.Emergency'], 'live.afterEmergency': [S, 'FlightView.AfterEmergency'],
   // Every flight of the pins goes to its destination.
-  'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'], 'live.goingAsk': [S, 'FlightView.GoingAsk'], 'live.goingTo': [S, 'FlightView.GoingTo'],
+  'live.notHeadingThere': [S, 'FlightView.NotHeadingThere'], 'live.goingAsk': [S, 'FlightView.GoingAsk'], 'live.hungAsk': [S, 'FlightView.HungAsk'], 'live.goingTo': [S, 'FlightView.GoingTo'],
+  // Nor does a tracker stop in one.
+  'live.trackerGone': [S, 'FlightView.TrackerGone'],
   // Only for a page that asks by name and may switch; the pinned answer is the one without.
   'plugins.use': ['WayPoint.Core/Plugins/PluginCatalogue.cs', 'CataloguePlugin.Use'],
   // All is on in the one that is read here.

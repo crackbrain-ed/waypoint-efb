@@ -16,6 +16,9 @@ public sealed partial class FlightSession
     private ClientHandling? _client;
     /// <summary>The client as the last turn saw it.</summary>
     private ClientState _link = new ClientState.None();
+    /// <summary>The logon of whatever the client is or was connected as. It outlives a flight: the next one starts while the network still lists that connection.</summary>
+    private OwnLogon _anyLogon = new();
+    private (string Network, MemberId Id)? _anyLogonOf;
 
     /// <summary>The held flight's stored connect and disconnect.</summary>
     public ClientRecord? ClientRecordOf => _flight?.State.Client;
@@ -45,14 +48,18 @@ public sealed partial class FlightSession
         _flownOff is { } off && off.FlightId == flightId ? off.Roles : _flight?.Id == flightId ? OnNetwork.Roles : null;
 
     /// <summary>The held flight's connect and disconnect, or null while wayPoint is to make neither.</summary>
-    private ClientHandling? Connecting()
+    /// <param name="onPress">The pilot's own disconnect, which a flight held for its report alone has too.</param>
+    private ClientHandling? Connecting(bool onPress = false)
     {
-        if (EmergencyOn || _rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (ActsHeld || _rowsUnread || (HeldForReport && !onPress) || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !On.Online || OnNetwork.Roles is null) return null;
         // Off the network, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
         if (_client?.FlightId != flight.Id)
-            _client = new(flight.Id, flight.State.Client?.ConnectUsedAt is not null, flight.State.Client?.DisconnectUsedAt is not null, OnNetwork.Names);
+        {
+            var used = flight.State.Client;
+            _client = new(flight.Id, used?.ConnectUsedAt is not null, used is { DisconnectUsedAt: not null } or { OffAt: not null }, OnNetwork.Names) { AskedOffBefore = used is { DisconnectUsedAt: not null, LeftOn: false, OffAt: null } };
+        }
         return _client;
     }
 
@@ -67,6 +74,9 @@ public sealed partial class FlightSession
     /// <summary>The sim's word now, where a flight is loaded and not just being loaded.</summary>
     private SimSample? LoadedSample(DateTimeOffset now) =>
         StateAt(now) is SimState.Running or SimState.Paused && _sample is { } sample && _presence.IsUsable(sample) ? sample : null;
+
+    /// <summary>The network lists the pilot by a connection that the client says has ended, or that ended before the present one.</summary>
+    private bool OfBefore(NetworkFlow network) => OffNetwork.Knows(_link) && _anyLogon.IsOfBefore(network.OwnSince, network.FeedAt);
 
     private static bool AtOrigin(PlanSummary? plan, SimSample? sample) =>
         plan?.Origin is { Lat: { } lat, Lon: { } lon } && sample is { Latitude: { } y, Longitude: { } x }
@@ -83,10 +93,10 @@ public sealed partial class FlightSession
             && (filed.Callsign is null || filed.Callsign.Equals(picked!.Callsign, StringComparison.OrdinalIgnoreCase));
         return new(
             ConnectsForMe, link, agrees, picked?.Callsign?.ToUpperInvariant(), picked?.AircraftIcao?.ToUpperInvariant(),
-            Network?.OnlineNow(now) == true, StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
+            Network?.OnlineNow(now) == true && !OfBefore(Network), StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
             flight is { Status: FlightStatus.Open } && !flight.State.MovedUnseen
                 && !flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)),
-            EndRuns(flight),
+            EndRuns(flight) && DisconnectAfter == TimeSpan.Zero && flight.State.Ended?.StayedAt is null,
             loaded && FlightPresence.ParkedEnginesOff(sample!, _enginesRead),
             screenSeen, plan.StateOf(AskId.Connect) is not (null or "open"), plan.StateOf(AskId.Disconnect) is not (null or "open"),
             Network?.Use(picked?.Callsign, now) ?? CallsignUse.CantTell)
@@ -103,7 +113,11 @@ public sealed partial class FlightSession
     {
         // The pipe closes a moment after the tick is gone: what it still says is not used.
         if (ClientTakenOff) link = new ClientState.None();
-        _link = link;
+        var before = _link;
+        (_link, _linkRead) = (link, true);
+        SeeClientOff(before, now);
+        SeeTimedOff(now);
+        _anyLogon.Look(link is ClientState.Connected { Type: not null }, now);
         // The client closed ends the connection too.
         if (_stillConnected is { } still && (link is ClientState.None || Ended(link, still))) _stillConnected = null;
         if (_connectsYet is { } late && ClientHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
@@ -112,6 +126,11 @@ public sealed partial class FlightSession
         var command = AwayTurn(link, now);
         NoteStretch(link, now);
         if (command is { } asked) return (_flight!.Id, asked);
+        return HandlingTurn(now, at, screenSeen, link) ?? ParkedTurn(now, at, link);
+    }
+
+    private (string FlightId, ClientCommand Command)? HandlingTurn(DateTimeOffset now, TimeSpan at, bool screenSeen, ClientState link)
+    {
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
             // The switch went off: an ask raised for the countdown, or for what cut it, goes.
@@ -123,7 +142,7 @@ public sealed partial class FlightSession
             return null;
         }
         var facts = ClientFactsNow(flight, plan, now, screenSeen, link);
-        command = handling.Step(facts, at);
+        var command = handling.Step(facts, at);
         ClientAsks(handling, plan, facts, now);
         if (command is null) return null;
         if (!ClientUsed(flight, command.Connect, now))
@@ -145,6 +164,7 @@ public sealed partial class FlightSession
         else if (handling.Held || handling.Waits) plan.RaiseClient(true, now);
         else if (handling.ConnectUsed && !connected && facts.BeforeOffBlocks) plan.RaiseClient(true, now);
         else plan.WithdrawClient(!handling.ConnectUsed, !handling.DisconnectUsed);
+        if (handling.At(false) == ClientAt.NoEvent) plan.RaiseClient(false, now);
         Apply(handling.Disconnected ? plan.ClientDisconnected(now) : PlanEffects.None, now);
     }
 
@@ -160,10 +180,12 @@ public sealed partial class FlightSession
         return false;
     }
 
-    /// <summary>A disconnect ends only with the switch or the tick; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
+    /// <summary>A disconnect ends only with the switch or the tick, the one after parking with all that its time was counted for, and the one of "Close the apps" with a flight under way; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
     public bool StillWants(string flightId, bool connect, (string? Id, string? Callsign, string? Type) of)
     {
-        if (EmergencyOn) return false;
+        if (EmergencyOn || (connect && ActsHeld)) return false;
+        if (!connect && _timed == flightId) return StillTimed(flightId);
+        if (!connect && _tonight?.FlightId == flightId && OffBlocksUnfinished() != false) return false;
         if (!ConnectsForMe || !connect) return ConnectsForMe;
         if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != flightId || PlanNow != of) return false;
         return AwayOf(flight) is { } away ? away.BackAt is not null : Plan?.StateOf(AskId.Connect) is null or "open";
@@ -172,6 +194,7 @@ public sealed partial class FlightSession
     /// <summary>A command that was decided did not go out, and will not.</summary>
     public void NotSent(string flightId, bool connect, DateTimeOffset now)
     {
+        if (!connect) TimerFailed(flightId);
         if (!connect && _flownOff is { } off && off.FlightId == flightId) (_flownOff, _stillConnected) = (null, off.Callsign);
         else if (_flight is { } flight && flight.Id == flightId)
         {
@@ -195,10 +218,10 @@ public sealed partial class FlightSession
     }
 
     /// <summary>Marks the step used and saves; a save that fails stays queued.</summary>
-    private bool MarkClientUsed(StoredFlight flight, bool connect, DateTimeOffset now)
+    private bool MarkClientUsed(StoredFlight flight, bool connect, DateTimeOffset now, bool stopped = false)
     {
         var was = flight.State.Client ?? new(null, null);
-        flight.State.Client = connect ? was with { ConnectUsedAt = now } : was with { DisconnectUsedAt = now };
+        flight.State.Client = connect ? was with { ConnectUsedAt = now } : was with { DisconnectUsedAt = now, LeftOn = stopped };
         _recorder.Touch();
         return _recorder.Flush(now);
     }
@@ -234,6 +257,8 @@ public sealed partial class FlightSession
 
     public void ClientAnswered(string flightId, bool connect, ClientAnswer answer)
     {
+        if (!connect && answer is not (ClientAnswer.Taken or ClientAnswer.NotConnected)) TimerFailed(flightId);
+        else if (!connect && _timed == flightId) _timed = null;
         if (!connect && _flownOff is { } off && off.FlightId == flightId)
         {
             _flownOff = null;
@@ -267,7 +292,7 @@ public sealed partial class FlightSession
         if (_flight is not { } flight || flight.Id != id || Connecting() is not { } handling || Plan is not { } plan
             || handling.Counting is not { } counting || !handling.Stop(round)) return CommandResult.ClientOver;
         // Nothing is sent, so a save that fails is no reason to forget the stop: it is marked and saved when it can be.
-        MarkClientUsed(flight, counting.Connect, now);
+        MarkClientUsed(flight, counting.Connect, now, stopped: true);
         // Raised already with the countdown: it stays, with the line that says what to do.
         plan.RaiseClient(counting.Connect, now);
         return CommandResult.Ok;

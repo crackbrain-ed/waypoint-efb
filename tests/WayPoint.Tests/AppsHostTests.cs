@@ -73,6 +73,10 @@ public sealed class AppsHostTests
         }
     }
 
+    /// <summary>The example flight to its end: with a dispatched flight at the gate MSFS going closes nothing.</summary>
+    internal static Task Fly(Host host, PumpedSource source) =>
+        host.Fly(source, Example(), s => s.GetProperty("flight").GetProperty("status").GetString() == "completed");
+
     [Fact]
     public async Task Scan_switch_on_and_set_each_app_over_HTTP()
     {
@@ -157,6 +161,19 @@ public sealed class AppsHostTests
         }
     }
 
+    /// <summary>After a crash wayPoint is there again by itself: an app the pilot closed since stays closed.</summary>
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public async Task An_app_that_starts_with_wayPoint_is_not_started_by_one_that_came_back(bool cameBack, int started)
+    {
+        var pc = new InventedPc();
+        using var folder = WithApps(new PilotApp("volanta", "Volanta", InventedPc.Volanta, Hash(pc, InventedPc.Volanta), true, AppMoment.WithWayPoint, false));
+        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting, cameBack: cameBack);
+        await Turn(host, pc);
+        Assert.Equal(started, pc.Pc.Started.Count);
+    }
+
     [Fact]
     public async Task An_old_version_is_refused()
     {
@@ -175,10 +192,41 @@ public sealed class AppsHostTests
         await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
         Assert.Equal(
             new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/apps/updates/skip", "/api/hand", "/api/setup/apps/app", "/api/setup/apps/project", "/api/setup/apps/scan", "/api/setup/flows/swap",
-                "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/app-versions", "/api/setup/notifications/sound", "/api/setup/notifications/where", "/api/setup/notifications/test", "/api/setup/notifications/sim", "/api/setup/name", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove", "/api/pc/open", "/tablet/cards", "/tablet/here",
+                "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/closing/administrator", "/api/setup/app-versions", "/api/setup/notifications/sound", "/api/setup/notifications/where", "/api/setup/notifications/test", "/api/setup/notifications/sim", "/api/setup/name", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove", "/api/pc/open", "/tablet/cards", "/tablet/here",
                 "/api/tablet", "/api/tablet/add", "/api/tablet/remove", "/api/tablet/folder" }
                 .Order().ToList(),
             host.PcOnlyRoutes().Order().ToList());
+    }
+
+    [Fact]
+    public async Task An_app_that_runs_as_administrator_says_so_and_only_while_it_runs()
+    {
+        var pc = new InventedPc();
+        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
+        await Scan(host);
+        await On(host, "volanta");
+        pc.Pc.Administrators.Add(InventedPc.Volanta);
+        async Task<bool> Says() => Row(await Setup(host), "volanta").TryGetProperty("administrator", out var is_) && is_.GetBoolean();
+        Assert.False(await Says());
+        pc.Pc.Run(InventedPc.Volanta);
+        Assert.True(await Says());
+        pc.Pc.Administrators.Clear();
+        Assert.False(await Says());
+    }
+
+    [Fact]
+    public async Task A_program_of_wayPoints_own_that_runs_as_administrator_says_so_too()
+    {
+        var pc = new InventedPc();
+        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
+        pc.Pc.Administrators.Add(new FixedProgramDetector(Support.Programs).Executable(ProgramId.ActiveSky)!);
+        async Task<bool> Says() => Row(await Setup(host), "activeSky").TryGetProperty("administrator", out var is_) && is_.GetBoolean();
+        pc.Programs.Set(ProgramId.ActiveSky, false);
+        Assert.False(await Says());
+        pc.Programs.Set(ProgramId.ActiveSky, true);
+        Assert.True(await Says());
+        pc.Pc.Administrators.Clear();
+        Assert.False(await Says());
     }
 
     [Fact]
@@ -703,7 +751,8 @@ public sealed class AppsHostTests
     {
         var pc = new InventedPc();
         var tools = new Tooling();
-        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         await host.SetUp();
         await Scan(host);
         await On(host, "volanta");
@@ -715,6 +764,7 @@ public sealed class AppsHostTests
         await Turn(host, pc);
         Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
 
+        await Fly(host, source);
         await ClosingHostTests.Gone(host, tools);
         var view = (await host.State()).GetProperty("closing");
         Assert.Equal("countdown", view.GetProperty("state").GetString());
@@ -731,7 +781,8 @@ public sealed class AppsHostTests
     {
         var pc = new InventedPc();
         var tools = new Tooling();
-        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         await host.SetUp();
         await Scan(host);
         await On(host, "volanta");
@@ -740,6 +791,7 @@ public sealed class AppsHostTests
         await Turn(host, pc);
         pc.Pc.End(InventedPc.Volanta);
         pc.Pc.Run(InventedPc.Volanta);
+        await Fly(host, source);
         await ClosingHostTests.Gone(host, tools);
         await ClosingHostTests.Countdown(host, tools);
         Assert.Empty(pc.Pc.Asked);
@@ -753,7 +805,8 @@ public sealed class AppsHostTests
         const string discord = @"C:\ExampleApps\Discord\Discord.exe";
         var pc = new InventedPc();
         var tools = new Tooling();
-        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        var source = new PumpedSource();
+        await using var host = await Host.Start(source, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         await host.SetUp();
         await Scan(host);
         foreach (var id in new[] { "volanta", "discord" })
@@ -767,6 +820,7 @@ public sealed class AppsHostTests
         // The first in the stored list.
         if (firstEnded) pc.Pc.End(InventedPc.Volanta);
 
+        await Fly(host, source);
         await ClosingHostTests.Gone(host, tools);
         await ClosingHostTests.Countdown(host, tools);
         Assert.Equal(firstEnded ? [discord] : new[] { discord, InventedPc.Volanta }, pc.Pc.Asked.Select(r => r.Path).Order());

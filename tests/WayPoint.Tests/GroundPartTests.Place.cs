@@ -42,6 +42,49 @@ public sealed partial class GroundPartTests
     }
 
     [Theory]
+    [InlineData("stand", 0, S.Prepare)]
+    [InlineData("taxiway", 0, S.TaxiOut)]
+    [InlineData("taxiway", 12, S.TaxiOut)]
+    // The parts tell it as a taxi there too.
+    [InlineData("stand", 9, S.TaxiOut)]
+    [InlineData("stand", 3, null)]
+    [InlineData("runway", 0, null)]
+    [InlineData("none", 0, null)]
+    [InlineData("not read", 0, null)]
+    public void Joined_with_its_engines_running_the_place_tells_the_stage(string place, double speed, S? told)
+    {
+        foreach (var read in new Func<SimSample, SimSample>?[] { null, s => s with { EnginesRunning = [null, null, null, null] } })
+        {
+            var m = new Mover { Place = Of(place) }.Go(5, speed, read: read);
+            Assert.Null(m.Detector.Stage);
+            m.Go(60, speed, read: read);
+            Assert.Equal(told, m.Detector.Stage);
+            Assert.Equal(told is null ? [] : [new StageChange(told, null, StageBasis.Inferred)], m.Changes);
+        }
+    }
+
+    [Fact]
+    public void Joined_in_a_taxi_past_stands_it_is_never_at_the_gate()
+    {
+        var m = new Mover();
+        foreach (var (place, seconds, speed) in new[] { (Gate, 3, 9d), (Next, 2, 4), (Gate, 4, 0), (Apron, 4, 9), (Next, 4, 3), (Gate, 4, 0), (Way, 20, 9), (Gate, 30, 0), (Way, 20, 9) })
+        {
+            m.Place = place;
+            m.Go(seconds, speed);
+        }
+        Assert.Equal([S.TaxiOut], m.Changes.Select(c => c.Stage!.Value));
+        // Parked on a taxiway with its engines off it is as before, and one that has flown is not before its take-off.
+        var cold = new Mover { Place = Way, Engines = false }.Go(5, 0);
+        Assert.Equal(S.Prepare, cold.Detector.Stage);
+        foreach (var place in new[] { Gate, Way })
+        {
+            var flown = new StageDetector(new StageRules());
+            for (var t = 0; t < 60; t++) flown.Process(At(t), Ground(0, true), false, place: place, flown: true);
+            Assert.Null(flown.Stage);
+        }
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void The_way_that_was_flown_is_told_by_place_and_movement(bool tug)
@@ -398,6 +441,106 @@ public sealed partial class GroundPartTests
         var slow = Along(m, "51 50 49 46 43 41 36").T;
         Along(m, "28 20 20 20 20 20");
         Assert.Equal(new RejectedTakeOff(null, At(slow)), m.Detector.Save().Ground!.Rejected);
+    }
+
+    // ---- another take-off after a landing
+
+    /// <summary>Landed on the runway, or where no place is read, and slowed down to 30 kt: the roll-out is over.</summary>
+    private static Mover Landed(bool read = true, int slow = 10)
+    {
+        var m = Taxiing();
+        m.Place = read ? Strip : null;
+        m.Go(20, 140).Fly(60).Go(10, 90);
+        return m.Go(slow, 30);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_take_off_after_a_landing_without_parking_has_its_roll(bool read)
+    {
+        var m = Landed(read);
+        Assert.Equal((S.TaxiIn, P.TaxiIn), (m.Detector.Stage, m.Now?.Part));
+        // Standing on the runway after the landing is no line-up.
+        var rolls = m.Go(30, 0).Gain(4, 0, 10).T;
+        Assert.Equal(P.TaxiIn, m.Now!.Part);
+        m.Gain(20, 40, 5);
+        Assert.Equal((S.TaxiIn, Of(P.TakeOffRoll, rolls)), (m.Detector.Stage, m.Now));
+        Assert.Equal((S.Climb, null), (m.Fly(5).Detector.Stage, m.Now));
+        Assert.DoesNotContain(m.Told, t => t.Part == P.LinedUp);
+    }
+
+    [Fact]
+    public void A_roll_after_a_landing_that_ends_slow_is_the_taxi_in_again_and_a_gap_forgets_its_beginning()
+    {
+        var m = Landed().Gain(10, 40, 5);
+        Assert.Equal(P.TakeOffRoll, m.Now!.Part);
+        var slow = m.T;
+        Assert.Equal(Of(P.TaxiIn, slow), m.Go(6, 20).Now);
+        // The rejected ones are those before the flight.
+        Assert.Null(m.Detector.Save().RejectedAt);
+        Assert.Equal(P.TakeOffRoll, m.Gain(10, 40, 5).Now!.Part);
+        m.T += 60;
+        Assert.Equal(Of(P.TaxiIn, null), m.Go(1, 100).Now);
+        Assert.Equal(Of(P.TakeOffRoll, null), m.Go(4, 100).Now);
+        m.T += 60;
+        Assert.Equal(Of(P.TaxiIn, null), m.Go(10, 0).Now);
+    }
+
+    [Theory]
+    [InlineData("a fast taxi in", "20 25 30 35 40 45 48 48 48 48 48 48")]
+    [InlineData("along the runway to its last exit", "30 33 36 39 41 43 45 46 47 48 49 50 50 50 50 50")]
+    [InlineData("a sprint, slow again", "30 40 46 53 35 30")]
+    public void Risk1_a_fast_taxi_in_is_no_roll(string what, string knots)
+    {
+        foreach (var read in new[] { true, false })
+        {
+            var m = Along(Landed(read), knots).Go(20, 10);
+            Assert.False(m.Told[2..].Any(t => t.Part == P.TakeOffRoll), what);
+            Assert.Equal(P.TaxiIn, m.Now!.Part);
+        }
+    }
+
+    [Theory]
+    [InlineData("beside the runway")]
+    [InlineData("across the runway")]
+    [InlineData("on no runway")]
+    [InlineData("across every runway")]
+    public void Risk1_only_along_a_runway_it_is_a_roll_after_the_landing(string what)
+    {
+        var m = Landed(what is "beside the runway" or "across the runway");
+        if (what == "beside the runway") m.Place = Apron;
+        if (what == "across the runway") m.Heading = 34;
+        if (what == "across every runway") m.Along = false;
+        m.Gain(20, 30, 5, read: s => s with { OnRunway = what == "on no runway" ? false : s.OnRunway });
+        Assert.Equal((S.TaxiIn, P.TaxiIn), (m.Detector.Stage, m.Now?.Part));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Risk1_a_touch_and_go_a_bounce_and_a_roll_out_that_speeds_up_again_are_no_roll(bool read)
+    {
+        // Not slow for long enough for the taxi, then with the power of a take-off.
+        foreach (var slow in new[] { 0, 4 })
+        {
+            var m = Landed(read, slow).Gain(20, 41, 5);
+            Assert.Equal((S.TaxiIn, P.RollOut), (m.Detector.Stage, m.Now?.Part));
+            Assert.Equal((S.Climb, null), (m.Fly(5).Detector.Stage, m.Now));
+        }
+        var bounces = Landed(read, 0).Fly(2).Go(2, 100).Fly(1).Gain(10, 60, 5);
+        Assert.Equal((S.TaxiIn, P.RollOut), (bounces.Detector.Stage, bounces.Now?.Part));
+    }
+
+    [Theory]
+    [InlineData("76 78", true)]
+    [InlineData("30 30", false)]
+    [InlineData("78 24", false)]
+    public void After_the_landing_the_thrust_tells_a_roll_only_when_all_engines_have_that_of_a_take_off(string along, bool rolls)
+    {
+        static Func<SimSample, SimSample> Reads(string engines) => s => s with { EnginesRunning = [true, true, false, false], ThrustPct = [.. engines.Split(' ').Select(n => (double?)int.Parse(n)), 0, 0] };
+        var m = Landed().Go(10, 20, read: Reads("24 24")).Go(5, 41, read: Reads(along));
+        Assert.Equal(rolls ? P.TakeOffRoll : P.TaxiIn, m.Now!.Part);
     }
 
     // ---- the roll where no place is read

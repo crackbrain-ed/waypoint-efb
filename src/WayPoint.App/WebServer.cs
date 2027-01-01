@@ -338,6 +338,18 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
+        app.MapPost("/api/flights/{id}/go-on", async (string id) => Answer(await worker.GoOnWithOldAsync(id)));
+        app.MapPost("/api/flights/{id}/tonight", async (string id) => Answer(await worker.StopForTonightAsync(id)));
+        // "Send it" records the answer and brings the tracker's window: nothing is pressed in it.
+        app.MapPost("/api/flights/{id}/end-question/send", async (string id) => Told(await worker.SendItAsync(id), parts.Plugins?.Find(worker.TrackedBy ?? "")?.Called)).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/end-question/no-report", async (string id) => Answer(await worker.NoReportAsync(id)));
+        app.MapPost("/api/flights/{id}/end-question/later", async (string id) => Answer(await worker.EndLaterAsync(id)));
+        app.MapPost("/api/flights/{id}/end-question/disconnect", async (string id) => Answer(await worker.DisconnectAtEndAsync(id)));
+        // Words and counts only. What is left out of the body is as wayPoint saw it.
+        app.MapPost("/api/flights/{id}/end-correction", async (string id, HttpRequest request) =>
+            await Body<EndTypedBody>(request) is { } typed && Named<EndAs>(typed.End, out var end) && Named<ReportIs>(typed.Report, out var report) && report is null or ReportIs.Sent or ReportIs.None
+                ? Answer(await worker.CorrectEndAsync(id, new(end, typed.Airport, report))) : Refusal(CommandResult.UnknownChoice));
+        app.MapPost("/api/flights/{id}/end-correction/undo", async (string id) => Answer(await worker.CorrectEndAsync(id, null)));
         app.MapPost("/api/flights/{id}/end-now", async (string id) => Answer(await worker.EndAsync(id)));
         app.MapGet("/api/flights/{id}/debrief", async (string id) =>
         {
@@ -439,6 +451,9 @@ public static class WebServer
         app.MapPost("/api/closing/keep", async (HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.KeepToolsOpenAsync(round)) : Refusal(CommandResult.ClosingOver));
+        app.MapPost("/api/closing/now", async (HttpRequest request) =>
+            (await Body<KeepBody>(request))?.Round is { } round
+                ? Answer(await worker.CloseToolsNowAsync(round)) : Refusal(CommandResult.ClosingOver));
         app.MapPost("/api/flights/{id}/away/{press}", async (string id, string press) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<AwayPress>(press, true, out var named)
                 ? Answer(await worker.AwayAsync(id, named)) : Refusal(CommandResult.AwayOver));
@@ -448,6 +463,9 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/going/{press}", async (string id, string press, HttpRequest request) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<GoingPress>(press, true, out var named) && await Body<GoingBody>(request) is { } said
                 ? Answer(await worker.GoingAsync(id, named, said.Airport, said.At)) : Refusal(CommandResult.GoingOver));
+        app.MapPost("/api/flights/{id}/hung/{press}", async (string id, string press, HttpRequest request) =>
+            press.All(char.IsAsciiLetterLower) && Enum.TryParse<HungPress>(press, true, out var named) && await Body<HungBody>(request) is { } said
+                ? Answer(await worker.HungAsync(id, named, said.Since)) : Refusal(CommandResult.NotInterrupted));
         app.MapPost("/api/flights/{id}/messages/clear", async (string id) => Answer(await worker.ClearMessagesAsync(id)));
         app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id))).WithMetadata(new OpensWindow());
         InsightsRoutes(app, worker);
@@ -531,6 +549,14 @@ public static class WebServer
     private sealed record UnmuteBody(string? Topic);
     internal sealed record KeepBody(int? Round);
     internal sealed record GoingBody(string? Airport, DateTimeOffset? At);
+    private sealed record EndTypedBody(string? End, string? Airport, string? Report);
+    /// <summary>False for a word that is none of them. Nothing said is null.</summary>
+    private static bool Named<T>(string? word, out T? named) where T : struct, Enum
+    {
+        named = Enum.TryParse<T>(word, true, out var value) && word!.All(char.IsAsciiLetterLower) ? value : null;
+        return word is null || named is not null;
+    }
+    internal sealed record HungBody(DateTimeOffset? Since);
     private sealed record NextBody(bool? Disconnect);
     /// <param name="Without">"Finish without it": the report was not seen as sent.</param>
     private sealed record FinishBody(bool? Without);
@@ -729,6 +755,9 @@ public static class WebServer
         app.MapPost("/api/setup/closing", async (HttpRequest request) =>
             await Body<ClosingBody>(request) is { On: { } on } body
                 ? Told(await setup.ClosingAsync(on, body.Version)) : BadRequest());
+        PcOnlyRoute(app.MapPost("/api/setup/closing/administrator", async (HttpRequest request) =>
+            await Body<ClosingBody>(request) is { On: { } on } body
+                ? Told(await setup.CloseAdministratorsAsync(on, body.Version)) : BadRequest()), "Whether wayPoint closes apps that run as administrator is changed on the PC.");
         app.MapPost("/api/setup/closing/tool", async (HttpRequest request) =>
             await Body<ClosingToolBody>(request) is { Close: { } close } body
                 ? Told(await setup.ClosingToolAsync(body.Id!, close, body.Version)) : BadRequest());

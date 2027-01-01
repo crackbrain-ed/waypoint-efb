@@ -39,8 +39,8 @@ export default function FlowsPage(props: PageProps) {
   }, [versions]);
 
   useEffect(() => {
-    if (!(opening?.line || opening?.app) || !flow) return;
-    const { step, app, row } = opening.app ? appAt(flow, opening.app) : lineAt(flow, opening.line!);
+    if (!(opening?.line || opening?.app || opening?.row) || !flow) return;
+    const { step, app, row }: ReturnType<typeof lineAt> = opening.row ? { step: 'start', row: opening.row } : opening.app ? appAt(flow, opening.app) : lineAt(flow, opening.line!);
     setOpen({ step: step ?? null, app: app ?? null });
     apps.focus([...(app ? [opener(app)] : []), ...(row ? [`#${row}`] : []), ...(step ? [`[data-step="${step}"]>[aria-expanded]`] : []), '[data-press="flows.kind"]'], true);
     onOpened();
@@ -51,7 +51,8 @@ export default function FlowsPage(props: PageProps) {
     const on = value === true;
     switch (id) {
       case 'flows.switch': return void save(key, ({ view: { version } }) => send(id, { version, on, does: args.does as 'tracker' }));
-      case 'flows.closing': return void save(key, ({ view: { version } }) => send(id, { version, on }));
+      case 'flows.disconnectAfter': return void save(key, ({ view: { version } }) => send(id, { version, value: String(value) }));
+      case 'flows.closing': case 'flows.closing.administrator': return void save(key, ({ view: { version } }) => send(id, { version, on }));
       case 'flows.suggested': apps.focus([apps.adds]); return void save(key, ({ view: { version } }) => send(id, { version }));
     }
   };

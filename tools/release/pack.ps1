@@ -44,6 +44,11 @@ $page = Join-Path $built 'wwwroot'
 if (-not (Test-Path (Join-Path $page 'index.html'))) { throw "The built page is missing: $page" }
 if (Test-Path (Join-Path $publish 'wwwroot')) { Remove-Item -Recurse -Force (Join-Path $publish 'wwwroot') }
 Copy-Item -Recurse $page (Join-Path $publish 'wwwroot')
+# The helper goes with the program that carries its digest: another file would never be started.
+$helper = Join-Path $publish 'WayPoint.CloseHelper.exe'
+if (-not (Test-Path -LiteralPath $helper -PathType Leaf)) { throw "The helper that closes apps is missing: $helper" }
+$digest = (Get-FileHash -LiteralPath $helper -Algorithm SHA256).Hash.ToLowerInvariant()
+if (-not [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Join-Path $publish 'WayPoint.App.dll'))).Contains($digest)) { throw 'WayPoint.App.dll was built with another WayPoint.CloseHelper.exe.' }
 $plugin = Join-Path $built 'vpilot-plugin\WayPoint.VPilotPlugin.dll'
 if (Test-Path $plugin) {
     New-Item -ItemType Directory -Force (Join-Path $publish 'vpilot-plugin') | Out-Null

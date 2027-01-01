@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { debriefViews, whole } from '../testing/debriefViews.ts';
+import { homeNotes } from '../insightsHome.ts';
 import { load, loadDebrief, type Name } from '../testing/snapshots.ts';
 import type { Debrief, PlanAsk, Reason, Snapshot } from '../state.ts';
 import { activities as maps } from '../wire/activities.ts';
@@ -38,6 +39,17 @@ test('risk 1: every state of the report has its own words and steps', () => {
   assert.ok(steps(top(with_('pegasus-send', (s) => { s.flight!.steps = []; s.steps = []; })))!.every((x) => x.endsWith(': toCome')));
   assert.equal(top('pegasus-cant-tell').sentence!.text, asks(load('pegasus-cant-tell'), 'completePegasus').line, 'why it stopped is the word of the core');
   assert.match(top('pegasus-submit-countdown').questions![0].sentence.text, /^Sending your report in Pegasus in \d+ s\.$/);
+});
+
+test('after a restart in the middle of the end the plain line says so, and every step still comes before it', () => {
+  const again = (s: Snapshot) => { s.flight!.startedAgainAt = '2026-01-01T21:52:10Z'; };
+  const { sentence } = top(with_('on-stand', again));
+  assert.deepEqual([sentence!.tone, sentence!.icon, sentence!.text, sentence!.second], ['plain', 'info', 'wayPoint started again at 21:52Z.', 'Nothing is sent or pressed twice.']);
+  for (const name of ['pegasus-send', 'pegasus-cant-tell', 'pegasus-submit-countdown'] as const)
+    assert.ok(!JSON.stringify(top(with_(name, again)).rows.questions).includes('started again'), name);
+  assert.ok(!JSON.stringify(top(with_('on-stand', again), {}, whole(), false).sentence).includes('started again'), 'a flight of the Logbook');
+  // With no step left the core takes the time away, and the finding stands again.
+  assert.deepEqual(top('on-stand').sentence!.text, homeNotes(whole()).map((n) => n.text).join(' '));
 });
 
 test('slew between the take-off and the landing is said above the countdown of the report, and in the debrief', () => {
@@ -315,6 +327,8 @@ test('a report that wayPoint holds back says why, beside the way to the tracker 
     assert.ok(`${said.text} ${said.second}`.includes(held), JSON.stringify(said));
     assert.equal(t.buttons.filled!.press, 'fly.openTracker');
     assert.ok(!presses(t).includes('deb.reportSend'));
+    // Sent there by the pilot, or with no report to come: each is one press.
+    for (const id of ['dis.done', 'deb.done']) assert.ok(presses(t).includes(id), `${id}, may be sent: ${mayBeSent}`);
   }
 });
 

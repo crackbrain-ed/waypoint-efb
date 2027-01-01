@@ -82,7 +82,7 @@ public sealed partial class FlightSession
     /// <summary>The held flight's sequence, or null while it is not to be used.</summary>
     private TrackerHandling? Handled()
     {
-        if (EmergencyOn || !HandlesTracker || TrackerWatch() is not { } id) return null;
+        if (ActsHeld || !HandlesTracker || TrackerWatch() is not { } id) return null;
         if (_handling?.FlightId != id)
             _handling = new(id, TrackerName, TrackerPresses ?? TrackerSteps.Of(Tracker?.Manifest), step => _flight?.Id == id && Plan?.TrackerPressed(step) == true, afterRestart: EndedBefore);
         return _handling;
@@ -123,6 +123,7 @@ public sealed partial class FlightSession
             ParkedElsewhere = StaysOpen(flight) && !_elsewhereNow,
             ReportSent = plan.ReportSending && (StaysOpen(flight) || plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done" or "skipped"),
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
+            ComesWithApps = On.Tracker is { } its && Run?.Brings(its, StartsKnown ? Refusal : null) == true, LeftOut = plan.StartLeftOut,
         };
     }
 
@@ -137,6 +138,7 @@ public sealed partial class FlightSession
         { ReportMarks.Slewed: not null } or { FirstLanding.FlownOn: true } => ReportYours.LandedElsewhereFirst,
         { ReportMarks.Interrupted: true } => ReportYours.Interrupted,
         { ReportMarks.Froze: true } => ReportYours.Froze,
+        { ReportMarks.TrackerGone: true } => ReportYours.TrackerGone,
         { ReportMarks.TrackedLate: true } => ReportYours.TrackedLate,
         _ => null,
     };
@@ -154,6 +156,10 @@ public sealed partial class FlightSession
 
     private static bool OffBlocks(StoredFlight flight) =>
         HasFlown(flight) || flight.State.Detector.AirborneSeen || flight.Stages.Any(s => s.Stage is not (null or FlightStage.Prepare));
+
+    /// <summary>When the held flight left its stand, or was first seen away from it; null before.</summary>
+    public DateTimeOffset? OffBlocksAt =>
+        _flight?.Stages.FirstOrDefault(s => s.Stage is not (null or FlightStage.Prepare)) is { } first ? first.At ?? first.NoticedAt : null;
 
     /// <summary>Before the detector's state of this sample is kept: where the aircraft stood, and whether it flew, are still those of the sample before.</summary>
     private bool MarkMoves(StoredFlight flight, DateTimeOffset at, SimSample sample, IReadOnlyList<StageChange> changes)
@@ -284,7 +290,7 @@ public sealed partial class FlightSession
         if (_recorder.Failed)
         {
             handling.NotRecorded(press.Step);
-            if (press.Step == TrackerStep.Submit) SubmitNotMade();
+            if (press.Step == TrackerStep.Submit) SubmitNotMade(handling.FlightId);
             return null;
         }
         return (handling.FlightId, press.Step, press.Seen);
@@ -292,9 +298,10 @@ public sealed partial class FlightSession
 
     public void TrackerAnswered(string flightId, TrackerStep step, PressAnswer answer, TimeSpan at)
     {
-        if (_handling?.FlightId != flightId) return;
-        _handling.Answered(step, answer, at);
-        if (step == TrackerStep.Submit && answer.Result == PressResult.NotPressed && _flight?.Id == flightId) SubmitNotMade();
+        if (_handling?.FlightId == flightId) _handling.Answered(step, answer, at);
+        if (step != TrackerStep.Submit || answer.Result != PressResult.NotPressed) return;
+        if (OvertakenBy(flightId) is not null) _overtaken = null;
+        SubmitNotMade(flightId);
     }
 
     /// <summary>What came of a press in the tracker is still to show: another wayPoint would see its button as not pressed.</summary>
@@ -302,8 +309,18 @@ public sealed partial class FlightSession
 
     public bool HoldsFlight(string id) => id == _flight?.Id;
 
+    /// <param name="round">Of the countdown the page showed; 0 while the tracker does not run and nothing counts.</param>
     public CommandResult LeaveTracker(string id, int round) =>
-        _handling?.FlightId == id && id == _flight?.Id && _handling.Leave(round) ? CommandResult.Ok : CommandResult.TrackerOver;
+        _handling?.FlightId == id && id == _flight?.Id && (round == 0 ? _handling.PilotStarts() : _handling.Leave(round)) ? CommandResult.Ok : CommandResult.TrackerOver;
+
+    /// <summary>Asked with the press that brings the tracker forward or starts it. False while a start of it is already on its way.</summary>
+    public bool MayStartTracker(string id) => !HoldsFlight(id)
+        || ((TrackerId is not { } its || Run?.Wants(its) != true) && (_handling?.FlightId != id || _handling.MayStartProgram()));
+
+    public void TrackerNotStarted(string id)
+    {
+        if (_handling?.FlightId == id) _handling.ProgramNotStarted();
+    }
 
     /// <summary>
     /// A press decided on is still wanted: the flight is followed, nobody took the step back and its guards hold now.

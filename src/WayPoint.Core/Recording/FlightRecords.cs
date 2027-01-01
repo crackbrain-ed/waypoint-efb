@@ -146,6 +146,18 @@ public sealed record SavedState
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightEnd? End { get; set; }
 
+    /// <summary>What the pilot corrected of its end and its report, beside what was seen: read through <see cref="Session.EndJudge.Told"/>. Null in older files and while nothing was.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.EndCorrection? Corrected { get; set; }
+
+    /// <summary>What the pilot said to the question at its end, and when. Null while nothing was said, and in older files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.EndAnswer? EndAnswer { get; set; }
+
+    /// <summary>How far its end has come beyond the report, the answer and the client. Null until it is finished, and in older files.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Session.EndKept? Ended { get; set; }
+
     /// <summary>What became of its report. Null while it flies, for a flight without a tracker and in older files: read it through <see cref="Session.FlightReport.Of"/>.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public Session.FlightReport? Report { get; set; }
@@ -221,14 +233,14 @@ public sealed record RejectedRoll(DateTimeOffset? Began, double? TopKt, string? 
 /// <summary>Only what was seen: a fact that could not be read sets none.</summary>
 /// <param name="SlewedDown">Only read, for older flights: see <see cref="Slewed"/>.</param>
 /// <param name="Interrupted">The sim closed, or its flight was replaced. wayPoint's own restart is none.</param>
-public sealed record ReportMarks(bool TrackedLate = false, bool SlewedDown = false, bool Interrupted = false, bool Froze = false)
+public sealed record ReportMarks(bool TrackedLate = false, bool SlewedDown = false, bool Interrupted = false, bool Froze = false, bool TrackerGone = false)
 {
     /// <summary>The first slew after the take-off, but for one that corrects the parking at the destination. It is never taken back.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public SlewStart? Slewed { get; init; }
 
     public static ReportMarks? Both(ReportMarks? a, ReportMarks? b) => a is null || b is null ? a ?? b
-        : new(a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze) { Slewed = a.Slewed ?? b.Slewed };
+        : new(a.TrackedLate || b.TrackedLate, a.SlewedDown || b.SlewedDown, a.Interrupted || b.Interrupted, a.Froze || b.Froze, a.TrackerGone || b.TrackerGone) { Slewed = a.Slewed ?? b.Slewed };
 }
 
 /// <param name="Lat">Null: not known.</param>
@@ -272,7 +284,16 @@ public sealed record FiledFlight(string? Callsign, string From, string To, DateT
 }
 
 /// <summary>A step is used when its command was sent or the pilot stopped it. Written before the command.</summary>
-public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
+public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt)
+{
+    /// <summary>The pilot stopped the disconnect, which is used with it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool LeftOn { get; init; }
+
+    /// <summary>When it was first seen off after the flight, whoever disconnected it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? OffAt { get; init; }
+}
 
 /// <param name="PressedAt">Written before the click. Null when the pilot booked alone.</param>
 /// <param name="RetryAt">Counts without PressedAt alone: the press was not made, and one may be made after a look that finds no booking.</param>

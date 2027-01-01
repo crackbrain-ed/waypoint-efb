@@ -84,6 +84,7 @@ public sealed partial class FlightSession
         yield return RecordingStep(flight, sim);
         if (plan is not null)
         {
+            if (EndAsked() is not null && AsksReport(flight)) yield return new(StepId.EndQuestion, StepCase.NotAsPlanned);
             foreach (var end in ReportSteps(plan, TrackerSaid(flight.Id)?.CompleteStands)) yield return end;
             if (ClientStep(plan, false) is { } disconnect) yield return disconnect;
         }
@@ -168,6 +169,7 @@ public sealed partial class FlightSession
     {
         if (plan.StateOf(AskIds.Of(press)) is not { } ask) return null;
         if (Closed(ask, plan.TrackerPressed(press)) is { } over) return new(step, over);
+        if (stands is { NotRunning: true }) return new(step, StepCase.NotRunning);
         if (Watching?.MayBeMade(press) == true) return new(step, StepCase.PressUnknown);
         return stands is null ? new(step, StepCase.NotBegun) : new(step, stands.At) { Limit = stands.Longest };
     }

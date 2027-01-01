@@ -1556,8 +1556,12 @@ public sealed class PegasusHandlingTests
     public void Refresh_waits_for_the_window_after_Pegasus_started()
     {
         var run = new Run(Prepare with { Running = false, StartAsk = false });
-        run.Turns(new(WindowReach.NotRunning), 100);
+        run.Turns(new(WindowReach.NotRunning), 60);
         Assert.Equal("Waiting for Pegasus to run. Then wayPoint refreshes Pegasus.", run.Line);
+        // The wait ends in a question, and goes on by itself once it runs.
+        run.Turn(new(WindowReach.NotRunning));
+        Assert.Equal(new TrackerOwnWords(null, "Pegasus is not running.", LeftTo.Pilot) { NotRunning = true }, run.Handling.Words.Refresh);
+        Assert.True(run.Handling.Words.RefreshStands!.NotRunning);
         run.Facts = run.Facts with { Running = true };
         // Said at once, and only the pilot opens it.
         run.Turn(new(WindowReach.TrayOnly));
@@ -1566,6 +1570,69 @@ public sealed class PegasusHandlingTests
         Assert.Equal(Hidden, run.Line);
         Assert.Empty(run.Presses);
         Assert.True(run.Until(TrackerStep.Refresh, Empty));
+    }
+
+    [Fact]
+    public void Started_by_the_pilots_press_the_wait_begins_anew_and_a_second_press_starts_nothing()
+    {
+        var run = new Run(Prepare with { Running = false });
+        void Away(int seconds) => run.Turns(new(WindowReach.NotRunning), seconds);
+        bool Asks() => run.Handling.Words.Refresh!.NotRunning;
+        Away(61);
+        Assert.True(Asks());
+        Assert.True(run.Handling.MayStartProgram());
+        Assert.False(run.Handling.MayStartProgram());
+        Assert.False(Asks());
+        Away(30);
+        // A look that could not tell lets no second start through.
+        run.Facts = run.Facts with { Running = null };
+        run.Turn(null);
+        run.Facts = run.Facts with { Running = false };
+        Away(28);
+        Assert.False(run.Handling.MayStartProgram());
+        Assert.False(Asks());
+        Away(1);
+        Assert.True(Asks());
+        Assert.True(run.Handling.MayStartProgram());
+        // A start that failed may be tried again at once.
+        run.Handling.ProgramNotStarted();
+        Assert.True(Asks());
+        Assert.True(run.Handling.MayStartProgram());
+        // It ran and was closed: that is a wait of its own.
+        run.Facts = run.Facts with { Running = true };
+        run.Turn(new(WindowReach.CantRead));
+        run.Facts = run.Facts with { Running = false };
+        Away(1);
+        Assert.False(Asks());
+        Assert.True(run.Handling.MayStartProgram());
+    }
+
+    [Fact]
+    public void While_the_programs_are_still_being_started_the_wait_has_no_limit_of_its_own()
+    {
+        var run = new Run(Prepare with { Running = false, ComesWithApps = true });
+        run.Turns(new(WindowReach.NotRunning), 200);
+        Assert.False(run.Handling.Words.Refresh!.NotRunning);
+        run.Facts = run.Facts with { ComesWithApps = false };
+        run.Turns(new(WindowReach.NotRunning), 60);
+        Assert.False(run.Handling.Words.Refresh!.NotRunning);
+        run.Turn(new(WindowReach.NotRunning));
+        Assert.True(run.Handling.Words.Refresh!.NotRunning);
+    }
+
+    [Fact]
+    public void Start_the_flight_myself_leaves_every_press_before_the_flight_to_the_pilot()
+    {
+        var run = new Run(Prepare with { Running = false });
+        Assert.False(run.Handling.PilotStarts());
+        run.Turns(new(WindowReach.NotRunning), 61);
+        Assert.True(run.Handling.PilotStarts());
+        Assert.True(run.Handling.Words.Refresh is { LeftTo: LeftTo.Pilot, NotRunning: false, Works: false });
+        run.Facts = run.Facts with { Running = true };
+        run.Turns(Empty, 40);
+        run.Turns(Booking, 40);
+        Assert.Empty(run.Presses);
+        Assert.False(run.Handling.PilotStarts());
     }
 
     [Theory]
@@ -2020,6 +2087,25 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         switch (how)
         {
             case "tracked anew in the cruise": Log(TrackerSign.TrackingStarted); break;
+            case "Pegasus gone, then tracking again":
+                Sees(true);
+                Sees(false);
+                Quiet(30);
+                Sees(false);
+                Sees(true);
+                Log(TrackerSign.TrackingStarted);
+                break;
+            case "Pegasus gone for under 30 s, then for one look":
+                Sees(true);
+                Sees(false);
+                Quiet(29);
+                Sees(false);
+                Sees(true);
+                Quiet(9);
+                Sees(false);
+                Sees(null);
+                Sees(true);
+                break;
             case "a start read after the log was not": _session.TrackerArrived(_session.TrackerWatch()!, TrackerRead.Unreadable, _now); Log(TrackerSign.TrackingStarted); break;
             case "frozen for just under 2 min": Quiet(118); break;
             case "frozen for 2 min": _now = _now.AddSeconds(119); break;
@@ -2103,6 +2189,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("wayPoint closed for 10 min")]
     [InlineData("plan read in the cruise")]
     [InlineData("wayPoint restarted, the old start read again")]
+    [InlineData("Pegasus gone for under 30 s, then for one look")]
     public void A_flight_that_went_as_planned_sends_its_own_report(string how)
     {
         var parked = Flown(how);
@@ -2121,6 +2208,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     [InlineData("silent for 15 s, wayPoint restarted, far away", "The flight was interrupted in MSFS, so wayPoint sends no report.", "the flight was interrupted in MSFS.")]
     [InlineData("silent, wayPoint restarted, back after 10 min", "Nothing came from MSFS for over 2 min, so wayPoint sends no report.", "nothing came from MSFS for over 2 min.")]
     [InlineData("tracked anew in the cruise", "Pegasus started tracking after off blocks, so wayPoint sends no report.", "Pegasus started tracking after off blocks.")]
+    [InlineData("Pegasus gone, then tracking again", "Pegasus was not running for a while, so wayPoint sends no report.", "Pegasus was not running for a while.")]
     [InlineData("slewed in the cruise", "Slew was on after the take-off, so wayPoint sends no report.", "slew was on after the take-off.")]
     [InlineData("slewed on the approach", "Slew was on after the take-off, so wayPoint sends no report.", "slew was on after the take-off.")]
     [InlineData("slewed down, on in the air", "Slew was on after the take-off, so wayPoint sends no report.", "slew was on after the take-off.")]
@@ -2152,6 +2240,105 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Equal((EndKind.Arrived, false), (End().Kind, End().Final));
     }
 
+    /// <summary>One look at the programs: whether Pegasus runs, null where that could not be told.</summary>
+    private void Sees(bool? runs) => _session.ToolsSeen(new Dictionary<string, bool?> { [ProgramId.Pegasus] = runs }, default, _now);
+
+    [Fact]
+    public void A_tracker_gone_in_flight_is_told_within_60_s_with_the_first_look_that_missed_it_and_goes_when_it_runs()
+    {
+        _now = Support.Example().StartUtc.AddSeconds(-90);
+        OpenAgain();
+        var cruise = Stand(p => p, seconds: 1400);
+        void Looks(int count, bool? runs) { for (var i = 0; i < count; i++) { Seconds(cruise, 5); Sees(runs); } }
+        Looks(1, true);
+        foreach (var loss in new[] { 1, 2 })
+        {
+            // One that could not be made is no miss, however often.
+            Looks(20, null);
+            Assert.Null(Flight().TrackerGone);
+            var ran = _now;
+            Looks(1, false);
+            var missed = _now;
+            for (Assert.Null(Flight().TrackerGone); Flight().TrackerGone is null; Looks(1, false)) Assert.True(_now - ran < TimeSpan.FromSeconds(60), $"loss {loss} was not told");
+            Assert.InRange(_now - ran, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(60));
+            Looks(3, null);
+            Looks(3, false);
+            Assert.Equal(missed, Flight().TrackerGone!.Since);
+            Looks(1, true);
+            // Its log says nothing new, so nothing more is said of it.
+            Assert.Null(Flight().TrackerGone);
+        }
+        // Not looked at any more, it is not known to be gone.
+        Looks(10, false);
+        Assert.NotNull(Flight().TrackerGone);
+        _session.ToolsSeen(new Dictionary<string, bool?>(), default, _now);
+        Assert.Null(Flight().TrackerGone);
+        Assert.True(_store.Load(_session.FlightId!)!.State.ReportMarks!.TrackerGone, "the reason is in the file before the landing");
+    }
+
+    [Theory]
+    [InlineData("the pilot went on without it")]
+    [InlineData("it never ran")]
+    [InlineData("its start is still asked for")]
+    [InlineData("before off blocks")]
+    [InlineData("on the stand")]
+    [InlineData("back at the gate, engines off")]
+    [InlineData("a new log at 00:00")]
+    public void Nothing_is_said_where_no_tracker_was_lost_in_flight(string how)
+    {
+        _now = Support.Example().StartUtc.AddSeconds(-90);
+        OpenAgain();
+        var last = Stand(p => p, seconds: how switch { "before off blocks" or "back at the gate, engines off" => 60, "on the stand" => 2880, _ => 1400 }, logged: how is not ("it never ran" or "its start is still asked for"),
+            atTheGate: () => { if (how.StartsWith("the pilot", StringComparison.Ordinal)) Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerStart, _now)); });
+        if (how != "it never ran") Sees(true);
+        if (how.StartsWith("back at", StringComparison.Ordinal))
+        {
+            Seconds(last with { Sample = last.Sample with { GroundSpeedKt = 12, EnginesRunning = [true, true, null, null], ParkingBrakeSet = false } }, 40);
+            Assert.NotNull(_session.OffBlocksAt);
+            last = last with { Sample = last.Sample with { GroundSpeedKt = 0, EnginesRunning = [false, false, null, null] } };
+            Seconds(last, 180);
+            Assert.Equal(FlightStage.Prepare, _session.Snapshot(_now).Stage.Id);
+        }
+        for (var i = 0; i < 12; i++)
+        {
+            Seconds(last, 5);
+            // The process was last seen running: only its log is looked at from here on.
+            if (how.StartsWith("a new log", StringComparison.Ordinal)) _session.TrackerArrived(_session.TrackerWatch()!, i < 9 ? TrackerRead.Unreadable : TrackerRead.Nothing, _now);
+            else Sees(false);
+            Assert.Null(Flight().TrackerGone);
+        }
+        var marked = _store.Load(_session.FlightId!)!.State.ReportMarks?.TrackerGone == true;
+        Assert.Equal(how == "its start is still asked for", marked);
+    }
+
+    /// <summary>Gone from there on, to the stand. What was told before a critical phase stays, what was not waits for its end.</summary>
+    [Theory]
+    [InlineData(1400)]
+    [InlineData(2600)]
+    public void A_critical_phase_holds_a_lost_tracker_back_but_takes_nothing_away(int from)
+    {
+        var example = Support.Example();
+        _now = example.StartUtc.AddSeconds(-90);
+        OpenAgain();
+        Stand(p => p, seconds: from);
+        Assert.Equal(from == 2600, Flight().Quiet);
+        Sees(true);
+        List<(bool Quiet, bool Told)> seen = [];
+        foreach (var s in example.Signals().OfType<SimSampled>().Where(s => s.At > example.StartUtc.AddSeconds(from) && s.At <= example.StartUtc.AddSeconds(2880)))
+        {
+            Feed(s, x => x);
+            Sees(false);
+            if (Flight() is { Status: FlightStatus.Open } flight) seen.Add((flight.Quiet, flight.TrackerGone is not null));
+        }
+        Assert.Contains(seen, x => x.Told);
+        Assert.Contains(seen, x => x.Quiet);
+        Assert.All(seen.SkipWhile(x => !x.Told), x => Assert.True(x.Told));
+        Assert.Equal(from == 1400, seen.Exists(x => x is { Quiet: true, Told: true }));
+        if (from == 2600) Assert.True(seen.Skip(31).SkipWhile(x => x.Quiet).First().Told);
+        Assert.Null(Flight().TrackerGone);
+        Assert.StartsWith("Pegasus was not running for a while", Flight().Report!.Held);
+    }
+
     /// <summary>A flight an older version ended is held for its report, and stays as that version wrote it.</summary>
     [Fact]
     public void An_older_flight_whose_report_is_open_is_given_no_end()
@@ -2160,7 +2347,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         var id = _session.FlightId!;
         _session.Shutdown(_now);
         var flight = _store.Load(id)!;
-        flight.State.End = null;
+        (flight.State.End, flight.State.Ended) = (null, null);
         _store.Save(new(flight, [], [], []));
         OpenAgain();
         SimThere();
@@ -2279,9 +2466,54 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(PressResult.NotPressed)]
-    [InlineData(PressResult.Pressed)]
-    public void After_wayPoints_own_Submit_the_pilots_report_is_proven_too(PressResult answer)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_report_sent_again_late_is_proven_also_after_a_restart_behind_the_first_line(bool restarted)
+    {
+        var parked = FlownWithTheTrackerOn();
+        Assert.Null(PressOn(parked, TheEnd));
+        Log(TrackerSign.ReportSending);
+        Assert.Null(PressOn(parked, Summary));
+        Assert.True(Flight().Report!.MayBeSent);
+        if (restarted)
+        {
+            File.WriteAllLines(Path.Combine(_folder.Path, "pegasus20260110.log"), [$"{_now:yyyy-MM-dd HH:mm:ss.fff zzz} [INF] Sending PIREP"]);
+            OpenAgain();
+            SimThere();
+            var log = new Core.Plugins.DailyLogFiles("pegasus", "Pegasus", () => _folder.Path, _ => { });
+            var tracking = new FlightTracking(log, PegasusOn.Registry(log).Filler<IFlightTracker>()!);
+            _session.TrackerArrived(_session.FlightId!, await tracking.ReadAsync(_session.FlightId!, default, offBlocks: _session.OffBlocksAt), _now);
+            Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns)));
+            Assert.Null(PressOn(parked, Summary));
+            Assert.Null(PressOn(parked, TheEnd));
+        }
+        Assert.False(_session.TrackerReportProven);
+        Assert.True(Flight().Report!.MayBeSent);
+        Log(TrackerSign.ReportSending);
+        Assert.Null(PressOn(parked, Looks.Empty));
+        Assert.Equal((true, true), (_session.TrackerReportProven, Flight().Report is null));
+    }
+
+    /// <summary>A window that is empty from the first look on never showed this flight.</summary>
+    [Fact]
+    public void After_a_restart_behind_the_line_an_empty_window_proves_nothing_and_is_not_looked_at_for_ever()
+    {
+        var parked = FlownWithTheTrackerOn();
+        Assert.Null(PressOn(parked, TheEnd));
+        OpenAgain();
+        SimThere();
+        Log(TrackerSign.ReportSending);
+        Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns)));
+        Assert.Null(PressOn(parked, Looks.Empty));
+        Assert.False(_session.TrackerReportProven);
+        Assert.False(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 60)));
+    }
+
+    [Theory]
+    [InlineData(PressResult.NotPressed, false)]
+    [InlineData(PressResult.Pressed, false)]
+    [InlineData(PressResult.Pressed, true)]
+    public void After_wayPoints_own_Submit_the_pilots_report_is_proven_too(PressResult answer, bool again)
     {
         var parked = FlownWithTheTrackerOn(() => Log(TrackerSign.TrackingStarted));
         Assert.Equal(TrackerStep.Complete, PressOn(parked, TheEnd));
@@ -2290,6 +2522,18 @@ public sealed class PegasusHandlingFactsTests : IDisposable
         Assert.Null(PressOn(parked, Summary));
         Assert.Equal(CommandResult.Ok, _session.DoneAsk(_session.FlightId!, AskId.TrackerComplete, _now));
         Log(TrackerSign.ReportSending);
+        if (again)
+        {
+            // Over its time it is looked at less often, until the log has a new line.
+            Assert.Null(PressOn(parked, Summary));
+            Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 10)));
+            Assert.False(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 11)));
+            Log(TrackerSign.ReportSending);
+            Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 11)));
+            Assert.Null(PressOn(parked, Summary));
+            Assert.True(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 10)));
+            Assert.False(_session.TrackerWants(_now, TimeSpan.FromSeconds(_turns + 11)));
+        }
         Assert.Null(PressOn(parked, Looks.Empty));
         Assert.True(_session.TrackerReportProven);
     }

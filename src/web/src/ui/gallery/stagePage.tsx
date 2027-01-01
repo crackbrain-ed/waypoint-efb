@@ -39,7 +39,7 @@ import { AIRLINER } from './plane.ts';
 export interface Drawn {
   title: string;
   places: Place[];
-  header: { callsign?: string; from: string; to: string; meta: string; clock: string; old: boolean };
+  header: { callsign?: string; from: string; to: string; /** In the place of both, where neither is known. */ free?: string; meta: string; clock: string; old: boolean };
   net: NetStateProps;
   /** How the flight goes, where that is not as planned. */
   sign?: { icon: string; text: string; tone: string };
@@ -88,7 +88,7 @@ export interface Drawn {
 }
 
 type NotePress = Omit<StepPress, 'onPress'>;
-interface Note { filled?: NotePress; quiet?: NotePress; outs: Record<'on' | 'without' | 'stop', NotePress[]> }
+export interface Note { filled?: NotePress; quiet?: NotePress; /** Several that weigh the same. */ answers?: NotePress[]; outs: Record<'on' | 'without' | 'stop', NotePress[]> }
 type StepOf = StepsUnderProps['steps'][number];
 type UnderStop = Omit<StepsUnderProps, 'words' | 'steps' | 'onAll' | 'left'> & { under: string; all: boolean; steps: Omit<StepOf, 'press'>[] };
 const stepWords: StepsUnderProps['words'] = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
@@ -104,9 +104,9 @@ function hung(under: UnderStop | null | undefined): LineProps['steps'] {
 const said = ({ words, ends, second, ...s }: NonNullable<Drawn['sentence']>, little: boolean) => ({ ...s, second: little && ends ? undefined : second, children: words });
 const nothing = () => {};
 /** A press that does nothing here. `stop`: the last way out. */
-const noted = ({ filled, quiet, outs }: Note, phone: boolean, stop?: NotePress | false) => {
+export const noted = ({ filled, quiet, answers = [], outs }: Note, phone: boolean, stop?: NotePress | false) => {
   const all = (list: NotePress[]) => list.map((b) => ({ ...b, onPress: nothing }));
-  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], outs: { on: all(outs.on.filter((b) => !phone || b.press !== 'report.open')), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
+  return { filled: filled && all([filled])[0], quiet: quiet && all([quiet])[0], answers: all(answers), outs: { on: all(outs.on.filter((b) => !phone || b.press !== 'report.open')), without: all(outs.without), stop: all([...outs.stop, ...(stop ? [stop] : [])]) } };
 };
 const pressed = ({ label, icon, ...b }: Omit<Drawn['buttons'][number], 'icon'> & { icon?: string | null }) => <Button key={b.kind + b.press} {...b} icon={icon ?? undefined} start={b.kind === 'link'} onPress={nothing}>{label}</Button>;
 
@@ -126,7 +126,7 @@ let bare: ((on: boolean) => void) | null = null;
 export function StagePage({ drawn: whole, unknown, looks = false }: { drawn: Drawn; unknown?: boolean; /** At the whole flight. */ looks?: boolean }) {
   const [without, setWithout] = useState(false), drawn: Drawn = without && whole.steps ? { ...whole, steps: { wide: null, phone: null } } : whole;
   bare = setWithout;
-  const { title, places, header: { from, to, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note, going } = drawn;
+  const { title, places, header: { from, to, free, ...header }, net, sign, sentence, lead, values, buttons, stop, atc, next, calls, clear, outs, menu, lists, stops, line, label, list, act, flying, steps, apps, moves, route, waits, questions, around, notes, note, going } = drawn;
   const items = [...(useOutsInMenu() ? outs : []), ...menu], [menued, setMenued] = useState(false), [open, setOpen] = useState<{ id: string; list: Shown } | null>(null), opener = useRef<HTMLElement>(null);
   const over = useContext(Over), sky = around.sky[document.documentElement.getAttribute('data-wl-theme') === 'light' ? 'light' : 'dark'], { shown, phone } = useShown(around.airports, around.ground), tight = !!steps?.wide || !!questions || (phone && !!act && !!atc);
   const eventAt = (end: 'from' | 'to') => around.events[end] && <EventLine event={around.events[end]} opens="opens Events" wire="evt.foot" press="evt.open" onOpen={() => {}} />;
@@ -148,7 +148,7 @@ export function StagePage({ drawn: whole, unknown, looks = false }: { drawn: Dra
     <div className="wl-root" data-act={act}>
       <AppShell title={title} place="pc" nav={<NavRail places={places} value="fly" onPick={() => {}} press="nav.place" label="Places" mark="wayPoint" more={{ ...moreInBar, count: waits }} />}
         sky={<SkyGround colors={sky && [sky.left, sky.middle, sky.right]} ground={sky?.tone} {...over} />}
-        header={<Header {...header} sign={sign && { ...sign, ...(sign.tone === 'wrong' ? { wire: 'emg.sign', press: 'emg.sign' } : { wire: 'going.sign', press: 'going.sign' }), open: false, onPress: nothing }} clockMore={clockInHead} more={moreWith(waits)} route={<><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
+        header={<Header {...header} sign={sign && { ...sign, ...(sign.tone === 'wrong' ? { wire: 'emg.sign', press: 'emg.sign' } : { wire: 'going.sign', press: 'going.sign' }), open: false, onPress: nothing }} clockMore={clockInHead} more={moreWith(waits)} route={free ?? <><b>{from}</b> to <b>{to}</b></>} outs={outs.map(goes)}
           net={<NetState {...net} {...(items.length > 0 && { press: 'net.menu', open: menued, onPress: (from) => { opener.current = from; setMenued(true); } })} />} />}
         stage={{
           sentence: going ? <><div className="wl-page-fly__ask" data-ask="going" data-many={!!going.where || undefined}><div>{asked}</div><div className="wl-page-fly__answers" role="group" aria-label={going.words}>{going.where && <div><WhereTo small hint="where?" label="Where to" press="going.other" value={(unknown && going.typed) || ''} onCode={nothing} onChange={nothing} ideas={{ ...going.where, press: 'going.yes', name: (code) => going.where!.names[going.where!.codes.indexOf(code)] }} /></div>}{going.presses.map((b) => <Button key={b.press} kind="quiet" press={b.press} onPress={nothing}>{b.label}</Button>)}</div></div>{unknown && going.unknown && <div className="wl-page-fly__no"><Sentence {...said(going.unknown, phone)} /></div>}</> : asked, asks: questions?.map((q, i) => ({ key: q.key, name: q.sentence.words, sentence: <StepNote {...said(q.sentence, phone)} {...noted(q.note, phone, low && i === questions.length - 1 && stop)} /> })),

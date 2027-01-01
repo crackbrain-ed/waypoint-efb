@@ -468,6 +468,8 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     [InlineData("unknownLine", null)]
     public void A_start_of_before_a_restart_is_looked_at_again_and_never_pressed(string page, string? line)
     {
+        // A wait for the tracker to run ends in a question, which is not told a second time.
+        var last = page == "notRunning" ? "Pegasus is not running." : line;
         foreach (var where in new[] { "atTheGate", "neverMoved", "inFlight" })
         {
             if (where != "atTheGate") Again();
@@ -476,19 +478,150 @@ public sealed class PegasusHandlingRestartTests : IDisposable
             Look(page, 1);
             // One look is not yet told as a fault.
             Assert.Equal(("seen", null), (Start().State, NotStarted()));
+            List<string?> said = [];
             for (var i = 0; i < 12; i++)
             {
                 Look(page, 1);
-                if (Start().State == "current") Assert.Equal(line, Start().Line);
+                if (Start().State == "current" && said.LastOrDefault() != Start().Line) said.Add(Start().Line);
             }
+            Assert.Equal(new[] { line, last }.Where(l => l is not null).Distinct(), said);
             Assert.Equal(line is null ? "seen" : "current", Start().State);
-            if (line is not null) Assert.Equal(line, Start().Line);
+            if (line is not null) Assert.Equal(last, Start().Line);
             Assert.Equal(line is null ? [] : [line], _told);
             Assert.Equal(page switch
             {
-                "records" => null, "asks" => AsksYou, "tray" or "unread" or "loading" or "noStep" or "unknownLine" => MayBeStarted, _ => $"Pegasus hasn't started the flight. {line}",
+                "records" => null, "asks" => AsksYou, "tray" or "unread" or "loading" or "noStep" or "unknownLine" => MayBeStarted, _ => $"Pegasus hasn't started the flight. {last}",
             }, NotStarted());
         }
+    }
+
+    [Theory]
+    [InlineData(true, MayBeStarted)]
+    [InlineData(false, "wayPoint needs you: start the flight in Pegasus.")]
+    public void After_a_restart_the_pilot_starts_a_tracker_that_does_not_run_or_the_flight_there(bool byWayPoint, string line)
+    {
+        Reopened("atTheGate", byWayPoint);
+        var id = _session.FlightId!;
+        Look("notRunning", 5);
+        Assert.Equal(CommandResult.TrackerOver, _session.LeaveTracker(id, 0));
+        Look("notRunning", 8);
+        Assert.Equal("Pegasus is not running.", Start().Line);
+        Assert.True(_session.MayStartTracker(id));
+        Assert.False(_session.MayStartTracker(id));
+        Look("notRunning", 8);
+        Assert.Equal(CommandResult.Ok, _session.LeaveTracker(id, 0));
+        // One that wayPoint pressed before the restart may have been made.
+        Assert.Equal(line, Start().Line);
+        Look("notRunning", 8);
+        Assert.Equal(line, Start().Line);
+        Assert.Equal(CommandResult.TrackerOver, _session.LeaveTracker(id, 0));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Gone_on_without_the_tracker_it_stays_left_out_over_a_restart(bool trackedLater)
+    {
+        _setup = _setup with { StartTools = false };
+        Booked();
+        for (var i = 0; i < 8; i++) Turn(new(WindowReach.NotRunning));
+        Assert.Equal("Pegasus is not running.", Line());
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerRefresh, At(21 + _turns)));
+        if (trackedLater) _session.TrackerArrived(_session.FlightId!, new(true, [TrackerSign.TrackingStarted]), At(22 + _turns));
+        var state = trackedLater ? "seen" : "skipped";
+        Assert.Equal((state, null), (Start().State, NotStarted()));
+        _session.Handle(new SimSampled(At(51), Ground(0, engines: true)));
+        Restarted("atTheGate");
+        Look("notRunning", 12);
+        Assert.Equal((state, null), (Start().State, NotStarted()));
+        Assert.Empty(_told);
+    }
+
+    [Fact]
+    public void While_the_flights_programs_start_the_tracker_it_is_neither_asked_about_nor_started_a_second_time()
+    {
+        Booked();
+        const string waits = "Waiting for Pegasus to run. Then wayPoint refreshes Pegasus.";
+        void Away() { for (var i = 0; i < 8; i++) Turn(new(WindowReach.NotRunning)); }
+        Away();
+        Assert.Equal(waits, Line());
+        string? given = null;
+        for (var t = 1; t < 60 && given != ProgramId.Pegasus; t++)
+        {
+            var at = TimeSpan.FromSeconds(t);
+            given = _session.StartStep(_session.StartLook(at).ToDictionary(p => p, p => (bool?)(p == ProgramId.Msfs2024)), new HashSet<string>(), at, at, At(20 + t))?.Entry.Tool;
+        }
+        Assert.Equal(ProgramId.Pegasus, given);
+        Assert.False(_session.MayStartTracker(_session.FlightId!));
+        Away();
+        Assert.Equal(waits, Line());
+    }
+
+    /// <summary>What the log says since Pegasus itself last started decides: true, it followed no flight; false, it did; null, not known.</summary>
+    [Theory]
+    [InlineData("press saved, not made", true, "notStarted", 1)]
+    [InlineData("press saved, not made", null, "notStarted", 0)]
+    [InlineData("pressed", true, "notStarted", 1)]
+    [InlineData("pressed", false, "notStarted", 0)]
+    [InlineData("pressed", null, "notStarted", 0)]
+    [InlineData("pressed", true, "records", 0)]
+    [InlineData("pressed", true, "other", 0)]
+    [InlineData("pressed", true, "asks", 0)]
+    [InlineData("pressed", true, "tray", 0)]
+    [InlineData("tracking", false, "records", 0)]
+    [InlineData("tracking", false, "notStarted", 0)]
+    [InlineData("tracking", null, "notStarted", 0)]
+    [InlineData("tracking", true, "notStarted", 1)]
+    [InlineData("unreadable", true, "notStarted", 0)]
+    [InlineData("skipped", true, "notStarted", 0)]
+    public void Start_Flight_is_pressed_after_a_restart_only_where_the_log_shows_that_nothing_is_tracked(string point, bool? nothing, string page, int presses)
+    {
+        if (point == "press saved, not made")
+        {
+            Booked();
+            for (TrackerStep? given = null; given != TrackerStep.Start;)
+            {
+                Assert.True(++_turns < 10);
+                _session.Handle(new SimSampled(At(20 + _turns), Ground()));
+                given = _session.TrackerTurn(At(20 + _turns), TimeSpan.FromSeconds(10 * _turns), true, true, Looks.Booking.Told(), _session.TrackerLogNow())?.Step;
+            }
+            Restarted("neverMoved", 30);
+        }
+        else Reopened("neverMoved", seen: point == "tracking");
+        if (point == "skipped") Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.TrackerStart, At(90)));
+        // The line of a start just pressed may still come.
+        var from = _store.LoadEvents(_session.FlightId!).Last(e => e.Kind == EventKind.TrackerPressed).At + TimeSpan.FromSeconds(60);
+        Assert.Equal(presses, Starts(150));
+        // Another restart begins from what the file and the log say, never from this run.
+        Restarted("neverMoved", 400);
+        (nothing, from) = (null, default);
+        Assert.Equal(0, Starts(30));
+
+        int Starts(int turns)
+        {
+            var starts = 0;
+            for (var i = 0; i < turns; i++)
+            {
+                var now = At(21 + _turns);
+                _session.Handle(new SimSampled(now, Ground()));
+                _session.TrackerArrived(_session.FlightId!, new(point != "unreadable", []) { NothingHeld = _session.AsksHeld ? nothing : null }, now);
+                if (Turn(Shows(page)) != TrackerStep.Start) continue;
+                starts++;
+                Assert.True(now >= from, "pressed too soon");
+            }
+            return starts;
+        }
+    }
+
+    [Fact]
+    public void Nothing_is_pressed_for_a_flight_of_long_ago_before_the_pilot_goes_on()
+    {
+        Booked();
+        Restarted("neverMoved", 3600 * 14);
+        Assert.Null(Pressed(Looks.Pilot()));
+        Assert.Equal("longAgo", _session.Snapshot(At(3600 * 14 + 20)).Flight!.AtGate);
+        Assert.Equal(CommandResult.Ok, _session.GoOnWithOld(_session.FlightId!));
+        Assert.Equal(TrackerStep.Next, Pressed(Looks.Pilot()));
     }
 
     private void Again()

@@ -8,6 +8,8 @@ public static class TrackerRules
     /// <summary>The most one look adds to a countdown, so a sleeping PC or a stalled loop can't skip it.</summary>
     public static readonly TimeSpan MaxStep = TimeSpan.FromSeconds(2);
 
+    /// <summary>For the tracker to run, also after the pilot's press that starts it.</summary>
+    public static readonly TimeSpan RunWait = TimeSpan.FromSeconds(60);
     /// <summary>For the window to open once the tracker runs.</summary>
     public static readonly TimeSpan WindowWait = TimeSpan.FromSeconds(30);
     /// <summary>For a refresh to show the booking.</summary>
@@ -24,6 +26,9 @@ public static class TrackerRules
 
     /// <summary>A silence of the sim in the air this long, or longer, leaves the report to the pilot.</summary>
     public static readonly TimeSpan FreezeLimit = TimeSpan.FromMinutes(2);
+
+    /// <summary>In flight, a look so long after the first that missed the tracker has to miss it too: an update or a restart of it is no loss.</summary>
+    public static readonly TimeSpan GoneAfter = TimeSpan.FromSeconds(30);
 
     /// <summary>Looks from On stand, while counting down or waiting for a result.</summary>
     public static readonly TimeSpan LiveEvery = TimeSpan.FromSeconds(1);

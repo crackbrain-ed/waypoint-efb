@@ -13,7 +13,7 @@ public sealed record PressAnswer(PressResult Result, string? Why = null);
 public sealed record TrackerLogFacts(bool Readable, bool Completed, int Tracked, int Sent, int StartsFailed);
 
 /// <summary>Why a report is the pilot's to send although the aircraft is parked at the destination.</summary>
-public enum ReportYours { LandingUnseen, TrackedBefore, SlewedDown, LeftElsewhere, LandedElsewhereFirst, Interrupted, Froze, TrackedLate, Slewed }
+public enum ReportYours { LandingUnseen, TrackedBefore, SlewedDown, LeftElsewhere, LandedElsewhereFirst, Interrupted, Froze, TrackedLate, Slewed, TrackerGone }
 
 /// <summary>One look at the world. A fact that could not be read is null and is never taken as "no".</summary>
 /// <param name="AtDestination">Where the aircraft stands now; another may have been loaded since the flight ended.</param>
@@ -44,6 +44,11 @@ public sealed record TrackerFacts(
     public bool LooksAgain { get; init; }
     /// <summary>The log has said since then that a flight is tracked. It does not say which.</summary>
     public bool LogTracks { get; init; }
+
+    /// <summary>The start of the flight's programs still brings the tracker, or asks about it.</summary>
+    public bool ComesWithApps { get; init; }
+    /// <summary>The pilot went on without the tracker, whatever its log said later.</summary>
+    public bool LeftOut { get; init; }
 }
 
 /// <summary>What the tracker is seen to do with a flight started in it before wayPoint was closed.</summary>
@@ -80,7 +85,10 @@ public sealed record TrackerWords(bool On, bool HoldsReport)
 }
 
 /// <param name="Longest">How long a press is waited on; null where nothing is waited for, and for the countdown, which says its seconds itself.</param>
-public sealed record TrackerStands(TrackerHandling.State At, TimeSpan? Longest);
+public sealed record TrackerStands(TrackerHandling.State At, TimeSpan? Longest)
+{
+    public bool NotRunning { get; init; }
+}
 
 /// <param name="Title">Null leaves the ask's own.</param>
 /// <param name="Line">Empty where the title says all.</param>
@@ -93,6 +101,8 @@ public sealed record TrackerOwnWords(string? Title, string Line, LeftTo LeftTo)
     public bool LookFirst { get; init; }
     /// <summary>The tracker runs with its window hidden: the ask offers to open it. wayPoint never raises it by itself.</summary>
     public bool Hidden { get; init; }
+    /// <summary>The wait for the tracker to run is over, and it does not run.</summary>
+    public bool NotRunning { get; init; }
 }
 
 /// <summary>Only while counting down.</summary>
@@ -161,7 +171,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private readonly string AsksLine = $"{name} asks you something. Answer it there: wayPoint presses nothing until then.";
     private readonly string HiddenLine = $"{name} is running, but its window is hidden.";
 
-    private static readonly TrackerStep[] Prepares = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start, TrackerStep.Forward];
+    internal static readonly TrackerStep[] Prepares = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start, TrackerStep.Forward];
 
     /// <summary>The most extra pages one flight's start may pass, one press each.</summary>
     public const int MaxForwards = 3;
@@ -177,6 +187,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>From when nothing could be gone on with; a press ends it, a countdown alone does not.</summary>
     private TimeSpan? _waitSince;
     private TimeSpan _at;
+    /// <summary>From when the tracker was waited for to run, or was started by the pilot's press.</summary>
+    private TimeSpan? _awaySince;
+    private TimeSpan? _startedAt;
+    /// <summary>The pilot starts the flight there: its program is not asked for again.</summary>
+    private bool _pilotStarts;
     private string? _why;
     private int _round;
     private TimeSpan _counted;
@@ -233,6 +248,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>Submit is pressed, and its time to show in the log and the window is not over.</summary>
     public bool Sends => Of(TrackerStep.Submit).State == State.Pressed;
 
+    /// <summary>Complete or Submit is under way: its countdown, its press or the look that follows. Each has a limit of its own.</summary>
+    public bool SendsReport => new[] { TrackerStep.Complete, TrackerStep.Submit }.Any(s => Of(s).State is State.Counting or State.Pressed);
+
     /// <summary>A press was made and what came of it is still to show. Bounded by itself, as no look comes while the tracker is switched off.</summary>
     public bool AwaitsResult(TimeSpan at) => _steps.Any(s => s.State == State.Pressed && at - s.PressedAt < TrackerRules.TrackingWait);
 
@@ -250,16 +268,53 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         }
     }
 
+    private bool WaitsToRun(TrackerFacts f) => !_pilotStarts && f.Booked && (f.Running == false || f.Look?.Reach == WindowReach.NotRunning)
+        && (f.LooksAgain ? f.StartAsk && Still == StillTracks.NotRunning
+            : f is { ComesWithApps: false, Unmoved: true, SimGone: false, Log.Tracked: 0 } && !_runs && Prepares.All(s => Of(s).State != State.Pressed) && Prepares.Any(s => Of(s).Open && Asked(s, f)));
+
+    private bool NotRunning => _facts is { } f && WaitsToRun(f) && _at - _awaySince >= TrackerRules.RunWait;
+
+    private void WaitToRun(TrackerFacts facts, TimeSpan at)
+    {
+        if (WaitsToRun(facts)) _awaySince ??= at;
+        // One look that could not tell ends no wait, and lets no second start through.
+        else if (facts.Running is not null) (_awaySince, _startedAt) = (null, null);
+    }
+
+    /// <summary>The pilot's press is about to start the tracker. False while an earlier press may still be bringing it.</summary>
+    public bool MayStartProgram()
+    {
+        if (_startedAt is { } before && _at - before < TrackerRules.RunWait) return false;
+        if (_awaySince is not null) _awaySince = _startedAt = _at;
+        return true;
+    }
+
+    /// <summary>That start failed: the question is back at once.</summary>
+    public void ProgramNotStarted()
+    {
+        if (_startedAt is not null) (_awaySince, _startedAt) = (_at - TrackerRules.RunWait, null);
+    }
+
+    /// <summary>"Start the flight myself", while the tracker does not run: wayPoint presses nothing more on the way there.</summary>
+    public bool PilotStarts()
+    {
+        if (!NotRunning) return false;
+        _pilotStarts = true;
+        StopAll(Prepares.Where(step => Of(step).Open), Left);
+        return true;
+    }
+
     public TrackerWords Words
     {
         get
         {
             var refreshes = _facts is { RefreshAsk: true } && Of(TrackerStep.Refresh).State != State.Done;
+            var (refresh, start) = (refreshes ? PrepareWords(TrackerStep.Refresh, true) : null, PrepareWords(TrackerStep.Start, !refreshes));
             return new(true, _holds)
             {
-                Refresh = refreshes ? PrepareWords(TrackerStep.Refresh, true) : null,
-                Start = PrepareWords(TrackerStep.Start, !refreshes), Complete = CompleteWords(),
-                RefreshStands = Stands(TrackerStep.Refresh, refreshes), StartStands = Stands(TrackerStep.Start, !refreshes),
+                Refresh = refresh, Start = start, Complete = CompleteWords(),
+                RefreshStands = Stands(TrackerStep.Refresh, refreshes) is { } first ? first with { NotRunning = refresh is { NotRunning: true } } : null,
+                StartStands = Stands(TrackerStep.Start, !refreshes) is { } then ? then with { NotRunning = start is { NotRunning: true } } : null,
                 // The report is sent by two presses: once the first is through, the ask stands where the second does.
                 CompleteStands = Stands(Of(TrackerStep.Complete).State == State.Done ? TrackerStep.Submit : TrackerStep.Complete, false),
                 Still = _facts is { LooksAgain: true } ? Still : null,
@@ -299,6 +354,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             StillTracks.OtherFlight => new(null, OtherFlight + LoadIt, LeftTo.Pilot) { LookFirst = true },
             StillTracks.Asks => new(null, AsksLine, LeftTo.Pilot),
             // wayPoint may have started the flight before, so it does nothing more here.
+            StillTracks.NotRunning when NotRunning => DoesNotRun,
+            StillTracks.NotRunning when _pilotStarts => made ? new(null, MayBeStarted, LeftTo.Pilot) { LookFirst = true } : new(null, $"{Needs}start the flight in {name}.", LeftTo.Pilot),
             StillTracks.NotRunning => new(null, $"Waiting for {name} to run.", LeftTo.Pilot),
             _ => new(null, made ? MayBeStarted : LookThere, LeftTo.Pilot) { LookFirst = true },
         };
@@ -313,6 +370,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (LookFirst(f) is { } warns) return new(null, warns, LeftTo.Pilot) { LookFirst = true };
         if (!f.Unmoved || _runs) return null;
         if (first && f.Look is { AsksPilot: true }) return new(null, AsksLine, LeftTo.Pilot);
+        if (NotRunning && !Over(step)) return DoesNotRun;
         var refresh = step == TrackerStep.Refresh;
         var title = refresh ? $"wayPoint refreshes {name}" : $"wayPoint starts the flight in {name}";
         var needs = PressedNote(Prepares) is null ? NeedsYou(first ? step : TrackerStep.Refresh, f) : null;
@@ -337,6 +395,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>This flight's booking page stands, and only its disabled button is waited for.</summary>
     private bool WaitsForSim(TrackerFacts f) => BookingShows && f.Look is { Booking: FlightMatch.Same, Step: TrackerStep.Start } look
         && look.Button(TrackerStep.Start) == ControlState.Disabled;
+
+    private readonly TrackerOwnWords DoesNotRun = new(null, $"{name} is not running.", LeftTo.Pilot) { NotRunning = true };
 
     private readonly string OtherFlight = $"{name} has another flight loaded, not this one. wayPoint presses nothing there.";
 
@@ -465,6 +525,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             ReportYours.LandedElsewhereFirst => $"This flight landed elsewhere first, so wayPoint sends no report. Send it in {name} yourself.",
             ReportYours.Interrupted => $"The flight was interrupted in MSFS, so wayPoint sends no report. Send it in {name} yourself.",
             ReportYours.Froze => $"Nothing came from MSFS for over {FreezeLimit}, so wayPoint sends no report. Send it in {name} yourself.",
+            ReportYours.TrackerGone => $"{name} was not running for a while, so wayPoint sends no report. Send it in {name} yourself.",
             ReportYours.TrackedLate => $"{name} started tracking after off blocks, so wayPoint sends no report. Send it in {name} yourself.",
             _ => EndNotTold,
         },
@@ -485,6 +546,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             ReportYours.LandedElsewhereFirst => "wayPoint presses nothing, as this flight landed elsewhere first.",
             ReportYours.Interrupted => "wayPoint presses nothing, as the flight was interrupted in MSFS.",
             ReportYours.Froze => $"wayPoint presses nothing, as nothing came from MSFS for over {FreezeLimit}.",
+            ReportYours.TrackerGone => $"wayPoint presses nothing, as {name} was not running for a while.",
             ReportYours.TrackedLate => $"wayPoint presses nothing, as {name} started tracking after off blocks.",
             _ => "wayPoint presses nothing, as it doesn't know if you landed at your planned airport.",
         },
@@ -503,7 +565,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// </summary>
     public bool MaySend(TrackerFacts now)
     {
-        if (now is not { OnStand: true, CompleteAsk: true, Submits: true, EndedAsPlanned: true }) return false;
+        if (now is not { OnStand: true, CompleteAsk: true, Submits: true, EndedAsPlanned: true, LeftOut: false }) return false;
         if (!known.Contains(TrackerStep.Complete) || !known.Contains(TrackerStep.Submit)) return false;
         var (complete, submit) = (Of(TrackerStep.Complete), Of(TrackerStep.Submit));
         if (!AwaitsSend)
@@ -561,6 +623,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         _at = at;
         if (!facts.ParkedElsewhere) (LeftUnsent, _goneSince) = (false, null);
         _facts = facts with { Look = _facts?.Look, Running = _facts?.Running, ScreenSeen = _facts?.ScreenSeen ?? false };
+        WaitToRun(_facts, at);
         // A start of before a restart: once the flight moved no turn comes that would mark it.
         if (!facts.Unmoved || facts.LooksAgain) Recorded(TrackerStep.Start);
         var busy = _steps.Any(s => s.State is State.Counting or State.Pressed);
@@ -570,7 +633,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             _waitSince = null;
             return false;
         }
-        var every = busy || (facts.OnStand && !AwaitsSend && Of(TrackerStep.Complete).State != State.Stopped && !Late) ? TrackerRules.LiveEvery : TrackerRules.QuietEvery;
+        var every = busy || (facts.OnStand && !AwaitsSend && Of(TrackerStep.Complete).State != State.Stopped && !Late(facts)) ? TrackerRules.LiveEvery : TrackerRules.QuietEvery;
         if (_lastLook is { } last && at - last < every - TimeSpan.FromMilliseconds(500)) return false;
         _lastLook = at;
         return true;
@@ -593,19 +656,24 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     /// <summary>The log had its line: the window is looked at for what proves that the report went through.</summary>
-    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true } or { ParkedElsewhere: true } && LineCame(facts) && !Sends && ProvenLog is null && _shownIn is not null;
+    private bool AwaitsProof(TrackerFacts facts) => facts is { OnStand: true } or { ParkedElsewhere: true } && LineCame(facts) && !Sends && ProvenLog is null
+        && (_shownIn is not null || (!_lookedBefore && !Late(facts)));
 
     private bool LineCame(TrackerFacts facts) => facts.ReportSent || (Of(TrackerStep.Submit).Made && facts.Log.Sent > _atPress?.Sent);
 
     /// <summary>The time in which the window lets the flight go after the line is over.</summary>
-    private bool Late => _at - _sentSince >= TrackerRules.SendWait;
+    private bool Late(TrackerFacts facts) => facts.Log.Sent == _sentLines && _at - _sentSince >= TrackerRules.SendWait;
 
     /// <summary>After that time the window still showed the flight, or did not; null when it was not seen since.</summary>
     public bool? StillThere { get; private set; }
 
     /// <summary>The window that showed this flight on stand, before its report was sent.</summary>
     private string? _shownIn;
+    /// <summary>Since when the newest line of a report is known, and how many there were by then.</summary>
     private TimeSpan? _sentSince;
+    private int _sentLines;
+    /// <summary>The window was seen before any line of a report. If it did not show this flight then, it proves nothing later.</summary>
+    private bool _lookedBefore;
     /// <summary>Since when that window has no flight open, with no line of a report in the log.</summary>
     private TimeSpan? _goneSince;
     /// <summary>The flight went from the tracker's window and no report of it was sent: there is none to send any more.</summary>
@@ -623,16 +691,18 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (!LineCame(facts))
         {
             if (there) LeftUnsent = false;
+            _lookedBefore |= look.Reach == WindowReach.Open;
             if (ShowsThisFlight) _shownIn = look.Window;
             _goneSince = facts is { ParkedElsewhere: true, Log.Readable: true } && _shownIn is not null && look.Window == _shownIn && NoneOpen(look) ? _goneSince ?? at : null;
             // The log is read apart from the window: its line may still come.
             LeftUnsent |= at - _goneSince >= TrackerRules.SendWait;
             return;
         }
-        _sentSince ??= at;
-        if (Late && there) StillThere = true;
+        if (_sentSince is null || facts.Log.Sent != _sentLines) (_sentSince, _sentLines, StillThere) = (at, facts.Log.Sent, null);
+        if (ShowsThisFlight) _shownIn ??= look.Window;
+        if (Late(facts) && there) StillThere = true;
         else if (look is { Reach: WindowReach.Open, NoFlight: true, SignedOut: false } && look.Window == _shownIn) StillThere = false;
-        if (AwaitsProof(facts) && !look.SignedOut && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) (ProvenLog, _holds) = (facts.Log, false);
+        if (AwaitsProof(facts) && _shownIn is not null && !look.SignedOut && look.Window == _shownIn && facts.LogAtLook?.Sent == facts.Log.Sent && NothingLeft(look)) (ProvenLog, _holds) = (facts.Log, false);
     }
 
     /// <summary>Takes one look and gives at most one press.</summary>
@@ -642,6 +712,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (facts.OnStand && !AwaitsSend) _standAt ??= at;
         Booking(facts);
         Recorded();
+        WaitToRun(facts, at);
         if (facts is { LooksAgain: true, OnStand: false })
         {
             LookAgain(facts, at);
@@ -700,6 +771,13 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private void Recorded()
     {
         foreach (var step in Enum.GetValues<TrackerStep>()) Recorded(step);
+    }
+
+    /// <summary>The tracker's log shows that the presses of before are lost: their steps go on, each with its guards and its whole countdown.</summary>
+    public void PrepareAnew()
+    {
+        foreach (var step in Prepares)
+            if (Of(step) is { State: State.Stopped, Why: ClosedSince } s) (s.State, s.Why, s.Made) = (State.Waiting, null, false);
     }
 
     private void Recorded(TrackerStep step)
@@ -980,6 +1058,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         {
             // Closed under a countdown: the pilot got there first.
             if (s.State != State.Waiting) Stop(TrackerStep.Complete, null);
+            return null;
+        }
+        if (facts.LeftOut)
+        {
+            Stop(TrackerStep.Complete, Left);
             return null;
         }
         if (!known.Contains(TrackerStep.Complete))

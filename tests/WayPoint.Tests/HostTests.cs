@@ -46,7 +46,7 @@ internal sealed class Host : IAsyncDisposable
         TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.INetworkEventsSource? events,
         WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<IPlanReads, IPlanReads>? simBrief,
         Func<TempFolder, StoreBackup>? backup, WayPoint.Core.Plugins.PluginRegistry? plugins, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds, WayPoint.Core.NetworkClient.IClientLink? client,
-        WayPoint.Core.Network.FlownNetwork? pastOn, HandParts? hand)
+        WayPoint.Core.Network.FlownNetwork? pastOn, HandParts? hand, bool cameBack)
     {
         void Note(string line)
         {
@@ -76,7 +76,7 @@ internal sealed class Host : IAsyncDisposable
         // Read only for a test that brings the plugins.
         Func<string?, WayPoint.Core.Plugins.Filled<WayPoint.Core.Plugins.Contracts.ISimWeather>?>? weather = plugins is null ? null : plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>;
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
-            WayPoint.Core.Tracking.ReportKeeperFile.For(plugins ??= Support.BuiltIns(services.Loopback), options.DataFolder, Note), source.Clock, plugins, new(options.DataFolder, Note)) { AircraftProfiles = plugins.Profiles };
+            WayPoint.Core.Tracking.ReportKeeperFile.For(plugins ??= Support.BuiltIns(services.Loopback), options.DataFolder, Note), source.Clock, plugins, new(options.DataFolder, Note)) { LookFile = new(options.DataFolder, Note), AircraftProfiles = plugins.Profiles };
         plugins.SwitchedOn = setup.SwitchedOn;
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         Apps = appsService;
@@ -87,7 +87,7 @@ internal sealed class Host : IAsyncDisposable
                 Networks = vatsim is null ? services.Networks : id => id == Support.OnVatsim.Id ? vatsim : null, Sky = weather, Connector = services.Connector, NetworkStarted = services.NetworkStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, "simbrief", TimeProvider.System, Note, outside, services.Plans.Site), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Tracking = pegasus is null ? services.Tracking : plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>() is { } tracker ? [new(pegasus, tracker)] : [], ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 Client = new(client ?? services.Client, vpilotClock ?? TimeProvider.System),
-                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService, Hand = hand,
+                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService, Hand = hand, CameBack = cameBack,
             });
         _windows = windows as ManualClock;
         _listsClock = listsClock ?? windows;
@@ -344,9 +344,9 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Events.INetworkEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
         WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<IPlanReads, IPlanReads>? simBrief = null,
         Func<TempFolder, StoreBackup>? backup = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null,
-        TimeProvider? windows = null, TimeProvider? rounds = null, WayPoint.Core.NetworkClient.IClientLink? client = null, WayPoint.Core.Network.FlownNetwork? pastOn = null, HandParts? hand = null)
+        TimeProvider? windows = null, TimeProvider? rounds = null, WayPoint.Core.NetworkClient.IClientLink? client = null, WayPoint.Core.Network.FlownNetwork? pastOn = null, HandParts? hand = null, bool cameBack = false)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, plugins, parted, windows, rounds, client, pastOn, hand);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, plugins, parted, windows, rounds, client, pastOn, hand, cameBack);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
@@ -626,6 +626,15 @@ public class WebServerTests
         var (status, body) = await Post(host, $"/api/flights/{id}/end", question: question);
         Assert.Equal((HttpStatusCode.ServiceUnavailable, "store-unavailable"), (status, Code(body)));
         Assert.Equal("failed", (await host.State()).GetProperty("recorder").GetProperty("state").GetString());
+        Assert.Contains("wayPoint keeps trying", await host.Worker.NotSavedAsync());
+    }
+
+    [Fact]
+    public async Task What_is_not_saved_yet_is_saved_before_an_exit_asks()
+    {
+        await using var host = await Host.Start();
+        while (!await host.Command((s, _) => s.NotSaved is not null)) await Task.Delay(20);
+        Assert.Null(await host.Worker.NotSavedAsync());
     }
 
     [Theory]

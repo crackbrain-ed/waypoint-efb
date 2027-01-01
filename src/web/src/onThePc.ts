@@ -11,6 +11,7 @@ export const WINDOW_ROUTES = [
   '/api/flights/{id}/filing/open',
   '/api/flights/{id}/network/track',
   '/api/flights/{id}/pegasus/open',
+  '/api/flights/{id}/end-question/send',
   '/api/airline/open',
   '/api/airline/show',
   '/api/airline/choose',

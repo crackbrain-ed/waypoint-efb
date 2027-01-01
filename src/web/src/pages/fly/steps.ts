@@ -66,21 +66,21 @@ const button = (press: PressId, label: string, icon: string, disabled = false): 
 export const VALUES = button('dis.values', 'Values to copy', 'copy');
 const report = (lost: boolean) => button('report.open', 'Report a problem', 'external', lost);
 /** Today's "Stop": the same question as in More, which says what goes and what stays. */
-export const haltOf = (stop: StageDrawing['stop']): StageButton | null => (stop ? button(stop.kind === 'cancel' ? 'more.cancel' : 'more.end', 'Stop Dispatch', 'x') : null);
+export const haltOf = (stop: StageDrawing['stop']): StageButton | null => (stop?.kind === 'tonight' ? button('more.tonight', 'Stop for tonight', 'x') : stop ? button(stop.kind === 'cancel' ? 'more.cancel' : 'more.end', 'Stop Dispatch', 'x') : null);
 
-export interface Asked { key: string; text: string; filled: StageButton | null; quiet: StageButton | null; ways: StageButton[]; copies: StageQuestion['copies']; wrong: boolean }
+export interface Asked { key: string; text: string; filled: StageButton | null; quiet: StageButton | null; answers: StageButton[]; ways: StageButton[]; copies: StageQuestion['copies']; wrong: boolean }
 export const ONE = 'one';
 /** What is asked, as one list: the questions that stand together, or the one sentence. `here`: whether a press may go out from this device. */
 export const askedOf = ({ sentence, buttons, step }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step'>, here: (b: StageButton) => boolean): Asked[] => {
-  const one: Omit<StageQuestion, 'sentence'> & { sentence: StageSentence | null } = { key: ONE, sentence, ...buttons, ways: [...(buttons.link ? [buttons.link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }, may = (b?: StageButton | null) => (b && here(b) ? b : null);
-  return (step?.questions ?? [one]).map(({ sentence: said, key, filled, quiet, ways, copies, wrong }) => ({ key, text: said?.text ?? '', filled: may(filled), quiet: may(quiet), ways: ways.filter(here), copies, wrong: !!wrong }));
+  const one: Omit<StageQuestion, 'sentence'> & { sentence: StageSentence | null } = { key: ONE, sentence, ...buttons, answers: step?.answers, ways: [...(buttons.link ? [buttons.link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }, may = (b?: StageButton | null) => (b && here(b) ? b : null);
+  return (step?.questions ?? [one]).map(({ sentence: said, key, filled, quiet, answers = [], ways, copies, wrong }) => ({ key, text: said?.text ?? '', filled: may(filled), quiet: may(quiet), answers: answers.filter(here), ways: ways.filter(here), copies, wrong: !!wrong }));
 };
-export interface Note<B> { filled: B | null; quiet: B | null; outs: Record<'on' | 'without' | 'stop', B[]> }
+export interface Note<B> { filled: B | null; quiet: B | null; answers: B[]; outs: Record<'on' | 'without' | 'stop', B[]> }
 /** The presses of each of them. One button on the page is filled, that of the first. */
 export function notesOf(asked: Asked[], lost: boolean): Note<StageButton>[] {
   const first = asked.findIndex((q) => q.filled);
   return asked.map((q, i) => {
     const { on, without, stop } = inOrder(q.ways), own = q.filled && i !== first ? [q.filled] : [];
-    return { filled: own.length ? null : q.filled, quiet: q.quiet, outs: { on: [...own, ...on, ...(q.copies.length ? [VALUES] : []), ...(q.wrong ? [report(lost)] : [])], without, stop } };
+    return { filled: own.length ? null : q.filled, quiet: q.quiet, answers: q.answers, outs: { on: [...own, ...on, ...(q.copies.length ? [VALUES] : []), ...(q.wrong ? [report(lost)] : [])], without, stop } };
   });
 }

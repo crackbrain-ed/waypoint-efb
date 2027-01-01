@@ -115,6 +115,21 @@ export interface Start { scenario: string; from: string; to: string | null; at: 
 /** The end of a flight that did not go as planned. `airport`: null away from any airport, in the air, or where it is not known. */
 export interface Ended { kind: 'returned' | 'diverted' | 'awayFromAirport' | 'stoppedInFlight' | 'stoppedAfterLanding'; airport: string | null }
 
+export type EndIs = 'open' | 'interrupted' | 'arrived' | 'returned' | 'diverted' | 'awayFromAirport' | 'endedAt' | 'notKnown' | 'notFlown' | 'stoppedInFlight' | 'stoppedAfterLanding' | 'endedElsewhere' | 'endedIncomplete';
+export type ReportIs = 'notSent' | 'mayBeSent' | 'sent' | 'none';
+/** The ends a pilot can say. */
+export type EndAs = 'arrived' | 'returned' | 'diverted' | 'stopped';
+/** How a flight ended, as wayPoint saw it and as the pilot corrected it. */
+export interface EndTold {
+  seen: { kind: EndIs; airport: string | null; report: ReportIs | null; reportBy: 'wayPoint' | 'pilot' | 'trackerLog' | null };
+  /** Where it was going. */
+  to: string | null;
+  /** The report can be corrected too. */
+  reportToo: boolean;
+  /** Left out where nothing was corrected. A null in it is as it was seen. */
+  said?: { kind: EndIs | null; airport: string | null; report: ReportIs | null; at: string };
+}
+
 export interface RecentFlight {
   id: string;
   status: 'completed' | 'incomplete';
@@ -132,6 +147,8 @@ export interface RecentFlight {
 }
 
 export interface Debrief {
+  /** Left out while the question at its end is open, and by an older core. */
+  end?: EndTold;
   /** Left out where it ended as planned, and where nobody can say. */
   ended?: Ended;
   /** The real flight of the booked route and how this one differed. */
@@ -542,6 +559,8 @@ export interface SetupBrief {
   handlePegasus?: boolean;
   /** wayPoint starts the pilot's apps after Dispatch. Left out when off. */
   startTools?: boolean;
+  /** wayPoint also closes apps that run as administrator, once Windows has asked. Left out when off. */
+  closeAdministrators?: boolean;
   /** The Charts button is shown. Left out when off. */
   chartsButton?: boolean;
   /** The briefs as figures. Left out for lines. */
@@ -712,6 +731,8 @@ export type AppMoment = 'withWayPoint' | 'onStart' | 'beforeSim' | 'simRuns';
 export interface AppRow {
   id: string; name: string; tool: boolean; on: boolean; moment: AppMoment; close: boolean;
   state: 'missing' | 'startedBySim' | 'running' | 'notRunning' | 'cantTell';
+  /** It runs, and is seen to run as administrator. Absent when not. */
+  administrator?: boolean;
   /** The start options, empty for none; only for an app the pilot added, on the PC. */
   options?: string;
   /** The project on GitHub as owner/name, empty for none; only for an app the pilot added, on the PC. */
@@ -1147,6 +1168,33 @@ export interface Found {
 export type StepId =
   | 'look' | 'book' | 'plan' | 'file' | 'appsHeld' | 'program' | 'simReady' | 'trackerRefresh' | 'trackerStart' | 'connect' | 'recording' | 'endQuestion'
   | 'trackerComplete' | 'report' | 'disconnect' | 'closePrograms';
+export type EndWhy =
+  | 'returned' | 'diverted' | 'awayFromAirport' | 'landingUnseen' | 'trackedBefore' | 'slewedDown' | 'slewed' | 'leftElsewhere' | 'landedElsewhereFirst'
+  | 'interrupted' | 'froze' | 'trackedLate' | 'trackerGone' | 'placeNotKnown';
+
+export interface EndQuestion {
+  why: EndWhy;
+  /** False: there is no report to send, and "End this flight" is the answer. */
+  asksReport: boolean;
+  /** "Later" was pressed: it is folded. It stands in full again after a restart. */
+  later: boolean;
+  /** Set: "Send it" was the answer, and the report is still to be sent. */
+  sendItAt?: string;
+  /** Codes of the airports; without `landed` wayPoint doesn't know where. */
+  landed?: string;
+  planned?: string;
+  /** What the tracker and the network's client are called. */
+  tracker?: string;
+  client?: string;
+  /** Left out where wayPoint doesn't know. */
+  connected?: boolean;
+  canDisconnect: boolean;
+  /** Minutes are set for the disconnect after parking: it may come before the answer. */
+  disconnectsFirst?: boolean;
+  /** What became of "Disconnect now" where the client did not disconnect. */
+  disconnectSaid?: string;
+}
+
 export type StepAt =
   | 'working' | 'waiting' | 'tryingAgain' | 'needsYou' | 'skipped' | 'doneByHand' | 'done';
 export type StepOn =
@@ -1162,7 +1210,7 @@ export type StepWhy =
   | 'trackerStopped' | 'callsignTaken' | 'connectedAlready' | 'notConnected' | 'stillConnected';
 export type StepOut =
   | 'lookAgain' | 'goOn' | 'didItMyself' | 'notThere' | 'notThisTime' | 'signIn' | 'makeAgain' | 'readAgain' | 'fileMyself' | 'skipFiling' | 'startWithout'
-  | 'startNow' | 'startedIt' | 'startAppsNow' | 'keepWaiting' | 'openTracker' | 'goOnWithoutTracker' | 'connectNow' | 'connected' | 'flyOffline'
+  | 'startNow' | 'startedIt' | 'startAppsNow' | 'keepWaiting' | 'openTracker' | 'startMyself' | 'goOnWithoutTracker' | 'connectNow' | 'connected' | 'flyOffline'
   | 'crashed' | 'resume' | 'endFlight' | 'sendAsItIs' | 'noReport' | 'later' | 'itsSent' | 'doIt' | 'leaveIt';
 
 /** Where one step of the flight stands. `once`: it can't be undone, and is pressed once. */
@@ -1201,6 +1249,8 @@ export interface Snapshot {
   unsentReportAt?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
+  /** The disconnect after parking: `at` while its warning stands, `doneAt` once it was made. `flightId` goes with its presses. */
+  parkedDisconnect?: { flightId: string; client: string; callsign: string; since?: string; at?: string; doneAt?: string };
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
   /** Newer versions of the pilot's apps; absent when there is none, and while a flight is open. */
@@ -1228,10 +1278,16 @@ export interface Snapshot {
     active: boolean;
     /** The pilot may cancel it: it has not left the blocks. */
     canCancel?: boolean;
+    /** Dispatched and not off blocks: at the stand, MSFS went, a restart found it gone, or found the flight long past its time. "Stop for tonight" is offered. */
+    atGate?: 'stands' | 'simGone' | 'allGone' | 'longAgo';
     /** A critical phase of an active flight: the core raises nothing that can wait. */
     quiet?: boolean;
     /** Parked elsewhere than planned: the line that says so. The flight goes on until the pilot ends it. */
     staysOpen?: string;
+    /** The question at the end of a flight. While it is there nothing is sent, closed or disconnected by wayPoint itself. */
+    endQuestion?: EndQuestion;
+    /** When wayPoint started again in the middle of this flight's end, which goes on. */
+    startedAgainAt?: string;
     /** The flight is over, and its report is still open. */
     endOpen?: boolean;
     /** What is to be told now, the first first. */
@@ -1269,6 +1325,10 @@ export interface Snapshot {
     notHeadingThere?: true;
     /** Absent while there is nothing to ask, low, and in the quiet. */
     goingAsk?: GoingAsk;
+    /** MSFS runs and nothing is read of it since then: whether it crashed. */
+    hungAsk?: { since: string };
+    /** The tracker stopped running in flight; `since` is the first look that missed it. */
+    trackerGone?: { since: string };
     /** Once the pilot said it the arrival's weather, runway, ATC and estimate are this airport's; the plan stays the booked one. */
     goingTo?: GoingTo;
     /** The places that were read, in the order they came. */
@@ -1349,15 +1409,19 @@ export interface Snapshot {
 export interface PegasusCountdown { flightId: string; step: 'continue' | 'refresh' | 'next' | 'start' | 'forward' | 'complete' | 'submit'; round: number; secondsLeft: number }
 
 export type LeftOpen = 'notReported' | 'reportUnproven' | 'pegasusCantTell' | 'stillOpen' | 'noWindow' | 'asking' | 'otherPlace' | 'noPath'
-  | 'cantRead' | 'refused' | 'cantTell' | 'declined';
+  | 'cantRead' | 'refused' | 'cantTell' | 'declined' | 'noHelper';
 
 export interface ClosingView {
-  state: 'countdown' | 'held' | 'closing' | 'left' | 'flightCantTell';
+  state: 'countdown' | 'held' | 'asks' | 'closing' | 'left' | 'flightCantTell';
+  /** Beside `asks`: what "Stop for tonight" left, as far as it is known. */
+  stays?: { booking: boolean; flightPlan: boolean; disconnects: boolean };
   /** Which exit of the sim: "Keep them open" sends it back. */
   round: number;
   secondsLeft: number | null;
   /** `name` is set for an app of the pilot's: the page has no table of those. */
-  tools: { id: string; name?: string; state: 'closing' | 'waiting' | 'leftOpen'; why: LeftOpen | null }[];
+  tools: { id: string; name?: string; state: 'closing' | 'waiting' | 'leftOpen'; why: LeftOpen | null; /** Left open, and seen to run as administrator. */ administrator?: true }[];
+  /** In the countdown, and beside `asks`: the apps last seen to run as administrator. One that is not known is not in it. */
+  administrator?: { id: string; name?: string }[];
 }
 
 // The Insights view (WayPoint.Core/Insights/InsightsView.cs). Dates are "yyyy-MM-dd", the PC's local ones.

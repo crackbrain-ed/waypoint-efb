@@ -219,14 +219,17 @@ public sealed partial class SessionWorker
     private void SeeClosing(FlightSession session)
     {
         var view = _closing.View();
-        if (view is not null && view.Tools.Any(t => t.App))
+        if (view is not null && (view.Tools.Any(t => t.App) || view.Administrator?.Any(t => t.App) == true))
         {
             // One the pilot forgot since is not told of any more.
             var names = (_plans?.Apps?.Stored ?? []).DistinctBy(a => a.Id).ToDictionary(a => a.Id, a => a.Name);
             var tools = view.Tools.Where(t => !t.App || names.ContainsKey(t.Id)).Select(t => t.App ? t with { Name = names[t.Id] } : t).ToList();
-            view = tools.Count == 0 ? null : view with { Tools = tools };
+            var administrators = view.Administrator?.Where(t => !t.App || names.ContainsKey(t.Id)).Select(t => t.App ? t with { Name = names[t.Id] } : t).ToList();
+            // A countdown names no tools of its own and stays.
+            view = tools.Count == 0 && view.Tools.Count > 0 ? null
+                : view with { Tools = tools, Administrator = administrators is { Count: > 0 } ? administrators : null };
         }
-        session.ClosingSeen(view, _closing.Over, _closing.Holds);
+        session.ClosingSeen(view, _closing.Over, _closing.Holds, view is { State: "asks" } ? _plans?.Setup.ToClose : null, _closing.Kept);
     }
 
     private async Task CloseApp(string id, AppRun run, int round)

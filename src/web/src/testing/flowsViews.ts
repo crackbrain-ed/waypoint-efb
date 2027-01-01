@@ -12,7 +12,8 @@ export function flowsCatalogue(): PluginCatalogue {
     if (named[p.id]) p.name = named[p.id];
     Object.assign(p, { state: 'on', reason: null, isOff: undefined });
   }
-  c.plugins.find((p) => p.id === 'chat')!.ticked = true;
+  Object.assign(c.plugins.find((p) => p.id === 'chat')!, { ticked: true, settings: [{ key: 'disconnectAfter', kind: 'choice', label: 'Disconnect after parking', value: 'after30', canChange: true, save: { route: '/api/setup/chat/disconnect-after', field: 'value' },
+    choices: [['atStand', 'At the stand'], ['after5', '5 min'], ['after10', '10 min'], ['after15', '15 min'], ['after30', '30 min'], ['never', 'Never']].map(([value, label]) => ({ value, label })) }] });
   return c;
 }
 const line = (id: string, does: string, more: Partial<FlowLine> = {}): FlowLine => ({ id, name: id, does, byWayPoint: true, state: 'found', control: { kind: 'switch', on: true, enabled: true }, group: null, place: null, ...more });
@@ -118,10 +119,12 @@ export const flowsViews: Record<string, () => FlowsView> = {
   line: () => make(),
   booking: () => make({}, ({ view }) => { view.bookForMe = false; view.pegasus.submit = true; change(view, 'site', { byWayPoint: false, does: 'You book in Example Air' }); change(view, 'report', { byWayPoint: true }); }),
   apps: () => make({ step: 'start' }),
-  app: () => make({ step: 'start', app: 'x-1' }, ({ view }) => { view.suggestedOrder = false; }),
+  app: () => make({ step: 'start', app: 'x-1' }, ({ view }) => { view.suggestedOrder = false; versions(view, { 'x-1': { state: 'running', administrator: true } }); }),
   add: () => make({ step: 'start', found: [{ id: 'inst-1', name: 'Example Radar' }, { id: 'inst-2', name: 'Example Extended Ground Service Tracker and Loader' }] }),
   report: () => make({ step: 'report' }),
   off: () => make({ step: 'start' }, (v) => { plugOff(v, 'track'); plugOff(v, 'chat'); plugOff(v, 'live'); }),
+  connect: () => make({ step: 'connect' }),
+  connectOff: () => make({ step: 'connect' }, ({ view }) => { view.vPilot.on = false; change(view, 'chat', { byWayPoint: false, does: 'wayPoint starts it; you press Connect' }); }),
   marks: () => make({ step: 'connect', scenario: 'simbriefVatsim' }, marked),
   free: () => make({ scenario: 'justFly' }),
   device: () => make({ device: true, step: 'start' }),

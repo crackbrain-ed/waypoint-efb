@@ -1,10 +1,11 @@
 // The flight as the page is given it in each stage, by the scenes of the gallery and their views: what the core says, and whether the core is lost.
 import type { EventsView } from '../events.ts';
-import type { AirportPlace, AltimeterSetting, AtcRow, AtcSpan, GroundPart, Snapshot, Value } from '../state.ts';
+import type { AirportPlace, AltimeterSetting, AtcRow, AtcSpan, EndQuestion, GroundPart, Snapshot, Value } from '../state.ts';
 import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
 import { quiet } from './beforeViews.ts';
 import { calling, emergencyViews } from './emergencyViews.ts';
+import { parked } from './debriefViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
 import { carriedViews } from './carriedViews.ts';
 import { flightEvents } from './eventsViews.ts';
@@ -113,6 +114,23 @@ function left(s: Snapshot, kind: AirportPlace['kind'], name: string | null, part
   s.flight!.ground = { ...(s.flight!.ground ?? { since: null, from: 'movement' }), part };
   return s;
 }
+/** Parked at another airport than planned, with the question of its end. */
+export function elsewhere(more: Partial<EndQuestion> = {}): Snapshot {
+  const s = landed(only(load('vatsim-taxi-in'))), f = s.flight!, at = f.figures.onBlocksAt = new Date(Date.parse(f.figures.landedAt!) + 5 * 60000).toISOString();
+  s.now = new Date(Date.parse(at) + 60000).toISOString();
+  s.stage.id = 'onStand';
+  f.stages = [...f.stages, { id: 'onStand', at, repeat: false }];
+  Object.assign(f, { staysOpen: 'Parked at XEXC, not XEXB.', keptPlaces: [{ stage: 'onStand', at, name: null, airport: 'XEXC', rollBegan: null }], endQuestion: { why: 'diverted', asksReport: true, later: false, landed: 'XEXC', planned: 'XEXB', tracker: 'Pegasus', client: 'vPilot', connected: true, canDisconnect: true, ...more } satisfies EndQuestion });
+  return s;
+}
+/** A flight that began by itself, so nobody said where to, and is still at the stand, while the report of the one before was not seen as sent. */
+function besideLast(s: Snapshot): Snapshot {
+  s.flight!.start = null;
+  s.flight!.values!.destination = { value: null, source: null, reason: null };
+  s.flight!.weather!.arrival = null;
+  s.stage.id = 'prepare';
+  return Object.assign(s, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' });
+}
 const onStand = (s: Snapshot): Snapshot => { s.flight!.airportPlace = { kind: 'stand', name: 'Parking 25', airport: 'XEXA' }; return s; };
 /** Its take-offs were rejected so many minutes ago, the last one a moment ago where nothing is said. */
 export const rejected = (s: Snapshot, ...ago: number[]): Snapshot => { const at = (ago.length ? ago : [0]).map((m) => new Date(Date.parse(s.now) - m * 60000).toISOString()); Object.assign(s.flight!, { rejected: { began: null, ended: at.at(-1) }, rejections: at, ...(ago.at(-1) ? {} : { quiet: true, afterRejected: true }) }); return s; };
@@ -189,6 +207,7 @@ export const stageViews = {
   },
   missing: missingViews(online),
   away: awayViews, emergency: emergencyViews, going: goingViews,
+  ending: { asked: () => [elsewhere(), false], noReport: () => [elsewhere({ asksReport: false, tracker: undefined }), false], folded: () => [elsewhere({ later: true }), false], unsaved: () => { const s = elsewhere(); s.recorder = { ...s.recorder, state: 'failed' }; return [s, false]; }, parked: () => [parked(elsewhere()), false], lastReport: () => [besideLast(load('taxi-out')), false] },
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
   // The airports, with the invented stations on the way.
   foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),

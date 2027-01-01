@@ -187,11 +187,11 @@ function at<T>(width: number, what: () => T): T {
   try { return what(); } finally { Object.defineProperty(prototype, 'clientWidth', before); }
 }
 const cellsOf = (place: Element) => all(place, '.wl-evening-slip__cell').map((c) => { const at = (name: string) => Number(c.getAttribute(name)); return { part: c.getAttribute('data-part'), left: at('x') - 1, right: at('x') + at('width') + 1, open: c.hasAttribute('data-open') }; });
-const placed = (place: Element) => (all(place, '.wl-evening-slip__band button') as HTMLButtonElement[]).map((b) => ({ part: b.value, look: b.dataset.look, left: parseFloat(b.style.left), right: parseFloat(b.style.left) + parseFloat(b.style.width) }));
+const placed = (place: Element, width = 1112) => (all(place, '.wl-evening-slip__band button') as HTMLButtonElement[]).map((b) => ({ part: b.value, look: b.dataset.look, ...(b.style.right ? { left: width - parseFloat(b.style.minWidth), right: width } : { left: parseFloat(b.style.left), right: parseFloat(b.style.left) + parseFloat(b.style.width) }) }));
 
 test('risk 1: no words of two parts touch or leave the drawing, and those in a cell have room in it', () => {
   for (const [name, one] of Object.entries({ usual: slip(USUAL), hop: slip(HOP), stopped: stopped() })) for (const width of [320, 560, 1280]) {
-    const { place } = at(width, () => show(one)), words = placed(place);
+    const { place } = at(width, () => show(one)), words = placed(place, width);
     // Without room the cells are bare and the words are a list.
     assert.deepEqual([words.length > 0, all(place, '.wl-evening-slip__parts button').length], width < 700 ? [false, name === 'stopped' ? 4 : 5] : [true, 0], `${name}, ${width}`);
     if (width === 1280) assert.deepEqual(words.map((w) => `${w.part} ${w.look}`), { usual: ['before cell', 'out under', 'air cell', 'in under', 'stand under'], hop: ['before cell', 'out cell', 'air cell', 'in under', 'stand under'], stopped: ['before cell', 'out under', 'air cell'] }[name], name);

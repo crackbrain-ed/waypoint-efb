@@ -116,6 +116,22 @@ public sealed class SetupDefaultsTests : IDisposable
         Assert.Equal(["gsx"], Service().Settings.KeepOpen);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("""{"stored":true,"scenarios":["justFly"],"tools":{"gsx":true}}""")]
+    [InlineData("""{"stored":true,"scenarios":["justFly"],"tools":{"gsx":true},"closeTools":false,"defaults":3}""")]
+    [InlineData("""{"stored":true,"scenarios":["justFly"],"tools":{"gsx":true},"closeTools":true,"defaults":4}""")]
+    public async Task Closing_apps_that_run_as_administrator_is_off_until_the_pilot_switches_it_on(string? text)
+    {
+        if (text is not null) File.WriteAllText(File_, text);
+        var service = Service();
+        Assert.False(service.Settings.CloseAdministrators);
+        Assert.False(service.View().CloseAdministrators);
+        Assert.Equal(SetupResult.Ok, await service.CloseAdministratorsAsync(true, service.View().Version));
+        Assert.True(Service().Settings.CloseAdministrators);
+        Assert.True(service.View().CloseAdministrators);
+    }
+
     /// <summary>The move to one start order is made once: read again, an app it had settled would look moved by the pilot.</summary>
     [Fact]
     public void Settings_that_have_the_start_order_already_keep_it()
