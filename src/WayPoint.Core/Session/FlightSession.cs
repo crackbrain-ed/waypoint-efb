@@ -1941,7 +1941,7 @@ public sealed partial class FlightSession
         {
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],
-            BookingStanding = StandingNow(flight), CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
+            BookingStanding = StandingNow(flight, now), CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
             Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight), EndQuestion = EndQuestionOf(flight), StartedAgainAt = StartedAgainAt(flight),

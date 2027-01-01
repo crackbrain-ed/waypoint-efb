@@ -25,14 +25,16 @@ public sealed class BookingStandingTests
         public string Id = "", Pilot = "EXA0000", To = "XEXB", There = Number, Case = "";
         public bool Booked;
         private int _before;
+        private ScriptedVatsim? _vatsim;
 
-        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true)
+        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true, Func<TimeProvider, ScriptedVatsim>? vatsim = null)
         {
             var (e, script) = (new Evening(), Path.Combine(folder.Path, "tracker.jsonl"));
             await File.WriteAllLinesAsync(script, [$$"""{"at": 0, "window": "{{window}}"}"""]);
             (e.Pages.Says, e.Script) = (e.Page, new(script, () => TimeSpan.FromHours(1), e._source.Hand));
             if (!flies) e._source.Hand.Advance(TimeSpan.FromMinutes(5));
-            e.Host = await Host.Start(e._source, folder: folder, pages: e.Pages, booksForMe: books, windows: e.Pages.Clock, pegasus: e.Script, watch: new FixedProgramWatch(), handling: new(e.Script, e._source.Hand));
+            e._vatsim = vatsim?.Invoke(e._source.Hand);
+            e.Host = await Host.Start(e._source, vatsim: e._vatsim, folder: folder, pages: e.Pages, booksForMe: books, windows: e.Pages.Clock, pegasus: e.Script, watch: new FixedProgramWatch(), handling: new(e.Script, e._source.Hand));
             e.Host.Page();
             foreach (var signal in Example().Signals().TakeWhile(s => s is not SimSampled)) (await e._source.Sink).TryWrite(signal);
             if (flies) await e.Fly();
@@ -44,7 +46,8 @@ public sealed class BookingStandingTests
             await VamsysRunTests.SetUp(Host);
             await Host.Setup("pegasus", new { on = true });
             await Said(null, 1);
-            await Host.Ok("/api/flights", FoundHostTests.Dispatch);
+            if (_vatsim is not null) await Host.Setup("vatsim/window", new { on = true });
+            await Host.Ok("/api/flights", new { scenario = _vatsim is null ? "vamsysOffline" : "vamsysVatsim", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00", asks = true });
             Assert.True(await Pages.Clock.Until(async () => (await Host.State()).GetProperty("flight").GetProperty("start").ValueKind == JsonValueKind.Object, 60));
             Id = Host.Latest.Flight!.Id;
             foreach (var open in Pages.Windows.Where(w => !w.Closed)) open.Ended(WayPoint.Core.Pages.PageEnd.Crashed);
@@ -58,7 +61,7 @@ public sealed class BookingStandingTests
         private object? Page(Uri address)
         {
             var on = Booked && address.AbsolutePath.Contains("/booking");
-            if (on && !address.AbsolutePath.EndsWith(There)) Pages.Window.Load(new(address, "booking/" + There));
+            if (on && !address.AbsolutePath.EndsWith(There)) Pages.Windows.Last(w => w.Address == address).Load(new(address, "booking/" + There));
             // The list takes the last turn.
             if (Case == "no turn") Pages.Limit = OutsideHold.Refused("vAMSYS", Pages.Clock.GetUtcNow().AddMinutes(10), Pages.Clock.GetUtcNow());
             return Case == "silent" ? null : new
@@ -79,6 +82,7 @@ public sealed class BookingStandingTests
                 (await _source.Sink).TryWrite(AtTheGate with { At = _source.Hand.GetUtcNow() });
                 await Host.SampleIn(_source.Hand.GetUtcNow());
                 await Host.PollPegasus();
+                if (_vatsim is not null) await Host.PollNetwork();
                 await Pages.Clock.Until(() => Task.FromResult(!Host.Lists.Busy), 2);
                 await Host.Round();
             }
@@ -86,14 +90,17 @@ public sealed class BookingStandingTests
             return Standing;
         }
 
+        public DateTimeOffset Now => _source.Hand.GetUtcNow();
         public BookingStandingView? Standing => Host.Latest.Flight?.BookingStanding;
+        public async Task<HttpStatusCode> Fly(string? to, string id) => (await Host.Post($"/api/flights/{id}/booking/fly", new { from = to is null ? null : "XEXA", to })).Item1;
+        public bool Starts => Script.Presses.Contains(TrackerStep.Start);
         public IReadOnlyList<ScriptedWindow> Looks => [.. Pages.Windows.Skip(_before).Where(w => !w.Address.AbsolutePath.Contains("/events"))];
 
         public async ValueTask DisposeAsync()
         {
             await Host.DisposeAsync();
             Assert.DoesNotContain(Host.Log, l => l.Contains(Number) || l.Contains("EXA0000"));
-            Assert.All(Pages.Windows, w => Assert.Empty(w.Pressed));
+            Assert.All(Pages.Windows.Where(w => !w.Filing), w => Assert.Empty(w.Pressed));
         }
     }
 
@@ -140,7 +147,8 @@ public sealed class BookingStandingTests
             await e.Host.Command((s, now) => { s.TrackerArrived(e.Id, new(true, [TrackerSign.TrackingStarted]), now); return true; });
             e.Case = "";
         }
-        Assert.Equal(why, (await e.Said(BookingStands.NotKnown))!.Why);
+        var said = (await e.Said(BookingStands.NotKnown))!;
+        Assert.Equal((why, false), (said.Why, said.Asks));
         await e.Said(null, 12);
         if (what != "tracking already") Assert.Contains(TrackerStep.Start, e.Script.Presses);
         Assert.All(e.Looks, w => Assert.Equal((0, true), (w.Fronts, w.Closed)));
@@ -198,12 +206,96 @@ public sealed class BookingStandingTests
             await e.Said(BookingStands.Gone);
             await e.Said(null, 30);
             (id, title) = (e.Id, Assert.Single(e.Looks).Request.Title);
+            // The PC goes after the press, before anything is booked.
+            await e.Host.Ok($"/api/flights/{id}/booking/again");
+            await e.Host.Command((_, _) => true);
+            Assert.Equal((false, 2), (e.Standing!.Asks, e.Looks.Count));
         }
         await using var again = await Evening.Open(folder, flies: false);
-        Assert.Equal(BookingStands.Gone, (await again.Said(null, 5))!.At);
+        var asked = (await again.Said(null, 30))!;
+        // Risk 5: the figures are away with the question, and the tracker's start waits for its answer.
+        Assert.Equal((BookingStands.Gone, true, false), (asked.At, asked.Asks, again.Starts));
+        Assert.Equal([StandingPress.BookAgain, StandingPress.GoOn], asked.Presses);
         Assert.DoesNotContain(again.Pages.Windows, w => w.Request.Title == title);
         await again.Host.Ok($"/api/flights/{id}/booking/without");
-        Assert.Null(await again.Said(null, 1));
-        Assert.Equal(id, again.Host.Latest.Flight!.Id);
+        Assert.Null(await again.Said(null, 90));
+        Assert.Equal((id, true), (again.Host.Latest.Flight!.Id, again.Starts));
+    }
+
+    [Fact]
+    public async Task With_booking_switched_off_a_booking_that_is_gone_offers_no_book_again()
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder);
+        e.Booked = false;
+        await e.Said(BookingStands.Gone);
+        await e.Host.Setup("airline/window", new { on = false });
+        await e.Host.Command((_, _) => true);
+        Assert.Equal([StandingPress.GoOn], e.Standing!.Presses);
+        Assert.Equal(HttpStatusCode.Conflict, (await e.Host.Post($"/api/flights/{e.Id}/booking/again")).Item1);
+    }
+
+    [Theory]
+    [InlineData("same")]
+    [InlineData("after a restart")]
+    [InlineData("another meanwhile")]
+    [InlineData("signedOut")]
+    public async Task Fly_this_booking_looks_again_and_flies_only_the_booking_that_was_shown(string what)
+    {
+        using var folder = new TempFolder();
+        var e = await Evening.Open(folder);
+        (e.To, e.There) = ("XEXC", "778900");
+        await e.Said(BookingStands.Changed);
+        var (id, looks) = (e.Id, e.Looks.Count);
+        Assert.True(e.Standing!.Asks);
+        Assert.Equal([StandingPress.FlyBooking, StandingPress.GoOn], e.Standing.Presses);
+        if (what == "after a restart")
+        {
+            await e.DisposeAsync();
+            e = await Evening.Open(folder, flies: false);
+            (e.To, e.There, e.Booked, looks) = ("XEXC", "778900", true, 0);
+        }
+        await using var _ = e;
+        Assert.Equal(HttpStatusCode.Conflict, await e.Fly("XEXD", id));
+        if (what == "another meanwhile") e.There = "778901";
+        if (what == "signedOut") e.Case = what;
+        // A second press while it looks is the same press.
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK], [await e.Fly("XEXC", id), await e.Fly("XEXC", id)]);
+        Assert.Equal((BookingStands.Changed, true), (e.Standing!.At, e.Standing.Asks));
+        await e.Said(null, 10);
+        Assert.Equal(looks + 1, e.Looks.Count);
+        var flight = e.Host.Latest.Flight!;
+        if (what is "same" or "after a restart")
+        {
+            Assert.NotEqual(id, flight.Id);
+            Assert.Equal(("XEXA", "XEXC", null), (flight.Start!.From, flight.Start.To, flight.BookingStanding));
+            return;
+        }
+        Assert.Equal((id, BookingStands.Changed, true, what == "signedOut" ? ListsAt.SignedOut : null, false),
+            (flight.Id, flight.BookingStanding!.At, flight.BookingStanding.Asks, flight.BookingStanding.Why, e.Starts));
+        await e.Host.Ok($"/api/flights/{id}/booking/without");
+        Assert.Null(await e.Said(null, 30));
+        Assert.Equal((false, "skipped"), (e.Starts, (await e.Host.State()).GetProperty("flight").Ask("startPegasus")));
+    }
+
+    [Fact]
+    public async Task Risk_6_the_booking_s_plan_is_filed_only_once_the_old_plan_is_off_the_network()
+    {
+        using var folder = new TempFolder();
+        ScriptedVatsim network = null!;
+        await using var e = await Evening.Open(folder, vatsim: clock => network = new(clock));
+        network.Connected = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-1)) with { Arrival = "XEXD" };
+        e.There = "778900";
+        await e.Said(BookingStands.Changed);
+        e.Host.Opener.BookingMade("778900", e.Now.AddSeconds(5));
+        Assert.Equal(HttpStatusCode.OK, await e.Fly(null, e.Id));
+        await e.Said(null, 70);
+        Assert.NotEqual(e.Id, e.Host.Latest.Flight!.Id);
+        JsonElement Filing(JsonElement state) => state.GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "submitFiling");
+        Assert.StartsWith("You are still connected as", Filing(await e.Host.State()).GetProperty("line").GetString());
+        Assert.DoesNotContain("VATSIM filing window: working", e.Host.Log);
+        network.Connected = null;
+        await e.Said(null, 70);
+        Assert.Contains("VATSIM filing window: working", e.Host.Log);
     }
 }

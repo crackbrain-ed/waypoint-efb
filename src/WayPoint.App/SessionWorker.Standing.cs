@@ -3,7 +3,7 @@ using WayPoint.Core.Session;
 
 namespace WayPoint.App;
 
-// The tracker's start never waits for a look.
+// The tracker's start never waits for a look, only for the answer to what it found.
 public sealed partial class SessionWorker
 {
     /// <summary>A look that takes longer is given up: what it says then comes too late for the start.</summary>
@@ -46,11 +46,39 @@ public sealed partial class SessionWorker
 
     private void EndStanding(FlightSession s, AirlineListWindow lists, StandingSeen seen, DateTimeOffset now)
     {
-        s.StandingRead(_standing!.Value.Flight, seen, now);
+        var id = _standing!.Value.Flight;
+        var flies = s.StandingRead(id, seen, now);
         _standing = null;
         // It was not read to pick a flight: no events follow it, and the next Dispatch reads for itself.
         (_flightsRead, _listBefore) = (lists.Began, lists.ReadAt);
+        if (!flies || !Acts) return;
+        SeeAirline(s);
+        if (s.LetGoForBooking(id, now) is { } scenario) Begin(s, scenario, now, () => s.StartFound(scenario, now));
     }
+
+    /// <summary>"Book again": the built job, which looks before its one press.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> BookAgainAsync(string id) => HandCommand((s, now) =>
+    {
+        if (Jumpseating) return CommandResult.Jumpseating;
+        if (_plans is not { Booking: { } window }) return CommandResult.QuestionChanged;
+        var result = s.BookAgain(id, now);
+        if (result == CommandResult.Ok) BookAnew(s, window, id, now);
+        return result;
+    });
+
+    /// <summary>"Fly this booking" at a booking that is another one now.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> FlyChangedAsync(string id, string? from, string? to) => HandCommand((s, now) =>
+    {
+        // A second press while it looks is the same press.
+        if (_standing?.Flight == id) return CommandResult.Ok;
+        if (Jumpseating) return CommandResult.Jumpseating;
+        var result = s.FlyChanged(id, (from, to), now);
+        if (result != CommandResult.Ok || _plans is not { Lists: { } lists }) return result;
+        BeginStanding(s, lists, now);
+        if (_standing is not null || s.StandingDue() is null) return result;
+        s.LeaveChanged();
+        return CommandResult.ReadRefused;
+    });
 
     public Task<(CommandResult Result, Snapshot Snapshot)> GoOnUnbookedAsync(string id) => Command((s, now) => s.GoOnUnbooked(id, now));
 }

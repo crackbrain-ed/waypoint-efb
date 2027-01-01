@@ -387,6 +387,49 @@ public sealed class AirlinePressHostTests
         Assert.Equal((Looked, 2), (await b.Said(), b.AllPresses));
     }
 
+    /// <summary>"Book again" at a booking that is gone: a look first, then one press. Booked there after all, nothing is pressed.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Risk_1_book_again_looks_once_more_and_books_once(bool there)
+    {
+        await using var b = await Booking.Dispatched();
+        b.Host.Opener.BookingMade("778899", await b.Host.Command((_, now) => now.AddSeconds(1)));
+        await b.Host.Command((s, now) => s.Booked(b.Id, "778899", now));
+        await b.Made();
+        await b.Host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen");
+        await Change(b.Host, f => f.State.Standing = new([StandingLook.TrackerStart], BookingStands.Gone, ListsAt.Ready));
+        b.Lists = true;
+        var presses = await Task.WhenAll(b.Host.Post($"/api/flights/{b.Id}/booking/again"), b.Host.Post($"/api/flights/{b.Id}/booking/again"));
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Conflict], presses.Select(p => p.Item1).Order());
+        await b.Looks(3);
+        Assert.Equal((2, "look"), (b.Pages.Windows.Count, Assert.Single(b.Pages.Window.Commands.Distinct())));
+        if (there)
+        {
+            b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/booking/778899"));
+            await b.Looks(20);
+            for (var i = 0; i < 200 && (await b.Record())?.Number is null; i++) await Task.Delay(20);
+        }
+        else
+        {
+            await b.Looks(12);
+            b.Pages.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+            await b.Looks(30);
+            Assert.Equal((BookingAt.Pressed, 1), (await b.At(), b.AllPresses));
+            // The old plan answers no press: whatever became of it, the next flight only looks.
+            await b.Host.Ok($"/api/flights/{b.Id}/booking/without");
+            Assert.Equal((true, "seen"), ((await b.Record())!.PressedAt is not null, (await b.Host.State()).GetProperty("flight").Ask("makePlan")));
+            await b.Cancel();
+            await b.Dispatch();
+            Assert.NotNull(await b.Host.Command((s, _) => s.OpenPress));
+            return;
+        }
+        await b.Host.Command((_, _) => true);
+        var flight = b.Host.Latest.Flight!;
+        Assert.Equal((BookingStands.Stands, false, 0), (flight.BookingStanding!.At, flight.BookingStanding.Asks, b.AllPresses));
+        Assert.Equal(("778899", "seen"), ((await b.Record())!.Number, (await b.Host.State()).GetProperty("flight").Ask("makePlan")));
+    }
+
     /// <summary>
     /// The window goes right after the yes, and "Try again" has opened a look by the time the old job says that it pressed nothing. The
     /// flight has its press again, and the step of the look stays.

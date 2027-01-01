@@ -28,6 +28,9 @@ public sealed record TrackerFacts(
     public bool StartAsk { get; init; }
     public bool CompleteAsk { get; init; }
 
+    /// <summary>The pilot is asked about the booking, or it is made again: no step on the way to the start goes on.</summary>
+    public bool BookingAsked { get; init; }
+
     /// <summary>A start that a restored backup lost, or that another wayPoint made, would not surely show yet: the window is looked at a while longer before it is pressed.</summary>
     public bool StartMayBeOut { get; init; }
 
@@ -654,7 +657,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             return facts.CompleteAsk && (Of(TrackerStep.Complete).Open
                 || (Of(TrackerStep.Complete) is { State: State.Stopped, Made: false } && Of(TrackerStep.Submit).Open)
                 || (Of(TrackerStep.Complete).State == State.Done && Of(TrackerStep.Submit).Open && facts.Submits));
-        if (!facts.Unmoved || !facts.Booked || facts.Log.Tracked > 0) return false;
+        if (!facts.Unmoved || !facts.Booked || facts.BookingAsked || facts.Log.Tracked > 0) return false;
         // Read while either ask is open, whatever became of the step: the pilot's own refresh shows the booking.
         return (facts.RefreshAsk && Of(TrackerStep.Refresh).State != State.Done)
             || (facts.StartAsk && Of(TrackerStep.Start).State != State.Done);
@@ -738,7 +741,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
                 if (Of(step).Open) Stop(step);
             return null;
         }
-        if (!facts.Booked) return null;
+        if (facts.BookingAsked) Again(Prepares);
+        if (!facts.Booked || facts.BookingAsked) return null;
         return Prepare(facts, at);
     }
 
@@ -1164,7 +1168,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     public bool StillFits(TrackerStep step, TrackerFacts facts)
     {
         if (!Awaiting(step)) return false;
-        var (fits, why) = step switch
+        var (fits, why) = facts.BookingAsked && Prepares.Contains(step) ? (false, null) : step switch
         {
             TrackerStep.Continue or TrackerStep.Forward => (facts is { Unmoved: true, SimGone: false, Log.Tracked: 0 } && (facts.RefreshAsk || facts.StartAsk),
                 facts.SimGone ? CantTellSim : null),

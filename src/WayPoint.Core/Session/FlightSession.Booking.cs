@@ -144,8 +144,8 @@ public sealed partial class FlightSession
         return _presses.Keep(new(AirlineId ?? "", site.Host, flight.Start?.From ?? "", flight.Start?.To ?? "", at));
     }
 
-    /// <summary>The flight's own plan came, or the pilot said that it is booked where no plan is read. It answers this flight's press and no other.</summary>
-    private bool PlanAnswers => _plan is { } plan && plan.FlightId == _flight?.Id && plan.StateOf(AskId.MakePlan) is "seen" or "done";
+    /// <summary>The flight's own plan came, or the pilot said that it is booked where no plan is read. It answers this flight's press and no other, and never that of "Book again": the plan is older.</summary>
+    private bool PlanAnswers => _flight?.State is not { Standing.Again: true, Booking.Known: false } && _plan is { } plan && plan.FlightId == _flight?.Id && plan.StateOf(AskId.MakePlan) is "seen" or "done";
 
     /// <summary>
     /// The flight may go though its press can't be written down: nothing can be pressed for it, or its booking ask was skipped, where the
@@ -436,9 +436,11 @@ public sealed partial class FlightSession
             return false;
         }
         flight.State.Booking = new(flight.State.Booking?.PressedAt, number, now);
+        var again = flight.State.Standing is { Again: true };
+        if (again) flight.State.Standing = new(flight.State.Standing!.Made, BookingStands.Stands, ReadAt: now);
         _recorder.Touch();
         if (_booking is not { Step.At: BookingAt.Booked } said || said.FlightId != id) Booking(id, new(BookingAt.Booked), now);
-        if (Plan is { } plan) Apply(plan.BookedAtAirline(now), now);
+        if (Plan is { } plan) Apply(again ? plan.BookedAgain(now) : plan.BookedAtAirline(now), now);
         _recorder.Flush(now);
         return true;
     }

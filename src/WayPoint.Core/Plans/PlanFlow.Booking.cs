@@ -61,6 +61,24 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
+    private bool _booksAgain;
+    /// <summary>The flight is booked once more: its ask is open again, and the plan that is there does not close it.</summary>
+    public bool BooksAgain
+    {
+        set
+        {
+            if ((_booksAgain = value) && _asks[AskId.MakePlan] is { Done: true, Close: "seen" } ask) (ask.Done, ask.ClosedAt, ask.Fact) = (false, null, null);
+        }
+    }
+
+    /// <summary>That is over, with a booking or without: the plan that is there closes the ask.</summary>
+    public PlanEffects BookedAgain(DateTimeOffset now)
+    {
+        List<PlanEvent> events = [];
+        Advance(now, events);
+        return new(events);
+    }
+
     /// <summary>working, stopped or booked; null when the window has nothing to say.</summary>
     private string? BookingWindowState => Booking is not { } step ? null
         : step.At is BookingAt.Booked or BookingAt.NoPlanYet ? "booked" : step.Works ? "working" : "stopped";

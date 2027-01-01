@@ -104,12 +104,17 @@ public sealed partial class SessionWorker
     {
         var result = Jumpseating ? CommandResult.Jumpseating : s.RetryBooking(id, now);
         if (result != CommandResult.Ok || _plans is not { Booking: { } window }) return result;
+        BookAnew(s, window, id, now);
+        return result;
+    });
+
+    private void BookAnew(FlightSession s, IBookingHandOver window, string id, DateTimeOffset now)
+    {
         var (_, address) = s.OpenPlanPage(id);
         window.Stop();
         s.DropBooking();
-        if (address is not null && !Book(s, id, address, now)) _plans.Opener.Open(address);
-        return result;
-    });
+        if (address is not null && !Book(s, id, address, now)) _plans!.Opener.Open(address);
+    }
 
     /// <summary>The job in the window ends, and nothing it still says is heard.</summary>
     private void EndBookingJob()
