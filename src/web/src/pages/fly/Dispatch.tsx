@@ -55,8 +55,8 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   const [open, setOpen] = useState<Open | null>(null), [sure, setSure] = useState<AskPress | null>(null), opener = useRef<HTMLElement>(null), close = () => setOpen(null);
   const mayAnswer = useOneReport();
   const run = (b: AskPress) => {
+    if ((b.press === 'fly.reportSent' || b.press === 'fly.withoutReport') && !mayAnswer(b.args.flight as string)) return;
     switch (b.press) {
-      case 'fly.reportSent': case 'fly.withoutReport': return mayAnswer(b.args.flight as string) ? chain.run(b) : undefined;
       case 'more.bring': return front.bring(b.args.ask as string);
       case 'dis.later': return front.putAway(b.args.flight as string);
       case 'emg.next': return front.look({ near: b.args.icao as string });
