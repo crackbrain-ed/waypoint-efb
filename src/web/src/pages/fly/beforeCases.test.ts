@@ -4,14 +4,21 @@ import { after, afterEach, test } from 'node:test';
 import { jumpseatSays } from '../../jumpseat.ts';
 import type { AirlineLists, AirlineSwitchAt, JumpseatAt, ListsAt, Snapshot } from '../../state.ts';
 import { airlineLists, away, before, beforeViews, caseViews, events, foundViews, twoAirlines, jumpsTo, recent, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
-import { openBefore } from '../../testing/openBefore.ts';
+import { openBefore as openPage } from '../../testing/openBefore.ts';
 import { act, close, document, media, pageTools } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
 import { wholeCatalogue } from '../../testing/plugins.ts';
 import { activities } from '../../wire/activities.ts';
 
 after(close);
-afterEach(() => act(() => pageTools.learn(wholeCatalogue())));
+// A test that fails leaves its page open, and its clocks would keep the run from ending.
+const left = new Set<() => void>();
+afterEach(() => { left.forEach((end) => end()); act(() => pageTools.learn(wholeCatalogue())); });
+async function openBefore(...how: Parameters<typeof openPage>) {
+  const b = await openPage(...how), end = () => { left.delete(end); b.end(); };
+  left.add(end);
+  return { ...b, end };
+}
 
 type Open = Awaited<ReturnType<typeof openBefore>>;
 const booked = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' }, registration: 'XX-AAA' };
@@ -59,7 +66,7 @@ test('NOTAMs to read: their number, one button in the place of Dispatch, and not
   b.end();
   // A jumpseat that waits for the same has said it already.
   const j = await openBefore(jumpsTo('noticesFirst', { notices: 2 }, { at: 'noticesFirst', notices: 2 }));
-  assert.equal(document.body.textContent!.split('2 NOTAMs you must').length, 2);
+  assert.equal(text(j, '.wl-sentence__words, .wl-page-before__under').split('2 NOTAMs you must').length, 2);
   assert.deepEqual(labels(j), ['Open the NOTAMs']);
   j.end();
 });
