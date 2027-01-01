@@ -82,7 +82,7 @@ public sealed partial class SessionWorker
     {
         StopSignIn(PilotsAirline);
         LeaveJumpseat();
-        if (_plans!.Events is not { Busy: true } events) return;
+        if (_plans!.Events is not { HasWindow: true } events) return;
         // Read after this one instead.
         (_eventsDue, _eventsAgain) = (true, events.Stop());
     }

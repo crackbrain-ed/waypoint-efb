@@ -1,4 +1,3 @@
-/* NavRail: The four places: Fly, Flows, Logbook and Settings. */
 @layer wl-components {
   .wl-nav-rail { display: flex; flex-direction: column; align-items: center; gap: var(--wl-space-4); padding-top: var(--wl-space-5); color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-nav-rail__mark { width: var(--wl-size-icon-l); height: var(--wl-size-icon-l); margin-bottom: var(--wl-space-2); }

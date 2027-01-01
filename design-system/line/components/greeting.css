@@ -1,4 +1,3 @@
-/* Greeting: What the first screen asks before a flight is chosen. */
 @layer wl-components {
   .wl-greeting { font: var(--wl-type-title); overflow-wrap: anywhere; }
   .wl-greeting__second { display: block; margin-bottom: var(--wl-space-2); color: var(--wl-color-muted); font: var(--wl-type-body); }

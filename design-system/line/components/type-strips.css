@@ -1,4 +1,3 @@
-/* TypeStrips: Every landing by aircraft type, with the middle marked. */
 @layer wl-components {
   .wl-type-strips__name { fill: var(--wl-color-text); font: var(--wl-type-small); }
   /* The good range is the band of every chart; hard is the strongest ground, never a warning. */

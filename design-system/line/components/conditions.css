@@ -1,4 +1,3 @@
-/* Conditions: A drawing of the reported weather. */
 @layer wl-components {
   /* Soft without a filter: the same flat oval many times, each a little smaller and very faint; together never stronger than the tone. */
   .wl-conditions { overflow: visible; width: 100%; height: 100%; animation: wl-conditions-in var(--wl-motion-long) var(--wl-motion-ease); pointer-events: none; }

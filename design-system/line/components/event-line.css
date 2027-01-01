@@ -1,4 +1,3 @@
-/* EventLine: An event at an airport, in one line above its weather. */
 @layer wl-components {
   .wl-event-line { display: flex; align-items: center; gap: var(--wl-space-2); min-width: 0; max-width: 100%; min-height: var(--wl-size-hit); color: var(--wl-color-muted); white-space: nowrap; }
   .wl-event-line:hover:not(:disabled) { color: var(--wl-color-text); }

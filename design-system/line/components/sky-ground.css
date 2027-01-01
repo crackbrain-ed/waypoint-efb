@@ -1,4 +1,3 @@
-/* SkyGround: The sky behind the page, coloured by the sun's real height. */
 @layer wl-components {
   .wl-sky-ground { position: absolute; inset: 0; z-index: var(--wl-layer-sky); background: var(--wl-color-ground); }
   .wl-sky-ground__picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

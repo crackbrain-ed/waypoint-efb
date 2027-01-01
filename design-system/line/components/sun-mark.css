@@ -1,4 +1,3 @@
-/* SunMark: Sunset or sunrise on the line, with its Zulu time. */
 @layer wl-components {
   .wl-sun-mark__sign { color: var(--wl-color-text); }
   .wl-sun-mark__line { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }

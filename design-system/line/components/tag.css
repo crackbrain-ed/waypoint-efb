@@ -1,4 +1,3 @@
-/* Tag: A short word that changes how the text beside it is read. */
 @layer wl-components {
   .wl-tag { display: inline-block; flex: none; max-width: 100%; padding: var(--wl-size-hair) var(--wl-space-2); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-s); color: var(--wl-color-text); font: var(--wl-type-small); overflow-wrap: break-word; }
   .wl-tag[data-tone="turn"] { border-color: var(--wl-color-inverse); background: var(--wl-color-inverse); color: var(--wl-color-on-inverse); font: var(--wl-type-small-strong); }

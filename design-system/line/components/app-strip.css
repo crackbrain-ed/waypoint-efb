@@ -1,4 +1,3 @@
-/* AppStrip: The signs of the apps wayPoint starts, under the stop Start. */
 @layer wl-components {
   .wl-app-strip { display: flex; align-items: center; gap: var(--wl-space-2); }
   .wl-app-strip__app { position: relative; }

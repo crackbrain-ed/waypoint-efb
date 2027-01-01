@@ -1,4 +1,3 @@
-/* Switch: On or off, for a setting. */
 @layer wl-components {
   .wl-switch { position: relative; flex: none; width: var(--wl-size-switch); height: var(--wl-size-hit); }
   .wl-switch__track { position: absolute; inset: 50% 0 auto; height: var(--wl-size-switch-h); margin-top: calc(var(--wl-size-switch-h) / -2); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-size-switch-h); background: var(--wl-behind-fill, var(--wl-color-picked)); transition: background var(--wl-motion-mid); }

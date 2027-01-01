@@ -1,4 +1,3 @@
-/* RunwayView: The runway from above with each touchdown. */
 @layer wl-components {
   .wl-runway-view__ground { fill: var(--wl-color-raised); }
   .wl-runway-view__paint { fill: var(--wl-color-edge); opacity: .65; }

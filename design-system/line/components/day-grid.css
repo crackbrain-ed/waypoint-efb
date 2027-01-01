@@ -1,4 +1,3 @@
-/* DayGrid: A square for each day, filled when you flew. */
 @layer wl-components {
   .wl-day-grid__day { fill: var(--wl-behind-grid, var(--wl-color-chart-grid)); fill-opacity: .7; }
   .wl-day-grid__day[data-flown] { fill: var(--wl-color-chart); fill-opacity: 1; }

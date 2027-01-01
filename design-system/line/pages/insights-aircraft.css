@@ -23,6 +23,6 @@
   @media (max-width: 700px) {
     .wl-page-insights-aircraft__figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wl-page-insights-aircraft__top { grid-template: none / minmax(0, 1fr); }
-    .wl-page-insights-aircraft__top > :nth-child(2), .wl-page-insights-aircraft__top > :last-child { grid-column: 1; grid-row: auto; }
+    .wl-page-insights-aircraft__top > :is(:nth-child(2), :last-child) { grid-column: 1; grid-row: auto; }
   }
 }
