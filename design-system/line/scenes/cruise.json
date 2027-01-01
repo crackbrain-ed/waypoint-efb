@@ -3717,6 +3717,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -3727,6 +3737,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:42Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -3747,6 +3767,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:46Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    }
@@ -3810,7 +3840,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -3820,7 +3850,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:42Z",
      "state": "ahead"
     },
     {
@@ -3840,7 +3870,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:47Z",
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],

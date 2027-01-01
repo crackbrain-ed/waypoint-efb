@@ -478,12 +478,12 @@ test('without its beginning seen the aircraft is not said to be at a gate', () =
   assert.deepEqual([unseen('taxiOut', 'offBlocksAt'), unseen('taxiIn', 'landedAt')], [1, 13.5]);
 });
 
-test('a time of the plan that has gone by says that it is the plan\'s, and so does each one after it', () => {
+test('at the stand after the planned off blocks each gate ahead says about', () => {
   const keys = { off: 'offBlocks', to: 'takeOff', toc: 'topOfClimb', tod: 'topOfDescent', ld: 'landing', on: 'onBlocks' } as const, ids = Object.keys(keys) as (keyof typeof keys)[];
   for (const id of ids) {
-    const d = at('stand', (s) => { s.now = later(s.flight!.plan!.times[keys[id]]!, 1); });
+    const d = at('stand', (s) => { s.now = later(s.flight!.plan!.times[keys[id]]!, 1); s.flight!.weather!.arrival!.atLanding = undefined; });
     assert.match(lead(d)!.under!.text, /^after the plan, \d\d:\d\dZ$/, id);
-    for (const each of ids.slice(1)) assert.match(timeOf(d, each)!, /^plan \d\d:\d\dZ$/, `${each} after ${id}`);
+    for (const each of ids.slice(1)) assert.match(timeOf(d, each)!, /^about \d\d:\d\dZ$/, `${each} after ${id}`);
   }
   const inTime = at('stand');
   for (const id of ids) assert.match(timeOf(inTime, id)!, /^\d\d:\d\dZ$/, id);
@@ -506,7 +506,7 @@ test('after off blocks each gate ahead is as late or early as the flight left, s
   const keys = { toc: 'topOfClimb', tod: 'topOfDescent', ld: 'landing', on: 'onBlocks' } as const;
   for (const late of [30, -10]) for (const now of ['pushback', 'taxiOut', undefined] as const) for (const [id, key] of Object.entries(keys)) {
     let plan = '';
-    const d = at('taxiOut', (s) => { part(s, now); s.flight!.figures.offBlocksAt = later(s.flight!.plan!.times.offBlocks!, late); s.now = later(s.flight!.figures.offBlocksAt, 2); plan = s.flight!.plan!.times[key]!; });
+    const d = at('taxiOut', (s) => { part(s, now); s.flight!.weather!.arrival!.atLanding = undefined; s.flight!.figures.offBlocksAt = later(s.flight!.plan!.times.offBlocks!, late); s.now = later(s.flight!.figures.offBlocksAt, 2); plan = s.flight!.plan!.times[key]!; });
     assert.equal(timeOf(d, id), `about ${later(plan, late).slice(11, 16)}Z`, `${id}, ${late}`);
     assert.deepEqual(d.stops[id].rows.slice(0, 2).map((r) => [r.label, r.text]), [['Plan', `${plan.slice(11, 16)}Z`], ['Estimate', `${later(plan, late).slice(11, 16)}Z`]]);
   }
@@ -519,18 +519,14 @@ test('still taxiing after its moved take-off the flight goes on from now, and no
   assert.deepEqual([timeOf(d, 'to'), timeOf(d, 'toc'), timeOf(d, 'tod')], [null, on(topOfClimb), on(topOfDescent)]);
 });
 
-test('along the line no time that was seen or is about is earlier than one behind it, and a time of the plan that breaks it says so', () => {
-  let broken = 0;
+test('along the line no time is earlier than one behind it', () => {
   for (const view of all) for (const late of [90, 30, 0, -10, -25]) for (const after of [0, 4, 15]) for (const change of [() => {}, silence, (s: Snapshot) => { s.flight!.place = null; }]) {
     const times = at(view, (s) => { lateBy(s, late); s.now = later(s.now, after); change(s); }).line.nodes.flatMap((n) => (n.time ? [{ id: n.id, ...n.time, ms: Date.parse(n.time.at) }] : []));
     times.forEach((a, i) => times.slice(i + 1).forEach((b) => {
       const why = `${view}, ${late} min late, ${after} min on: ${a.id} ${a.at}, ${b.id} ${b.at}`;
-      if (a.ms <= b.ms) return;
-      broken++;
-      assert.ok(a.kind === 'plan' ? a.passed || b.kind === 'plan' && b.passed : b.kind === 'plan' && b.passed, why);
+      assert.ok(a.ms <= b.ms, why);
     }));
   }
-  assert.ok(broken > 0);
 });
 
 test('the plan\'s take-off stands as long as it is ahead and nothing better is known', () => {
