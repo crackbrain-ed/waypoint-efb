@@ -18,7 +18,7 @@
   })();
   // Only a pilot who is signed in gets to see the sentence, whatever fields stand beside it.
   if (must && must.said) signIn = function () { return false; };
-  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false };
+  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false, notices: true };
 
   // The jumpseat. It clicks the "Jumpseat" button of the route list, the box's airport picker, the one option that begins with the
   // asked code and the one Submit, and nothing else. That option alone also gets the mouse going down and up before its click: the

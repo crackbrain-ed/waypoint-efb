@@ -56,7 +56,7 @@ test('risk 2: no command of any script presses, follows or fills in anything whi
     for (const file of Object.keys(LOOKS)) for (const [, does] of read(`${folder}${file}.js`).matchAll(/command\.do [!=]== '(\w+)'/g)) {
       if (['look', 'list', 'aircraftList'].includes(does)) continue;
       const said = page.ask(file, { do: does, origin: page.window.performance.timeOrigin, path, from: 'XEXA', to: 'XEXB', icao: 'XEXB', row: null, seen: {} });
-      assert.deepEqual(said, file === 'booking' ? { done: false, notices: true } : { done: false }, `${file} ${does}`);
+      assert.deepEqual(said, { done: false, notices: true }, `${file} ${does}`);
     }
     assert.deepEqual([page.pressed, page.window.location.pathname], [[], path]);
   }

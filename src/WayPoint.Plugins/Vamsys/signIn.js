@@ -18,7 +18,7 @@
   })();
   // Only a pilot who is signed in gets to see the sentence, whatever fields stand beside it.
   if (must && must.said) signIn = function () { return false; };
-  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false };
+  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false, notices: true };
 
   var LABELS = {
     open: ['Additional Booking'],
