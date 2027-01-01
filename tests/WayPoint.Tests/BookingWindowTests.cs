@@ -22,6 +22,7 @@ public sealed class BookingWindowTests
 
         /// <summary>Whether the page clicks, and what happens while it answers.</summary>
         public bool Does = true;
+        public bool NoticesCame;
         public Action OnPress = () => { };
 
         public Task<PageAnswer?> AskAsync(string command, bool acts, int? document = null)
@@ -33,7 +34,7 @@ public sealed class BookingWindowTests
             if (what == "press") Clicks++;
             var json = what == "look"
                 ? JsonSerializer.Serialize(Look with { Path = Address.AbsolutePath }, new JsonSerializerOptions(JsonSerializerDefaults.Web))
-                : Does ? """{"done":true}""" : """{"done":false}""";
+                : NoticesCame && acts ? """{"done":false,"notices":true}""" : Does ? """{"done":true}""" : """{"done":false}""";
             PageAnswer? answer = Closed ? null : new(1, Address, json);
             if (what == "press") OnPress();
             return Task.FromResult(answer);
@@ -233,6 +234,17 @@ public sealed class BookingWindowTests
         Assert.Equal(1, _pages.Last.Clicks);
         if (goes) Assert.Equal(((Told.Recorded, false), BookingAt.Checking), (Assert.Single(_told.NotMades), _told.Steps[^1]));
         else Assert.Equal((0, Told.Recorded, BookingAt.NotPressed), (_told.NotMades.Count, _told.Last!.NotMade, _told.Last.At));
+    }
+
+    [Fact]
+    public async Task Notices_that_come_up_before_the_click_give_the_press_back_and_are_said()
+    {
+        _window.Book(Job());
+        OnForm();
+        _pages.Last.NoticesCame = true;
+        for (var i = 0; i < 40 && _pages.Last.Clicks == 0; i++) await Look(1);
+        Assert.Equal((BookingAt.NoticesFirst, Told.Recorded, 1), (_told.Last!.At, _told.Last.NotMade, _pages.Last.Clicks));
+        Assert.DoesNotContain(BookingAt.NotPressed, _told.Steps);
     }
 
     [Fact]

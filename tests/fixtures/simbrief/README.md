@@ -39,7 +39,7 @@ A field that is absent or in another form is null, never 0. Durations above 48 h
 | `times.est_out/off/on/in`, `sched_out/in` | ISO date and time, or Unix seconds |
 | `times.orig_timezone`, `dest_timezone` | `+HH:MM:SS` ahead of UTC, `-` behind; 12 hours behind to 14 ahead. Whether summer time is in it is not proven, so either is taken |
 | `times.est_time_enroute`, `taxi_out` | seconds (number or text) or `H:MM:SS` |
-| `fuel.plan_ramp`, `plan_takeoff`, `plan_landing` | number or numeric text |
+| `fuel.plan_ramp`, `plan_takeoff`, `plan_landing`, `enroute_burn` (the trip fuel) | number or numeric text |
 | `weights.pax_count` | number or numeric text, 0 to 9999 |
 | `navlog` | a list, or `{ "fix": [...] }` |
 | `navlog[].ident`, `pos_lat`, `pos_long` | text, numbers within bounds; a fix lacking one is skipped |

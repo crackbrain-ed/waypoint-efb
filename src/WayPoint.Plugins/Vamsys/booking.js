@@ -14,11 +14,11 @@
     var more = some(document.querySelectorAll('a, button'), function (el) {
       return (/\bnext\b/.test(el.getAttribute('rel') || '') || /^next( page)?$/.test(plain(el.getAttribute('aria-label') || el.textContent))) && !el.disabled && shown(el);
     });
-    return { said: said, listed: listed, unread: rows && !more ? rows : null };
+    return { said: said, listed: listed, unread: rows && !more ? rows : null, marked: rows > 0 };
   })();
   // Only a pilot who is signed in gets to see the sentence, whatever fields stand beside it.
   if (must && must.said) signIn = function () { return false; };
-  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false };
+  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false, notices: true };
 
   // The airline's pages for a booking: the list of flights, a flight's form and the booking made. It finds things by role and label,
   // reads the fields named in its label table, and clicks through one helper that knows a closed list. No cookie, password or other

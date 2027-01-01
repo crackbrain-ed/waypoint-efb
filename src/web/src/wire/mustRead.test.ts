@@ -15,7 +15,7 @@ const row = (n: number, unread = true) => `<tr${unread ? ' class="notam-must-rea
 const table = (...rows: string[]) => `<table><tr><th>Priority</th><th>Status</th></tr>${rows.join('')}</table>`;
 const NEXT = '<button type="button" aria-label="Next page">2</button>';
 
-interface Told { ready: boolean; signIn: boolean; notices?: { said: boolean; listed: boolean; unread: number | null }; pilot?: string | null; listRead?: boolean }
+interface Told { ready: boolean; signIn: boolean; notices?: { said: boolean; listed: boolean; unread: number | null; marked: boolean }; pilot?: string | null; listRead?: boolean }
 
 async function opened(path: string, body: string) {
   const { window } = new JSDOM(`<!doctype html><body>${header}${body}</body>`, { url: `https://airline.example${path}`, runScripts: 'outside-only' });
@@ -35,13 +35,13 @@ async function opened(path: string, body: string) {
 test('the sentence is told at any address, with the unread rows counted and the pilot signed in', async () => {
   // A field that looks like the first step of a sign-in stands on the page too.
   const page = await opened('/phoenix/elsewhere', `<input name="username">${SENTENCE}${table(row(1), row(2), row(3, false))}`);
-  for (const [file, told] of page.each()) assert.deepEqual([told.signIn, told.notices], [false, { said: true, listed: false, unread: 2 }], file);
+  for (const [file, told] of page.each()) assert.deepEqual([told.signIn, told.notices], [false, { said: true, listed: false, unread: 2, marked: true }], file);
   assert.deepEqual([page.ask('list', { do: 'list' }).pilot, page.ask('list', { do: 'list' }).listRead], ['EXA0000', false]);
 });
 
 test('the address of the notices is told without the sentence, and a number only when it is sure', async () => {
   for (const [body, unread] of [[table(row(1), row(2)), 2], [table(row(1, false)), null], ['', null], [`${table(row(1), row(2))}${NEXT}`, null], [`${table(row(1))}${NEXT.replace('<button', '<button disabled')}`, 1]] as const)
-    for (const [file, told] of (await opened('/phoenix/notams', body)).each()) assert.deepEqual(told.notices, { said: false, listed: true, unread }, `${file}: ${body}`);
+    for (const [file, told] of (await opened('/phoenix/notams', body)).each()) assert.deepEqual(told.notices, { said: false, listed: true, unread, marked: body.includes('class="notam-must-read"') }, `${file}: ${body}`);
 });
 
 test('one notice being read, a hidden sentence, a sign-in there and every other page tell of none', async () => {
@@ -56,7 +56,7 @@ test('risk 2: no command of any script presses, follows or fills in anything whi
     for (const file of Object.keys(LOOKS)) for (const [, does] of read(`${folder}${file}.js`).matchAll(/command\.do [!=]== '(\w+)'/g)) {
       if (['look', 'list', 'aircraftList'].includes(does)) continue;
       const said = page.ask(file, { do: does, origin: page.window.performance.timeOrigin, path, from: 'XEXA', to: 'XEXB', icao: 'XEXB', row: null, seen: {} });
-      assert.deepEqual(said, { done: false }, `${file} ${does}`);
+      assert.deepEqual(said, file === 'booking' ? { done: false, notices: true } : { done: false }, `${file} ${does}`);
     }
     assert.deepEqual([page.pressed, page.window.location.pathname], [[], path]);
   }

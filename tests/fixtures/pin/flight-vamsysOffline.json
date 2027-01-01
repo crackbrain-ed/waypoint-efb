@@ -66,6 +66,7 @@
             "blockFuelKg": 6500,
             "takeoffFuelKg": 6300,
             "landingFuelKg": 3400,
+            "tripFuelKg": 2900,
             "paxCount": 120,
             "converted": false,
             "times": {

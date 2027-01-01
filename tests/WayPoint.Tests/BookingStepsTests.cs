@@ -57,7 +57,7 @@ public sealed class BookingStepsTests
             return Show(address, look, seconds);
         }
 
-        public void Press(bool? clicked = true) => Steps.PressMade(clicked, Support.At(_t), Support.At(_t));
+        public void Press(bool? clicked = true, bool notices = false) => Steps.PressMade(clicked, Support.At(_t), Support.At(_t), notices: notices);
         public IEnumerable<string> Acts => Asked.OfType<BookingNext.Act>().Select(a =>
             System.Text.Json.JsonDocument.Parse(a.Command).RootElement.GetProperty("do").GetString()!);
         public int Presses => Asked.OfType<BookingNext.Press>().Count();
@@ -516,6 +516,8 @@ public sealed class BookingStepsTests
 
     /// <summary>The airline's page of notices, or one of them.</summary>
     private static BookingLook Notices(int? unread = null, bool said = false) => Blank with { Notices = new(said, true, unread) };
+    /// <summary>Unread ones are marked, and a next page may hold more.</summary>
+    private static readonly BookingLook Marked = Blank with { Notices = new(false, true, null) { Marked = true } };
     private static readonly BookingLook Read = Blank with { Notices = new(false, false, null) { Reading = true } };
 
     private static BookingStep First(int? unread) => new(BookingAt.NoticesFirst) { Notices = unread };
@@ -531,6 +533,8 @@ public sealed class BookingStepsTests
         // One is read after the other. The list still marks the rest, so nothing is opened.
         d.Show(OneNotice, Read, 600).Show(NoticeList, Notices(2), 600).Show(OneNotice, Read, 600);
         Assert.Equal((First(2), 0), (d.Steps.Step, d.Asked.Count));
+        d.Show(NoticeList, Marked, 600);
+        Assert.Equal((First(null), 0), (d.Steps.Step, d.Asked.Count));
         // The list says nothing any more: one look at the flights. Sent back, the address alone tells that they still stand.
         d.Show(NoticeList, Notices(), 600);
         Assert.IsType<BookingNext.Reopen>(Assert.Single(d.Asked));
@@ -560,6 +564,26 @@ public sealed class BookingStepsTests
         Assert.Equal(BookingAt.Pressed, d.At);
         d.Show(Routes, List, 50).Show(Form, Filled(v), 50);
         Assert.Equal((BookingAt.CantTell, 1, asked), (d.At, d.Presses, d.Asked.Count));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Notices_that_come_up_before_the_click_are_waited_for_and_the_list_then_shows_first_that_none_is_open(bool open)
+    {
+        var v = Values();
+        var d = new Driver(v).Show(Form, Filled(v), 5);
+        d.Press(clicked: false, notices: true);
+        Assert.Equal(BookingAt.NoticesFirst, d.At);
+        Assert.NotNull(d.Steps.Step.NotMade);
+        var asked = d.Asked.Count;
+        d.Show(Form, Filled(v) with { Notices = new(true, false, 2) }, 600).Show(OneNotice, Read, 600);
+        Assert.Equal((First(2), asked), (d.Steps.Step, d.Asked.Count));
+        d.Show(Base + "home", Blank, 60);
+        Assert.IsType<BookingNext.Reopen>(d.Asked[^1]);
+        d.Came(Routes, List with { AdditionalBooking = open });
+        d.Show(Form, Filled(v) with { AdditionalBooking = open }, 5);
+        Assert.Equal((open ? BookingAt.AlreadyBooked : BookingAt.Checking, open ? 1 : 2), (d.At, d.Presses));
     }
 
     [Theory]
@@ -609,6 +633,9 @@ public sealed class BookingStepsTests
         // What it read stays, also where the pilot opens the notices after it.
         d.Show(NoticeList, Notices(1), 60).Show(OneNotice, Read, 60);
         Assert.Equal((true, 1), (d.Steps.Step.Looked, d.Asked.Count));
+        // Also where the pilot had to sign in before the look.
+        d = new Driver(lookOnly: true).Show("https://vamsys.io/login", Blank with { SignIn = true }, 5).Show(Routes, List).Show(NoticeList, Notices(1), 60).Show(OneNotice, Read, 60);
+        Assert.Equal((true, 0), (d.Steps.Step.Looked, d.Asked.Count));
     }
 
     [Fact]

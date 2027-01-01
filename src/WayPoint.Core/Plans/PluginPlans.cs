@@ -162,7 +162,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
             {
                 SchedOut = Time(times.SchedOut), SchedIn = Time(times.SchedIn), EnduranceSeconds = Seconds(times.EnduranceSeconds),
             },
-            new(Mass(fuel.RampKg), Mass(fuel.TakeoffKg), Mass(fuel.LandingKg)), plan.Passengers is >= 0 and < PlanLimits.Passengers ? plan.Passengers : null,
+            new(Mass(fuel.RampKg), Mass(fuel.TakeoffKg), Mass(fuel.LandingKg)) { TripKg = Mass(fuel.TripKg) }, plan.Passengers is >= 0 and < PlanLimits.Passengers ? plan.Passengers : null,
             [.. fixes.Where(IsFix).Select(f => f with
             {
                 AltitudeFt = Altitude(f.AltitudeFt), SecondsFromTakeOff = Seconds(f.SecondsFromTakeOff), FuelUsedKg = Mass(f.FuelUsedKg),
