@@ -41,7 +41,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     private bool _corrected;
     private string? _connectedAs;
     private bool _planAttached;
-    private (string? From, string? To) _attached;
+    /// <summary>The airports of the attached plan, as the network told them; null when a file of before did not keep them.</summary>
+    private (string? From, string? To)? _attached;
     /// <summary>The network doesn't tell a pilot's filed plans: that none was seen says nothing.</summary>
     private bool _filingsUntold;
     /// <summary>The network gives no ATIS at all: a list that is not there is no failed read.</summary>
@@ -327,7 +328,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         if (!_connectedAs.Equals(expected, StringComparison.OrdinalIgnoreCase))
             return new("callsign", "differs", $"{_connectedAs} on {on.Name}, {(FiledFor(plan)?.Callsign is null ? "planned" : "filed")} {expected}");
         if (!_planAttached) return new("callsign", "differs", $"{_connectedAs} on {on.Name} with no flight plan");
-        var (differences, untold) = FilingComparison.Airports(plan, _attached.From, _attached.To);
+        if (_attached is not { } airports) return new("callsign", "matches", _connectedAs);
+        var (differences, untold) = FilingComparison.Airports(plan, airports.From, airports.To);
         return differences.Count > 0 ? Differs("callsign", differences) : untold.Count > 0 ? Untold("callsign", untold) : new("callsign", "matches", _connectedAs);
     }
 
@@ -390,6 +392,9 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         public string? From { get; init; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? To { get; init; }
+        /// <summary>The network told neither. Both null without this: they were not kept, as wayPoint 1.0.21 and before wrote it.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool AirportsUntold { get; init; }
     }
 
     /// <summary>The callsign a flight's records say it was connected with, or null.</summary>
@@ -411,7 +416,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         if (Filed is { FiledAt: { } filed } f)
             records.Add(new(on.Id + FilingRow, filed, on.Name, _seenAt ?? filed, false, JsonSerializer.Serialize(
                 new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route) { AlternateUntold = f.Alternate is null, OffBlock = f.OffBlock, StoodFor = f.StoodFor }, Json)));
-        var callsign = JsonSerializer.Serialize(new CallsignDetail(_connectedAs, _planAttached) { From = _attached.From, To = _attached.To }, Json);
+        var callsign = JsonSerializer.Serialize(new CallsignDetail(_connectedAs, _planAttached) { From = _attached?.From, To = _attached?.To, AirportsUntold = _planAttached && _attached is (null, null) }, Json);
         if (_connectedAt is { } connected) records.Add(new(on.Id + ConnectedRow, connected, on.Name, connected, false, callsign));
         if (_disconnectedAt is { } gone) records.Add(new(on.Id + DisconnectedRow, gone, on.Name, gone, false, callsign));
         return records;
@@ -436,7 +441,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                         break;
                     case ConnectedRow when JsonSerializer.Deserialize<CallsignDetail>(record.Detail, Json) is { } c:
                         // The file's connect time is the earlier one; its callsign only when this run saw no connection.
-                        if (_connectedAt is null) (_connectedAs, _planAttached, _attached) = (c.Callsign, c.PlanAttached, (c.From, c.To));
+                        if (_connectedAt is null) (_connectedAs, _planAttached, _attached) = (c.Callsign, c.PlanAttached, c is { From: null, To: null, AirportsUntold: false } ? null : (c.From, c.To));
                         _connectedAt = record.At;
                         break;
                     case DisconnectedRow when _disconnectedAt is null && !seenConnection:

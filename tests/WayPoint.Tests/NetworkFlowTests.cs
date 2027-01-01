@@ -187,6 +187,49 @@ public sealed class NetworkFlowTests
         Assert.Equal("Not known: the departure can't be compared", _flow.CallsignCheck(Plan, false)!.Note);
     }
 
+    /// <summary>A file written by 1.0.21 has no airports with the connection; one the network told none of says so.</summary>
+    [Theory]
+    [InlineData("""{"callsign":"XAMPLE1","planAttached":true}""", "matches")]
+    [InlineData("""{"callsign":"XAMPLE1","planAttached":false}""", "differs")]
+    [InlineData(null, "cantTell")]
+    public void A_connection_kept_without_its_airports_is_not_judged_by_them(string? kept, string state)
+    {
+        Feed(10, Pilot(plan: Attached with { Departure = null, Arrival = null }));
+        var row = Assert.Single(_flow.Records());
+        for (var i = 0; i < 2; i++)
+        {
+            var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
+            again.Restore([row with { Detail = kept ?? row.Detail }]);
+            Assert.Equal(state, again.CallsignCheck(Plan, false)!.State);
+            // Kept and read back once more, it says the same.
+            row = Assert.Single(again.Records());
+            kept = null;
+        }
+    }
+
+    [Fact]
+    public void A_listed_filing_does_not_count_when_the_connected_plan_is_another()
+    {
+        var listed = Attached with { FiledAt = At(-3600), OffBlock = "1003" };
+        Feed(10, Pilot(plan: listed with { Altitude = "27000", FiledAt = At(10) }));
+        Filings(10, listed);
+        Assert.Null(_flow.Filed);
+        Feed(25, Pilot(plan: listed with { FiledAt = At(25) }));
+        Assert.Equal(At(-3600), _flow.Filed?.FiledAt);
+    }
+
+    [Fact]
+    public void A_prefile_of_an_old_feed_does_not_count()
+    {
+        void Prefile(double at, PlanSummary? plan) => _flow.Apply(new(new NetworkRead<NetworkFeed>.Got(
+            new(At(at), [], [], [new(Id.Value, Attached with { FiledAt = At(-3600), OffBlock = "1003" })]), At(at))), Id, plan, At(at));
+        Prefile(10, null);
+        _flow.Apply(new(Filings: new NetworkRead<FilingList>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(610));
+        Assert.Null(_flow.Filed);
+        Prefile(620, Plan);
+        Assert.Equal(At(-3600), _flow.Filed?.FiledAt);
+    }
+
     [Fact]
     public void Another_callsign_differs_against_the_filed_one()
     {
