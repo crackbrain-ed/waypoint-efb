@@ -36,6 +36,24 @@ public sealed record PageAnswer(int Document, Uri Address, string? Json)
     /// browser and the pilot, and one that is looked at while it works starts over.
     /// </summary>
     public bool Check { get; init; }
+    /// <summary>The page itself was answered with 500 to 599: the site has a fault. No script runs there, so nothing on it is taken for the site's own word.</summary>
+    public bool Down { get; init; }
+    /// <summary>With <see cref="Down"/>: from when the page may be asked for again. Null: nobody keeps count.</summary>
+    public DateTimeOffset? Again { get; init; }
+}
+
+/// <summary>For a window the pilot sees: once the wait is over its start is opened anew, and only from the error page that still stands there.</summary>
+public sealed class ErrorPage
+{
+    private int _document;
+    private DateTimeOffset _until;
+    private bool _left;
+
+    public bool Over(PageAnswer down, DateTimeOffset now)
+    {
+        if (down.Document != _document) (_document, _until, _left) = (down.Document, down.Again ?? now + Outside.OutsidePages.FirstWait, false);
+        return !_left && now >= _until && (_left = true);
+    }
 }
 
 /// <summary>A window of the program's own that shows web pages. It knows nothing about the pages it shows.</summary>

@@ -600,6 +600,8 @@ public sealed class WebViewPageHost : IPageWindowHost
             var address = new Uri(core.Source);
             if (_navigating) return new(document, address, null);
             if (_check == document) return new(document, address, null) { Check = true };
+            // By the status alone: an error page may look like any page of the site.
+            if (_status is >= 500 and <= 599) return new(document, address, null) { Down = true };
             if (acts) _acted = _everActed = true;
             var json = await core.ExecuteScriptAsync($"({_request.Script})({command})");
             // An answer from a page that has gone says nothing about the new one.

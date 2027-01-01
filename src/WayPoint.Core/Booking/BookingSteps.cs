@@ -35,6 +35,8 @@ public sealed record BookingStep(BookingAt At, string? Label = null, string? Fli
     public int? Notices { get; init; }
     /// <summary>The press recorded with this time was not made, and that is certain. Only the job that was to make it says so: a look never does.</summary>
     public DateTimeOffset? NotMade { get; init; }
+    /// <summary>The airline's site has a fault, which Shown says: the job waits, and goes on by itself at this time.</summary>
+    public DateTimeOffset? Again { get; init; }
     public bool Works => At <= BookingAt.Booked;
     /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
     public bool Waits => At is BookingAt.SignedOut or BookingAt.ChooseAirline or BookingAt.RobotCheck or BookingAt.NoticesFirst;

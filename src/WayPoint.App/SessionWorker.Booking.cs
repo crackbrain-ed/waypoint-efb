@@ -217,6 +217,12 @@ public sealed partial class SessionWorker
             if (id == "" && step.At == BookingAt.Closed) worker.BackFromBookings(s, now);
             // The pilot comes back from the page of the booking they fly: one read for the plan they made there.
             if (step.At == BookingAt.Closed && s.BookingPageWanted(id)) worker.ReadAfterBooking(id);
+            // Its press may have booked: from here on the job only looks for it.
+            if (step is { At: BookingAt.CantTell, Again: not null })
+            {
+                s.BookingLooks = true;
+                if (worker._bookingJob is { } job) worker._bookingJob = job with { LookOnly = true };
+            }
             s.Booking(id, step, now);
             // The booking is there already: one read for its plan, so a matching one carries the flight on.
             if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);

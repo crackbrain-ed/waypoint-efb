@@ -258,6 +258,12 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
             // The page was so at this time, however long the plugin takes to read it.
             var seen = clock.GetUtcNow();
             if (!Current(running)) return;
+            if (answer is { Down: true })
+            {
+                var pressed = running.Pressed;
+                Finish(running, new(pressed ? JumpseatAt.NoAnswer : JumpseatAt.Limited, pressed));
+                return;
+            }
             var look = await running.Source.ReadJumpseatAsync(answer, running.Stop.Token);
             if (!Current(running)) return;
             if (look is { Ready: true } && answer?.Address is { } at && SessionOf(look, at, running.To.Paths) is { } state && state != running.Session)

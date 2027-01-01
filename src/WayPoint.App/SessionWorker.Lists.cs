@@ -107,6 +107,15 @@ public sealed partial class SessionWorker
         return result;
     });
 
+    /// <summary>After each work item: what a fault of the airline's site kept from being read is read again, as long as somebody sees wayPoint and no flight is open.</summary>
+    private void ReadAfterFault(FlightSession s)
+    {
+        if (_plans?.Lists is not { } lists || !lists.FaultOver(out var flight) || _standing is not null || SignInOpen || !_hub.Watched
+            || MayRead(s, out var site, forLook: s.Looks) != ListsResult.Ok) return;
+        if (flight is null) s.LookHeld(lists.Read(site, again: true, TakeAirlineWindow, quiet: true)?.At);
+        else lists.ReadAircraft(site, flight, TakeAirlineWindow);
+    }
+
     /// <summary>"Change airline": the window shows the choice page; the flights are read again after.</summary>
     public Task<ListsResult> ChooseAirlineAsync() => Command((s, _) =>
     {

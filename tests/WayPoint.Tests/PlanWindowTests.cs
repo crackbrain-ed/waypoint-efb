@@ -14,6 +14,8 @@ internal sealed class ScriptedPages : IPageWindowHost
     public bool Unavailable;
     /// <summary>What every page says to every look, for the airline's lists and events; null for the pages as they are.</summary>
     public Func<Uri, object?>? Says;
+    /// <summary>The site answers every page with a fault.</summary>
+    public bool Down;
     /// <summary>What a filing page shows instead of the link's values.</summary>
     public Dictionary<string, string?> Shown { get; } = [];
     public Func<bool> MayShow { get; set; } = () => true;
@@ -46,7 +48,7 @@ internal sealed class ScriptedPages : IPageWindowHost
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
         Counted?.Take(OutsideSite.VamsysPage);
-        var window = new ScriptedWindow(request, ended, Shown) { Says = address => Says?.Invoke(address) };
+        var window = new ScriptedWindow(request, ended, Shown) { Says = address => Says?.Invoke(address), Down = Down };
         lock (_windows) _windows.Add(window);
         if (Unavailable) ended(PageEnd.NotAvailable);
         return window;
@@ -80,6 +82,7 @@ internal sealed class ScriptedWindow : IPageWindow
     public bool Robot { get; set; }
     /// <summary>The site's security check stands before the page: no script is answered.</summary>
     public bool Check { get; set; }
+    public bool Down { get; init; }
     /// <summary>The options of the type field, as value and text.</summary>
     public List<(string Value, string Text)> Airframes { get; } = [];
     /// <summary>Every command's name, with a mark for one that acts.</summary>
@@ -130,6 +133,7 @@ internal sealed class ScriptedWindow : IPageWindow
             Sent.Add(command);
             if (press) Pressed.Add(command);
         }
+        if (Down) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, null) { Down = true });
         if (Check) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, null) { Check = true });
         if (Says?.Invoke(Address) is { } says) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(says)));
         if (Filing) return Task.FromResult(AskFiling(root, press, document));

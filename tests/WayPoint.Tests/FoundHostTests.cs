@@ -139,6 +139,33 @@ public sealed class FoundHostTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task With_the_airlines_site_down_the_flight_goes_on_and_the_look_goes_on_by_itself_once_it_answers(bool waits)
+    {
+        await using var site = await Site.Open(booked: true);
+        site.Host.Hub.Subscribe();
+        site.Pages.Down = true;
+        await site.Host.Ok("/api/flights", Dispatch);
+        await site.Until(s => Site.Question(s) is not null);
+        var row = (await site.Host.State()).GetProperty("found").GetProperty("rows")[0];
+        Assert.Equal("unread", row.GetProperty("case").GetString());
+        Assert.Contains("goOn", row.GetProperty("links").EnumerateArray().Select(l => l.GetString()).Append(row.GetProperty("main").GetString()));
+        if (waits)
+        {
+            site.Pages.Down = false;
+            site.Pages.Clock.Advance(TimeSpan.FromMinutes(1));
+            await site.Until(s => Site.Question(s) == "planProven");
+        }
+        else
+        {
+            await site.Host.Ok("/api/found/go-on");
+            Assert.True(Site.Flies(await site.Host.State()));
+        }
+        Assert.All(site.Pages.Windows, w => Assert.Equal((0, 0), (w.Fronts + w.Behinds, w.Pressed.Count)));
+    }
+
+    [Theory]
     [InlineData("simbriefOffline")]
     [InlineData("justFly")]
     public async Task Risk_7_a_flight_without_an_airline_has_no_look_and_starts_at_once(string scenario)

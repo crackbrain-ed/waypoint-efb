@@ -21,7 +21,7 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     private PageRequest _request = null!;
     private Action<PageEnd> _ended = null!;
     private int _fronts, _hides;
-    private bool _closed;
+    private bool _closed, _down;
     private string? _answer = """{"done":true}""";
     private Func<bool> _may = () => true;
     private string _check = """{"done":true}""";
@@ -45,6 +45,7 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     {
         using var asked = JsonDocument.Parse(command);
         var what = asked.RootElement.GetProperty("do").GetString()!;
+        if (what == "look" && _down) return Task.FromResult<PageAnswer?>(new(2, _address, null) { Down = true });
         if (what == "look") return Task.FromResult<PageAnswer?>(new(1, _address, JsonSerializer.Serialize(_look, JsonSerializerOptions.Web)));
         _did.Add(what + (acts ? "!" : ""));
         return Task.FromResult(what == "press" && _answer is null ? null : new PageAnswer(1, _address, what switch { "press" => _answer, "check" => _check, _ => """{"done":true}""" }));
@@ -104,6 +105,17 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
         Assert.Equal((new JumpseatOver(JumpseatAt.Reading, true, true), true, 0), (_over, _closed, _fronts));
         Assert.False(_window.Busy);
         Assert.DoesNotContain(_log, l => l.Contains("XEX") || l.Contains("airline.example"));
+    }
+
+    [Theory]
+    [InlineData(0, JumpseatAt.Limited, false)]
+    [InlineData(5, JumpseatAt.NoAnswer, true)]
+    public async Task A_fault_of_the_site_ends_it_and_after_the_click_nobody_knows_what_it_did(int seconds, JumpseatAt at, bool pressed)
+    {
+        await Look(seconds);
+        _down = true;
+        await Look(1);
+        Assert.Equal((new JumpseatOver(at, pressed), true, 0, pressed ? 1 : 0), (_over, _closed, _fronts, _did.Count(d => d == "press!")));
     }
 
     [Fact]
