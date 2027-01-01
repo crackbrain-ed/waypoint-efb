@@ -118,24 +118,32 @@ public sealed class UpdaterTests
         Assert.Equal((state, version, build, newBuild, newer, newer), (view.State, view.Version, view.Build, view.NewBuild, view.InApp, view.Prompt));
     }
 
-    [Fact]
-    public async Task The_package_number_is_never_shown_or_logged()
+    /// <summary>The package is looked for at the press, and may be another than the one that was read before.</summary>
+    [Theory]
+    [InlineData("1.0.2204", "1.0.22", 4, true)]
+    [InlineData("1.0.2205", "1.0.22", 5, true)]
+    [InlineData("1.0.2301", "1.0.23", 1, false)]
+    [InlineData("1.0.24", "1.0.24", 1, false)]
+    [InlineData("1.0.2300", "1.0.22", 4, true)]
+    [InlineData("1.0.2205-beta", "1.0.22", 4, true)]
+    public async Task What_is_named_is_what_is_put_in_and_never_by_the_package_number(string package, string version, int build, bool newBuild)
     {
         await using var rig = new Rig(own: Build("1.0.22", 3));
         var told = new List<UpdateView>();
-        rig.Updater.Changed += told.Add;
         await rig.Look(Build("1.0.22", 4));
-        (rig.Source.Newer, rig.Source.Held) = ("1.0.2204", new());
+        (rig.Source.Newer, rig.Source.Held) = (package, new());
         rig.Install();
         await Until(() => rig.Source.Downloads == 1);
+        told.Add(rig.Updater.View);
+        rig.Updater.Changed += told.Add;
         // A flight is opened meanwhile, so the view of the fetched one is told too.
         rig.Flight = true;
         rig.Source.Held.SetResult();
         await Until(() => rig.Updater.View.State == UpdateState.Ready);
-        Assert.Equal([UpdateState.Newer, UpdateState.Installing, UpdateState.Ready], told.Select(v => v.State));
-        Assert.All(told, v => Assert.Equal(("1.0.22", 4, true), (v.Version, v.Build, v.NewBuild)));
-        Assert.Contains("Updates: fetching version 1.0.22 build 4.", rig.Log);
-        Assert.DoesNotContain(rig.Log, l => l.Contains("2204"));
+        Assert.Equal([UpdateState.Installing, UpdateState.Ready], told.Select(v => v.State));
+        Assert.All(told, v => Assert.Equal((version, build, newBuild), (v.Version, v.Build, v.NewBuild)));
+        Assert.Contains($"Updates: fetching version {version} build {build}.", rig.Log);
+        if (package != version) Assert.DoesNotContain(rig.Log, l => l.Contains(package));
     }
 
     [Fact]
