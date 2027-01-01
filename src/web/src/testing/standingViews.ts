@@ -16,7 +16,7 @@ export const changed: Partial<Snapshot> = { appNotices: [{ key: 'n1', id: tracke
 export const failed: Partial<Snapshot> = { appNotices: [{ key: 'n2', id: tracker.id, name: tracker.name, kind: 'failed', why: 'needsAdmin' }] } as Partial<Snapshot>;
 export const noBackup = { backup: { state: 'failed', why: 'noRoom', flight: 'XAMPLE1' } } as unknown as Partial<Snapshot>;
 export const damaged = { backup: { state: 'damaged', at: '2026-01-09T20:00:00Z', flights: 12 } } as unknown as Partial<Snapshot>;
-const update = (state: string, more: object = {}) => ({ update: { state, version: '1.2.0', inApp: true, prompt: true, ...more } }) as unknown as Partial<Snapshot>;
+const update = (state: string, more: object = {}) => ({ update: { state, version: '1.2.0', build: 1, inApp: true, prompt: true, ...more } }) as unknown as Partial<Snapshot>;
 export const newer = update('newer'), installing = update('installing'), ready = update('ready'), notThrough = update('newer', { failed: true, inApp: false }), byHand = update('newer', { inApp: false });
 /** Newer versions of so many invented apps, in this flow. */
 export const appsOut = (many: number, flow = 'justFly'): Partial<Snapshot> => {
