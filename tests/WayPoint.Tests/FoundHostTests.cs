@@ -154,8 +154,8 @@ public sealed class FoundHostTests
         {
             (site.Pages.Down, var looks) = (false, site.Looks.Count);
             site.Pages.Clock.Advance(TimeSpan.FromMinutes(1));
-            // A turn of the worker, and nobody has wayPoint on a screen.
-            await site.Host.AppsAnswered();
+            // Nobody has wayPoint on a screen. What a turn of the worker leaves to do is done before the next one.
+            for (var i = 0; i < 2; i++) await site.Host.AppsAnswered();
             Assert.Equal(looks, site.Looks.Count);
             site.Host.Hub.Subscribe();
             await site.Host.AppsAnswered();
