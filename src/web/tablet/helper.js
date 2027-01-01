@@ -244,8 +244,9 @@
   }
   function moves(el) { return el.closest('input, textarea, select, [contenteditable], [role=slider]' + (page.still && ', ' + page.still)); }
   document.addEventListener('mousedown', function (e) {
+    if (e.button) return;
     moved = false;
-    drag = e.button || !e.target.closest || moves(e.target) ? null : { on: e.target, x: e.clientX, y: e.clientY };
+    drag = !e.target.closest || moves(e.target) ? null : { on: e.target, x: e.clientX, y: e.clientY };
   }, true);
   document.addEventListener('mousemove', function (e) {
     if (!drag) return;
@@ -261,7 +262,8 @@
     drag.x = e.clientX; drag.y = e.clientY;
     e.preventDefault();
   }, true);
-  document.addEventListener('mouseup', function () {
+  document.addEventListener('mouseup', function (e) {
+    if (e.button) return;
     drag = null;
     // The click comes with this event or not at all.
     if (moved) window.setTimeout(function () { moved = false; }, 0);
