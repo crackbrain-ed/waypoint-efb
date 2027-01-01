@@ -44,6 +44,7 @@
   "No newer list: wayPoint can't open its own window on this PC.",
   {"says":"No newer list: {airline} asks which airline.","reads":"No newer list: vAMSYS asks which airline."},
   {"says":"No newer list: {airline} asks whether you are a person.","reads":"No newer list: vAMSYS asks whether you are a person."},
+  "No newer list: {value}",
   "No newer list: your airline's plugin is not working.",
   "Connect vAMSYS to see your airline's events.",
   "wayPoint reads your airline's events once Book for me in vAMSYS is on."

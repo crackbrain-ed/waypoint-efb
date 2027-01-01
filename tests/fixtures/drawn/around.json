@@ -260,6 +260,7 @@
   "fly.lists.read",
   "fly.lists.show",
   "fly.missing",
+  "fly.notices",
   "fly.openTracker",
   "fly.ownRoute",
   "fly.pick.call",
