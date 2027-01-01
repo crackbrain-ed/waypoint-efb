@@ -151,7 +151,7 @@ function afterParking(id: string, key: string, on: boolean, { catalogue }: FlowT
   if (!one) return [];
   const chosen = one.choices?.find((c) => c.value === value), row: SettingRow = { key: `${key}-disconnect`, label: one.label };
   if (one.canChange === false) return [{ ...row, state: chosen?.label, elsewhere: PC_ONLY }];
-  const does = value === 'never' ? 'You disconnect in {client} yourself.' : value === 'atStand' ? 'Parked with engines off. You have 10 s to stop it.' : chosen && 'Parked with engines off. A warning comes 2 minutes before.';
+  const does = value === 'never' ? 'wayPoint disconnects only when you press.' : value === 'atStand' ? 'Parked with engines off. You have 10 s to stop it.' : chosen && 'Parked with engines off. A warning comes 2 minutes before.';
   return [{
     ...row, wide: true, note: on ? does && say(does) : 'Needs "Connect to the network".', ...(!on && { still: true }),
     control: { kind: 'box', press: 'flows.disconnectAfter', args: {}, value, hint: 'Choose', options: (one.choices ?? []).map((c) => ({ id: c.value, text: c.label })), close: 'Close', none: 'None fits' },

@@ -40,7 +40,7 @@ test('"Disconnect after parking" has the six choices of the plugin, a line that 
   const chosen = (value: string, more: object = {}) => row((t) => Object.assign(t.catalogue.plugins.find((p) => p.id === 'chat')!.settings![0], { value, ...more })), minutes = 'Parked with engines off. A warning comes 2 minutes before.';
   const control = chosen('after10').control as { value: string; options: { text: string }[] };
   assert.deepEqual([control.value, control.options.map((o) => o.text)], ['after10', ['At the stand', '5 min', '10 min', '15 min', '30 min', 'Never']]);
-  assert.deepEqual(['atStand', 'after5', 'after10', 'after15', 'after30', 'never'].map((value) => { const one = chosen(value); return (one.control as { value: string }).value === value && one.note; }), ['Parked with engines off. You have 10 s to stop it.', minutes, minutes, minutes, minutes, 'You disconnect in Example Client yourself.']);
+  assert.deepEqual(['atStand', 'after5', 'after10', 'after15', 'after30', 'never'].map((value) => { const one = chosen(value); return (one.control as { value: string }).value === value && one.note; }), ['Parked with engines off. You have 10 s to stop it.', minutes, minutes, minutes, minutes, 'wayPoint disconnects only when you press.']);
   const off = row((t) => { t.view.vPilot.on = false; });
   assert.deepEqual([off.note, off.still], ['Needs "Connect to the network".', true]);
   const device = chosen('after5', { canChange: false });

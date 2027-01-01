@@ -270,6 +270,13 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
         if (what == "stays") Assert.Equal(CommandResult.Ok, _session.StayConnected(_id, _now));
         if (what == "loads") _session.Handle(new SimFlightLoaded(_now, false, false));
         if (what == "now") Assert.False(_session.DisconnectAtEnd(_id, _now, _now - T0, _client).Command!.Connect);
+        if (what == "runs")
+        {
+            Assert.InRange(Until(() => _acts.Count > 0), 100, 125);
+            Assert.True(Now.DisconnectGoes);
+            Look(3, Nothing);
+            Assert.False(Now.DisconnectGoes);
+        }
         Look(600, Nothing);
         Assert.Equal(what == "runs" ? 1 : 0, _acts.Count);
         Assert.Equal(what == "runs", Said?.DoneAt is not null);

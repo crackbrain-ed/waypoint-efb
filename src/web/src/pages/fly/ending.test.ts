@@ -53,6 +53,7 @@ test('on the form an unsent report stands with the warning, and what was done is
   Object.assign(view.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-8', unsentReportTracker: 'pegasus' });
   const b = await openBefore(view);
   for (const words of [/wayPoint disconnects vPilot at 09:52Z\. ?Parked with engines off since 09:22Z\./, /The report for XAMPLE9 was not seen as sent\./, /Open Pegasus/, /It's sent/]) assert.match(said(b), words);
+  assert.deepEqual(b.page.all('.wl-button:not([class*="--"])').map((e) => e.dataset.press), ['end.stay']);
   b.end();
   const done = beforeViews.parked();
   Object.assign(done.snapshot, { stillConnected: undefined, parkedDisconnect: { ...done.snapshot.parkedDisconnect, at: undefined, doneAt: '2026-06-10T10:02:00Z' } });

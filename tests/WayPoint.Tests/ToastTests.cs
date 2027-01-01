@@ -458,6 +458,7 @@ public class ToastTests
         Assert.Empty(sent.Hidden);
         Assert.DoesNotContain("reminder", WindowsToasts.Xml(done));
         foreach (var one in sent.Shown) Assert.DoesNotContain(Quiet().Flight!.Values!.Callsign!.Value!, $"{one.Title} {one.Body} {Cards.Of(one).Title} {Cards.Of(one).Text}");
+        Assert.Equal($"{toast.Body} Press Stay connected in wayPoint.", Cards.Of(toast).Text);
         Look(Parks(held: held));
         Assert.Equal([toast.Tag], sent.Hidden);
     }
@@ -756,7 +757,7 @@ public class ToastTests
         var (opened, stays) = (new List<WindowOpen>(), new List<string>());
         var sent = new FakeToasts();
         var service = new ToastService(hub, () => AllOn, () => false, () => false, _ => { }, (id, round) => { stops.Add((id, round)); return Task.CompletedTask; }, opened.Add)
-            { Sender = sent, Stay = id => { stays.Add(id); return Task.CompletedTask; } };
+            { Sender = sent, Stay = id => { stays.Add(id); return id == "broken" ? throw new InvalidOperationException() : Task.FromResult(id == "example"); } };
         service.Look(Quiet());
         service.Look(Counting(4, 10));
         var toast = Assert.Single(sent.Shown);
@@ -768,6 +769,13 @@ public class ToastTests
         Assert.Equal([("example", 4)], stops);
         Assert.Equal(["example"], stays);
         Assert.Equal([new WindowOpen("flight"), new WindowOpen("debrief", "example")], opened);
+        // The notification is gone with the press: one that did not work opens the page.
+        foreach (var id in new[] { "refused", "broken" })
+        {
+            opened.Clear();
+            service.Pressed(ToastPress.StayAction(id));
+            Assert.Equal([new WindowOpen("flight")], opened);
+        }
         await service.DisposeAsync();
     }
 }

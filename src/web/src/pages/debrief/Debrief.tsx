@@ -141,12 +141,14 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
   // A name that is not known yet comes once the core has answered.
   const nameOf = useNames(), dep = debrief?.start?.from ?? null, arr = debrief?.start?.to ?? null;
   const { figures } = top, slewAbove = !!top.questions?.some((q) => q.key === 'slew'), below = useMemo(() => debrief && belowOf(debrief, figures, slewAbove), [debrief, figures, slewAbove]);
+  const pressOf = (b: StageButton): StepPress => ({ press: b.press, label: b.label, icon: b.icon, disabled: b.disabled, busy: busy(b.press), onPress: () => void press(b) });
   const stand = (slots ?? questions?.map((q): Slot => ({ key: q.key, q, gone: null })))?.map(({ key, q, gone }) => {
     const words = q && <div data-v="deb.say" ref={q.key === 'question' ? said : undefined} tabIndex={-1}>{drawSentence(q.sentence, lost)}</div>, mine = (gone?.q ?? q)?.presses.filter((b) => may(b.press as SentId, place)) ?? [];
+    // Two long presses stand under each other on a phone, as on Fly.
+    if (phone && q?.key === 'parked' && !gone) return { key, name: q.sentence.text, sentence: <div data-v="deb.say" tabIndex={-1}><StepNote {...sentenceProps(q.sentence, lost)} {...Object.fromEntries(mine.filter((b) => b.kind !== 'link').map((b) => [b.kind, pressOf(b)]))} outs={{ on: mine.filter((b) => b.kind === 'link').map(pressOf) }} /></div> };
     return { key, name: q?.sentence.text ?? '', sentence: gone ? <div className="wl-page-around__held"><div className="wl-page-around__held-was" aria-hidden="true">{drawSentence(gone.q.sentence, true)}</div><div className="wl-page-around__held-now">{words}</div></div> : words,
       presses: mine.map((b) => (gone ? <Button kind={b.kind} icon={b.icon ?? undefined} press={b.press} onPress={() => {}} gone key={b.press}>{b.label}</Button> : button(b, b.kind))) };
   });
-  const pressOf = (b: StageButton): StepPress => ({ press: b.press, label: b.label, icon: b.icon, disabled: b.disabled, busy: busy(b.press), onPress: () => void press(b) });
   const its = (all: StageButton[]) => all.filter((b) => may(b.press as SentId, place)).map(pressOf), order = top.ending && inOrder(top.ending.ways), [filled, quiet] = [buttons.filled, buttons.quiet].map((b) => (b ? its([b])[0] : null));
   // On a phone the rows would stand between the words and their presses.
   const whole = phone && !!stand?.length;

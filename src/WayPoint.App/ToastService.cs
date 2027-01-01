@@ -32,8 +32,8 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
     /// <summary>Where the notifications go; set before Start.</summary>
     public IToastSender Sender { get; set; } = new NoToasts();
 
-    /// <summary>"Stay connected" of that flight; set before Start.</summary>
-    public Func<string, Task> Stay { get; set; } = _ => Task.CompletedTask;
+    /// <summary>"Stay connected" of that flight, and whether it holds now; set before Start.</summary>
+    public Func<string, Task<bool>> Stay { get; set; } = _ => Task.FromResult(false);
 
     /// <summary>Where the cards in the sim go; set before Start.</summary>
     public ICardSender CardSender { get; set; } = new NoCards();
@@ -225,11 +225,19 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
             case ToastPress.Stop s:
                 Sent(stop(s.FlightId, s.Round), "Stop");
                 break;
-            case ToastPress.Stay s: Sent(Stay(s.FlightId), "Stay connected"); break;
+            case ToastPress.Stay s: Sent(StayOrOpen(s.FlightId), "Stay connected"); break;
             case ToastPress.Debrief d: open(new("debrief", d.FlightId)); break;
             case ToastPress.Open: open(new("flight")); break;
             default: log("A notification press wayPoint did not write was ignored."); break;
         }
+    }
+
+    /// <summary>Windows takes the notification away with the press. Where it did not work, the page comes forward and says how it stands.</summary>
+    private async Task StayOrOpen(string flightId)
+    {
+        var stays = false;
+        try { stays = await Stay(flightId); }
+        finally { if (!stays) open(new("flight")); }
     }
 
     private void Sent(Task going, string press) => _ = going.ContinueWith(t => log($"{press} on the notification failed: {t.Exception!.GetBaseException().GetType().Name}."),

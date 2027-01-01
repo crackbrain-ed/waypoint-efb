@@ -134,6 +134,6 @@
   "Save: project of {name} on GitHub",
   "Parked with engines off. You have 10 s to stop it.",
   "Parked with engines off. A warning comes 2 minutes before.",
-  {"says":"You disconnect in {client} yourself.","reads":"You disconnect in vPilot yourself."},
+  "wayPoint disconnects only when you press.",
   { "says": "Needs \"Connect to the network\".","names":["Connect"]}
 ]

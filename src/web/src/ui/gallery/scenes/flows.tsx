@@ -43,7 +43,12 @@ export default function Scene({ view = 'line' }: { view?: string }) {
   // The open step is in view, as the pilot has it who has just opened it.
   useLayoutEffect(() => {
     const at = document.querySelector(app ? `[data-opens="${app}"]` : `[data-step="${step}"]`), page = document.querySelector('.wl-app-shell__page');
-    if (at && page) page.scrollTop += at.getBoundingClientRect().top - page.getBoundingClientRect().top - 24;
+    const show = () => { if (at && page) page.scrollTop += at.getBoundingClientRect().top - page.getBoundingClientRect().top - 24; };
+    show();
+    // The row of the disconnect is the last of its step: on a phone only a page that is scrolled there shows it.
+    if (step !== 'connect') return;
+    window.addEventListener('resize', show);
+    return () => window.removeEventListener('resize', show);
   }, [step, app]);
   const apps = (list: App[]) => (
     <div data-v="flows.apps">
