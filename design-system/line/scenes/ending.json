@@ -3736,40 +3736,6 @@
      "city": "bright",
      "onLine": null,
      "drawing": "airfield"
-    },
-    {
-     "end": "to",
-     "icao": "XEXB",
-     "word": null,
-     "icon": null,
-     "age": null,
-     "none": "No weather report",
-     "forecast": null,
-     "cells": [],
-     "sent": null,
-     "sentAs": "ATIS",
-     "differs": null,
-     "picture": {},
-     "list": {
-      "title": "XEXB",
-      "rows": [
-       {
-        "wire": "more.why",
-        "label": "No weather report",
-        "text": "wayPoint doesn't know if Active Sky is running."
-       }
-      ]
-     },
-     "times": {
-      "local": null,
-      "zulu": "10:05Z",
-      "note": "now",
-      "said": "10:05 UTC, now"
-     },
-     "first": false,
-     "city": "bright",
-     "onLine": null,
-     "drawing": "airfield"
     }
    ],
    "events": {

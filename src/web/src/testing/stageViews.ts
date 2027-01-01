@@ -123,9 +123,11 @@ export function elsewhere(more: Partial<EndQuestion> = {}): Snapshot {
   Object.assign(f, { staysOpen: 'Parked at XEXC, not XEXB.', keptPlaces: [{ stage: 'onStand', at, name: null, airport: 'XEXC', rollBegan: null }], endQuestion: { why: 'diverted', asksReport: true, later: false, landed: 'XEXC', planned: 'XEXB', tracker: 'Pegasus', client: 'vPilot', connected: true, canDisconnect: true, ...more } satisfies EndQuestion });
   return s;
 }
-/** A flight that began by itself and is still at the stand, while the report of the one before was not seen as sent. */
+/** A flight that began by itself, so nobody said where to, and is still at the stand, while the report of the one before was not seen as sent. */
 function besideLast(s: Snapshot): Snapshot {
   s.flight!.start = null;
+  s.flight!.values!.destination = { value: null, source: null, reason: null };
+  s.flight!.weather!.arrival = null;
   s.stage.id = 'prepare';
   return Object.assign(s, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' });
 }
