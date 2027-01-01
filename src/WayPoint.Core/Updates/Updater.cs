@@ -137,7 +137,7 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
         if (order <= 0) return new(order == 0 ? UpdateState.Latest : UpdateState.Ahead, CheckedAt: now);
         _found = found;
         var same = found.Number == own.Number;
-        return new(UpdateState.Newer, found.Number.ToString(3), found.Build, same, source.Installed && !same, found.CompareTo(_closed) > 0, CheckedAt: now);
+        return new(UpdateState.Newer, found.Number.ToString(3), found.Build, same, source.Installed, found.CompareTo(_closed) > 0, CheckedAt: now);
     }
 
     /// <summary>Closes the prompt until the next start, or until a still newer one is out.</summary>
@@ -170,15 +170,16 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
         {
             if (!ready)
             {
-                if (await source.FindAsync(ct) is not { } version)
+                if (await source.FindAsync(ct) is null)
                 {
                     log("Updates: the newer version was not found to fetch.");
                     Change(Fail);
                     return;
                 }
-                log($"Updates: fetching version {version}.");
+                // The version and build that were read: the package has a number of its own, which nobody is told.
+                var told = View;
+                log($"Updates: fetching version {told.Version} build {told.Build}.");
                 await source.DownloadAsync(ct);
-                Change(v => v with { Version = version });
             }
             ct.ThrowIfCancellationRequested();
             if (flightOpen())

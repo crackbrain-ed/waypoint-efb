@@ -49,10 +49,10 @@ public sealed class UpdaterTests
         public bool Flight;
         public int Exits;
 
-        public Rig(bool installed = true)
+        public Rig(bool installed = true, ProgramBuild? own = null)
         {
             Source = new() { Installed = installed };
-            Updater = new(Source, Latest, Own, () => Flight, Clock, Log.Add);
+            Updater = new(Source, Latest, own ?? Own, () => Flight, Clock, Log.Add);
         }
 
         public async Task<UpdateView> Look(ProgramBuild? published, bool asked = false)
@@ -86,17 +86,56 @@ public sealed class UpdaterTests
     }
 
     [Fact]
-    public async Task The_same_version_built_again_goes_by_the_download_page_and_never_by_the_updater()
+    public async Task The_same_version_built_again_goes_in_by_the_press_and_from_a_zip_by_the_download_page()
     {
         await using var rig = new Rig();
         var view = await rig.Look(Build("1.0.6", 3));
-        Assert.Equal((UpdateState.Newer, "1.0.6", 3, true, false, true), (view.State, view.Version, view.Build, view.NewBuild, view.InApp, view.Prompt));
-        Assert.Equal(Updater.Result.NothingReady, rig.Install());
-        Assert.Equal((0, 0), (rig.Source.Finds, rig.Exits));
-        // A zip or a dev build is told too, and gets a newer version from the same page.
+        Assert.Equal((UpdateState.Newer, "1.0.6", 3, true, true, true), (view.State, view.Version, view.Build, view.NewBuild, view.InApp, view.Prompt));
+        Assert.Equal(Updater.Result.Started, rig.Install());
+        await Until(() => rig.Exits == 1);
+        Assert.Equal((1, 1), (rig.Source.Downloads, rig.Source.Applied));
+        // A zip or a dev build is told too, and gets a newer build or version from the page.
         await using var zip = new Rig(installed: false);
-        view = await zip.Look(Build("1.0.7", 1));
-        Assert.Equal((UpdateState.Newer, false, false), (view.State, view.NewBuild, view.InApp));
+        foreach (var published in new[] { Build("1.0.6", 3), Build("1.0.7", 1) })
+        {
+            view = await zip.Look(published);
+            Assert.Equal((UpdateState.Newer, published.Number == Own.Number, false), (view.State, view.NewBuild, view.InApp));
+            Assert.Equal(Updater.Result.NothingReady, zip.Install());
+        }
+        Assert.Equal((0, 0), (zip.Source.Finds, zip.Exits));
+    }
+
+    [Theory]
+    [InlineData("""{"version":"1.0.2203"}""", UpdateState.Latest, null, null, false)]
+    [InlineData("""{"version":"1.0.22","build":2}""", UpdateState.Ahead, null, null, false)]
+    [InlineData("""{"version":"1.0.2204"}""", UpdateState.Newer, "1.0.22", 4, true)]
+    [InlineData("""{"version":"1.0.23","build":1}""", UpdateState.Newer, "1.0.23", 1, false)]
+    public async Task A_package_number_is_read_as_the_version_and_the_build_it_stands_for(string published, UpdateState state, string? version, int? build, bool newBuild)
+    {
+        await using var rig = new Rig(own: Build("1.0.22", 3));
+        var view = await rig.Look(LatestFile.Parse(System.Text.Encoding.UTF8.GetBytes(published)));
+        var newer = state == UpdateState.Newer;
+        Assert.Equal((state, version, build, newBuild, newer, newer), (view.State, view.Version, view.Build, view.NewBuild, view.InApp, view.Prompt));
+    }
+
+    [Fact]
+    public async Task The_package_number_is_never_shown_or_logged()
+    {
+        await using var rig = new Rig(own: Build("1.0.22", 3));
+        var told = new List<UpdateView>();
+        rig.Updater.Changed += told.Add;
+        await rig.Look(Build("1.0.22", 4));
+        (rig.Source.Newer, rig.Source.Held) = ("1.0.2204", new());
+        rig.Install();
+        await Until(() => rig.Source.Downloads == 1);
+        // A flight is opened meanwhile, so the view of the fetched one is told too.
+        rig.Flight = true;
+        rig.Source.Held.SetResult();
+        await Until(() => rig.Updater.View.State == UpdateState.Ready);
+        Assert.Equal([UpdateState.Newer, UpdateState.Installing, UpdateState.Ready], told.Select(v => v.State));
+        Assert.All(told, v => Assert.Equal(("1.0.22", 4, true), (v.Version, v.Build, v.NewBuild)));
+        Assert.Contains("Updates: fetching version 1.0.22 build 4.", rig.Log);
+        Assert.DoesNotContain(rig.Log, l => l.Contains("2204"));
     }
 
     [Fact]
@@ -335,7 +374,7 @@ public sealed class UpdaterTests
         var page = File.ReadAllText(Path.Combine(root.FullName, "src", "web", "src", "version.ts"));
         Assert.Equal(props, Regex.Match(page, "VERSION = '([^']+)'").Groups[1].Value);
         Assert.Equal(build, Regex.Match(page, "BUILD = ([0-9]+);").Groups[1].Value);
-        Assert.InRange(int.Parse(build), 1, 9999);
+        Assert.InRange(int.Parse(build), 1, 99);
         // The program file tells two builds of one version apart; the other parts keep the plain version.
         static string? FileVersion(string name) => FileVersionInfo.GetVersionInfo(Path.Combine(AppContext.BaseDirectory, name)).FileVersion;
         Assert.Equal($"{props}.{build}", FileVersion("WayPoint.App.exe"));

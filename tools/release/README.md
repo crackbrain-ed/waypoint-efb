@@ -9,7 +9,9 @@
 
 ## Each release
 
-1. Set the version and the build in `Directory.Build.props` (`<Version>`, `<WayPointBuild>`), and the same two in `src/web/src/version.ts`. A test fails while they differ. A new version starts at build 1; the same version released again gets the next build, and both packages of that version, `out\wayPointEFB-<version>-full.nupkg` and `out\wayPointEFB-<version>-delta.nupkg`, are deleted before it is packed again.
+1. Set the version and the build in `Directory.Build.props` (`<Version>`, `<WayPointBuild>`), and the same two in `src/web/src/version.ts`. A test fails while they differ. A new version starts at build 1; the same version released again gets the next build, 99 at most.
+
+   The packages have a number of their own, `<package>` below, because the updater takes only a higher one and knows no builds: major, minor, and the patch times 100 plus the build. 1.0.22 build 3 is package 1.0.2203, 1.0.23 build 1 is 1.0.2301. `pack.ps1` works it out. The program, the tag and every text keep saying the version and the build.
 2. Refresh the sector outlines: download the newest tagged releases of the two projects named in `tools/sectors/build-sectors.mjs`, run it, and put the same two tags in `src/web/src/atcAhead.ts` and `THIRD-PARTY-NOTICES.md`.
 3. Run, on Windows, from the repository:
 
@@ -25,14 +27,14 @@
    |---|---|
    | `wayPointEFB-win-Setup.exe` | The installer a pilot downloads |
    | `wayPointEFB-win-Portable.zip` | The same program to unzip and run, no install |
-   | `wayPointEFB-<version>-full.nupkg` | The full update package |
-   | `wayPointEFB-<version>-delta.nupkg` | The update from the version before; only when that version's package is in `out` |
+   | `wayPointEFB-<package>-full.nupkg` | The full update package |
+   | `wayPointEFB-<package>-delta.nupkg` | The update from the release before; only when that one's full package is in `out` |
    | `releases.win.json`, `RELEASES` | The feeds installed copies read to find updates |
    | `*.sha256` | Checksums of Setup.exe and the zip |
-   | `latest.json` | `{"version":"1.0.6","build":2}`: what every wayPoint reads to know the latest one |
+   | `latest.json` | `{"version":"1.0.23","build":2}`: what every wayPoint reads to know the latest one. For 1.0.22 it holds the package's number, `{"version":"1.0.2203"}`, because builds 1 and 2 of it update by themselves only to another version |
    | `publish\` | The folder that was packed; not uploaded |
 
-   Keep `out` between releases: Velopack makes the delta package from the earlier full package it finds there.
+   Keep the full package of the release before in `out`, and no other: Velopack makes the delta package from it.
 
 5. Check the version and the build of what was packed; it must say `1.0.6.2` for build 2 of 1.0.6:
 
@@ -53,7 +55,7 @@ The release must be published (not a draft, not a pre-release): installed copies
 
 ## How updates reach a pilot
 
-wayPoint reads `latest.json` 60 s after it starts, then every 6 h, never by itself during a flight, and on Check now in Settings › About. A higher version: a line on Fly and one Windows notification (switch: Settings › Notifications › Updates) say it, and "Update and restart" fetches it through Velopack, puts it in and starts wayPoint again; it is refused during a flight. The updater knows no builds, so a newer build of the same version, and any newer one for a copy from the zip, goes by "Open the download page" and Setup.exe. Nothing is fetched without a press. The first 1.0.6 and everything before it do not read the file: 1.0.5 and older get the higher version through Velopack as before, the first 1.0.6 needs the new Setup.exe by hand.
+wayPoint reads `latest.json` 60 s after it starts, then every 6 h, never by itself during a flight, and on Check now in Settings › About. A higher version, or a newer build of the same one: a line on Fly and one Windows notification (switch: Settings › Notifications › Updates) say it, and "Update and restart" fetches it through Velopack, puts it in and starts wayPoint again; it is refused during a flight. A copy from the zip can't put it in: it gets "Open the download page" and Setup.exe. Nothing is fetched without a press. The first 1.0.6 and everything before it do not read the file: 1.0.5 and older get the higher version through Velopack as before, the first 1.0.6 needs the new Setup.exe by hand.
 
 ## Uninstall
 

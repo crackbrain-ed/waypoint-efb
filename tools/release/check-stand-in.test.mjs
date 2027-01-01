@@ -93,9 +93,9 @@ describe('the check of the folder to be packed', windows, () => {
 
 describe('pack.ps1', () => {
   /** The script in a made-up repository, with a dotnet and a vpk that only write what they were asked for. */
-  function pack(t, planted = {}) {
+  function pack(t, planted = {}, [version, build] = ['9.9.9', 1]) {
     const root = folder(t, {
-      'Directory.Build.props': '<Project><PropertyGroup><Version>9.9.9</Version><WayPointBuild>1</WayPointBuild></PropertyGroup></Project>',
+      'Directory.Build.props': `<Project><PropertyGroup><Version>${version}</Version><WayPointBuild>${build}</WayPointBuild></PropertyGroup></Project>`,
       'THIRD-PARTY-NOTICES.md': 'notices',
       LICENSE: 'licence',
       'tests/fixtures/example-flight.jsonl': '{}',
@@ -105,7 +105,7 @@ describe('pack.ps1', () => {
       'published/SimConnect.dll': 'x',
       'published/Microsoft.FlightSimulator.SimConnect.dll': 'x',
       'bin/dotnet.cmd': '@xcopy /e /i /q /y "%~dp0..\\published" "%~dp0..\\tools\\release\\out\\publish" >nul\r\n',
-      'bin/vpk.cmd': '@echo called> "%~dp0..\\vpk-called"\r\n',
+      'bin/vpk.cmd': '@echo %*> "%~dp0..\\vpk-called"\r\n@echo x> "%~dp0..\\tools\\release\\out\\wayPointEFB-win-Setup.exe"\r\n@echo x> "%~dp0..\\tools\\release\\out\\wayPointEFB-win-Portable.zip"\r\n',
       ...Object.fromEntries(['wwwroot/index.html', 'tablet-package/waypoint-efb-tablet/manifest.json', 'tablet-package/waypoint-toolbar/manifest.json']
         .map((name) => [`src/WayPoint.App/bin/Release/net10.0-windows/win-x64/${name}`, 'x'])),
       ...planted,
@@ -114,13 +114,38 @@ describe('pack.ps1', () => {
     for (const name of ['pack.ps1', 'check-stand-in.ps1']) copyFileSync(join(ROOT, 'tools/release', name), join(root, 'tools/release', name));
     const path = Object.keys(process.env).find((name) => name.toUpperCase() === 'PATH');
     const run = powershell(['-File', join(root, 'tools/release/pack.ps1')], { ...process.env, [path]: `${join(root, 'bin')}${delimiter}${process.env[path]}` });
-    return { ...run, packed: existsSync(join(root, 'vpk-called')) };
+    const written = (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null), called = written('vpk-called');
+    return { ...run, packed: called !== null, number: /--packVersion (\S+)/.exec(called)?.[1], latest: written('tools/release/out/latest.json') };
   }
 
   test('R3: a clean folder reaches vpk', windows, (t) => {
     const run = pack(t);
     assert.ok(run.packed, run.said);
   });
+
+  for (const [version, build, number, latest] of [
+    ['1.0.22', 3, '1.0.2203', '{"version":"1.0.2203"}'],
+    ['1.0.23', 1, '1.0.2301', '{"version":"1.0.23","build":1}'],
+    ['1.1.0', 12, '1.1.12', '{"version":"1.1.0","build":12}'],
+    ['1.0.999', 99, '1.0.99999', '{"version":"1.0.999","build":99}'],
+  ]) {
+    test(`${version} build ${build} is packed as ${number}`, windows, (t) => {
+      const run = pack(t, {}, [version, build]);
+      assert.equal(run.status, 0, run.said);
+      assert.deepEqual([run.number, run.latest], [number, latest]);
+    });
+  }
+
+  for (const [version, build, said, planted] of [
+    ['1.0.22', 100, '1 to 99'], ['1.0.22', 0, '1 to 99'], ['1.0.1000', 1, '999'],
+    ['1.0.22', 3, '1.0.2203 is already packed', { 'tools/release/out/wayPointEFB-1.0.2203-full.nupkg': 'x' }],
+  ]) {
+    test(`${version} build ${build} is not packed: ${said}`, windows, (t) => {
+      const run = pack(t, planted, [version, build]);
+      refused(run, said);
+      assert.equal(run.packed, false);
+    });
+  }
 
   for (const [name, place] of [
     ['published with the program', 'published/other.dll'],

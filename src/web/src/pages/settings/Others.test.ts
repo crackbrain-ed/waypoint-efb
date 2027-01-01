@@ -467,6 +467,11 @@ test('the version: a check that comes too early waits, an update is put in on th
     assert.ok(ended.page.app.textContent!.split('Press Done on Fly first.').length <= 2, 'once on the screen');
     ended.end();
   }
+  for (const [state, says] of [['installing', /Getting wayPoint 1\.0\.22 build 4\./], ['ready', /Version 1\.0\.22 build 4 is ready\./]] as const) {
+    const again = await open({}, { update: { state, version: '1.0.22', build: 4, newBuild: true } });
+    assert.match(again.text('waypoint-version'), says);
+    again.end();
+  }
   const latest = await open({}, { update: { state: 'latest' }, flying: true });
   assert.ok(latest.control('waypoint-version', 'update.press', 'Check now'));
   latest.end();
