@@ -115,6 +115,7 @@ public sealed partial class FlightSession
             sample?.GroundSpeedKt is { } speed ? speed < 1 : null, engines, sample?.ParkingBrakeSet,
             plan.Log, screenSeen, look, logAtLook)
         {
+            BookingAsked = StandingAsks(flight) || BooksAgain(flight),
             StartMayBeOut = (BackupRead() && now < _backupAt + TrackerRules.TrackingWait) || now < HandCameAt + TrackerRules.TrackingWait,
             RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
             StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",

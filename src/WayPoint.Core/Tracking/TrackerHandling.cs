@@ -28,6 +28,9 @@ public sealed record TrackerFacts(
     public bool StartAsk { get; init; }
     public bool CompleteAsk { get; init; }
 
+    /// <summary>The pilot is asked about the booking, or it is made again: no step on the way to the start goes on.</summary>
+    public bool BookingAsked { get; init; }
+
     /// <summary>A start that a restored backup lost, or that another wayPoint made, would not surely show yet: the window is looked at a while longer before it is pressed.</summary>
     public bool StartMayBeOut { get; init; }
 
@@ -161,6 +164,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private const string NotSaved = "the flight can't be saved";
     private const string ReportUnproven = "the report is not proven sent";
     private const string ClosedSince = "pressed before wayPoint was closed";
+    private const string NothingOpened = "no booking opened after refresh";
     private const string TakenBack = "press taken back";
     private const string Differs = "another flight's booking";
     private readonly string NoSim = $"{name} hasn't found the sim";
@@ -225,6 +229,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     /// <summary>A readable open look showed the open flight with this flight's line.</summary>
     public bool BookingShows { get; private set; }
+
+    /// <summary>wayPoint's start is counted down or pressed.</summary>
+    internal bool Starts => Of(TrackerStep.Start).State is State.Counting or State.Pressed;
+    /// <summary>wayPoint refreshed, its wait is over, and the open window still lists no booking.</summary>
+    internal bool RefreshedEmpty => Of(TrackerStep.Refresh) is { Made: true, State: State.Stopped } && _facts?.Look is { SignedOut: false } look && NothingLeft(look);
 
     /// <summary>wayPoint's own Submit, proven by the log's line and then "No Flight".</summary>
     public bool ReportProven => ProvenLog is not null;
@@ -649,7 +658,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             return facts.CompleteAsk && (Of(TrackerStep.Complete).Open
                 || (Of(TrackerStep.Complete) is { State: State.Stopped, Made: false } && Of(TrackerStep.Submit).Open)
                 || (Of(TrackerStep.Complete).State == State.Done && Of(TrackerStep.Submit).Open && facts.Submits));
-        if (!facts.Unmoved || !facts.Booked || facts.Log.Tracked > 0) return false;
+        if (!facts.Unmoved || !facts.Booked || facts.BookingAsked || facts.Log.Tracked > 0) return false;
         // Read while either ask is open, whatever became of the step: the pilot's own refresh shows the booking.
         return (facts.RefreshAsk && Of(TrackerStep.Refresh).State != State.Done)
             || (facts.StartAsk && Of(TrackerStep.Start).State != State.Done);
@@ -733,7 +742,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
                 if (Of(step).Open) Stop(step);
             return null;
         }
-        if (!facts.Booked) return null;
+        if (facts.BookingAsked) Again(Prepares);
+        if (!facts.Booked || facts.BookingAsked) return null;
         return Prepare(facts, at);
     }
 
@@ -780,6 +790,18 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             if (Of(step) is { State: State.Stopped, Why: ClosedSince } s) (s.State, s.Why, s.Made) = (State.Waiting, null, false);
     }
 
+    /// <summary>
+    /// The flight was booked once more: a list wayPoint refreshed is of before that booking, so its refresh is open once again, with its
+    /// guards and its whole countdown. One the pilot made or stopped stays.
+    /// </summary>
+    public bool RefreshAgain()
+    {
+        var s = Of(TrackerStep.Refresh);
+        if (!(s.Made ? s is { Out: false, State: State.Done } or { Out: false, State: State.Stopped, Why: NothingOpened } : s.Open && pressed(TrackerStep.Refresh))) return false;
+        (s.State, s.Why, s.Made, BookingShows) = (State.Waiting, null, true, false);
+        return true;
+    }
+
     private void Recorded(TrackerStep step)
     {
         // A step this run pressed and opened again is its own.
@@ -822,7 +844,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (refresh.State != State.Done && (BookingShows || facts.Log.Tracked > 0)) Finish(TrackerStep.Refresh);
         else if (refresh.State == State.Pressed && look0?.Line != FlightMatch.Differs
             && at - refresh.PressedAt >= TrackerRules.FlightViewWait)
-            Stop(TrackerStep.Refresh, "no booking opened after refresh");
+            Stop(TrackerStep.Refresh, NothingOpened);
 
         var next = Of(TrackerStep.Next);
         if (next.State is State.Waiting or State.Held or State.Counting or State.Pressed)
@@ -1159,7 +1181,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     public bool StillFits(TrackerStep step, TrackerFacts facts)
     {
         if (!Awaiting(step)) return false;
-        var (fits, why) = step switch
+        var (fits, why) = facts.BookingAsked && Prepares.Contains(step) ? (false, null) : step switch
         {
             TrackerStep.Continue or TrackerStep.Forward => (facts is { Unmoved: true, SimGone: false, Log.Tracked: 0 } && (facts.RefreshAsk || facts.StartAsk),
                 facts.SimGone ? CantTellSim : null),

@@ -413,6 +413,10 @@ public static class WebServer
         // The time of the press as the page was given it. Nothing is opened: the next press on the ask looks first.
         app.MapPost("/api/flights/{id}/booking/none", async (string id, HttpRequest request) =>
             await Body<NoBookingBody>(request) is { } said ? Answer(await worker.NoBookingThereAsync(id, said.Press)) : BadRequest());
+        app.MapPost("/api/flights/{id}/booking/again", async (string id) => Answer(await worker.BookAgainAsync(id))).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/booking/fly", async (string id, HttpRequest request) =>
+            await Body<ShownBookingBody>(request) is { } shown ? Answer(await worker.FlyChangedAsync(id, shown.From, shown.To)) : BadRequest()).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/booking/without", async (string id) => Answer(await worker.GoOnUnbookedAsync(id)));
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
             Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/filing/read", async (string id) =>
@@ -538,6 +542,8 @@ public static class WebServer
     private sealed record NoBookingBody(DateTimeOffset? Press);
     /// <param name="Plan">With "Use this plan": the plan that was shown.</param>
     private sealed record FlyBookingBody(string? Scenario, string? Plan, string? From, string? To);
+    /// <summary>The airports of the booking as they were shown; null where they were not.</summary>
+    private sealed record ShownBookingBody(string? From, string? To);
     private sealed record NotItsPlanBody(string? Plan);
     private sealed record FilingOpenBody(bool? Site);
     private sealed record PlanOpenBody(bool? Book);

@@ -97,6 +97,15 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
+    /// <summary>The refresh's ask is open once more, unless the pilot answered it.</summary>
+    public PlanEffects RefreshAgain(DateTimeOffset now)
+    {
+        if (_asks.TryGetValue(AskId.TrackerRefresh, out var ask) && ask is { Done: true, Close: "seen" }) (ask.Done, ask.ClosedAt, ask.Fact) = (false, null, null);
+        List<PlanEvent> events = [];
+        Advance(now, events);
+        return new(events);
+    }
+
     private void Count(TrackerSign sign, bool moved)
     {
         if (sign == TrackerSign.ProgramStarted) _nothingHeld = true;

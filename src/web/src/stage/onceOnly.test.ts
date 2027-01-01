@@ -82,8 +82,8 @@ test('a sentence that tells what a press does names the button that does it', ()
 
 // ---- V1-R1: what a state lost it can still do
 
-/** What the pilot does in another program, with nothing here to press for it: by the ask, the sim's own having none in the state. */
-const elsewhere = (s: Snapshot): boolean => { const ask = s.flight!.asks!.find((a) => a.state === 'current'); return !ask || ask.id === 'loadAtOrigin' || (ask.id === 'connect' && !ask.canRetry && !ask.anyway) || (ask.id === 'submitFiling' && !s.flight!.network?.filing.canOpen); };
+/** What the pilot does in another program, with nothing here to press for it: by the ask, the sim's own having none in the state. A booking that is gone where wayPoint does not book has the link alone. */
+const elsewhere = (s: Snapshot): boolean => { if (s.flight!.bookingStanding?.asks) return s.flight!.bookingStanding.presses.every((p) => p === 'goOn'); const ask = s.flight!.asks!.find((a) => a.state === 'current'); return !ask || ask.id === 'loadAtOrigin' || (ask.id === 'connect' && !ask.canRetry && !ask.anyway) || (ask.id === 'submitFiling' && !s.flight!.network?.filing.canOpen); };
 test('what is asked before the flight and at its end has exactly one filled button, and what waits, is tried again or has not begun has none', () => {
   let asked = 0, rests = 0;
   for (const [name, s, lost] of scenes.filter(([n]) => !/^(away|awayOthers|missing)\//.test(n))) {

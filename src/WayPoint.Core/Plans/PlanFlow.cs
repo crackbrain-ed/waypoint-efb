@@ -760,7 +760,7 @@ public sealed partial class PlanFlow
     private void Advance(DateTimeOffset now, List<PlanEvent> events)
     {
         if (NoPlanComes || _picked is null) return;
-        if (_asks[AskId.MakePlan].Open && Judged(_picked) is Verdict.Tonights)
+        if (_asks[AskId.MakePlan].Open && !_booksAgain && Judged(_picked) is Verdict.Tonights)
             Close(events, AskId.MakePlan, "seen",
                 $"Plan read, made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
 

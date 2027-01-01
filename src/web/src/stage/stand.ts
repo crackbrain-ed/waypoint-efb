@@ -100,9 +100,11 @@ export function prepare(s: Snapshot, page: Page): StageDrawing {
   const onTop = new Set(all.flatMap((x) => { const whole = x.count?.planned ? x.count.now : saysWhole(x) && x.count?.plan; return whole ? [[whole, x.count!.unit].filter(Boolean).join(' ')] : []; }));
   const off = untilOffBlocks(s, page, (late) => ({ title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [aboutTime(late ? LATE : COUNTDOWN)])] })), late = !!off?.under;
   const list: StageList = { title: 'On stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s).filter((r) => !(['more.pax', 'more.fuel.block'].includes(r.wire) && onTop.has(r.text)))], ...readAgain(s, page) };
+  // While the booking is in question only that stands there: the loading goes on, and its figures come back with the answer.
+  const asks = !!live.standing(s)?.asks;
   return drawingOf(s, page, {
     says: [(loaded ? pushes(s) : null) ?? atWork(all, late) ?? (loaded ? next(s, all, late) : { tone: 'plain', icon: 'stage-prepare', text: [throughSays(s), 'No aircraft in the sim yet.'].filter(Boolean).join(' ') })], list, none: { wire: 'std.off', label: 'Off blocks', sign: planned ? 'no time' : 'no plan' },
-    values: [off, of('boarding'), of('fuel'), of('cargo'), use],
+    values: asks ? [off] : [off, of('boarding'), of('fuel'), of('cargo'), use],
     place: { at: AT_STAND, placed: true, stands: loaded }, shape: { before: beforeOf(s, page), own: 'gateOut', ground: true, along: runwayDeg(inUse(s, 'from').runway) },
   });
 }

@@ -18,6 +18,7 @@ import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
 import type { StageSentence } from './sentence.ts';
+import { standingStep } from './standing.ts';
 import { appsUnder, ofOne, ofRest, ofRun, throughSays, trackerAt } from './starting.ts';
 import type { Page } from './values.ts';
 import { isSlow, LONGER, workedFor } from './working.ts';
@@ -88,7 +89,7 @@ function offPress(s: Snapshot, stop: StopId | null, lost: boolean): AskPress[] {
   return off ? [{ press: 'plg.toPlugins', label: `${nameOf(off)} is off: see Plugins`, icon: 'plug', args: { plugin: off }, disabled: lost }] : [];
 }
 
-function ofAsk(s: Snapshot, page: Page, item: AskItem & { ask: PlanAsk }, flight: string): StageStep {
+function ofAsk(s: Snapshot, page: Page, item: { ask: PlanAsk }, flight: string): StageStep {
   const { ask } = item, row = rowOf(s, ask), map = (act: ActivityId | null) => (act ? page.acts?.[act] : undefined), mine = byItself(s, ask), st = stepOfAsk(s, ask.id, row.stop === 'book'), soon = begins(s, ask, st, mine), kind = st && kindOf(st), again = kind === 'again';
   const look = soon || again ? 'work' as const : lookOf(s, ask, map(row.act)), works = look === 'work', c: AskCase = { s, ask, flight, lost: page.lost, works };
   const { filled: main = null, ways, copies = [] } = row.presses(c), own = ways.filter((w): w is AskPress => !!w), quiet = ask.countdown ? own[0] : null, rest = waysOut(c, st, main, own.filter((w) => w !== quiet)), at = ask.activity?.at ?? null;
@@ -234,8 +235,14 @@ const once = (step: StageStep): StageStep => {
 export function stepOf(s: Snapshot, page: Page): StageStep | null {
   const flight = live.flightId(s);
   if (!flight || live.interruption(s) || live.status(s) !== 'open') return null;
+  // A countdown goes on beside it, and can be stopped.
+  const booking = standingStep(s, page, flight);
+  if (booking) {
+    const also = [ofTracker(s, page), ...(live.asks(s) ?? []).filter((a) => a.countdown && a.state === 'current').map((ask) => ofAsk(s, page, { ask }, flight))].filter((x) => x !== null);
+    return { ...booking, ...(also.length > 0 && { also }) };
+  }
   const sim = page.later === flight ? null : simAsk(s), item = askQueue(s, sim, page.front ?? null).current, before = screenStage(s) === 'prepare';
-  const asked = item ? (item.ask ? aboutApps(s, page, item.ask, ofAsk(s, page, item as AskItem & { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;
+  const asked = item ? (item.ask ? aboutApps(s, page, item.ask, ofAsk(s, page, item as { ask: PlanAsk }, flight)) : ofSim(item, flight)) : null;
   const run = ofRun(s, page, flight, !!asked, !!item && isStart(item), !before), plain = asked || run || !before ? null : unasked(s, page, flight);
   const tracker = ofTracker(s, page), differs = before ? ofDifference(s, page, flight) : null;
   // With no press of its own the difference stands after the ask, whose presses are the way on.

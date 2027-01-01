@@ -26,12 +26,13 @@ public sealed partial class SessionWorker
     {
         if (_plans is not { Lists: { } lists } plans) return;
         // The view is read on the channel, so an older one never follows a newer one.
-        lists.Changed = () => _work.Writer.TryWrite((s, _) =>
+        lists.Changed = () => _work.Writer.TryWrite((s, now) =>
         {
+            StandingJobs(s, now);
             var view = lists.View;
             JumpseatRead(s, view);
             s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
-            if (view is { At: ListsAt.Ready, ReadAt: { } at } && lists.Began != _flightsRead && ReadsAirline)
+            if (view is { At: ListsAt.Ready, ReadAt: { } at } && _standing is null && lists.Began != _flightsRead && ReadsAirline)
             {
                 (_flightsRead, _eventsDue) = (lists.Began, true);
                 if (view.From is { } icao && SiteOf(PilotsAirline) is { } airline) AirportSeen(s, icao, airline.Host, at);
@@ -63,14 +64,15 @@ public sealed partial class SessionWorker
     private BookingSite? AirlineToRead() => SiteOf(PilotsAirline) is { } airline ? BookingSite.For(airline, PilotsAirline) : null;
 
     /// <param name="forLook">The look a press on Dispatch began: the one reading that needs no switch.</param>
+    /// <param name="standing">One of the two looks at the booking while its flight is open: only the one that is due passes.</param>
     /// <summary>Reading is refused with the switch off, while a flight or the airline's window is open, and while wayPoint jumpseats.</summary>
-    private ListsResult MayRead(FlightSession session, out BookingSite site, bool forLook = false)
+    private ListsResult MayRead(FlightSession session, out BookingSite site, bool forLook = false, bool standing = false)
     {
         site = null!;
         if (AirlineOff is not null) return ListsResult.NotInUse;
         if (_plans is not { Lists: not null } || !(ReadsAirline || forLook) || AirlineToRead() is not { } airline) return ListsResult.SetupNeeded;
         site = airline;
-        if (!session.CanStart) return ListsResult.FlightOpen;
+        if (!session.CanStart && !(standing && session.StandingDue() is not null)) return ListsResult.FlightOpen;
         if (_plans.Booking?.Busy == true) return ListsResult.WindowOpen;
         return Jumpseating ? ListsResult.Jumpseating : ListsResult.Ok;
     }
