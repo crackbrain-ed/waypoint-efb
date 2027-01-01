@@ -7352,9 +7352,10 @@
     {
      "end": "to",
      "icao": "XEXB",
-     "word": null,
-     "icon": null,
-     "age": "2 h 34 min old",
+     "word": "light rain showers",
+     "icon": "weather-rain",
+     "age": "08:50Z",
+     "ageSaid": "Old report of",
      "none": null,
      "forecast": null,
      "cells": [
@@ -7413,7 +7414,7 @@
        {
         "wire": "wx.source",
         "label": "Report of",
-        "text": "07:50Z, 2 h ago"
+        "text": "08:50Z, 1 h 34 min ago. wayPoint has found no newer one."
        },
        {
         "wire": "foot.wind",

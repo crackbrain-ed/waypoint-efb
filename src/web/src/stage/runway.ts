@@ -9,6 +9,7 @@ import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { ofPlan, planRow, row, type StageRow } from './more.ts';
 import { reading, type Page, type StageValue } from './values.ts';
+import { isOld } from './weather.ts';
 
 export type End = 'from' | 'to';
 export interface WindOf { fromDeg: number; kt: number; surface: boolean }
@@ -39,7 +40,8 @@ export function inUse(s: Snapshot, end: End): RunwayInUse {
   const used = usedAt(s, end);
   return used?.planned ? { runway: used.runway, from: 'used', note: '' } : runwayOf(airport(s, end), end === 'from', ofPlanAt(s, end));
 }
-export const reportAt = (s: Snapshot, end: End): AirportWeather['report'] => (end === 'from' ? live.weatherFrom(s) : live.weatherTo(s))?.report ?? null;
+/** An old report has its mark in the foot alone, so nothing else is told from it. */
+export const reportAt = (s: Snapshot, end: End): AirportWeather['report'] => { const w = end === 'from' ? live.weatherFrom(s) : live.weatherTo(s); return w && !isOld(w, live.now(s)) ? w.report : null; };
 
 /** The report's wind at the airport; without one the sim's at the aircraft, while it is read now. One from changing directions has none. */
 export function windAt(s: Snapshot, page: Page, end: End): WindOf | null {

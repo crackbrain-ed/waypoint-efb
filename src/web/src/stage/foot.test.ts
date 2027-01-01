@@ -12,6 +12,7 @@ import { factsOf, factsOfAll } from './facts.ts';
 import { footOf, type FootOptions } from './foot.ts';
 import { endsOf } from './light.ts';
 import { stageModel, type StageModel } from './model.ts';
+import { watched } from './was.ts';
 
 Object.assign(globalThis, { __TABLET__: false });
 type Built = Extract<StageModel, { built: true }>;
@@ -132,11 +133,29 @@ test('risk 3: the letter is there for the ATIS of the network alone, and is new 
   assert.equal(cell(s(), 'atis', 1, { lost: true })?.text, undefined);
 });
 
-test('an old report has its age, no forecast and no letter, and the clocks stay', () => {
-  const s = load('vatsim-cruise');
-  arrivalOf(s).at = '2026-01-10T07:50:00Z';
-  const [, to] = both(s);
-  assert.deepEqual([to.age, to.forecast, to.cells.some((c) => c.then || c.mark), to.times.zulu], ['2 h 34 min old', null, false, '10:42Z']);
+test('an old report keeps its words and values with its own time; no forecast, no letter, nothing of the sim, and the clocks stay', () => {
+  const differs = { windFromDeg: 230, windKt: 20, qnhHpa: 1002 }, cells = (a: { cells: { key: string; text: string | null }[] }) => a.cells.filter((c) => !c.key.endsWith('.atis')).map((c) => c.text);
+  const [, fresh] = both(load('vatsim-cruise'));
+  for (const [old, at, list] of [[true, '2026-01-10T08:50:00Z', '08:50Z, 1 h 34 min ago. wayPoint has found no newer one.'], [true, '2026-01-10T10:20:00Z', '10:20Z, 4 min ago. wayPoint has found no newer one.'], [undefined, '2026-01-10T07:50:00Z', '07:50Z, 2 h 34 min ago. wayPoint has found no newer one.']] as const) {
+    const s = load('vatsim-cruise');
+    Object.assign(arrivalOf(s), { old, at, differs });
+    Object.assign(arrivalOf(s).report!, { noChange: true });
+    const [, to] = both(s);
+    assert.deepEqual([to.age, to.ageSaid, to.forecast, to.differs, to.picture, to.times.zulu], [`${at.slice(11, 16)}Z`, 'Old report of', null, null, {}, '10:42Z']);
+    assert.ok(to.cells.every((c) => !c.then && !c.mark && !c.key.endsWith('.atis')));
+    assert.deepEqual([to.word, to.icon, cells(to)], [fresh.word, fresh.icon, cells(fresh)]);
+    assert.equal(to.list.rows.find((r) => r.label === 'Report of')!.text, list);
+    assert.ok(!/significant change/.test(JSON.stringify(to.list)), 'what it forecast is over');
+  }
+});
+
+test('an old report is used nowhere without its mark: no wind on the runway, no approach and no change of its pressure', () => {
+  const s = (old: boolean) => { const x = load('vatsim-ready'), w = x.flight!.weather!.departure!; Object.assign(w, { old, at: x.now }); x.values.windFrom = x.values.windSpeed = { value: null, state: 'unavailable', at: null, reason: 'simOff' }; return x; };
+  const runway = (x: Snapshot) => draw(x).m.values.find((v) => v.wire === 'std.rwy')!;
+  assert.ok(runway(s(false)).unit, 'the report of now has the wind on the runway');
+  assert.equal(runway(s(true)).unit, undefined);
+  assert.doesNotMatch(JSON.stringify(runway(s(true)).more), /Wind on the runway/);
+  assert.deepEqual([watched(s(false)).has('from.qnh'), watched(s(true)).has('from.qnh')], [true, false]);
 });
 
 test('the forecast stands beside the report where it is something else, and only at the arrival', () => {
@@ -210,6 +229,10 @@ test('wind shear stands first in the list, as a caution', () => {
   assert.deepEqual(to.list.rows[0], { wire: 'foot.said', label: 'Wind shear reported', text: 'runway 34', tag: 'caution', tone: 'caution', icon: 'wind' });
   assert.equal(to.list.rows.filter((r) => r.tone).length, 1);
   // It is on the page too, told in words or as it was sent, and only at the airport that has it.
+  const s = wholeReport(load('vatsim-cruise'));
+  arrivalOf(s).old = true;
+  const [, old] = both(s);
+  assert.deepEqual([old.caution, old.list.rows[0]], ['Wind shear reported: runway 34', { wire: 'foot.said', label: 'Wind shear reported', text: 'runway 34' }], 'an old one is no caution of now');
   for (const modes of [{}, { to: 'metar' as const }]) assert.deepEqual(both(wholeReport(load('vatsim-cruise')), { modes }).map((a) => a.caution), [undefined, 'Wind shear reported: runway 34']);
 });
 

@@ -204,6 +204,9 @@ public class AltimeterSessionTests
             _more = _signals.MoveNext();
         }
 
+        /// <summary>The second after which no report is read any more.</summary>
+        public int ReadUntil { get; init; } = int.MaxValue;
+
         public FlightSession Session => _drive.Session;
         public Snapshot Snapshot => Session.Snapshot(_now);
 
@@ -225,7 +228,7 @@ public class AltimeterSessionTests
                 var signal = _signals.Current;
                 _now = signal.At;
                 Session.Handle(signal);
-                if (_now - _read >= TimeSpan.FromMinutes(1) && Session.NetworkRequest() is { } ticket)
+                if (_now - _read >= TimeSpan.FromMinutes(1) && (_now - T0).TotalSeconds < ReadUntil && Session.NetworkRequest() is { } ticket)
                 {
                     Session.ApplyNetwork(ticket, new NetworkAnswer { Atis = new NetworkRead<AtisList>.Got(Plugins.VatsimPlugged.Atis(_atis), _now) }, _now);
                     _read = _now;
@@ -275,6 +278,17 @@ public class AltimeterSessionTests
         using var drive = new Flown(Set(1012, 1013.25, 1013.25)).To(2360);
         Assert.Null(Told(drive.Snapshot));
         Assert.Equal("Set QNH 1003. You are below the transition level.", Told(drive.To(2410).Snapshot)!.Body);
+    }
+
+    [Fact]
+    public void An_old_report_tells_no_wrong_setting_and_gives_the_brief_no_wind()
+    {
+        using var drive = new Flown(Set(1012, 1013.25, 1013.25)) { ReadUntil = 1200 }.To(2410);
+        var flight = drive.Snapshot.Flight!;
+        Assert.Equal((1003, true), (flight.Weather!.Arrival!.Report!.QnhHpa, flight.Weather.Arrival.Old));
+        Assert.Null(Told(drive.Snapshot));
+        Assert.Null(flight.Altimeter!.QnhHpa);
+        Assert.DoesNotContain(flight.Brief!.Lines, l => l.Id == "runway");
     }
 
     [Fact]

@@ -1,11 +1,12 @@
 // The list behind an airport's name: where its report is from and how old it is, all that the report says, in the sentences of today, and the
-// brief for that airport. Wind shear stands first, as a caution.
+// brief for that airport. Wind shear stands first, as a caution while the report is of now.
 import { briefBox } from '../brief.ts';
 import type { AirportWeather, BriefLine, Snapshot } from '../state.ts';
 import { weatherCard, type WeatherRow } from '../weatherWords.ts';
 import { formatAge, formatTime } from '../wire/format.ts';
 import { nameOf } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { sinceText } from './old.ts';
 import type { End } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { madeAt } from './weather.ts';
@@ -44,11 +45,11 @@ const said: Partial<Record<WeatherRow['key'], [wire: string, label: string]>> = 
 };
 /** What stands before a sentence with a colon is its label. */
 const split = (wire: string, text: string): Rows[number] => { const at = text.indexOf(': '); return { wire, label: text.slice(0, at), text: text.slice(at + 2) }; };
-/** Every sentence there is for a report, one row each. */
-function reportRows(w: AirportWeather): Rows {
+/** Every sentence there is for a report, one row each. An old one's forecast is left out. */
+function reportRows(w: AirportWeather, old: boolean): Rows {
   const { rows, more } = weatherCard(w, ['runway']);
   return [...rows, ...more].flatMap(({ key, text }): Rows => {
-    if (key === 'shear') return [];
+    if (key === 'shear' || (old && key === 'trend')) return [];
     if (key === 'temperature') return text.split(' · ').flatMap((t) => {
       const [, qnh] = /^QNH (.*)$/.exec(t) ?? [];
       // Without the inches it is the figure of the foot.
@@ -59,9 +60,9 @@ function reportRows(w: AirportWeather): Rows {
   });
 }
 export const shearOf = (w: AirportWeather): string | null => weatherCard(w, ['runway']).more.find((r) => r.key === 'shear')?.text ?? null;
-function shearRow(w: AirportWeather): Rows {
+function shearRow(w: AirportWeather, old: boolean): Rows {
   const text = shearOf(w);
-  return text ? [{ ...split('foot.said', text), tag: 'caution', tone: 'caution', icon: 'wind' }] : [];
+  return text ? [{ ...split('foot.said', text), ...(!old && { tag: 'caution', tone: 'caution', icon: 'wind' }) }] : [];
 }
 /** The part of the wind across the runway, as the core gives it: with its gusts and the side it comes from. */
 function acrossRow(w: AirportWeather): Rows {
@@ -81,21 +82,21 @@ function tells(text: string, forecast: string): boolean {
   return /(?:light |heavy )?rain|thunderstorms/.exec(said)?.[0] === what && !/\bnone\b/.test(said) && unsure === how.trim();
 }
 
-const sourceOf = (w: AirportWeather): string | null =>
-  (w.source === 'atis' ? `ATIS${w.letter ? ` ${w.letter}` : ''}${w.was ? `, was ${w.was}` : ''}` : w.source === 'sim' ? 'the sim, at your aircraft' : w.source ? nameOf(w.source) : null);
-export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | null, lost: boolean, forecast: string | null = null): AirportList {
-  const now = live.now(s), source = sourceOf(w), at = madeAt(w), brief = briefRows(s, end);
+const sourceOf = (w: AirportWeather, old: boolean): string | null =>
+  (w.source === 'atis' ? `ATIS${w.letter ? ` ${w.letter}` : ''}${w.was ? `, was ${w.was}` : ''}` : w.source === 'sim' ? old ? 'the sim' : 'the sim, at your aircraft' : w.source ? nameOf(w.source) : null);
+export function listOf(s: Snapshot, end: End, w: AirportWeather, name: string | null, lost: boolean, old: boolean, forecast: string | null = null): AirportList {
+  const now = live.now(s), source = sourceOf(w, old), at = madeAt(w), brief = briefRows(s, end);
   // The brief says both with more: when it comes, and on which runway. Only what it shows, and only the same.
   const forecastTold = forecast !== null && brief.some((r) => r.arrival && tells(`${r.label} ${r.text}`, forecast)), acrossTold = brief.some((r) => sameAcross(`${r.label} ${r.text}`, w));
   return {
     title: name ? `${w.icao}, ${name}` : w.icao,
     rows: [
-      ...shearRow(w),
+      ...shearRow(w, old),
       ...(w.report ? [] : [{ wire: 'more.why', label: 'No weather report', text: w.why ?? '' }]),
       ...(source ? [{ wire: 'wx.source', label: 'Weather read from', text: source }] : []),
-      ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: lost ? formatTime(at) : `${formatTime(at)}, ${formatAge(at, now)}` }] : []),
+      ...(source && at ? [{ wire: 'wx.source', label: w.at ? 'Report of' : 'Read', text: lost ? formatTime(at) : `${formatTime(at)}, ${old ? `${sinceText(at, now)} ago. wayPoint has found no newer one.` : formatAge(at, now)}` }] : []),
       ...(forecast && !forecastTold ? [{ wire: 'foot.then', label: 'At landing', text: forecast.replace(/^./, (c) => c.toUpperCase()) }] : []),
-      ...brief.map(({ arrival: _, ...r }) => r), ...reportRows(w), ...(acrossTold ? [] : acrossRow(w)),
+      ...brief.map(({ arrival: _, ...r }) => r), ...reportRows(w, old), ...(acrossTold ? [] : acrossRow(w)),
     ],
     ...(end === 'from' && ofpOf(s) && { ofp: ofpOf(s)! }),
   };

@@ -1849,15 +1849,19 @@ public sealed partial class FlightSession
         return new(stage, Since(_flight, stage), null);
     }
 
-    /// <summary>
-    /// Since when the aircraft is in this stage now. For level flight and the descent that is the top, the first time
-    /// only: after a step climb or a go-around it is the row's own time.
-    /// </summary>
+    /// <summary>Since when it is in this stage now: for the first level flight and descent the top, for a climb that went on its first row,
+    /// after a step climb or a go-around the row's own time.</summary>
     private DateTimeOffset? Since(StoredFlight flight, FlightStage stage)
     {
         var rows = flight.Stages;
         var index = rows.FindLastIndex(s => s.Stage == stage);
         if (index < 0) return null;
+        if (stage == FlightStage.Climb)
+        {
+            var standing = rows.Standing().ToList();
+            var last = standing.FindLastIndex(s => s.Stage == stage);
+            return standing[standing.FindLastIndex(last, s => s.Stage != stage) + 1].At;
+        }
         var earlier = stage switch { FlightStage.Cruise => FlightStage.Cruise, FlightStage.Descent => FlightStage.Approach, _ => (FlightStage?)null };
         if (earlier is null || rows.Take(index).Any(s => s.Stage == earlier)) return rows[index].At;
         return TopAt(flight, stage);
@@ -1920,8 +1924,8 @@ public sealed partial class FlightSession
         StageRow? before = null;
         foreach (var row in flight.Stages.Standing())
         {
-            // With the descent between them gone, it is one cruise.
-            var goesOn = row.Stage == FlightStage.Cruise && before?.Stage == FlightStage.Cruise;
+            // With the descent between them gone, it is one cruise or one climb.
+            var goesOn = row.Stage is FlightStage.Cruise or FlightStage.Climb && before?.Stage == row.Stage;
             before = row;
             if (goesOn) continue;
             if (row.Stage is not { } stage) continue;

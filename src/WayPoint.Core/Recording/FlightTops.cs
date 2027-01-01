@@ -47,7 +47,11 @@ public static class FlightTops
         var cruise = levels.LastOrDefault(l => l.Points[0].At < anchor
             && (l.Median >= highest - Rules.CruiseToClimbFt || l.Median >= below && l.Points[0].At < descent));
 
-        return (cruise is null ? null : TopOfClimb(levels, cruise, takeOff),
+        // The cruise at the planned level is told before its level is long enough to be found here.
+        var told = stages.FirstOrDefault(s => s is { Stage: FlightStage.Cruise, Basis: StageBasis.Observed } && (s.At ?? s.NoticedAt) >= takeOff);
+        var toldEarly = told is not null && !levels.Exists(l => l.Points[^1].At >= (told.At ?? told.NoticedAt));
+
+        return (toldEarly ? told!.At : cruise is null ? null : TopOfClimb(levels, cruise, takeOff),
             cruise is null ? null : TopOfDescent(stages, rows, cruise, anchor),
             levels.Where(l => l.Points[0].Pressure).Select(l => (double?)l.Median).Max());
     }

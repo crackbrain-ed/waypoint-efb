@@ -597,7 +597,7 @@
           "pitchDeg": {"value":2.5,"at":"2026-01-10T10:24:10+00:00"},
           "simTime": {"value":"2026-01-10T10:24:10+00:00","at":"2026-01-10T10:24:10+00:00"}
         },
-        "recorder": {"lastSavedAt":"2026-01-10T10:24:06+00:00"}
+        "recorder": {"lastSavedAt":"2026-01-10T10:24:09+00:00"}
       }
     },
     {
@@ -629,7 +629,7 @@
             "planFuelHereKg": 3900,
             "upcoming": [{"ident":"XEXB","distanceNm":6.4756641175222285,"minutes":2.028839924801305,"altitudeFt":null}]
           },
-          "weather": {"departure":{"readAt":"2026-01-10T10:42:00+00:00"},"arrival":{"readAt":"2026-01-10T10:42:00+00:00","atLanding":{"readAt":"2026-01-10T10:30:15+00:00"}}},
+          "weather": {"departure":{"readAt":"2026-01-10T10:42:00+00:00"},"arrival":{"readAt":"2026-01-10T10:42:00+00:00","atLanding":{"readAt":"2026-01-10T10:30:00+00:00"}}},
           "brief": {
             "kind": "arrival",
             "lines": [
