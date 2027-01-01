@@ -6,7 +6,7 @@ It is for people who fly for a virtual airline on vAMSYS, on VATSIM or offline. 
 
 - Before the flight: booking, plan, filing, apps in order. The pilot chooses in Flows which steps wayPoint does.
 - In the air: the frequency to call and who is likely next, runway, weather, turbulence, top of descent. Step away takes the pilot off VATSIM in cruise and calls them back.
-- After landing: G, landing rate, a debrief with one thing to try, and a logbook that compares each flight with what is usual for the pilot (start of descent, touchdown place, crosswind). On an airline flight it completes the flight in Pegasus and sends the report.
+- After landing: G, landing rate, a debrief with one thing to try, and a logbook that compares each flight with what is usual for the pilot (start of descent, touchdown place, crosswind). On an airline flight it completes the flight in Pegasus and sends the report. If the flight ended somewhere else than planned, it asks first.
 - Where: a window on the PC, a phone or tablet on the same Wi-Fi, the tablet and the toolbar inside MSFS 2024.
 - Works with vAMSYS, SimBrief, VATSIM, vPilot, Pegasus, Active Sky, GSX and Any2GSX. Other apps can be added.
 - It never writes into the aircraft or the running sim. There is no account and no tracking.
