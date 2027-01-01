@@ -435,9 +435,13 @@ public sealed class StageDetector
     }
 
     /// <summary>From this altitude up a level counts as cruise.</summary>
-    private double CruiseFrom()
+    /// <param name="plannedFt">Null without a plan, or when the aircraft can't be placed on its route.</param>
+    private double CruiseFrom(double? plannedFt)
     {
         var highest = _s.Highest!.Value;
+        // A climb may pass its planned level and come back to it. Far above that level the plan says nothing about this flight.
+        if (_s is { Stage: FlightStage.Climb, Top: null } && plannedFt is { } planned && planned < highest && highest - planned <= _rules.StepClimbFt)
+            highest = Math.Max(planned, highest - _rules.CruiseBandFt - _rules.DescentDropFt);
         // A climb far above the last level held says that this level was not the cruise.
         if (_s.Top is not { } top || highest - top > _rules.StepClimbFt) return highest - _rules.CruiseBandFt;
         return Math.Max(Math.Min(_s.Below ?? top, top - _rules.CruiseBandFt), highest - _rules.StepClimbFt);
@@ -479,7 +483,7 @@ public sealed class StageDetector
         _s.Lowest = Math.Min(_s.Lowest ?? feet, feet);
 
         var held = _s.Level.Average(p => p.Feet);
-        var cruiseFrom = CruiseFrom();
+        var cruiseFrom = CruiseFrom(ahead is null ? null : plannedFt);
         // One level is held some feet higher or lower the next time.
         var inBand = held >= cruiseFrom - _rules.LevelRangeFt / 2;
         var far = ahead is null || (ahead.TopOfDescentAhead && ahead.ToGoNm > _rules.FarNmPer1000Ft * feet / 1000);
