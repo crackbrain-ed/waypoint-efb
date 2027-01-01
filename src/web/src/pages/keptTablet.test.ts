@@ -177,17 +177,27 @@ test('risk 2: with another aircraft the old one is gone at once, and its late dr
   assert.deepEqual([outline(page), asked], [first('a388'), ['a319', 'b752', 'a388']]);
 });
 
-test('risk 2: the wallpaper never keeps the aircraft of before', async () => {
-  const { gets, come } = drawings(), { shippedWallpapers } = await source('/src/wallpapers.ts') as typeof import('../wallpapers.ts'), { src } = shippedWallpapers.find((w) => w.id === 'dusk-city')!;
-  const shown = (type: string) => ({ ...flying(type), wallpaper: { id: 'dusk-city', own: false, strength: 45, tint: 'theme', showAircraft: true } }) as Snapshot;
-  const scene = () => new Response(readFileSync(new URL('../../../../design-system/wallpapers/dusk-city.svg', import.meta.url)));
-  lit({ 'dusk-city': [[4, 4, 4]] });
-  const { page } = await open({}, shown('DH8D'), new Proxy(gets, { get: (from, url) => (url === src ? scene : Reflect.get(from, url)) })), picture = () => page.find('.wl-sky-ground__picture').getAttribute('src')!;
+test('risks 2 and 5: the wallpaper never keeps the aircraft of before, shows as much all the way, and has the next one once the core is back', async () => {
+  const { gets, come } = drawings(), { shippedWallpapers } = await source('/src/wallpapers.ts') as typeof import('../wallpapers.ts'), { src } = shippedWallpapers.find((w) => w.id === 'winter-dawn')!;
+  const shown = (type: string) => ({ ...flying(type), wallpaper: { id: 'winter-dawn', own: false, strength: 45, tint: 'theme', showAircraft: true } }) as Snapshot;
+  const scene = () => new Response(readFileSync(new URL('../../../../design-system/wallpapers/winter-dawn.svg', import.meta.url)));
+  // All pictures are as dark.
+  lit({ '': [[4, 4, 4]] });
+  const { page } = await open({}, shown('DH8D'), new Proxy(gets, { get: (from, url) => (url === src ? scene : Reflect.get(from, url)) })), picture = () => page.find('.wl-sky-ground__picture').getAttribute('src')!, veil = () => page.find<HTMLElement>('.wl-sky-ground').style.getPropertyValue('--wl-sky-ground-veil');
   await come('dh8d');
   await until(() => picture().startsWith('data:'));
+  const much = veil();
   act(() => page.update(shown('CRJ9')));
+  assert.equal(veil(), much);
   await tick();
+  assert.equal(veil(), much);
   assert.equal(picture(), src, 'the scene alone while the next one is on its way');
   await come('crj9', new Response('', { status: 404 }));
-  assert.equal(picture(), src, 'and where it does not come');
+  assert.deepEqual([picture(), veil()], [src, much], 'and where it does not come');
+  act(() => page.update(shown('CRJ9'), true));
+  await come('crj9', new Response('', { status: 503 }));
+  act(() => page.update(shown('CRJ9'), false));
+  await come('crj9');
+  await until(() => picture().startsWith('data:'));
+  assert.equal(veil(), much);
 });

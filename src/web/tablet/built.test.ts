@@ -112,6 +112,7 @@ refused.push(
   ['the tablet\'s version without a scene', (b) => rmSync(join(b.tablet, hashed(scenes[0]))), /the scenes of the wallpapers: every file once/],
   ['a scene with one byte changed', (b) => oneByte(join(b.tablet, hashed(scenes[1]))), new RegExp(`${hashed(scenes[1])} as it is in the repository`)],
   ['a script that asks for no file of a scene', (b) => writeFileSync(join(b.tablet, 'index-1.js'), ''), /the script asks for a20n-/],
+  ['a script that asks for the drawings of the aircraft alone', (b) => writeFileSync(join(b.tablet, 'index-1.js'), JSON.stringify([...drawings.map((f) => `/tablet/assets/${hashed(f)}`), 'wl-in'])), /the script asks for above-the-clouds/],
   ['a script that draws its buttons without buttons.mjs', (b) => writeFileSync(join(b.tablet, 'index-1.js'), asks.replace('wl-in', '')), /every button is drawn through buttons\.mjs/],
   ['a font file outside the PC\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.pc, '../B612-Bold.ttf')), /the typeface in the PC's page: its three files and no other/],
   ['a font file outside the tablet\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.tablet, '../B612-Bold.ttf')), /every font file lies beside the styles/],

@@ -52,7 +52,7 @@ export function useEnds(id: string | null, src: string | undefined): Ends | null
 /** A picture whose light is not known, or not yet: it may have black and white anywhere. */
 const UNREAD = { cols: 1, rows: 1, side: 1, wide: 1, high: 1, least: [0, 0, 0], most: [255, 255, 255] };
 /** The scene with the booked aircraft in it, once it is made and its light is read: until then what was drawn before stays, with its own light. The scene alone where it can't be made. `waits`: the first one is on its way, and the scene alone was not to be seen before. */
-function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): { scene: { key: string; url: string; ends: Ends | null } | null; waits: boolean } {
+function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>, lost: boolean): { scene: { key: string; url: string; ends: Ends | null } | null; waits: boolean } {
   const [made, setMade] = useState<{ of: string; code: string; key: string; url: string; ends: Ends | null } | null>(null), [without, setWithout] = useState<string | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
   useEffect(() => {
     if (id === null || code === null) { setWithout(id); return setMade(null); }
@@ -64,16 +64,17 @@ function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): 
       setWithout(next ? null : id);
     }).catch(() => { if (!gone) setWithout(id); });
     return () => { gone = true; };
-  }, [id, code, phase]);
+    // What did not come is asked for again once the core answers again.
+  }, [id, code, phase, lost]);
   // In the tablet the next aircraft comes out of a file, which can be late or missing: the one before never stands in for it.
   const scene = code !== null && made?.of === id && (!__TABLET__ || made.code === code) ? made : null;
-  return { scene, waits: code !== null && !scene && without !== id };
+  return { scene, waits: code !== null && !scene && without !== id && made?.of !== id };
 }
 
-export function Behind({ told, pictures, children }: { told: Told; pictures: Pictures; children: ReactNode }) {
+export function Behind({ told, lost, pictures, children }: { told: Told; lost: boolean; pictures: Pictures; children: ReactNode }) {
   const now = behindOf(told), theme = useTheme(), [draft, setDraft] = useState<Draft>({}), { thumb, ownUrl } = pictures;
   const id = now?.shown.id ?? null, own = !!now?.shown.own, plain = id === null ? undefined : own ? ownUrl : shippedSrc(id);
-  const { scene, waits } = useScene(own ? null : id, aircraftFor(now?.shown, told, false)), src = scene?.url ?? plain;
+  const { scene, waits } = useScene(own ? null : id, aircraftFor(now?.shown, told, false), lost), src = scene?.url ?? plain;
   // The tablet reads the scene from its file first, and its light would come between: how much shows would change twice as the page opens.
   const alone = useEnds(id, plain), ends = scene ? scene.ends : __TABLET__ && waits ? null : alone, tint = tintOf(now?.shown.tint, theme);
   const limit = useMemo(() => showLimit(ends, theme, tint), [ends, theme, tint?.join()]), light = useMemo(() => (id === null ? null : { id, ends }), [id, ends]);
