@@ -183,6 +183,12 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
         get { lock (_gate) return _running is not null; }
     }
 
+    /// <summary>The reading under way has the airline's window: one that asks by calls has none to free.</summary>
+    public bool HasWindow
+    {
+        get { lock (_gate) return _running?.Steps is not null; }
+    }
+
     public AirlineEventsView View
     {
         // The network's names are asked for each time: while it can't say them, nothing is said of it.
