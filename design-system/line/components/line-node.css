@@ -1,8 +1,7 @@
-/* LineNode: A stop on the line, with sign, name and time. */
 @layer wl-components {
   .wl-line-node__mark { fill: var(--wl-color-ground); stroke: var(--wl-color-edge); stroke-width: var(--wl-size-stroke); }
   .wl-line-node__sign { color: var(--wl-color-muted); }
-  .wl-line-node__beside { color: var(--wl-color-text); }
+  .wl-line-node__beside, .wl-line-node[data-state="turn"] .wl-line-node__sign { color: var(--wl-color-text); }
   .wl-line-node__word { fill: var(--wl-color-text); text-anchor: middle; }
   .wl-line-node__time { fill: var(--wl-color-muted); text-anchor: middle; }
   .wl-line-node[data-state="done"] .wl-line-node__mark { fill: var(--wl-color-accent); stroke: var(--wl-color-accent); }
@@ -15,7 +14,6 @@
   [data-wl-motion="still"] .wl-line-node[data-state="working"] .wl-line-node__ring { display: inline; }
   .wl-line-node[data-state="turn"] .wl-line-node__mark { stroke: var(--wl-color-inverse); stroke-width: var(--wl-size-line); }
   .wl-line-node[data-yours] .wl-line-node__mark { stroke-dasharray: 2 4; }
-  .wl-line-node[data-state="turn"] .wl-line-node__sign { color: var(--wl-color-text); }
   .wl-line-node[data-state="failed"] .wl-line-node__mark { stroke: var(--wl-color-danger); stroke-dasharray: 5 3; }
   .wl-line-node[data-state="failed"] .wl-line-node__sign { color: var(--wl-color-danger); }
   .wl-line-node[data-state="failed"] .wl-line-node__time { fill: var(--wl-color-danger); }

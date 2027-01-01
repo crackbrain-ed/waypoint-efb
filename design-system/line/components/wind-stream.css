@@ -1,4 +1,3 @@
-/* WindStream: The wind along a way flown, as a band and what runs in it. */
 @layer wl-components {
   .wl-wind-stream__band { fill: var(--wl-color-chart); fill-opacity: .2; }
   .wl-wind-stream__streak { fill: var(--wl-color-text); fill-opacity: .9; }

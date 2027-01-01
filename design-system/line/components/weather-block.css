@@ -1,4 +1,3 @@
-/* WeatherBlock: One airport's weather, time, runway and ATIS. */
 @layer wl-components {
   /* Its middle is the airport's axis: as far from its inner edge as from the page's. Every row has its height, with words in it or without. */
   .wl-weather-block { --wl-weather-block-row: var(--wl-space-6); position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; width: calc((var(--wl-size-axis) - var(--wl-space-page)) * 2); min-width: 0; max-width: 100%; font: var(--wl-type-label); }
@@ -12,7 +11,7 @@
   .wl-weather-block__title { min-width: 0; font: var(--wl-type-control-strong); }
   .wl-weather-block__name[data-long="true"] { display: block; overflow-wrap: break-word; }
   /* The whole height a finger needs, without moving the lines under it. */
-  .wl-weather-block__open { display: flex; align-items: center; gap: var(--wl-space-1); margin: calc(var(--wl-space-3) * -1) 0; padding: var(--wl-space-3) 0; color: inherit; font: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+  .wl-weather-block__open { display: flex; align-items: center; gap: var(--wl-space-1); margin: calc(var(--wl-space-3) * -1) 0; padding: var(--wl-space-3) 0; text-align: left; }
   /* Under an event the press on the name reaches down instead of up: each of the two has its whole height. */
   .wl-weather-block__event + .wl-weather-block__head .wl-weather-block__open { margin: 0 0 calc(var(--wl-space-6) * -1); padding: 0 0 var(--wl-space-6); }
   .wl-weather-block__open:hover { color: var(--wl-color-accent); }
@@ -27,7 +26,6 @@
   /* With "about" before them, the note seldom needs a second line. */
   .wl-weather-block__clocks[data-about="true"] { gap: var(--wl-space-1); }
   .wl-weather-block__time { font: var(--wl-type-lead-strong); }
-  .wl-weather-block__word, .wl-weather-block__then, .wl-weather-block__source, .wl-weather-block__none { color: var(--wl-color-muted); }
   .wl-weather-block__cell { display: inline-flex; align-items: center; gap: var(--wl-space-1); min-width: 0; max-width: 100%; min-height: var(--wl-weather-block-row); vertical-align: top; }
   .wl-weather-block__cell:not(:last-child) { margin-right: var(--wl-space-4); }
   /* The second value of a row begins at the same place at both airports. */
@@ -36,14 +34,13 @@
   .wl-weather-block__was { position: absolute; right: 0; color: var(--wl-color-accent); font: var(--wl-type-small); }
   .wl-weather-block__sign { flex: none; color: var(--wl-color-muted); }
   .wl-weather-block__row > .wl-weather-block__sign { display: flex; }
-  .wl-weather-block[data-old="true"] :is(.wl-weather-block__caution, .wl-weather-block__now, .wl-weather-block__cell, .wl-weather-block__metar) { color: var(--wl-color-muted); }
+  .wl-weather-block__word, .wl-weather-block__then, .wl-weather-block__source, .wl-weather-block__none, .wl-weather-block[data-old="true"] :is(.wl-weather-block__caution, .wl-weather-block__now, .wl-weather-block__cell, .wl-weather-block__metar) { color: var(--wl-color-muted); }
   .wl-weather-block__caution { color: var(--wl-color-caution); }
   .wl-weather-block__caution .wl-weather-block__sign { color: inherit; }
   .wl-weather-block__differs { min-height: var(--wl-weather-block-row); }
   /* As it was sent it has the place of the rows it stands for: a switch moves nothing. */
   .wl-weather-block__metar { min-height: calc(var(--wl-weather-block-row) * 4); padding-top: var(--wl-space-1); font: var(--wl-type-code); overflow-wrap: anywhere; }
-  @media (max-width: 1160px) { .wl-weather-block[data-room] { margin-bottom: calc((var(--wl-space-3) + var(--wl-space-1) / 2) * -1); } }
   /* Under three questions the page has no room to keep free. */
   .wl-weather-block[data-room="none"] { padding-top: 0; }
-  @media (max-width: 1160px) { .wl-weather-block { --wl-weather-block-row: var(--wl-space-5); } }
+  @media (max-width: 1160px) { .wl-weather-block { --wl-weather-block-row: var(--wl-space-5); } .wl-weather-block[data-room] { margin-bottom: calc((var(--wl-space-3) + var(--wl-space-1) / 2) * -1); } }
 }

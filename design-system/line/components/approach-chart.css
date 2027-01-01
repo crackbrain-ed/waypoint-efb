@@ -1,4 +1,3 @@
-/* ApproachChart: Height and speed on one approach. */
 @layer wl-components {
   .wl-approach-chart__gate { stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-approach-chart__height { fill: none; stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }

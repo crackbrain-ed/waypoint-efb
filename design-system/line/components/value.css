@@ -1,4 +1,3 @@
-/* Value: A small figure with its label and unit. */
 @layer wl-components {
   .wl-value { position: relative; display: block; min-width: 0; max-width: 100%; white-space: nowrap; }
   /* All but the last line float: a float gives no baseline, so a row of values stands on their last lines. */
@@ -25,14 +24,13 @@
   /* A label that is a press by itself: the room of a finger lies over it, away from the figure. */
   .wl-value__label--press { position: relative; }
   .wl-value__label--press::after { content: ""; position: absolute; bottom: 0; left: calc(var(--wl-space-2) * -1); right: calc(var(--wl-space-2) * -1); height: var(--wl-size-hit); border-radius: var(--wl-radius-m); }
-  .wl-value__label--press:hover { color: var(--wl-color-accent); }
   .wl-value__drawn { min-width: 0; }
   .wl-value__unit { color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* What it was stands under it for a moment, in the air between the rows, or in the place of its second line: nothing moves. */
   .wl-value__was { position: absolute; left: 0; top: calc(100% - var(--wl-space-1)); color: var(--wl-color-accent); }
   .wl-value__before { display: block; font: var(--wl-type-small); }
   .wl-value--under .wl-value__was { top: auto; bottom: 0; }
-  .wl-value--was .wl-value__under, .wl-value--was .wl-value__low { visibility: hidden; }
+  .wl-value--was :is(.wl-value__under, .wl-value__low) { visibility: hidden; }
   .wl-value__sign { display: block; clear: left; color: var(--wl-color-muted); font: var(--wl-type-body); }
   /* It stands as high as a figure, so its label stays in line with the others. */
   .wl-value:not(.wl-value--call) > .wl-value__sign::before { content: ""; font: var(--wl-type-value); }
@@ -44,14 +42,13 @@
   @media not (max-width: 1160px) { .wl-value--call .wl-value__figure { max-width: none; justify-content: flex-end; } }
   .wl-value--more { min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); }
   .wl-value--more::after { content: ""; position: absolute; inset: calc(var(--wl-space-1) * -1) calc(var(--wl-space-2) * -1); border-radius: var(--wl-radius-m); }
-  .wl-value--more:hover .wl-value__figure { color: var(--wl-color-accent); }
+  .wl-value__label--press:hover, .wl-value--more:hover .wl-value__figure { color: var(--wl-color-accent); }
   @media (max-width: 1160px) { .wl-value__figure { gap: var(--wl-space-1); } }
   /* On a phone "Level", a caution and the arrow down stand whole beside two other values. */
   @media (max-width: 700px) {
     .wl-value__unit { font: var(--wl-type-small); }
     /* A figure is never cut: its unit, or what stands under it, goes on in a second line. */
-    .wl-value__unit, .wl-value__under { white-space: normal; }
-    .wl-value[data-whole] :is(.wl-value__name, .wl-value__sign) { white-space: normal; }
+    .wl-value__unit, .wl-value__under, .wl-value[data-whole] :is(.wl-value__name, .wl-value__sign) { white-space: normal; }
     .wl-value__unit, .wl-value__under .wl-value__name { overflow: visible; }
     .wl-value__tag { margin-left: calc(var(--wl-size-stroke) * -1); }
     .wl-value__opens { margin: 0 calc(var(--wl-space-2) * -1) 0 calc(var(--wl-space-1) * -1 - var(--wl-size-stroke)); }

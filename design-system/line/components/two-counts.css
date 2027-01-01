@@ -1,4 +1,3 @@
-/* TwoCounts: Groups side by side, each as a count and a bar. */
 @layer wl-components {
   .wl-two-counts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wl-space-1) var(--wl-space-5); padding-top: var(--wl-space-2); }
   .wl-two-counts::after { content: ""; grid-column: 1 / -1; height: var(--wl-size-hair); margin-top: var(--wl-space-1); background: var(--wl-behind-rule, var(--wl-color-rule)); }

@@ -1,4 +1,3 @@
-/* AtcLanes: Where ATC was online along each flight. */
 @layer wl-components {
   .wl-atc-lanes__online { fill: var(--wl-color-chart); }
   .wl-atc-lanes__none { stroke: var(--wl-color-muted); stroke-width: var(--wl-size-stroke); stroke-dasharray: 2 5; }

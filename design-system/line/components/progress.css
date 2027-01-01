@@ -1,4 +1,3 @@
-/* Progress: How much is done and how much is to go. */
 @layer wl-components {
   .wl-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wl-space-1) var(--wl-space-4); }
   .wl-progress__left { color: var(--wl-color-muted); }
