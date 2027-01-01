@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace WayPoint.Core.Updates;
 
 /// <summary>Puts in a newer wayPoint. The app's own reads GitHub releases through Velopack; tests use a fake. Called only after the pilot's press.</summary>
@@ -178,7 +176,7 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
                     return;
                 }
                 // A newer one may be out since latest.json was read, and what is named is what is put in.
-                if (LatestFile.Parse(JsonSerializer.SerializeToUtf8Bytes(new { version = package })) is { } found)
+                if (ProgramBuild.OfPackage(package) is { } found)
                     Change(v => Named(v, _found = found));
                 var told = View;
                 log($"Updates: fetching version {told.Version} build {told.Build}.");
