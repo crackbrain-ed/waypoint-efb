@@ -1,5 +1,6 @@
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Booking;
+using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -1377,6 +1378,46 @@ public sealed class BookingRestartTests : IDisposable
         Assert.DoesNotContain(_store.LoadEvents(id), e => e.Kind == EventKind.Interrupted);
     }
 
+    /// <summary>Booked by hand: what is there counts only as this flight's, and never while a press may have booked.</summary>
+    [Theory]
+    [InlineData("its", true, null)]
+    [InlineData("open before Dispatch", false, ListsAt.Ready)]
+    [InlineData("nobody named", false, ListsAt.Unreadable)]
+    [InlineData("no number", false, ListsAt.Unreadable)]
+    [InlineData("no airports", false, ListsAt.Unreadable)]
+    public void Risk_1_a_booking_found_on_the_way_back_has_to_be_this_flight_s(string what, bool booked, ListsAt? why)
+    {
+        _setup = _setup with { BookForMe = false };
+        Reopen();
+        var id = Start();
+        _session.BackCounts = true;
+        Assert.True(_session.CameBack(id));
+        Assert.True(_session.StandingBegins(_session.StandingDue()!.Value, At(5)));
+        Assert.Equal(booked, _session.BackRead(id, new(ListsAt.Ready, Whole: true, SamePilot: what != "nobody named",
+            Open: what == "no airports" ? new(null, null, null, null) : new("XEXA", "XEXB", null, null), Number: what == "no number" ? null : "AB12")
+            { Before = what == "open before Dispatch", PilotUnread = what == "nobody named" }, At(6)));
+        Assert.Equal((booked ? null : new BackView(false, null, why, true), booked), (Ask().Back, _store.Load(id)!.State.Booking is { Known: true }));
+        Assert.Equal(booked ? null : "Open vAMSYS", Ask().Open);
+    }
+
+    [Theory]
+    [InlineData("pressed")]
+    [InlineData("pressed, after a restart")]
+    [InlineData("said")]
+    public void Risk_3_while_a_press_may_have_booked_or_the_pilot_said_so_a_return_looks_at_nothing(string what)
+    {
+        var id = Start();
+        if (what == "said") _session.SaidBooked(id, () => { }, At(2));
+        else Assert.True(Press(id, 2));
+        if (what == "pressed, after a restart") Reopen();
+        _session.BackCounts = true;
+        foreach (var at in new[] { BookingAt.Pressed, BookingAt.CantTell, BookingAt.Closed })
+        {
+            _session.Booking(id, new(at), At(3));
+            Assert.Equal((false, null), (_session.CameBack(id), _session.StandingDue()));
+        }
+    }
+
     [Fact]
     public void A_booking_the_pilot_made_is_kept_over_a_restart()
     {
@@ -1385,7 +1426,7 @@ public sealed class BookingRestartTests : IDisposable
         Reopen();
         Assert.Equal(id, Flight()!.Id);
         Assert.Equal("AB12", _store.Load(id)!.State.Booking!.Number);
-        Assert.Equal("Booked, but the plan is not in SimBrief yet. Press I've booked it in a moment.", Ask().Line);
+        Assert.Equal("Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS, then press Read plan again.", Ask().Line);
         Assert.False(Press(id, 10));
     }
 

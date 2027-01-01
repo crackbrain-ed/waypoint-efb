@@ -31,6 +31,7 @@
   "POST /api/flights/{id}/asks/{ask}/skip",
   "POST /api/flights/{id}/away/{press}",
   "POST /api/flights/{id}/booking/again",
+  "POST /api/flights/{id}/booking/back (this PC only)",
   "POST /api/flights/{id}/booking/fly",
   "POST /api/flights/{id}/booking/none",
   "POST /api/flights/{id}/booking/retry",

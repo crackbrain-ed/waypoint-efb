@@ -416,6 +416,8 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/booking/again", async (string id) => Answer(await worker.BookAgainAsync(id))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/booking/fly", async (string id, HttpRequest request) =>
             await Body<ShownBookingBody>(request) is { } shown ? Answer(await worker.FlyChangedAsync(id, shown.From, shown.To)) : BadRequest()).WithMetadata(new OpensWindow());
+        // Only the PC's own page comes back from a page that was opened on the PC.
+        PcOnlyRoute(app.MapPost("/api/flights/{id}/booking/back", async (string id) => Answer(await worker.CameBackAsync(id))).WithMetadata(new OpensWindow()), "wayPoint looks for it on the PC.");
         app.MapPost("/api/flights/{id}/booking/without", async (string id) => Answer(await worker.GoOnUnbookedAsync(id)));
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
             Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true))).WithMetadata(new OpensWindow());

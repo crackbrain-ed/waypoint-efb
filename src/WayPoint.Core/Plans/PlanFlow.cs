@@ -878,6 +878,7 @@ public sealed partial class PlanFlow
                     : Handling is { On: true } shown && AskIds.Tracker(id) && shown.Of(id) is { Hidden: true } ? $"Open {TheTracker}" : null,
                 MayBeBooked = id == AskId.MakePlan && _airline && ask.Open && MayBeBooked,
                 OpenPress = id == AskId.MakePlan && _airline && ask.Open ? OpenPressShown : null,
+                Back = id == AskId.MakePlan && ask.Open && Back is { } back ? back with { ByHand = SaysHow } : null,
                 CanRetry = ask.Open && (id == AskId.MakePlan && _airline && MayRetry || id == AskId.SubmitFiling && FilingLimited),
                 MayBeFiled = id == AskId.SubmitFiling && ask.Open && MayBeFiled,
                 Reads = id == AskId.MakePlan && _airline && ask.Open && BookedNoPlan,

@@ -43,6 +43,12 @@ public sealed record PlanReadView(string State, string? Message, DateTimeOffset?
     public PlanStatusView? Status { get; init; }
 }
 
+/// <summary>On the booking ask, where a return to wayPoint looks for the booking.</summary>
+/// <param name="Since">While it looks: since when.</param>
+/// <param name="Why">What the latest look said: Ready, no booking for this flight; None, the site is at another airline; else why it was not read. Null: nothing yet.</param>
+/// <param name="ByHand">The pilot books there, and the words say how.</param>
+public sealed record BackView(bool Looks, DateTimeOffset? Since, Booking.Lists.ListsAt? Why, bool ByHand);
+
 /// <param name="Id">What <see cref="AskIds.Shown"/> gives for the ask.</param>
 /// <param name="State">current, waiting, seen, done or skipped.</param>
 /// <param name="Kind">seen: wayPoint closes it. done: the pilot does.</param>
@@ -65,6 +71,8 @@ public sealed record AskView(
     /// <summary>On the booking ask: a press may have booked and has no answer, so wayPoint only looks.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OpenPressView? OpenPress { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BackView? Back { get; init; }
     /// <summary>On the filing ask: the plan may be filed already, so nothing offers to file it again. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool MayBeFiled { get; init; }
