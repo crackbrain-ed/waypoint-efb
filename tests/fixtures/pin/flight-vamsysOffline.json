@@ -66,7 +66,6 @@
             "blockFuelKg": 6500,
             "takeoffFuelKg": 6300,
             "landingFuelKg": 3400,
-            "tripFuelKg": 2900,
             "paxCount": 120,
             "converted": false,
             "times": {
@@ -87,6 +86,7 @@
               {"ident":"XAAAE","lat":-35,"lon":-21.7,"altitudeFt":9000,"minutesFromTakeOff":27.5},
               {"ident":"XAAAF","lat":-35,"lon":-21.15,"altitudeFt":3500,"minutesFromTakeOff":32.5}
             ],
+            "tripFuelKg": 2900,
             "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
             "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf",
             "originRunway": "16",
@@ -519,8 +519,8 @@
           "place": {
             "next": {"ident":"TOC","distanceNm":25.51116022390896,"minutes":5.530337134853937},
             "toGoNm": 161.00808334116914,
-            "toGoMinutes": 28.280337134853937,
-            "landingAbout": "2026-01-10T10:43:16.820228+00:00",
+            "toGoMinutes": 30.15522451284024,
+            "landingAbout": "2026-01-10T10:45:09.3134707+00:00",
             "todNm": 83.54617134958343,
             "todMinutes": 13.780337134853937,
             "todAbout": "2026-01-10T10:28:46.820228+00:00",
@@ -583,8 +583,8 @@
           "place": {
             "next": {"ident":"XAAAC","distanceNm":1.7685715802936102,"minutes":0.25265308289908717},
             "toGoNm": 106.77253863057894,
-            "toGoMinutes": 18.432497013142154,
-            "landingAbout": "2026-01-10T10:42:35.9498207+00:00",
+            "toGoMinutes": 20.337032197597996,
+            "landingAbout": "2026-01-10T10:44:30.2219318+00:00",
             "todNm": 29.31062663899324,
             "todMinutes": 3.9324970131421537,
             "todAbout": "2026-01-10T10:28:05.9498207+00:00",
@@ -651,16 +651,16 @@
           ],
           "figures": {"distanceNm":191.85753629191476,"trackDeg":90.0025492285875,"approachLowestFt":2000},
           "place": {
-            "next": {"ident":"XEXB","distanceNm":6.4756641175222285,"minutes":2.028839924801305},
+            "next": {"ident":"XEXB","distanceNm":6.4756641175222285,"minutes":2.3051952926268795},
             "toGoNm": 6.4756641175222285,
-            "toGoMinutes": 2.028839924801305,
-            "landingAbout": "2026-01-10T10:44:21.7303954+00:00",
+            "toGoMinutes": 2.3051952926268795,
+            "landingAbout": "2026-01-10T10:44:38.3117175+00:00",
             "todNm": null,
             "todMinutes": null,
             "todAbout": null,
             "plannedLevelFt": null,
             "planFuelHereKg": 3900,
-            "upcoming": [{"ident":"XEXB","distanceNm":6.4756641175222285,"minutes":2.028839924801305,"altitudeFt":null}]
+            "upcoming": [{"ident":"XEXB","distanceNm":6.4756641175222285,"minutes":2.3051952926268795,"altitudeFt":null}]
           },
           "weather": {"departure":{"readAt":"2026-01-10T10:42:00+00:00"},"arrival":{"readAt":"2026-01-10T10:42:00+00:00","atLanding":{"readAt":"2026-01-10T10:30:00+00:00"}}},
           "brief": {
