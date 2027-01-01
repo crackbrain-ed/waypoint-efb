@@ -218,7 +218,19 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
     /// counts for nothing. Nor does one that can only be another flight's, until this flight's own was seen: from then on it is compared.
     /// </summary>
     public Filing? FiledFor(PlanSummary? plan) => plan is null || (Newer(plan) is { } filed && (Seen || filed.CanBeOf(plan, Pressed))) ? Filed : null;
-    private Filing? Newer(PlanSummary plan) => Filed?.FiledAt > Since(plan) ? Filed : null;
+    private Filing? Newer(PlanSummary plan) => Filed?.CountsFor(plan, Since(plan)) == true ? Filed : null;
+
+    /// <summary>
+    /// A filing of before the plan that the last feed shows and that is this plan's. Never after wayPoint's own press: that one is waited for.
+    /// </summary>
+    private Filing? Standing(PlanSummary plan, DateTimeOffset now)
+    {
+        if (Pressed || !Fresh(now)) return null;
+        if (_prefile?.Stands(plan, now) == true) return _prefile;
+        // A connection doesn't tell when its plan was filed: the list does.
+        return _pilot is not { Plan: { } own } ? null : _members.Where(f => f.Stands(plan, now))
+            .Select(f => own with { Callsign = _pilot.Callsign, FiledAt = f.FiledAt }).Where(f => f.Stands(plan, now)).MaxBy(f => f.FiledAt);
+    }
 
     /// <summary>wayPoint pressed for this flight's filing.</summary>
     public bool Pressed { get; set; }
@@ -240,7 +252,11 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         var connected = held is not null && _pilot?.Plan is { } own ? own with { Callsign = null } : null;
         var after = _members.Append(_prefile).Append(connected)
             .Where(f => f?.FiledAt > Since(plan)).Select(f => f!).OrderBy(f => f.FiledAt).ToList();
-        if (after.Count == 0) return;
+        if (after.Count == 0)
+        {
+            if (held is null && Standing(plan, now) is { } stands) (Filed, _seenAt, _corrected) = (stands with { StoodFor = plan.RequestId }, now, false);
+            return;
+        }
         var newest = after[^1];
         var first = after.Count - 1;
         while (first > 0 && Content(after[first - 1]) == Content(newest)) first--;
@@ -260,7 +276,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
             && taken.Alternate == held.Alternate && taken.OffBlock == held.OffBlock)) return;
         var other = held is null || Content(held) != Content(taken);
         if (other) (_seenAt, _corrected) = (now, corrects);
-        if (held is not null && (corrects || !other)) taken = taken with { FiledAt = held.FiledAt };
+        if (held is not null && (corrects || !other)) taken = taken with { FiledAt = held.FiledAt, StoodFor = held.StoodFor };
         Filed = taken;
     }
 
@@ -354,6 +370,8 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         public bool AlternateUntold { get; init; }
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? OffBlock { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? StoodFor { get; init; }
     }
     private sealed record CallsignDetail(string? Callsign, bool PlanAttached);
 
@@ -375,7 +393,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
         List<ExternalRecord> records = [];
         if (Filed is { FiledAt: { } filed } f)
             records.Add(new(on.Id + FilingRow, filed, on.Name, _seenAt ?? filed, false, JsonSerializer.Serialize(
-                new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route) { AlternateUntold = f.Alternate is null, OffBlock = f.OffBlock }, Json)));
+                new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route) { AlternateUntold = f.Alternate is null, OffBlock = f.OffBlock, StoodFor = f.StoodFor }, Json)));
         var callsign = JsonSerializer.Serialize(new CallsignDetail(_connectedAs, _planAttached), Json);
         if (_connectedAt is { } connected) records.Add(new(on.Id + ConnectedRow, connected, on.Name, connected, false, callsign));
         if (_disconnectedAt is { } gone) records.Add(new(on.Id + DisconnectedRow, gone, on.Name, gone, false, callsign));
@@ -396,7 +414,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
                     case FilingRow when JsonSerializer.Deserialize<FilingDetail>(record.Detail, Json) is { } f:
                         // This run may have read since (a read-back tried again): the file fills only what is missing.
                         if (Filed is not null) break;
-                        Filed = new(f.Callsign, f.Departure, f.Arrival, f.Alternate ?? (f.AlternateUntold ? null : ""), f.Level, f.Aircraft, f.Route, record.At) { OffBlock = f.OffBlock };
+                        Filed = new(f.Callsign, f.Departure, f.Arrival, f.Alternate ?? (f.AlternateUntold ? null : ""), f.Level, f.Aircraft, f.Route, record.At) { OffBlock = f.OffBlock, StoodFor = f.StoodFor };
                         _seenAt = record.FetchedAt;
                         break;
                     case ConnectedRow when JsonSerializer.Deserialize<CallsignDetail>(record.Detail, Json) is { } c:

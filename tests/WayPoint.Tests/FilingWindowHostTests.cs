@@ -283,16 +283,27 @@ public sealed class FilingWindowHostTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task A_plan_already_standing_for_the_airports_is_left_and_the_button_shows_a_window_that_only_looks(bool connected)
+    [InlineData(false, null)]
+    [InlineData(true, null)]
+    [InlineData(false, "1003")]
+    [InlineData(true, "1003")]
+    public async Task A_plan_already_standing_for_the_airports_is_left_and_the_button_shows_a_window_that_only_looks(bool connected, string? offBlock)
     {
         await using var run = await Run.Start();
-        var older = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-2));
-        if (connected) run.Vatsim.Connected = older;
+        var older = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-2)) with { OffBlock = offBlock };
+        if (connected) (run.Vatsim.Connected, run.Vatsim.Filed) = (older, older);
         else run.Vatsim.Prefile = older;
         await run.Planned();
         await run.Feed();
+        if (offBlock is not null)
+        {
+            // Nothing differs and nothing is untold: it is this plan's filing.
+            await run.Ask(a => Is(a, "seen"));
+            await run.Quiet();
+            Assert.Empty(run.Pages.Windows);
+            Assert.Null(run.Record!.PressedAt);
+            return;
+        }
         var ask = await run.Ask(a => Line(a).Contains("already shows"));
         Assert.Equal(("stopped", "Look at the form"), (Window(ask), ask.GetProperty("open").GetString()));
         // Nothing differs and the pilot files nothing by hand yet: no values.
