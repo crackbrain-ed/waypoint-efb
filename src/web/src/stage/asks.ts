@@ -42,6 +42,8 @@ export interface AskRow {
 export const nameFor = (role: Role): string | null => { const name = calledFor(role); return name === plain[role] ? null : name; };
 
 const press = ({ flight, lost }: Pick<AskCase, 'flight' | 'lost'>, id: string, label: string, icon: string | null = null, args: object = {}): AskPress => ({ press: id, label, icon, args: { flight, ...args }, disabled: lost });
+/** The flight whose booking the pilot makes at the airline: the core wants to hear of their return. */
+export const awaitsReturn = (s: Snapshot): string | null => (live.asks(s)?.some((a) => a.back) ? live.flightId(s) ?? null : null);
 export const readPress = (c: Pick<AskCase, 'flight' | 'lost'>, label = 'Read plan again') => press(c, 'dis.read', label, 'refresh');
 const skip = (c: AskCase, label = 'Not this time'): AskPress => ({ ...press(c, 'dis.skip', label, 'skipped', { ask: c.ask.id }), ...(asksAgain({ type: 'skip', ask: c.ask.id }) && { again: true }) });
 const done = (c: AskCase, label = 'Done'): AskPress => ({ ...press(c, 'dis.done', label, 'check', { ask: c.ask.id }), ...(asksAgain({ type: 'done', ask: c.ask.id }) && { again: true }) });

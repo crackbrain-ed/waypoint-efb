@@ -92,6 +92,7 @@
   "atc.clear",
   "deb.leave",
   "dis.again",
+  "dis.back",
   "dis.bookAgain",
   "dis.browser",
   "dis.connectAgain",
@@ -148,8 +149,8 @@
   "": []
  },
  "scenes": {
-  "pc": 791,
-  "device": 856,
+  "pc": 844,
+  "device": 914,
   "book": 0
  }
 }
