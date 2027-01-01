@@ -27,7 +27,7 @@ const inFlight: Partial<Record<Kind, [label: string, note: string]>> = {
   standReady: ['Ready at the stand', 'Boarding and fuelling are done.'],
 };
 /** The one whose key has a product's name in it: it is the kind that has no words above. */
-const lost: [label: string, note: string] = ['Connection to {network} lost', 'The connection ended during a flight and wayPoint did not end it.'];
+const lost: [label: string, note: string] = ['You are off {network}', 'The connection ended during a flight and wayPoint did not end it.'];
 
 const row = (view: SetupView, which: Kind, [label, note]: [string, string]): SettingRow => switchRow({
   key: `notify-${which}`, label: say(label), note: say(note), on: setup.notifications(view)?.[which] ?? true, press: 'set.notify', args: { which },

@@ -54,7 +54,7 @@
   "A new ATIS at your destination with another runway or QNH.",
   "Ready at the stand",
   "Boarding and fuelling are done.",
-  { "says": "Connection to {network} lost", "reads": "Connection to VATSIM lost" },
+  { "says": "You are off {network}", "reads": "You are off VATSIM" },
   "The connection ended during a flight and wayPoint did not end it.",
   "Windows notification: {title}. {body}",
   { "says": "Refresh {tracker}", "reads": "Refresh Pegasus" },

@@ -44,7 +44,7 @@ The levels of an alert are those of the flight deck. Colour is never the only si
 
 | Level | Means | How it shows | Today |
 |---|---|---|---|
-| Warning | notice now, act now | amber with its sign on the page, and a notification; the card in the sim is red. The page keeps it until the cause is gone; the card of a lost connection goes after 60 s | wrong altimeter setting, connection lost in flight |
+| Warning | notice now, act now | amber with its sign on the page, and a notification; the card in the sim is red. The page keeps it until the cause is gone; the card of a lost connection goes after 60 s | wrong altimeter setting, off VATSIM in flight |
 | Caution | notice now, act later | amber with its sign, in the sentence; it stays until the cause is gone | severe turbulence ahead, the filed level differs from the plan |
 | Advisory | notice, perhaps act | a plain sentence or a quiet notification that goes by itself | ATC ahead, top of descent, ready at the stand |
 | Silence | all is as planned | nothing | no "all good", no "nothing to do" |
@@ -175,6 +175,7 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | Say | Never | When |
 |---|---|---|
 | No ATC online | can't see ATC, no ATC seen online, nobody is online | nobody is there |
+| Off VATSIM | VATSIM lost, connection lost, connection to VATSIM lost | the pilot's connection ended |
 | No connection to VATSIM | can't be read, could not be read, can't be reached | the network does not answer |
 | no reading | unavailable, no data | the sim or the ground handling gives no value |
 | not known | unclear | it can't be worked out |

@@ -44,7 +44,7 @@ export const flightNotes = [
   { key: 'atcOnline', title: 'ATC online or offline', help: 'At your airports and on the rest of your route.' },
   { key: 'atcMessages', title: 'ATC messages me', help: 'A controller writes to you, names your callsign or sends a SELCAL.' },
   { key: 'pilotMessages', title: 'A pilot messages me', help: 'Another pilot sends you a private message.' },
-  { key: OFF_NETWORK, title: 'Connection to VATSIM lost', help: 'The connection ended during a flight and wayPoint did not end it.' },
+  { key: OFF_NETWORK, title: 'You are off VATSIM', help: 'The connection ended during a flight and wayPoint did not end it.' },
   { key: 'away', title: "While I'm away", help: 'After Step away: before top of descent and before ATC.' },
   { key: 'landing', title: 'Your landing', help: 'The landing rate and G, once you taxi in.' },
   { key: 'topOfDescent', title: 'Top of descent', help: "5 minutes before it, by your plan and your speed." },
