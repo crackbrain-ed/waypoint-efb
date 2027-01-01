@@ -145,7 +145,7 @@ export function returned(s: Snapshot): Snapshot {
 /** The same flight with its plan made in pounds, in whole figures there; the core's own sentence is in them too. */
 export function inPounds(s: Snapshot): Snapshot {
   const kg = (lb: number) => lb * 0.45359237, { plan, loading, place, brief } = s.flight!;
-  if (plan) Object.assign(plan, { converted: true, blockFuelKg: kg(14320), takeoffFuelKg: kg(13890), landingFuelKg: kg(7490) });
+  if (plan) Object.assign(plan, { converted: true, blockFuelKg: kg(14320), takeoffFuelKg: kg(13890), landingFuelKg: kg(7490), tripFuelKg: kg(6400) });
   if (loading) Object.assign(loading, { fuelPlanKg: kg(14320), ...(loading.fuelNowKg != null && { fuelNowKg: kg(11796.4) }) });
   if (place && 'planFuelHereKg' in place) Object.assign(place, { planFuelHereKg: kg(11900) });
   if (brief) s.flight!.brief = JSON.parse(JSON.stringify(brief).replace(/[\d,]+ kg/g, '7,490 lb'));

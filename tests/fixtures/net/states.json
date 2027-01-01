@@ -50,7 +50,7 @@
         "standIn": "fixtures/simbrief/older.json", "seen": "example" },
       { "id": "new", "start": true, "during": true, "means": "the latest plan is of this flight",
         "code": ["Verdict.Tonights", "Contracts.PlanMatch.Tag"],
-        "standIn": "fixtures/simbrief/vamsys.json", "seen": {"program": "SimBrief", "version": "no version", "what": "the plan an airline made carries its tag and a number as its static id", "at": ["planner/2026-12-14#plan", "planner/2026-12-16#durations", "airline/2026-12-28#planTag"]} },
+        "standIn": "fixtures/simbrief/vamsys.json", "seen": {"program": "SimBrief", "version": "no version", "what": "the plan an airline made carries its tag and a number as its static id", "at": ["planner/2026-12-14#plan", "planner/2026-12-16#durations", "planner/2026-12-29#tripFuel", "airline/2026-12-28#planTag"]} },
       { "id": "stopped", "start": true, "during": false, "means": "the plan of a flight whose Dispatch was stopped",
         "code": ["Verdict.Cancelled", "CancelledFlight", "TonightsPlan.OfCancelled"],
         "standIn": "run: Dispatch, a plan, Stop Dispatch", "seen": {"program": "wayPoint", "version": "no version", "what": "a Dispatch that was stopped"} },

@@ -110,7 +110,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
     return ms >= 60000 ? `in ${durationText(ms)}` : undefined;
   };
 
-  const trip = plan?.takeoffFuelKg != null && plan.landingFuelKg !== null ? plan.takeoffFuelKg - plan.landingFuelKg : null;
+  const trip = plan?.tripFuelKg ?? null;
   const cruise = plan?.initialAltitudeFt ?? null;
   const stand = openLeg(s, false);
   const ofStand = (key: string) => stand.values.filter((v) => v.key === key);

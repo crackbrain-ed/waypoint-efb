@@ -10,6 +10,8 @@ public sealed record PlanView(
     double? BlockFuelKg, double? TakeoffFuelKg, double? LandingFuelKg, int? PaxCount, bool Converted,
     PlannedTimes Times, IReadOnlyList<PlanFixView> Fixes)
 {
+    /// <summary>As the planner states it; null where it states none.</summary>
+    public double? TripFuelKg { get; init; }
     /// <summary>Where the Charts button leads; null without both airports.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Charts { get; init; }

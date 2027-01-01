@@ -429,7 +429,7 @@
       "durations": {"taxiOutMin":5,"airMin":35,"taxiInMin":4,"blockMin":44},
       "initialAltitudeFt": 25000,
       "callsign": "WPT101",
-      "fuel": {"blockKg":6500,"burnKg":3100,"landingKg":3400,"converted":false},
+      "fuel": {"blockKg":6500,"burnKg":2900,"landingKg":3400,"converted":false},
       "fixes": [
         {"ident":"XAAAA","lat":-35,"lon":-24.97,"altitudeFt":500,"minutesFromTakeOff":0},
         {"ident":"XAAAB","lat":-35,"lon":-24.4,"altitudeFt":9000,"minutesFromTakeOff":5},
