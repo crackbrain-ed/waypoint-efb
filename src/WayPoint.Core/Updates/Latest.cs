@@ -89,7 +89,8 @@ public sealed partial class LatestFile(HttpClient http, string version, Action<s
         return null;
     }
 
-    /// <summary>An object with "version" and "build" and nothing else; without "build" it is build 1.</summary>
+    /// <summary>An object with "version" and "build" and nothing else; without "build" it is build 1, or from a patch of 100 on
+    /// the number of a package (tools/release/pack.ps1): the patch times 100, plus the build.</summary>
     public static ProgramBuild? Parse(ReadOnlyMemory<byte> json)
     {
         try
@@ -106,7 +107,10 @@ public sealed partial class LatestFile(HttpClient http, string version, Action<s
                     && part.Value.TryGetInt32(out var n) && n is >= 1 and <= 9999) build = n;
                 else return null;
             }
-            return number is null ? null : new(number, build ?? 1);
+            if (number is null) return null;
+            if (build is not null || number.Build < 100) return new(number, build ?? 1);
+            var (patch, of) = Math.DivRem(number.Build, 100);
+            return of == 0 ? null : new(new(number.Major, number.Minor, patch), of);
         }
         // An escape that is no text makes GetString throw the second.
         catch (Exception e) when (e is JsonException or InvalidOperationException) { return null; }

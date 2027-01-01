@@ -84,6 +84,14 @@ test('the update: newer, by hand, not gone through, on its way and ready', () =>
   assert.match(told(byHand)[0].actions[0].href!, /^https:\/\/github\.com\/.*\/releases\/latest$/);
 });
 
+test('the same version built again is named with its build, on Start and in the line of the other pages', () => {
+  const again = (u: Partial<Snapshot>): Partial<Snapshot> => ({ update: { ...u.update!, version: '1.0.22', build: 4, newBuild: true } });
+  assert.match(lineText(told(again(installing))[0]), /^Getting wayPoint 1\.0\.22 build 4/);
+  for (const at of [{}, { page: 'settings' }] as const) assert.match(lineText(told(again(ready), at)[0]), /^Version 1\.0\.22 build 4 is ready/);
+  assert.deepEqual(presses(again(newer)), [['update.press', { press: 'install' }], ['update.press', { press: 'later' }]]);
+  assert.doesNotMatch([installing, ready].map((u) => lineText(told(u)[0])).join(' '), /build/);
+});
+
 const flown = { scenario: 'justFly' } as const;
 test('P1-R1: the line about the apps never stands beside or behind one about a newer wayPoint, and the tablet has it all the same', () => {
   for (const place of ['pc', 'device'] as const) {

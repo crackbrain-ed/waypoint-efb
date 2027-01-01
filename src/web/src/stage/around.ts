@@ -5,7 +5,7 @@ import type { PageId } from '../page.ts';
 import { flightOpen } from '../flightEnd.ts';
 import { TRY_AGAIN } from '../phrases.ts';
 import type { ClosingView, Snapshot } from '../state.ts';
-import { DOWNLOAD, updateLine, updateWords } from '../update.ts';
+import { DOWNLOAD, newerName, updateLine, updateWords } from '../update.ts';
 import { appBanner, banners, closingBanner, countdownBanner, leftOpenReason, listed, windowsAsks, type BannerText } from '../viewModel.ts';
 import { nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
@@ -165,8 +165,8 @@ function named(s: Snapshot): AroundLine | null {
 function update(s: Snapshot, place: Place): AroundLine | null {
   const u = live.update(s), at = { id: 'update', wire: 'update.line', tone: 'plain', icon: 'refresh' } as const;
   if (!u || place !== 'pc' || flightOpen(s)) return null;
-  if (u.state === 'installing') return { ...at, act: 'act.update', work: true, title: `Getting wayPoint ${u.version}`, body: 'It closes and starts again by itself.', actions: [] };
-  if (u.state === 'ready') return { ...at, title: `Version ${u.version} is ready.`, body: 'Restart to update.', actions: [{ label: 'Restart', press: 'update.press', args: { press: 'install' } }] };
+  if (u.state === 'installing') return { ...at, act: 'act.update', work: true, title: `Getting wayPoint ${newerName(u)}`, body: 'It closes and starts again by itself.', actions: [] };
+  if (u.state === 'ready') return { ...at, title: `Version ${newerName(u)} is ready.`, body: 'Restart to update.', actions: [{ label: 'Restart', press: 'update.press', args: { press: 'install' } }] };
   if (u.state !== 'newer' || !u.prompt) return null;
   const { title, body } = updateWords(u);
   return {
