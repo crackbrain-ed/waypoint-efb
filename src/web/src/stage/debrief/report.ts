@@ -2,12 +2,13 @@
 // "sent" is only said once the core has seen it. What the pilot says is told as the pilot's word.
 import { ASK } from '../../oldNames.ts';
 import type { PlanAsk, Snapshot } from '../../state.ts';
+import { disconnectsIn } from '../../viewModel.ts';
 import { say } from '../../wire/names.ts';
 import type { ActivityId } from '../../wire/rows.ts';
 import { live } from '../../wire/select.ts';
 import { callsignOf } from '../../flightPage.ts';
 import type { ActivityMap, Step, StepState } from '../activity.ts';
-import { askRows, askSays, disconnectsIn, lookOf, type AskCase, type AskPress } from '../asks.ts';
+import { askRows, askSays, lookOf, type AskCase, type AskPress } from '../asks.ts';
 import type { StageButton } from '../buttons.ts';
 import type { StageSentence } from '../sentence.ts';
 import { stepOfAsk, TURN } from '../stepNote.ts';

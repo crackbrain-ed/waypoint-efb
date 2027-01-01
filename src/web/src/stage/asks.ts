@@ -130,8 +130,6 @@ const submitFiling = (c: AskCase): AskPresses => {
   };
 };
 
-/** The countdown before wayPoint disconnects, in the words of the notification. */
-export const disconnectsIn = (seconds: number) => ({ text: say(`wayPoint disconnects you from {network} in ${seconds} s.`), second: 'Press Stop to stay online.' });
 const connect = (c: AskCase): AskPresses => {
   const { s, ask } = c, { callsign, type } = live.connect(s) ?? {};
   // While wayPoint connects only its countdown can be stopped, and another press on its way never holds that back.

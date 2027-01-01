@@ -4,6 +4,7 @@ import type { ClosingView, LeftOpen, Snapshot, StageId } from './state.ts';
 import { SCENARIO, TRACKER_CANT_TELL, UNTIL_TOLD } from './oldNames.ts';
 import { flownWith, knownTool, toolOf, withRole } from './tools.ts';
 import { formatTime } from './wire/format.ts';
+import { say } from './wire/names.ts';
 
 export const stages: { id: StageId; name: string; icon: string; done: string }[] = [
   { id: 'prepare', name: 'Prepare', icon: 'stage-prepare', done: 'Started' },
@@ -234,13 +235,18 @@ function pegasusBanner(s: Snapshot | null, socketLost: boolean, leave: Leave): B
   };
 }
 
+const disconnects = () => ({ title: say('wayPoint disconnects you from {network}'), body: 'Press Stop to stay online.' });
+/** The countdown before wayPoint disconnects, in the words of the notification. */
+export const disconnectsIn = (seconds: number) => ({ text: `${disconnects().title} in ${seconds} s.`, second: disconnects().body });
+
 /** The countdown to connecting or disconnecting vPilot, which the flight page shows in its action bar. */
 function vpilotBanner(s: Snapshot | null, socketLost: boolean, stop: Leave): BannerText | null {
   const ask = s?.flight?.asks?.find((a) => a.countdown);
   if (!ask?.countdown || socketLost) return null;
   const { round, secondsLeft } = ask.countdown;
   const flightId = s!.flight!.id;
-  return { ...needsYou(ask.title, ''), id: 'vpilot', count: ` in ${secondsLeft} s`, action: { label: 'Stop', run: () => stop(flightId, round) } };
+  const { title, body } = ask.id === 'disconnect' ? disconnects() : { title: ask.title, body: '' };
+  return { ...needsYou(title, body), id: 'vpilot', count: ` in ${secondsLeft} s`, action: { label: 'Stop', run: () => stop(flightId, round) } };
 }
 
 /** The countdown alone, which a question's dialog draws too. */
