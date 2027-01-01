@@ -85,7 +85,7 @@ test('every reader is in a row of the maps, or tells a press how it stands', () 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
   Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker unsentReportElsewhere unsentReportCount unsentReportAt stillConnected parkedDisconnect update appUpdates backup crashedLastTime hand source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs steps found',
-  'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel atGate quiet afterRejected emergency afterEmergency staysOpen endQuestion startedAgainAt endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground rejected rejections goArounds airportPlace keptPlaces notHeadingThere goingAsk hungAsk trackerGone goingTo',
+  'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel bookingStanding atGate quiet afterRejected emergency afterEmergency staysOpen endQuestion startedAgainAt endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground rejected rejections goArounds airportPlace keptPlaces notHeadingThere goingAsk hungAsk trackerGone goingTo',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed attached backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
   Debrief: 'end real id aircraft source startedAt endedAt ended start figures topOfClimbAt topOfDescentAt profile plan flownLevelFt aways method metrics landing flight gates notes words summary band limits type first approach rejected goArounds emergencies keptPlaces goingTo',
@@ -354,9 +354,6 @@ test('risk 4 and 14: a route renamed in a copy, and a mark for the PC that is lo
 
 test('every route that changes something has a press, or a reason why the page has none', () => {
   const without: Record<string, string> = {
-    '/api/flights/{id}/booking/without': 'the page does not draw a booking that is gone or another one yet',
-    '/api/flights/{id}/booking/again': 'as above: Book again',
-    '/api/flights/{id}/booking/fly': 'as above: Fly this booking',
     '/api/pc/open': 'the links of the maps go there from the tablet (actions.ts)',
     '/api/page/fault': 'a part of the page that can\'t be drawn tells it by itself; there is nothing to press',
     '/api/flights/{id}/starting/retry': 'the page starts all that is missing; there is no press for one app',
@@ -376,9 +373,7 @@ const windowsWrong = (opens = opensWindow) => pressRows.flatMap(([id, r]) => {
 test('risk 11: a press is marked as one that opens a window exactly where its route is on the list of onThePc.ts', () => {
   assert.deepEqual(windowsWrong(), []);
   // Each route of the list has its press. The first is the tablet's own, for the links.
-  // Not drawn yet: the two presses at a booking that is gone or another one.
-  const undrawn = ['/api/flights/{id}/booking/again', '/api/flights/{id}/booking/fly'];
-  for (const route of WINDOW_ROUTES.slice(1).filter((w) => !undrawn.includes(w))) assert.ok(all.some((s) => matches(route, s.url)), route);
+  for (const route of WINDOW_ROUTES.slice(1)) assert.ok(all.some((s) => matches(route, s.url)), route);
   // Both ways: a mark whose route is not on the list, and a route on the list without a mark.
   assert.deepEqual(windowsWrong((url, body) => url !== '/api/backup/folder' && opensWindow(url, body)), ['set.backup.folder: yes in the map, no by the routes']);
   assert.deepEqual(windowsWrong((url, body) => url === '/api/backup/again' || opensWindow(url, body)), ['set.backup.again: no in the map, yes by the routes']);

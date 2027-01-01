@@ -138,6 +138,8 @@ export interface FootOptions { lost?: boolean; /** The values at the top of the 
 /** The airports of the foot. Both are given; where one alone has room it is the one that is `first`. */
 export function footOf(s: Snapshot, stage: ScreenStage, line: LineModel, ends: Ends, names: { from: string | null; to: string | null }, { lost = false, top = [], modes = {} }: FootOptions = {}): FootAirport[] {
   const { from, to } = endsOf(s), onGround = stage === 'prepare' || stage === 'taxiOut', landed = stage === 'taxiIn', now = ms(live.now(s)), facts = factsOfAll(top);
+  // In question with the booking: it is away from the top then, and does not come down here.
+  if (live.standing(s)?.asks) facts.add('dep.runway');
   // One that is over is no landing to come.
   const lands = landsAt(s), expected = ms(lands?.at), landing = landed || expected === null || (now !== null && expected < now) ? null : expected;
   // Going back both ends are one airport: it is told once, with the landing.

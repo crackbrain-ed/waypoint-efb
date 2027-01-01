@@ -600,6 +600,15 @@ export interface FlightRow {
   today: boolean | null; scheduledAt: string | null;
 }
 export interface FleetRow { registration: string; typeName: string | null; bookedByAnother: boolean }
+/** The flight's booking, looked at once more as its tracker starts (WayPoint.Core/Session/FlightSession.Standing.cs). `from`, `to`: of another booking, where they are not the flight's. */
+export interface BookingStanding {
+  at: 'reading' | 'stands' | 'gone' | 'changed' | 'notKnown'; why?: ListsAt | null; readAt?: string | null; from?: string | null; to?: string | null; otherNumber: boolean;
+  /** The pilot is asked, and the tracker waits for the answer. */
+  asks: boolean;
+  /** "Fly this booking" was pressed, and the look before it runs. */
+  looks: boolean;
+  presses: ('bookAgain' | 'flyBooking' | 'goOn')[];
+}
 export interface FleetView {
   flight: { to: string; callsign: string | null; departs: string | null };
   at: ListsAt; readAt: string | null; from: string | null; aircraft: FleetRow[];
@@ -1284,6 +1293,8 @@ export interface Snapshot {
     active: boolean;
     /** The pilot may cancel it: it has not left the blocks. */
     canCancel?: boolean;
+    /** Absent until it was looked at again, and once the pilot has answered. */
+    bookingStanding?: BookingStanding;
     /** Dispatched and not off blocks: at the stand, MSFS went, a restart found it gone, or found the flight long past its time. "Stop for tonight" is offered. */
     atGate?: 'stands' | 'simGone' | 'allGone' | 'longAgo';
     /** A critical phase of an active flight: the core raises nothing that can wait. */

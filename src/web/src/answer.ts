@@ -317,7 +317,11 @@ export type PlanPost =
   | { type: 'startAnyway' }
   // Everything of the run that is missing, in the flow's order.
   | { type: 'startRest' }
-  | { type: 'notBooked'; press: string | null };
+  | { type: 'notBooked'; press: string | null }
+  // The booking is gone, or another one: booked once more, flown as it is shown, or gone on without.
+  | { type: 'bookAgain' }
+  | { type: 'withoutBooking' }
+  | { type: 'flyBooking'; from: string | null; to: string | null };
 
 /** Everything the pilot presses on a flight with a plan. */
 export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
@@ -326,6 +330,9 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'browser') return post<Snapshot>(`${flight}/plan/browser`);
   if (what.type === 'retry') return post<Snapshot>(`${flight}/booking/retry`);
   if (what.type === 'notBooked') return post<Snapshot>(`${flight}/booking/none`, { press: what.press });
+  if (what.type === 'bookAgain') return post<Snapshot>(`${flight}/booking/again`);
+  if (what.type === 'flyBooking') return post<Snapshot>(`${flight}/booking/fly`, { from: what.from, to: what.to });
+  if (what.type === 'withoutBooking') return post<Snapshot>(`${flight}/booking/without`);
   if (what.type === 'filingOpen') return post<Snapshot>(`${flight}/filing/open`, what.site ? { site: true } : undefined);
   if (what.type === 'filingRead') return post<Snapshot>(`${flight}/filing/read`);
   if (what.type === 'trackerOpen') return post<Snapshot>(`${flight}/pegasus/open`);
