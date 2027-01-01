@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace WayPoint.Core.Updates;
 
 /// <summary>Puts in a newer wayPoint. The app's own reads GitHub releases through Velopack; tests use a fake. Called only after the pilot's press.</summary>
@@ -6,7 +8,7 @@ public interface IUpdateSource
     /// <summary>Installed by the installer. A zip or a dev build is not, and is never updated from within.</summary>
     bool Installed { get; }
 
-    /// <summary>The newer version there is, or null when this one is the newest.</summary>
+    /// <summary>The number of the newest package (tools/release/pack.ps1), or null when this one is the newest.</summary>
     Task<string?> FindAsync(CancellationToken ct);
 
     /// <summary>Fetches the version <see cref="FindAsync"/> found, ready for a restart.</summary>
@@ -136,8 +138,7 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
         var order = found.CompareTo(own);
         if (order <= 0) return new(order == 0 ? UpdateState.Latest : UpdateState.Ahead, CheckedAt: now);
         _found = found;
-        var same = found.Number == own.Number;
-        return new(UpdateState.Newer, found.Number.ToString(3), found.Build, same, source.Installed && !same, found.CompareTo(_closed) > 0, CheckedAt: now);
+        return Named(new(UpdateState.Newer, InApp: source.Installed, Prompt: found.CompareTo(_closed) > 0, CheckedAt: now), found);
     }
 
     /// <summary>Closes the prompt until the next start, or until a still newer one is out.</summary>
@@ -170,15 +171,18 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
         {
             if (!ready)
             {
-                if (await source.FindAsync(ct) is not { } version)
+                if (await source.FindAsync(ct) is not { } package)
                 {
                     log("Updates: the newer version was not found to fetch.");
                     Change(Fail);
                     return;
                 }
-                log($"Updates: fetching version {version}.");
+                // A newer one may be out since latest.json was read, and what is named is what is put in.
+                if (LatestFile.Parse(JsonSerializer.SerializeToUtf8Bytes(new { version = package })) is { } found)
+                    Change(v => Named(v, _found = found));
+                var told = View;
+                log($"Updates: fetching version {told.Version} build {told.Build}.");
                 await source.DownloadAsync(ct);
-                Change(v => v with { Version = version });
             }
             ct.ThrowIfCancellationRequested();
             if (flightOpen())
@@ -199,6 +203,9 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
         }
         exit();
     }
+
+    private UpdateView Named(UpdateView v, ProgramBuild found) =>
+        v with { Version = found.Number.ToString(3), Build = found.Build, NewBuild = found.Number == own.Number };
 
     private static UpdateView Fail(UpdateView v) => v with { State = UpdateState.Newer, InApp = false, Failed = true, Prompt = true };
 

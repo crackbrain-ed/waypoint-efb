@@ -178,7 +178,7 @@ test('N4: Send a test says where it went, as the core answers, and never before'
 });
 
 test('risk 3 and 9: a phone changes only the notifications and the look, reads no reset and no tablet, and says where the rest is changed', async () => {
-  const { page, holds, has, on, row, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15' } });
+  const { page, holds, has, on, row, text, end } = await open(PIN, { device: true, update: { state: 'newer', version: '1.0.15', build: 1 } });
   const own = page.all('.wl-page-settings [data-press^="set."], .wl-page-settings [data-press="update.press"]').map((e) => e.dataset.press);
   assert.deepEqual([...new Set(own)].sort(), ['set.bg.pick', 'set.chartsButton', 'set.copy', 'set.look.motion', 'set.look.tips', 'set.notify', 'set.notify.samples', 'set.page', 'set.section', 'set.sections', 'set.theme', 'set.toLogbook']);
   assert.deepEqual(holds.reads.filter((r) => r === 'reset' || r === 'tablet' || r === 'notify'), []);
@@ -466,6 +466,12 @@ test('the version: a check that comes too early waits, an update is put in on th
     assert.equal(!!ended.control('waypoint-version', 'update.press', 'Update and restart'), install);
     assert.ok(ended.page.app.textContent!.split('Press Done on Fly first.').length <= 2, 'once on the screen');
     ended.end();
+  }
+  for (const [state, build, newBuild, says] of [['installing', 4, true, /Getting wayPoint 1\.0\.22 build 4\./], ['ready', 4, true, /Version 1\.0\.22 build 4 is ready\./],
+    ['installing', 1, false, /Getting wayPoint 1\.0\.22\./], ['ready', 1, false, /Version 1\.0\.22 is ready\./]] as const) {
+    const again = await open({}, { update: { state, version: '1.0.22', build, newBuild } });
+    assert.match(again.text('waypoint-version'), says);
+    again.end();
   }
   const latest = await open({}, { update: { state: 'latest' }, flying: true });
   assert.ok(latest.control('waypoint-version', 'update.press', 'Check now'));

@@ -18,7 +18,13 @@ $version = ([xml](Get-Content (Join-Path $root 'Directory.Build.props'))).Projec
 if (-not $version) { throw 'No <Version> in Directory.Build.props.' }
 $build = ([xml](Get-Content (Join-Path $root 'Directory.Build.props'))).Project.PropertyGroup.WayPointBuild | Where-Object { $_ } | Select-Object -First 1
 if (-not $build) { throw 'No <WayPointBuild> in Directory.Build.props.' }
-Write-Host "wayPoint $version build $build"
+# The package's own number, for the updater takes only a higher one and knows no builds: patch times 100, plus the build.
+# 1.0.22 build 3 is 1.0.2203. Copies already installed read at most five digits, and build 99 must stay below the next version.
+if ($version -notmatch '^(\d+)\.(\d+)\.(\d{1,3})$') { throw "Version $version can't be packed: three numbers, the last one at most 999." }
+$major, $minor, $patch = [int]$Matches[1], [int]$Matches[2], [int]$Matches[3]
+if ($build -notmatch '^[1-9]\d?$') { throw "Build $build can't be packed: a build is 1 to 99." }
+$package = "$major.$minor.$($patch * 100 + [int]$build)"
+Write-Host "wayPoint $version build $build, package $package"
 
 # What the parts wayPoint ships with ask for goes with every copy: without it nothing is packed.
 $notices = Join-Path $root 'THIRD-PARTY-NOTICES.md'
@@ -27,8 +33,8 @@ if ((Get-Item -LiteralPath $notices).Length -eq 0) { throw 'THIRD-PARTY-NOTICES.
 
 if (-not (Get-Command vpk -ErrorAction SilentlyContinue)) { throw 'vpk was not found. Install it with: dotnet tool install -g vpk' }
 
-if (Test-Path (Join-Path $out "wayPointEFB-$version-full.nupkg")) {
-    throw "Version $version is already packed in $out. Raise the version, or delete the folder to pack it again."
+if (Test-Path (Join-Path $out "wayPointEFB-$package-full.nupkg")) {
+    throw "wayPoint $version build $build is package $package, and $package is already packed in $out. Raise the build or the version, or delete the folder to pack it again."
 }
 # A fresh output folder; the packages of earlier versions are kept for the delta packages.
 if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
@@ -95,7 +101,7 @@ if ($found) { throw "These files name this PC's user, so nothing is packed: $($f
 # Velopack: Setup.exe, the full (and, with an earlier version in out, delta) package, RELEASES, releases.win.json and
 # the portable zip. The shortcuts carry wayPoint's own app id, so notifications keep the name and the diamond.
 $pack = @(
-    'pack', '--packId', 'wayPointEFB', '--packVersion', $version, '--packTitle', 'wayPoint EFB',
+    'pack', '--packId', 'wayPointEFB', '--packVersion', $package, '--packTitle', 'wayPoint EFB',
     '--runtime', 'win-x64', '--packDir', $publish, '--mainExe', 'WayPoint.App.exe', '--icon', (Join-Path $app 'wayPoint.ico'),
     '--aumid', 'wayPoint.EFB', '--outputDir', $out
 )
@@ -112,6 +118,8 @@ foreach ($name in 'wayPointEFB-win-Setup.exe', 'wayPointEFB-win-Portable.zip') {
 
 # What every wayPoint reads to know the latest one. Upload it to the release together with Setup.exe, or after it.
 # Plain ASCII: wayPoint refuses a file it doesn't understand, and a byte order mark is one.
-"{`"version`":`"$version`",`"build`":$build}" | Set-Content -Encoding ascii -NoNewline (Join-Path $out 'latest.json')
+# Builds 1 and 2 of 1.0.22 update by themselves only to another version, so for 1.0.22 it holds the package's number.
+$latest = if ($version -eq '1.0.22') { "{`"version`":`"$package`"}" } else { "{`"version`":`"$version`",`"build`":$build}" }
+$latest | Set-Content -Encoding ascii -NoNewline (Join-Path $out 'latest.json')
 
 Get-ChildItem $out -File | Sort-Object Name | Format-Table Name, @{ n = 'MB'; e = { '{0:N1}' -f ($_.Length / 1MB) } } -AutoSize
