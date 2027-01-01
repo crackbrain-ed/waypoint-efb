@@ -162,7 +162,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Close the apps, which also disconnects | Close the apps · Keep them open | Closing your apps. | |
 | Exit: wayPoint ends, and its icon in the tray goes | Exit wayPoint · Keep wayPoint open | | |
 | Skip | Skip booking · Skip the plan · Skip filing | | Skipped |
-| Stop: a count before wayPoint acts | Stop | | Stopped. Connect in vPilot. |
+| Stop: a count before wayPoint acts. It begins with what happens | Stop | wayPoint disconnects you from VATSIM in 10 s. Press Stop to stay online. | Stopped. Connect in vPilot. |
 | Say that it is done | Done · I've booked it · I've generated it | | |
 | Say what became of a silent MSFS | Keep waiting · It crashed | | |
 

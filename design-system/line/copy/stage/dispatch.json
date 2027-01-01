@@ -36,6 +36,8 @@
   "Callsign",
   { "says": "Paste the callsign and the type in {client}, then press Connect.", "reads": "Paste the callsign and the type in vPilot, then press Connect." },
   { "says": "Paste the callsign in {client}, then press Connect.", "reads": "Paste the callsign in vPilot, then press Connect." },
+  { "says": "wayPoint disconnects you from {network} in {seconds} s.", "reads": "wayPoint disconnects you from VATSIM in {seconds} s." },
+  "Press Stop to stay online.",
   { "says": "Paste the type in {client} with your callsign, then press Connect.", "reads": "Paste the type in vPilot with your callsign, then press Connect." },
   { "says": "Press Connect in {client}.", "reads": "Press Connect in vPilot." },
   "Start the rest",

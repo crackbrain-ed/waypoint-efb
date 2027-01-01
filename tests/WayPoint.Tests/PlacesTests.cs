@@ -268,9 +268,9 @@ public sealed class PlacesTests
     }
 
     [Theory]
-    [InlineData("connect", "Connecting vPilot shortly", "goes on")]
-    [InlineData("disconnect", "Disconnecting vPilot shortly", "leaves")]
-    public void The_countdowns_card_has_no_seconds_and_says_where_Stop_is(string ask, string title, string does)
+    [InlineData("connect", "Connecting vPilot shortly", " goes on VATSIM unless you stop it. Stop it in wayPoint.")]
+    [InlineData("disconnect", "Disconnecting vPilot shortly", "wayPoint disconnects you from VATSIM. Press Stop in wayPoint to stay online.")]
+    public void The_countdowns_card_has_no_seconds_and_says_where_Stop_is(string ask, string title, string text)
     {
         var s = Of([], f =>
         {
@@ -283,7 +283,8 @@ public sealed class PlacesTests
         Assert.EndsWith("in 10 s", toast.Title);
         var card = Cards.Of(toast);
         Assert.Equal(title, card.Title);
-        Assert.Contains($" {does} VATSIM unless you stop it. Stop it in wayPoint.", card.Text);
+        Assert.EndsWith(text, card.Text);
+        if (ask == "disconnect") Assert.Equal("wayPoint disconnects you from VATSIM. Press Stop to stay online.", toast.Body);
         Assert.True(card.Text.Length <= ToastRules.BodyLength);
     }
 }

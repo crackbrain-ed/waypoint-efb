@@ -196,7 +196,7 @@ public sealed class VPilotHostTests
         await run.Turns(1);
         await run.Counting("disconnect");
         var ask = await run.Ask("disconnect");
-        Assert.Equal(("current", "Disconnecting XAMPLE1"), (Text(ask, "state"), Text(ask, "title")));
+        Assert.Equal(("current", "Disconnecting XAMPLE1", "wayPoint disconnects you from VATSIM. Press Stop to stay online."), (Text(ask, "state"), Text(ask, "title"), Text(ask, "line")));
         // The feed shows nobody: the plugin's word decides while it counts.
         await run.Feed();
         // A turn of the program's own between the feed and the next sample takes the countdown back, and the one after it starts it again.
