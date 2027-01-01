@@ -24,15 +24,23 @@ public static class RunwayAhead
     {
         if (ground is not { Stage: FlightStage.TaxiOut, Now.Part: var part }) return PlaceHold.Empty;
         if (part is GroundPart.LinedUp or GroundPart.TakeOffRoll)
-            return now is null ? was : now is { Kind: PlaceKind.Runway, Name: not null } && (airport is null || now.Airport == airport) ? PlaceHold.Of(at, now) : PlaceHold.Empty;
+            return now is null ? was : now is { Kind: PlaceKind.Runway, Name: not null } && (airport is null || now.Airport == airport)
+                && (part == GroundPart.TakeOffRoll || InFirstHalf(maps, now, sample)) ? PlaceHold.Of(at, now) : PlaceHold.Empty;
         // In the line of a rejected take-off the runway is behind the aircraft, not ahead.
         if (part != GroundPart.TaxiOut || ground.InLine || now is null or { Kind: PlaceKind.Stand }
             || sample is not { Latitude: { } lat, Longitude: { } lon, HeadingTrueDeg: { } heading }) return PlaceHold.Empty;
-        var ends = maps.Where(m => airport is null || m.Ident == airport).SelectMany(m => m.Runways.SelectMany(r => new[] { new End(m, r, true, lat, lon, heading), new End(m, r, false, lat, lon, heading) })).ToList();
+        var ends = Ends(maps, airport, lat, lon, heading).ToList();
         if (was.Shown is { } shown) return ends.Any(e => e.Place == shown && e.Stays) ? PlaceHold.Of(at, shown) : PlaceHold.Empty;
         return now.Kind != PlaceKind.Runway && ends.Where(e => e.LeadsIn).ToList() is [var end] && !ends.Any(e => e.Runway != end.Runway && e.IsAhead)
             && end.Place.Name is not null ? was.Next(at, end.Place) : PlaceHold.Empty;
     }
+
+    /// <summary>With more of it behind, the aircraft may be rolling back to where the take-off begins: its heading then names the wrong end.</summary>
+    private static bool InFirstHalf(IReadOnlyList<AirportMap> maps, Place on, SimSample sample) => sample is { Latitude: { } lat, Longitude: { } lon, HeadingTrueDeg: { } heading }
+        && Ends(maps, on.Airport, lat, lon, heading).Any(e => e.Place == on && e.InFirstHalf);
+
+    private static IEnumerable<End> Ends(IReadOnlyList<AirportMap> maps, string? airport, double lat, double lon, double heading) => maps.Where(m => airport is null || m.Ident == airport)
+        .SelectMany(m => m.Runways.SelectMany(r => new[] { new End(m, r, true, lat, lon, heading), new End(m, r, false, lat, lon, heading) }));
 
     /// <summary>One end of a runway, seen from the aircraft.</summary>
     private readonly struct End
@@ -54,6 +62,8 @@ public static class RunwayAhead
 
         public bool LeadsIn => Math.Abs(_right) <= NearM && Toward >= Sin(TowardDeg)
             && _along + Math.Abs(_right) / Toward * Sin(90 - _off) is >= -BeforeM and <= BehindM;
+
+        public bool InFirstHalf => _along < Runway.LengthM / 2;
 
         public bool IsAhead => Math.Sqrt(_along * _along + _right * _right) is var far && far <= OtherM && -(_along * Sin(90 - _off) + _right * Sin(_off)) >= far * Sin(90 - OtherDeg);
 

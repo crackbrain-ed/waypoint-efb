@@ -341,7 +341,7 @@ public class PlaceTests
         Assert.Equal("-", Told((-1_450, -400, 0, Taxis), (-1_450, -190, 0, Taxis), (-1_700, -190, 270, Taxis)));
         Assert.Equal("-", Told((0, -250, 0, Taxis), (0, 250, 0, Taxis)));
         Assert.Equal("- 09 -", Told((-1_450, -300, 0, Taxis), (-1_450, 100, 0, Taxis)));
-        Assert.Equal("- 09", Told((0, -250, 0, Taxis), (0, 0, 0, Taxis), (0, 0, 90, Lines)));
+        Assert.Equal("- 09", Told((-300, -250, 0, Taxis), (-300, 0, 0, Taxis), (-300, 0, 90, Lines)));
     }
 
     [Fact]
@@ -351,6 +351,25 @@ public class PlaceTests
         Assert.Equal("- 09 -", Told((-1_450, -300, 0, Taxis), (-1_450, -90, 0, Taxis), (-1_450, -90, 180, Taxis), (-1_450, -300, 180, Taxis)));
         Assert.Equal("- 09", Told((-900, 0, 270, Taxis), (-1_480, 0, 270, Taxis), (-1_480, 0, 90, Lines)));
         Assert.Equal("- 09 - 27", Told((-1_450, -300, 0, Taxis), (-1_450, 0, 0, Taxis), (1_450, 0, 90, Taxis), (1_450, 0, 270, Lines)));
+    }
+
+    [Fact]
+    public void Lined_up_with_half_the_runway_behind_it_the_aircraft_may_be_on_its_way_back_and_only_the_roll_names_the_end()
+    {
+        string Told(params (double, double, double, GroundPart)[] way) => Ahead(One, "XEXA", FlightStage.TaxiOut, way);
+        Assert.Equal("- 09", Told((-300, -250, 0, Taxis), (-300, 0, 0, Taxis), (-300, 0, 270, Lines), (-1_480, 0, 270, Lines), (-1_480, 0, 90, Lines)));
+        Assert.Equal("-", Told((300, -250, 0, Taxis), (300, 0, 0, Taxis), (300, 0, 90, Lines), (500, 0, 90, Lines)));
+        Assert.Equal("- 09", Told((300, -250, 0, Taxis), (300, 0, 0, Taxis), (300, 0, 90, Lines), (500, 0, 90, Lines), (1_000, 0, 90, Rolls)));
+    }
+
+    [Fact]
+    public void A_take_off_rejected_near_the_beginning_has_no_runway_ahead_while_it_is_still_on_it()
+    {
+        var on = At(-1_100, 0) with { HeadingTrueDeg = 90, OnRunway = true };
+        var place = PlaceFinder.Find([One], on)!;
+        string? Shown(GroundState ground) => RunwayAhead.Next(PlaceHold.Of(T0, place), T0.AddSeconds(1), ground, [One], "XEXA", place, on).Shown?.Name;
+        Assert.Equal("Runway 09", Shown(Taxi));
+        Assert.Null(Shown(Taxi with { Rejected = new(T0, T0), InLine = true }));
     }
 
     [Fact]
