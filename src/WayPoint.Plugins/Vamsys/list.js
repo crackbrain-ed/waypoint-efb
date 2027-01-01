@@ -18,7 +18,7 @@
   })();
   // Only a pilot who is signed in gets to see the sentence, whatever fields stand beside it.
   if (must && must.said) signIn = function () { return false; };
-  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false };
+  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false, notices: true };
 
   // The words of the real pages, as seen on 19 December 2026. The one place to change when they change.
   var LABELS = {
