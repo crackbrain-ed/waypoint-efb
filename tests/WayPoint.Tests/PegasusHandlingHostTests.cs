@@ -693,6 +693,28 @@ public sealed class PegasusOnePressNextFlightHostTests
         Assert.False(await run.Host.Command((s, _) => s.TrackerReportProven));
     }
 
+    /// <summary>The engines start in the second after Submit: the log and the window are read on for the last flight, and only for it.</summary>
+    [Fact]
+    public async Task A_report_on_its_way_out_is_seen_sent_over_the_next_flight()
+    {
+        await using var run = await HandledRun.Start();
+        await run.Fly(() => run.StandCountdown);
+        var old = run.Host.Latest.Flight!.Id;
+        Assert.False(await run.Host.Worker.UnderWayAsync());
+        Assert.Contains("XAMPLE1 was not seen as sent", await run.Host.Worker.EndOpenAsync());
+        await run.Run(60, () => run.Pressed.Count == 2);
+        await run.Sample(s => s with { EnginesRunning = [true, true, null, null] });
+        Assert.NotEqual(old, run.Host.Latest.Flight!.Id);
+        Assert.True(await run.Host.Worker.UnderWayAsync());
+        var next = run.Host.Latest.Flight.Id;
+        await run.Run(30, () => run.Host.Latest.UnsentReportFlight is null);
+        var (sent, own) = await run.Host.Command((s, now) => { s.Shutdown(now); return (s.Debrief(old, now).Debrief!.End!.Seen, s.Snapshot(now).Flight!); });
+        Assert.Equal((Core.Session.ReportIs.Sent, Core.Session.SaidBy.TrackerLog), (sent.Report, sent.ReportBy));
+        Assert.Equal((next, null), (own.Id, own.Report));
+        Assert.Null(await run.Host.Worker.EndOpenAsync());
+        Assert.Equal(2, run.Pressed.Count);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]

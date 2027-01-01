@@ -115,6 +115,7 @@ public sealed partial class FlightSession
         // A flight just completed (a Resume) may not have been judged yet: a tracking line of the next one must not clear
         // the report first.
         JudgeOnStand(now);
+        if (OvertakenBy(flightId) is { } old && TrackerWatch() is null) OvertakenArrived(old, read, now);
         if (TrackerWatch() != flightId || Plan is not { } plan || _flight is not { } flight) return;
         if (flight.State.TrackedBefore && !Moved(flight) && read.Signs.Contains(Plugins.Contracts.TrackerSign.TrackingStarted))
         {

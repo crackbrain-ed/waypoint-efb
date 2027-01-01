@@ -11,6 +11,7 @@ import { say } from '../../wire/names.ts';
 import { live } from '../../wire/select.ts';
 import type { ActivityId } from '../../wire/rows.ts';
 import type { Step } from '../activity.ts';
+import { ofLast } from '../beforeCases.ts';
 import type { StageButton, StageButtons } from '../buttons.ts';
 import { endedSay } from '../ended.ts';
 import { endNote, timesFlown, type EndNote } from '../ending.ts';
@@ -162,9 +163,12 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const toTracker = !asking && !sends && waits === report && yours, also = sends ?? waits?.sentence ?? null;
   // What is left to do comes before a debrief that can't be read.
   if (!lost && also) several.push({ key: 'rest', sentence: also, presses: toTracker ? [{ ...openTracker, kind: 'filled' }] : [] });
+  // A flight that another one began over: on Fly its report has no place while that one flies.
+  const open = !own && live.unsentReportFlight(s) === flight ? ofLast(s).find((x) => x.id === 'unsent') : undefined;
+  if (!lost && open) several.push({ key: 'report', sentence: open.sentence, presses: [open.press, ...open.links].flatMap((l, i) => (l ? [{ press: l.press as StageButton['press'], label: l.text, icon: null, args: l.args ?? {}, disabled: lost, kind: i === 0 ? 'filled' as const : 'quiet' as const }] : [])) });
   if (!lost && read) several.push({ key: 'unread', sentence: read, presses: [{ ...again, kind: 'link' }] });
   // A countdown has little time: its press stands beside its sentence, also where it is the only one.
-  const each = several.map((q, i) => (i === several.length - 1 && !ending ? { ...q, sentence: under(q.sentence) } : q)), questions = each.length > (counts || ending ? 0 : 1) ? each : null;
+  const each = several.map((q, i) => (i === several.length - 1 && !ending ? { ...q, sentence: under(q.sentence) } : q)), questions = each.length > (counts || ending || open ? 0 : 1) ? each : null;
   const besideRows: StageButtons = each.length && !ending ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;
   const sentence = lost ? notAnswering(s, page) : ending ? under(ending.sentence) : questions ? null : wrong ? under(wrong) : now && under(now);
 

@@ -453,7 +453,7 @@ public sealed partial class FlightSession
             _recorder.Touch();
         }
         _generation++;
-        _booking = null;
+        (_booking, _overtaken, _overtakenId) = (null, null, null);
         _flight!.State.TrackedBefore = _beforeStart is { Tracker.Tracks: true };
         LeaveLook();
         // What Fly looked up was for this Start: the next one is asked for again.
@@ -1131,6 +1131,7 @@ public sealed partial class FlightSession
     private void Begin(DateTimeOffset at, SimSample sample, FlightStage? start)
     {
         LeaveReport(at);
+        if (_flight is { } before) Overtake(before, at);
         // A 1 from the flight before says nothing about this one; this sample's own is counted after.
         _autopilotDriven = false;
         _own.Forget();

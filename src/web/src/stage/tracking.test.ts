@@ -44,3 +44,19 @@ test('a tracker that is gone stands on every stage with its one press, gives way
   const both = gone(asked('back'));
   assert.deepEqual([!!draw(both).going, presses(both)], [true, []]);
 });
+
+test('a flight that began by itself keeps the presses of the last report until it leaves the stand, for that flight', () => {
+  const over = (name: Parameters<typeof load>[0], start = false, stage?: Snapshot['stage']['id']) => {
+    const s = load(name);
+    if (!start) s.flight!.start = null;
+    if (stage) s.stage.id = stage;
+    return Object.assign(s, { unsentReport: 'XAMPLE1', unsentReportFlight: 'before', unsentReportTracker: 'pegasus' });
+  };
+  const last = (s: Snapshot, lost = false) => {
+    const m = stageModel(s, { lost }); assert.ok(m.built);
+    const asked = m.step?.questions?.find((q) => q.key === 'lastReport') ?? (m.sentence?.text.startsWith('The report for') ? { sentence: m.sentence, filled: m.buttons.filled, ways: m.step?.ways ?? [] } : null);
+    return asked && [asked.sentence.text, ...[asked.filled, ...asked.ways].map((b) => [b!.press, b!.args.flight])];
+  };
+  assert.deepEqual(last(over('taxi-out', false, 'prepare')), ['The report for XAMPLE1 was not seen as sent.', ['fly.openTracker', 'before'], ['fly.reportSent', 'before'], ['fly.withoutReport', 'before']]);
+  assert.deepEqual([last(over('taxi-out')), last(over('cruise')), last(over('prepare', true)), last(over('taxi-out', false, 'prepare'), true)], [null, null, null, null]);
+});

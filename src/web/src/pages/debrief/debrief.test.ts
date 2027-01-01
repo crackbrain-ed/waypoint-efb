@@ -350,3 +350,17 @@ test('a press on a stop brings the line closer to it and opens its list, once; c
     end();
   }
 });
+
+test('a stored flight whose report is open says so, with the presses for that flight alone', async () => {
+  const stored = debriefViews.stored(), id = stored.debrief!.id, open = (flight: string) => ({ ...stored, told: { ...stored.told, unsentReport: 'XAMPLE1', unsentReportFlight: flight, unsentReportTracker: 'pegasus' } });
+  const { page, sent, end } = await openDebrief(open(id));
+  assert.match(page.text('[data-v="deb.say"]'), /^The report for XAMPLE1 was not seen as sent\./);
+  assert.deepEqual(['fly.openTracker', 'fly.reportSent', 'fly.withoutReport', 'deb.back'].map((p) => press(page, p).length), [1, 1, 1, 1]);
+  page.click(press(page, 'fly.reportSent')[0]);
+  await settle();
+  assert.deepEqual(sent.map((x) => x.url), [`/api/flights/${id}/report/sent`]);
+  end();
+  const other = await openDebrief(open('another'));
+  assert.equal(press(other.page, 'fly.reportSent').length, 0);
+  other.end();
+});

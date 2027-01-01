@@ -44,7 +44,7 @@ import { drawSentence, sentenceProps, useMore, useNet, useOuts, valueProps } fro
 
 export const BACK = 'Back';
 /** Every press of this page whose refusal is said in the place of its sentence. */
-const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'fly.reportSent', 'end.sendIt', 'end.noReport', 'end.later', 'end.disconnect', 'deb.mute', 'deb.compare'];
+const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'fly.reportSent', 'fly.withoutReport', 'end.sendIt', 'end.noReport', 'end.later', 'end.disconnect', 'deb.mute', 'deb.compare'];
 /** Done was refused because the report is open: the page asks, and that is the answer. */
 const REPORT_OPEN = 'report-open';
 const AGAIN = 5000;

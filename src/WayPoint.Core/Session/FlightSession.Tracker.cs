@@ -290,7 +290,7 @@ public sealed partial class FlightSession
         if (_recorder.Failed)
         {
             handling.NotRecorded(press.Step);
-            if (press.Step == TrackerStep.Submit) SubmitNotMade();
+            if (press.Step == TrackerStep.Submit) SubmitNotMade(handling.FlightId);
             return null;
         }
         return (handling.FlightId, press.Step, press.Seen);
@@ -298,9 +298,10 @@ public sealed partial class FlightSession
 
     public void TrackerAnswered(string flightId, TrackerStep step, PressAnswer answer, TimeSpan at)
     {
-        if (_handling?.FlightId != flightId) return;
-        _handling.Answered(step, answer, at);
-        if (step == TrackerStep.Submit && answer.Result == PressResult.NotPressed && _flight?.Id == flightId) SubmitNotMade();
+        if (_handling?.FlightId == flightId) _handling.Answered(step, answer, at);
+        if (step != TrackerStep.Submit || answer.Result != PressResult.NotPressed) return;
+        if (OvertakenBy(flightId) is not null) _overtaken = null;
+        SubmitNotMade(flightId);
     }
 
     /// <summary>What came of a press in the tracker is still to show: another wayPoint would see its button as not pressed.</summary>

@@ -128,12 +128,25 @@ public sealed partial class FlightSession
         if (flight.State.Report is { MayBeOut: false }) flight.State.Report = null;
     }
 
-    /// <summary>wayPoint's own Submit is known not to have been made.</summary>
-    private void SubmitNotMade()
+    /// <summary>wayPoint's own Submit is known not to have been made, also where another flight began before that was known.</summary>
+    private void SubmitNotMade(string id)
     {
-        if (_flight is not { State.Report: { Is: ReportIs.MayBeSent, By: SaidBy.WayPoint } report } flight) return;
-        flight.State.Report = new(ReportIs.NotSent, SaidBy.WayPoint, report.At);
-        _recorder.Touch();
+        try
+        {
+            var held = _flight?.Id == id;
+            if (!held && !_recorder.Flush(_clockNow, stamp: false)) return;
+            if ((held ? _flight : _recorder.Store.Load(id)) is not { State.Report: { Is: ReportIs.MayBeSent, By: SaidBy.WayPoint } report } flight) return;
+            flight.State.Report = new(ReportIs.NotSent, SaidBy.WayPoint, report.At);
+            if (held) _recorder.Touch();
+            else
+            {
+                _recorder.Store.Save(new(flight, [], [], []));
+                ForgetFlown();
+                if (_ended is { } ended && ended.FlightId == id) _ended = ended with { Report = flight.State.Report };
+            }
+        }
+        // The report stays in doubt, which asks for more than is needed and hides nothing.
+        catch (StoreException) { }
     }
 
     /// <summary>The pilot's word on the report of the flight on screen: "It's sent", or that there is none. An ask still open closes with it.</summary>
@@ -169,7 +182,7 @@ public sealed partial class FlightSession
 
     private CommandResult AnswerReminder(ReportKept reminder, ReportIs said, DateTimeOffset now)
     {
-        if (!KeepSaid(reminder.FlightId, said, now)) return CommandResult.StoreUnavailable;
+        if (!KeepSaid(reminder.FlightId, said, now, SaidBy.Pilot)) return CommandResult.StoreUnavailable;
         _unsent.Remove(reminder);
         KeepReport();
         return CommandResult.Ok;
@@ -284,21 +297,24 @@ public sealed partial class FlightSession
         return true;
     }
 
-    /// <summary>The pilot's word on the report of a flight that is put away.</summary>
+    /// <summary>The word of the pilot, or of the tracker's log, on the report of a flight that is put away.</summary>
     /// <returns>False when it could not be saved: it is still to be said.</returns>
-    private bool KeepSaid(string id, ReportIs said, DateTimeOffset now)
+    private bool KeepSaid(string id, ReportIs said, DateTimeOffset now, SaidBy by)
     {
         ForgetFlown();
+        if (OvertakenBy(id) is not null) _overtaken = null;
         try
         {
             // The flight just finished is still held, and saved from here: what is written beside it would be lost.
             if (_flight is { } held && held.Id == id)
             {
-                Say(held, said, SaidBy.Pilot, now);
+                Say(held, said, by, now);
                 return _recorder.Flush(now, stamp: false);
             }
+            // What is still in memory of a flight that just ended would be written over it.
+            if (!_recorder.Flush(now, stamp: false)) return false;
             if (_recorder.Store.Load(id) is not { } flight) return true;
-            Put(flight, FlightReport.Next(flight.State.Report, said, SaidBy.Pilot, now));
+            Put(flight, FlightReport.Next(flight.State.Report, said, by, now));
             _recorder.Store.Save(new(flight, [], [], []));
             if (_ended is { } ended && ended.FlightId == id) _ended = ended with { Report = flight.State.Report };
             return true;
