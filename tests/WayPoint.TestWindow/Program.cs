@@ -50,6 +50,30 @@ internal static class Program
         Console.Out.Flush();
     }
 
+    /// <summary>Writes beside itself how it was started, and ends. No window.</summary>
+    private static void Tell()
+    {
+        GetStartupInfo(out var start);
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+        var file = Path.Combine(AppContext.BaseDirectory, "told.txt");
+        File.WriteAllLines(file + ".new", [$"{((start.Flags & 1) != 0 ? start.Show : 0)}", Environment.CurrentDirectory, $"{self.Id}", $"{self.StartTime.ToFileTimeUtc()}",
+            Environment.GetEnvironmentVariable("PATH") ?? "", Environment.ProcessPath!, .. Environment.GetCommandLineArgs()[1..]]);
+        File.Move(file + ".new", file);
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct StartupInfo
+    {
+        public int Size;
+        public nint Reserved, Desktop, Title;
+        public int X, Y, Width, Height, Columns, Rows, Fill, Flags;
+        public short Show, MoreSize;
+        public nint More, Input, Output, Error;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetStartupInfoW")]
+    private static extern void GetStartupInfo(out StartupInfo start);
+
     [STAThread]
     private static void Main(string[] args)
     {
@@ -57,6 +81,11 @@ internal static class Program
         if (mode == "start")
         {
             StartOther(args[1]);
+            return;
+        }
+        if (mode == "told")
+        {
+            Tell();
             return;
         }
         if (mode == "helper")

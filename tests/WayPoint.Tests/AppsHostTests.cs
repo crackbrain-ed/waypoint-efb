@@ -369,6 +369,7 @@ public sealed class AppsHostTests
         await host.Command((_, _) => true);
         Assert.Equal(1, looked);
         Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
+        Assert.Empty(pc.Pc.Behind);
         Assert.Empty(Notices(await host.State()));
         var (status, body) = await host.Post($"/api/apps/notices/{key}", new { start = true });
         Assert.Equal((HttpStatusCode.Conflict, "notice-over"), (status, body.Code()));
@@ -409,6 +410,8 @@ public sealed class AppsHostTests
         await host.Command((_, _) => true);
         await Turn(host, pc);
         Assert.Equal(then == "again" ? 2 : 1, pc.Pc.Started.Count);
+        // The start with wayPoint leaves the front to the sim, the pilot's press does not.
+        Assert.Single(pc.Pc.Behind);
         var left = Notices(await host.State());
         if (then == "changed") Assert.Equal("changed", Assert.Single(left).GetProperty("kind").GetString());
         else Assert.Empty(left);

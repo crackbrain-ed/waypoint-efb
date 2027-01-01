@@ -670,6 +670,7 @@ public sealed class WiringTests : IDisposable
     {
         // AppRestart starts wayPoint itself again after a reset.
         Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs", "WindowsElevatedClose.cs", "BackupService.cs", "Comeback.cs");
+        Only(@"CreateProcess", "WindowsBehindStart.cs");
         // Both of them start this run's own file and nothing that is named or looked for.
         Assert.Equal(2, Regex.Matches(Sources().Single(s => s.Name == "Comeback.cs").Text, @"Process\.Start").Count);
         Assert.Equal(["new ProcessStartInfo(program!)", "new ProcessStartInfo(program)"], Regex.Matches(Sources().Single(s => s.Name == "Comeback.cs").Text, @"new ProcessStartInfo\([^)]*\)").Select(m => m.Value));

@@ -75,7 +75,7 @@ internal sealed class ScriptedWindow : IPageWindow
     /// <summary>For a vAMSYS window: its route list departs from this airport.</summary>
     public string? Routes;
     public Func<Uri, object?>? Says;
-    public int Buttons = 1, Clicks, Fronts, Agains, Hides, Goes;
+    public int Buttons = 1, Clicks, Fronts, Behinds, Agains, Hides, Goes;
     public bool SignIn { get; set; }
     public bool Robot { get; set; }
     /// <summary>The site's security check stands before the page: no script is answered.</summary>
@@ -189,6 +189,7 @@ internal sealed class ScriptedWindow : IPageWindow
     }
 
     public void Front() => Fronts++;
+    public void ShowBehind() => Behinds++;
     public void Again()
     {
         Agains++;

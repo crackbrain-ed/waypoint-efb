@@ -157,7 +157,7 @@ public sealed class AirlineListsRoutesTests
         await Press(host, again: false);
         await Until(pages, async () => await EventsAre(host) == "unreadable");
         Assert.Equal("window-open", (await Refused(host)).Item2);
-        Assert.Equal((1, false), (shown.Fronts, shown.Closed));
+        Assert.Equal((0, 1, false), (shown.Fronts, shown.Behinds, shown.Closed));
         shown.Request.Hidden!();
         Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
         Assert.True(shown.Closed);

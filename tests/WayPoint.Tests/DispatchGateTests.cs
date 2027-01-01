@@ -264,6 +264,7 @@ public sealed class DispatchGateTests
         await e.Host.Ok($"/api/flights/{e.Id}/starting/anyway");
         await e.Turns();
         Assert.StartsWith("activeSky msfs2024", e.Started);
+        Assert.Empty(e.Starter.Behind);
         var (status, answer) = await e.Host.Post($"/api/flights/{e.Id}/starting/anyway");
         Assert.Equal((System.Net.HttpStatusCode.Conflict, "nothing-held"), (status, answer.Code()));
     }

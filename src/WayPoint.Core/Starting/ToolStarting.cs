@@ -126,6 +126,9 @@ public sealed class ToolStarting
     /// <summary>The pilot's own press that let it go on, in this program's time: an old flight goes on by that alone.</summary>
     public DateTimeOffset? PressedAt { get; set; }
 
+    /// <summary>The pilot pressed for the programs themselves ("Start the rest", "Start the apps anyway"), not only for the flight.</summary>
+    public bool Pressed { get; set; }
+
     /// <summary>Something may still start by itself.</summary>
     public bool Pending => !Held && (Live || _halt is not null);
 
@@ -320,7 +323,7 @@ public sealed class ToolStarting
                 (e.State, e.TriedAt, e.Tried) = (StartingNow, now, elapsed);
                 // One that ran before is gone: while this one comes up it is not taken for closed.
                 if (e.Tool == ProgramList.Sim) (_simFrom, _simSeen, _simGone) = (elapsed, false, 0);
-                start = new(e.Id, e.Name, e.Tool, e.AfterSim, e.HasOptions);
+                start = new(e.Id, e.Name, e.Tool, e.AfterSim, e.HasOptions) { Pressed = Pressed };
             }
         }
         TakeTurns(elapsed);
@@ -433,7 +436,7 @@ public sealed class ToolStarting
         }).ToList());
         next._unknown = _unknown;
         // Its time counts from the press, also when this run does not start MSFS itself.
-        next.PressedAt = now;
+        (next.PressedAt, next.Pressed) = (now, true);
         (next._simFrom, next._simSeen) = (elapsed, next.Sim is { Ran: true });
         next.Judge(refusal, elapsed, now);
         return next;

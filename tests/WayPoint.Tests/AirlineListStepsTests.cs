@@ -60,7 +60,7 @@ public sealed class AirlineListStepsTests
         /// <summary>Said instead of the list, when the page is of another shape.</summary>
         public string? Raw;
         public List<string> Acts { get; } = [];
-        public int Fronts, Hides, Goes;
+        public int Fronts, Behinds, Hides, Goes;
 
         public void Move(string page) => (Address, _document) = (new(Base + page), _document + 1);
 
@@ -87,6 +87,7 @@ public sealed class AirlineListStepsTests
         private bool OnBooking => Address.AbsolutePath.Contains("/booking");
         public void Go(Uri address) => (Address, _document, Goes) = (BookedNumber is { } number && address.AbsolutePath.EndsWith("/booking") ? new(address + "/" + number) : address, _document + 1, Goes + 1);
         public void Front() => Fronts++;
+        public void ShowBehind() => Behinds++;
         public void Hide() => Hides++;
         public void Name(string? title) => Title = title ?? _own;
         public void Close() => Closed = true;
@@ -257,7 +258,7 @@ public sealed class AirlineListStepsTests
         Assert.Equal((ListsAt.Unreadable, before.ReadAt), (after.At, after.ReadAt));
         Assert.Equal(before.Flights.Select(f => f.To), after.Flights.Select(f => f.To));
         // The page wayPoint can't read is shown as it is, for the pilot to see; Fly says why.
-        Assert.Equal((false, 1), (reading.Window.Closed, reading.Window.Fronts));
+        Assert.Equal((false, 0, 1), (reading.Window.Closed, reading.Window.Fronts, reading.Window.Behinds));
         // "Read again" starts afresh in a new window.
         reading.Lists.Read(reading.Site, again: true);
         Assert.True(reading.Pages.Opened[^2].Closed);
@@ -857,8 +858,8 @@ public sealed class AirlineListStepsTests
         reading.Lists.Read(reading.Site, again: false);
         reading.Window.Changed = true;
         await reading.Look(30);
-        // Twice to the route list, then the page is shown to the pilot as it is; "Take me back" is never pressed.
-        Assert.Equal((ListsAt.Unreadable, 2, false, 1), (reading.At, reading.Window.Goes, reading.Window.Closed, reading.Window.Fronts));
+        // Twice to the route list, then the page is shown to the pilot as it is, behind the sim; "Take me back" is never pressed.
+        Assert.Equal((ListsAt.Unreadable, 2, false, 0, 1), (reading.At, reading.Window.Goes, reading.Window.Closed, reading.Window.Fronts, reading.Window.Behinds));
         Assert.Empty(reading.Window.Acts);
     }
 

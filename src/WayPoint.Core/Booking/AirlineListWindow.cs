@@ -874,11 +874,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (notices) NoticesSeen(running);
             // A failed "Read again" keeps the old list, with its time; the reason is what is said.
             Settle(running, at);
-            // A page wayPoint can't read is shown as it is, with the reason said on Fly: the pilot sees what wayPoint saw.
+            // A page wayPoint can't read is shown as it is, with the reason said on Fly: the pilot sees what wayPoint saw. Nothing waits there.
             if (at == ListsAt.Unreadable && !running.Quiet && running.Window is { } shown)
             {
                 running.Shown = true;
-                shown.Front();
+                shown.ShowBehind();
             }
             else if (over || at is ListsAt.Unreadable or ListsAt.NoAnswer)
             {
