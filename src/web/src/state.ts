@@ -1270,6 +1270,8 @@ export interface Snapshot {
   parkedDisconnect?: { flightId: string; client: string; callsign: string; since?: string; at?: string; doneAt?: string };
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** No flight is open any more, and what ends the last one still runs; absent otherwise. */
+  finishing?: boolean;
   /** Newer versions of the pilot's apps; absent when there is none, and while a flight is open. */
   appUpdates?: AppUpdates;
   /** A backup that failed, or one to put in the place of a damaged flights file; absent when there is nothing to say. */

@@ -350,11 +350,17 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
         Land("after30");
         Look(180, Nothing);
         Assert.Equal((CommandResult.Ok, false), (_session.Done(_id, _now), Warns));
+        Assert.Equal((true, true), (Now.Flight!.Closed, Now.FlightOpen));
         Assert.InRange(Until(() => Warns), 1480, 1510);
         Assert.Equal((_id, 0), (Said!.FlightId, _acts.Count));
         if (stays) Assert.Equal(CommandResult.Ok, _session.StayConnected(_id, _now));
-        else Assert.InRange(Until(() => _acts.Count > 0), 118, 122);
+        else
+        {
+            Assert.InRange(Until(() => _acts.Count > 0), 118, 122);
+            Assert.True(Now.FlightOpen);
+        }
         Look(600, Nothing);
+        Assert.False(Now.FlightOpen);
         Assert.Equal((stays ? 0 : 1, !stays), (_acts.Count, Said?.DoneAt is not null));
     }
 

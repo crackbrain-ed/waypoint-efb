@@ -52,6 +52,15 @@ test('one way out of a flight at a time, and none once it is over', () => {
   assert.equal(moreOf(load('vatsim-cruise'), true).ending, null, 'not while the core is lost');
 });
 
+test('a flight that was put away is in nothing of "More"', () => {
+  const s = booked(), flight = s.flight!;
+  Object.assign(flight, { status: 'completed', closed: false });
+  const none = moreOf({ ...s, flight: null }, false);
+  assert.notDeepEqual(moreOf(s, false), none);
+  flight.closed = true;
+  assert.deepEqual(moreOf(s, false), none);
+});
+
 test('a closed ask says whether it was done or skipped, and when', () => {
   const s = load('vatsim-cruise'), [first, second, third] = s.flight!.asks!;
   Object.assign(first, { state: 'skipped', closedAt: '2026-01-10T10:01:00Z' });

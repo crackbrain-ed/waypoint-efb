@@ -129,6 +129,21 @@ public sealed class DataResetTests : IDisposable
         Assert.Equal((ResetKind.Everything, 1), (reset.Pending, restarts));
     }
 
+    private sealed class During(string path, Action begins) : IResetCopyPlace
+    {
+        public Task<string?> PickAsync() { begins(); return Task.FromResult<string?>(path); }
+    }
+
+    [Fact]
+    public async Task A_flight_begun_while_the_copy_is_made_is_not_cut_off()
+    {
+        Fill();
+        var (flying, restarts, reset) = (false, 0, new FolderReset(_data.Path));
+        var service = new ResetService(reset, new During(Path.Combine(_away.Path, "copy.zip"), () => flying = true), () => flying, () => restarts++, _ => { });
+        Assert.Equal(ResetService.Result.FlightOpen, (await service.ResetAsync(ResetKind.Settings, null, copy: true)).Result);
+        Assert.Equal((null, 0), (reset.Pending, restarts));
+    }
+
     [Fact]
     public async Task A_copy_window_closed_or_a_copy_that_fails_resets_nothing()
     {

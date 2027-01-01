@@ -230,7 +230,9 @@ public sealed partial class SessionWorker
             view = tools.Count == 0 && view.Tools.Count > 0 ? null
                 : view with { Tools = tools, Administrator = administrators is { Count: > 0 } ? administrators : null };
         }
-        session.ClosingSeen(view, _closing.Over, _closing.Holds, view is { State: "asks" } ? _plans?.Setup.ToClose : null, _closing.Kept);
+        var kept = _closing.Kept;
+        if (kept?.Left.Any(l => l.App) == true) kept = kept with { Left = [.. kept.Left.Select(l => l.App ? l with { Run = _appStarts.Runs.GetValueOrDefault(l.Id) } : l)] };
+        session.ClosingSeen(view, _closing.Over, _closing.Holds, view is { State: "asks" } ? _plans?.Setup.ToClose : null, kept);
     }
 
     private async Task CloseApp(string id, AppRun run, int round)

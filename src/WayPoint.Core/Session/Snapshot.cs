@@ -110,6 +110,18 @@ public sealed record Snapshot(
     /// <summary>Its time runs, also before the warning. The PC stays awake for it.</summary>
     [JsonIgnore] public bool DisconnectComes { get; init; }
 
+    /// <summary>No flight is open any more, and what ends the last one still runs: apps close, a report is sent, the client disconnects.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Finishing { get; init; }
+    /// <summary>A restart would cut something of a flight. The page asks the same in flightEnd.ts.</summary>
+    [JsonIgnore] public bool FlightOpen => Finishing || Flight is { } f && f.Status switch
+    {
+        FlightStatus.Open => f.Active || f.Start is not null,
+        FlightStatus.Interrupted => true,
+        FlightStatus.Completed => !f.Closed,
+        _ => false,
+    };
+
     /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FoundView? Found { get; init; }

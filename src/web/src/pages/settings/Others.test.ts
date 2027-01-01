@@ -2,7 +2,7 @@
 // and stands as the core said it last.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import type { BackupNotice, UpdateView } from '../../state.ts';
+import type { BackupNotice, Snapshot, UpdateView } from '../../state.ts';
 import type { TabletView } from '../../answer.ts';
 import { BUILD } from '../../version.ts';
 import { flightNotes, noteFoot, noteSettings } from '../../tips.ts';
@@ -11,6 +11,7 @@ import { type as into } from '../../testing/flows.ts';
 import { board, onlyOnPc, openSettings, tick } from '../../testing/settings.ts';
 import { backupNow, FIX, others, phoneOff, phoneOn, resetNow, type Others } from '../../testing/settingsOthers.ts';
 import { settingsViews } from '../../testing/settingsViews.ts';
+import { load } from '../../testing/snapshots.ts';
 
 // A test that fails leaves its page open, and with it the clock of the page.
 after(() => { window.close(); return close(); });
@@ -21,10 +22,11 @@ const { about } = await source('/src/pages/settings/legal.ts') as typeof import(
 
 const PIN = { pin: { pinSet: true, lockAfterMinutes: 15 }, phone: phoneOn() };
 const refusal = (code: string, message: string, more: object = {}) => ({ error: { code, message }, ...more });
-async function open(here: Partial<Others> = {}, { device = false, update, fails, flying = false }: { device?: boolean; update?: Partial<UpdateView>; fails?: object; flying?: boolean } = {}) {
+async function open(here: Partial<Others> = {}, { device = false, update, fails, flying = false, told }: { device?: boolean; update?: Partial<UpdateView>; fails?: object; flying?: boolean; told?: Partial<Snapshot> } = {}) {
   const { snapshot, view, catalogue } = settingsViews.top(), all = others(here);
   if (update) snapshot.update = { state: 'latest', version: null, build: null, newBuild: false, inApp: true, prompt: false, failed: false, checkedAt: null, couldNotCheck: false, ...update };
-  if (!flying) snapshot.flight = null;
+  snapshot.flight = flying ? { ...snapshot.flight!, active: true } : null;
+  Object.assign(snapshot, told);
   const opened = await openSettings({ snapshot, holds: { view, catalogue, reads: [], others: all, fails }, lock: { here: device ? 'device' : 'pc', pinSet: all.pin.pinSet } });
   const has = (key: string) => !!document.getElementById(key), on = (key: string) => opened.row(key).querySelector('[role="switch"]')?.getAttribute('aria-checked');
   const fields = (at: string) => [...opened.row(at).querySelectorAll<HTMLInputElement>('.wl-pin-form input')], save = (at: string) => opened.page.click(opened.row(at).querySelector('.wl-pin-form .wl-button')!);
@@ -456,6 +458,14 @@ test('the version: a check that comes too early waits, an update is put in on th
   // V1f.19: what can wait is not looked for again in flight; where no newer one is known, it can be. After the flight both are back.
   assert.equal(!!flying.control('waypoint-version', 'update.press', 'Check now'), false);
   flying.end();
+  // At its end the one thing left to press is named, and after it the update is there.
+  const over = load('on-stand').flight!, newer = { state: 'newer', version: '1.0.15', build: 1 } as const;
+  for (const [flight, finishing, says, install] of [[over, false, /is out\. Press Done on Fly first\./, false], [{ ...over, closed: true }, true, /It can wait until after the flight\./, false], [{ ...over, closed: true }, false, /is out/, true]] as const) {
+    const ended = await open({}, { update: newer, told: { flight, finishing } });
+    assert.match(ended.text('waypoint-version'), says);
+    assert.equal(!!ended.control('waypoint-version', 'update.press', 'Update and restart'), install);
+    ended.end();
+  }
   const latest = await open({}, { update: { state: 'latest' }, flying: true });
   assert.ok(latest.control('waypoint-version', 'update.press', 'Check now'));
   latest.end();

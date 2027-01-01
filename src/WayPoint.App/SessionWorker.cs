@@ -270,7 +270,10 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         bool On(FlightSession s, int apps) => _hasHand && !NotDispatchedHere(s) && (setup.Settings.CloseTools || apps > 0);
         var (needs, look, apps, names, proven) = await Command((s, now) =>
         {
+            var open = _hasHand ? s.TakeAppsOpen(now) : null;
+            foreach (var left in open ?? []) if (left.Run is { } run) _appStarts.RanBefore(left.Id, run);
             var apps = AppsToClose();
+            if (On(s, apps.Count) && open is not null) _closing.StillOpen(open);
             if (On(s, apps.Count) && s.TakeAppsLeft(now) is { } asked) _closing.GoOn(asked);
             var needs = _closing.Needs(On(s, apps.Count), Elapsed());
             var view = _closing.View();
@@ -634,6 +637,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 SeeApps();
                 SeeHand();
                 FilingJobs(_session, _source.Clock.GetUtcNow());
+                SeeEnd();
                 _hub.Publish(_session.Snapshot(_source.Clock.GetUtcNow()));
             }
             catch (Exception e) { _log?.Invoke($"Session error: {e}"); }
@@ -952,6 +956,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             SeeApps();
             SeeHand();
             EndSending();
+            SeeEnd();
             return (result, s.Snapshot(now));
         }, (s, now, answer) => (answer.Item1, s.Snapshot(now)));
 

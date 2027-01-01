@@ -102,9 +102,13 @@ public sealed class ClosingHostTests
         await On(host);
         await Gone(host, tools);
         Assert.Equal("countdown", await State(host));
+        // No flight is there, and a restart now would leave them all open.
+        Assert.Equal((null, true), (host.Latest.Flight, host.Latest.FlightOpen));
         await Countdown(host, tools, 29);
         Assert.Empty(tools.Closer.Asked);
+        Assert.True(host.Latest.FlightOpen);
         await Countdown(host, tools, 1);
+        Assert.False(host.Latest.FlightOpen);
         Assert.Equal([ProgramId.ActiveSky, ProgramId.VPilot], tools.Closer.Asked.Select(a => a.Tool).Order());
         Assert.All(tools.Closer.Asked, a => Assert.EndsWith(Support.Programs.ProcessName(a.Tool) + ".exe", a.Executable));
         Assert.Null(await Closing(host));

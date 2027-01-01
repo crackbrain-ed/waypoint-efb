@@ -1,6 +1,7 @@
 [
   "Version",
   "It can wait until after the flight.",
+  "Press Done on Fly first.",
   "Getting wayPoint {version}. It closes and starts again by itself.",
   "Version {version} is ready. {does}",
   "Restart to update.",

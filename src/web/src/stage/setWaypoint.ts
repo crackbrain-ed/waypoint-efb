@@ -1,10 +1,12 @@
 // wayPoint itself: its version and the update, the report, the two resets, and the pages about it.
+import { flightOpen } from '../flightEnd.ts';
 import { DOWNLOAD, updateWords } from '../update.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { BUILD, VERSION } from '../version.ts';
 import { formatTime, shortDate } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live, reset as readReset, setup } from '../wire/select.ts';
+import { doneIsThere } from './debrief/flight.ts';
 import { orUnread, PC_ONLY, pcRow, saidOnce, switchRow, unreadRow, type OutLink, type RowPress, type SettingRow, type Where } from './settings.ts';
 
 export type ResetView = Parameters<typeof readReset.allowed>[0];
@@ -25,7 +27,7 @@ export interface WaypointTold {
 function versionRow({ s, where, early }: WaypointTold): SettingRow {
   const update = live.update(s), row: SettingRow = { key: VERSION_ROW, label: 'Version', state: `${VERSION}, build ${BUILD}, MIT licence` };
   if (where === 'tablet' || !update) return { ...row, ...(where === 'tablet' && { elsewhere: PC_ONLY }) };
-  const { state, checkedAt, couldNotCheck } = update, flying = live.flightId(s) != null, pc = where === 'pc', { title, body } = updateWords(update), later = 'It can wait until after the flight.';
+  const { state, checkedAt, couldNotCheck } = update, flying = flightOpen(s), pc = where === 'pc', { title, body } = updateWords(update), later = doneIsThere(s) ? 'Press Done on Fly first.' : 'It can wait until after the flight.';
   const says = state === 'newer' ? `${title}. ${flying ? later : body}`
     : state === 'installing' ? `Getting wayPoint ${update.version}. It closes and starts again by itself.`
       : state === 'ready' ? `Version ${update.version} is ready. ${flying ? later : 'Restart to update.'}`
