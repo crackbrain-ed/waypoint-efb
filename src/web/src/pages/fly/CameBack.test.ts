@@ -12,14 +12,15 @@ Object.defineProperty(document, 'hasFocus', { value: () => front, configurable: 
 const all = (selector: string) => [...document.querySelectorAll<HTMLButtonElement>(selector)];
 const filled = () => all('.wl-app-shell__stage .wl-button').filter((b) => !/wl-button--(quiet|link)/.test(b.className)).map((b) => b.textContent);
 const links = () => all('.wl-step-note__outs button').map((b) => b.textContent);
-const said = () => document.querySelector('.wl-app-shell__stage')!.textContent!;
+/** What the pilot sees: without the copy of the sentence that is only spoken. */
+const said = () => { const seen = document.querySelector('.wl-app-shell__stage')!.cloneNode(true) as HTMLElement; seen.querySelectorAll('.wl-said').forEach((x) => x.remove()); return seen.textContent!; };
 const turn = (type: 'blur' | 'focus') => act(() => { window.dispatchEvent(new window.Event(type)); });
 
 test('the airline is the button while the pilot books, and while it looks nothing offers to open or to read', async () => {
   for (const [s, wantFilled, wantLinks, words] of [
-    [byHand(), ['Open vAMSYS'], ["I've booked it", 'Values to copy', 'Skip booking', 'Stop Dispatch'], 'Book your flight in vAMSYS.Set network VATSIM and SimBrief on, then press Create Booking. When you come back, wayPoint looks for your booking.'],
+    [byHand(), ['Open vAMSYS'], ["I've booked it", 'Values to copy', 'Skip booking', 'Stop Dispatch'], 'Book your flight in vAMSYS. Set network VATSIM and SimBrief on, then press Create Booking. When you come back, wayPoint looks for your booking.'],
     [looksBack(), [], ['Skip booking', 'Stop Dispatch'], 'Looking for your booking.'],
-    [dispatchViews.planLate()[0], ['Read plan again'], ['Open vAMSYS', 'Skip the plan', 'Stop Dispatch'], "Your booking's plan isn't in SimBrief yet.Generate it on the booking's page in vAMSYS, then press Read plan again."],
+    [dispatchViews.planLate()[0], ['Read plan again'], ['Open vAMSYS', 'Skip the plan', 'Stop Dispatch'], "Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS, then press Read plan again."],
   ] as const) {
     const { end } = await openLine(s);
     assert.deepEqual([filled(), links()], [wantFilled, wantLinks], words);
@@ -49,12 +50,12 @@ test('a booking that may be from before the flight is no "no booking", and "I\'v
 
 test('a read of the plan that failed says why once, and the button is the one its words name', async () => {
   const s = dispatchViews.planLate()[0], ask = s.flight!.asks!.find((a) => a.id === 'makePlan')!;
-  ask.line = "No answer from SimBrief. wayPoint reads it again when you press I've booked it.";
+  ask.line = "No answer from SimBrief. Press Read plan again.";
   s.flight!.planRead = { ...s.flight!.planRead!, state: 'failed', message: 'No answer from SimBrief.' };
   const { end } = await openLine(s);
   assert.equal(said().split('No answer from SimBrief.').length, 2, said());
-  assert.deepEqual(filled(), ["I've booked it"]);
-  assert.doesNotMatch(said(), /isn't in SimBrief yet/);
+  assert.deepEqual(filled(), ['Read plan again']);
+  assert.doesNotMatch(said(), /isn't in SimBrief yet|I've booked it/);
   end();
 });
 

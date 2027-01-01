@@ -1441,15 +1441,15 @@ public sealed class BookingRestartTests : IDisposable
         Reopen();
         Assert.Equal(id, Flight()!.Id);
         Assert.Equal("AB12", _store.Load(id)!.State.Booking!.Number);
-        Assert.Equal("The plan is not read yet. Generate it in SimBrief if it is missing, then press I've booked it.", Ask().Line);
+        Assert.Equal("The plan is not read yet. Generate it in SimBrief if it is missing, then press Read plan again.", Ask().Line);
         Assert.False(Press(id, 10));
     }
 
     [Theory]
     [InlineData("none", "Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS, then press Read plan again.")]
-    [InlineData("no answer", "No answer from SimBrief. wayPoint reads it again when you press I've booked it.")]
-    [InlineData("limit", "SimBrief was asked too often. wayPoint reads it again when you press I've booked it.")]
-    [InlineData("answered before the booking", "The plan is not read yet. Generate it in SimBrief if it is missing, then press I've booked it.")]
+    [InlineData("no answer", "No answer from SimBrief. Press Read plan again.")]
+    [InlineData("limit", "SimBrief was asked too often. Press Read plan again.")]
+    [InlineData("answered before the booking", "The plan is not read yet. Generate it in SimBrief if it is missing, then press Read plan again.")]
     public void Only_a_planner_that_answered_has_no_plan_of_the_booking(string what, string line)
     {
         var (id, before) = (Start(), what == "answered before the booking");
