@@ -129,7 +129,7 @@ function landingAhead(s: Snapshot): Ahead | null {
   return plan ? { at: moves ? live.weatherAtLanding(s)?.for ?? plus(plan, late) : plan, kind: moves ? 'estimate' : 'plan' } : null;
 }
 
-const noTime = (g: Gate, note = ''): Gate => ({ ...g, at: null, kind: null, note, difference: null });
+const noTime = (g: Gate): Gate => ({ ...g, at: null, kind: null, note: '', difference: null });
 const timed = (g: Gate, at: string, kind: TimeKind): Gate => ({ ...g, at, kind, note: '', difference: kind === 'plan' ? null : g.plan && delayText(at, g.plan) });
 /** A gate with a time that is still ahead, or without one. */
 function withTime(s: Snapshot, g: Gate, next: Ahead | null): Gate {
@@ -154,7 +154,7 @@ export function gatesOf(s: Snapshot, lost: boolean, at: number): Gate[] {
       return next && next.kind !== 'plan' ? withTime(s, g, next) : g;
     }
     const seen = g.id === 'off' ? f?.offBlocksAt : g.id === 'tod' || g.id === 'toc' ? firstOf(s, g.id === 'tod' ? 'descent' : 'cruise')?.at : null;
-    return seen ? { ...timed(g, seen, 'seen'), state: 'done' } : noTime(g, 'passed');
+    return seen ? { ...timed(g, seen, 'seen'), state: 'done' } : { ...noTime(g), note: 'passed' };
   }).map((g) => {
     const at = Date.parse(g.at!);
     // No time ahead is earlier than one before it: such a gate stands without its time.
