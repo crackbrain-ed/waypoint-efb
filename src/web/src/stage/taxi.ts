@@ -87,7 +87,7 @@ function fuelLeft(s: Snapshot): StageValue | null {
 }
 
 export function taxiIn(s: Snapshot, page: Page): StageDrawing {
-  const f = live.figures(s), plan = live.plan(s), until = new Date(runsUntil(s)).toISOString(), trip = plan?.takeoffFuelKg != null && plan.landingFuelKg !== null ? plan.takeoffFuelKg - plan.landingFuelKg : null;
+  const f = live.figures(s), plan = live.plan(s), until = new Date(runsUntil(s)).toISOString();
   const { takeOff, landing } = plan?.times ?? {}, flown = live.flown(s), free = !plan || !hasPlan(live.start(s)?.scenario);
   const place = taxiPlace(s, page, 'in'), rolls = place.at === gateAt.ld;
   const asked = !!live.endQuestion(s), times: StageRow[] = asked ? [] : [
@@ -97,7 +97,7 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   ];
   const rows: StageRow[] = [
     ...times, ...(f?.landedAt && !asked ? [simRow(s, page, 'more.taxi', 'Taxi time', `${lasted(f.landedAt, until)} so far`)] : []), ...flaps(s, page),
-    ...planRow('more.fuel.trip', 'Trip fuel', planWeight(s, trip)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)] : []),
+    ...planRow('more.fuel.trip', 'Trip fuel', planWeight(s, plan?.tripFuelKg)), ...(free && flown != null ? [simRow(s, page, 'more.flown', 'Flown', `${formatNumber(flown)} NM`)] : []),
   ];
   const stays = live.staysOpen(s), another = anotherRunway(s, 'to');
   return drawingOf(s, page, {

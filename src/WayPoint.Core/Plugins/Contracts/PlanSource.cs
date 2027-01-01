@@ -40,6 +40,9 @@ public sealed record PlanTimesRaw(
 public sealed record PlanFuel(double? RampKg, double? TakeoffKg, double? LandingKg)
 {
     public static PlanFuel None { get; } = new(null, null, null);
+
+    /// <summary>The trip fuel as the source states it, from take-off to landing. Null where it states none; don't work it out.</summary>
+    public double? TripKg { get; init; }
 }
 
 public sealed record PlanFix(string Ident, double Lat, double Lon, double? AltitudeFt, double? SecondsFromTakeOff, double? FuelUsedKg)

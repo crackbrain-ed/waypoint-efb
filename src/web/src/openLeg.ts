@@ -289,7 +289,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const lasting = (a: string, b: string) => durationText(Date.parse(b) - Date.parse(a));
   const first = plan?.fixes.find((f) => !topIdents.includes(f.ident) && (f.minutesFromTakeOff ?? 0) > 0)?.ident;
   const cruiseFt = plan?.initialAltitudeFt ?? null;
-  const trip = plan?.takeoffFuelKg != null && plan.landingFuelKg !== null ? plan.takeoffFuelKg - plan.landingFuelKg : null;
+  const trip = plan?.tripFuelKg;
   const flown = () => row('flown', 'route', 'Flown', figures?.distanceNm == null ? null : `${formatNumber(figures.distanceNm)} NM`, old);
   const airborne = () => row('air', 'timer', 'In the air', figures?.takeOffAt ? running(figures.takeOffAt) : null, old);
   const trackRow = () => row('track', 'heading', 'Track', track === null ? null : degreesText(track), { note: 'true', ...old });

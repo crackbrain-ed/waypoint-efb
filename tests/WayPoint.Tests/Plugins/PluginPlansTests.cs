@@ -77,12 +77,12 @@ public sealed class PluginPlansTests
         var held = await Held(Plan with
         {
             From = new("XEXA", 1e300, double.NaN) { Name = new('x', PlanLimits.LongestName + 1) }, Callsign = new('X', PlanLimits.LongestCode + 1), Passengers = -1,
-            InitialAltitudeFt = double.PositiveInfinity, Route = new('x', PlanLimits.LongestRoute + 1), Fuel = new(-1, 1e9, 3400),
+            InitialAltitudeFt = double.PositiveInfinity, Route = new('x', PlanLimits.LongestRoute + 1), Fuel = new(-1, 1e9, 3400) { TripKg = 1e9 },
             Times = new(DateTimeOffset.MinValue, At(5), null, null, double.NaN, 600), Briefing = "https://elsewhere.example/plan.pdf",
             Fixes = [new("XAAAB", 0, 0, 1e9, -1, null) { WindFromDeg = 361, WindSpeedKt = 20 }, new("", 0, 0, null, null, null), new("XAAAC", 91, 0, null, null, null), null!],
         });
         Assert.Equal((null, null, null, null, null, null, null, null), (held!.Origin.Lat, held.Origin.Lon, held.Origin.Name, held.Callsign, held.PaxCount, held.InitialAltitudeFt, held.Route, held.Ofp));
-        Assert.Equal((null, null, 3400d), (held.Fuel.RampKg, held.Fuel.TakeoffKg, held.Fuel.LandingKg));
+        Assert.Equal((null, null, 3400d, null), (held.Fuel.RampKg, held.Fuel.TakeoffKg, held.Fuel.LandingKg, held.Fuel.TripKg));
         Assert.Equal((null, At(5), null, 600d), (held.Times.EstOut, held.Times.EstOff, held.Times.EnrouteSeconds, held.Times.TaxiOutSeconds));
         Assert.Equal(new PlanFix("XAAAB", 0, 0, null, null, null) { WindSpeedKt = 20 }, Assert.Single(held.Fixes));
     }
