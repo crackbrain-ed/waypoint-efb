@@ -348,8 +348,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -1812,8 +1812,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -2218,8 +2218,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -3212,8 +3212,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -3546,8 +3546,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -3915,8 +3915,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -5146,8 +5146,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -7310,8 +7310,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -8254,8 +8254,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {
@@ -9225,8 +9225,8 @@
     "title": "Aircraft",
     "end": {
      "press": "plg.read",
-     "text": "Read again",
-     "name": "Read again: aircraft profiles"
+     "text": "Check again",
+     "name": "Check again: aircraft profiles"
     },
     "rows": [
      {

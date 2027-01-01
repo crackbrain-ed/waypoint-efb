@@ -1,5 +1,5 @@
 [
-  "Read vAMSYS again",
+  "Check vAMSYS again",
   "Look at vAMSYS",
   "Jumpseat to {icao}",
   "Show the window",
@@ -27,13 +27,13 @@
   "wayPoint did not find {to} in vAMSYS's list of airports for a jumpseat.",
   "Open vAMSYS",
   "vAMSYS shows more than one {to}. Choose it in the window, then press Submit there.",
-  "You have a booking open in vAMSYS, so it offers no jumpseat. Finish that flight first, then press Read vAMSYS again.",
+  "You have a booking open in vAMSYS, so it offers no jumpseat. Finish that flight first, then press Check vAMSYS again.",
   "vAMSYS shows no Jumpseat button. {airlineName} may not offer jumpseats.",
-  "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Read vAMSYS again.",
+  "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Check vAMSYS again.",
   "wayPoint could not make the press in vAMSYS. Nothing was pressed.",
   "vAMSYS didn't answer, so wayPoint pressed nothing.",
   "wayPoint can't save this jumpseat, so it pressed nothing.",
-  "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again.",
+  "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Check vAMSYS again.",
   "Jumpseat to another airport",
   "MSFS is not running yet.",
   "wayPoint doesn't know where your aircraft stands."

@@ -866,6 +866,26 @@ public sealed class PlanSessionUnaskedTests : PlanSessionSetUp
         Assert.Equal(("away", what), (Step, Away!.IfGone));
     }
 
+    /// <summary>While the plan is looked for, that it is filed is said only where no press is needed for it.</summary>
+    [Theory]
+    [InlineData("files", "files", "filing")]
+    [InlineData("asks", null, "planGone")]
+    [InlineData("byHand", null, "planByHand")]
+    [InlineData("connected by hand", null, "planGone")]
+    public void While_it_looks_for_the_plan_it_promises_only_the_filing_it_makes(string what, string? said, string then)
+    {
+        Cruise(files: what != "byHand");
+        if (what == "asks") Feeds(Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" }), 1);
+        Drop();
+        Second(150);
+        if (what == "connected by hand") { _plugin = Connected; Second(); }
+        else Reconnect();
+        Assert.Equal(("lookingForPlan", said), (Step, Away!.IfGone));
+        Feeds(NoPlan, 3);
+        Assert.Equal(then, Step);
+        Assert.Equal(said is null ? 0 : 1, _jobs.Count);
+    }
+
     [Fact]
     public void The_pilots_own_filing_is_said_when_it_drops_again()
     {

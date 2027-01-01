@@ -1148,7 +1148,7 @@
   "sentence": {
    "tone": "caution",
    "icon": "headset",
-   "words": "VATSIM connection lost.",
+   "words": "You are off VATSIM.",
    "work": true
   },
   "note": {
@@ -1840,11 +1840,7 @@
      "label": "Wind at the top of descent, plan: tailwind 18 kt"
     }
    ],
-   "away": {
-    "at": 8.980399843217496,
-    "label": "be back here",
-    "soon": false
-   },
+   "away": null,
    "stretches": [
     {
      "from": -1,
@@ -1922,7 +1918,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "No ATC online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
-   "Be back between Top of climb and Top of descent",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",

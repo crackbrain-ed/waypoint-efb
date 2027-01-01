@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { appsOut, asksWindows, refused, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
+import { debriefViews } from '../testing/debriefViews.ts';
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
@@ -10,7 +11,7 @@ import { learn } from '../tools.ts';
 import { closingBanner } from '../viewModel.ts';
 import { close } from '../testing/dom.ts';
 import { after } from 'node:test';
-import { moreOf } from './dialogs.ts';
+import { countdownOf, moreOf } from './dialogs.ts';
 import { lineText, linesOf, type AroundPage, type LinePress } from './around.ts';
 
 after(close);
@@ -30,6 +31,15 @@ test('the countdown is first, what needs an answer is next, and the news come la
   assert.deepEqual(ids(all, { page: 'flight' }), ['app', 'closing']);
   assert.deepEqual(ids(all, { page: 'firstRun' }), []);
   assert.deepEqual(ids({}), []);
+});
+
+test('the disconnect that counts says what happens and which press keeps the pilot online, in the top line and in a dialog', () => {
+  const s = debriefViews.disconnecting().told, [line] = linesOf(s, { ...pc, page: 'settings' }), count = countdownOf(s, false)!;
+  assert.deepEqual([line.title, line.count, line.body, line.actions.map((a) => [a.label, a.press])], ['wayPoint disconnects you from VATSIM', ' in 8 s', 'Press Stop to stay online.', [['Stop', 'dis.stop']]]);
+  assert.deepEqual([count.text, count.second, count.label], ['wayPoint disconnects you from VATSIM in 8 s', 'Press Stop to stay online.', 'Stop']);
+  // The other countdown with a Stop keeps its own words.
+  Object.assign(s.flight!.asks!.find((a) => a.countdown)!, { id: 'connect', title: 'Connecting as XAMPLE1' });
+  assert.deepEqual([countdownOf(s, false)!.text, countdownOf(s, false)!.second], ['Connecting as XAMPLE1 in 8 s', undefined]);
 });
 
 test('a lost core: only that is said, and at a flight its own sentence says it', () => {

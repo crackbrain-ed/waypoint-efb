@@ -1,7 +1,7 @@
 // "Add an app": what is installed, what runs now, or a file picked in Windows. An app goes back by the id the core gave it: the page never
 // names a file.
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { READ_AGAIN, UNANSWERED } from '../../phrases.ts';
+import { CHECK_AGAIN, UNANSWERED } from '../../phrases.ts';
 import { Button } from '../../ui/base/Button.tsx';
 import { Sentence } from '../../ui/base/Sentence.tsx';
 import { AppRows } from '../../ui/data/AppRows.tsx';
@@ -45,7 +45,7 @@ export function AddApp({ actions, onPick, onClose }: { actions: Actions; onPick:
       <Tabs tabs={ways} value={from} label="Where to look" panel={panel} press="flows.add.tab" onPick={(id) => { setBrowsing(false); setFrom(id as From); }} />
       <div className="wl-page-flows__found" id={panel} role="tabpanel" aria-labelledby={tabId(panel, from)}>
         {wrong && <Sentence tone="failed" icon="failed">{wrong}</Sentence>}
-        {wrong && from !== 'browse' && <Button kind="quiet" press="flows.add.list" onPress={read}>{READ_AGAIN}</Button>}
+        {wrong && from !== 'browse' && <Button kind="quiet" press="flows.add.list" onPress={read}>{CHECK_AGAIN}</Button>}
         {from === 'browse' ? (
           <>
             <p>The file window of Windows opens on the PC. Choose the .exe file of the app.</p>

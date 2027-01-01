@@ -86,7 +86,7 @@ const CAUGHT: Record<string, string> = {
 export const caughtText = (item: CaughtItem) => ({
   title: CAUGHT[item.what] ?? 'A check found a difference',
   detail: item.note ?? '',
-  badge: item.what === 'planRead' ? 'Read again' : item.stillSo ? 'Still so at off blocks' : 'Fixed',
+  badge: item.what === 'planRead' ? 'Plan read' : item.stillSo ? 'Still so at off blocks' : 'Fixed',
 });
 
 export const MUTE_LABELS: Record<MuteTopic, string> = { slowEarlier: 'Approach speed notes', descentLate: 'Descent timing notes' };

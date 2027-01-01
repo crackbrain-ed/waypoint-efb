@@ -530,7 +530,7 @@ test('K5-R2: a phone sees how the newer versions of the apps stand, and has no s
   end();
 });
 
-test('what can\'t be read says so at its row with the reason, and Read again reads it', async () => {
+test('what can\'t be read says so at its row with the reason, and Check again reads it', async () => {
   const failed = () => Response.json(refusal('x', 'The file is locked.'), { status: 500 }), fails: Record<string, Response> = Object.fromEntries(['phone', 'pin', 'backup', 'tablet', 'reset'].map((k) => [k, failed()]));
   const { text, press, on, end } = await open({}, { fails });
   for (const key of ['phone-on', 'pin', 'backup-on', 'tablet-app', 'reset']) assert.match(text(key), /Not read.*The file is locked\./, key);

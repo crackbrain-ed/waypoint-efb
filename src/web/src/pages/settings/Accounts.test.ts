@@ -260,7 +260,7 @@ test('a planner that failed shows the help in the place of the plan it told of b
   broken.end();
 });
 
-test('risk 10: on a device a key is neither added nor removed and says where; the limit, Read again, Sign in and the browser are drawn and sent', async () => {
+test('risk 10: on a device a key is neither added nor removed and says where; the limit, Check again, Sign in and the browser are drawn and sent', async () => {
   const snapshot = signed({ vatsim: 'signedOut' }), holds = core(full(withKey), undefined, snapshot, true);
   const { page, press, sent, type, row, end } = await openSettings({ snapshot, holds, lock: { here: 'device' } });
   await allOpen(page);

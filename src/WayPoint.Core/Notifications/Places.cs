@@ -144,6 +144,7 @@ public static class Cards
     public static SimCard Of(Toast toast) => new(toast.Tag, toast.Kind, toast.CardTitle ?? toast.Title, toast.Kind switch
     {
         ToastKind.Countdown when toast.Buttons.Any(b => ToastPress.Parse(b.Action) is ToastPress.Stay) => Ending(toast.Body, "Press Stay connected in wayPoint."),
+        ToastKind.Countdown when toast.Body.Contains(ToastRules.PressStop) => toast.Body.Replace(ToastRules.PressStop, $"{ToastRules.PressStop} in wayPoint"),
         ToastKind.Countdown => Ending(toast.Body, "Stop it in wayPoint."),
         ToastKind.NeedsYou when toast.Body.Contains("Open wayPoint", StringComparison.OrdinalIgnoreCase) => toast.Body,
         ToastKind.NeedsYou => Ending(toast.Body, OpenIt),

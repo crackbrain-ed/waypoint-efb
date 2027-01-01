@@ -88,5 +88,6 @@ export const awayOthers = {
   connectByHandAlone: of('connectByHand'), lookingByHand: of('lookingForPlan', { byHand: true }), planUnread: of('planUnread'), planWaits: of('planWaits'), planWaitsByHand: of('planWaits', { byHand: true }), planChangedByHand: of('planChanged', { ...PLANS, fileByHand: true }),
   planNever: of('planGone', { theirs: 'level 25000' }), planByHand: of('planByHand'), filingAtWork: of('filing', { line: 'wayPoint fills in the flight plan.' }), filingUnknown: of('filingUnknown'), backWithout: of('back'),
   lostAsks: of('away', { unasked: true, ifGone: 'files' }), lostNotSaved: of('away', { unasked: true, notSaved: true, ifGone: 'files' }), lostNoPlugin: of('away', { unasked: true, observer: 'XAMPLE9', noPlugin: true, why: 'Example reason.', ifGone: 'byHand' }),
+  lostHere: of('away', { unasked: true, here: HERE, ifGone: 'files' }), lookingLong: of('lookingForPlan', { unasked: true, ifGone: 'files' }, { gone: 93 }),
   unaskedTaken: of('taken', { unasked: true }), sinceUnknown: of('away', { unasked: true, quiet: true, sinceUnknown: true }), unknown: of('neverHeard', { line: 'Something new.' }),
 } satisfies Views;

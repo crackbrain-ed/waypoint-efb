@@ -136,7 +136,7 @@ test('a recording that can\'t be read says why, and the flight can still be clos
   end();
 });
 
-test('risk 3: "Read again" asks for the debrief again, on the page of the flight and from a list', async () => {
+test('risk 3: "Check again" asks for the debrief again, on the page of the flight and from a list', async () => {
   const listed = Object.values(debriefViews).map((of) => of()).find((v) => !v.own)!;
   for (const view of [debriefViews.done(), listed]) {
     let reads = 0;
@@ -146,7 +146,7 @@ test('risk 3: "Read again" asks for the debrief again, on the page of the flight
     if (!view.own) { page.click(page.find('[data-press="ins.last.open"]')); await until(() => press(page, 'deb.again').length); }
     await settle();
     const [before, [again]] = [reads, press(page, 'deb.again')];
-    assert.equal(again.textContent, 'Read again');
+    assert.equal(again.textContent, 'Check again');
     fails = false;
     page.click(again);
     await settle();

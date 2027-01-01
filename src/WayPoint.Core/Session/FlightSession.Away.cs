@@ -46,7 +46,7 @@ public sealed record AwayView(string Step, DateTimeOffset Since, bool Offline, s
     public bool SinceUnknown { get; init; }
     /// <summary>The plan beside the other one is the filing, not what the connection showed.</summary>
     public bool SeenFiled { get; init; }
-    /// <summary>What Reconnect does when no plan is there: "files", "asks", "filed" (once already, not again) or "byHand".</summary>
+    /// <summary>What Reconnect does when no plan is there: "files", "asks", "filed" (once already, not again) or "byHand". While it is looked for only "files".</summary>
     public string? IfGone { get; init; }
     /// <summary>Back, with the plan wayPoint filed on this return attached.</summary>
     public bool Filed { get; init; }
@@ -505,11 +505,14 @@ public sealed partial class FlightSession
         var waits = _away.WaitsSince ?? back;
         return AwayRule.AfterConnect(new(PlanKnown(away, now), now - (waits > lagOver ? waits : lagOver) >= AwayRule.CheckLimit, AwayPlan.Of(Network?.OwnPlan),
             _away.Missing, Network?.Prefiled == true, away.Seen, away.SeenDiffered, _away.Keep, _away.File, away.ByHand, away.FiledOver ?? _away.Over,
-            CanFileAgain, now - away.FiledAt, away is { Unasked: true, ConnectSentAt: null } || NeverFiled(away)));
+            CanFileAgain, now - away.FiledAt, AskedFirst(away)));
     }
 
     /// <summary>The pilot passed over the filing and none was seen: wayPoint does not make the first one unasked.</summary>
     private bool NeverFiled(AwayRecord away) => away.Seen is null && Plan?.StateOf(AskId.SubmitFiling) == "skipped";
+
+    /// <summary>The pilot connected by themselves, or never had wayPoint file: no filing without a press.</summary>
+    private bool AskedFirst(AwayRecord away) => away is { Unasked: true, ConnectSentAt: null } || NeverFiled(away);
 
     private string IfGone(AwayRecord away) => away.FiledAt is not null ? "filed" : away.ByHand || !CanFileAgain ? "byHand"
         : away.SeenDiffered || NeverFiled(away) ? "asks" : "files";
@@ -655,7 +658,7 @@ public sealed partial class FlightSession
             Here = step is AwayStep.Coordinate or AwayStep.Observer ? _away.StopHere : here, Mine = mine, Theirs = theirs, NotSaved = _away.NotSaved,
             Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? FlightNetwork.IsCallsign(_away.StopAs) ? _away.StopAs : null
                 : step is >= AwayStep.Away and < AwayStep.Connecting && away.Unasked ? OtherCallsign(away, now) : null,
-            SeenFiled = away.SeenFiled, IfGone = away.Unasked && step == AwayStep.Away ? IfGone(away) : null,
+            SeenFiled = away.SeenFiled, IfGone = away.Unasked && step == AwayStep.Away ? IfGone(away) : step == AwayStep.LookingForPlan && !AskedFirst(away) && IfGone(away) == "files" ? "files" : null,
             Unasked = away.Unasked, Quiet = away is { Unasked: true, Stayed: true } && step == AwayStep.Away, SinceUnknown = away.SinceUnknown,
             NoPlugin = away.Unasked && !OffNetwork.Knows(_link),
             Why = !away.Unasked ? null : _link is ClientState.None ? $"wayPoint's plugin is not attached to {OnNetwork.Names.Client}." : OnNetwork.Names.LinkLine(_link),
