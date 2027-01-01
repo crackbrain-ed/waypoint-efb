@@ -156,6 +156,8 @@ export function check(): string[] {
   if (!below && innerWidth >= 1000 && innerHeight >= 760 && stage!.scrollHeight > stage!.clientHeight) wrong.push(`the page scrolls by ${stage!.scrollHeight - stage!.clientHeight} px with nothing under it`);
   if (starts < stage!.clientHeight - 0.5 || (!phone && starts > stage!.clientHeight + 0.5)) wrong.push(`the last flights begin at ${starts}, and the first screen ends at ${stage!.clientHeight}`);
   if (word && word.scrollWidth > word.clientWidth + 1) wrong.push('the route is cut');
+  const room = document.querySelector('.wl-line')?.getBoundingClientRect();
+  for (const text of document.querySelectorAll('.wl-line-node text')) { const at = text.getBoundingClientRect(); if (at.width && (at.left < room!.left || at.right > room!.right)) wrong.push(`"${text.textContent}" is cut on the line`); }
   const way = document.querySelector('.wl-page-before__way .wl-select-box__value');
   if (way && way.scrollWidth > way.clientWidth + 1) wrong.push('the way to fly is cut');
   for (const link of document.querySelectorAll('.wl-page-before__line button')) { const text = document.createRange(); text.selectNodeContents(link); const at = text.getBoundingClientRect(), room = link.getBoundingClientRect(); if (at.left < room.left - 1 || at.right > room.right + 1 || room.right > innerWidth) wrong.push(`${link.textContent} runs out of its place`); if (new Set([...text.getClientRects()].map((r) => Math.round(r.top))).size > 1) wrong.push(`${link.textContent} is broken into lines`); }

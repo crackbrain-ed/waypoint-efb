@@ -3426,5 +3426,357 @@
    },
    "modes": {}
   }
+ },
+ "lastReport": {
+  "steps": {
+   "wide": null,
+   "phone": null
+  },
+  "moves": null,
+  "title": "On stand",
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "header": {
+   "callsign": "XMP123",
+   "from": null,
+   "to": null,
+   "free": "Free flight",
+   "meta": "Example flight, XTWN",
+   "clock": "10:05Z",
+   "old": false
+  },
+  "net": {
+   "state": "offline",
+   "text": "Offline",
+   "work": true
+  },
+  "sentence": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "words": "The report for XAMPLE9 was not seen as sent.",
+   "second": "Look in Pegasus before you fly.",
+   "work": true
+  },
+  "questions": [
+   {
+    "key": "lastReport",
+    "sentence": {
+     "tone": "caution",
+     "icon": "needs-you",
+     "words": "The report for XAMPLE9 was not seen as sent.",
+     "second": "Look in Pegasus before you fly.",
+     "work": true
+    },
+    "note": {
+     "filled": {
+      "press": "fly.openTracker",
+      "label": "Open Pegasus",
+      "icon": "external",
+      "disabled": false
+     },
+     "outs": {
+      "on": [
+       {
+        "press": "fly.reportSent",
+        "label": "It's sent",
+        "icon": "check",
+        "disabled": false
+       },
+       {
+        "press": "fly.withoutReport",
+        "label": "Finish without it",
+        "icon": "skipped",
+        "disabled": false
+       }
+      ],
+      "without": [],
+      "stop": []
+     }
+    }
+   },
+   {
+    "key": "stage",
+    "sentence": {
+     "tone": "plain",
+     "icon": "record",
+     "words": "wayPoint started tracking by itself at 10:00Z.",
+     "second": "Nothing else was started.",
+     "work": true
+    },
+    "note": {
+     "outs": {
+      "on": [],
+      "without": [],
+      "stop": []
+     }
+    }
+   }
+  ],
+  "lead": {
+   "wire": "std.off",
+   "label": "Off blocks",
+   "state": "sign",
+   "sign": "no plan",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
+  },
+  "values": [],
+  "buttons": [],
+  "atc": null,
+  "next": null,
+  "calls": false,
+  "clear": null,
+  "outs": [],
+  "menu": [],
+  "lists": {
+   "std.off": {
+    "title": "On stand",
+    "rows": [
+     {
+      "wire": "more.itself",
+      "label": "Tracking",
+      "text": "Started by itself at 10:00Z, with no flight open. Nothing else was started."
+     }
+    ]
+   }
+  },
+  "stops": {
+   "gateOut": {
+    "title": "Parked",
+    "rows": [
+     {
+      "wire": "line.stop.more",
+      "label": "Now",
+      "text": "here"
+     }
+    ]
+   }
+  },
+  "line": {
+   "nodes": [
+    {
+     "id": "gateOut",
+     "at": -1,
+     "icon": "stand",
+     "label": "Parked",
+     "above": false,
+     "note": null,
+     "time": null,
+     "state": "at"
+    }
+   ],
+   "start": -2,
+   "own": "gateOut",
+   "heights": [],
+   "marks": [],
+   "winds": [],
+   "away": null,
+   "stretches": [
+    {
+     "from": -2,
+     "to": -1,
+     "kind": "flown",
+     "label": null
+    }
+   ],
+   "aircraft": {
+    "at": -1,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -1.4,
+    "to": 3,
+    "rise": 0.75
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [
+   "The aircraft is here: Parked"
+  ],
+  "around": {
+   "sky": {
+    "dark": null,
+    "light": null
+   },
+   "light": {
+    "mark": null,
+    "stars": 0
+   },
+   "ground": true,
+   "airports": [
+    {
+     "end": "from",
+     "icao": "XEXA",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": null,
+     "forecast": null,
+     "cells": [
+      {
+       "key": "dep.wind",
+       "wire": "foot.wind",
+       "label": "Wind",
+       "text": "255° 15 kt",
+       "wind": {
+        "toDeg": 75,
+        "kt": 15,
+        "gustKt": null
+       }
+      },
+      {
+       "key": "dep.visibility",
+       "wire": "foot.vis",
+       "icon": "eye",
+       "label": "Visibility",
+       "text": "over 10 km"
+      },
+      {
+       "key": "dep.cloud",
+       "wire": "foot.cloud",
+       "icon": "cloud",
+       "label": "Cloud",
+       "text": null
+      },
+      {
+       "key": "dep.qnh",
+       "wire": "foot.qnh",
+       "icon": "gauge",
+       "text": "QNH 1012"
+      }
+     ],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXA",
+      "rows": [
+       {
+        "wire": "wx.source",
+        "label": "Weather read from",
+        "text": "the sim, at your aircraft"
+       },
+       {
+        "wire": "wx.source",
+        "label": "Read",
+        "text": "10:05Z, just now"
+       },
+       {
+        "wire": "foot.wind",
+        "label": "Wind",
+        "text": "Wind from the west, 255°, 15 kt"
+       },
+       {
+        "wire": "foot.vis",
+        "label": "Visibility",
+        "text": "More than 10 km"
+       },
+       {
+        "wire": "foot.temp",
+        "label": "Temperature",
+        "text": "-3 °C"
+       }
+      ]
+     },
+     "times": {
+      "local": {
+       "time": "08:05",
+       "word": "local"
+      },
+      "zulu": "10:05Z",
+      "note": "now",
+      "said": "Local 08:05, 10:05 UTC, now"
+     },
+     "first": true,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    },
+    {
+     "end": "to",
+     "icao": "XEXB",
+     "word": null,
+     "icon": null,
+     "age": null,
+     "none": "No weather report",
+     "forecast": null,
+     "cells": [],
+     "sent": null,
+     "sentAs": "ATIS",
+     "differs": null,
+     "picture": {},
+     "list": {
+      "title": "XEXB",
+      "rows": [
+       {
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "wayPoint doesn't know if Active Sky is running."
+       }
+      ]
+     },
+     "times": {
+      "local": null,
+      "zulu": "10:05Z",
+      "note": "now",
+      "said": "10:05 UTC, now"
+     },
+     "first": false,
+     "city": "bright",
+     "onLine": null,
+     "drawing": "airfield"
+    }
+   ],
+   "events": {
+    "from": null,
+    "to": null
+   },
+   "modes": {}
+  }
  }
 }

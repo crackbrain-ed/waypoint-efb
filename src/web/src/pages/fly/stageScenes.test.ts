@@ -35,7 +35,7 @@ function dataOf(scene: string, [told, lost, modes = {}]: [Snapshot, boolean, Mod
   const s = flown(told);
   const m = stageModel(s, { lost, acts: activities });
   assert.ok(m.built);
-  const { callsign, from, to, meta, clock } = headOf(s, m.values.some((v) => v.wire === 'dis.type')), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
+  const { callsign, from, to, free, meta, clock } = headOf(s, m.values.some((v) => v.wire === 'dis.type')), props = m.values.map((v) => ({ lead: v.lead, p: { ...(v.lead && v.word && { word: true }), ...valueProps(v, s.now, lost), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const said = (x: StageSentence) => ({ tone: x.tone, icon: x.icon, app: x.app, words: x.text, second: x.second, tag: x.tag, state: x.state, share: x.share, time: x.time, ends: x.ends, work: !lost });
   const parted = (list: (typeof m)['list']) => ({ ...list, rows: inParts(list.rows, m.planSource) });
   type Pressed = { press: string; label: string; name?: string; icon: string | null; disabled: boolean };
@@ -50,7 +50,7 @@ function dataOf(scene: string, [told, lost, modes = {}]: [Snapshot, boolean, Mod
   const ends = endsOf(s, null, null), { heights, ...light } = lightOf(s, m.stage, m.line, ends), sign = signOf(s), airports = m.bare ? [] : footOf(s, m.stage, m.line, ends, { from: null, to: null }, { lost, top: m.values, modes }).map((a) => ({ ...a, drawing: 'airfield' }));
   return JSON.parse(JSON.stringify({
     ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), ...(JSON.stringify(under('small')) !== JSON.stringify(under(false)) && { small: under('small') }), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
-    ...(m.apps && { apps: m.apps }), title: m.list.title, ...(isFlying(m.stage) && !m.step && !m.bare && { flying: true }), places, header: { callsign: callsign ?? undefined, from, to, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
+    ...(m.apps && { apps: m.apps }), title: m.list.title, ...(isFlying(m.stage) && !m.step && !m.bare && { flying: true }), places, header: { callsign: callsign ?? undefined, from, to, free: free ?? undefined, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     ...(sign && { sign: { icon: sign.icon, text: sign.text, tone: sign.tone } }), sentence: sentence && said(sentence), ...(m.going && { going: { words: m.going.words, presses: m.going.presses.map(({ press, label }) => ({ press, label })), ...(m.going.where && { where: { ...m.going.where, args: undefined }, typed: 'XQQQ', unknown: said(unknownHere('XQQQ', true)) }) } }),
     ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: notesDrawn[0] }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),

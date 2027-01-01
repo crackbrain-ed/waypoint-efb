@@ -136,6 +136,8 @@ export const debriefViews = {
     d.profile.points = d.profile.points.filter((p) => p.at < '2026-01-10T10:21' || p.at > '2026-01-10T10:26');
     d.aways = [{ from: '2026-01-10T10:31:00+00:00', to: '2026-01-10T10:37:00+00:00', fromShare: null, toShare: null }] as NonNullable<Debrief['aways']>;
   }), own: false }),
+  /** Its report was not seen as sent before another flight began. */
+  'stored, report': () => { const view = debriefViews.stored(); return { ...view, told: Object.assign(view.told, { unsentReport: 'XAMPLE1', unsentReportFlight: view.debrief.id, unsentReportTracker: 'pegasus' }) }; },
   /** A compared flight after its 30 days: the answer is cleared, and what wayPoint worked out itself stays. */
   cleared: () => ({ told: load('vatsim-cruise'), debrief: whole((d) => { Object.assign(d.real!, { source: 'fr24', number: null, type: null, day: null, summary: null, profile: null, attribution: null }); }), own: false }),
   first: () => ({ told: load('vatsim-cruise'), debrief: loadDebrief('first'), own: false }),
@@ -155,4 +157,4 @@ export const unreadViews = {
   unread: () => ({ told: ended('pegasus-send', over), debrief: null, own: true, unread: 'No answer.' }),
 } satisfies Record<string, () => UnreadView>;
 /** Those the gallery draws. */
-export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'cleared', 'first', 'unrecorded', 'rejected', 'rejected, parked', 'returned', 'back', 'elsewhere', 'around', 'corrected', 'asked', 'folded', 'submit', 'parked', 'parked, asked', 'disconnected'] as const;
+export const drawnViews = ['done', 'counting', 'your turn', 'disconnecting', 'by hand', 'both', 'not saved', 'stored', 'stored, report', 'cleared', 'first', 'unrecorded', 'rejected', 'rejected, parked', 'returned', 'back', 'elsewhere', 'around', 'corrected', 'asked', 'folded', 'submit', 'parked', 'parked, asked', 'disconnected'] as const;
