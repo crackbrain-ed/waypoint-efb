@@ -11,7 +11,12 @@ public sealed record AirlineChoice(string Id, string Name, string Prefix, bool C
 public enum AirlineSwitchAt { Working, Done, Already, BookingOpen, BookingUnknown, NotListed, Unreadable, NotConfirmed, SignedOut, ChooseInWindow, NoAnswer, NotPressed }
 
 /// <summary>The last switch the pilot asked for, and the airline it was for.</summary>
-public sealed record AirlineSwitch(AirlineSwitchAt At, string Name);
+public sealed record AirlineSwitch(AirlineSwitchAt At, string Name)
+{
+    /// <summary>Notices the pilot must read stood before the list, so whether a booking is open was not looked at.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BookingNotLooked { get; init; }
+}
 
 /// <summary>The airline's name as wayPoint knows it. Null means "can't tell".</summary>
 /// <param name="From">"select" (the current card of the choice page) or "operator" (every read row names it).</param>

@@ -42,6 +42,8 @@ public enum AirlinePage { Other, Flights, Aircraft, Choice }
 /// <summary>What is taken of an airline's pages, and no more. The core cuts a longer text and a longer list; only of an answer over <see cref="LongestAnswer"/> nothing is read.</summary>
 public static class AirlineLimits
 {
+    /// <summary>Notices to read: a higher number is no count.</summary>
+    public const int MostNotices = 1_000;
     /// <summary>Of any text of a list, and of a page's path.</summary>
     public const int LongestText = 60, LongestPath = 500;
     /// <summary>Of one page of the list; the airlines of one account; the aircraft of one flight, and its types.</summary>
@@ -78,6 +80,16 @@ public sealed partial record AirlineCard(string Id, string Name, string Prefix, 
 public sealed record AirlineRow(string To, string? From, string? Flight, string? Operator, string? Types, string? Departs, string? Arrives,
     string? Duration, string? Days, ImmutableList<string> Zones);
 
+/// <summary>Notices the airline wants the pilot to read before its site goes on. Reading them is the pilot's alone.</summary>
+/// <param name="Said">The page itself says that they stand in the way, whatever its address.</param>
+/// <param name="Listed">It is the airline's page of notices. That they stand in the way is then told only by another page having been asked for.</param>
+/// <param name="Unread">How many; null when that was not read for sure.</param>
+public sealed record MustRead(bool Said, bool Listed, int? Unread)
+{
+    /// <param name="otherAsked">The page was opened for something else than the notices.</param>
+    public bool InTheWay(bool otherAsked) => Said || (Listed && otherAsked);
+}
+
 /// <summary>What one look at a page of the lists said.</summary>
 /// <param name="Origin">Which document it was, as the page itself tells it.</param>
 /// <param name="ListRead">There is a list of flights, be it empty.</param>
@@ -103,6 +115,8 @@ public sealed record AirlineLook(bool Ready, double Origin, string Path, bool Si
     public static ImmutableList<string> Whys { get; } = ["noCards", "badCard", "noPick", "notShown"];
     /// <summary>The page that says the airline was switched elsewhere.</summary>
     public bool Changed { get; init; }
+    /// <summary>Null: not told.</summary>
+    public MustRead? Notices { get; init; }
     /// <summary>The pilot's username at this airline. Personal: for comparing in memory, never logged, stored or shown.</summary>
     public string? Pilot { get; init; }
     /// <summary>The menu says that a booking is open; then also the list's name of its airport.</summary>
@@ -146,6 +160,9 @@ public sealed record AirlineEventsLook(bool Ready, string Path, bool SignIn, boo
 {
     /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
     public static AirlineEventsLook Checking(Uri address) => new(true, address.AbsolutePath, false, true, [], false, "", 0, null);
+
+    /// <summary>Null: not told.</summary>
+    public MustRead? Notices { get; init; }
 }
 
 /// <summary>

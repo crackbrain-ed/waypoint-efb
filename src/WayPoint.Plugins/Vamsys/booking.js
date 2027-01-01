@@ -1,3 +1,25 @@
+  // Notices the airline wants read before its site goes on, as seen on 1 January 2027: the sentence, on any page, or the list the site sends
+  // the pilot to instead of the page asked for. They are the pilot's to read: nothing is pressed or followed while they stand.
+  var must = (function () {
+    var plain = function (text) { return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+    var says = function (el) { return plain(el.textContent).indexOf('you have some unread must read notices') >= 0; };
+    var shown = function (el) { return el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden'; };
+    var some = function (list, test) { return Array.prototype.some.call(list, test); };
+    // Judged at the innermost element that holds the sentence: one that is hidden says nothing.
+    var said = !!document.body && says(document.body) && some(document.body.querySelectorAll('*'), function (el) { return says(el) && !some(el.children, says) && shown(el); });
+    var listed = /^\/phoenix\/notams\/?$/.test(location.pathname) && (said || !signIn());
+    if (!said && !listed) return undefined;
+    var rows = Array.prototype.filter.call(document.querySelectorAll('tr.notam-must-read'), shown).length;
+    // With a next page there may be more of them.
+    var more = some(document.querySelectorAll('a, button'), function (el) {
+      return (/\bnext\b/.test(el.getAttribute('rel') || '') || /^next( page)?$/.test(plain(el.getAttribute('aria-label') || el.textContent))) && !el.disabled && shown(el);
+    });
+    return { said: said, listed: listed, unread: rows && !more ? rows : null };
+  })();
+  // Only a pilot who is signed in gets to see the sentence, whatever fields stand beside it.
+  if (must && must.said) signIn = function () { return false; };
+  if (must && command && command.do && ['look', 'list', 'aircraftList'].indexOf(command.do) < 0) return { done: false };
+
   // The airline's pages for a booking: the list of flights, a flight's form and the booking made. It finds things by role and label,
   // reads the fields named in its label table, and clicks through one helper that knows a closed list. No cookie, password or other
   // text is read; of a robot check's answer only whether there is one.
@@ -430,5 +452,6 @@
     callsign: cut(r.callsign), time: cut(r.time),
     timeKind: r.timeKind, zones: zones(r.fields.time),
     network: cut(r.network), networkOffered: !!networkOption(r.fields.network, command.network),
-    readyToDispatch: r.ready, buttons: r.buttons, messages: r.messages, robot: robot(), changed: airlineChanged()
+    readyToDispatch: r.ready, buttons: r.buttons, messages: r.messages, robot: robot(), changed: airlineChanged(),
+    notices: must
   };

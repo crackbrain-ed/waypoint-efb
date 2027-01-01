@@ -26,7 +26,7 @@ const posts = (b: Open) => b.sent.filter((x) => !['/api/sessions/check', '/api/a
 const waysOn = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-page-before__under button, .wl-where-to__field, .wl-page-before__ask button').filter((e) => !e.disabled).length;
 const steps = (b: Open) => b.page.all('.wl-line__steps li').map((e) => e.textContent!.trim());
 
-const LISTS: ListsAt[] = ['none', 'reading', 'ready', 'signedOut', 'chooseAirline', 'robotCheck', 'unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse'];
+const LISTS: ListsAt[] = ['none', 'reading', 'ready', 'signedOut', 'chooseAirline', 'robotCheck', 'unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'noticesFirst'];
 const JUMPS: JumpseatAt[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck', 'reading', 'noAnswer', 'done', 'notDone', 'refused', 'unknown', 'noAirport', 'alreadyThere', 'notOffered', 'several', 'bookingOpen', 'noButton', 'unknownPage', 'notPressed', 'notLoaded', 'notSaved', 'limited', 'noWindow', 'otherAirline', 'openedAnew', 'elsewhere'];
 const SWITCHES: AirlineSwitchAt[] = ['working', 'done', 'already', 'bookingOpen', 'bookingUnknown', 'notListed', 'unreadable', 'notConfirmed', 'signedOut', 'chooseInWindow', 'noAnswer', 'notPressed'];
 const extra: Partial<AirlineLists> = { limit: 'Ask again at 10:05Z.', off: 'Its plugin does not work.' };
@@ -38,7 +38,7 @@ test('risk 3: every state of the lists has a sentence and a way on, with flights
     assert.ok(waysOn(b) > 0, name);
     // A list that asks for the pilot has no Dispatch, and one that can't be read leaves the booking to them.
     if (['signedOut', 'chooseAirline', 'robotCheck'].includes(at)) assert.ok(!dispatch(b), name);
-    else if (!flights && ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse'].includes(at)) assert.ok(!dispatch(b).disabled, name);
+    else if (!flights && ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'noticesFirst'].includes(at)) assert.ok(!dispatch(b).disabled, name);
     b.end();
   }
 });

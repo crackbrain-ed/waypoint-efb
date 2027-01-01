@@ -31,6 +31,30 @@ public sealed class BookingPageScriptTests
         Assert.Equal([200, 1], look.Messages.Select(m => m.Length));
     }
 
+    [Theory]
+    [InlineData("""{"said":true,"listed":true,"unread":3}""", true, true, 3)]
+    [InlineData("""{"said":false,"listed":true,"unread":null}""", false, true, null)]
+    [InlineData("""{"said":true,"listed":false,"unread":0}""", true, false, null)]
+    [InlineData("""{"said":true,"listed":false,"unread":"3"}""", true, false, null)]
+    [InlineData("""{"said":true,"listed":false,"unread":1000001}""", true, false, null)]
+    [InlineData("""{"said":false,"listed":false,"unread":3}""", null, null, null)]
+    [InlineData("null", null, null, null)]
+    [InlineData("[]", null, null, null)]
+    public void Notices_are_told_the_same_by_every_reader_and_a_number_only_when_it_is_one(string told, bool? said, bool? listed, int? unread)
+    {
+        var expected = said is { } s ? new MustRead(s, listed!.Value, unread) : null;
+        string With(string json) => json[..^1] + ",\"notices\":" + told + "}";
+        var list = JsonSerializer.Serialize(new { ready = true, origin = 1, path = "/p", signIn = false, robot = false, listRead = false, more = false, pageSize = false, mark = "", rows = Array.Empty<object>(),
+            from = (string?)null, passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>() });
+        var box = JsonSerializer.Serialize(JumpseatLook.Checking(new("https://airline.example/p")), JsonSerializerOptions.Web).Replace(",\"notices\":null", "");
+        var events = """{"ready":true,"path":"/p","signIn":false,"robot":false,"cards":[],"more":false,"mark":"","lines":[]}""";
+        var booking = Json(Blank).Replace(",\"notices\":null", "");
+        Assert.Equal([expected, expected, expected, expected],
+            new[] { VamsysPages.List(With(list))!.Notices, VamsysPages.BookingOf(With(booking))!.Notices, VamsysPages.JumpseatOf(With(box))!.Notices, VamsysPages.EventsOf(With(events))!.Notices });
+        // An answer without the field is read as before.
+        Assert.Equal([null, null, null, null], new[] { VamsysPages.List(list)!.Notices, VamsysPages.BookingOf(booking)!.Notices, VamsysPages.JumpseatOf(box)!.Notices, VamsysPages.EventsOf(events)!.Notices });
+    }
+
     [Fact]
     public void Acts_carry_the_document_and_path_and_only_true_is_done()
     {

@@ -31,6 +31,8 @@ public sealed record BookingLook(bool Ready, double Origin, string Path, bool Si
 
     /// <summary>The page that says the airline was switched elsewhere. Nothing is pressed on it.</summary>
     public bool Changed { get; init; }
+    /// <summary>Null: not told.</summary>
+    public MustRead? Notices { get; init; }
 }
 
 /// <summary>What one look at the page of the flights and its jumpseat box said. Texts are for comparison only, never logged or stored.</summary>
@@ -55,6 +57,8 @@ public sealed record JumpseatLook(bool Ready, double Origin, string Host, string
 
     /// <summary>The page that says the airline was switched elsewhere. Nothing is pressed on it.</summary>
     public bool Changed { get; init; }
+    /// <summary>Null: not told.</summary>
+    public MustRead? Notices { get; init; }
 }
 
 /// <summary>What is taken of these pages, and no more. The core cuts a longer text and a longer list.</summary>

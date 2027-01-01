@@ -128,10 +128,12 @@ public sealed class FoundTests : IDisposable
         AssertNothingBooks(7);
         Assert.Equal(CommandResult.Ok, _session.Cancel(_session.FlightId!, At(8)));
 
-        // Unread, and the pilot goes on.
+        // Unread, and the pilot goes on. Notices that stand before the list are no word that nothing is booked.
         List(null, at: ListsAt.Unreadable);
         Assert.Null(Dispatch(t: 10));
         Assert.Equal(FoundCase.Unread, Question(11).Case);
+        List(null, at: ListsAt.NoticesFirst);
+        Assert.Equal((FoundCase.Unread, (DateTimeOffset?)null), (Question(11).Case, Found(11).NoBooking));
         Assert.Equal(CommandResult.Ok, _session.StartUnseen(_session.GoesOn(At(11))!, At(11)));
         AssertNothingBooks(12);
         Reopen();

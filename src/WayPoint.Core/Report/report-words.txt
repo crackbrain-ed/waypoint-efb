@@ -767,6 +767,7 @@ not
 note
 nothing
 notice
+notices
 notification
 notifications
 notlate
