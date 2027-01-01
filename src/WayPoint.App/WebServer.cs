@@ -419,6 +419,8 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/booking/without", async (string id) => Answer(await worker.GoOnUnbookedAsync(id)));
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
             Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true))).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/filing/again", async (string id) => Answer(await worker.FileAgainAsync(id))).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/filing/without", async (string id) => Answer(await worker.GoOnUnfiledAsync(id)));
         app.MapPost("/api/flights/{id}/filing/read", async (string id) =>
         {
             var (result, snapshot) = await worker.CheckFilingAsync(id);

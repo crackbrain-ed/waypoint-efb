@@ -181,6 +181,8 @@ public class PhoneHostTests
         ["POST /api/flights/{id}/booking/none"] = "No booking there at the booking, which a phone shows too, like Try again; it opens nothing and presses nothing",
         ["POST /api/flights/{id}/booking/again"] = "Book again, where the booking is gone, which a phone shows too, like Try again; the look and the one press are in a window on the PC",
         ["POST /api/flights/{id}/booking/fly"] = "Fly this booking, where the booking is another one now; it looks once more and starts that flight, and books nothing",
+        ["POST /api/flights/{id}/filing/again"] = "File it again, where the plan is no longer on the network, which a phone shows too; the look and the one press are in a window on the PC",
+        ["POST /api/flights/{id}/filing/without"] = "Go on without it, at the same question; it passes over the filing, opens nothing and presses nothing",
         ["POST /api/flights/{id}/booking/without"] = "Go on without a booking, or without the tracker where the booking is another one; it closes the question, opens nothing and presses nothing",
         ["POST /api/found/look"] = "Look again at the question before a flight, which a phone shows too, like Dispatch; the reading works in a window on the PC",
         ["POST /api/found/back"] = "The same look when the page is in front again after Open bookings",

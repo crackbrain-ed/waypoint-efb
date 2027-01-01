@@ -867,6 +867,7 @@
     "WayPoint.Core.Plans.StandReady": { "NotYet": "handling.idle", "Boarding": "handling.done", "BoardingAndFuel": "handling.done" }
   },
   "noStates": {
+    "WayPoint.Core.Session.PlanGonePress": "the presses at a plan that is no longer on the network; that is the filing not there, and the presses add no state",
     "WayPoint.Core.Session.StandingPress": "the presses at a booking that is gone or another one; the states they answer are in the list; it adds none",
     "WayPoint.Core.Session.StandingLook": "what makes wayPoint look at the booking again; what it finds is in the list as the booking; it adds none",
     "WayPoint.Core.Booking.NoticesWait.Then": "what one look at the airline's notices leads to; the state it ends in is in the list as noticesFirst; it adds none",

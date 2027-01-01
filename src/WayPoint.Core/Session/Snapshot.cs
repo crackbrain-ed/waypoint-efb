@@ -248,6 +248,9 @@ public sealed record FlightView(
     /// <summary>Whether its booking still stands as the tracker starts. Left out before that and once it is off blocks.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BookingStandingView? BookingStanding { get; init; }
+    /// <summary>The network showed the flight's plan and no longer does, and the pilot is asked. Left out otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlanGoneView? PlanGone { get; init; }
     /// <summary>"Fly on from here" also disconnects this flight's callsign from the network. Left out when not.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool DisconnectsOnNext { get; init; }

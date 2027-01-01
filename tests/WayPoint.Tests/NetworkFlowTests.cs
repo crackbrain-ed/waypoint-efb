@@ -58,6 +58,37 @@ public sealed class NetworkFlowTests
         Assert.Equal("No connection to VATSIM.", View(74).Why);
     }
 
+    /// <summary>"gone" has no plan of the pilot's; "same" is that feed read twice, "old" one made five minutes before, "part" one with a list that is empty or not whole.</summary>
+    [Theory]
+    [InlineData("gone gone", true)]
+    [InlineData("gone", false)]
+    [InlineData("gone same same", false)]
+    [InlineData("gone silent gone", false)]
+    [InlineData("gone same gone", false)]
+    [InlineData("gone part gone", false)]
+    [InlineData("gone old gone", false)]
+    [InlineData("old old old", false)]
+    [InlineData("part part part", false)]
+    [InlineData("unstamped unstamped", false)]
+    [InlineData("silent silent silent", false)]
+    [InlineData("gone online gone", false)]
+    [InlineData("gone other gone", false)]
+    [InlineData("gone gone silent", false)]
+    public void A_plan_is_missing_only_after_two_fresh_feeds_in_a_row_without_it(string feeds, bool missing)
+    {
+        var (at, stamp) = (0, 0.0);
+        foreach (var feed in feeds.Split(' '))
+        {
+            at += 20;
+            stamp = feed switch { "same" => stamp, "old" => at - 300, _ => at };
+            NetworkRead<NetworkFeed> read = feed == "silent" ? new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)
+                : new NetworkRead<NetworkFeed>.Got(new(feed == "unstamped" ? null : At(stamp), feed == "online" ? [Pilot()] : [], [],
+                    feed == "other" ? [new(Id.Value, Attached with { Departure = "XEXB", Arrival = "XEXA" })] : []) { PlansWhole = feed != "part" }, At(at));
+            _flow.Apply(new(read), Id, Plan, At(at));
+        }
+        Assert.Equal(missing, _flow.MissingAt is not null);
+    }
+
     [Fact]
     public void Another_members_entry_is_not_the_pilot()
     {

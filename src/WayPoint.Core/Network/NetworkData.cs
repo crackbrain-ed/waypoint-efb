@@ -87,6 +87,8 @@ public sealed record NetworkFeed(
     public PlacesTold Places { get; init; } = PlacesTold.Known;
     /// <summary>Where it can be told that nobody is online: nowhere while a station is online that can't be read, for it may be anywhere.</summary>
     public IReadOnlyList<Outline> Areas { get; init; } = [];
+    /// <summary>A plan of the pilot's that is not here is not on the network. False proves nothing.</summary>
+    public bool PlansWhole { get; init; }
 }
 
 /// <summary>Whether it is known where the stations are: the network may not give that, or could not tell now.</summary>

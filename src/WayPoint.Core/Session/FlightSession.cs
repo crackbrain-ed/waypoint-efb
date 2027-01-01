@@ -973,7 +973,7 @@ public sealed partial class FlightSession
             Id = flight.Id, Status = FlightStatus.Open, Source = _source, StartedAt = flight.Start.At, Start = flight.Start,
             State = new SavedState
             {
-                Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking, Standing = flight.State.Standing,
+                Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking, Standing = flight.State.Standing, PlanStanding = flight.State.PlanStanding,
                 Starts = flight.State.Starts, Filing = flight.State.Filing, Client = flight.State.Client, TakenOff = flight.State.TakenOff,
                 TrackedBefore = flight.State.TrackedBefore,
             },
@@ -1557,7 +1557,7 @@ public sealed partial class FlightSession
             State = new SavedState
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
-                Booking = flight.State.Booking, Standing = flight.State.Standing, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown,
+                Booking = flight.State.Booking, Standing = flight.State.Standing, PlanStanding = flight.State.PlanStanding, MovedUnseen = flight.State.MovedUnseen, OnlyRestartHid = flight.State.OnlyRestartHid, LandingUnknown = flight.State.LandingUnknown,
                 SilentInAir = flight.State.SilentInAir, SimStartedAt = flight.State.SimStartedAt, TrackedBefore = flight.State.TrackedBefore, Starts = flight.State.Starts,
                 Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, Aways = flight.State.Aways, TakenOff = flight.State.TakenOff,
                 ReportMarks = flight.State.ReportMarks, LeftFrom = flight.State.LeftFrom, FirstLanding = flight.State.FirstLanding, Emergencies = flight.State.Emergencies,
@@ -1941,7 +1941,7 @@ public sealed partial class FlightSession
         {
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],
-            BookingStanding = StandingNow(flight, now), CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
+            BookingStanding = StandingNow(flight, now), PlanGone = PlanGoneNow(flight), CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now), ReportValue = flight.State.Report,
             Quiet = quiet, AfterRejected = quiet && AfterRejected(now), AfterEmergency = quiet && AfterEmergency(now), StaysOpen = StaysOpenLine(flight), EndQuestion = EndQuestionOf(flight), StartedAgainAt = StartedAgainAt(flight),

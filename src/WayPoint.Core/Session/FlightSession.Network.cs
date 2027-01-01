@@ -48,6 +48,8 @@ public sealed partial class FlightSession
         BindNetwork(ticket.Id, now);
         if (FlownOnNetwork is { } flown) TakeUp(flown);
         network.Apply(answer, ticket.Id, plan.Picked, now);
+        if (answer.Feed is NetworkRead<NetworkFeed>.Got) FollowPlanStanding(network, now);
+        plan = Plan!;
         if (answer.Atis is NetworkRead<AtisList>.Got atis) _atisStations = atis.Value.Stations;
         // A feed that did not answer says nothing about who is connected.
         bool? connected = answer.Feed is NetworkRead<NetworkFeed>.Got && network.Fresh(now) ? network.OnlineNow(now) : null;
@@ -93,7 +95,9 @@ public sealed partial class FlightSession
     {
         if (_flight is not { } flight || Network is not { } network || Plan is not { } plan) return;
         // Another member's filing and connection are not this pilot's: asks they closed are asked again.
-        if (network.Bind(id, Finished)) Apply(plan.ForgetNetwork(!Moved(flight), now), now);
+        if (!network.Bind(id, Finished)) return;
+        EndPlanStanding(flight, null);
+        Apply(plan.ForgetNetwork(!Moved(flight), now), now);
     }
 
     private void JudgeDisconnect(DateTimeOffset now)
@@ -111,7 +115,7 @@ public sealed partial class FlightSession
     {
         if (_flight?.Id != id) return (CommandResult.NoFlight, null);
         if (Plan?.StateOf(AskId.SubmitFiling) is not { } state) return (CommandResult.NoAsk, null);
-        if (state != "open" || _flight.Status != FlightStatus.Open) return (CommandResult.AskClosed, null);
+        if ((state != "open" && !PlanGone(_flight)) || _flight.Status != FlightStatus.Open) return (CommandResult.AskClosed, null);
         if (FiledOnBooking)
             return AirlineAt is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
         return OnNetwork.Filing?.AddressOf(Plan.Picked) is { } address

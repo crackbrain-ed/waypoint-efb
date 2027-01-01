@@ -71,6 +71,16 @@ public sealed class VatsimDocumentTests
         Assert.Empty(feed.Prefiles);
     }
 
+    [Theory]
+    [InlineData("[{\"cid\":9000009,\"callsign\":\"XOTHER9\"}]", "[{\"cid\":9000008,\"flight_plan\":{}}]", true)]
+    [InlineData("[{\"cid\":9000009,\"callsign\":\"XOTHER9\"}]", "[]", false)]
+    [InlineData("[{\"cid\":9000009,\"callsign\":\"XOTHER9\"}]", "null", false)]
+    [InlineData("[{\"cid\":9000009,\"callsign\":\"XOTHER9\"}]", "[{\"cid\":9000008,\"flight_plan\":{}},{\"cid\":9000001}]", false)]
+    [InlineData("[]", "[{\"cid\":9000008,\"flight_plan\":{}}]", false)]
+    [InlineData("[{\"cid\":9000009,\"callsign\":\"XOTHER9\"},7]", "[{\"cid\":9000008,\"flight_plan\":{}}]", false)]
+    public void A_plan_is_missing_only_from_lists_that_were_read_whole(string pilots, string prefiles, bool whole) =>
+        Assert.Equal(whole, VatsimDocument.Feed($$"""{"general":{},"pilots":{{pilots}},"prefiles":{{prefiles}}}""")!.PlansWhole);
+
     /// <summary>Only the pilot's own leaves the plugin, and only a time that can be one.</summary>
     [Theory]
     [InlineData("\"2026-01-10T09:13:57.1234567Z\"", true)]

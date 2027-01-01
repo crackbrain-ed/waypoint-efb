@@ -83,6 +83,11 @@ public sealed partial class SessionWorker
         return result;
     });
 
+    /// <summary>"File it again": the job itself starts as the first one did, once a feed was read.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> FileAgainAsync(string id) => HandCommand((s, now) => s.FileAgain(id, now));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> GoOnUnfiledAsync(string id) => Command((s, now) => s.GoOnUnfiled(id, now));
+
     private sealed class FilingTold(SessionWorker worker, string id) : IFilingJobTold
     {
         /// <summary>Set before the window has the job.</summary>
