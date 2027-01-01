@@ -17,10 +17,10 @@
   .wl-weather-block__event + .wl-weather-block__head .wl-weather-block__open { margin: 0 0 calc(var(--wl-space-6) * -1); padding: 0 0 var(--wl-space-6); }
   .wl-weather-block__open:hover { color: var(--wl-color-accent); }
   .wl-weather-block__town { font: var(--wl-type-label); }
-  .wl-weather-block__age { display: flex; align-items: center; gap: var(--wl-space-1); flex: none; color: var(--wl-color-muted); font: var(--wl-type-label); }
+  .wl-weather-block__age { flex: none; color: var(--wl-color-muted); font: var(--wl-type-label); }
   /* What has no room beside the rest goes into a line of its own. The airport beside it keeps the same height (levelRows). */
   .wl-weather-block__row { position: relative; min-width: 0; min-height: var(--wl-weather-block-row); }
-  .wl-weather-block__row[data-row="times"], .wl-weather-block__row[data-row="weather"], .wl-weather-block__row[data-row="caution"] { display: flex; align-items: center; gap: var(--wl-space-1); }
+  .wl-weather-block__row:is([data-row="times"], [data-row="weather"], [data-row="caution"]), .wl-weather-block__age, .wl-weather-block__differs { display: flex; align-items: center; gap: var(--wl-space-1); }
   .wl-weather-block__now { min-width: 0; }
   .wl-weather-block__now .wl-weather-block__then { display: inline-block; }
   .wl-weather-block__clocks { display: flex; align-items: baseline; gap: var(--wl-space-2); margin: calc(var(--wl-space-1) / -4) 0; }
@@ -36,9 +36,10 @@
   .wl-weather-block__was { position: absolute; right: 0; color: var(--wl-color-accent); font: var(--wl-type-small); }
   .wl-weather-block__sign { flex: none; color: var(--wl-color-muted); }
   .wl-weather-block__row > .wl-weather-block__sign { display: flex; }
-  .wl-weather-block[data-old="true"] .wl-weather-block__caution, .wl-weather-block[data-old="true"] .wl-weather-block__caution .wl-weather-block__sign, .wl-weather-block[data-old="true"] .wl-weather-block__now, .wl-weather-block[data-old="true"] .wl-weather-block__cell, .wl-weather-block[data-old="true"] .wl-weather-block__metar { color: var(--wl-color-muted); }
-  .wl-weather-block__caution, .wl-weather-block__caution .wl-weather-block__sign { color: var(--wl-color-caution); }
-  .wl-weather-block__differs { display: flex; align-items: center; gap: var(--wl-space-1); min-height: var(--wl-weather-block-row); }
+  .wl-weather-block[data-old="true"] :is(.wl-weather-block__caution, .wl-weather-block__now, .wl-weather-block__cell, .wl-weather-block__metar) { color: var(--wl-color-muted); }
+  .wl-weather-block__caution { color: var(--wl-color-caution); }
+  .wl-weather-block__caution .wl-weather-block__sign { color: inherit; }
+  .wl-weather-block__differs { min-height: var(--wl-weather-block-row); }
   /* As it was sent it has the place of the rows it stands for: a switch moves nothing. */
   .wl-weather-block__metar { min-height: calc(var(--wl-weather-block-row) * 4); padding-top: var(--wl-space-1); font: var(--wl-type-code); overflow-wrap: anywhere; }
   @media (max-width: 1160px) { .wl-weather-block[data-room] { margin-bottom: calc((var(--wl-space-3) + var(--wl-space-1) / 2) * -1); } }
