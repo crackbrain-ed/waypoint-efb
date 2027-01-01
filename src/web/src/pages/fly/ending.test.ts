@@ -1,10 +1,12 @@
 // The question at the end of a flight on the pages: what each answer sends, and that it stays while the core refuses.
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
+import type { Snapshot } from '../../state.ts';
 import { close, media, type Page } from '../../testing/dom.ts';
 import { openDebrief } from '../../testing/debrief.ts';
 import { debriefViews } from '../../testing/debriefViews.ts';
 import { openLine, tick } from '../../testing/line.ts';
+import { load } from '../../testing/snapshots.ts';
 import { elsewhere } from '../../testing/stageViews.ts';
 
 after(close);
@@ -38,5 +40,26 @@ test('an app that is not there is said over the question, and gone with the answ
   assert.match(said, /Pegasus was not found\..*Send the report\?/);
   page.update(debriefViews.done().told);
   assert.equal(page.all('[data-press^="end."]').length, 0);
+  end();
+});
+
+test('a double click on "It\'s sent" over the next flight does not answer the report after it', async () => {
+  const over = (flight: string, count?: number): Snapshot => { const s = load('taxi-out'); s.flight!.start = null; s.stage.id = 'prepare'; return Object.assign(s, { unsentReport: 'XAMPLE1', unsentReportFlight: flight, unsentReportTracker: 'pegasus', unsentReportCount: count }); };
+  const { page, sent, end } = await openLine(over('first', 2)), clock = Date.now, click = async () => { page.click(page.find('[data-press="fly.reportSent"]')); await tick(); };
+  const answered = () => sent.filter((x) => /report\/sent/.test(x.url));
+  try {
+    let at = 1000;
+    Date.now = () => at;
+    await click();
+    await answered()[0].answer(over('second'));
+    page.update(over('second'));
+    await tick();
+    at += 200;
+    await click();
+    assert.equal(answered().length, 1);
+    at += 800;
+    await click();
+    assert.deepEqual(answered().map((x) => x.url), ['/api/flights/first/report/sent', '/api/flights/second/report/sent']);
+  } finally { Date.now = clock; }
   end();
 });

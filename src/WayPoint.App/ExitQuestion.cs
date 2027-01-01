@@ -54,7 +54,8 @@ internal sealed class ExitQuestion(IReadOnlyList<Func<Task<string?>>> reasons, F
         {
             { Asks: true, Report: true } => $"{report} waits for your answer. wayPoint asks again when you start it.",
             { Asks: true } => "How your flight ended waits for your answer. wayPoint asks again when you start it.",
-            _ => $"{report} was not seen as sent. wayPoint doesn't send it once you exit.",
+            { Sends: true } => $"{report} was not seen as sent. wayPoint doesn't send it once you exit.",
+            _ => $"{report} was not seen as sent. Look in {end.Tracker} before you exit.",
         };
     }
 }

@@ -180,9 +180,9 @@ public sealed partial class FlightSession
         return AnswerReport(id, ReportIs.Sent, now) is CommandResult.Ok ? CommandResult.Ok : CommandResult.AskClosed;
     }
 
-    private CommandResult AnswerReminder(ReportKept reminder, ReportIs said, DateTimeOffset now, SaidBy by = SaidBy.Pilot)
+    private CommandResult AnswerReminder(ReportKept reminder, ReportIs said, DateTimeOffset now)
     {
-        if (!KeepSaid(reminder.FlightId, said, now, by)) return CommandResult.StoreUnavailable;
+        if (!KeepSaid(reminder.FlightId, said, now, SaidBy.Pilot)) return CommandResult.StoreUnavailable;
         _unsent.Remove(reminder);
         KeepReport();
         return CommandResult.Ok;
@@ -302,6 +302,7 @@ public sealed partial class FlightSession
     private bool KeepSaid(string id, ReportIs said, DateTimeOffset now, SaidBy by)
     {
         ForgetFlown();
+        if (OvertakenBy(id) is not null) _overtaken = null;
         try
         {
             // The flight just finished is still held, and saved from here: what is written beside it would be lost.

@@ -59,11 +59,12 @@ public sealed class ExitQuestionTests
     }
 
     [Theory]
-    [InlineData(false, true, false, "XAMPLE1", "The report for XAMPLE1 was not seen as sent. wayPoint doesn't send it once you exit.")]
+    [InlineData(false, true, false, "XAMPLE1", "The report for XAMPLE1 was not seen as sent. wayPoint doesn't send it once you exit.", true)]
+    [InlineData(false, true, false, "XAMPLE1", "The report for XAMPLE1 was not seen as sent. Look in Pegasus before you exit.")]
     [InlineData(false, true, true, "XAMPLE1", "The report for XAMPLE1 may already be sent. Look in Pegasus before you exit.")]
     [InlineData(true, true, true, "", "Your report may already be sent. Look in Pegasus before you exit.")]
     [InlineData(true, true, false, "XAMPLE1", "The report for XAMPLE1 waits for your answer. wayPoint asks again when you start it.")]
     [InlineData(true, false, false, "", "How your flight ended waits for your answer. wayPoint asks again when you start it.")]
-    public void It_says_what_of_the_end_is_open(bool asks, bool report, bool mayBeSent, string callsign, string says) =>
-        Assert.Equal(says, ExitQuestion.EndOpen(new(asks, report, mayBeSent, callsign, "Pegasus")));
+    public void It_says_what_of_the_end_is_open(bool asks, bool report, bool mayBeSent, string callsign, string says, bool sends = false) =>
+        Assert.Equal(says, ExitQuestion.EndOpen(new(asks, report, mayBeSent, sends, callsign, "Pegasus")));
 }

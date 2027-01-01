@@ -163,10 +163,10 @@ public sealed class NextMovementTests : ReportKeptSetUp
     public void An_exit_asks_for_the_report_until_it_is_answered()
     {
         _old = Completed();
-        Assert.Equal((new EndLeftOpen(false, true, false, "XAMPLE1", "Pegasus"), true), (_session.LeftOpen(At(_now)), _session.EndAsksPilot));
+        Assert.Equal((new EndLeftOpen(false, true, false, true, "XAMPLE1", "Pegasus"), true), (_session.LeftOpen(At(_now)), _session.EndAsksPilot));
         Next("engine");
         // The next flight is under way, so a closed window keeps wayPoint running.
-        Assert.Equal((new EndLeftOpen(false, true, false, "XAMPLE1", "Pegasus"), false, true), (_session.LeftOpen(At(_now)), _session.EndAsksPilot, _session.FlightUnderWay));
+        Assert.Equal((new EndLeftOpen(false, true, false, false, "XAMPLE1", "Pegasus"), false, true), (_session.LeftOpen(At(_now)), _session.EndAsksPilot, _session.FlightUnderWay));
         Assert.Equal(CommandResult.Ok, _session.ReportSent(_old, At(_now)));
         Assert.Null(_session.LeftOpen(At(_now)));
     }
@@ -210,5 +210,61 @@ public sealed class NextMovementEndTests : EndRunsSetUp
         Assert.True(_session.EndAsksPilot);
         Assert.Equal(CommandResult.Ok, _session.AnswerEnd(Id, EndSaid.NoReport, _now));
         Assert.Equal((null, false), (_session.LeftOpen(_now), _session.EndAsksPilot));
+    }
+
+    /// <summary>It is the same flight still, and an exit would stop its recording: no question of its end says that.</summary>
+    [Fact]
+    public void Parked_elsewhere_with_its_engines_on_again_the_flight_is_under_way()
+    {
+        Fly("returned-flight");
+        Look(3, AtItsEnd);
+        var (id, parked) = (Id, _last);
+        _last = parked with { EnginesRunning = [true, true, null, null] };
+        Look(1, AtItsEnd);
+        Assert.Equal((id, null, false, true), (Id, _session.LeftOpen(_now), _session.EndAsksPilot, _session.FlightUnderWay));
+        _last = parked;
+        Look(1, AtItsEnd);
+        Assert.True(_session.EndAsksPilot);
+    }
+
+    [Fact]
+    public void Parked_as_planned_with_the_question_open_an_engine_start_is_the_next_flight()
+    {
+        Fly("returned-flight-second", trackedLate: true);
+        Look(3, AtItsEnd);
+        var old = Id;
+        Assert.NotNull(Now.Flight!.EndQuestion);
+        _last = _last with { EnginesRunning = [true, true, null, null] };
+        Look(1, AtItsEnd);
+        Assert.NotEqual(old, Id);
+        Assert.Equal((old, null), (Now.UnsentReportFlight, Now.Flight!.EndQuestion));
+    }
+
+    /// <summary>The pilot sent it while parked elsewhere, and another aircraft moved before the window was looked at again.</summary>
+    [Fact]
+    public void A_report_sent_while_parked_elsewhere_is_proven_over_the_next_flight()
+    {
+        Fly("returned-flight");
+        Look(10, AtItsEnd);
+        var old = Id;
+        Log(TrackerSign.ReportSending);
+        Look(1, AtItsEnd);
+        _session.Handle(new SimClosed(_now));
+        _session.Handle(new SimConnected(_now, "MSFS 2024"));
+        _session.Handle(new SimRunning(_now, true));
+        _last = _last with { AircraftTitle = "Example Propliner", Latitude = _last.Latitude + 1 };
+        Look(3, AtItsEnd);
+        Assert.Equal(old, Id);
+        _last = _last with { GroundSpeedKt = 10 };
+        Look(1, AtItsEnd);
+        Assert.NotEqual(old, Id);
+        Assert.Equal((FlightStatus.Completed, ReportIs.MayBeSent), (_store.Load(old)!.Status, _store.Load(old)!.State.Report!.Is));
+        for (var i = 0; i < 5; i++)
+        {
+            Look(1, AtItsEnd);
+            if (_session.OvertakenWants(_now, _now - T0) is { } wants) _session.OvertakenSeen(wants.FlightId, true, Looks.Empty.Told(), _session.OvertakenLog(old), _now, _now - T0);
+        }
+        Assert.Equal((ReportIs.Sent, SaidBy.TrackerLog), (_store.Load(old)!.State.Report!.Is, _store.Load(old)!.State.Report!.By));
+        Assert.Null(Now.Flight!.Report);
     }
 }
