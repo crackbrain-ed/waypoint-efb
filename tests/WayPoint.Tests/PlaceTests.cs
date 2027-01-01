@@ -303,6 +303,105 @@ public class PlaceTests
         Assert.Equal(0.4, Go(0, 0, GroundPart.LinedUp));
     }
 
+    // ---- the runway the take-off begins on
+
+    private const GroundPart Taxis = GroundPart.TaxiOut, Lines = GroundPart.LinedUp, Rolls = GroundPart.TakeOffRoll;
+    private static AirportMap One => Map(runways: [Strip(0, 0, 90, 9, 0)]);
+
+    /// <summary>From point to point in steps of 10 m, one each second; a turn on the spot is one step. What is shown, each name once as it changes, "-" for none.</summary>
+    private static string Ahead(AirportMap map, string? airport, FlightStage stage, params (double East, double North, double Heading, GroundPart Part)[] way)
+    {
+        var (hold, seen, t) = (PlaceHold.Empty, new List<string>(), 0);
+        foreach (var (a, b) in way.Zip(way.Skip(1)))
+        {
+            var steps = Math.Max(1, (int)Math.Round(Math.Sqrt(Math.Pow(b.East - a.East, 2) + Math.Pow(b.North - a.North, 2)) / 10));
+            for (var i = 1; i <= steps; i++)
+            {
+                var sample = At(a.East + (b.East - a.East) * i / steps, a.North + (b.North - a.North) * i / steps) with { HeadingTrueDeg = b.Heading };
+                sample = sample with { OnRunway = map.Runways.Any(r => PlaceFinder.OffRunway(r, sample.Latitude!.Value, sample.Longitude!.Value) <= r.WidthM / 2) };
+                hold = RunwayAhead.Next(hold, T0.AddSeconds(t++), Taxi with { Stage = stage, Now = Taxi.Now! with { Part = b.Part } }, [map], airport, PlaceFinder.Find([map], sample), sample);
+                if (seen.LastOrDefault() is var last && (hold.Shown?.Name?[7..] ?? "-") is var name && name != last) seen.Add(name);
+            }
+        }
+        return string.Join(' ', seen);
+    }
+
+    [Fact]
+    public void Near_the_end_where_a_take_off_begins_its_runway_is_named_and_stays_until_the_roll()
+    {
+        Assert.Equal("- 09", Ahead(One, "XEXA", FlightStage.TaxiOut, (-1_450, -300, 0, Taxis), (-1_450, -20, 0, Taxis), (-1_450, 0, 45, Taxis), (-1_100, 0, 90, Taxis), (0, 0, 90, Rolls)));
+        Assert.Equal("- 27", Ahead(One, null, FlightStage.TaxiOut, (1_450, 300, 180, Taxis), (1_450, 0, 180, Taxis), (1_440, 0, 270, Lines), (0, 0, 270, Rolls)));
+    }
+
+    [Fact]
+    public void A_runway_only_crossed_or_passed_beside_is_not_the_one_and_from_an_intersection_the_line_up_names_it()
+    {
+        string Told(params (double, double, double, GroundPart)[] way) => Ahead(One, "XEXA", FlightStage.TaxiOut, way);
+        Assert.Equal("-", Told((-1_000, -150, 270, Taxis), (-1_700, -150, 270, Taxis)));
+        Assert.Equal("-", Told((-1_450, -400, 0, Taxis), (-1_450, -190, 0, Taxis), (-1_700, -190, 270, Taxis)));
+        Assert.Equal("-", Told((0, -250, 0, Taxis), (0, 250, 0, Taxis)));
+        Assert.Equal("- 09 -", Told((-1_450, -300, 0, Taxis), (-1_450, 100, 0, Taxis)));
+        Assert.Equal("- 09", Told((-300, -250, 0, Taxis), (-300, 0, 0, Taxis), (-300, 0, 90, Lines)));
+    }
+
+    [Fact]
+    public void Turned_back_or_on_the_way_to_the_other_end_the_runway_is_not_named()
+    {
+        string Told(params (double, double, double, GroundPart)[] way) => Ahead(One, "XEXA", FlightStage.TaxiOut, way);
+        Assert.Equal("- 09 -", Told((-1_450, -300, 0, Taxis), (-1_450, -90, 0, Taxis), (-1_450, -90, 180, Taxis), (-1_450, -300, 180, Taxis)));
+        Assert.Equal("- 09", Told((-900, 0, 270, Taxis), (-1_480, 0, 270, Taxis), (-1_480, 0, 90, Lines)));
+        Assert.Equal("- 09 - 27", Told((-1_450, -300, 0, Taxis), (-1_450, 0, 0, Taxis), (1_450, 0, 90, Taxis), (1_450, 0, 270, Lines)));
+    }
+
+    [Fact]
+    public void Lined_up_with_half_the_runway_behind_it_the_aircraft_may_be_on_its_way_back_and_only_the_roll_names_the_end()
+    {
+        string Told(params (double, double, double, GroundPart)[] way) => Ahead(One, "XEXA", FlightStage.TaxiOut, way);
+        Assert.Equal("- 09", Told((-300, -250, 0, Taxis), (-300, 0, 0, Taxis), (-300, 0, 270, Lines), (-1_480, 0, 270, Lines), (-1_480, 0, 90, Lines)));
+        Assert.Equal("-", Told((300, -250, 0, Taxis), (300, 0, 0, Taxis), (300, 0, 90, Lines), (500, 0, 90, Lines)));
+        Assert.Equal("- 09", Told((300, -250, 0, Taxis), (300, 0, 0, Taxis), (300, 0, 90, Lines), (500, 0, 90, Lines), (1_000, 0, 90, Rolls)));
+    }
+
+    [Fact]
+    public void A_take_off_rejected_near_the_beginning_has_no_runway_ahead_while_it_is_still_on_it()
+    {
+        var on = At(-1_100, 0) with { HeadingTrueDeg = 90, OnRunway = true };
+        var place = PlaceFinder.Find([One], on)!;
+        string? Shown(GroundState ground) => RunwayAhead.Next(PlaceHold.Of(T0, place), T0.AddSeconds(1), ground, [One], "XEXA", place, on).Shown?.Name;
+        Assert.Equal("Runway 09", Shown(Taxi));
+        Assert.Null(Shown(Taxi with { Rejected = new(T0, T0), InLine = true }));
+    }
+
+    [Fact]
+    public void Where_two_runways_begin_together_none_is_named_until_only_one_is_ahead()
+    {
+        var pair = Map(runways: [Strip(0, 0, 90, 9, 1), Strip(0, -200, 90, 9, 2)]);
+        // The other begins 60 m beyond and leads away to the north.
+        var meet = Map(runways: [Strip(0, 0, 90, 9, 0), Strip(-937, 1_470, 20, 2, 0)]);
+        string Told(AirportMap map, params (double, double, double, GroundPart)[] way) => Ahead(map, "XEXA", FlightStage.TaxiOut, way);
+        Assert.Equal("-", Told(pair, (-1_450, -500, 0, Taxis), (-1_450, -200, 0, Taxis)));
+        Assert.Equal("- 09R", Told(pair, (-1_450, -500, 0, Taxis), (-1_450, -200, 0, Taxis), (-1_440, -200, 90, Lines), (0, -200, 90, Rolls)));
+        Assert.Equal("- 09L", Told(pair, (-1_450, -500, 0, Taxis), (-1_450, 0, 0, Taxis), (-1_440, 0, 90, Lines)));
+        Assert.Equal("-", Told(meet, (-1_450, -300, 0, Taxis), (-1_450, -30, 0, Taxis)));
+        Assert.Equal("- 09", Told(meet, (-1_450, -300, 0, Taxis), (-1_450, 0, 0, Taxis), (-1_440, 0, 90, Lines)));
+    }
+
+    [Fact]
+    public void Not_read_at_another_airport_or_after_the_landing_no_runway_is_ahead()
+    {
+        (double, double, double, GroundPart)[] way = [(-1_450, -300, 0, Taxis), (-1_450, 0, 0, Taxis), (-1_440, 0, 90, Lines), (0, 0, 90, Rolls)];
+        Assert.Equal("-", Ahead(One, "XEXB", FlightStage.TaxiOut, way));
+        Assert.Equal("-", Ahead(One, "XEXA", FlightStage.TaxiIn, way));
+        Assert.Equal("-", Ahead(One with { Runways = [One.Runways[0] with { First = new(0, 0) }] }, "XEXA", FlightStage.TaxiOut, way));
+        Assert.Equal("-", Ahead(One with { Stands = [new(3, 10, 0, 7, 0, 200, -1_450, -100)] }, "XEXA", FlightStage.TaxiOut, way[0], (-1_450, -30, 0, Taxis)));
+        var sample = At(-1_450, -100) with { HeadingTrueDeg = 0 };
+        var near = PlaceHold.Of(T0, new(PlaceKind.Runway, "Runway 09", "XEXA", 90));
+        PlaceHold Next(SimSample now, Place? place) => RunwayAhead.Next(near, T0.AddSeconds(1), Taxi, [One], "XEXA", place, now);
+        Assert.Equal("Runway 09", Next(sample, Find(One, -1_450, -100)).Shown?.Name);
+        Assert.Null(Next(sample, null).Shown);
+        Assert.Null(Next(sample with { HeadingTrueDeg = null }, Find(One, -1_450, -100)).Shown);
+    }
+
     // ---- the 3 s
 
     [Theory]
