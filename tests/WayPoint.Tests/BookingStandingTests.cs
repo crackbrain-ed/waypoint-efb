@@ -359,8 +359,7 @@ public sealed class BookingStandingTests
     {
         using var folder = new TempFolder();
         ScriptedVatsim network = null!;
-        await using var e = await Evening.Open(folder, vatsim: clock => network = new(clock));
-        network.Connected = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-1)) with { Arrival = "XEXD" };
+        await using var e = await Evening.Open(folder, vatsim: clock => network = new(clock) { Connected = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-1)) with { Arrival = "XEXD" } });
         e.There = "778900";
         await e.Said(BookingStands.Changed);
         e.Host.Opener.BookingMade("778900", e.Now.AddSeconds(5));
