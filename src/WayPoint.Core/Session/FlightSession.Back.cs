@@ -11,7 +11,7 @@ public sealed partial class FlightSession
     /// <summary>A return that waits for its look. In memory only, as all of it: a restart looks at nothing.</summary>
     private string? _back;
     private (string Flight, DateTimeOffset Since)? _backReads;
-    private (string Flight, ListsAt Why)? _backSaid;
+    private (string Flight, ListsAt? Why)? _backSaid;
 
     /// <summary>The app may read the airline by itself, and its list named the pilot as the flight began.</summary>
     public bool BackCounts { get; set; }
@@ -50,19 +50,22 @@ public sealed partial class FlightSession
         _backReads = null;
         if (over || _flight is not { } flight || flight.Id != id) return false;
         var its = seen.Open is { From: { } from, To: { } to } ? (from, to) == (flight.Start!.From, flight.Start.To) : (bool?)null;
-        var old = seen.Before || (seen.Number is { } there && FlownAt(there) is not null);
-        if (seen is { At: ListsAt.Ready, SamePilot: true, Number: { } number } && its == true && !old) return Booked(id, number, now);
+        var old = seen.Made == false || (seen.Number is { } there && FlownAt(there) is not null);
+        if (seen is { At: ListsAt.Ready, SamePilot: true, Number: { } number, Made: true } && its == true && !old) return Booked(id, number, now);
         // Cut short, or not begun at the site's limit: what was said before still stands.
         if (seen.At is ListsAt.None or ListsAt.Reading) return false;
-        var why = seen.At != ListsAt.Ready ? seen.At
+        ListsAt? why = seen.At != ListsAt.Ready ? seen.At
             : !seen.SamePilot ? seen.PilotUnread ? ListsAt.Unreadable : ListsAt.None
             : seen.Open is null ? seen.Whole ? ListsAt.Ready : ListsAt.Unreadable
             : its == false || old ? ListsAt.Ready
-            : seen.NoTurn ? ListsAt.Limited : ListsAt.Unreadable;
+            : seen.NoTurn ? ListsAt.Limited
+            : its is null || seen.Number is null ? ListsAt.Unreadable
+            // This flight's airports, and nobody can tell whether it was open before.
+            : null;
         _backSaid = (id, why);
         return false;
     }
 
     private BackView? BackNow(StoredFlight flight) => BackReads(flight.Id) ? new(true, _backReads!.Value.Since, null, false)
-        : !BackWanted(flight) ? null : new(false, null, _backSaid is { } said && said.Flight == flight.Id ? said.Why : null, BooksByHand);
+        : !BackWanted(flight) ? null : new(false, null, _backSaid is { } said && said.Flight == flight.Id ? said.Why : null, BooksByHand) { Unsure = _backSaid is { Why: null } doubt && doubt.Flight == flight.Id };
 }

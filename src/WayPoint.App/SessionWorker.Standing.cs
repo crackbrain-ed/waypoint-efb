@@ -10,8 +10,10 @@ public sealed partial class SessionWorker
     public static readonly TimeSpan StandingLimit = TimeSpan.FromSeconds(60);
 
     private (string Flight, DateTimeOffset Since)? _standing;
-    /// <summary>The username the airline's list named as the flight began. In memory only: after a restart nothing proves that it is the same.</summary>
-    private (string Flight, string? Pilot, string? Booking)? _standingPilot;
+    /// <summary>The username the airline's list named as the flight began, and the bookings. In memory only: after a restart nothing proves that it is the same.</summary>
+    private (string Flight, string? Pilot, BookingsBefore Bookings)? _standingPilot;
+    /// <summary>The flight began on a list from before the pilot's own visit to the airline, or before another flight.</summary>
+    private bool _startedOnOld;
 
     /// <summary>After each work item: begins a look that is due, and takes up what it said.</summary>
     private void StandingJobs(FlightSession s, DateTimeOffset now)
@@ -19,7 +21,7 @@ public sealed partial class SessionWorker
         if (_plans is not { Lists: { } lists }) return;
         // From the Dispatch on: the aircraft in the sim may have had its flight before it.
         var flight = s.OfAirline ? s.FlightId : null;
-        if (flight != _standingPilot?.Flight) _standingPilot = flight is null ? null : (flight, lists.Pilot, lists.Mark?.Number);
+        if (flight != _standingPilot?.Flight) _standingPilot = flight is null ? null : (flight, lists.Pilot, BookingsBefore.Of(lists.View, lists.Mark, _startedOnOld));
         s.BackCounts = _standingPilot?.Pilot is not null && ReadsAirline && AirlineOff is null && AirlineToRead() is { } site && lists.ShowsBookings(site);
         if (_standing is null) BeginStanding(s, lists, now);
         // A return waits only for the pilot to close the airline's window.
@@ -35,7 +37,7 @@ public sealed partial class SessionWorker
         if (busy) lists.Stop();
         EndStanding(s, lists, told != ListsAt.Ready || lists.View is not { } view ? new(told) : new(told, view is { Cut: false, From: not null },
             lists.Pilot is { } pilot && string.Equals(pilot, _standingPilot?.Pilot, StringComparison.OrdinalIgnoreCase), view.Open, lists.Mark?.Number)
-            { NoTurn = lists.NoTurn, PilotUnread = lists.Pilot is null, Before = lists.Mark?.Number is { } number && number == _standingPilot?.Booking }, now);
+            { NoTurn = lists.NoTurn, PilotUnread = lists.Pilot is null, Made = _standingPilot?.Bookings.MadeSince(lists.Mark?.Number) }, now);
     }
 
     private void BeginStanding(FlightSession s, AirlineListWindow lists, DateTimeOffset now)

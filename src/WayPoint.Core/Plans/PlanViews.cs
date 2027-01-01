@@ -47,7 +47,12 @@ public sealed record PlanReadView(string State, string? Message, DateTimeOffset?
 /// <param name="Since">While it looks: since when.</param>
 /// <param name="Why">What the latest look said: Ready, no booking for this flight; None, the site is at another airline; else why it was not read. Null: nothing yet.</param>
 /// <param name="ByHand">The pilot books there, and the words say how.</param>
-public sealed record BackView(bool Looks, DateTimeOffset? Since, Booking.Lists.ListsAt? Why, bool ByHand);
+public sealed record BackView(bool Looks, DateTimeOffset? Since, Booking.Lists.ListsAt? Why, bool ByHand)
+{
+    /// <summary>A booking with this flight's airports is there, and it may be from before the flight. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Unsure { get; init; }
+}
 
 /// <param name="Id">What <see cref="AskIds.Shown"/> gives for the ask.</param>
 /// <param name="State">current, waiting, seen, done or skipped.</param>

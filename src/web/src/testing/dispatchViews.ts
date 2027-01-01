@@ -62,8 +62,8 @@ export function planGone(presses: NonNullable<Snapshot['flight']>['planGone'] & 
   return s;
 }
 /** The pilot books by hand, and coming back to wayPoint looks for the booking. `why`: what the latest look said. */
-export const byHand = (why: NonNullable<PlanAsk['back']>['why'] = null): Snapshot => rests('vamsys-window-working', 'yours', 'Set network VATSIM and SimBrief on, then press Create Booking. When you come back, wayPoint looks for your booking.', {
-  title: 'Book your flight in vAMSYS', open: 'Open vAMSYS', back: { looks: false, since: null, why, byHand: true } });
+export const byHand = (why: NonNullable<PlanAsk['back']>['why'] = null, unsure = false): Snapshot => rests('vamsys-window-working', 'yours', 'Set network VATSIM and SimBrief on, then press Create Booking. When you come back, wayPoint looks for your booking.', {
+  title: 'Book your flight in vAMSYS', open: 'Open vAMSYS', back: { looks: false, since: null, why, byHand: true, ...(unsure && { unsure }) } });
 /** That look, so many seconds after it began. */
 export const looksBack = (seconds = 3): Snapshot => after('vamsys-window-working', seconds, (s, ask) => {
   Object.assign(ask, { title: 'Looking for your booking', line: 'Looking in vAMSYS.', back: { looks: true, since: ask.activity!.since, why: null, byHand: false } });

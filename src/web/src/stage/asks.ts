@@ -81,9 +81,9 @@ const BOOK = 'Book it for me';
 const onlyLooks = (ask: PlanAsk): boolean => (ask.openPress ? !!ask.openPress.at : !!ask.mayBeBooked && /^Check your booking\b/.test(ask.title));
 /** What a look on the way back to wayPoint said, before how to book; null where there is nothing of it to say. */
 function backSays({ ask }: AskCase): { text: string; second?: string } | null {
-  const { looks, why, byHand } = ask.back ?? {};
+  const { looks, why, byHand, unsure } = ask.back ?? {};
   if (looks) return { text: 'Looking for your booking.' };
-  const said = why && (why === 'ready' ? say('{airline} shows no booking for this flight yet.') : why === 'none' ? say('{airline} is at another airline.') : whyUnread(why) ?? say('{airline} was not read again.'));
+  const said = unsure ? "wayPoint doesn't know if your flight is booked." : why && (why === 'ready' ? say('{airline} shows no booking for this flight yet.') : why === 'none' ? say('{airline} is at another airline.') : whyUnread(why) ?? say('{airline} was not read again.'));
   if (byHand) return { text: `${ask.title}.`, second: [said, ask.line].filter(Boolean).join(' ') };
   return said ? { text: said, second: ask.line } : null;
 }

@@ -48,8 +48,21 @@ public sealed record StandingSeen(ListsAt At, bool Whole = false, bool SamePilot
     public bool NoTurn { get; init; }
     /// <summary>The list named nobody, so nobody can tell whose it is.</summary>
     public bool PilotUnread { get; init; }
-    /// <summary>It is the booking that was open as the flight began.</summary>
-    public bool Before { get; init; }
+    /// <summary>It was made since the flight began; null: the reading of then does not prove it.</summary>
+    public bool? Made { get; init; }
+}
+
+/// <summary>What the airline showed as the flight began. In memory only.</summary>
+/// <param name="Proven">The bookings were read whole: none was open, or the one with this number.</param>
+public sealed record BookingsBefore(bool Proven, string? Number = null)
+{
+    /// <param name="old">The pilot was at the airline after that reading, or had a flight.</param>
+    public static BookingsBefore Of(AirlineListsView view, BookingMark? mark, bool old) =>
+        new(!old && view.At == ListsAt.Ready && (view.Open is null ? view is { Cut: false, From: not null } : mark?.Number is not null), mark?.Number);
+
+    public bool? MadeSince(string? number) => !Proven || number is null ? null : number != Number;
+
+    public override string ToString() => $"{Proven}";
 }
 
 /// <summary>Whether the flight's booking still stands as its tracker starts. Only the tracker waits, and only for the answer to a question.</summary>

@@ -1,8 +1,10 @@
 using System.Net;
+using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
 using Evening = WayPoint.Tests.BookingStandingTests.Evening;
 
 namespace WayPoint.Tests;
@@ -50,6 +52,34 @@ public sealed class BookingBackTests
         Assert.Equal((what == "its", what == "its" ? null : new BackView(false, null, why, false)), (Ask(e).Window == "booked", Ask(e).Back));
         Assert.Equal([0], e.Looks.Select(w => w.Fronts));
         Assert.All(e.Looks, w => Assert.Empty(w.Pressed));
+    }
+
+    [Fact]
+    public async Task Risk_1_a_list_read_in_part_at_Dispatch_proves_no_booking_new()
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder, booked: false, dispatched: "cut");
+        (e.Case, e.Booked) = ("", true);
+        await Back(e);
+        await Over(e);
+        Assert.Equal(("current", false, new BackView(false, null, null, false) { Unsure = true }), (Ask(e).State, Ask(e).Window == "booked", Ask(e).Back));
+        Assert.Single(e.Looks);
+    }
+
+    [Fact]
+    public async Task Risk_4_a_return_that_can_not_be_looked_at_is_given_up()
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder, booked: false);
+        // Another reading has the window.
+        e.Case = "silent";
+        e.Host.Lists.Read(BookingSite.For(AirlineSite.Parse("airline.example")!, "vamsys"), again: true, quiet: true);
+        Assert.True(e.Host.Lists.Busy);
+        await Back(e);
+        e.Case = "";
+        e.Host.Lists.Stop();
+        await e.Said(null, 5);
+        Assert.Single(e.Looks);
     }
 
     [Fact]

@@ -27,10 +27,11 @@ public sealed class BookingStandingTests
         private int _before;
         private ScriptedVatsim? _vatsim;
 
-        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true, Func<TimeProvider, ScriptedVatsim>? vatsim = null, string? refreshed = null, bool booked = true)
+        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true, Func<TimeProvider, ScriptedVatsim>? vatsim = null, string? refreshed = null, bool booked = true, string dispatched = "")
         {
             var (e, script) = (new Evening(), Path.Combine(folder.Path, "tracker.jsonl"));
             await File.WriteAllLinesAsync(script, [$$"""{"at": 0, "window": "{{window}}"}""", .. refreshed is null ? Array.Empty<string>() : [$$"""{"on": "refresh", "window": "{{refreshed}}", "after": 1}"""]]);
+            e.Case = dispatched;
             (e.Pages.Says, e.Script) = (e.Page, new(script, () => TimeSpan.FromHours(1), e._source.Hand));
             if (!flies) e._source.Hand.Advance(TimeSpan.FromMinutes(5));
             e._vatsim = vatsim?.Invoke(e._source.Hand);

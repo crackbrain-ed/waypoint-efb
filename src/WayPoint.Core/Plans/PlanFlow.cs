@@ -157,6 +157,8 @@ public sealed partial class PlanFlow
     private DateTimeOffset? _readAt;
     /// <summary>The last read of this run gave a plan. A plan taken up from the file is no reading.</summary>
     private bool _readWorked;
+    /// <summary>The planner answered since the flight was booked.</summary>
+    private bool _readSinceBooked;
     /// <summary>The program of this flow that loads by a plan of its own; null when it has none.</summary>
     private readonly Filled<ILoadingStatus>? _loader;
     private Answer<LoadingStatus>? _loaderSaid;
@@ -358,7 +360,7 @@ public sealed partial class PlanFlow
             _read = "idle";
             return PlanEffects.None;
         }
-        _readWorked = read is PlanAnswer.Got;
+        _readWorked = _readSinceBooked = read is PlanAnswer.Got;
         if (read is not PlanAnswer.Got got)
         {
             (_read, _message) = ("failed", read.Problem(_planner.Planner));

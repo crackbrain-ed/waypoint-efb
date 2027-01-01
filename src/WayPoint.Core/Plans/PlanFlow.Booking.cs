@@ -63,6 +63,7 @@ public sealed partial class PlanFlow
     public PlanEffects BookedAtAirline(DateTimeOffset now)
     {
         List<PlanEvent> events = [];
+        _readSinceBooked = false;
         if (IsOpen(AskId.Jumpseat)) Close(events, AskId.Jumpseat, "seen", $"Your flight from {_start.From} is booked.", now);
         return new(events);
     }
@@ -238,6 +239,8 @@ public sealed partial class PlanFlow
             BookingAt.Checking => "Checking the form.",
             BookingAt.Pressed => BookPressedWords,
             BookingAt.Booked => "Booked. wayPoint reads the plan.",
+            BookingAt.NoPlanYet when _read == "failed" => $"{_message} wayPoint reads it again when you press I've booked it.",
+            BookingAt.NoPlanYet when !_readSinceBooked => $"The plan is not read yet. Generate it in {_planner.Planner} if it is missing, then press I've booked it.",
             BookingAt.NoPlanYet => $"Your booking's plan isn't in {_planner.Planner} yet. Generate it on the booking's page in {_site.Name}, then press Read plan again.",
             BookingAt.SignedOut => Core.Words.SignedOut(_site.Name),
             BookingAt.ChooseAirline => WhichAirline("goes on by itself"),

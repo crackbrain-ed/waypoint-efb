@@ -802,7 +802,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         // The list is for picking the flight: a reading still under way is not wanted any more.
         if (result == CommandResult.Ok) StopReading();
         // A booking may be made from here on, so the list held says no more that there is none.
-        if (result == CommandResult.Ok && s.OfAirline) _listBefore = _plans?.Lists?.ReadAt;
+        if (result == CommandResult.Ok && s.OfAirline) (_startedOnOld, _listBefore) = (_plans?.Lists?.ReadAt == _listBefore, _plans?.Lists?.ReadAt);
         if (result == CommandResult.Ok) FlightAfterJumpseat(s);
         // The airline's page opens with the accepted Start, in the same command. A refused Start opens nothing.
         if (result == CommandResult.Ok && s.OfAirline && s.FlightId is { } id

@@ -1381,7 +1381,13 @@ public sealed class BookingRestartTests : IDisposable
     /// <summary>Booked by hand: what is there counts only as this flight's, and never while a press may have booked.</summary>
     [Theory]
     [InlineData("its", true, null)]
-    [InlineData("open before Dispatch", false, ListsAt.Ready)]
+    [InlineData("another was open at Dispatch", true, null)]
+    [InlineData("open at Dispatch", false, ListsAt.Ready)]
+    [InlineData("flown already", false, ListsAt.Ready)]
+    [InlineData("Dispatch read nothing", false, null)]
+    [InlineData("Dispatch read a part", false, null)]
+    [InlineData("Dispatch read before the pilot was there", false, null)]
+    [InlineData("Dispatch read no number", false, null)]
     [InlineData("nobody named", false, ListsAt.Unreadable)]
     [InlineData("no number", false, ListsAt.Unreadable)]
     [InlineData("no airports", false, ListsAt.Unreadable)]
@@ -1390,13 +1396,20 @@ public sealed class BookingRestartTests : IDisposable
         _setup = _setup with { BookForMe = false };
         Reopen();
         var id = Start();
+        if (what == "flown already")
+            _store.Save(new(new StoredFlight { Id = "flown", Status = FlightStatus.Completed, Source = "real", StartedAt = At(-9000), EndedAt = At(-3600), Start = new(Tools.VamsysOffline, "XEXA", "XEXB", At(-9000)),
+                State = new() { Booking = new(At(-9000), "AB12", At(-9000)) { ReportSaid = true } } }, [], [], []));
+        var open = what is "open at Dispatch" or "another was open at Dispatch" or "Dispatch read no number";
+        var before = BookingsBefore.Of(new("1", what == "Dispatch read nothing" ? ListsAt.NoAnswer : ListsAt.Ready, null, open ? null : "XEXA", what == "Dispatch read a part", [], null) { Open = open ? new(null, null, null, null) : null },
+            open ? new(what == "open at Dispatch" ? "AB12" : what == "another was open at Dispatch" ? "AB11" : null, null) : null, old: what == "Dispatch read before the pilot was there");
+        var number = what == "no number" ? null : "AB12";
         _session.BackCounts = true;
         Assert.True(_session.CameBack(id));
         Assert.True(_session.StandingBegins(_session.StandingDue()!.Value, At(5)));
         Assert.Equal(booked, _session.BackRead(id, new(ListsAt.Ready, Whole: true, SamePilot: what != "nobody named",
-            Open: what == "no airports" ? new(null, null, null, null) : new("XEXA", "XEXB", null, null), Number: what == "no number" ? null : "AB12")
-            { Before = what == "open before Dispatch", PilotUnread = what == "nobody named" }, At(6)));
-        Assert.Equal((booked ? null : new BackView(false, null, why, true), booked), (Ask().Back, _store.Load(id)!.State.Booking is { Known: true }));
+            Open: what == "no airports" ? new(null, null, null, null) : new("XEXA", "XEXB", null, null), Number: number)
+            { Made = before.MadeSince(number), PilotUnread = what == "nobody named" }, At(6)));
+        Assert.Equal((booked ? null : new BackView(false, null, why, true) { Unsure = why is null }, booked), (Ask().Back, _store.Load(id)!.State.Booking is { Known: true }));
         Assert.Equal(booked ? null : "Open vAMSYS", Ask().Open);
     }
 
@@ -1411,8 +1424,10 @@ public sealed class BookingRestartTests : IDisposable
         else Assert.True(Press(id, 2));
         if (what == "pressed, after a restart") Reopen();
         _session.BackCounts = true;
-        foreach (var at in new[] { BookingAt.Pressed, BookingAt.CantTell, BookingAt.Closed })
+        foreach (var at in new[] { BookingAt.Pressed, BookingAt.CantTell, BookingAt.Closed, BookingAt.Yours })
         {
+            // Switched off after the press, the airline's page is the pilot's.
+            if (at == BookingAt.Yours) _setup = _setup with { BookForMe = false };
             _session.Booking(id, new(at), At(3));
             Assert.Equal((false, null), (_session.CameBack(id), _session.StandingDue()));
         }
@@ -1426,8 +1441,25 @@ public sealed class BookingRestartTests : IDisposable
         Reopen();
         Assert.Equal(id, Flight()!.Id);
         Assert.Equal("AB12", _store.Load(id)!.State.Booking!.Number);
-        Assert.Equal("Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS, then press Read plan again.", Ask().Line);
+        Assert.Equal("The plan is not read yet. Generate it in SimBrief if it is missing, then press I've booked it.", Ask().Line);
         Assert.False(Press(id, 10));
+    }
+
+    [Theory]
+    [InlineData("none", "Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS, then press Read plan again.")]
+    [InlineData("no answer", "No answer from SimBrief. wayPoint reads it again when you press I've booked it.")]
+    [InlineData("limit", "SimBrief was asked too often. wayPoint reads it again when you press I've booked it.")]
+    [InlineData("answered before the booking", "The plan is not read yet. Generate it in SimBrief if it is missing, then press I've booked it.")]
+    public void Only_a_planner_that_answered_has_no_plan_of_the_booking(string what, string line)
+    {
+        var (id, before) = (Start(), what == "answered before the booking");
+        if (!before) Assert.True(_session.Booked(id, "AB12", At(5)));
+        var ticket = new ReadTicket(id, _session.Generation, ReadReason.BookingSeen, new ReadContext(), _setup.Planner!);
+        _session.PlanChecking(ticket);
+        _session.PlanArrived(ticket, before || what == "none" ? AirlinePlanTests.Older() : new PlanAnswer.NoAnswer("timeout", what == "limit" ? "SimBrief was asked too often." : null), At(6));
+        if (before) Assert.True(_session.Booked(id, "AB12", At(6)));
+        _session.Booking(id, new(BookingAt.NoPlanYet), At(6));
+        Assert.Equal(line, Ask().Line);
     }
 
     [Fact]

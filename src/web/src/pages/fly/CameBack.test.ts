@@ -39,6 +39,25 @@ test('what the look said stands before how to book, and only a list that was rea
   }
 });
 
+test('a booking that may be from before the flight is no "no booking", and "I\'ve booked it" stays', async () => {
+  const { end } = await openLine(byHand(null, true));
+  assert.ok(said().includes("wayPoint doesn't know if your flight is booked. Set network VATSIM"), said());
+  assert.doesNotMatch(said(), /shows no booking/);
+  assert.ok(links().includes("I've booked it"));
+  end();
+});
+
+test('a read of the plan that failed says why once, and the button is the one its words name', async () => {
+  const s = dispatchViews.planLate()[0], ask = s.flight!.asks!.find((a) => a.id === 'makePlan')!;
+  ask.line = "No answer from SimBrief. wayPoint reads it again when you press I've booked it.";
+  s.flight!.planRead = { ...s.flight!.planRead!, state: 'failed', message: 'No answer from SimBrief.' };
+  const { end } = await openLine(s);
+  assert.equal(said().split('No answer from SimBrief.').length, 2, said());
+  assert.deepEqual(filled(), ["I've booked it"]);
+  assert.doesNotMatch(said(), /isn't in SimBrief yet/);
+  end();
+});
+
 test('risk 4: one return is told once, and only where the page had lost the front', async () => {
   const { sent, page, end } = await openLine(byHand()), told = () => sent.filter((x) => x.url.endsWith('/booking/back')).length;
   turn('focus');
@@ -50,6 +69,9 @@ test('risk 4: one return is told once, and only where the page had lost the fron
     await tick();
     assert.equal(told(), n);
     await sent.at(-1)!.answer(byHand());
+    turn('focus');
+    await tick();
+    assert.equal(told(), n, 'the front without leaving it is no return');
   }
   // Without the step nothing is told.
   page.update(dispatchViews.planLate()[0]);
