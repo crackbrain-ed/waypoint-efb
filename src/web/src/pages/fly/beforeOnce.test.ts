@@ -34,7 +34,7 @@ const sentences = () => [...document.querySelectorAll('.wl-app-shell__stage *, .
   .filter((e) => !e.closest('.wl-app-shell__foot, .wl-step-note__row, .wl-line, .wl-line__steps, .wl-said, .wl-select-box__value, .wl-select-box__group, [role="option"], svg'))
   .flatMap((e) => own(e).split(/(?<=[.?])\s+/)).concat([...document.querySelectorAll('.wl-step-note__row')].map(said)).filter((x) => x.split(' ').length > 2);
 
-const LISTS: ListsAt[] = ['none', 'reading', 'ready', 'signedOut', 'chooseAirline', 'robotCheck', 'unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse'];
+const LISTS: ListsAt[] = ['none', 'reading', 'ready', 'signedOut', 'chooseAirline', 'robotCheck', 'unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'noticesFirst'];
 const JUMPS: JumpseatAt[] = ['working', 'signedOut', 'chooseAirline', 'robotCheck', 'reading', 'noAnswer', 'done', 'notDone', 'refused', 'unknown', 'noAirport', 'alreadyThere', 'notOffered', 'several', 'bookingOpen', 'noButton', 'unknownPage', 'notPressed', 'notLoaded', 'notSaved', 'limited', 'noWindow', 'otherAirline', 'openedAnew', 'elsewhere'];
 const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' }, chosen = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' } }, empty = { flights: [], fleet: null, readAt: null };
 const at = (one: ListsAt): Partial<AirlineLists> => ({ at: one, ...(one === 'limited' && limited), ...(one === 'notInUse' && { off: 'Its plugin does not work.' }) });

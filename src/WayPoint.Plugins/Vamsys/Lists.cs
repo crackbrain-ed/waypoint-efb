@@ -49,7 +49,7 @@ public sealed partial class VamsysPlugin : IAirline, IAirlinePages
             [.. rows.OfType<AirlineRow>()], Maybe(r, "from"), Maybe(r, "passengers"), Maybe(r, "level"), Maybe(r, "alternate"),
             [.. options.Take(AirlineLimits.MostAircraft).Select(Aircraft).OfType<AirlineAircraft>()])
         {
-            Page = page, Offered = options.Count, Airlines = cards, AirlinesWhy = why, Changed = r.Bool("changed") == true, Pilot = r.Text("pilot"),
+            Page = page, Offered = options.Count, Airlines = cards, AirlinesWhy = why, Changed = r.Bool("changed") == true, Notices = Notices(r), Pilot = r.Text("pilot"),
             BookingOpen = r.Bool("open") == true, ListName = r.Text("listName"), BookedFrom = Airport(r, "bookedFrom"), BookedTo = Airport(r, "bookedTo"), BookedPlan = r.Text("bookedPlan"),
         };
     }
@@ -77,6 +77,10 @@ public sealed partial class VamsysPlugin : IAirline, IAirlinePages
             && x.Text("prefix") is { } prefix && x.Text("pilot") is { } pilot ? new AirlineCard(id, name, prefix, pilot) : null).ToList();
         return cards.Contains(null) ? (null, "badCard") : ([.. cards.OfType<AirlineCard>()], null);
     }
+
+    /// <summary>As every script of the pages tells them, in the same words.</summary>
+    private static MustRead? Notices(JsonElement r) => !r.TryGetProperty("notices", out var n) || n.ValueKind != JsonValueKind.Object ? null
+        : new(n.Bool("said") == true, n.Bool("listed") == true, n.Whole("unread"));
 
     /// <summary>An airport's code as it must be; any other text of the page is none.</summary>
     private static string? Airport(JsonElement of, string name) => of.Text(name) is { } code && Code().IsMatch(code) ? code : null;

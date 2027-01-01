@@ -21,6 +21,9 @@ public sealed class AirlinePressScriptTests
         return text.ReadToEnd().ReplaceLineEndings("\n");
     }
 
+    /// <summary>What every look of the pages tells of the notices: its one text in the lists' script.</summary>
+    private static readonly string Notices = Assert.Single(Regex.Matches(Text("list"), @"  // Notices the airline wants read[\s\S]*?\n  if \(must && command && [^\n]*\n")).Value;
+
     private static string Was(string file) => file == "jumpseat" ? JumpseatPageScript.Source : BookingPageScript.Source;
     private static string Bare(string script) => Regex.Replace(script, @"\s+", " ");
     private static string Never(string script) => Assert.Single(Regex.Matches(script, @"var NEVER = [^\n]*;")).Value;
@@ -62,7 +65,7 @@ public sealed class AirlinePressScriptTests
     {
         static IEnumerable<string> Lines(string script) => script.Split('\n').Select(l => Regex.Replace(l, @"(^|\s)//.*$", "").Trim()).Where(l => l.Length > 0);
         var was = Lines(Was(file)).Select(l => l.TrimEnd(',')).ToHashSet();
-        var fresh = Lines(Text(file)).Where(l => !was.Contains(l.TrimEnd(','))).ToList();
+        var fresh = Lines(Text(file).Replace(Notices, "")).Where(l => l != "notices: must" && !was.Contains(l.TrimEnd(','))).ToList();
         Assert.Equal(file switch
         {
             "switch" => ["if (command.do !== 'pick' || performance.timeOrigin !== command.origin || location.pathname !== command.path) return { done: false };"],
@@ -72,6 +75,21 @@ public sealed class AirlinePressScriptTests
             "jumpseat" => ["var mouse = function (el) {", Mouse, "search.dispatchEvent(new FocusEvent('focus'));", "return { done: found.length === 1 && mouse(found[0]) && click(found[0]) };"],
             _ => [],
         }, fresh.Where(l => l != "function (command) {"));
+    }
+
+    [Theory]
+    [InlineData("signIn")]
+    [InlineData("list")]
+    [InlineData("booking")]
+    [InlineData("jumpseat")]
+    [InlineData("events")]
+    public void Every_look_tells_of_the_notices_in_the_same_words_and_none_acts_while_they_stand(string file)
+    {
+        Assert.Equal(2, Text(file).Split(Notices).Length);
+        Assert.Contains("notices: must", Text(file).Replace(Notices, ""));
+        // Said before anything else of the script can press.
+        Assert.DoesNotContain("click(", Text(file)[..Text(file).IndexOf(Notices, StringComparison.Ordinal)]);
+        Assert.DoesNotContain("click", Notices);
     }
 
     /// <summary>K23.1 and point 6: what a script can be told to do is this and nothing else. None of it touches a booking that exists.</summary>
