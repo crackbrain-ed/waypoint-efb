@@ -116,7 +116,7 @@ public sealed class DataResetTests : IDisposable
         var restarts = 0;
         var zip = Path.Combine(_away.Path, "copy.zip");
         var reset = new FolderReset(_data.Path);
-        var service = new ResetService(reset, new Place(zip), () => flying, () => restarts++, _ => { });
+        var service = new ResetService(reset, new Place(zip), () => flying ? ResetService.FlightOpenReason : null, () => restarts++, _ => { });
         Assert.Equal((false, ResetService.FlightOpenReason), (service.Now().Allowed, service.Now().Reason));
         Assert.Equal(ResetService.Result.FlightOpen, (await service.ResetAsync(ResetKind.Settings, null, copy: false)).Result);
         flying = false;
@@ -139,7 +139,7 @@ public sealed class DataResetTests : IDisposable
     {
         Fill();
         var (flying, restarts, reset) = (false, 0, new FolderReset(_data.Path));
-        var service = new ResetService(reset, new During(Path.Combine(_away.Path, "copy.zip"), () => flying = true), () => flying, () => restarts++, _ => { });
+        var service = new ResetService(reset, new During(Path.Combine(_away.Path, "copy.zip"), () => flying = true), () => flying ? ResetService.FlightOpenReason : null, () => restarts++, _ => { });
         Assert.Equal(ResetService.Result.FlightOpen, (await service.ResetAsync(ResetKind.Settings, null, copy: true)).Result);
         Assert.Equal((null, 0), (reset.Pending, restarts));
     }
@@ -151,9 +151,9 @@ public sealed class DataResetTests : IDisposable
         var restarts = 0;
         var reset = new FolderReset(_data.Path);
         Assert.Equal(ResetService.Result.CopyClosed,
-            (await new ResetService(reset, new Place(null), () => false, () => restarts++, _ => { }).ResetAsync(ResetKind.Settings, null, true)).Result);
+            (await new ResetService(reset, new Place(null), () => null, () => restarts++, _ => { }).ResetAsync(ResetKind.Settings, null, true)).Result);
         Assert.Equal(ResetService.Result.CopyFailed,
-            (await new ResetService(reset, new Place(At("inside.zip")), () => false, () => restarts++, _ => { }).ResetAsync(ResetKind.Settings, null, true)).Result);
+            (await new ResetService(reset, new Place(At("inside.zip")), () => null, () => restarts++, _ => { }).ResetAsync(ResetKind.Settings, null, true)).Result);
         Assert.Equal((null, 0), (reset.Pending, restarts));
     }
 

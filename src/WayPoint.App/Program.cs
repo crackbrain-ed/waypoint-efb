@@ -230,7 +230,7 @@ internal static class Program
             var appUpdates = new AppUpdatesService(apps, setup, hub, appVersions, installedVersions, () => Services.AppVersionWays, options.DataFolder, TimeProvider.System, log.Write, appProjects);
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? new WindowsResetCopyPlace(post) : new BesideResetCopyPlace(options.DataFolder);
-            var resetting = new ResetService(reset, copyPlace, () => hub.Latest.FlightOpen,
+            var resetting = new ResetService(reset, copyPlace, () => hub.Latest.WaitsFor(ResetService.FlightOpenReason),
                 () => AppRestart.Restart(args, end, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)

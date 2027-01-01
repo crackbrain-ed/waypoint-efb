@@ -490,7 +490,7 @@ public static class WebServer
         if (apps is not null) AppRoutes(app, apps, worker, hub, setup);
         if (parts.Phone is { } phone) PhoneRoutes.Map(app, phone, pin, where);
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
-        if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
+        if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit, hub);
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub, setup?.Programs ?? WayPoint.Core.Setup.ProgramList.SimOnly);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
         if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
@@ -518,7 +518,7 @@ public static class WebServer
             return result switch
             {
                 ResetService.Result.Restarting => Results.Json(new { restarting = true, copy }, Snapshot.Json, statusCode: 202),
-                ResetService.Result.FlightOpen => Failure(409, "flight-open", ResetService.FlightOpenReason),
+                ResetService.Result.FlightOpen => Failure(409, "flight-open", reset.Reason),
                 ResetService.Result.WordMissing => Failure(400, "word-missing", $"Type {ResetService.EraseWord} to erase everything. Nothing was changed."),
                 ResetService.Result.CopyClosed => Failure(409, "copy-closed", "No place was chosen for the copy. Nothing was reset."),
                 _ => Failure(503, "copy-failed", "The copy was not saved there. Nothing was reset. Choose another place."),
@@ -527,7 +527,7 @@ public static class WebServer
     }
 
     /// <summary>Check now, Later, and Update and restart: only on the PC; the last never during a flight. Each answers with what the updater says.</summary>
-    private static void UpdateRoutes(WebApplication app, WayPoint.Core.Updates.Updater updater, Action exit)
+    private static void UpdateRoutes(WebApplication app, WayPoint.Core.Updates.Updater updater, Action exit, SnapshotHub hub)
     {
         const string OnThePc = "wayPoint is updated on the PC.";
         IResult Now(int status = 200) => Results.Json(updater.View, Snapshot.Json, statusCode: status);
@@ -536,7 +536,7 @@ public static class WebServer
         PcOnlyRoute(app.MapPost("/api/update/install", () => updater.Install(exit) switch
         {
             WayPoint.Core.Updates.Updater.Result.Started => Now(202),
-            WayPoint.Core.Updates.Updater.Result.FlightOpen => Failure(409, "flight-open", WayPoint.Core.Updates.Updater.FlightOpenReason),
+            WayPoint.Core.Updates.Updater.Result.FlightOpen => Failure(409, "flight-open", hub.Latest.WaitsFor(WayPoint.Core.Updates.Updater.FlightOpenReason) ?? WayPoint.Core.Updates.Updater.FlightOpenReason),
             _ => Failure(409, "nothing-ready", WayPoint.Core.Updates.Updater.NothingReadyReason),
         }), OnThePc);
     }

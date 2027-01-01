@@ -23,11 +23,16 @@ export interface WaypointTold {
   early: string | null;
 }
 
+const PRESS_DONE = 'Press Done on Fly first.';
+
+/** Why an update and a reset wait for a flight; null: they need not. */
+export const updateWaits = (s: Snapshot): string | null => (!flightOpen(s) ? null : doneIsThere(s) ? PRESS_DONE : s.finishing ? 'It can wait until wayPoint has finished your flight.' : 'It can wait until after the flight.');
+
 /** During a flight an update waits: the row tells of it and has no press that puts it in. */
 function versionRow({ s, where, early }: WaypointTold): SettingRow {
   const update = live.update(s), row: SettingRow = { key: VERSION_ROW, label: 'Version', state: `${VERSION}, build ${BUILD}, MIT licence` };
   if (where === 'tablet' || !update) return { ...row, ...(where === 'tablet' && { elsewhere: PC_ONLY }) };
-  const { state, checkedAt, couldNotCheck } = update, flying = flightOpen(s), pc = where === 'pc', { title, body } = updateWords(update), later = doneIsThere(s) ? 'Press Done on Fly first.' : 'It can wait until after the flight.';
+  const { state, checkedAt, couldNotCheck } = update, later = updateWaits(s), flying = later !== null, pc = where === 'pc', { title, body } = updateWords(update);
   const says = state === 'newer' ? `${title}. ${flying ? later : body}`
     : state === 'installing' ? `Getting wayPoint ${update.version}. It closes and starts again by itself.`
       : state === 'ready' ? `Version ${update.version} is ready. ${flying ? later : 'Restart to update.'}`
@@ -63,24 +68,27 @@ export const resetTitle = (kind: ResetKind): string => RESETS.find((r) => r.kind
 export const resetSays = (kind: ResetKind): string => (kind === 'everything' ? "wayPoint erases everything it keeps on this PC, and that can't be taken back. It goes back to its first start."
   : 'wayPoint goes back to its first start. Your flights stay.');
 
-function resetRows({ where, reset, why }: WaypointTold): SettingRow[] {
+/** `told`: the row of the version above them says already what to press. */
+function resetRows({ where, reset, why }: WaypointTold, told: boolean): SettingRow[] {
   if (where === 'tablet') return [pcRow('reset', 'Reset wayPoint')];
   const pc = where === 'pc';
   if (pc && !reset) return [unreadRow('reset', 'Reset wayPoint', why, 'set.reset.read')];
   const may = !!reset && readReset.allowed(reset), reason = pc && !may ? readReset.reason(reset!) : null;
-  return [
+  const rows: SettingRow[] = [
     ...RESETS.map(({ kind, label, text, note }): SettingRow => ({ key: resetKey(kind), label, note, ...(pc ? { still: !may, control: { kind: 'button', press: 'set.reset.open', args: { kind }, text, name: label } } : { elsewhere: PC_ONLY }) })),
-    { key: 'reset-never', label: '', text: reason ?? say('Nothing on {airline}, {planner} or {network} is cancelled. The sim, your apps and the {client} plugin stay.') },
   ];
+  const text = told && reason === PRESS_DONE ? null : reason ?? say('Nothing on {airline}, {planner} or {network} is cancelled. The sim, your apps and the {client} plugin stay.');
+  return text ? [...rows, { key: 'reset-never', label: '', text }] : rows;
 }
 
 /** `about`: the pages about wayPoint and its data, and what the law asks for. The page gives them: products are named there. */
 export function waypointRows(told: WaypointTold, about: { links: OutLink[]; legal: string }): SettingRow[] {
+  const version = versionRow(told);
   return saidOnce([
-    versionRow(told),
+    version,
     ...appVersionsRows(told),
     { key: 'waypoint-report', label: 'Problems and ideas', control: { kind: 'button', press: 'report.open', args: { kind: 'problem' }, text: 'Report a problem' }, links: [{ press: 'report.open', args: { kind: 'idea' }, text: 'Suggest an improvement' }] },
-    ...resetRows(told),
+    ...resetRows(told, !!version.note?.includes(PRESS_DONE)),
     { key: 'waypoint-pages', label: '', outs: about.links },
     { key: 'waypoint-legal', label: '', text: about.legal },
   ]);

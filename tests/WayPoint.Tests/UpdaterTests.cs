@@ -12,7 +12,7 @@ namespace WayPoint.Tests;
 /// <summary>Updates through fakes: nothing reaches GitHub, nothing is installed.</summary>
 public sealed class UpdaterTests
 {
-    private sealed class FakeSource : IUpdateSource
+    internal sealed class FakeSource : IUpdateSource
     {
         public bool Installed { get; init; } = true;
         public string? Newer = "1.0.7";
@@ -354,12 +354,29 @@ public sealed class UpdaterTests
     {
         var root = AppContext.BaseDirectory;
         while (!Directory.Exists(Path.Combine(root, "src", "WayPoint.App"))) root = Path.GetDirectoryName(root)!;
+        Assert.Contains("hub.Latest.WaitsFor(ResetService.FlightOpenReason)", File.ReadAllText(Path.Combine(root, "src", "WayPoint.App", "Program.cs")));
         foreach (var file in new[] { "Program.cs", "AppUpdatesService.cs", "SnapshotHub.cs" })
         {
             var text = File.ReadAllText(Path.Combine(root, "src", "WayPoint.App", file));
             Assert.Contains(".FlightOpen", text);
             Assert.DoesNotMatch(@"(Latest|snapshot)\.Flight\b", text);
         }
+    }
+
+    [Fact]
+    public void Why_it_waits_is_said_as_the_end_stands()
+    {
+        const string There = "Press Done on Fly first.", InFlight = "In flight.";
+        var flown = Read("on-stand.json");
+        Snapshot With(FlightView flight) => flown with { Flight = flight };
+        Assert.Equal((InFlight, There, null), (Read("vatsim-cruise.json").WaitsFor(InFlight), flown.WaitsFor(InFlight), Empty().WaitsFor(InFlight)));
+        var (away, open) = (With(flown.Flight! with { Closed = true }), flown.Flight!);
+        Assert.Equal((null, "wayPoint is still finishing your flight. Try again when it has."), (away.WaitsFor(InFlight), (away with { Finishing = true }).WaitsFor(InFlight)));
+        // A question of the end, a report after a restart and the warning of the disconnect stand in place of "Done".
+        var asks = Read("vatsim-disconnect.json") with { ParkedDisconnect = new("x", "vPilot", "XAMPLE1") { At = DateTimeOffset.UnixEpoch } };
+        foreach (var other in new[] { With(open with { EndQuestion = (EndQuestionView)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(EndQuestionView)) }),
+            With(open with { Report = new ReportView(false, false, AfterRestart: true, null!) }), asks })
+            Assert.Equal(InFlight, other.WaitsFor(InFlight));
     }
 
     /// <summary>The Start page with no flight open.</summary>

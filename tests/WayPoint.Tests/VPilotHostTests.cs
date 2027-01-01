@@ -4,6 +4,7 @@ using System.Threading.Channels;
 using WayPoint.App;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.NetworkClient;
@@ -584,6 +585,59 @@ public sealed class VPilotHostTests
         await ClosingHostTests.Countdown(run.Host, tools, 20);
         Assert.Equal(flies ? [] : [new VPilotCommand(false)], run.VPilot.Sent);
         Assert.Equal(!flies, tools.Closer.Asked.Count > 0);
+    }
+
+    /// <summary>An updater that knows of a newer wayPoint and asks this host whether a flight is open.</summary>
+    internal static async Task<WayPoint.Core.Updates.Updater> Newer(Host host, UpdaterTests.FakeSource source)
+    {
+        WayPoint.Core.Updates.Updater updater = new(source, new Out(), new(new(1, 0, 6), 1), () => host.Latest.FlightOpen, new ManualClock(), _ => { });
+        await updater.LookAsync(true, CancellationToken.None);
+        return updater;
+    }
+
+    private sealed class Out : WayPoint.Core.Updates.ILatestSource
+    {
+        public Task<WayPoint.Core.Updates.ProgramBuild?> ReadAsync(CancellationToken ct) => Task.FromResult<WayPoint.Core.Updates.ProgramBuild?>(new(new(1, 0, 7), 1));
+    }
+
+    private sealed class HeldLink : IClientLink
+    {
+        public TaskCompletionSource Asked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<ClientAnswer> Back { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public ClientState State { get; set; } = new ClientState.Disconnected();
+        public Action Changed { get; set; } = () => { };
+        public int Speaks => 2;
+        public Action<AtcSaid> Said { get; set; } = _ => { };
+        public Func<string, bool> Allowed { get; set; } = _ => false;
+        public void Listen(bool on) { }
+        public Task<ClientAnswer> SendAsync(ClientCommand command, WayPoint.Core.Plugins.FlightRoles? flight, Func<bool> goesOut, CancellationToken ct)
+        {
+            Assert.True(goesOut() && !command.Connect);
+            Asked.TrySetResult();
+            return Back.Task;
+        }
+    }
+
+    /// <summary>The pilot puts the flight away while the disconnect at its end is not answered.</summary>
+    [Fact]
+    public async Task An_update_waits_for_a_disconnect_that_is_still_out_after_Done()
+    {
+        HeldLink link = new();
+        await using var run = await Run.Start(watched: false, client: link);
+        await run.Filed();
+        await run.Fly();
+        link.State = new ClientState.Connected("XAMPLE1", "XTWN");
+        run.Watch();
+        var turn = Task.CompletedTask;
+        for (var i = 0; i < 30 && !link.Asked.Task.IsCompleted; i++) await Task.WhenAny(turn = run.Turns(1), link.Asked.Task);
+        Assert.True(link.Asked.Task.IsCompleted);
+        await using var updater = await Newer(run.Host, new());
+        await run.Host.Ok($"/api/flights/{run.Id}/done");
+        Assert.Equal((true, WayPoint.Core.Updates.Updater.Result.FlightOpen), (run.Host.Latest.Flight!.Closed, updater.Install(() => { })));
+        link.State = new ClientState.Disconnected();
+        link.Back.SetResult(ClientAnswer.Taken);
+        await turn;
+        Assert.Equal(WayPoint.Core.Updates.Updater.Result.Started, updater.Install(() => { }));
     }
 
     private static async Task<bool> Disconnects(Run run) =>

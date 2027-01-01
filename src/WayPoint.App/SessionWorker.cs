@@ -272,12 +272,15 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         {
             var open = _hasHand ? s.TakeAppsOpen(now) : null;
             foreach (var left in open ?? []) if (left.Run is { } run) _appStarts.RanBefore(left.Id, run);
+            foreach (var kept in _hasHand ? s.TakeRuns() : []) _appStarts.RanBefore(kept.Id, kept.Run);
             var apps = AppsToClose();
             if (On(s, apps.Count) && open is not null) _closing.StillOpen(open);
             if (On(s, apps.Count) && s.TakeAppsLeft(now) is { } asked) _closing.GoOn(asked);
             var needs = _closing.Needs(On(s, apps.Count), Elapsed());
             var view = _closing.View();
             SeeClosing(s);
+            // Closed, kept open by the pilot, or not to be closed any more.
+            if (_hasHand && setup.Loaded && (apps.Count == 0 || _closing.Over is not null)) s.KeepRuns([], now);
             // The ticked tools, and those still named on the page.
             var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
                 .Concat(view?.Tools.Where(t => !t.App).Select(t => t.Id) ?? []).Distinct().ToList();
@@ -294,7 +297,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         var (administrators, administratorApps) = !names ? ([], []) : await Task.Run(() => (
             look.Where(t => running.GetValueOrDefault(t) == true && parts.Closer.NeedsRights(t, parts.Executable(t)) == true).ToList(),
             apps.Where(a => alive.GetValueOrDefault(a.Id) == true && _plans!.Apps!.Parts.Closer.NeedsRights(a.Run) == true).Select(a => a.Id).ToList()), _stop.Token);
-        var (ask, askApps, round) = await Command((s, _) =>
+        var (ask, askApps, round) = await Command((s, now) =>
         {
             // The proof went while they were asked: what was said with it counts for nothing.
             if (proven && !Proven(s)) guards = guards.Keys.ToDictionary(g => g, _ => (Core.Plugins.Contracts.ClosingWait?)null);
@@ -313,6 +316,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var taken = _closing.TakeApps();
             var askApps = apps.Where(a => taken.Contains(a.Id)).ToList();
             SeeClosing(s);
+            s.KeepRuns(_closing.Over is null ? [.. apps.Where(a => alive.GetValueOrDefault(a.Id) != false).Select(a => new RunKept(a.Id, a.Run))] : [], now);
             // On its way out until its close is answered, whatever the view still says.
             _busy.UnionWith(ask);
             _busyApps.UnionWith(askApps.Select(a => a.Id));

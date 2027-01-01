@@ -36,7 +36,7 @@ async function open(here: Partial<Others> = {}, { device = false, update, fails,
     opened.page.click([...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent!.includes(text))!);
     await tick();
   };
-  return { ...opened, has, on, fields, save, pick, all };
+  return { ...opened, has, on, fields, save, pick, all, snapshot };
 }
 const dialog = () => document.querySelector<HTMLElement>('.wl-dialog')!;
 const answer = (text: string) => [...dialog().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === text)!;
@@ -460,15 +460,27 @@ test('the version: a check that comes too early waits, an update is put in on th
   flying.end();
   // At its end the one thing left to press is named, and after it the update is there.
   const over = load('on-stand').flight!, newer = { state: 'newer', version: '1.0.15', build: 1 } as const;
-  for (const [flight, finishing, says, install] of [[over, false, /is out\. Press Done on Fly first\./, false], [{ ...over, closed: true }, true, /It can wait until after the flight\./, false], [{ ...over, closed: true }, false, /is out/, true]] as const) {
-    const ended = await open({}, { update: newer, told: { flight, finishing } });
+  for (const [flight, finishing, says, install] of [[over, false, /is out\. Press Done on Fly first\./, false], [{ ...over, closed: true }, true, /It can wait until wayPoint has finished your flight\./, false], [{ ...over, closed: true }, false, /is out/, true]] as const) {
+    const ended = await open({ reset: { ...resetNow(false), reason: finishing ? 'wayPoint is still finishing your flight. Try again when it has.' : 'Press Done on Fly first.' } }, { update: newer, told: { flight, finishing } });
     assert.match(ended.text('waypoint-version'), says);
     assert.equal(!!ended.control('waypoint-version', 'update.press', 'Update and restart'), install);
+    assert.ok(ended.page.app.textContent!.split('Press Done on Fly first.').length <= 2, 'once on the screen');
     ended.end();
   }
   const latest = await open({}, { update: { state: 'latest' }, flying: true });
   assert.ok(latest.control('waypoint-version', 'update.press', 'Check now'));
   latest.end();
+});
+
+test('what a reset waits for is read again as it changes, also with the page open', async () => {
+  const over = load('on-stand').flight!;
+  const waits = await open({ reset: resetNow(false) }, { told: { flight: { ...over, closed: true }, finishing: true } }), resets = () => waits.row('reset-settings').querySelector('button')!;
+  assert.equal(resets().disabled, true);
+  waits.all.reset = resetNow();
+  waits.page.update({ ...waits.snapshot, finishing: false });
+  await tick();
+  assert.equal(resets().disabled, false);
+  waits.end();
 });
 
 test('the newer versions of the apps: the day of the list, that it is too old, and no such line without a list', async () => {

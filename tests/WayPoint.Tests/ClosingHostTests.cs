@@ -309,6 +309,34 @@ public sealed class ClosingHostTests
     }
 
     [Fact]
+    public async Task A_program_left_open_is_still_named_after_Done_and_a_restart_and_not_asked_again()
+    {
+        using var folder = new TempFolder();
+        var (tools, source) = (new Tooling(), new PumpedSource());
+        tools.Closer.Answer = tool => tool == ProgramId.ActiveSky ? new(CloseResult.LeftOpen, LeftOpen.Declined) : new(CloseResult.Closed);
+        await using (var host = await Host.Start(source, folder: folder, closing: tools.Parts))
+        {
+            await host.SetUp();
+            await On(host);
+            var id = (await host.Ok("/api/flights", Calls.Free)).GetProperty("flight").GetProperty("id").GetString();
+            await AppsHostTests.Fly(host, source);
+            await Gone(host, tools);
+            await Countdown(host, tools);
+            Assert.Equal("left", await State(host));
+            await host.Ok($"/api/flights/{id}/done");
+            await host.PollClosing();
+        }
+        var asked = tools.Closer.Asked.Count;
+        PumpedSource later = new();
+        later.Hand.Advance(source.Hand.GetUtcNow() - later.Hand.GetUtcNow());
+        await using var again = await Host.Start(later, folder: folder, closing: tools.Parts);
+        await again.PollClosing();
+        await Countdown(again, tools);
+        var left = Assert.Single((await Closing(again))!.Value.GetProperty("tools").EnumerateArray());
+        Assert.Equal(("activeSky", "declined", asked), (left.GetProperty("id").GetString(), left.GetProperty("why").GetString(), tools.Closer.Asked.Count));
+    }
+
+    [Fact]
     public async Task The_fixture_script_reaches_countdown_closed_and_left_open()
     {
         var at = TimeSpan.FromSeconds(2860);
