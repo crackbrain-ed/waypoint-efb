@@ -49,6 +49,7 @@ export const samples: Record<string, unknown[]> = {
   'fly.events.read.airline': [{ again: true }],
   'fly.airports.find': [{ typed: 'XE' }],
   'dis.usePlan': [{ flight, requestId: 'r1' }],
+  'dis.flyBooking': [{ flight, from: 'XEXA', to: 'XEXD' }, { flight, from: null, to: null }],
   'dis.useAirports': [{ flight, requestId: 'r1', from: 'XEXA', to: 'XEXB' }],
   'dis.open': [{ flight }, { flight, book: true }],
   'dis.filingOpen': [{ flight }, { flight, site: true }],

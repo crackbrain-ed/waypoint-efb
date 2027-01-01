@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import { openLine, tick } from '../../testing/aroundViews.ts';
-import { planGone } from '../../testing/dispatchViews.ts';
+import { planGone, standing } from '../../testing/dispatchViews.ts';
 import { close, document, media } from '../../testing/dom.ts';
 
 after(close);
@@ -33,6 +33,21 @@ test('the question has one filled button, goes as the core takes it back, and th
     assert.deepEqual(figures(), before);
     end();
   }
+});
+
+test('with the booking gone too that is asked first, and the plan once it is answered', async () => {
+  const both = standing('gone'), s = { ...both, flight: { ...both.flight!, planGone: planGone().flight!.planGone } }, { page, end } = await openLine(s);
+  assert.match(said(), /no longer has your booking/);
+  assert.doesNotMatch(said(), QUESTION);
+  assert.deepEqual(filled(), ['Book again']);
+  const next = structuredClone(s);
+  delete next.flight!.bookingStanding;
+  page.update(next);
+  await tick();
+  assert.match(said(), QUESTION);
+  assert.doesNotMatch(said(), /no longer has your booking/);
+  assert.deepEqual(filled(), ['File it again']);
+  end();
 });
 
 test('risk 1: each press goes out once, and what is refused goes with its question', async () => {

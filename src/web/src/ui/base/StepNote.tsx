@@ -34,7 +34,7 @@ const name = (r: StepRow) => <span className="wl-step-note__small">{r.name}</spa
 export const hasPresses = ({ filled, quiet, answers, outs }: Pick<StepNoteProps, 'filled' | 'quiet' | 'answers' | 'outs'>, phone: boolean): boolean => !!filled || !!quiet || (phone && !!(answers?.length || outs?.on?.length || outs?.without?.length || outs?.stop?.length));
 
 /** So many letters stand beside each other on a phone, the sign of a link as three of them; more would break, so they stand under each other. */
-const PAIR = 37;
+const PAIR = 35;
 
 /**
  * One state of a step: what happened or what to do, why and what comes next, one filled button at most, and the ways out as links. The button is at

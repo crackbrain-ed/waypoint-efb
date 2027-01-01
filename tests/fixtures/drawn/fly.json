@@ -92,6 +92,7 @@
   "atc.clear",
   "deb.leave",
   "dis.again",
+  "dis.bookAgain",
   "dis.browser",
   "dis.connectAgain",
   "dis.connectAnyway",
@@ -100,6 +101,7 @@
   "dis.fileAgain",
   "dis.filingOpen",
   "dis.filingRead",
+  "dis.flyBooking",
   "dis.later",
   "dis.notBooked",
   "dis.open",
@@ -110,6 +112,7 @@
   "dis.useAirports",
   "dis.usePlan",
   "dis.values",
+  "dis.withoutBooking",
   "dis.withoutFiling",
   "fly.openTracker",
   "head.time",
@@ -137,6 +140,7 @@
   "act.connect",
   "act.file",
   "act.plan",
+  "act.press",
   "act.read",
   "act.tracker"
  ],
@@ -144,8 +148,8 @@
   "": []
  },
  "scenes": {
-  "pc": 755,
-  "device": 820,
+  "pc": 791,
+  "device": 856,
   "book": 0
  }
 }

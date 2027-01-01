@@ -46,6 +46,12 @@ export const flight = {
   },
   'dis.retry': { ...ofFlight, on: 'Button "Try again"; "Look for the booking" where it only looks', does: 'look for the booking; book only where no press was made', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }) },
   'dis.notBooked': { ...ofFlight, on: 'Button "No booking there" at the booking', does: 'end the press that may have booked; the next one looks first', send: ({ flight, press }: Flight & { press: string | null }) => postPlan(flight, { type: 'notBooked', press }) },
+  'dis.bookAgain': { ...ofFlight, on: 'Button "Book again" where the booking is gone', does: 'look once more, then book once', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'bookAgain' }) },
+  'dis.flyBooking': {
+    ...ofFlight, on: 'Button "Fly this booking" where the booking is another one now', does: 'look once more, then fly the booking that is shown', opens: 'yes',
+    send: ({ flight, from, to }: Flight & { from: string | null; to: string | null }) => postPlan(flight, { type: 'flyBooking', from, to }),
+  },
+  'dis.withoutBooking': { ...ofFlight, on: 'Link "Go on without a booking", or without the tracker where the booking is another one', does: 'answer the question of the booking for this flight', send: ({ flight }: Flight) => postPlan(flight, { type: 'withoutBooking' }) },
   'dis.filingOpen': { ...ofFlight, on: 'Button "Open the page", "Look at the form"', does: 'open the filing', opens: 'yes', send: ({ flight, site }: Flight & { site?: true }) => postPlan(flight, { type: 'filingOpen', site }) },
   'dis.filingRead': { ...ofFlight, on: 'Link "Look for my plan"', does: "read the pilot's filings", works: 'act.file', send: ({ flight }: Flight) => postPlan(flight, { type: 'filingRead' }) },
   'dis.fileAgain': { ...ofFlight, on: 'Button "File it again"', does: 'look for the plan, then file it once', works: 'act.file', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'fileAgain' }) },

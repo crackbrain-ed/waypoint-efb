@@ -69,7 +69,7 @@ public sealed class BookingStandingTests
                 ready = Case != "tracking already", origin = 1, path = address.AbsolutePath, signIn = Case == "signedOut", robot = Case == "robotCheck", listRead = Case is "" or "cut" or "no turn", more = false,
                 pageSize = false, mark = "1", rows = Array.Empty<object>(), from = Booked || Case == "cut" ? null : "XEXA", passengers = (string?)null, level = (string?)null, alternate = (string?)null,
                 aircraft = Array.Empty<string>(), notices = Case == "noticesFirst" ? new { said = true, listed = true, unread = 2 } : null, pilot = Pilot, open = Booked,
-                bookedFrom = on ? "XEXA" : null, bookedTo = on ? To : null, bookedPlan = (string?)null,
+                bookedFrom = on ? "XEXA" : null, bookedTo = on && To != "" ? To : null, bookedPlan = (string?)null,
             };
         }
 
@@ -162,7 +162,22 @@ public sealed class BookingStandingTests
         using var folder = new TempFolder();
         await using var e = await Evening.Open(folder);
         (e.To, e.There) = (to, number);
-        Assert.Equal((to == "XEXB" ? null : to, number != Number), await e.Said(BookingStands.Changed) is { } said ? (said.To, said.OtherNumber) : default);
+        Assert.Equal((to == "XEXB" ? null : to, to == "XEXB", number != Number), await e.Said(BookingStands.Changed) is { } said ? (said.To, said.SameAirports, said.OtherNumber) : default);
+    }
+
+    [Fact]
+    public async Task Another_booking_whose_airports_were_not_read_is_not_said_to_have_the_same_and_is_not_flown()
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder);
+        (e.To, e.There) = ("", "778900");
+        var said = (await e.Said(BookingStands.Changed))!;
+        Assert.Equal((null, null, false, true, true), (said.From, said.To, said.SameAirports, said.OtherNumber, said.Asks));
+        Assert.Equal([StandingPress.GoOn], said.Presses);
+        Assert.Equal(HttpStatusCode.Conflict, await e.Fly(null, e.Id));
+        await e.Host.Ok($"/api/flights/{e.Id}/booking/without");
+        Assert.Null(await e.Said(null, 30));
+        Assert.Equal((e.Id, false, "skipped"), (e.Host.Latest.Flight!.Id, e.Starts, (await e.Host.State()).GetProperty("flight").Ask("startPegasus")));
     }
 
     [Theory]

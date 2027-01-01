@@ -400,6 +400,7 @@
     "src/pages/fly/More.test.ts": "page-fly",
     "src/pages/fly/PlanGone.test.ts": "page-fly",
     "src/pages/fly/Questions.test.ts": "page-fly",
+    "src/pages/fly/Standing.test.ts": "page-fly",
     "src/pages/fly/Starting.test.ts": "page-fly",
     "src/pages/fly/ending.test.ts": "page-fly",
     "src/pages/fly/airports.test.ts": "page-fly",

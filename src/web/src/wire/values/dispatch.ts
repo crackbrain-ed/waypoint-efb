@@ -3,7 +3,7 @@ import type { ValueRow } from '../rows.ts';
 
 export const dispatch = {
   'dis.step': { shows: 'The word of the step', reads: ['live.asks', 'live.checks', 'live.starting', 'live.flow'], shape: ['dispatchRun.stepOfAsk', 'dispatchRun.runRows'], missing: { says: 'a stop the flight does not have is not drawn' }, pace: 'step' },
-  'dis.state': { shows: 'How a stop stands: working, your turn, failed, done, skipped', reads: ['live.asks', 'live.steps', 'live.switches', 'live.planGone'], shape: ['dispatchRun.askWorks', 'asks.doneByWayPoint'], missing: 'never', pace: 'step' },
+  'dis.state': { shows: 'How a stop stands: working, your turn, failed, done, skipped', reads: ['live.asks', 'live.steps', 'live.switches', 'live.standing', 'live.planGone'], shape: ['dispatchRun.askWorks', 'asks.doneByWayPoint'], missing: 'never', pace: 'step' },
   'dis.dep': { shows: 'Off blocks', reads: ['live.planOffBlocks', 'live.departureTime'], shape: ['flightBand.offBlockMinutes'], missing: 'plan', pace: 'once' },
   'dis.type': { shows: 'Aircraft', reads: ['live.aircraftType', 'live.aircraft'], shape: ['stage/facts.ts'], missing: 'hide', pace: 'once' },
   'dis.net': { shows: 'Network', reads: ['live.flownOn'], shape: ['viewModel.isOnline'], missing: { says: 'Offline' }, pace: 'once' },
