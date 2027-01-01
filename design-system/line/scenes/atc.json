@@ -5650,6 +5650,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:08Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -5660,6 +5670,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:20Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      },
      {
       "wire": "air.toc",
@@ -5677,6 +5697,16 @@
       "text": "10:28Z"
      },
      {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
+     },
+     {
       "wire": "air.tod",
       "label": "Distance",
       "text": "121 NM"
@@ -5690,6 +5720,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
@@ -5715,6 +5755,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -5987,7 +6037,7 @@
      "label": "Take-off",
      "above": false,
      "note": null,
-     "time": "plan 10:08Z",
+     "time": "about 10:08Z",
      "state": "ahead"
     },
     {
@@ -5997,7 +6047,7 @@
      "label": "Top of climb",
      "above": true,
      "note": null,
-     "time": "plan 10:20Z",
+     "time": "about 10:20Z",
      "state": "ahead"
     },
     {
@@ -6007,7 +6057,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "plan 10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -6017,7 +6067,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "plan 10:43Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -6037,7 +6087,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "plan 10:47Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -8001,6 +8051,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -8011,6 +8071,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:42Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -8031,6 +8101,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:46Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    }
@@ -8094,7 +8174,7 @@
      "label": "Top of descent",
      "above": true,
      "note": null,
-     "time": "10:28Z",
+     "time": "about 10:28Z",
      "state": "ahead"
     },
     {
@@ -8104,7 +8184,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:42Z",
      "state": "ahead"
     },
     {
@@ -8124,7 +8204,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:47Z",
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],

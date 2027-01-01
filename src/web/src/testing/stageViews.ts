@@ -154,6 +154,9 @@ export function inPounds(s: Snapshot): Snapshot {
 /** Fuelled and still boarding, eight minutes after the plan's off blocks. */
 function late(s: Snapshot): Snapshot {
   s.now = new Date(Date.parse(s.flight!.plan!.times.offBlocks!) + 8 * 60000).toISOString();
+  // So late the core asks the forecast for a later landing.
+  const told = s.flight!.weather!.arrival!.atLanding!;
+  told.for = new Date(Date.parse(told.for) + 8 * 60000).toISOString();
   Object.assign(s.flight!.loading!, { refuel: { state: 'done', words: 'Done' }, fuelNowKg: s.flight!.loading!.fuelPlanKg });
   return s;
 }
