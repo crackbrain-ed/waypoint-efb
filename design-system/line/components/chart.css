@@ -1,6 +1,5 @@
-/* Chart: The space, name and axis words of every chart. */
 @layer wl-components {
-  .wl-chart { display: block; width: 100%; height: var(--wl-size-chart); overflow: visible; touch-action: pan-y; }
+  .wl-chart { width: 100%; height: var(--wl-size-chart); overflow: visible; touch-action: pan-y; }
   .wl-chart__place[role="slider"] { -webkit-user-select: none; user-select: none; cursor: crosshair; touch-action: pan-y; }
   /* One that is turned: a finger on it turns it and does not move the page. */
   .wl-chart__turned { position: relative; }
@@ -26,8 +25,8 @@
   .wl-chart__dot[data-sign="none"] { fill: var(--wl-color-muted); stroke: none; }
   .wl-chart__mark { fill: var(--wl-color-ground); stroke: var(--wl-color-chart-newest); stroke-width: var(--wl-size-stroke); }
   .wl-chart__bar[data-look="bar-quiet"] { fill-opacity: .6; }
-  .wl-chart__bar[data-look="bar-white"], .wl-chart__bar[data-look="bar-marked"] { fill: var(--wl-color-chart-newest); }
-  .wl-chart__bar[data-look="bar-hollow"], .wl-chart__bar[data-look="bar-ruled"] { fill: var(--wl-color-ground); stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
+  .wl-chart__bar:is([data-look="bar-white"], [data-look="bar-marked"]) { fill: var(--wl-color-chart-newest); }
+  .wl-chart__bar:is([data-look="bar-hollow"], [data-look="bar-ruled"]) { fill: var(--wl-color-ground); stroke: var(--wl-color-chart); stroke-width: var(--wl-size-stroke); }
   .wl-chart__rules { stroke: var(--wl-color-chart); stroke-width: var(--wl-size-hair); }
   .wl-chart__key, .wl-chart__said { padding-top: var(--wl-space-1); color: var(--wl-color-muted); font: var(--wl-type-label); }
   .wl-chart__sign { display: inline-flex; align-items: center; gap: var(--wl-space-1); margin-right: var(--wl-space-4); }

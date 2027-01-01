@@ -1,4 +1,3 @@
-/* Digits: Figures that roll when they change. */
 @layer wl-components {
   .wl-digits { position: relative; display: inline-flex; align-items: baseline; }
   /* A figure is as high as its line, so a reel always stops on a whole pixel. */

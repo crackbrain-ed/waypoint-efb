@@ -1,4 +1,3 @@
-/* EveningSteps: The steps before off blocks, each with its middle. */
 @layer wl-components {
   .wl-evening-steps { max-width: var(--wl-size-read); }
   .wl-evening-steps__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--wl-space-1) var(--wl-space-4); position: relative; padding: var(--wl-space-3) 0; }

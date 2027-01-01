@@ -1,4 +1,3 @@
-/* ScoreBar: A score as a number and one bar cut into its parts. */
 @layer wl-components {
   .wl-score-bar { display: grid; gap: var(--wl-space-2); }
   .wl-score-bar__number { font: var(--wl-type-title); }

@@ -248,6 +248,19 @@ public sealed class AirlineListsRoutesTests
         Assert.Equal(("ready", "noAnswer"), (lists.GetProperty("at").GetString(), lists.GetProperty("fleet").GetProperty("at").GetString()));
     }
 
+    /// <summary>The window the pilot books in is the one a booking has.</summary>
+    [Fact]
+    public async Task The_window_of_the_events_goes_before_the_one_for_booking_opens()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
+        Assert.False(Assert.Single(EventWindows(pages)).Closed);
+        await host.Ok("/api/airline/open");
+        Assert.True(Assert.Single(EventWindows(pages)).Closed);
+        Assert.Single(pages.Windows, w => !w.Closed);
+    }
+
     /// <summary>A3-R1: the aircraft take the last turn that is not a booking's.</summary>
     [Fact]
     public async Task After_aircraft_that_can_not_be_read_the_events_keep_their_own_limit()

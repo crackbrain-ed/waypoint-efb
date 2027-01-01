@@ -1,4 +1,3 @@
-/* Sentence: The one sentence that says what is happening or asked. */
 @layer wl-components {
   .wl-sentence { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-space-7); font: var(--wl-type-lead); }
   /* The words begin at the same place after every sign. */

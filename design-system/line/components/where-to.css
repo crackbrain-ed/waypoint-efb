@@ -1,8 +1,7 @@
-/* WhereTo: The route in large, with a field in the place of where to. */
 @layer wl-components {
   .wl-where-to { display: grid; grid-auto-flow: column; justify-content: start; align-items: end; gap: var(--wl-space-3) var(--wl-space-8); }
   .wl-where-to__route { align-self: start; font: var(--wl-type-word); white-space: nowrap; }
-  .wl-where-to__field { width: var(--wl-size-code); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-stroke) solid var(--wl-color-accent); font: inherit; }
+  .wl-where-to__field { width: var(--wl-size-code); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-stroke) solid var(--wl-color-accent); }
   .wl-where-to__field:placeholder-shown { font: var(--wl-type-ask); }
   .wl-where-to__field::placeholder { color: var(--wl-color-muted); opacity: 1; }
   /* Its words in two lines, beside a wide button, reach into the room above the route: the form keeps its place. */
@@ -14,11 +13,10 @@
   /* Beside a question. Each airport has a place of one width, so that another one there moves nothing. */
   .wl-where-to[data-small] { grid-auto-flow: column; align-items: center; gap: var(--wl-space-3); }
   .wl-where-to[data-small] .wl-where-to__route { align-self: auto; font: var(--wl-type-lead-strong); }
-  .wl-where-to[data-small] .wl-where-to__field { min-height: var(--wl-size-hit-wide); }
+  .wl-where-to[data-small] :is(.wl-where-to__field, .wl-where-to__idea) { min-height: var(--wl-size-hit-wide); }
   .wl-where-to[data-small] .wl-where-to__field:placeholder-shown { font: var(--wl-type-lead); }
   .wl-where-to[data-small] .wl-where-to__ideas { min-width: 0; margin-top: 0; }
   .wl-where-to[data-small] .wl-where-to__codes { display: grid; grid-template-columns: repeat(3, var(--wl-size-code)); gap: var(--wl-space-2); min-height: var(--wl-size-hit-wide); font: var(--wl-type-lead-strong); }
-  .wl-where-to[data-small] .wl-where-to__idea { min-height: var(--wl-size-hit-wide); }
   .wl-where-to :disabled { color: var(--wl-color-muted); }
   @media (max-width: 900px) { .wl-where-to { grid-auto-flow: row; } .wl-where-to__ideas { margin-top: 0; } }
 }

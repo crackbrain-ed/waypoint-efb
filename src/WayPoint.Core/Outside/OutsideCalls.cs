@@ -72,8 +72,9 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
     private readonly object _gate = new();
     private Dictionary<string, Count>? _counts;
     private readonly HashSet<string> _notDeclared = [];
-    /// <summary>When the turn before the latest one was, at each site: for <see cref="GiveBack"/>.</summary>
-    private readonly Dictionary<string, DateTimeOffset> _before = [];
+    /// <summary>The latest turn at each site, and when the one before it was: for <see cref="GiveBack"/>.</summary>
+    private readonly Dictionary<string, (int Turn, DateTimeOffset Before)> _latest = [];
+    private int _turns;
 
     private static DateTimeOffset HourOf(DateTimeOffset now) => new(now.UtcDateTime.Date.AddHours(now.UtcDateTime.Hour), TimeSpan.Zero);
 
@@ -145,10 +146,14 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
     }
 
     /// <summary>Takes a turn. It counts from now on, whatever the answer.</summary>
-    public OutsideTurn Take(string site)
+    public OutsideTurn Take(string site) => Take(site, out _);
+
+    /// <param name="taken">Which turn it is, for <see cref="GiveBack"/>.</param>
+    internal OutsideTurn Take(string site, out int taken)
     {
         lock (_gate)
         {
+            taken = 0;
             var now = clock.GetUtcNow();
             if (NotDeclared(site, now) is { } no) return new(default, no);
             var c = Now(site, now);
@@ -157,23 +162,22 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
             else
             {
                 Keep(site, c with { Last = now + turn.Wait, InHour = c.InHour + 1, InDay = c.InDay + 1 });
-                _before[site] = c.Last;
+                _latest[site] = (taken = ++_turns, c.Last);
             }
             return turn;
         }
     }
 
-    /// <summary>
-    /// The latest turn was not used: nothing was sent. Only for a caller that knows it for certain. The wait before it counts again,
-    /// and nothing happens a second time or once another turn was taken.
-    /// </summary>
-    public void GiveBack(string site)
+    /// <summary>A turn was not used: nothing was sent. Only for a caller that knows it for certain. Nothing happens a second time.</summary>
+    /// <param name="taken">The caller's turn: nothing happens once another was taken. Null: the latest one.</param>
+    public void GiveBack(string site, int? taken = null)
     {
         lock (_gate)
         {
-            if (!_before.Remove(site, out var before)) return;
+            if (!_latest.TryGetValue(site, out var latest) || (taken is { } mine && mine != latest.Turn)) return;
+            _latest.Remove(site);
             var c = Now(site, clock.GetUtcNow());
-            Keep(site, c with { Last = before, InHour = Math.Max(0, c.InHour - 1), InDay = Math.Max(0, c.InDay - 1) });
+            Keep(site, c with { Last = latest.Before, InHour = Math.Max(0, c.InHour - 1), InDay = Math.Max(0, c.InDay - 1) });
         }
     }
 
@@ -251,15 +255,20 @@ public sealed class OutsideHandler(OutsideCalls calls, TimeProvider clock, HttpM
         try
         {
             if (calls.KeptOut(site) is { } off) throw new OutsideLimitException(off);
-            var turn = calls.Take(site);
+            var turn = calls.Take(site, out var taken);
             if (turn.Hold is { } no) throw new OutsideLimitException(no);
             if (turn.Wait > TimeSpan.Zero)
             {
-                await Task.Delay(turn.Wait, clock, ct);
+                try { await Task.Delay(turn.Wait, clock, ct); }
+                catch (OperationCanceledException)
+                {
+                    calls.GiveBack(site, taken);
+                    throw;
+                }
                 // Switched off while it waited: it does not go out, and was no turn.
                 if (calls.KeptOut(site) is { } meanwhile)
                 {
-                    calls.GiveBack(site);
+                    calls.GiveBack(site, taken);
                     throw new OutsideLimitException(meanwhile);
                 }
             }

@@ -1,4 +1,3 @@
-/* Globe: A globe with your airports and the routes between them. */
 @layer wl-components {
   .wl-globe__sea { fill: var(--wl-color-sea); stroke: var(--wl-color-edge); stroke-width: var(--wl-size-hair); }
   .wl-globe__land { fill: var(--wl-color-land); }
@@ -7,7 +6,7 @@
   .wl-globe__route[data-quiet] { opacity: .45; }
   .wl-globe__route[data-dash] { stroke-dasharray: 7 5; }
   .wl-globe__place { fill: var(--wl-color-text); }
-  .wl-globe__place[data-kind="focus"], .wl-globe__place[data-kind="event"], .wl-globe__place[data-kind="tour"] { fill: var(--wl-color-chart); }
+  .wl-globe__place:is([data-kind="focus"], [data-kind="event"], [data-kind="tour"]) { fill: var(--wl-color-chart); }
   .wl-globe__place[data-kind="network"] { fill: var(--wl-color-sea); stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); }
   .wl-globe__around { fill: none; stroke: var(--wl-color-text); stroke-width: var(--wl-size-stroke); }
   .wl-globe__word { fill: var(--wl-color-text); stroke: var(--wl-color-sea); stroke-width: var(--wl-size-line); stroke-linejoin: round; paint-order: stroke; font: var(--wl-type-label); }

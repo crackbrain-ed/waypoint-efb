@@ -1,4 +1,3 @@
-/* Tabs: The places inside one page. */
 @layer wl-components {
   .wl-tabs { display: flex; gap: var(--wl-space-7); overflow-x: auto; scrollbar-width: none; }
   .wl-tabs__tab { flex: none; min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); border-bottom: var(--wl-size-line) solid transparent; color: var(--wl-color-muted); font: var(--wl-type-control); text-align: center; white-space: nowrap; }
