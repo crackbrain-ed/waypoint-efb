@@ -492,14 +492,14 @@ public sealed class StageDetector
         // Low, near, past the plan's top of descent or with a height that can't be read, every way down is the descent.
         var mayChangeLevel = far && sample.HeightAboveGroundFt >= _rules.InferCruiseHeightFt;
 
-        bool Descends(double from)
+        bool Descends(double from, double drop)
         {
             if (lost) return true;
-            if (from - feet < _rules.DescentDropFt) _s.Leaving = null;
+            if (from - feet < drop) _s.Leaving = null;
             else if (descending) _s.Leaving ??= at;
             if (_s.Leaving is null) return false;
             if (level) return !(mayChangeLevel && inBand);
-            return trend <= _rules.StillTrendFpm && (!mayChangeLevel || feet <= cruiseFrom - _rules.DescentDropFt);
+            return trend <= _rules.StillTrendFpm && (!mayChangeLevel || feet <= cruiseFrom - drop);
         }
 
         switch (_s.Stage)
@@ -514,7 +514,7 @@ public sealed class StageDetector
                 }
                 break;
             case FlightStage.Climb:
-                if (Descends(_s.Highest.Value))
+                if (Descends(_s.Highest.Value, _rules.DescentDropFt))
                     Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
                 // Under the band it is a circuit, or a level on the way back up.
                 else if ((level || steady) && (_s.Top is null ? FirstCruise(held, plannedFt, sample.HeightAboveGroundFt) : inBand))
@@ -529,7 +529,8 @@ public sealed class StageDetector
                 if (feet - _s.LevelAltitude > _rules.CruiseToClimbFt && climbing && ahead is not { TopOfClimbBehind: true })
                     Enter(FlightStage.Climb, at, StageBasis.Observed, changes);
                 // After a large climb that held no level, down is counted from its highest point.
-                else if (Descends(_s.Highest - _s.LevelAltitude > _rules.CruiseToClimbFt ? _s.Highest.Value : _s.LevelAltitude.Value))
+                else if (_s.Highest - _s.LevelAltitude > _rules.CruiseToClimbFt ? Descends(_s.Highest.Value, _rules.DescentDropFt)
+                    : Descends(_s.LevelAltitude.Value, ahead?.TopOfDescentNm <= _rules.NearDescentNm ? _rules.NearDescentDropFt : _rules.DescentDropFt))
                     Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
                 break;
             case FlightStage.Descent:

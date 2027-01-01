@@ -35,6 +35,9 @@ public sealed record StageRules
     public double LowLevelFt { get; init; } = 1_000;
     public double CruiseToClimbFt { get; init; } = 4_000;
     public double DescentDropFt { get; init; } = 1_000;
+    /// <summary>In cruise, from <see cref="NearDescentNm"/> before the planned top of descent on.</summary>
+    public double NearDescentDropFt { get; init; } = 500;
+    public double NearDescentNm { get; init; } = 5;
     /// <summary>How far under the highest level held a level still counts as cruise.</summary>
     public double CruiseBandFt { get; init; } = 4_000;
     /// <summary>The largest step climb whose lower level still counts as cruise.</summary>
