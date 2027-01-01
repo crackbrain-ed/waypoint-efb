@@ -155,7 +155,7 @@ window.behind = {
     // The slider at its highest.
     const told = { wallpaper: { id, own, strength: strengthOf(MOST_SHOWN), tint: accent, showAircraft: false }, look: { panelOpacity: 100 } } as unknown as Told, pictures = { ownUrl: own ? src : undefined, thumb: noThumb };
     here = page;
-    putPage = (name) => flushSync(() => root.render(<Behind key={src + theme + accent} told={told} pictures={pictures}><Through>{pages[name]()}</Through></Behind>));
+    putPage = (name) => flushSync(() => root.render(<Behind key={src + theme + accent} told={told} lost={false} pictures={pictures}><Through>{pages[name]()}</Through></Behind>));
     putPage(page);
     await Promise.all([...document.fonts].map((face) => face.load()));
     await pause(50);

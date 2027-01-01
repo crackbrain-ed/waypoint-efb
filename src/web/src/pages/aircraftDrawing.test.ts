@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
+import type { Types } from '../wallpaperAircraft.ts';
 import { act, close, createElement as h, createRoot, document, source } from '../testing/dom.ts';
 
 after(close);
-const { useAircraftDrawing } = await source('/src/pages/aircraftDrawing.ts') as typeof import('./aircraftDrawing.ts');
+const { roomOf } = await source('/src/wallpaperAircraft.ts') as typeof import('../wallpaperAircraft.ts'), { useAircraftDrawing } = await source('/src/pages/aircraftDrawing.ts') as typeof import('./aircraftDrawing.ts');
 
 async function drawingOf(type: string | null, load?: (file: string) => Promise<string>) {
   const seen: (string | null | undefined)[] = [], place = document.createElement('div'), root = createRoot(place);
@@ -21,6 +22,15 @@ test('the line has the drawing of the type, and the general one of the set for a
     assert.equal(await drawingOf(type, load), `drawing of ${file}`, String(type));
   }
   assert.deepEqual(asked, ['a320.svg', 'b77w.svg', 'at76.svg', 'generic-narrowbody.svg'], 'each file is read once');
+});
+
+test('the room kept for a drawing makes its aircraft as long as the drawing does, to half a pixel', async () => {
+  const { planeLength } = await source('/src/ui/line/geometry.ts') as typeof import('../ui/line/geometry.ts'), { unitsOf } = await source('/src/ui/line/Aircraft.tsx') as typeof import('../ui/line/Aircraft.tsx');
+  const folder = new URL('../../../../design-system/wallpapers/aircraft/', import.meta.url), { icao, aircraft } = JSON.parse(readFileSync(new URL('types.json', folder), 'utf8')) as Types;
+  for (const [code, id] of Object.entries(icao)) {
+    const own = unitsOf(readFileSync(new URL(aircraft[id].side.file, folder), 'utf8')), long = (units: number) => planeLength({ width: 1392 }, units);
+    assert.ok(own > 0 && Math.abs(long(unitsOf(roomOf(aircraft[id], true))) - long(own)) < 0.5, code);
+  }
 });
 
 test('a file that does not come leaves the line its own plain plane', async () => {
