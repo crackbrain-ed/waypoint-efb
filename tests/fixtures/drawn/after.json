@@ -191,6 +191,7 @@
   "fly.reportSent",
   "fly.sessions",
   "fly.signIn",
+  "fly.withoutReport",
   "head.time",
   "line.whole",
   "lock.input",
@@ -222,8 +223,8 @@
   "Running now": []
  },
  "scenes": {
-  "pc": 289,
-  "device": 306,
+  "pc": 296,
+  "device": 313,
   "book": 3
  }
 }
