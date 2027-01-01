@@ -20,19 +20,26 @@ public static partial class FilingComparison
     [GeneratedRegex(@"^[A-Z]{2,}\d[A-Z]{0,2}$")]
     private static partial Regex Procedure();
 
+    /// <summary>The airports alone.</summary>
+    public static (List<Difference> Differences, List<string> CantTell) Airports(PlanSummary plan, string? from, string? to)
+    {
+        var said = (new List<Difference>(), new List<string>());
+        Text(said, "departure", from, plan.Origin.Icao);
+        Text(said, "arrival", to, plan.Destination.Icao);
+        return said;
+    }
+
+    private static void Text((List<Difference> Differences, List<string> CantTell) said, string field, string? a, string? b)
+    {
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) said.CantTell.Add(field);
+        else if (!a.Trim().Equals(b.Trim(), StringComparison.OrdinalIgnoreCase))
+            said.Differences.Add(new(field, a.Trim().ToUpperInvariant(), b.Trim().ToUpperInvariant()));
+    }
+
     public static FilingVerdict Judge(PlanSummary plan, Filing filed)
     {
-        List<Difference> differences = [];
-        List<string> cantTell = [];
-        void Text(string field, string? a, string? b)
-        {
-            if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) cantTell.Add(field);
-            else if (!a.Trim().Equals(b.Trim(), StringComparison.OrdinalIgnoreCase))
-                differences.Add(new(field, a.Trim().ToUpperInvariant(), b.Trim().ToUpperInvariant()));
-        }
-
-        Text("departure", filed.Departure, plan.Origin.Icao);
-        Text("arrival", filed.Arrival, plan.Destination.Icao);
+        var said = Airports(plan, filed.Departure, filed.Arrival);
+        var (differences, cantTell) = said;
         // Empty says that there is none; null, that it was not told.
         if (filed.Alternate?.Trim() is not { } alternate || plan.Alternate?.Trim() is not { } planned) cantTell.Add("alternate");
         else if (!alternate.Equals(planned, StringComparison.OrdinalIgnoreCase))
@@ -41,7 +48,7 @@ public static partial class FilingComparison
         if (Level(filed.Altitude) is not { } level || plan.InitialAltitudeFt is not { } cruise) cantTell.Add("level");
         else if (Math.Abs(level - cruise) >= 1) differences.Add(new("level", LevelText(level), LevelText(cruise)));
 
-        Text("aircraft", Type(filed.Aircraft), plan.AircraftIcao);
+        Text(said, "aircraft", Type(filed.Aircraft), plan.AircraftIcao);
 
         if (string.IsNullOrWhiteSpace(filed.Route) || string.IsNullOrWhiteSpace(plan.Route)) cantTell.Add("route");
         else
