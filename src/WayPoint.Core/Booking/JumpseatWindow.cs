@@ -341,6 +341,8 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
             if (_running != running || (at == running.Said && notices == running.Notices)) return;
             // Another number alone brings no window to the front.
             var moved = at != running.Said;
+            if (moved && (at == JumpseatAt.NoticesFirst || running.Said == JumpseatAt.NoticesFirst))
+                running.Window?.Name(at == JumpseatAt.NoticesFirst ? PageTitles.Notices(running.To.Name) : null);
             (running.Said, running.Notices) = (at, notices);
             if (moved && at != JumpseatAt.Working)
             {

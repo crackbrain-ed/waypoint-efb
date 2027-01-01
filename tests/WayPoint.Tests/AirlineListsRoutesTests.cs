@@ -65,13 +65,13 @@ public sealed class AirlineListsRoutesTests
 
     /// <summary>A page of the airline's site, for a look at its flights as for one at its events: one flight, and no event.</summary>
     private static object Page(Uri address) => Page(address, false);
-    private static object Page(Uri address, bool signIn, bool robot = false, bool listRead = true) => new
+    private static object Page(Uri address, bool signIn, bool robot = false, bool listRead = true, object? notices = null) => new
     {
-        ready = true, origin = 1, path = address.AbsolutePath, signIn, robot, listRead, more = false, pageSize = false, mark = "1",
+        ready = true, origin = 1, path = address.AbsolutePath, signIn, robot, listRead, more = false, pageSize = false, mark = "1", notices,
         rows = new[]
         {
             new { to = "XEXB", from = "XEXA", flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days = "Daily", zones = new[] { "UTC" } },
-        },
+        }.Where(_ => notices is null),
         from = (string?)null, passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>(), chosen = (string?)null, choices = (int?)null,
         cards = Array.Empty<object>(), lines = new[] { "Events" },
     };
@@ -128,6 +128,22 @@ public sealed class AirlineListsRoutesTests
         Assert.Equal((HttpStatusCode.Accepted, "robotCheck"), await Press(host));
         await host.Post("/api/airline/show", new { });
         Assert.Equal((1, false), (pages.Window.Fronts, pages.Window.Closed));
+    }
+
+    [Fact]
+    public async Task Notices_to_read_end_the_reading_and_the_pilots_press_shows_them_in_one_window()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        pages.Says = a => Page(a, false, listRead: false, notices: new { said = true, listed = true, unread = 3 });
+        await Read(host);
+        await Press(host, again: false);
+        await Until(pages, async () => await EventsAre(host) == "noticesFirst");
+        Assert.True(pages.Window.Closed);
+        Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/notices", new { })).Item1);
+        await host.Command((_, _) => true);
+        Assert.Equal((1, false, "NOTAMs at vAMSYS · wayPoint"), (pages.Window.Fronts, pages.Window.Closed, pages.Window.Request.Title));
+        Assert.Equal(1, pages.Windows.Count(w => !w.Closed));
     }
 
     [Fact]

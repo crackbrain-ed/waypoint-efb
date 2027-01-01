@@ -116,6 +116,17 @@ public sealed partial class SessionWorker
         return result;
     });
 
+    /// <summary>"Open the NOTAMs": the window for the pilot to read them in. wayPoint opens, marks and confirms none.</summary>
+    public Task<ListsResult> ShowNoticesAsync() => Command((s, _) =>
+    {
+        if (_jumpseat?.At == JumpseatAt.NoticesFirst && _plans?.Jumpseat?.Show() == true) return ListsResult.Ok;
+        var result = MayRead(s, out var site, forLook: s.Looks);
+        if (result != ListsResult.Ok) return result;
+        if (_plans!.Lists!.Switching) return ListsResult.Switching;
+        _plans.Lists.ShowNotices(site, TakeAirlineWindow);
+        return result;
+    });
+
     /// <summary>
     /// Switches the site to another of the pilot's airlines, as Account or Fly listed it. Refused as any reading is, while a switch
     /// runs or the pilot looks at the window of a reading, and when the airline is not held as it was shown. The window itself

@@ -85,6 +85,8 @@ const makePlan = (c: AskCase): AskPresses => {
   const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && /\bpress Use this plan\b/i.test(ask.line);
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}),
     read = press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
+  // Nothing there goes on before they are read: no way round them is offered but leaving the booking out.
+  if (airline && ask.activity?.at === 'noticesFirst') return { filled: open, ways: [skips] };
   // The pilot has looked: the word that ends a press nobody can tell the end of.
   const none = airline && ask.openPress?.mayEnd ? press(c, 'dis.notBooked', 'No booking there', 'eye-off', { press: ask.openPress.at ?? null }) : null;
   const retry = airline && ask.canRetry ? press(c, 'dis.retry', onlyLooks(ask) ? LOOK_FOR : TRY_AGAIN, 'refresh') : null, filled = told ? use : ask.open ? open : retry ?? read;

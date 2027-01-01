@@ -45,7 +45,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const reads = airlineSaved && !!snapshot.lists && !!setup.bookForMe;
   const lists = useLists(listCalls, reads, snapshot.lists?.version);
   // A list that can't be read leaves the booking to the pilot, as with the switch off.
-  const cantList = reads && !lists.view?.flights.length && ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'noticesFirst'].includes(lists.view?.at ?? '');
+  const cantList = reads && !lists.view?.flights.length && ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse'].includes(lists.view?.at ?? '');
   const listed = reads && !cantList;
   const identity = lists.view?.airline ?? snapshot.lists?.airline ?? null;
   // The pilot's choice on this page, else the last flight's scenario, else the first the setup has.
@@ -341,6 +341,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     else if (press === 'signIn') signIn('vamsys').catch(refused);
     else if (press === 'open') listCalls.open?.().catch(refused);
     else if (press === 'window') lists.show();
+    else if (press === 'notices') lists.notices();
     else readEvents(true);
   };
   const waits = {
