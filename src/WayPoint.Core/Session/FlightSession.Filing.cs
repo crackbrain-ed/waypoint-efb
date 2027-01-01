@@ -123,10 +123,10 @@ public sealed partial class FlightSession
         var since = BackupShown is { } shown && shown > _filingChecked.Value.At ? shown : _filingChecked.Value.At;
         if (!network.ReadSince(since, now)) return Stop(new(now - since >= FeedWait ? FilingAt.Unread : FilingAt.Checking));
         if (network.Another(picked) is { } another) return Stop(new(another));
-        // A filing newer than the plan closes the ask by itself.
-        if (network.Filed?.FiledAt > picked.MadeAt) return null;
+        // The filing that is this plan's closes the ask by itself.
+        if (network.FiledFor(picked) is not null) return null;
         // The flight before is still on the network: filing waits until a fresh feed shows the pilot offline.
-        if (network.NetworkCallsign is { } on && picked.Callsign is { } planned && !on.Equals(planned, StringComparison.OrdinalIgnoreCase))
+        if (network.NetworkCallsign is { } on && (network.OnAnotherPlan(picked) || (picked.Callsign is { } planned && !on.Equals(planned, StringComparison.OrdinalIgnoreCase))))
             return Stop(new(FilingAt.StillConnected, on));
         if (network.StandingFor(picked) is not null) return Stop(new(FilingAt.OtherFiling));
         if (OnNetwork.Filing is not { } there || there.AddressOf(picked) is not { } address || there.TextIn(address) is not { } text)
@@ -188,7 +188,7 @@ public sealed partial class FlightSession
         if (FiledBeforeBackup(flight, picked) is not false) return FilingAt.CantTell;
         if (!network.Fresh(now) || network.FeedAt < BackupShown) return FilingAt.Unread;
         if (network.Another(picked) is { } another) return another;
-        return network.Filed?.FiledAt > picked.MadeAt || network.StandingFor(picked) is not null ? FilingAt.NoLongerFits : null;
+        return network.FiledFor(picked) is not null || network.StandingFor(picked) is not null || network.OnAnotherPlan(picked) ? FilingAt.NoLongerFits : null;
     }
 
     /// <summary>The press that was allowed and is not made yet is still to be made: everything its yes was judged by, judged again.</summary>
