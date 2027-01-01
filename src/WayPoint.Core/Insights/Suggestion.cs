@@ -13,7 +13,6 @@ public enum NoSuggestion { Reading, NoFlight, PlaceUnknown, NoWayBack, BookingEl
 /// <summary>NotOpen: read since the last flight, and none is open. One: the one that was read, and the airline may hold others. MoreMayBeOpen: the one that was read is flown.</summary>
 public enum BookingsKnown { NotKnown, NotOpen, One, MoreMayBeOpen }
 
-/// <summary>The one flight to fill in next. Nothing is booked, planned or opened by it.</summary>
 /// <param name="From">Of a booking its own airport, else where the aircraft stands. Null: not known, or nothing is to be filled in.</param>
 /// <param name="Why">With None alone.</param>
 public sealed record SuggestionView(SuggestedKind Kind, string? From, string? To, NoSuggestion? Why, BookingsKnown Bookings)
