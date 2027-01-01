@@ -199,7 +199,7 @@ public static class PlanRoute
     {
         if (Locate(plan, lat, lon) is not Located at) return null;
         double? Along(string ident) => at.Fixes.FindIndex(f => f.Ident == ident) is >= 0 and var i ? at.Along[i] : null;
-        return new(at.Along[^1] - at.Here, Along("TOD") > at.Here, Along("TOC") <= at.Here);
+        return new(at.Along[^1] - at.Here, Along("TOD") > at.Here, Along("TOC") <= at.Here, Along("TOD") - at.Here);
     }
 
     /// <returns>A <see cref="RoutePlace"/> or a <see cref="CantTellPlace"/>.</returns>

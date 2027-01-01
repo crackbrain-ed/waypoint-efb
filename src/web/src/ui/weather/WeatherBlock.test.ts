@@ -96,13 +96,15 @@ test('the clocks: local then Zulu, only Zulu without a gap, and one sentence for
   assert.equal(rows(block({ times: null }).place).times, '');
 });
 
-test('no report says so, and an old one its age', () => {
+test('no report says so, and an old one has a clock and its time, said as old', () => {
   const none = block({ none: 'No weather report', word: null, icon: undefined, metar: null, cells: [] });
   assert.equal(none.find('.wl-weather-block__none').textContent, 'No weather report');
   assert.equal(none.find('h3').textContent, 'XEXB');
-  const old = block({ age: '2 h old', source: 'Report of the sim' });
+  const old = block({ age: '08:50Z', ageSaid: 'Old report of', source: 'Report of the sim' }), age = old.find('.wl-weather-block__age');
   assert.equal(old.find('section').getAttribute('data-old'), 'true');
-  assert.ok(old.place.textContent!.includes('2 h old') && old.place.textContent!.includes('Report of the sim'));
+  assert.ok(age.querySelector('svg') && age.textContent === 'Old report of 08:50Z' && old.place.textContent!.includes('Report of the sim'));
+  assert.equal(age.querySelector('.wl-said')!.textContent, 'Old report of ');
+  assert.equal(block().place.querySelector('.wl-weather-block__age'), null);
 });
 
 test('risk 9: a long name stands there whole, in lines of its own over the weather', () => {
@@ -127,7 +129,8 @@ test('an ATIS without a weather report can be read by the same switch, and stand
 
 test('an old report is muted as it was sent too', () => {
   const rule = css.split('\n').find((l) => l.includes('[data-old="true"]'))!;
-  assert.match(rule, /__cell, .*\[data-old="true"\] \.wl-weather-block__metar \{ color: var\(--wl-color-muted\)/);
+  assert.match(rule, /:is\(.*__caution, .*__now, .*__cell, .*__metar\) \{ color: var\(--wl-color-muted\)/);
+  assert.match(css, /__caution \.wl-weather-block__sign \{ color: inherit;/);
   assert.equal(block({ age: '2 h old', mode: 'metar' }).find('section').getAttribute('data-old'), 'true');
 });
 

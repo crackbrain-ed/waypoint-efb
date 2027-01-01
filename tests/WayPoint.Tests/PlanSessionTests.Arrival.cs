@@ -176,6 +176,49 @@ public sealed partial class PlanSessionTests
         Assert.Null(ArrivalAlert);
     }
 
+    /// <summary>The ATIS is of 09:50, the program's reports of 09:20 and then of 10:05.</summary>
+    [Fact]
+    public void Of_two_sources_in_turns_the_older_report_never_takes_the_place_of_the_newer()
+    {
+        Cruise();
+        _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)true));
+        void Program(string time, int qnh) => _session.SkyRead(new(At(_t), new Dictionary<string, string> { ["XEXB"] = $"XEXB 10{time}Z 22012KT 9999 07/04 Q{qnh}" }), At(_t));
+        (string?, int?, bool) Shown() => Flight(_t).Weather!.Arrival is { } w ? (w.Source, w.Report?.QnhHpa, w.Old) : default;
+        var told = Atis("K", "INFORMATION K TIME 0950Z. WIND 220 DEGREES 12 KNOTS. QNH 1013.");
+        _session.SkyRead(null, At(_t));
+        AtisList(told);
+        Assert.Equal(("atis", 1013, false), Shown());
+        Program("0920", 1009);
+        AtisList();
+        Assert.Equal(("atis", 1013, true), Shown());
+        Program("1005", 1005);
+        Assert.Equal(("activeSky", 1005, false), Shown());
+        _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)false));
+        Assert.Equal(("activeSky", 1005, true), Shown());
+        // Online again with its older report: what is online is of now.
+        AtisList(told);
+        Assert.Equal(("atis", 1013, false), Shown());
+        // A letter that comes back with another time is the newer word of the same source.
+        AtisList(Atis("L", "INFORMATION L TIME 1015Z. WIND 220 DEGREES 12 KNOTS. QNH 1003."));
+        AtisList(Atis("M", "INFORMATION M TIME 1010Z. WIND 220 DEGREES 12 KNOTS. QNH 1002."));
+        Assert.Equal(("atis", 1002, false), Shown());
+    }
+
+    [Fact]
+    public void An_ATIS_without_weather_is_shown_and_not_the_report_before_it()
+    {
+        Cruise();
+        AtisList(Atis("K", "INFORMATION K TIME 0950Z. WIND 220 DEGREES 12 KNOTS. QNH 1013."));
+        AtisList(Atis("L", "INFORMATION L. LANDING RUNWAY 06R."));
+        var now = Flight(_t).Weather!.Arrival!;
+        Assert.Equal(("L", "INFORMATION L. LANDING RUNWAY 06R.", false), (now.Letter, now.Text, now.Old));
+        Assert.Null(now.Report);
+        // Gone from the list: the last weather comes back, marked.
+        AtisList();
+        now = Flight(_t).Weather!.Arrival!;
+        Assert.Equal((1013, true), (now.Report?.QnhHpa, now.Old));
+    }
+
     [Fact]
     public void Risk_3_an_arrival_s_ATIS_and_one_for_both_in_turns_tell_nothing()
     {

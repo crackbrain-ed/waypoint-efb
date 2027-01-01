@@ -91,6 +91,19 @@ public sealed partial class GoingTests : PlanSessionSetUp
         Assert.DoesNotContain(Flight(_t).Alerts ?? [], a => a.Title.Contains("XEXA") || a.Body.Contains("XEXA"));
     }
 
+    [Fact]
+    public void Turned_back_from_above_the_planned_level_it_is_asked_before_the_descent_is_told()
+    {
+        Begin(p => p with { Fixes = [p.Fixes[0], new("TOC", -35, -22, 35000, 1200, null), new("TOD", -35, -10, 35000, 6600, null), p.Fixes[^1]] });
+        UpTo(39_400);
+        for (var i = 0; i < 40 && Ask is null; i++) Fly(0.1, 270, -2000);
+        Assert.Equal((GoingKind.Back, "XEXA"), (Ask!.Kind, Ask.Airport));
+        Assert.InRange(_feet, 30_500, 34_000);
+        Assert.Equal(FlightStage.Climb, _session.Snapshot(At(_t)).Stage.Id);
+        while (_feet > 29_500) Fly(0.1, 270, -2000);
+        Assert.Equal(FlightStage.Descent, _session.Snapshot(At(_t)).Stage.Id);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
