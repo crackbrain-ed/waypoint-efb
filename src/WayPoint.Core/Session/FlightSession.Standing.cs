@@ -19,7 +19,11 @@ public sealed record BookingStanding(IReadOnlyList<StandingLook> Made, BookingSt
 public sealed record BookingStandingView(BookingStands At, ListsAt? Why, DateTimeOffset? ReadAt, string? From, string? To, bool OtherNumber);
 
 /// <summary>What a look found. Whole: the list was read to its end, its airport with it. SamePilot: it names the username it named at the Dispatch.</summary>
-public sealed record StandingSeen(ListsAt At, bool Whole = false, bool SamePilot = false, OpenBooking? Open = null, string? Number = null);
+public sealed record StandingSeen(ListsAt At, bool Whole = false, bool SamePilot = false, OpenBooking? Open = null, string? Number = null)
+{
+    /// <summary>A booking is open, and the site's limit had no page left for it.</summary>
+    public bool NoTurn { get; init; }
+}
 
 /// <summary>Whether the flight's booking still stands as its tracker starts. Nothing is held up by it, and nothing is booked.</summary>
 public sealed partial class FlightSession
@@ -49,7 +53,8 @@ public sealed partial class FlightSession
     public void StandingRead(string flightId, StandingSeen seen, DateTimeOffset now)
     {
         if (_standingReads == flightId) _standingReads = null;
-        if (_flight is not { State.Standing: { } before } flight || flight.Id != flightId) return;
+        // After the pilot's answer no look asks again.
+        if (_flight is not { State.Standing: { GoesOn: false } before } flight || flight.Id != flightId) return;
         // A question that stands goes only with a look that answers it.
         var said = Judge(flight, before, seen);
         if (before.At != BookingStands.Gone || said.At != BookingStands.NotKnown) KeepStanding(flight, said with { ReadAt = now }, now);
@@ -59,17 +64,19 @@ public sealed partial class FlightSession
     {
         BookingStanding NotKnown(ListsAt why) => new(before.Made, BookingStands.NotKnown, why);
         if (seen.At != ListsAt.Ready) return NotKnown(seen.At);
-        // Another airline's list, or a page read once the tracker had the flight, says nothing of this booking.
-        if (!seen.SamePilot || StandingOver(flight)) return NotKnown(ListsAt.None);
-        if (seen.Open is not { } open) return seen.Whole ? new(before.Made, BookingStands.Gone) : NotKnown(ListsAt.Unreadable);
+        // A page read once the tracker had the flight says nothing of this booking, and neither does another airline's list.
+        if (StandingOver(flight)) return NotKnown(ListsAt.None);
+        if (seen.Open is not { } open) return !seen.SamePilot ? NotKnown(ListsAt.None) : seen.Whole ? new(before.Made, BookingStands.Gone) : NotKnown(ListsAt.Unreadable);
         var number = flight.State.Booking?.Number is { } its && seen.Number is { } there ? its == there : (bool?)null;
         var (start, picked) = (flight.Start!, Plan?.Picked);
         // The pilot may fly a plan to another airport than they booked: either pair is the booking's.
         var route = open is { From: { } from, To: { } to }
             ? (from, to) == (start.From, start.To) || (from, to) == (picked?.Origin.Icao, picked?.Destination.Icao) : (bool?)null;
+        // The flight's own number with its airports proves the airline too.
+        if (!seen.SamePilot && !(number == true && route == true)) return NotKnown(ListsAt.None);
         if (number == false || route == false)
             return new(before.Made, BookingStands.Changed, From: route == true ? null : open.From, To: route == true ? null : open.To, OtherNumber: number == false);
-        return number is null && route is null ? NotKnown(ListsAt.Unreadable) : new(before.Made, BookingStands.Stands);
+        return number is null && route is null ? NotKnown(seen.NoTurn ? ListsAt.Limited : ListsAt.Unreadable) : new(before.Made, BookingStands.Stands);
     }
 
     private BookingStandingView? StandingNow(StoredFlight flight)

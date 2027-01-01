@@ -77,6 +77,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private string? _cardsWhy;
 
     private OpenBooking? _open;
+    private bool _noTurn;
     private BookingMark? _mark;
 
     /// <summary>For the code of an airport the list gives by name only.</summary>
@@ -94,6 +95,18 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     public ListsAt Told
     {
         get { lock (_gate) return _running?.Told ?? ListsAt.Reading; }
+    }
+
+    /// <summary>Both in one: asked one by one, a reading that ends in between would be lost.</summary>
+    public (bool Busy, ListsAt At) Stands
+    {
+        get { lock (_gate) return _running is { } running ? (true, running.Told) : (false, _ended); }
+    }
+
+    /// <summary>The latest reading saw an open booking, and the site's limit had no page left for it.</summary>
+    public bool NoTurn
+    {
+        get { lock (_gate) return _noTurn; }
     }
 
     /// <summary>A switch of the airline is under way.</summary>
@@ -785,6 +798,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             else
             {
                 _flights = steps.Rows.Select(r => ListText.Flight(r, day)).ToList();
+                _noTurn = steps.BookingOpen && steps.BookedAt is null && running.To.Booking is { } its && host.Until(its, Events.AirlineEventsWindow.KeptForBooking) is not null;
                 _open = steps.BookingOpen ? OpenBooking.Of(steps.BookedFrom, steps.BookedTo, steps.ListName, Airports) : null;
                 _mark = steps.BookingOpen ? new(steps.BookedAt is { } page ? running.To.Paths.Number(page) : null, steps.BookedPlan) : null;
                 _pilot = running.Pilots.Count == 1 ? running.Pilots.Single() : null;

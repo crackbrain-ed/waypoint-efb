@@ -59,9 +59,11 @@ public sealed class BookingStandingTests
         {
             var on = Booked && address.AbsolutePath.Contains("/booking");
             if (on && !address.AbsolutePath.EndsWith(There)) Pages.Window.Load(new(address, "booking/" + There));
+            // The list takes the last turn.
+            if (Case == "no turn") Pages.Limit = OutsideHold.Refused("vAMSYS", Pages.Clock.GetUtcNow().AddMinutes(10), Pages.Clock.GetUtcNow());
             return Case == "silent" ? null : new
             {
-                ready = Case != "tracking already", origin = 1, path = address.AbsolutePath, signIn = Case == "signedOut", robot = Case == "robotCheck", listRead = Case is "" or "cut", more = false,
+                ready = Case != "tracking already", origin = 1, path = address.AbsolutePath, signIn = Case == "signedOut", robot = Case == "robotCheck", listRead = Case is "" or "cut" or "no turn", more = false,
                 pageSize = false, mark = "1", rows = Array.Empty<object>(), from = Booked || Case == "cut" ? null : "XEXA", passengers = (string?)null, level = (string?)null, alternate = (string?)null,
                 aircraft = Array.Empty<string>(), notices = Case == "noticesFirst" ? new { said = true, listed = true, unread = 2 } : null, pilot = Pilot, open = Booked,
                 bookedFrom = on ? "XEXA" : null, bookedTo = on ? To : null, bookedPlan = (string?)null,
@@ -119,6 +121,7 @@ public sealed class BookingStandingTests
     [InlineData("robotCheck", ListsAt.RobotCheck)]
     [InlineData("noticesFirst", ListsAt.NoticesFirst)]
     [InlineData("limited", ListsAt.Limited)]
+    [InlineData("no turn", ListsAt.Limited)]
     [InlineData("unreadable", ListsAt.Unreadable)]
     [InlineData("cut", ListsAt.Unreadable)]
     [InlineData("silent", ListsAt.NoAnswer)]
@@ -128,7 +131,7 @@ public sealed class BookingStandingTests
     {
         using var folder = new TempFolder();
         await using var e = await Evening.Open(folder);
-        (e.Booked, e.Case) = (false, what == "another airline" ? "" : what);
+        (e.Booked, e.Case) = (what == "no turn", what == "another airline" ? "" : what);
         if (what == "another airline") e.Pilot = "EXB0001";
         if (what == "limited") e.Pages.Limit = OutsideHold.Refused("vAMSYS", e.Pages.Clock.GetUtcNow().AddMinutes(10), e.Pages.Clock.GetUtcNow());
         if (what == "tracking already")
@@ -152,6 +155,36 @@ public sealed class BookingStandingTests
         await using var e = await Evening.Open(folder);
         (e.To, e.There) = (to, number);
         Assert.Equal((to == "XEXB" ? null : to, number != Number), await e.Said(BookingStands.Changed) is { } said ? (said.To, said.OtherNumber) : default);
+    }
+
+    [Theory]
+    [InlineData("XEXB", BookingStands.Stands)]
+    [InlineData("XEXC", BookingStands.NotKnown)]
+    [InlineData(null, BookingStands.NotKnown)]
+    public async Task Risk_2_after_a_restart_only_the_flights_own_booking_is_said_to_stand(string? to, BookingStands said)
+    {
+        using var folder = new TempFolder();
+        await using (await Evening.Open(folder)) { }
+        await using var e = await Evening.Open(folder, flies: false);
+        (e.Booked, e.To) = (to is not null, to ?? "");
+        Assert.Equal(said == BookingStands.Stands ? null : ListsAt.None, (await e.Said(said))!.Why);
+    }
+
+    [Fact]
+    public async Task After_the_pilots_answer_a_look_still_reading_asks_nothing_again()
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder);
+        e.Booked = false;
+        await e.Said(BookingStands.Gone);
+        await e.Host.Command((s, now) =>
+        {
+            s.StandingBegins(StandingLook.TrackerEmpty, now);
+            Assert.Equal(CommandResult.Ok, s.GoOnUnbooked(e.Id, now));
+            s.StandingRead(e.Id, new(ListsAt.Ready, Whole: true, SamePilot: true), now);
+            return true;
+        });
+        Assert.Null(await e.Said(null, 1));
     }
 
     [Fact]

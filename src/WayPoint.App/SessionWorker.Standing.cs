@@ -22,16 +22,16 @@ public sealed partial class SessionWorker
         if (flight != _standingPilot?.Flight) _standingPilot = flight is null ? null : (flight, lists.Pilot);
         if (_standing is null) BeginStanding(s, lists, now);
         if (_standing is not { } look) return;
-        var told = lists.Busy ? lists.Told : lists.Ended;
-        if (s.FlightId == look.Flight && lists.Busy && told == ListsAt.Reading)
+        var (busy, told) = lists.Stands;
+        if (s.FlightId == look.Flight && busy && told == ListsAt.Reading)
         {
             if (now - look.Since < StandingLimit) return;
             told = ListsAt.NoAnswer;
         }
         // Nobody is asked to sign in, to choose or to read in the middle of a start.
-        if (lists.Busy) lists.Stop();
+        if (busy) lists.Stop();
         EndStanding(s, lists, told != ListsAt.Ready || lists.View is not { } view ? new(told) : new(told, view is { Cut: false, From: not null },
-            lists.Pilot is { } pilot && string.Equals(pilot, _standingPilot?.Pilot, StringComparison.OrdinalIgnoreCase), view.Open, lists.Mark?.Number), now);
+            lists.Pilot is { } pilot && string.Equals(pilot, _standingPilot?.Pilot, StringComparison.OrdinalIgnoreCase), view.Open, lists.Mark?.Number) { NoTurn = lists.NoTurn }, now);
     }
 
     private void BeginStanding(FlightSession s, AirlineListWindow lists, DateTimeOffset now)

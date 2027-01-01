@@ -190,6 +190,7 @@ public sealed class AirlineListsWholeWayTests
         using var folder = new TempFolder(browser: true);
         await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "no-booking", booksForMe: true);
         var view = await ReadAll(host);
+        Assert.Equal(["XAMPLE109"], Callsigns(view));
         Assert.Equal(("XEXA", false, null, true), (view.GetProperty("from").GetString(), view.GetProperty("cut").GetBoolean(), host.Lists.View.Open, host.Lists.Pilot is not null));
     }
 
