@@ -13,7 +13,7 @@ import type { ActivityId } from '../wire/rows.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type Activities, type Activity, type ActivityMap, type StepState } from './activity.ts';
 import { kindOf, kinds, noteOf as noteOfStep, readAtText, stepOfAsk, trackerAway, twoLines, waitText } from './stepNote.ts';
-import { askSays, closes, disconnectsIn, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, waysOut, endsFiling, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
+import { askSays, closes, lookOf, nameFor, notThere, pluginOff, readPress, remind, rowOf, simAskRow, waysOut, endsFiling, type AskCase, type AskPress, type Copy, type Look } from './asks.ts';
 import { countdownOf } from './dialogs.ts';
 import type { StopId } from './linePlace.ts';
 import type { AppSign } from './more.ts';
@@ -100,10 +100,10 @@ function ofAsk(s: Snapshot, page: Page, item: { ask: PlanAsk }, flight: string):
   // What the world has to do first is no question, and no button is filled for it.
   const waits = !works && !unread && !missing && kind === 'waits' && (ask.window === 'limited' || ask.window === 'waiting' || st?.on === 'feed' || (at === 'waiting' && !ask.line.startsWith(NEEDS))), holds = waits || soon || again, filled = holds ? null : main;
   const said = askSays(c, row, main?.label), since = ask.back?.looks ? ask.back.since : ask.activity?.since, slow = works && isSlow(since, live.now(s), ask.activity?.slowAfter);
-  const off = ask.countdown && ask.id === 'disconnect' ? disconnectsIn(ask.countdown.secondsLeft) : null, counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
-  const { text, second: more } = off ?? (counts ? { text: counts } : twoLines(works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : missing ? said.text : unread ?? said.text)), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
+  const counts = ask.countdown && `${ask.title.replace(/\.$/, '')} in ${ask.countdown.secondsLeft} s.`, stands: Look = unread ? 'failed' : look;
+  const { text, second: more } = counts ? { text: counts } : twoLines(works ? booked && !checking ? said.text : working(s, map(act), act, at, said.text) : missing ? said.text : unread ?? said.text), older = remind(c), joined = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(' ') || undefined;
   const ahead = promise(at, ask.line), since2 = st && kind === 'waits' && (works || waits) && !counts ? waitText(st) : undefined, read = page.lost && readAtText(live.now(s));
-  const second = joined(more, off ? null : counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') : works ? joined(slow && LONGER, ahead && !text.includes(ahead) && !more?.includes(ahead) && ahead, !slow && ask.anyway === false && said.second, older)
+  const second = joined(more, counts ? ask.line.replace(/\s*Press Stop[^.]*\.$/, '') : works ? joined(slow && LONGER, ahead && !text.includes(ahead) && !more?.includes(ahead) && ahead, !slow && ask.anyway === false && said.second, older)
     : unread && !missing ? joined(kept(s), said.text.replace(unread, '').trim(), said.second, older, closes(c)) : joined(unread && kept(s), said.second, older, closes(c)), since2, read);
   // What the tracker does next is said when it comes.
   const now = row.act === 'act.tracker' && (works || waits) && !page.lost ? second?.replace(/Then wayPoint [^.]*\.|Since [^.]*\./g, '').replace(/\s+/g, ' ').trim() || undefined : second;

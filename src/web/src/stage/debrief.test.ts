@@ -18,7 +18,6 @@ import { headOf } from './head.ts';
 import { pictureOf } from './picture.ts';
 import { drawnOf, endOfLine, layoutOf, viewOf } from '../ui/line/geometry.ts';
 import { netOf } from './net.ts';
-import { stepOf } from './step.ts';
 
 const quiet: Asked = { lost: false, asked: false, sent: false, unread: null, maps };
 const top = (told: Snapshot | Name, more: Partial<Asked> = {}, d: Debrief | null = whole(), own = true, offline?: LineStretch[]) => debriefTop(typeof told === 'string' ? load(told) : told, d, own, { ...quiet, ...more }, offline)!;
@@ -182,8 +181,6 @@ test('the disconnect counts with Stop, and says so when it is done', () => {
   const counts = debriefViews.disconnecting(), t = top(counts.told), at = t.questions![0], stop = at.presses[0];
   const words = ['wayPoint disconnects you from VATSIM in 8 s.', 'Press Stop to stay online.'];
   assert.deepEqual([at.sentence.text, at.sentence.second, stop.label], [...words, 'Stop']);
-  const line = stepOf(counts.told, { lost: false })!.sentence;
-  assert.deepEqual([line.text, line.second], words);
   // Once it is stopped nothing says so any more.
   const stopped = debriefViews.disconnecting().told;
   Object.assign(asks(stopped, 'disconnect'), { countdown: undefined, activity: undefined, window: undefined, stoppedByPilot: true, said: true, line: 'Stopped. Disconnect in vPilot when you like.' });
