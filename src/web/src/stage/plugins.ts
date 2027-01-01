@@ -6,7 +6,7 @@ import type { Plugin, PluginCatalogue, PluginSetting, SetupView, Snapshot } from
 import { roleOf } from '../tools.ts';
 import { live, plugins as read, setup } from '../wire/select.ts';
 import { fields, hasAccount, missing } from './accounts.ts';
-import { NEEDS, NOT_READ, overRows, PC_ONLY, saidOnce, settingsUnread, type RowControl, type RowPress, type SettingRow, type Told } from './settings.ts';
+import { DISCONNECT_AFTER, NEEDS, NOT_READ, overRows, PC_ONLY, saidOnce, settingsUnread, type RowControl, type RowPress, type SettingRow, type Told } from './settings.ts';
 
 /** Its work is a step of a flight, which the pilot does while it has failed. */
 const asks = (id: string) => ['airline', 'planner', 'network', 'client', 'tracker'].includes(roleOf(id) ?? '');
@@ -78,7 +78,7 @@ function row(p: Plugin, told: Told): SettingRow {
   // Nobody knows how it is switched, so no switch says anything.
   if (settingsUnread(told.s)) return { ...base, ...versions, state: 'Switch not read' };
   const lead = leadOf(p, told), control = switchOf(p, told), off = p.state === 'off' || (!!p.isOff && p.state !== 'notFound');
-  const infos = (p.settings ?? []).filter((one) => one.kind === 'info'), inside = [...infos.map((one) => info(p, one, told)), ...(hasAccount(p) ? [] : fields({ ...p, settings: p.settings?.filter((one) => one.kind !== 'info') }, key, told))];
+  const all = (p.settings ?? []).filter((one) => one.key !== DISCONNECT_AFTER), infos = all.filter((one) => one.kind === 'info'), inside = [...infos.map((one) => info(p, one, told)), ...(hasAccount(p) ? [] : fields({ ...p, settings: all.filter((one) => one.kind !== 'info') }, key, told))];
   const open = told.open.has(key), text = open ? 'Close' : 'Details';
   const state = lead ? undefined : p.state === 'notFound' ? 'Not found on this PC' : p.state === 'failed' ? 'Not working' : p.state === 'notUsed' ? 'Not used' : p.state === 'notSetUp' ? 'Not set up' : p.state === 'signInNeeded' ? 'Sign-in needed'
     // The switch says it. Without one its word does.

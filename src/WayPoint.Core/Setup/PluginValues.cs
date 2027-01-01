@@ -91,8 +91,12 @@ public sealed class PluginValues(SetupSettings settings, PluginManifest? plugin,
     /// </summary>
     public bool On(SettingUse use) => used && plugin?.Settings.FirstOrDefault(s => s.Use == use) is { } setting && Of(setting) is true && MayBeOn(setting);
 
+    /// <summary>When the client is disconnected after a flight. Zero: at the stand, also while nothing is saved. Null: never by itself.</summary>
+    public TimeSpan? DisconnectAfter => plugin?.Settings.FirstOrDefault(s => s.Use == SettingUse.DisconnectAfter) is not { } setting || Of(setting) is not string value ? TimeSpan.Zero
+        : value == "never" ? null : value.StartsWith("after", StringComparison.Ordinal) && int.TryParse(value.AsSpan(5), out var minutes) ? TimeSpan.FromMinutes(minutes) : TimeSpan.Zero;
+
     /// <summary>The value as the page shows it: a switch is off until it is saved, and off while the one it stands under is.</summary>
-    public object? Shown(PluginSetting setting) => Of(setting) is var value && setting.Kind is SettingKind.Switch or SettingKind.Info ? value is true && MayBeOn(setting) : value;
+    public object? Shown(PluginSetting setting) => Of(setting) is var value && setting.Kind is SettingKind.Switch or SettingKind.Info ? value is true && MayBeOn(setting) : value ?? setting.Default;
 
     /// <summary>The switch it stands under is on; true for one that stands under none.</summary>
     internal bool MayBeOn(PluginSetting setting) =>

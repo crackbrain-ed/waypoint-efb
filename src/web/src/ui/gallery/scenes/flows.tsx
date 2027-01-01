@@ -30,7 +30,7 @@ interface Drawn {
   step?: string; app?: string; found?: { id: string; name: string }[];
 }
 const all = flows as unknown as Record<string, Drawn>, none = () => {};
-export const views = ['line', 'booking', 'apps', 'app', 'add', 'report', 'off', 'marks', 'free', 'device', 'version', 'versionOn', 'project', 'projectOdd', 'versionDevice'];
+export const views = ['line', 'booking', 'apps', 'app', 'add', 'report', 'off', 'connect', 'connectOff', 'marks', 'free', 'device', 'version', 'versionOn', 'project', 'projectOdd', 'versionDevice'];
 /** On a phone the change stands below the edge: its picture would be that of `line`. */
 export const kept: Record<string, [number, number][]> = { report: [[1280, 800], [1024, 768], [1392, 814], [800, 1280]], versionDevice: [[390, 844], [800, 1280]] };
 
@@ -43,7 +43,12 @@ export default function Scene({ view = 'line' }: { view?: string }) {
   // The open step is in view, as the pilot has it who has just opened it.
   useLayoutEffect(() => {
     const at = document.querySelector(app ? `[data-opens="${app}"]` : `[data-step="${step}"]`), page = document.querySelector('.wl-app-shell__page');
-    if (at && page) page.scrollTop += at.getBoundingClientRect().top - page.getBoundingClientRect().top - 24;
+    const show = () => { if (at && page) page.scrollTop += at.getBoundingClientRect().top - page.getBoundingClientRect().top - 24; };
+    show();
+    // The row of the disconnect is the last of its step: on a phone only a page that is scrolled there shows it.
+    if (step !== 'connect') return;
+    window.addEventListener('resize', show);
+    return () => window.removeEventListener('resize', show);
   }, [step, app]);
   const apps = (list: App[]) => (
     <div data-v="flows.apps">

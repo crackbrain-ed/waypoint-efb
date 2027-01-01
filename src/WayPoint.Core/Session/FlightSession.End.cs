@@ -216,6 +216,7 @@ public sealed partial class FlightSession
         var landing = flight.Stages.FirstOrDefault(s => s.Stage == FlightStage.TaxiIn);
         flight.State.FirstLanding ??= new(flight.State.End?.Airport, landing?.At ?? landing?.NoticedAt);
         (flight.State.End, flight.State.EndAnswer, _endLater) = (null, null, null);
+        if (flight.State.Ended is { TimerAt: not null } end) flight.State.Ended = end with { TimerAt = null };
         ReportToCome(flight);
     }
 

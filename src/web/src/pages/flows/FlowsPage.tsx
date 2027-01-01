@@ -51,6 +51,7 @@ export default function FlowsPage(props: PageProps) {
     const on = value === true;
     switch (id) {
       case 'flows.switch': return void save(key, ({ view: { version } }) => send(id, { version, on, does: args.does as 'tracker' }));
+      case 'flows.disconnectAfter': return void save(key, ({ view: { version } }) => send(id, { version, value: String(value) }));
       case 'flows.closing': case 'flows.closing.administrator': return void save(key, ({ view: { version } }) => send(id, { version, on }));
       case 'flows.suggested': apps.focus([apps.adds]); return void save(key, ({ view: { version } }) => send(id, { version }));
     }

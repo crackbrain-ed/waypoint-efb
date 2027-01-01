@@ -11,7 +11,7 @@ type Kind = Exclude<keyof SetupView['notifications'], 'sound' | 'where'>;
 /** The words of today, by the place of each in its list. A product's name comes from the catalogue. */
 const first: Record<(typeof noteSettings)[number]['key'], [label: string, note: string]> = {
   needsYou: ['Your turn', "Something only you can do, such as signing in to your airline's site. Open wayPoint goes straight to it."],
-  countdown: ['Before wayPoint connects', 'A few seconds before wayPoint connects or disconnects you. Stop is on the notification.'],
+  countdown: ['Before wayPoint connects', 'Before wayPoint connects or disconnects you. You can stop it on the notification.'],
   flightDone: ['Flight done', 'The report was sent through {tracker}, with the landing rate and the air time.'],
   updates: ['Updates', 'A newer wayPoint is out.'],
 };

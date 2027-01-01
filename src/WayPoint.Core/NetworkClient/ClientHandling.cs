@@ -8,7 +8,7 @@ namespace WayPoint.Core.NetworkClient;
 /// <param name="On">"Connect for me", on an online scenario.</param>
 /// <param name="FilingAgrees">The filing on the network matches the plan and carries no other callsign.</param>
 /// <param name="ScreenSeen">A connected page that is not locked: somebody could stop a countdown.</param>
-/// <param name="OnStand">The flight is completed and not Done.</param>
+/// <param name="OnStand">The flight is completed and not Done, and the client is to be disconnected at the stand.</param>
 /// <param name="Use">Who has the callsign on the network.</param>
 public sealed record ClientFacts(
     bool On, ClientState Link, bool FilingAgrees, string? Callsign, string? Type, bool OnlineInFeed, bool SimRunning,

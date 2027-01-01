@@ -102,6 +102,13 @@ public sealed record Snapshot(
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
+    /// <summary>The disconnect after parking, while its warning stands and once it was made; null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NetworkClient.ParkedDisconnectView? ParkedDisconnect { get; init; }
+    /// <summary>It was asked for at the end of its warning, and the client has not said yet that it is off.</summary>
+    [JsonIgnore] public bool DisconnectGoes { get; init; }
+    /// <summary>Its time runs, also before the warning. The PC stays awake for it.</summary>
+    [JsonIgnore] public bool DisconnectComes { get; init; }
 
     /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

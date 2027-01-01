@@ -162,7 +162,7 @@ public static partial class ManifestCheck
     private static bool IsSwitched(PluginSetting s, PluginManifest manifest)
     {
         static bool Switches(PluginSetting s) => s is { Kind: SettingKind.Switch or SettingKind.Info, Saved: not null };
-        return (s.Use is not { } use || (Enum.IsDefined(use) && Switches(s)))
+        return (s.Use is not { } use || (Enum.IsDefined(use) && (use == SettingUse.DisconnectAfter ? s.Kind == SettingKind.Choice : Switches(s))))
             && (s.Under is not { } under || (Switches(s) && manifest.Settings.Any(a => a.Key == under && a != s && a.Under is null && Switches(a))));
     }
 
@@ -170,7 +170,7 @@ public static partial class ManifestCheck
     {
         if (s is not { Key: { } key, Choices: { } choices, Shapes: { } shapes } || !KeyShape().IsMatch(key) || !IsLine(s.Label, LongestLabel)
             || (s.Help is not null && !IsLine(s.Help, LongestHelp)) || (s.Saved is not null && !KeyShape().IsMatch(s.Saved))
-            || (s.ShowsEnding && s.Kind != SettingKind.Secret)) return false;
+            || (s.ShowsEnding && s.Kind != SettingKind.Secret) || (s.Default is { } first && !choices.Any(c => c?.Value == first))) return false;
         var (number, choice, text, site, info) = (s.Min is not null || s.Max is not null, choices.Count > 0, shapes.Count > 0, s.Site is not null,
             s.Words is not null || s.Link is not null);
         return s.Kind switch

@@ -39,6 +39,7 @@ export const pages = {
   'flows.network': { on: 'Choice "Network"', does: 'the same flow with the network, or without', who: 'all', kind: 'choice' },
   'flows.step.open': { on: 'The name of a step', does: 'open its rows, or close them', who: 'all' },
   'flows.switch': { ...ofSetup, on: 'Switch of a step', does: '"do it for me", on or off', kind: 'switch', send: ({ does, ...on }: On & { does: Does }) => turn(stepOf[does](), on) },
+  'flows.disconnectAfter': { ...ofSetup, on: 'Box "Disconnect after parking"', does: 'when the client is disconnected after parking', kind: 'box', send: ({ version, value }: Typed) => postSetup(version, `${withRole('client')}/disconnect-after`, { value }) },
   'flows.move': { ...ofApps, on: 'Buttons earlier, later', does: 'the order of the apps', send: ({ version, ...move }: Shown & { scenario: string; id: string; up: boolean }) => postSetup(version, 'flows/move', move) },
   'flows.swap': { ...ofApps, on: 'Box "Weather app"', does: 'swap a tool', kind: 'box', send: ({ version, to }: Shown & { to: string }) => postSetup(version, 'flows/swap', { to }) },
   'flows.suggested': { ...ofApps, on: 'Button "Use the suggested order"', does: 'set the order back', send: ({ version }: Shown) => postSetup(version, 'flows/suggested') },

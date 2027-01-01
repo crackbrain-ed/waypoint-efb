@@ -91,6 +91,8 @@ test('what is asked before the flight and at its end has exactly one filled butt
     if (!m.built || !m.step || s.flight?.away) continue;
     const all = (m.step.questions ?? [{ key: 'one', sentence: m.sentence!, filled: m.buttons.filled }]).filter((q) => q.sentence && !['stage', 'call', 'trouble'].includes(q.key));
     for (const { key, sentence, filled } of all) {
+      // The warning before the disconnect is nobody's turn: its way to stop it is filled all the same, for it has little time.
+      if (key === 'parked') { assert.equal(filled?.press, 'end.stay', name); continue; }
       const turn = sentence.tag === 'Your turn' || sentence.tone === 'failed';
       if (turn && !filled) assert.ok(elsewhere(s), `${name}, ${key}: ${sentence.text}`);
       else assert.equal(!!filled, turn, `${name}, ${key}: ${sentence.text}`);

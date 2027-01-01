@@ -49,7 +49,7 @@ public sealed partial class FlightSession
         SendItAt = flight.State.EndAnswer?.At, Landed = flight.State.End?.Airport, Planned = Plan?.Picked?.Destination.Icao ?? flight.Start?.To,
         Tracker = On.Tracker is null ? null : TrackerName, Client = On.Online ? OnNetwork.Names.Client : null,
         Connected = !On.Online ? null : ClientHandling.Ours(_link, Plan?.Picked?.Callsign) ? true : OffNetwork.Knows(_link) ? false : null,
-        CanDisconnect = ToDisconnectAtEnd(_link) is not null,
+        CanDisconnect = ToDisconnectAtEnd(_link) is not null, DisconnectsFirst = MayDisconnectFirst(flight),
         DisconnectSaid = _client is { } client && client.FlightId == flight.Id && ClientHandling.Ours(_link, Plan?.Picked?.Callsign) ? client.NotDisconnected : null,
     };
 
@@ -121,18 +121,26 @@ public sealed partial class FlightSession
         return CommandResult.Ok;
     }
 
-    private ClientHandling? ToDisconnectAtEnd(ClientState link) => EndHeld() is not null && Connecting(onPress: true) is { } handling
+    private ClientHandling? ToDisconnectAtEnd(ClientState link) => (EndHeld() is not null || _flight?.State.Ended?.StayedAt is not null || (_parkedOff.At is not null && _parkedOff.FlightId == _flight?.Id)) && Connecting(onPress: true) is { } handling
         && handling.At(false) != ClientAt.Sent && ClientHandling.Ours(link, Plan?.Picked?.Callsign) ? handling : null;
 
-    /// <summary>"Disconnect now" beside the question, which stays. Saved before it goes out.</summary>
+    /// <summary>"Disconnect now" beside the question, which stays, beside the warning, or after "Stay connected". Saved before it goes out.</summary>
     public (CommandResult Result, ClientCommand? Command) DisconnectAtEnd(string id, DateTimeOffset now, TimeSpan at, ClientState link)
     {
+        if (LeftStands && _left!.Value.FlightId == id && _parkedOff.At is not null && _parkedOff.FlightId == id && ClientHandling.Ours(link, _left.Value.Callsign))
+        {
+            _parkedOff.Reset();
+            var left = SendLeft(now);
+            _left = null;
+            return (CommandResult.Ok, left);
+        }
         if (_flight is not { } flight || flight.Id != id) return (CommandResult.NoFlight, null);
-        if (EndHeld() is null) return (CommandResult.AskClosed, null);
         if (ToDisconnectAtEnd(link) is not { } handling) return (CommandResult.AskClosed, null);
         var command = handling.DisconnectNow(at);
-        if (ClientUsed(flight, false, now)) return (CommandResult.Ok, command);
-        handling.NotRecorded(false);
-        return (CommandResult.StoreUnavailable, null);
+        _parkedOff.Reset();
+        var kept = ClientUsed(flight, false, now);
+        if (!kept) handling.NotRecorded(false);
+        SayDisconnect(flight, now);
+        return kept ? (CommandResult.Ok, command) : (CommandResult.StoreUnavailable, null);
     }
 }

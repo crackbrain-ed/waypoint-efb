@@ -11,9 +11,11 @@ import { calledOf, say } from '../wire/names.ts';
 import { shortDate } from '../wire/format.ts';
 import { live } from '../wire/select.ts';
 import { activityOf, type ActivityMap } from './activity.ts';
+import type { StageButton } from './buttons.ts';
 import type { FormFly, FormLink } from './form.ts';
 import { foundCase, type FoundShown } from './found.ts';
 import type { StageSentence } from './sentence.ts';
+import { parkedOff } from './parkedOff.ts';
 import type { SmallStep } from './step.ts';
 
 export type CaseId = 'unknownWay' | 'account' | 'signedOut' | 'asks' | 'jumpseat' | 'found' | 'otherPlan' | 'unsent' | 'jump' | 'stillConnected' | 'byHand';
@@ -174,7 +176,11 @@ export function ofLast(s: Snapshot): BeforeCase[] {
       press: flight && tracker ? { press: 'fly.openTracker', text: its('Open {tracker}'), args: { flight } } : null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }, { press: 'fly.withoutReport', text: 'Finish without it', args: { flight } }] : [],
     });
   }
-  if (still) out.push({ id: 'stillConnected', wire: 'pre.case.stillConnected', holds: false, sentence: caution(`${still} is still connected.`, say('Disconnect it in {client}.')), press: null, links: [] });
+  // The flight was ended with the client still connected: wayPoint disconnects it at its time, or has done it.
+  const off = parkedOff(s, false), link = ({ press, label, icon, args }: StageButton): FormLink => ({ press, text: label, icon: icon ?? undefined, args: args as FormLink['args'] });
+  // It has a time, so it comes before what can wait.
+  if (off) out.unshift({ id: 'stillConnected', wire: 'pre.case.stillConnected', holds: false, sentence: off.sentence, ...(off.ways ? { press: link(off.ways.stay), links: [link(off.ways.now)] } : { press: null, links: [], line: true as const }) });
+  else if (still) out.push({ id: 'stillConnected', wire: 'pre.case.stillConnected', holds: false, sentence: caution(`${still} is still connected.`, say('Disconnect it in {client}.')), press: null, links: [] });
   return out;
 }
 

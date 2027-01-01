@@ -1189,6 +1189,8 @@ export interface EndQuestion {
   /** Left out where wayPoint doesn't know. */
   connected?: boolean;
   canDisconnect: boolean;
+  /** Minutes are set for the disconnect after parking: it may come before the answer. */
+  disconnectsFirst?: boolean;
   /** What became of "Disconnect now" where the client did not disconnect. */
   disconnectSaid?: string;
 }
@@ -1247,6 +1249,8 @@ export interface Snapshot {
   unsentReportAt?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
+  /** The disconnect after parking: `at` while its warning stands, `doneAt` once it was made. `flightId` goes with its presses. */
+  parkedDisconnect?: { flightId: string; client: string; callsign: string; since?: string; at?: string; doneAt?: string };
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
   /** Newer versions of the pilot's apps; absent when there is none, and while a flight is open. */

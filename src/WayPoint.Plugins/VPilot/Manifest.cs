@@ -29,14 +29,21 @@ public sealed partial class VPilotPlugin : IPlugin
             new("stop", RouteMethod.Post, "/api/flights/{id}/vpilot/stop"),
             new("anyway", RouteMethod.Post, "/api/flights/{id}/vpilot/anyway"),
             new("again", RouteMethod.Post, "/api/flights/{id}/vpilot/again"),
+            new("disconnectAfter", RouteMethod.Post, "/api/setup/vpilot/disconnect-after"),
+            new("stay", RouteMethod.Post, "/api/flights/{id}/vpilot/stay"),
         ],
         Settings =
         [
             new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },
             new("connectForMe", SettingKind.Info, "Connect vPilot for me")
             {
-                Help = "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It disconnects vPilot once you are parked. Both times it waits a few seconds, so you can stop it.",
+                Help = "wayPoint connects vPilot on stand, once your flight plan is on VATSIM. It waits a few seconds, so you can stop it. \"Disconnect after parking\" says when it disconnects.",
                 Saved = "connectForMe", SavedBy = "connectForMe", Use = SettingUse.Connect, Link = "flows",
+            },
+            new("disconnectAfter", SettingKind.Choice, "Disconnect after parking")
+            {
+                Choices = [new("atStand", "At the stand"), new("after5", "5 min"), new("after10", "10 min"), new("after15", "15 min"), new("after30", "30 min"), new("never", "Never")],
+                Default = "atStand", Saved = "vpilotDisconnectAfter", SavedBy = "disconnectAfter", Use = SettingUse.DisconnectAfter,
             },
         ],
     };

@@ -29,6 +29,7 @@ import { trouble } from '../trouble.ts';
 import { touchdown } from '../taxi.ts';
 import type { StageValue } from '../values.ts';
 import { waysOf, type StageWays } from '../ways.ts';
+import { parkedOff, untimed } from '../parkedOff.ts';
 import { pathOf } from './path.ts';
 import { slewLine } from './sim.ts';
 import { ASK } from '../../oldNames.ts';
@@ -45,7 +46,7 @@ export interface Asked {
   unread: string | null;
   maps: Maps;
 }
-export interface DebriefQuestion { key: 'trouble' | 'slew' | 'report' | 'disconnect' | 'question' | 'rest' | 'unread' | 'said'; sentence: StageSentence; presses: (StageButton & { kind: 'filled' | 'quiet' | 'link' })[] }
+export interface DebriefQuestion { key: 'trouble' | 'slew' | 'report' | 'disconnect' | 'parked' | 'question' | 'rest' | 'unread' | 'said'; sentence: StageSentence; presses: (StageButton & { kind: 'filled' | 'quiet' | 'link' })[] }
 export interface DebriefTop {
   /** The flight as a snapshot has it: the open one, or the stored one put into its shape. */
   told: Snapshot;
@@ -120,10 +121,13 @@ function netAfter(s: Snapshot, own: boolean, lost: boolean): StageNet {
 
 export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost, asked, sent, unread, maps }: Asked, offline: readonly LineStretch[] = []): DebriefTop | null {
   if (!own && !d) return null;
-  const told = own ? s : storedFlight(s, d!), page = { lost }, flight = live.flightId(told)!, f = live.figures(told), line = pathOf(told, d, lost, offline);
+  const told = own ? s : storedFlight(s, d!), page = { lost }, flight = live.flightId(told)!, f = live.figures(told), off = own ? parkedOff(s, lost) : null, warns = off?.ways ? off : null;
+  const path = pathOf(told, d, lost, offline), line = warns ? { ...path, nodes: untimed(path.nodes, warns.sentence) } : path;
   const flew = !neverFlew(told), lead = landing(told, d), recorded = lead !== null || (!d && !f?.landedAt), callsign = callsignOf(told);
   // Until it is answered the report and the connection have no words of their own.
-  const end = own ? endNote(s, lost) : null, report = own && !end ? reportOf(s, lost, maps) : null, leave = own && !end ? disconnectOf(s, lost, maps) : null, left = [report, leave].filter((x) => x !== null);
+  const end = own ? endNote(s, lost) : null, report = own && !end ? reportOf(s, lost, maps) : null, asksOff = own && !end ? disconnectOf(s, lost, maps) : null;
+  // The warning says all that the ask of the disconnect would, until the client goes.
+  const leave = warns && !asksOff?.stop ? null : asksOff, left = [report, leave].filter((x) => x !== null);
   const first = left.find((x) => x.stop) ?? left.find((x) => x.state !== 'done') ?? null;
 
   const may = own ? live.report(s) : null, sending = !!may?.canSend && sent, asking = !!may && !end && !sending && (asked || may.afterRestart), counts = first?.stop ?? null;
@@ -131,24 +135,32 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const openTracker = report?.opens ?? press('fly.openTracker', say('Open {tracker}'), 'external'), finish = press('deb.done', 'Finish without it', null, { without: true });
   // Where wayPoint sends nothing the pilot may have, and says so.
   const itsSent = may && (may.mayBeSent || !may.canSend) ? press('dis.done', "It's sent", 'check', { ask: ASK.complete }) : null;
-  const off = own && live.disconnectsOnNext(s) && callsign ? callsign : null, on = press('deb.flyOn', 'Fly on from here', 'route-plane', { disconnect: off !== null }), done = press('deb.done', 'Done', 'check');
+  const online = own && live.disconnectsOnNext(s) && callsign ? callsign : null, on = press('deb.flyOn', 'Fly on from here', 'route-plane', { disconnect: online !== null }), done = press('deb.done', 'Done', 'check');
   // Where the report waits for the pilot, or nobody can tell how it stands, the tracker is what they need next.
   const trackers = !asking && !counts && (report?.state === 'turn' || report?.state === 'stopped' || report?.state === 'failed');
   // While something is left for the pilot, Done is not the button that stands out.
   const waits = left.find((x) => !x.stop && x.state !== 'done' && x.sentence && !(asking && x === report)), yours = !!waits && waits.state !== 'work';
   const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief was not read.", second: unread } : null, again = press('deb.again', READ_AGAIN, 'refresh');
-  const ending = end && { ...end, ways: end.folded ? [...end.ways, on] : end.ways };
+  const notOff = (b: StageButton | null) => (warns && b?.press === 'end.disconnect' ? null : b);
+  // Alone, the warning has the place of the question at the end: its time is short, and nothing else may be pressed in its stead.
+  const ending: EndNote | null = end ? { ...end, quiet: notOff(end.quiet), ways: [...end.ways.filter(notOff), ...(end.folded ? [on] : [])] }
+    : warns && { sentence: warns.sentence, filled: warns.ways!.stay, quiet: null, answers: [], ways: [warns.ways!.now], folded: false };
   const buttons: StageButtons = ending ? { filled: ending.filled, quiet: ending.quiet, link: null } : !own ? { filled: null, quiet: null, link: null }
     : asking ? { filled: may.canSend ? press('deb.reportSend', 'Send it', null) : openTracker, quiet: counts ? finish : itsSent, link: counts ?? finish }
       : trackers ? { filled: openTracker, quiet: on, link: done } : yours && !counts ? { filled: null, quiet: on, link: done } : { filled: done, quiet: on, link: counts ?? (read && again) };
 
   const question: StageSentence | null = asking ? { tone: 'turn', icon: null, text: may.mayBeSent ? say(MAY_BE_SENT) : callsign ? say('The {tracker} report for {callsign} is not sent yet.').replace('{callsign}', callsign) : say('The {tracker} report is not sent yet.'), ...(may.held && { second: may.held }) } : null;
   const sends: StageSentence | null = sending && !end && !first?.stop ? { tone: 'working', icon: null, text: say('Sending the report in {tracker}. Press Done once it is sent.') } : null;
-  const restarted = own ? live.startedAgainAt(s) : null, found = restarted ? startedAgain(restarted) : finding(d, recorded, flew), rest = found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
+  const restarted = own ? live.startedAgainAt(s) : null, found = restarted ? startedAgain(restarted) : finding(d, recorded, flew), gone = off && !off.ways ? off.sentence : null;
+  // What was found stays under it.
+  const rest = gone ? { ...gone, ...(found && { second: [found.text, found.second].filter(Boolean).join(' ') }) } : found ?? (own ? { tone: 'plain' as const, icon: null, text: SAVED } : null);
   // A question, and a countdown, come before what else there is to say.
   const now = counts ? { ...first!.sentence!, ...(question && { second: question.text }) } : question ?? sends ?? mostUrgent(read, first?.sentence ?? null, rest);
-  const second = off && !asking && (!ending || ending.folded) ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', off) : null;
-  const under = (said: StageSentence): StageSentence => (second ? { ...said, second: [said.second, second].filter(Boolean).join(' ') } : said);
+  const second = online && !asking && (!ending || ending.folded) ? say('Fly on from here also disconnects {callsign} from {network}.').replace('{callsign}', online) : null;
+  const under = (said: StageSentence): StageSentence => {
+    const more = [said === rest ? null : gone?.text, second].filter(Boolean);
+    return more.length ? { ...said, second: [said.second, ...more].filter(Boolean).join(' ') } : said;
+  };
   // What is wrong with wayPoint itself comes first, then what counts down, the question, and what waits for the pilot. None hides the press of another.
   const wrong = own ? trouble(s) : null;
   // Before the report goes out by itself the pilot can still stop it.
@@ -157,6 +169,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
     ...(wrong ? [{ key: 'trouble' as const, sentence: wrong, presses: [] }] : []),
     ...(slew ? [{ key: 'slew' as const, sentence: { tone: 'caution' as const, icon: 'needs-you', text: slew }, presses: [] }] : []),
     ...left.flatMap((x): DebriefQuestion[] => (x.stop && x.sentence ? [{ key: x === report ? 'report' : 'disconnect', sentence: x.sentence, presses: [{ ...x.stop, kind: 'quiet' }] }] : [])),
+    ...(end && warns ? [{ key: 'parked' as const, sentence: warns.sentence, presses: [{ ...warns.ways!.stay, kind: end.filled ? 'quiet' as const : 'filled' as const }, { ...warns.ways!.now, kind: 'link' as const }] }] : []),
     ...(question && may ? [{ key: 'question' as const, sentence: question, presses: [{ ...(may.canSend ? press('deb.reportSend', 'Send it', null) : openTracker), kind: 'filled' as const }, ...(itsSent ? [{ ...itsSent, kind: 'quiet' as const }] : []), { ...finish, kind: 'link' as const }] }] : []),
   ];
   // Where only the pilot's word is missing the tracker is the next thing to open, as it is where it stands alone.
@@ -168,7 +181,8 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   if (!lost && open) several.push({ key: 'report', sentence: open.sentence, presses: [open.press, ...open.links].flatMap((l, i) => (l ? [{ press: l.press as StageButton['press'], label: l.text, icon: null, args: l.args ?? {}, disabled: lost, kind: i === 0 ? 'filled' as const : 'quiet' as const }] : [])) });
   if (!lost && read) several.push({ key: 'unread', sentence: read, presses: [{ ...again, kind: 'link' }] });
   // A countdown has little time: its press stands beside its sentence, also where it is the only one.
-  const each = several.map((q, i) => (i === several.length - 1 && !ending ? { ...q, sentence: under(q.sentence) } : q)), questions = each.length > (counts || ending || open ? 0 : 1) ? each : null;
+  const beside = warns && !end ? several.map((q) => ({ ...q, presses: q.presses.map((p) => (p.kind === 'filled' ? { ...p, kind: 'quiet' as const } : p)) })) : several;
+  const each = beside.map((q, i) => (i === beside.length - 1 && !ending ? { ...q, sentence: under(q.sentence) } : q)), questions = each.length > (counts || ending || open ? 0 : 1) ? each : null;
   const besideRows: StageButtons = each.length && !ending ? { filled: asking || yours ? null : done, quiet: asking ? null : on, link: yours && !asking ? done : null } : buttons;
   const sentence = lost ? notAnswering(s, page) : ending ? under(ending.sentence) : questions ? null : wrong ? under(wrong) : now && under(now);
 
@@ -184,7 +198,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   ];
   // The list of the flight hangs on the large value, and on the first one where no landing was recorded.
   const list: StageList = { title: 'Debrief', rows }, values = all.map((v, i) => (v === lead ? { ...v, lead: true as const, more: { title: list.title, rows: [...rows, ...v.more.rows] } } : i === 0 ? { ...v, more: { ...v.more, rows: [...v.more.rows, ...rows] } } : v));
-  const above: EndAbove = { own, end: !!d?.ended && !ending && !questions && !wrong && now?.text === `${endedSay(d.ended)}.` };
+  const above: EndAbove = { own, end: !!d?.ended && !ending && !questions && !wrong && (now?.text === `${endedSay(d.ended)}.` || (now === rest && gone !== null && found?.text === `${endedSay(d.ended)}.`)) };
   const drawn = left.flatMap((x) => x.steps), picture = pictureOf(line, headOf(told), null), lands = drawnAt(line.fork)(gateAt.ld);
   return {
     told, above, sentence, buttons: questions ? besideRows : buttons, rows: { questions: each.length || ending || !sentence ? each : [{ key: 'said', sentence, presses: [] }], buttons: besideRows }, ending, asking, unsent: !!may, figures: !!live.figuresBrief(told), line, picture, list, planSource: planSource(told), questions, stops: stopsOf(told, page, line.nodes, line.aircraft.at),

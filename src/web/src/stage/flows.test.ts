@@ -14,6 +14,7 @@ import type { Flow, FlowTold } from './flows.ts';
 after(close);
 const { ADMINISTRATORS, flowFor, flowHead, flowOf, lineAt, openFlight, savedOf } = await source('/src/stage/flows.ts') as typeof import('./flows.ts');
 const { bookSays } = await source('/src/stage/first.ts') as typeof import('./first.ts');
+const { pluginGroups } = await source('/src/stage/plugins.ts') as typeof import('./plugins.ts');
 const { learn } = await source('/src/tools.ts') as typeof import('../tools.ts');
 const told = (more: Partial<FlowTold> = {}): FlowTold => ({ s: load('start-empty'), view: flowsSetup(), catalogue: flowsCatalogue(), lost: false, place: 'pc', tablet: false, scenario: 'vamsysVatsim', open: new Set(), ...more });
 const flow = (more: Partial<FlowTold> = {}) => { const t = told(more); learn(t.catalogue); return flowOf(t); };
@@ -31,7 +32,22 @@ test('risk 7: with other names the sentences have those, and none of the shipped
   }
   const f = flow();
   assert.deepEqual([step(f, 'book').by, step(f, 'plan').by, step(f, 'file').by, step(f, 'connect').by], ['Example Air', 'Example Plans', 'ExNet', 'Example Client']);
-  assert.equal(step(f, 'connect').says[0], 'wayPoint connects Example Client on stand, once your flight plan is on ExNet. It disconnects Example Client once you are parked. Both times it waits a few seconds, so you can stop it.');
+  assert.equal(step(f, 'connect').says[0], 'wayPoint connects Example Client on stand, once your flight plan is on ExNet. It waits a few seconds, so you can stop it.');
+});
+
+test('"Disconnect after parking" has the six choices of the plugin, a line that is true for each, and nothing to press while the connection is off', () => {
+  const row = (change: (t: FlowTold) => void) => { const t = told(); change(t); learn(t.catalogue); return step(flowOf(t), 'connect').rows.find((r) => r.label === 'Disconnect after parking')!; };
+  const chosen = (value: string, more: object = {}) => row((t) => Object.assign(t.catalogue.plugins.find((p) => p.id === 'chat')!.settings![0], { value, ...more })), minutes = 'Parked with engines off. A warning comes 2 minutes before.';
+  const control = chosen('after10').control as { value: string; options: { text: string }[] };
+  assert.deepEqual([control.value, control.options.map((o) => o.text)], ['after10', ['At the stand', '5 min', '10 min', '15 min', '30 min', 'Never']]);
+  assert.deepEqual(['atStand', 'after5', 'after10', 'after15', 'after30', 'never'].map((value) => { const one = chosen(value); return (one.control as { value: string }).value === value && one.note; }), ['Parked with engines off. You have 10 s to stop it.', minutes, minutes, minutes, minutes, 'wayPoint disconnects only when you press.']);
+  const off = row((t) => { t.view.vPilot.on = false; });
+  assert.deepEqual([off.note, off.still], ['Needs "Connect to the network".', true]);
+  const device = chosen('after5', { canChange: false });
+  assert.deepEqual([device.state, device.control, device.elsewhere], ['5 min', undefined, 'Changed on the PC only.']);
+  // Plugins only leads here.
+  const all = JSON.stringify(pluginGroups({ s: load('start-empty'), view: flowsSetup(), catalogue: wholeCatalogue(), lost: false, place: 'pc', stale: false, open: new Set(['plugin-vpilot']) } as never));
+  assert.ok(all.includes('Connect vPilot for me') && !all.includes('Disconnect after parking'), all.slice(0, 400));
 });
 
 test('risk 7: without a catalogue, with an empty one and with one plugin missing the plain word stands there', () => {

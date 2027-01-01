@@ -1,7 +1,9 @@
 using System.Collections.Concurrent;
 using System.IO.Pipes;
+using System.Net.Http.Json;
 using System.Security.Principal;
 using System.Text;
+using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plugins;
@@ -263,6 +265,20 @@ public sealed class NetworkClientTests : IDisposable
         Assert.Equal([("connect 1", false), ("disconnect 2", true)], known);
         await limit.CancelAsync();
         Assert.Equal(ClientAnswer.NoAnswer, await disconnect);
+    }
+
+    [Fact]
+    public async Task Disconnect_after_parking_is_a_choice_of_the_clients_plugin_and_Stay_connected_needs_its_warning()
+    {
+        await using var run = await VPilotHostTests.Run.Start();
+        async Task<JsonElement> Setting() => (await run.Host.Http.GetFromJsonAsync<JsonElement>("/api/plugins")).GetProperty("plugins").EnumerateArray()
+            .Single(p => p.GetProperty("id").GetString() == "vpilot").GetProperty("settings").EnumerateArray().Single(s => s.GetProperty("key").GetString() == "disconnectAfter");
+        Assert.Equal("atStand", (await Setting()).GetProperty("value").GetString());
+        await run.Host.Setup("vpilot/disconnect-after", new { value = "after30" });
+        Assert.Equal("after30", (await Setting()).GetProperty("value").GetString());
+        await run.Filed();
+        using var early = await run.Host.Http.PostAsJsonAsync($"/api/flights/{run.Id}/vpilot/stay", new { });
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, early.StatusCode);
     }
 
     [Fact]

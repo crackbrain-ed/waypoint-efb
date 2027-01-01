@@ -5,6 +5,7 @@ import { airportViews } from './airportViews.ts';
 import { awayViews } from './awayViews.ts';
 import { quiet } from './beforeViews.ts';
 import { calling, emergencyViews } from './emergencyViews.ts';
+import { parked } from './debriefViews.ts';
 import { dispatchViews } from './dispatchViews.ts';
 import { carriedViews } from './carriedViews.ts';
 import { flightEvents } from './eventsViews.ts';
@@ -198,7 +199,7 @@ export const stageViews = {
   },
   missing: missingViews(online),
   away: awayViews, emergency: emergencyViews, going: goingViews,
-  ending: { asked: () => [elsewhere(), false], noReport: () => [elsewhere({ asksReport: false, tracker: undefined }), false], folded: () => [elsewhere({ later: true }), false], unsaved: () => { const s = elsewhere(); s.recorder = { ...s.recorder, state: 'failed' }; return [s, false]; } },
+  ending: { asked: () => [elsewhere(), false], noReport: () => [elsewhere({ asksReport: false, tracker: undefined }), false], folded: () => [elsewhere({ later: true }), false], unsaved: () => { const s = elsewhere(); s.recorder = { ...s.recorder, state: 'failed' }; return [s, false]; }, parked: () => [parked(elsewhere()), false] },
   light: Object.fromEntries((['sunset', 'sunrise', 'night', 'snow', 'fog', 'storms', 'old'] as const).map((name) => [name, () => [airportViews[name](), false]])),
   // The airports, with the invented stations on the way.
   foot: Object.fromEntries((Object.keys(footViews) as (keyof typeof footViews)[]).map((name) => [name, () => { const [s, ...more] = (footViews as Views)[name](); return [s.flight!.atc && s.flight!.network ? stations(s) : s, ...more]; }])),

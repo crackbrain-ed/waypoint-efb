@@ -32,7 +32,7 @@ public sealed partial class FlightSession
 
     /// <summary>When wayPoint started again, while a step of the end is still to come.</summary>
     private DateTimeOffset? StartedAgainAt(StoredFlight flight) => EndGoesOn && flight.Id != _doneId && (OpenReport() is not null || flight.State.Ended?.Apps is { Is: AppsAt.Open }
-        || (ClientLeft(flight) && (!_linkRead || NetworkClient.ClientHandling.Ours(_link, Plan?.Picked?.Callsign)))) ? _goesOn!.Value.At : null;
+        || (flight.State.Ended?.StayedAt is null && ClientLeft(flight) && (!_linkRead || NetworkClient.ClientHandling.Ours(_link, Plan?.Picked?.Callsign)))) ? _goesOn!.Value.At : null;
 
     private void KeepOnStand()
     {
@@ -106,7 +106,7 @@ public sealed partial class FlightSession
 
     private void SeeClientOff(ClientState before, DateTimeOffset now)
     {
-        if (_flight is not { State.Ended.OnStand: true } flight || !OnStand(flight) || !On.Online || ClientTakenOff || flight.State.Client?.OffAt is not null) return;
+        if (_flight is not { State.Ended: { } end } flight || !(end.TimerAt is not null || (end.OnStand && OnStand(flight))) || !On.Online || ClientTakenOff || flight.State.Client?.OffAt is not null) return;
         if (_link is not ClientState.Disconnected && !(_link is ClientState.None && NetworkClient.ClientHandling.Ours(before, Plan?.Picked?.Callsign))) return;
         flight.State.Client = (flight.State.Client ?? new(null, null)) with { OffAt = now };
         _recorder.Touch();

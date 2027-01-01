@@ -31,5 +31,7 @@
   {"says":"Waiting for your Submit in {tracker}.","reads":"Waiting for your Submit in Pegasus."},
   {"says":"Open {tracker}","reads":"Open Pegasus"},
   "It's sent",
-  "wayPoint sends nothing before you say so."
+  "wayPoint sends nothing before you say so.",
+  "Until you answer, nothing is sent or closed.",
+  "Until you answer, nothing is closed."
 ]

@@ -130,6 +130,7 @@
   "end.later",
   "end.noReport",
   "end.sendIt",
+  "end.stay",
   "evt.again",
   "evt.all",
   "evt.back",
@@ -164,6 +165,7 @@
   "flows.app.skip",
   "flows.closing",
   "flows.closing.administrator",
+  "flows.disconnectAfter",
   "flows.kind",
   "flows.move",
   "flows.network",
@@ -220,8 +222,8 @@
   "Running now": []
  },
  "scenes": {
-  "pc": 264,
-  "device": 281,
+  "pc": 289,
+  "device": 306,
   "book": 3
  }
 }

@@ -84,7 +84,7 @@ test('every reader is in a row of the maps, or tells a press how it stands', () 
 
 /** What the page types today where a source is still to come. A new field there is looked at by hand: is it the awaited one? */
 const known: Record<string, string> = {
-  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker unsentReportElsewhere unsentReportCount unsentReportAt stillConnected update appUpdates backup crashedLastTime hand source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs steps found',
+  Snapshot: 'now unsentReport unsentReportFlight unsentReportTracker unsentReportElsewhere unsentReportCount unsentReportAt stillConnected parkedDisconnect update appUpdates backup crashedLastTime hand source sim stage flight values recorder recent setup tools wallpaper look offer lists airlineAirport jumpseat closing pegasus sessions appNotices plugins needs steps found',
   'Snapshot.flight': 'id status startedAt endedAt stages interruption figures profile active canCancel atGate quiet afterRejected emergency afterEmergency staysOpen endQuestion startedAgainAt endOpen alerts messages atc canStepAway away aways offSince start closed disconnectsOnNext report staticId values plan planRead place asks pegasusNotStarted checks loading flow starting network weather sector brief warning simBriefProfile twin altimeter ground rejected rejections goArounds airportPlace keptPlaces notHeadingThere goingAsk hungAsk trackerGone goingTo',
   AwayView: 'step since offline callsign type here online observer squawk mine theirs line button fileByHand notSaved byHand unasked quiet noPlugin why sinceUnknown seenFiled ifGone filed attached backBy',
   AtcAhead: 'state why hereKnown here next nearUnplaced spans',
@@ -385,7 +385,7 @@ test('risk 11: a press is marked as one that opens a window exactly where its ro
 const ofThePc = /^tests\/fixtures\/(pin\/(detector|flight-\w+|handled-\w+)|report\/links)\.json$/;
 /** `key` is also what a notice, an airport or a setting of a plugin goes by. These are all of them: a new one is looked at by hand and
  * written here. What stands beside it says nothing. The code of an invented airport or aircraft is no secret either. */
-const settingKeys = new Set(['key', 'id', 'site', 'signIn', 'bookForMe', 'tracker', 'identity', 'browser', 'makePlan', 'fileForMe', 'client', 'ceiling', 'startClose', 'connectForMe',
+const settingKeys = new Set(['key', 'id', 'site', 'signIn', 'bookForMe', 'tracker', 'identity', 'browser', 'makePlan', 'fileForMe', 'client', 'ceiling', 'startClose', 'connectForMe', 'disconnectAfter',
   'handle', 'submit', 'reads', 'n1']);
 const namesOne = (key: string, value: string) =>
   (key === 'key' && (settingKeys.has(value) || /^X[A-Z]{3}$/.test(value))) || (key === 'code' && /^(X[A-Z]{3}|X{1,2}-[A-Z]{3,4})$/.test(value));

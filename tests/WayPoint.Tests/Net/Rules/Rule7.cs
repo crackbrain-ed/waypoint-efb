@@ -78,6 +78,7 @@ internal static class Rule7
     private static bool Said(Snapshot s, ToastKind? kind, string tag)
     {
         if (kind == ToastKind.Update) return s.Update is { State: Core.Updates.UpdateState.Newer } update && tag == $"update-{update.Version}-{update.Build}";
+        if (tag == $"parked-{s.ParkedDisconnect?.FlightId}") return kind == (s.ParkedDisconnect!.At is null ? ToastKind.FlightDone : ToastKind.Countdown);
         if (s.Flight is not { } flight) return false;
         return kind switch
         {

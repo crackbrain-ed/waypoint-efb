@@ -151,6 +151,7 @@ public sealed class DeclaredRouteTests
         "vamsys POST /api/setup/airline", "vamsys POST /api/setup/airline/skip", "vamsys POST /api/setup/airline/window",
         "vatsim POST /api/setup/vatsim", "vatsim POST /api/setup/vatsim/skip", "vatsim POST /api/setup/vatsim/window",
         "vpilot POST /api/setup/vpilot/connect", "vpilot POST /api/flights/{id}/vpilot/stop", "vpilot POST /api/flights/{id}/vpilot/anyway", "vpilot POST /api/flights/{id}/vpilot/again",
+        "vpilot POST /api/setup/vpilot/disconnect-after", "vpilot POST /api/flights/{id}/vpilot/stay",
         "pegasus POST /api/setup/pegasus", "pegasus POST /api/setup/pegasus/submit", "pegasus POST /api/flights/{id}/pegasus/leave", "pegasus POST /api/flights/{id}/pegasus/open",
         "pegasus POST /api/flights/{id}/report/send", "pegasus POST /api/flights/{id}/report/sent",
         "fr24 POST /api/setup/fr24 (this PC only)", "fr24 POST /api/setup/fr24/remove (this PC only)", "fr24 POST /api/setup/fr24/usage", "fr24 POST /api/setup/fr24-ceiling",

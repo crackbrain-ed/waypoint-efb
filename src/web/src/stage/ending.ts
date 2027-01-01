@@ -26,7 +26,8 @@ const because: Record<EndWhy, (q: EndQuestion) => string> = {
   trackerGone: () => say('{tracker} was not running for a while.'),
   placeNotKnown: ({ planned }) => (planned ? `wayPoint doesn't know if you landed at ${planned}.` : "wayPoint doesn't know where you landed."),
 };
-const HOLDS = 'Until you answer, nothing is sent, closed or disconnected.', HOLDS_APPS = 'Until you answer, nothing is closed or disconnected.';
+const holds = ({ asksReport, disconnectsFirst }: EndQuestion) => (asksReport ? disconnectsFirst ? 'Until you answer, nothing is sent or closed.' : 'Until you answer, nothing is sent, closed or disconnected.'
+  : disconnectsFirst ? 'Until you answer, nothing is closed.' : 'Until you answer, nothing is closed or disconnected.');
 
 /** Null: nothing is asked. Without the core nothing can be answered. */
 export function endNote(s: Snapshot, lost: boolean): EndNote | null {
@@ -44,7 +45,7 @@ export function endNote(s: Snapshot, lost: boolean): EndNote | null {
   const answers = q.asksReport ? [press('end.sendIt', say('Send it in {tracker}'), 'external'), press('end.noReport', 'No report', 'skipped')] : [press('more.end', 'End this flight', 'check')];
   if (q.later) return { sentence: { tone: 'plain', icon: 'clock', text: q.asksReport ? 'The report waits for your answer.' : 'This flight waits for your answer.', ...second(maybe) }, filled: null, quiet: null, answers: [], ways: [...answers, ...(quiet ? [quiet] : [])], folded: true };
   return {
-    sentence: { tone: 'turn', tag: TURN, icon: 'hand', text: `${because[q.why](q)} ${q.asksReport ? 'Send the report?' : 'End this flight?'}`, ...second(maybe, q.asksReport ? HOLDS : HOLDS_APPS) },
+    sentence: { tone: 'turn', tag: TURN, icon: 'hand', text: `${because[q.why](q)} ${q.asksReport ? 'Send the report?' : 'End this flight?'}`, ...second(maybe, holds(q)) },
     filled: null, quiet, answers, ways: [press('end.later', 'Later', 'clock')], folded: false,
   };
 }

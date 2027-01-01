@@ -11,7 +11,8 @@ namespace WayPoint.Tests.Plugins;
 /// <summary>K24, risks 2 and 4: what a plugin does for the pilot is asked for by a flight of its own, and switched on its own line alone.</summary>
 public sealed class OwnActionsTests
 {
-    private static readonly SettingUse[] Uses = Enum.GetValues<SettingUse>();
+    /// <summary>All but the one that is no switch.</summary>
+    private static readonly SettingUse[] Uses = [.. Enum.GetValues<SettingUse>().Where(u => u != SettingUse.DisconnectAfter)];
 
     /// <summary>Fills every role, has a switch for everything a plugin can do, and answers nothing.</summary>
     private static IPlugin Filler(string id, ConcurrentQueue<string> asked, ConcurrentQueue<string> done) => Whatever.Make(

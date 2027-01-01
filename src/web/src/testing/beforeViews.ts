@@ -150,6 +150,7 @@ export const caseViews = {
   jumping: () => jumpsTo('working'),
   jumpFailed: () => jumpsTo('notPressed'),
   connected: () => told(before('vamsysVatsim', flown), { stillConnected: 'XAMPLE1' }),
+  parked: () => told(before('vamsysVatsim', flown), { stillConnected: 'XAMPLE1', parkedDisconnect: { flightId: 'example-9', client: 'vPilot', callsign: 'XAMPLE1', since: '2026-06-10T09:22:00Z', at: '2026-06-10T09:52:00Z' } }),
   byHand: () => ({ ...before('vamsysVatsim'), lists: airlineLists({ at: 'unreadable', readAt: null, flights: [], fleet: null, from: null }) }),
   account: () => before('vamsysVatsim', null, {}, { airline: 'none' as never }),
   accountPlan: () => before('simbriefVatsim', null, {}, { simbrief: 'none' as never }),

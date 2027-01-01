@@ -9,7 +9,7 @@ import { AS_ADMINISTRATOR, leftOpenReason, scenarioFor, switchesOf, type FlightK
 import { shortDate } from '../wire/format.ts';
 import { nameOf, plain, say } from '../wire/names.ts';
 import { live, plugins as read, setup } from '../wire/select.ts';
-import type { RowPress, SettingRow } from './settings.ts';
+import { DISCONNECT_AFTER, PC_ONLY, type RowPress, type SettingRow } from './settings.ts';
 
 /** What the page knows as it draws. */
 export interface FlowTold {
@@ -145,6 +145,19 @@ export function help(id: string, key: string, told: Pick<FlowTold, 'open'>, name
 }
 
 /** Why a plugin does nothing, in a word after its name. */
+/** What the client's plugin does after parking, by the choices it has itself. */
+function afterParking(id: string, key: string, on: boolean, { catalogue }: FlowTold): SettingRow[] {
+  const one = read.rows(catalogue).find((p) => p.id === id)?.settings?.find((x) => x.key === DISCONNECT_AFTER), value = typeof one?.value === 'string' ? one.value : null;
+  if (!one) return [];
+  const chosen = one.choices?.find((c) => c.value === value), row: SettingRow = { key: `${key}-disconnect`, label: one.label };
+  if (one.canChange === false) return [{ ...row, state: chosen?.label, elsewhere: PC_ONLY }];
+  const does = value === 'never' ? 'wayPoint disconnects only when you press.' : value === 'atStand' ? 'Parked with engines off. You have 10 s to stop it.' : chosen && 'Parked with engines off. A warning comes 2 minutes before.';
+  return [{
+    ...row, wide: true, note: on ? does && say(does) : 'Needs "Connect to the network".', ...(!on && { still: true }),
+    control: { kind: 'box', press: 'flows.disconnectAfter', args: {}, value, hint: 'Choose', options: (one.choices ?? []).map((c) => ({ id: c.value, text: c.label })), close: 'Close', none: 'None fits' },
+  }];
+}
+
 function outOf(id: string | undefined, { catalogue }: FlowTold): string {
   const p = read.rows(catalogue).find((one) => one.id === id);
   return !p ? 'no plugin' : p.state === 'failed' ? 'plugin not working' : 'plugin off';
@@ -196,8 +209,8 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   if (id === 'connect' || id === 'report') {
     const missing = line.state === 'missing', state = missing ? NOT_FOUND : undefined;
     if (id === 'connect') {
-      const says = [say('wayPoint connects {client} on stand, once your flight plan is on {network}. It disconnects {client} once you are parked. Both times it waits a few seconds, so you can stop it.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
-      return { ...base, on: saved, does, state, notes, says: now ? [...says, now] : says, rows: [...toPlanner, ...help(line.id, at, told)] };
+      const says = [say('wayPoint connects {client} on stand, once your flight plan is on {network}. It waits a few seconds, so you can stop it.'), say('Off: you press Connect in {client}.')], now = clientSays(view);
+      return { ...base, on: saved, does, state, notes, says: now ? [...says, now] : says, rows: [...toPlanner, ...afterParking(line.id, at, saved, told), ...help(line.id, at, told)] };
     }
     const handles = setup.tracker(view).on;
     return {
