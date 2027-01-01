@@ -92,7 +92,7 @@ const known: Record<string, string> = {
   Touchdown: 'at rateFpm pitchDeg bankDeg fuelKg windFromDeg windSpeedKt peakG g word gReason limit',
   SetupView: 'stored scenarios featured featuredAt simbrief vatsim airline tools makePlan simBriefInBrowser bookForMe fileForMe connectForMe handlePegasus startTools closeAdministrators chartsButton briefFigures realWorld flows suggestedOrder wallpaper notifications version toolsChosen detected finishedLater identifier vatsimId vPilot airlineSite proof proofProblem closing starting pegasus window appVersions apps callMe',
   Plan: 'requestId madeAt pickedAt from to originPlaced alternate callsign aircraftIcao registration initialAltitudeFt blockFuelKg takeoffFuelKg landingFuelKg tripFuelKg paxCount converted times fixes originRunway destinationRunway charts ofp',
-  AirportWeather: 'icao source letter was at readAt report text why differs acrossKt acrossGustKt acrossSide zone atLanding',
+  AirportWeather: 'icao source letter was at readAt report old text why differs acrossKt acrossGustKt acrossSide zone atLanding',
   Piece: 'kind from to step',
   LogRow: 'id date from to toReason landedAt ended plannedTo atStand aircraft registration callsign blockMinutes rate landing flight stable1000 stable500 g word gReason stoodOut measures runwayToCome runway across windLeft windAhead side exact',
   TrendPoint: 'id date rate inBand median latest best g word',

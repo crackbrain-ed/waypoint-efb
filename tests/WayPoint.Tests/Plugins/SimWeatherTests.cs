@@ -5,6 +5,7 @@ using WayPoint.App;
 using WayPoint.Core.Apps;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Weather;
 using WayPoint.Plugins.ActiveSky;
@@ -163,7 +164,7 @@ public sealed class SimWeatherTests : IDisposable
     }
 
     [Fact]
-    public async Task A_file_that_is_no_longer_renewed_goes_and_its_report_keeps_its_own_time()
+    public async Task The_last_report_of_a_file_that_is_no_longer_renewed_stays_marked_as_old_until_a_newer_one_comes()
     {
         using var drive = Flight();
         Write(Line);
@@ -172,9 +173,18 @@ public sealed class SimWeatherTests : IDisposable
             var view = await ReadAt(drive, second);
             Assert.Equal((second, Old, Support.At(-600), Support.At(0)), (second, view.Text, view.At, view.ReadAt));
         }
-        var gone = await ReadAt(drive, 18 * 60 + 1);
-        Assert.Equal((null, null, null), (gone.Source, gone.Report, gone.At));
-        Assert.EndsWith("Active Sky's file was not read or is old.", gone.Why);
+        foreach (var second in new[] { 18 * 60 + 1, 3 * 3600 })
+        {
+            var old = await ReadAt(drive, second);
+            Assert.Equal((Old, 14, Support.At(-600), true, false), (old.Text, old.Report!.WindKt, old.At, old.Old, old.Given));
+        }
+        // An airport that was never read has none, and why.
+        var departure = drive.Session.Snapshot(Support.At(3 * 3600)).Flight!.Weather!.Departure;
+        Assert.Equal((null, false), (departure.Report, departure.Old));
+        Assert.EndsWith("Active Sky's file was not read or is old.", departure.Why);
+        Write($"XEXB::{Later}::*::1\r\n", 3 * 3600);
+        var newer = await ReadAt(drive, 3 * 3600 + 30);
+        Assert.Equal((Later, false), (newer.Text, newer.Old));
     }
 
     [Theory]
@@ -198,16 +208,52 @@ public sealed class SimWeatherTests : IDisposable
     }
 
     [Fact]
-    public async Task The_report_goes_with_the_program_at_once()
+    public async Task Without_the_program_the_last_report_is_old_at_once_and_a_restart_or_another_flight_has_none_of_it()
     {
         using var drive = Flight();
         Write(Line);
         Assert.Equal(Old, (await ReadAt(drive, 30)).Text);
         Runs(drive, false);
         var closed = Arrival(drive, 31);
-        Assert.Null(closed.Report);
-        Assert.EndsWith("Active Sky isn't running.", closed.Why);
+        Assert.Equal((Old, Support.At(-600), true), (closed.Text, closed.At, closed.Old));
         Assert.Empty(drive.Session.SkyAirports());
+
+        Assert.Equal(CommandResult.Ok, drive.Session.Cancel(drive.Session.FlightId!, Support.At(40)));
+        drive.StartOffline().Read("matching.json");
+        Runs(drive, false);
+        Assert.Equal((null, false), (Arrival(drive, 41).Report, Arrival(drive, 41).Old));
+
+        // At the stand the sim's own values are shown; after the take-off the last report is there again, not they.
+        const string departed = "XEXA 100950Z 25008KT 9999 07/05 Q1012";
+        Write($"XEXA::{departed}::*::1\r\n");
+        using var flown = Flight();
+        await ReadAt(flown, 30);
+        AirportWeatherView Departure(int second) => flown.Session.Snapshot(Support.At(second)).Flight!.Weather!.Departure;
+        Runs(flown.Play(60), false);
+        Assert.Equal(("sim", false), (Departure(60).Source, Departure(60).Old));
+        flown.Play(1200, 61);
+        Assert.Equal((departed, true), (Departure(1200).Text, Departure(1200).Old));
+        Write(Line);
+
+        using var other = Flight();
+        await ReadAt(other, 30);
+        other.Back();
+        var after = Arrival(other, 60);
+        Assert.Equal((null, false), (after.Report, after.Old));
+        Assert.EndsWith("Active Sky isn't running.", after.Why);
+    }
+
+    [Fact]
+    public async Task The_brief_before_the_flight_takes_nothing_from_an_old_report_of_the_departure()
+    {
+        using var drive = Flight();
+        Write("XEXA::XEXA 100950Z 25008KT 9999 07/05 Q1012::*::1\r\n");
+        await ReadAt(drive, 30);
+        IEnumerable<string> Lines(int second) => drive.Session.Snapshot(Support.At(second)).Flight!.Brief!.Lines.Select(l => l.Id);
+        Assert.Contains("departure", Lines(30));
+        Runs(drive, false);
+        Assert.True(drive.Session.Snapshot(Support.At(31)).Flight!.Weather!.Departure.Old);
+        Assert.DoesNotContain("departure", Lines(31));
     }
 
     private const string Atmos = @"C:\ExampleApps\REX\Atmos.exe";
