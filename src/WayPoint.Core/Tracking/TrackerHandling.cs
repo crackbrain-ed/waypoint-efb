@@ -164,6 +164,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private const string NotSaved = "the flight can't be saved";
     private const string ReportUnproven = "the report is not proven sent";
     private const string ClosedSince = "pressed before wayPoint was closed";
+    private const string NothingOpened = "no booking opened after refresh";
     private const string TakenBack = "press taken back";
     private const string Differs = "another flight's booking";
     private readonly string NoSim = $"{name} hasn't found the sim";
@@ -789,6 +790,18 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             if (Of(step) is { State: State.Stopped, Why: ClosedSince } s) (s.State, s.Why, s.Made) = (State.Waiting, null, false);
     }
 
+    /// <summary>
+    /// The flight was booked once more: a list wayPoint refreshed is of before that booking, so its refresh is open once again, with its
+    /// guards and its whole countdown. One the pilot made or stopped stays.
+    /// </summary>
+    public bool RefreshAgain()
+    {
+        var s = Of(TrackerStep.Refresh);
+        if (!(s.Made ? s is { Out: false, State: State.Done } or { Out: false, State: State.Stopped, Why: NothingOpened } : s.Open && pressed(TrackerStep.Refresh))) return false;
+        (s.State, s.Why, s.Made, BookingShows) = (State.Waiting, null, true, false);
+        return true;
+    }
+
     private void Recorded(TrackerStep step)
     {
         // A step this run pressed and opened again is its own.
@@ -831,7 +844,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (refresh.State != State.Done && (BookingShows || facts.Log.Tracked > 0)) Finish(TrackerStep.Refresh);
         else if (refresh.State == State.Pressed && look0?.Line != FlightMatch.Differs
             && at - refresh.PressedAt >= TrackerRules.FlightViewWait)
-            Stop(TrackerStep.Refresh, "no booking opened after refresh");
+            Stop(TrackerStep.Refresh, NothingOpened);
 
         var next = Of(TrackerStep.Next);
         if (next.State is State.Waiting or State.Held or State.Counting or State.Pressed)
