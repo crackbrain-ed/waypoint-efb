@@ -66,7 +66,7 @@ test('NOTAMs to read: their number, one button in the place of Dispatch, and not
   b.end();
   // A jumpseat that waits for the same has said it already.
   const j = await openBefore(jumpsTo('noticesFirst', { notices: 2 }, { at: 'noticesFirst', notices: 2 }));
-  assert.equal(text(j, '.wl-sentence__words, .wl-page-before__under').split('2 NOTAMs you must').length, 2);
+  assert.equal(text(j, '.wl-sentence__words, .wl-page-before__under').split('vAMSYS has 2 NOTAMs you must').length, 2);
   assert.deepEqual(labels(j), ['Open the NOTAMs']);
   j.end();
 });

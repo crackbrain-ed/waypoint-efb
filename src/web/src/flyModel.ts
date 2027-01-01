@@ -72,7 +72,7 @@ export function airlineSays(identity: AirlineIdentity | null | undefined): Airli
   if (sw) {
     switch (sw.at) {
       case 'working': return says(`Switching to ${name}`);
-      case 'done': return says(`vAMSYS now has you at ${name}.${sw.bookingNotLooked ? ` wayPoint doesn't know if a booking is open at ${sw.left ?? 'the airline you left'}.` : ''}`);
+      case 'done': return says(`vAMSYS now has you at ${name}.` + (sw.bookingNotLooked ? ` wayPoint doesn't know if a booking is open at ${sw.left ?? 'the airline you left'}.` : ''));
       case 'already': return says(`vAMSYS already has you at ${name}. Nothing was pressed.`);
       case 'bookingOpen': return says('You have an open booking in vAMSYS. wayPoint does not switch airlines while one is open.');
       case 'bookingUnknown': return says("wayPoint doesn't know if a booking is open in vAMSYS. It did not switch your airline.", true);

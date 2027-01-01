@@ -213,7 +213,7 @@ export const eventsStates: Record<EventsAt, (name: string | null, notices?: numb
   signedOut: () => ({ words: "You're signed out of vAMSYS.", presses: ['signIn'] }),
   unreadable: () => ({ words: "vAMSYS's events were not read.", presses: ['again', 'open'] }),
   // Once the flights can be read again, the events are read with them.
-  noticesFirst: (_, notices) => ({ words: noticesFirst(notices, 'vAMSYS'), presses: ['notices'] }),
+  noticesFirst: (_, notices) => ({ words: noticesFirst(notices, toolOf(withRole('airline')).name), presses: ['notices'] }),
   noAnswer: () => ({ words: "vAMSYS didn't answer.", presses: ['again'] }),
   noWindow: () => ({ words: "wayPoint can't open its own window on this PC. Your airline's events are not read.", presses: ['open'] }),
   // Once the time has come: until then the core's sentence stands here.
