@@ -1017,7 +1017,7 @@ export interface AwayView {
   sinceUnknown?: boolean;
   /** The plan from before is the filing, not what the connection showed. */
   seenFiled?: boolean;
-  /** What Reconnect does when no plan is there. */
+  /** What becomes of a plan that is not there: of Reconnect, and while it is looked for only `files`. */
   ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
   /** Back, with the plan wayPoint filed on this return attached. */
   filed?: boolean;

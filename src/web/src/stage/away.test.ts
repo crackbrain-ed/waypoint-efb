@@ -141,6 +141,26 @@ test('risk 1: who stays off while the client is connected as another flight is t
   assert.equal(m.buttons.quiet!.press, 'away.back');
 });
 
+test('risk 1: who is off without having chosen it reads what is so and who is online, with the two presses', () => {
+  const said = (s: Snapshot) => { const { sentence, buttons } = built(s); return [sentence!.tone, sentence!.text, sentence!.second, buttons.filled?.label, buttons.link?.label]; };
+  assert.deepEqual(said(awayOthers.lostAsks()[0]), ['caution', 'You are off VATSIM.', undefined, 'Reconnect', 'Stay off']);
+  assert.deepEqual(said(awayOthers.lostHere()[0]), ['caution', 'You are off VATSIM.', 'Example Control is online where you are.', 'Reconnect', 'Stay off']);
+  assert.deepEqual(said(awayOthers.lostNotSaved()[0]), ['failed', "wayPoint can't save the flight, so it did not connect.", 'You are still off VATSIM.', 'Reconnect', 'Stay off']);
+  // Stepping away by choice has its own words and its mark, and no word of a connection that ended.
+  const chosen = built(awayOthers.stationHere()[0]);
+  assert.equal(chosen.sentence!.text, 'Example Control is online where you are. Come back.');
+  assert.equal(chosen.line.away!.label, 'be back here');
+  for (const name of ['lostAsks', 'lostHere', 'unaskedTaken'] as const) assert.equal(built(awayOthers[name]()[0]).line.away, null, name);
+});
+
+test('risk 4: that the plan is filed is said only after a long time away, and where the core files without asking', () => {
+  const second = (change: Partial<AwayView>, gone: number) => built(at('lookingForPlan', change, { gone })).sentence!.second;
+  const files = 'If it is gone, wayPoint files it again in a moment.';
+  assert.deepEqual([second({ ifGone: 'files' }, 15), second({ ifGone: 'files', unasked: true }, 93)], [files, files]);
+  assert.equal(second({ ifGone: 'files' }, 14), undefined);
+  for (const ifGone of ['asks', 'filed', 'byHand', null, undefined] as const) assert.equal(second({ ifGone }, 93), undefined, `${ifGone}`);
+});
+
 test('risk 1: an open ask stands beside the time away, and neither takes a press from the other', () => {
   for (const name of ['askedAway', 'askedLeaving', 'askedByHand'] as const) assert.equal(built(awayOthers[name]()[0]).step!.questions!.length, 2, name);
   const m = built(awayViews.asked()[0]), own = m.step!.questions!.find((q) => q.key === 'stage')!, ask = m.step!.questions!.find((q) => q.key === 'submitFiling')!;
