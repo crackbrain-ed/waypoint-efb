@@ -476,6 +476,7 @@ public sealed class StageDetector
         var climbing = trend > _rules.StillTrendFpm;
         var descending = trend < -_rules.StillTrendFpm;
         var level = _s.Level[^1].Time - _s.Level[0].Time >= _rules.LevelSeconds;
+        var steady = trend is not null && !climbing && !descending && _s.Trend.TrueForAll(p => Math.Abs(p.Feet - plannedFt ?? double.MaxValue) <= _rules.SteadyLevelFt);
         var levelSince = _s.Level[0].Seen ? _s.Level[0].At : (DateTimeOffset?)null;
 
         // With another source of the altitude, and no word on how the two differ, the level it left is gone, and nothing tells the way down from the descent.
@@ -516,7 +517,7 @@ public sealed class StageDetector
                 if (Descends(_s.Highest.Value))
                     Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
                 // Under the band it is a circuit, or a level on the way back up.
-                else if (level && (_s.Top is null ? FirstCruise(held, plannedFt, sample.HeightAboveGroundFt) : inBand))
+                else if ((level || steady) && (_s.Top is null ? FirstCruise(held, plannedFt, sample.HeightAboveGroundFt) : inBand))
                 {
                     Hold(feet, held);
                     Enter(FlightStage.Cruise, levelSince, StageBasis.Observed, changes);

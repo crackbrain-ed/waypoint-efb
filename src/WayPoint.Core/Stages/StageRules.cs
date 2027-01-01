@@ -24,6 +24,8 @@ public sealed record StageRules
     public double InferCruiseHeightFt { get; init; } = 10_000;
     /// <summary>From the climb the first level is the cruise this near to the planned one.</summary>
     public double PlannedLevelFt { get; init; } = 2_000;
+    /// <summary>Steady this near to the planned level for the length of the trend, it is the cruise without waiting out <see cref="LevelSeconds"/>.</summary>
+    public double SteadyLevelFt { get; init; } = 300;
     /// <summary>Without a plan: after so long in the air and so high above the departure.</summary>
     public double UnplannedCruiseSeconds { get; init; } = 10 * 60;
     public double UnplannedCruiseFt { get; init; } = 10_000;
