@@ -148,10 +148,10 @@ public class OpenAsksTests
             Flight = snapshot.Flight! with
             {
                 Alerts = [Alert("msg:1", WayPoint.Core.Notifications.ToastKind.AtcMessage), Alert("msg:2", WayPoint.Core.Notifications.ToastKind.AtcMessage),
-                    Alert("off", WayPoint.Core.Notifications.ToastKind.OffNetwork)],
+                    Alert("pilot:1", WayPoint.Core.Notifications.ToastKind.PilotMessage), Alert("off", WayPoint.Core.Notifications.ToastKind.OffNetwork)],
             },
         };
-        Assert.Equal(2, OpenAsks.Messages(told));
+        Assert.Equal(3, OpenAsks.Messages(told));
         Assert.Equal(OpenAsks.Count(snapshot), OpenAsks.Count(told));
     }
 

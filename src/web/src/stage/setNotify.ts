@@ -19,6 +19,7 @@ const inFlight: Partial<Record<Kind, [label: string, note: string]>> = {
   atcAhead: ['ATC ahead', 'About 10 minutes before a sector with ATC online, and when you leave one.'],
   atcOnline: ['ATC online or offline', 'At your airports and on the rest of your route.'],
   atcMessages: ['ATC messages me', 'A controller writes to you, names your callsign or sends a SELCAL.'],
+  pilotMessages: ['A pilot messages me', 'Another pilot sends you a private message.'],
   away: ["While I'm away", 'After Step away: before top of descent and before ATC.'],
   landing: ['Your landing', 'The landing rate and G, once you taxi in.'],
   topOfDescent: ['Top of descent', "5 minutes before it, by your plan and your speed."],

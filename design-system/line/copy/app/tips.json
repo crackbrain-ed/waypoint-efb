@@ -31,6 +31,8 @@
   "At your airports and on the rest of your route.",
   "ATC messages me",
   "A controller writes to you, names your callsign or sends a SELCAL.",
+  "A pilot messages me",
+  "Another pilot sends you a private message.",
   "Connection to VATSIM lost",
   "The connection ended during a flight and wayPoint did not end it.",
   "While I'm away",

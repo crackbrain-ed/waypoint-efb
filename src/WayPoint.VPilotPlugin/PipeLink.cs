@@ -23,10 +23,10 @@ namespace WayPoint.VPilotPlugin
         private readonly object _gate = new object();
         private readonly ManualResetEventSlim _gone = new ManualResetEventSlim();
         private const int MostSaid = 50;
-        private readonly Queue<string> _said = new Queue<string>();
+        private readonly Queue<(string Line, int From)> _said = new Queue<(string, int)>();
         private NamedPipeClientStream? _pipe;
-        /// <summary>The wayPoint attached asked for messages: one before 1.0.6 would drop the link at the first.</summary>
-        private volatile bool _listens;
+        /// <summary>What the wayPoint attached asked for, 0 for nothing: at a line it doesn't know it would drop the link.</summary>
+        private volatile int _listens;
         /// <summary>Told again to each wayPoint that attaches. Not connected when vPilot loads the plugin.</summary>
         private string _state = VPilotProtocol.Disconnected;
 
@@ -56,13 +56,14 @@ namespace WayPoint.VPilotPlugin
         /// A message line, for the wayPoint attached now and only if it asked. Written by a thread of its own: vPilot's never
         /// waits for a wayPoint that does not read. Where too many wait, the oldest goes.
         /// </summary>
-        public void Say(string? line)
+        /// <param name="from">The listen that asks for such a line.</param>
+        public void Say(string? line, int from = 2)
         {
-            if (line == null || !_listens) return;
+            if (line == null || _listens < from) return;
             lock (_said)
             {
                 if (_said.Count >= MostSaid) _said.Dequeue();
-                _said.Enqueue(line);
+                _said.Enqueue((line, from));
                 Monitor.Pulse(_said);
             }
         }
@@ -72,6 +73,7 @@ namespace WayPoint.VPilotPlugin
             while (true)
             {
                 string line;
+                int from;
                 lock (_said)
                 {
                     while (_said.Count == 0)
@@ -79,10 +81,10 @@ namespace WayPoint.VPilotPlugin
                         if (_gone.IsSet) return;
                         Monitor.Wait(_said);
                     }
-                    line = _said.Dequeue();
+                    (line, from) = _said.Dequeue();
                 }
                 bool written;
-                lock (_gate) written = !_listens || Write(line);
+                lock (_gate) written = _listens < from || Write(line);
                 // It does not read: what else waits would only hold the gate against the state.
                 if (!written)
                     lock (_said) _said.Clear();
@@ -109,7 +111,7 @@ namespace WayPoint.VPilotPlugin
                 lock (_gate)
                 {
                     _pipe = null;
-                    _listens = false;
+                    _listens = 0;
                 }
                 // Meant for the wayPoint that is gone.
                 lock (_said) _said.Clear();
@@ -145,7 +147,7 @@ namespace WayPoint.VPilotPlugin
                     var message = VPilotProtocol.FromCore(line.ToString().TrimEnd('\r'));
                     line.Clear();
                     if (message == null) return;
-                    if (message.Kind == "listen") lock (_gate) _listens = message.Number >= 2;
+                    if (message.Kind == "listen") lock (_gate) _listens = message.Number;
                     else _command(message, Answer);
                 }
             }

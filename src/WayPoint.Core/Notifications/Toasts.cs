@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Notifications;
 
 /// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, Test, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline, Landing, TopOfDescent, ArrivalChanged, StandReady }
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, Test, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, PilotMessage, AtcAhead, AtcOnline, Landing, TopOfDescent, ArrivalChanged, StandReady }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
@@ -119,16 +119,16 @@ public sealed class ToastRules
         var emergency = _looked && snapshot.Flight?.Emergency is not null;
         var now = Wanted(snapshot).Where(t => !emergency || t.Kind == ToastKind.AtcMessage).ToList();
         var changes = new List<ToastChange>();
-        if (locked && now.Where(t => t.Kind == ToastKind.AtcMessage).ToList() is { Count: > 0 } messages)
+        if (locked && now.Where(t => HasWords(t.Kind, t.Tag) && Allowed(t.Kind, on)).ToList() is { Count: > 0 } messages)
         {
-            now.RemoveAll(t => t.Kind == ToastKind.AtcMessage);
-            var count = new Toast(LockedMessages, ToastKind.AtcMessage, OpenAsks.MessagesWaiting(messages.Count), messages.Count == 1 ? "Unlock wayPoint to read it." : "Unlock wayPoint to read them.",
+            var count = new Toast(LockedMessages, messages[0].Kind, OpenAsks.MessagesWaiting(messages.Count), messages.Count == 1 ? "Unlock wayPoint to read it." : "Unlock wayPoint to read them.",
                 [new("Open wayPoint", ToastPress.OpenAction)]);
             now.Insert(0, count);
-            // Told again for each new message, and the ones behind it not once more after the unlock.
-            if (messages.Count(m => _told.Add(m.Tag)) > 0) _told.Remove(LockedMessages);
+            // Told again for each new message, and a controller's not once more after the unlock: the page has it. A pilot's stands nowhere else.
+            if (messages.Count(m => !_told.Contains(m.Tag) && _told.Add(m.Kind == ToastKind.PilotMessage ? $"{m.Tag} locked" : m.Tag)) > 0) _told.Remove(LockedMessages);
             else _told.Add(LockedMessages);
         }
+        if (locked) now.RemoveAll(t => HasWords(t.Kind, t.Tag));
         var idle = snapshot.Flight is not { } flight ? [] : flight.Asks.Where(a => _looked ? Rests(a) : a.State == "current" && Rests(a)).Select(a => NeedsTag(flight, a)).ToList();
         if (emergency) { }
         else if (_looked) _foundOpen.IntersectWith(idle);
@@ -174,8 +174,10 @@ public sealed class ToastRules
         return changes;
     }
 
-    /// <summary>A controller's own words, which nobody gets while wayPoint is locked. The number of messages is none.</summary>
-    public static bool HasWords(ToastKind kind, string tag) => kind == ToastKind.AtcMessage && tag != LockedMessages;
+    public static bool IsMessage(ToastKind kind) => kind is ToastKind.AtcMessage or ToastKind.PilotMessage;
+
+    /// <summary>A controller's or a pilot's own words, which nobody gets while wayPoint is locked. The number of messages is none.</summary>
+    public static bool HasWords(ToastKind kind, string tag) => IsMessage(kind) && tag != LockedMessages;
 
     public static bool Allowed(ToastKind kind, NotificationSettings on) => kind switch
     {
@@ -185,6 +187,7 @@ public sealed class ToastRules
         ToastKind.AtcAhead => on.AtcAhead,
         ToastKind.AtcOnline => on.AtcOnline,
         ToastKind.AtcMessage => on.AtcMessages,
+        ToastKind.PilotMessage => on.PilotMessages,
         ToastKind.OffNetwork => on.OffNetwork,
         ToastKind.WrongAltimeter => on.WrongAltimeter,
         ToastKind.Away => on.Away,

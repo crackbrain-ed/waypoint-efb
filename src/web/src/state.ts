@@ -709,6 +709,7 @@ export interface SetupView extends SetupBrief {
     /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
     /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean;
     /** Absent from a core before 1.0.16: on. */ landing?: boolean; topOfDescent?: boolean; arrivalChanged?: boolean; standReady?: boolean;
+    /** Absent from an older core: on. */ pilotMessages?: boolean;
     /** Where they appear. Absent from a core before 1.0.16: 'automatic'. */ where?: NotifyWhere };
   /** Which settings these are: every setup post sends it back. */
   version: string;
@@ -951,7 +952,7 @@ export interface Starting {
 /** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
 export interface FlightAlert {
   id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'
-    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady'; title: string; body: string; at: string;
+    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady' | 'pilotMessage'; title: string; body: string; at: string;
 }
 
 /** The altimeter setting and what is to be set instead (WayPoint.Core/Sim/AltimeterRule.cs). */

@@ -22,7 +22,7 @@ namespace WayPoint.Plugins.VPilot
             Text = text;
         }
 
-        /// <summary>hello, connected, disconnected, taken, refused, connect or disconnect; from version 2 also listen, pm, radio and selcal.</summary>
+        /// <summary>hello, connected, disconnected, taken, refused, connect or disconnect; from version 2 also listen, pm, radio and selcal; after "listen 3" also pilot.</summary>
         public string Kind { get; }
         /// <summary>The command's number, or the protocol of a hello or listen.</summary>
         public int Number { get; }
@@ -42,12 +42,14 @@ namespace WayPoint.Plugins.VPilot
     /// <summary>
     /// UTF-8 lines of at most 200 characters, a message's of at most <see cref="LongestMessage"/>. Anything else is malformed.
     /// vPilot loads its plugins only as it starts, so wayPoint must go on speaking with a plugin of version 1: its lines never
-    /// change, and the plugin sends the new ones only after "listen 2".
+    /// change, and the plugin sends the new ones only after "listen 2", and another pilot's only after "listen 3".
     /// </summary>
     public static class VPilotProtocol
     {
         public const int Version = 2;
         public const int Oldest = 1;
+        /// <summary>The listen that asks for other pilots' messages too. No hello says it: a wayPoint before it takes 3 for an unknown plugin.</summary>
+        public const int Pilots = 3;
         public const int Longest = 200;
         public const int LongestText = 280;
         /// <summary>The longest text as three escaped bytes a character, its sender and its frequency.</summary>
@@ -57,6 +59,8 @@ namespace WayPoint.Plugins.VPilot
         private static readonly Regex TypeForm = new Regex(@"^[A-Z0-9]{2,4}\z");
         private static readonly Regex SelcalForm = new Regex(@"^[A-S]{4}\z");
         private static readonly Regex AtcForm = new Regex(@"_(DEL|GND|TWR|APP|DEP|CTR|FSS|SUP)\z");
+        // The name the server gives itself isn't known: a pilot's has a digit or an underscore, or is a registration of five letters.
+        private static readonly Regex PilotForm = new Regex(@"[0-9_]|^([A-Z]{5}|[A-Z]{1,2}-[A-Z]{3,4})\z");
         private static readonly string[] Refusals = { "alreadyConnected", "simNotReady", "notConnected", "failed" };
 
         /// <summary>The 1 names the pipe, not the version: both must find it whatever the other speaks.</summary>
@@ -69,8 +73,11 @@ namespace WayPoint.Plugins.VPilot
         /// <summary>A controller or a supervisor, by the callsign's end.</summary>
         public static bool IsAtc(string? callsign) => IsCallsign(callsign) && AtcForm.IsMatch(callsign!);
 
+        /// <summary>Any other callsign than a station's that may call.</summary>
+        public static bool IsPilot(string? callsign) => IsCallsign(callsign) && !IsAtc(callsign) && PilotForm.IsMatch(callsign!);
+
         public static string Hello() => "hello " + Version;
-        public static string Listen() => "listen " + Version;
+        public static string Listen() => "listen " + Pilots;
         public static string Connected(string callsign, string? type) => "connected " + callsign + " " + (type ?? "-");
         public const string Disconnected = "disconnected";
         public static string Taken(int n) => "taken " + n;
@@ -84,6 +91,10 @@ namespace WayPoint.Plugins.VPilot
 
         public static string? Private(string? from, string? text) =>
             Sender(from) is string sender && IsAtc(sender) && Escaped(text) is string t ? "pm " + sender + " " + t : null;
+
+        /// <summary>Another pilot's private message, for a wayPoint that asked for <see cref="Pilots"/>.</summary>
+        public static string? Pilot(string? from, string? text) =>
+            Sender(from) is string sender && IsPilot(sender) && Escaped(text) is string t ? "pilot " + sender + " " + t : null;
 
         /// <param name="connectedAs">Only a text that names this callsign as a whole word is for the pilot.</param>
         public static string? Radio(string? connectedAs, IReadOnlyList<int>? frequencies, string? from, string? text) =>
@@ -139,12 +150,14 @@ namespace WayPoint.Plugins.VPilot
 
         public static VPilotMessage? FromPlugin(string line)
         {
-            var p = Parts(line, line.StartsWith("pm ") || line.StartsWith("radio ") ? LongestMessage : Longest);
+            var p = Parts(line, line.StartsWith("pm ") || line.StartsWith("pilot ") || line.StartsWith("radio ") ? LongestMessage : Longest);
             if (p == null) return null;
             switch (p[0])
             {
                 case "pm" when p.Length == 3 && IsAtc(p[1]) && Unescaped(p[2]) is string text:
                     return new VPilotMessage("pm", callsign: p[1], text: text);
+                case "pilot" when p.Length == 3 && IsPilot(p[1]) && Unescaped(p[2]) is string text:
+                    return new VPilotMessage("pilot", callsign: p[1], text: text);
                 case "radio" when p.Length == 4 && IsAtc(p[1]) && (p[2] == "-" || Number(p[2]) != null) && Unescaped(p[3]) is string text:
                     return new VPilotMessage("radio", callsign: p[1], frequency: Number(p[2]), text: text);
                 case "selcal" when p.Length == 3 && IsCallsign(p[1]) && (p[2] == "-" || Number(p[2]) != null):
