@@ -145,6 +145,44 @@ public sealed partial class PlanSessionTests
     }
 
     [Fact]
+    public void Risk_8_off_the_route_in_the_descent_the_landing_asked_for_is_as_late_as_the_top_of_descent()
+    {
+        const int takeOff = 480 + 20 * 60, descends = 1710 + 45 * 60;
+        OffTheRoute(takeOff, descends - takeOff);
+        Go(400, t => North(Level - (t - descends) * 20, t - takeOff));
+        Assert.Contains(Flight(_t).Stages, s => s.Id == FlightStage.Descent);
+        AsksFor(2580 + 45 * 60);
+    }
+
+    [Fact]
+    public void Risk_8_off_the_route_a_step_climb_does_not_move_the_landing_asked_for()
+    {
+        const int takeOff = 480 + 40 * 60, steps = takeOff + 1320;
+        OffTheRoute(takeOff, steps - takeOff);
+        AsksFor(2580 + 40 * 60);
+        Go(300, t => North(Level + (t - steps) * 20, t - takeOff));
+        Go(300, t => North(Level + 6000, t - takeOff));
+        Assert.Contains(Flight(_t).Stages, s => s is { Id: FlightStage.Cruise, Repeat: true });
+        AsksFor(2580 + 40 * 60);
+    }
+
+    private const int Level = 24260;
+
+    /// <summary>Climbs in the plan's twelve minutes and holds its level, so many seconds after the take-off in all.</summary>
+    private void OffTheRoute(int takeOff, int seconds)
+    {
+        Connect(0);
+        Picked();
+        _t = 2;
+        Go(takeOff - 300 - _t, _ => Ground());
+        Go(300, t => Ground(10, true, lon: -25 + t * 1e-6));
+        Forecasts(1);
+        Go(seconds, t => North(Math.Min(Level, 500 + (t - takeOff) * 33), t - takeOff));
+        Assert.Equal(FlightStage.Cruise, At_(_t).Stage.Id);
+        Assert.IsType<CantTellPlace>(Flight(_t).Place);
+    }
+
+    [Fact]
     public void Off_the_route_without_a_take_off_seen_the_landing_asked_for_is_the_plan_s()
     {
         Connect(0);

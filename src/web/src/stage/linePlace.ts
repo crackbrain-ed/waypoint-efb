@@ -105,12 +105,27 @@ function lateBy(s: Snapshot): number {
   const late = (screenStage(s) === 'prepare' ? Math.max(0, now - planned) : left - planned) || 0;
   return Math.max(late, takeOff ? now - Date.parse(takeOff) : late);
 }
+/** Level for so long, in ms within so many feet, the flight had ended its climb. */
+const HELD = 5 * 60000, LEVEL_FT = 300;
+/** The top of climb that is told is the last step's: after a step climb it says nothing of how late the flight is. */
+function stepped(s: Snapshot): boolean {
+  const cruise = live.stages(s)?.find((e) => e.id === 'cruise'), top = Date.parse(cruise?.at ?? '');
+  let from: { at: number; feet: number } | null = null;
+  for (const p of live.profile(s) ?? []) {
+    const at = Date.parse(p.at), feet = p.onGround === false ? p.pressureAltitudeFt ?? p.altitudeFt : null;
+    if (!(at < top)) break;
+    if (feet === null) from = null;
+    else if (!from || Math.abs(feet - from.feet) > LEVEL_FT) from = { at, feet };
+    else if (at - from.at >= HELD) return true;
+  }
+  return !!cruise?.repeat;
+}
 /** So much later or earlier than the plan the gates ahead come, in ms: in the air as the latest gate that was seen. Null: the plan's times stand. */
 function delayOf(s: Snapshot): number | null {
   const stage = screenStage(s), f = live.figures(s), times = live.plan(s)?.times;
   if (stage === 'prepare') return lateBy(s) || null;
   if (stage === 'taxiOut') return f?.offBlocksAt && times?.offBlocks ? lateBy(s) : null;
-  const seen = [[descentAt(s), times?.topOfDescent], [levelAt(s), times?.topOfClimb], [f?.takeOffAt, times?.takeOff], [f?.offBlocksAt, times?.offBlocks]].find(([at, plan]) => at && plan);
+  const seen = [[descentAt(s), times?.topOfDescent], [stepped(s) ? null : levelAt(s), times?.topOfClimb], [f?.takeOffAt, times?.takeOff], [f?.offBlocksAt, times?.offBlocks]].find(([at, plan]) => at && plan);
   return seen ? Date.parse(seen[0]!) - Date.parse(seen[1]!) : null;
 }
 /** The landing before the take-off: late or early the time the core asked the forecast for comes first. */

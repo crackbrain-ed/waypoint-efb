@@ -266,6 +266,25 @@ test('risk 4: an early flight and a plan read anew move by the plan that is ther
   assert.deepEqual(told({ ...LATE_CLIMB, later: 40 }), ['seen 16', 'seen 28', 'about 48', 'about 148', 'about 178', 'about 188']);
 });
 
+test('risk 3: a moved time that is now is left out', () => {
+  assert.deepEqual(told({ ...LATE_CRUISE, now: 152 }), ['seen 16', 'seen 28', 'seen 52', '-', 'about 182', 'about 192']);
+});
+
+test('risk 4: after a step climb the times ahead go by the take-off, not by the step', () => {
+  const e: Evening = { stage: 'cruise', now: 120, off: 0, to: 10, toc: 110 }, at = clockOf(e);
+  const ahead = (change: (flight: NonNullable<Snapshot['flight']>) => void) => {
+    const s = evening(e);
+    change(s.flight!);
+    return gatesOf(s, false, 5.4).slice(3).map((g) => [g.kind, g.at]);
+  };
+  const flown = (...points: [number, number][]) => points.map(([minutes, feet]) => ({ at: at(minutes), heightFt: feet, altitudeFt: feet, pressureAltitudeFt: feet, onGround: false }));
+  const onTime = [130, 160, 170].map((minutes) => ['estimate', at(minutes)]);
+  assert.deepEqual(ahead((f) => { f.profile.points = []; f.stages.at(-1)!.repeat = true; }), onTime, 'a step that was a climb of its own');
+  assert.deepEqual(ahead((f) => { f.profile.points = flown([12, 3000], [30, 31000], [60, 31000], [105, 31100], [110, 33000]); }), onTime, 'a small step');
+  const slow = [210, 240, 250].map((minutes) => ['estimate', at(minutes)]);
+  assert.deepEqual(ahead((f) => { f.profile.points = flown([12, 3000], [60, 10000], [64, 10000], [110, 33000], [119, 33000]); }), slow, 'a slow climb');
+});
+
 test('risk 5: over midnight the landing is on the next day', () => {
   const late: Evening = { stage: 'prepare', now: 20, start: '2026-01-10T23:50:00Z' }, s = evening(late);
   assert.deepEqual(told(late), ['plan 0', 'about 30', 'about 50', 'about 150', 'about 180', 'about 190']);
@@ -276,6 +295,10 @@ test('risk 6: before the take-off the line and the foot have one landing, the on
   const landing = (e: Evening) => [told(e)[4], landsAt(evening(e))!.at];
   assert.deepEqual(landing({ stage: 'prepare', now: 15, held: 172 }), ['about 172', '2026-01-10T12:52:00.000Z']);
   assert.deepEqual(landing({ stage: 'taxiOut', now: 18, off: 16, held: 174 }), ['about 174', '2026-01-10T12:54:00.000Z']);
+});
+
+test('risk 6: off blocks on time, the landing says about as every gate ahead does', () => {
+  assert.deepEqual(told({ stage: 'taxiOut', now: 2, off: 0 }), ['seen 0', 'about 10', 'about 30', 'about 130', 'about 160', 'about 170']);
 });
 
 test('the times ahead stay as they are before the planned off blocks, in the taxi out, placed on the route, joined late and not heading there', () => {

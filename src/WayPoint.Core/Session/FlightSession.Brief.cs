@@ -284,11 +284,11 @@ public sealed partial class FlightSession
     private DateTimeOffset? LandingTime(StoredFlight flight, PlanSummary plan, DateTimeOffset now) =>
         BeforeTakeOff(flight, plan, now)?.Landing is { } expected ? expected
         : _heading.NotThere ? null : PlaceOf(plan, _sample, now) is RoutePlace { LandingAbout: { } about } ? about
-        : PlanTimes.LandingAfter(plan, FlightFigures.Times(flight.Stages).TakeOff, TopSeen(flight, FlightStage.Cruise), TopSeen(flight, FlightStage.Descent));
+        : PlanTimes.LandingAfter(plan, flight.Stages, DescentSeen(flight));
 
-    /// <summary>Before its stage a top is only how far the level has gone so far.</summary>
-    private DateTimeOffset? TopSeen(StoredFlight flight, FlightStage stage) =>
-        flight.Stages.Standing().Any(s => s.Stage == stage) ? TopAt(flight, stage) : null;
+    /// <summary>Before its stage the top of descent is only how far the level has gone so far.</summary>
+    private DateTimeOffset? DescentSeen(StoredFlight flight) =>
+        flight.Stages.Standing().Any(s => s.Stage == FlightStage.Descent) ? TopAt(flight, FlightStage.Descent) : null;
 
     /// <summary>The box for this stage, and in cruise the warned stretch; both null where there is none.</summary>
     private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)
