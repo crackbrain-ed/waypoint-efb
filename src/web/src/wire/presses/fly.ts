@@ -40,6 +40,7 @@ export const fly = {
   'fly.lists.show': { on: 'Link "Show the window" while the flights are read', does: "show wayPoint's airline window", who: 'all', opens: 'yes', send: () => lists.show() },
   'fly.airline.open': { on: "The button that changes the booking at the airline's site; links to look at it or open it", does: 'open the site for the pilot; never a cancel', who: 'all', opens: 'yes', snapshot: true, send: () => lists.open() },
   'fly.airline.choose': { on: '"Open the window", where a switch of the airline needs the pilot', does: 'show the airline choice', who: 'all', opens: 'yes', send: () => lists.choose() },
+  'fly.notices': { on: '"Open the NOTAMs", where the airline wants them read first', does: 'show them in wayPoint\'s window; it marks none', who: 'all', opens: 'yes', send: () => lists.notices() },
   // The map has no window here. The core marks the route as one that opens a window, so the tablet asks.
   'fly.airline.switch': { on: 'Option in "Fly with"', does: 'switch the airline', who: 'all', kind: 'box', opens: 'yes', works: 'act.switch', send: ({ id, name }: { id: string; name: string }) => lists.switchAirline(id, name) },
   // As fly.airline.switch. "It did not go through" opens nothing.

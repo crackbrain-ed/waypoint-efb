@@ -16,11 +16,11 @@ public sealed class WindowAskTests
         return flow.Asks().Single(x => x.Id == "makePlan");
     }
 
-    private static AskView Booking(BookingAt at, bool pressed = false, bool noPart = false, bool mine = true)
+    private static AskView Booking(BookingAt at, bool pressed = false, bool noPart = false, bool mine = true, int? notices = null)
     {
         var flow = new PlanFlow("flight", new(Tools.VamsysOffline, "XEXA", "XEXB", Support.T0), [], plugins: SimBriefPlugged.Quiet)
         {
-            BooksInWindow = mine, Booking = new(at) { NoPart = noPart }, BookPressed = pressed,
+            BooksInWindow = mine, Booking = new(at) { NoPart = noPart, Notices = notices }, BookPressed = pressed,
         };
         return flow.Asks().Single(x => x.Id == "makePlan");
     }
@@ -49,8 +49,8 @@ public sealed class WindowAskTests
     [InlineData(BookingAt.SignedOut, "Sign in to vAMSYS")]
     [InlineData(BookingAt.RobotCheck, "Do the security check")]
     [InlineData(BookingAt.ChooseAirline, "Choose the airline")]
-    [InlineData(BookingAt.NoticesFirst, "Look at vAMSYS")]
-    [InlineData(BookingAt.NoticesFirst, "Look at vAMSYS", true)]
+    [InlineData(BookingAt.NoticesFirst, "Open the NOTAMs")]
+    [InlineData(BookingAt.NoticesFirst, "Open the NOTAMs", true)]
     [InlineData(BookingAt.NoFlight, "Choose the flight")]
     [InlineData(BookingAt.CantTell, null)]
     [InlineData(BookingAt.OtherAirline, null, true)]
@@ -86,6 +86,14 @@ public sealed class WindowAskTests
         Assert.Equal("vAMSYS's page is closed.", Booking(BookingAt.Closed).Line);
         Assert.Equal("SimBrief's page is closed.", Making(MakingAt.Closed).Line);
     }
+
+    [Theory]
+    [InlineData(3, false, "vAMSYS has 3 NOTAMs you must read first. Read them there. wayPoint goes on by itself.")]
+    [InlineData(1, false, "vAMSYS has 1 NOTAM you must read first. Read it there. wayPoint goes on by itself.")]
+    [InlineData(null, false, "vAMSYS has NOTAMs you must read first. Read them there. wayPoint goes on by itself.")]
+    [InlineData(3, true, "vAMSYS has 3 NOTAMs you must read first. Read them there. wayPoint looks for the booking.")]
+    public void Notices_to_read_are_said_with_their_number_and_never_as_a_page_it_can_not_read(int? count, bool pressed, string line) =>
+        Assert.Equal(line, Booking(BookingAt.NoticesFirst, pressed, notices: count).Line);
 
     /// <summary>A stop has a way on beside "I've booked it" or "I've generated it", and its line names no button that is not there. While wayPoint works nothing is to be pressed.</summary>
     [Fact]

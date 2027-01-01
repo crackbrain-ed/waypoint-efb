@@ -29,6 +29,8 @@ public sealed class JumpseatRoutesTests
         public volatile object? Airlines;
         /// <summary>Airports the list offers for what was typed; with any, none is chosen yet.</summary>
         public volatile int Matches;
+        /// <summary>How many notices stand before every page but the choice.</summary>
+        public volatile int Unread;
         public Action Pressing = () => { };
 
         public static async Task<Airline> Open(TempFolder? folder = null, bool read = true, OutsideCalls? outside = null, string? pin = null)
@@ -58,8 +60,8 @@ public sealed class JumpseatRoutesTests
             {
                 ready = true, origin = 1, host = address.Authority, path = address.AbsolutePath, signIn = SignedOut, pilot = Pilot, same = Pilot == Mark, robot = false, done = !(pressed && Declines),
                 // As the list is read.
-                listRead = !Slow, more = false, pageSize = false, mark = "1", from = (string?)null,
-                rows = now is null ? [] : new[]
+                notices = Unread > 0 ? new { said = true, listed = true, unread = Unread } : null, listRead = !Slow && Unread == 0, more = false, pageSize = false, mark = "1", from = (string?)null,
+                rows = now is null || Unread > 0 ? [] : new[]
                 {
                     new { to = "XEXD", from = now, flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days = "Daily", zones = new[] { "UTC" } },
                 },
@@ -124,6 +126,18 @@ public sealed class JumpseatRoutesTests
         Assert.Equal("XEXA", (await a.Host.State()).GetProperty("airlineAirport").GetProperty("icao").GetString());
         Assert.Equal(0, a.Windows.Single().Fronts);
         Assert.DoesNotContain(a.Host.Log, l => l.Contains("airline.example"));
+    }
+
+    [Fact]
+    public async Task The_press_for_the_notices_a_jumpseat_waits_for_shows_its_own_window_and_opens_no_other()
+    {
+        await using var a = await Airline.Open();
+        a.Unread = 2;
+        await a.Begin();
+        await a.Until("noticesFirst");
+        var (windows, agains) = (a.Pages.Windows.Count, a.Windows.Single().Agains);
+        Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/notices", new { })).Item1);
+        Assert.Equal((windows, agains + 1, false, 0), (a.Pages.Windows.Count, a.Windows.Single().Agains, a.Windows.Single().Closed, a.Submits));
     }
 
     [Theory]

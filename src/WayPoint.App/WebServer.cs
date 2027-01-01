@@ -399,6 +399,7 @@ public static class WebServer
         app.MapPost("/api/found/go-on", async () => Answer(await worker.GoOnAsync())).WithMetadata(new OpensWindow());
         app.MapPost("/api/found/sign-in", async () => Answer(await worker.SignInForLookAsync())).WithMetadata(new OpensWindow());
         app.MapPost("/api/found/leave", async () => Answer(await worker.LeaveLookAsync()));
+        app.MapPost("/api/airline/notices", async () => ListsAnswer(await worker.ShowNoticesAsync(), worker)).WithMetadata(new OpensWindow());
         app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker)).WithMetadata(new OpensWindow());
         // An id as the choice page gives it, and the name it was shown with: anything else is refused before a window opens.
         app.MapPost("/api/airline/switch", async (HttpRequest request) =>
