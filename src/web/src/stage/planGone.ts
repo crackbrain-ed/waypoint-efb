@@ -14,7 +14,7 @@ export function planGoneStep(s: Snapshot, flight: string, lost: boolean): StageS
   const go = (press: string, label: string, icon: string, args: object = {}): AskPress => ({ press, label, icon, args: { flight, ...args }, disabled: lost });
   const files = [its.presses.includes('fileAgain') && go('dis.fileAgain', 'File it again', 'refresh'), its.presses.includes('fileMyself') && go('dis.filingOpen', 'File it myself', 'external', { site: true })].filter((p) => p !== false);
   return {
-    key: 'planGone', stop: 'file', act: null, look: 'turn', activity: null, steps: [{ name: 'Flight plan', state: 'turn' }], quiet: null, copies: [],
+    key: 'planGone', stop: 'file', act: 'act.file', look: 'turn', activity: null, steps: [], quiet: null, copies: [],
     sentence: { ...kinds.needs, icon: 'needs-you', text: say('Your flight plan is no longer on {network}.'), second: 'Without it, controllers see no plan for you.' },
     filled: files[0] ?? null, ways: [...files.slice(1), { ...go('dis.withoutFiling', 'Go on without it', 'skipped'), again: true }],
   };

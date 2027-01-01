@@ -44538,33 +44538,14 @@
   }
  },
  "planGone": {
+  "act": "act.file",
   "steps": {
-   "wide": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "Flight plan",
-      "state": "turn"
-     }
-    ],
-    "work": false,
-    "all": false
-   },
-   "phone": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "Flight plan",
-      "state": "turn"
-     }
-    ],
-    "work": false,
-    "all": false
-   }
+   "wide": null,
+   "phone": null
   },
   "moves": null,
   "route": 1,
-  "title": "Filing",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -44591,8 +44572,8 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight",
-   "clock": "10:00Z",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
    "old": false
   },
   "net": {
@@ -44637,9 +44618,10 @@
    }
   },
   "lead": {
-   "word": true,
-   "wire": "dis.step",
-   "figure": "Filing",
+   "wire": "std.off",
+   "label": "Off blocks in",
+   "figure": "1",
+   "unit": "min",
    "more": {
     "press": "more.value",
     "open": false
@@ -44647,33 +44629,48 @@
   },
   "values": [
    {
-    "wire": "dis.dep",
-    "label": "Off blocks",
+    "wire": "std.pax",
+    "label": "On board",
+    "icon": "passengers",
+    "figure": "120",
+    "unit": "of 120",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.fuel",
+    "label": "Fuel",
+    "icon": "fuel-truck",
+    "figure": "6,490",
+    "unit": "kg",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.cargo",
+    "label": "Cargo",
+    "icon": "briefcase",
+    "figure": "100",
+    "unit": "%",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.rwy",
+    "label": "Runway",
     "tag": {
-     "wire": "dis.dep",
+     "wire": "std.rwy",
      "text": "plan",
      "muted": false
     },
-    "figure": "10:03",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
-   },
-   {
-    "wire": "dis.type",
-    "label": "Aircraft",
-    "figure": "XTWN",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
-   },
-   {
-    "wire": "dis.net",
-    "label": "Network",
-    "figure": "VATSIM",
+    "figure": "16",
+    "unit": "wind 10 kt from the right",
     "more": {
      "press": "more.value",
      "open": false
@@ -44681,17 +44678,20 @@
    }
   ],
   "buttons": [],
-  "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
-   "icon": "x",
-   "disabled": false
+  "atc": {
+   "wire": "txi.freq",
+   "label": "XEXA Tower",
+   "icon": "tower",
+   "figure": "120.500",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
-  "atc": null,
-  "next": null,
-  "waits": {
-   "n": 1,
-   "words": "more for you"
+  "next": {
+   "figure": "121.300",
+   "icon": "atc-approach",
+   "text": "Approach, next"
   },
   "calls": false,
   "clear": null,
@@ -44706,74 +44706,169 @@
   ],
   "menu": [],
   "lists": {
-   "dis.step": {
-    "title": "Filing",
+   "std.off": {
+    "title": "On stand",
     "rows": [
      {
-      "wire": "dis.state",
-      "label": "Plan",
-      "text": "done"
-     },
-     {
-      "wire": "dis.state",
-      "label": "File",
-      "text": "your turn"
-     },
-     {
-      "wire": "dis.state",
-      "label": "Launch",
-      "text": "to come"
-     },
-     {
-      "wire": "dis.state",
-      "label": "Connect",
-      "text": "to come"
-     }
-    ]
-   },
-   "dis.dep": {
-    "title": "Off blocks",
-    "rows": [
-     {
-      "wire": "more.source",
+      "head": true,
       "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.flightTime",
+      "label": "Air time",
+      "text": "35 min"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "3 of 4 match"
+     },
+     {
+      "head": true,
+      "label": "About this time"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
+     }
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
+   },
+   "std.pax": {
+    "title": "On board",
+    "rows": [
+     {
+      "wire": "std.pax",
+      "label": "State",
+      "text": "Done"
+     }
+    ]
+   },
+   "std.fuel": {
+    "title": "Fuel",
+    "rows": [
+     {
+      "wire": "std.fuel",
+      "label": "State",
+      "text": "Done"
+     },
+     {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The sim's fuel, which rose with the refuelling."
+     }
+    ]
+   },
+   "std.cargo": {
+    "title": "Cargo",
+    "rows": [
+     {
+      "wire": "std.cargo",
+      "label": "State",
+      "text": "Done"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "A percentage: nothing gives the weight."
+     }
+    ]
+   },
+   "std.rwy": {
+    "title": "Runway",
+    "rows": [
+     {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "The ATIS names none"
+     },
+     {
+      "wire": "more.wind.nose",
+      "label": "Wind on the runway",
+      "text": "10 kt from the right"
+     },
+     {
+      "wire": "more.source",
+      "label": "Runway read from",
       "text": "SimBrief, read 10:00Z",
-      "source": true
+      "source": true,
+      "tag": "plan"
      },
      {
-      "wire": "dis.dep",
-      "label": "Before the plan",
-      "text": "11:00Z, your choice on Fly"
+      "wire": "more.method",
+      "label": "How the runway is read",
+      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    },
-   "dis.type": {
-    "title": "Aircraft",
+   "txi.freq": {
+    "title": "ATC",
     "rows": [
      {
-      "wire": "more.registration",
-      "label": "Registration",
-      "text": "X-EXMP"
+      "wire": "txi.freq",
+      "label": "XEXA Tower",
+      "text": "120.500"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXA Approach",
+      "text": "121.300"
      },
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "Your choice on Fly"
-     }
-    ]
-   },
-   "dis.net": {
-    "title": "Network",
-    "rows": [
-     {
-      "wire": "dis.facts",
-      "label": "Flight plan",
-      "text": "Filed"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "Your choice on Fly"
+      "text": "VATSIM, just now"
      }
     ]
    }
@@ -44785,7 +44880,7 @@
      {
       "wire": "line.stop.more",
       "label": "Now",
-      "text": "to come"
+      "text": "here"
      },
      {
       "wire": "line.stop.more",
@@ -44832,6 +44927,11 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:20Z"
+     },
+     {
+      "wire": "air.toc",
+      "label": "Distance",
+      "text": "63 NM"
      }
     ]
    },
@@ -44842,6 +44942,11 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:28Z"
+     },
+     {
+      "wire": "air.tod",
+      "label": "Distance",
+      "text": "121 NM"
      }
     ]
    },
@@ -44852,6 +44957,11 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Distance",
+      "text": "198 NM"
      }
     ]
    },
@@ -44932,7 +45042,7 @@
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 4 match"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -44986,15 +45096,15 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "to come"
+      "text": "done"
      },
      {
-      "wire": "dis.apps.sim",
+      "wire": "dis.apps.row",
       "label": "MSFS 2024",
-      "text": "Still loading",
+      "text": "Running",
       "app": {
        "icon": "msfs2024",
-       "state": "dim"
+       "state": "lit"
       }
      },
      {
@@ -45041,11 +45151,6 @@
        "icon": "simbrief",
        "state": "lit"
       }
-     },
-     {
-      "wire": "dis.facts",
-      "label": "Next",
-      "text": "Your apps start."
      }
     ]
    },
@@ -45055,7 +45160,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "to come"
+      "text": "at work"
      },
      {
       "wire": "dis.conn",
@@ -45099,7 +45204,7 @@
      "label": "Launch",
      "note": null,
      "time": null,
-     "state": "ahead",
+     "state": "done",
      "above": false
     },
     {
@@ -45109,7 +45214,7 @@
      "label": "Connect",
      "note": "vPilot",
      "time": null,
-     "state": "ahead",
+     "state": "working",
      "above": false
     },
     {
@@ -45120,7 +45225,7 @@
      "above": false,
      "note": null,
      "time": null,
-     "state": "ahead"
+     "state": "at"
     },
     {
      "id": "off",
@@ -45129,7 +45234,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": null,
+     "time": "10:03Z",
      "state": "ahead"
     },
     {
@@ -45257,19 +45362,19 @@
    "stretches": [
     {
      "from": -10,
-     "to": -6,
+     "to": -1,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -6,
+     "from": -1,
      "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -6,
+    "at": -1,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -45277,8 +45382,8 @@
     "dim": false
    },
    "camera": {
-    "from": -9.6,
-    "to": -1.6,
+    "from": -7.2,
+    "to": -0.09999999999999998,
     "rise": 0.75
    },
    "words": {
@@ -45300,58 +45405,10 @@
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between File and Launch"
+   "The aircraft is here: Parked"
   ],
-  "notes": {
-   "wide": [
-    {
-     "text": "Tour at XEXA, VATSIM required",
-     "when": "1 Jan to 31 Jan",
-     "links": [
-      {
-       "press": "evt.site",
-       "text": "Open its page",
-       "name": "Open its page: Example Summer Tour"
-      }
-     ]
-    },
-    {
-     "text": "Event at XEXB",
-     "when": "10:00 to 13:00Z",
-     "links": [
-      {
-       "press": "evt.site",
-       "text": "Open its page",
-       "name": "Open its page: Example Morning"
-      }
-     ]
-    }
-   ],
-   "phone": [
-    {
-     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
-     "links": [
-      {
-       "press": "evt.site",
-       "text": "Open its page",
-       "name": "Open its page: Example Summer Tour"
-      }
-     ]
-    },
-    {
-     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
-     "links": [
-      {
-       "press": "evt.site",
-       "text": "Open its page",
-       "name": "Open its page: Example Morning"
-      }
-     ]
-    }
-   ]
-  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -45409,8 +45466,8 @@
     {
      "end": "from",
      "icao": "XEXA",
-     "word": "light rain",
-     "icon": "weather-rain",
+     "word": null,
+     "icon": null,
      "age": null,
      "none": null,
      "forecast": null,
@@ -45419,10 +45476,10 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, crosswind 8",
+       "text": "252° 10 kt",
        "wind": {
-        "toDeg": 70,
-        "kt": 8,
+        "toDeg": 72,
+        "kt": 10,
         "gustKt": null
        }
       },
@@ -45438,64 +45495,36 @@
        "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "2,500 ft"
-      },
-      {
-       "key": "dep.runway",
-       "wire": "foot.rwy",
-       "icon": "runway",
-       "label": "Runway",
-       "text": "16, ILS"
+       "text": null
       },
       {
        "key": "dep.qnh",
        "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
-      },
-      {
-       "key": "dep.atis",
-       "wire": "foot.atis",
-       "icon": "radio",
-       "text": "ATIS C"
       }
      ],
-     "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
+     "sent": null,
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "few",
-        "baseFt": 1200
-       },
-       {
-        "cover": "broken",
-        "baseFt": 2500
-       }
-      ],
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXA",
       "rows": [
        {
         "wire": "wx.source",
         "label": "Weather read from",
-        "text": "ATIS C"
+        "text": "the sim, at your aircraft"
        },
        {
         "wire": "wx.source",
-        "label": "Report of",
-        "text": "09:50Z, 10 min ago"
+        "label": "Read",
+        "text": "10:01Z, just now"
        },
        {
         "wire": "wx.brief",
         "label": "Departure",
-        "text": "Light wind, light rain, good visibility."
+        "text": "Light wind, good visibility."
        },
        {
         "wire": "wx.brief",
@@ -45525,44 +45554,29 @@
        {
         "wire": "foot.wind",
         "label": "Wind",
-        "text": "Wind from the west, 250°, 8 kt"
+        "text": "Wind from the west, 252°, 10 kt"
        },
        {
         "wire": "foot.vis",
         "label": "Visibility",
-        "text": "More than 10 km in light rain"
-       },
-       {
-        "wire": "foot.cloud",
-        "label": "Cloud",
-        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+        "text": "More than 10 km"
        },
        {
         "wire": "foot.temp",
         "label": "Temperature",
-        "text": "7 °C, dew point 4 °C"
-       },
-       {
-        "wire": "foot.rwy",
-        "label": "Approach",
-        "text": "ILS approach. Transition level 70"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "8 kt from the right"
+        "text": "3 °C"
        }
       ],
       "ofp": "#"
      },
      "times": {
       "local": {
-       "time": "08:00",
+       "time": "08:01",
        "word": "local"
       },
-      "zulu": "10:00Z",
+      "zulu": "10:01Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 UTC, now"
+      "said": "Local 08:01, 10:01 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -45572,126 +45586,32 @@
     {
      "end": "to",
      "icao": "XEXB",
-     "word": "light rain showers",
-     "icon": "weather-rain",
+     "word": null,
+     "icon": null,
      "age": null,
-     "none": null,
-     "forecast": "then thunderstorms",
+     "none": "No weather report",
+     "forecast": null,
      "cells": [
-      {
-       "key": "arr.wind",
-       "wire": "foot.wind",
-       "label": "Wind",
-       "text": "220° 12 kt, gusts 22, crosswind 10",
-       "wind": {
-        "toDeg": 40,
-        "kt": 12,
-        "gustKt": 22
-       }
-      },
-      {
-       "key": "arr.visibility",
-       "wire": "foot.vis",
-       "icon": "eye",
-       "label": "Visibility",
-       "text": "over 10 km"
-      },
-      {
-       "key": "arr.cloud",
-       "wire": "foot.cloud",
-       "icon": "cloud",
-       "label": "Cloud",
-       "text": "3,000 ft",
-       "muted": "CB",
-       "then": "then 1,400"
-      },
       {
        "key": "arr.runway",
        "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
-       "text": "34, ILS"
-      },
-      {
-       "key": "arr.qnh",
-       "wire": "foot.qnh",
-       "icon": "gauge",
-       "text": "QNH 1012"
-      },
-      {
-       "key": "arr.atis",
-       "wire": "foot.atis",
-       "icon": "radio",
-       "text": "ATIS K"
+       "text": "34",
+       "muted": "plan"
       }
      ],
-     "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+     "sent": "XEXB INFORMATION L.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
        {
-        "wire": "wx.source",
-        "label": "Weather read from",
-        "text": "ATIS K"
-       },
-       {
-        "wire": "wx.source",
-        "label": "Report of",
-        "text": "09:50Z, 10 min ago"
-       },
-       {
-        "wire": "foot.then",
-        "label": "At landing",
-        "text": "Thunderstorms at times"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Wind",
-        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
-       },
-       {
-        "wire": "foot.vis",
-        "label": "Visibility",
-        "text": "More than 10 km in light rain showers"
-       },
-       {
-        "wire": "foot.cloud",
-        "label": "Cloud",
-        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
-       },
-       {
-        "wire": "foot.temp",
-        "label": "Temperature",
-        "text": "7 °C, dew point 4 °C"
-       },
-       {
-        "wire": "foot.rwy",
-        "label": "Approach",
-        "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Its ATIS gives no weather. Active Sky's file is not read yet."
        }
       ]
      },
@@ -45725,33 +45645,14 @@
   }
  },
  "planGoneOff": {
+  "act": "act.file",
   "steps": {
-   "wide": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "Flight plan",
-      "state": "turn"
-     }
-    ],
-    "work": false,
-    "all": false
-   },
-   "phone": {
-    "under": "file",
-    "steps": [
-     {
-      "name": "Flight plan",
-      "state": "turn"
-     }
-    ],
-    "work": false,
-    "all": false
-   }
+   "wide": null,
+   "phone": null
   },
   "moves": null,
   "route": 1,
-  "title": "Filing",
+  "title": "On stand",
   "places": [
    {
     "id": "fly",
@@ -45778,8 +45679,8 @@
    "callsign": "XAMPLE1",
    "from": "XEXA",
    "to": "XEXB",
-   "meta": "Example flight",
-   "clock": "10:00Z",
+   "meta": "Example flight, XTWN",
+   "clock": "10:01Z",
    "old": false
   },
   "net": {
@@ -45817,9 +45718,10 @@
    }
   },
   "lead": {
-   "word": true,
-   "wire": "dis.step",
-   "figure": "Filing",
+   "wire": "std.off",
+   "label": "Off blocks in",
+   "figure": "1",
+   "unit": "min",
    "more": {
     "press": "more.value",
     "open": false
@@ -45827,33 +45729,48 @@
   },
   "values": [
    {
-    "wire": "dis.dep",
-    "label": "Off blocks",
+    "wire": "std.pax",
+    "label": "On board",
+    "icon": "passengers",
+    "figure": "120",
+    "unit": "of 120",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.fuel",
+    "label": "Fuel",
+    "icon": "fuel-truck",
+    "figure": "6,490",
+    "unit": "kg",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.cargo",
+    "label": "Cargo",
+    "icon": "briefcase",
+    "figure": "100",
+    "unit": "%",
+    "more": {
+     "press": "more.value",
+     "open": false
+    }
+   },
+   {
+    "wire": "std.rwy",
+    "label": "Runway",
     "tag": {
-     "wire": "dis.dep",
+     "wire": "std.rwy",
      "text": "plan",
      "muted": false
     },
-    "figure": "10:03",
-    "unit": "Z",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
-   },
-   {
-    "wire": "dis.type",
-    "label": "Aircraft",
-    "figure": "XTWN",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
-   },
-   {
-    "wire": "dis.net",
-    "label": "Network",
-    "figure": "VATSIM",
+    "figure": "16",
+    "unit": "wind 10 kt from the right",
     "more": {
      "press": "more.value",
      "open": false
@@ -45861,17 +45778,20 @@
    }
   ],
   "buttons": [],
-  "stop": {
-   "press": "more.cancel",
-   "label": "Stop Dispatch",
-   "icon": "x",
-   "disabled": false
+  "atc": {
+   "wire": "txi.freq",
+   "label": "XEXA Tower",
+   "icon": "tower",
+   "figure": "120.500",
+   "more": {
+    "press": "more.value",
+    "open": false
+   }
   },
-  "atc": null,
-  "next": null,
-  "waits": {
-   "n": 1,
-   "words": "more for you"
+  "next": {
+   "figure": "121.300",
+   "icon": "atc-approach",
+   "text": "Approach, next"
   },
   "calls": false,
   "clear": null,
@@ -45886,74 +45806,169 @@
   ],
   "menu": [],
   "lists": {
-   "dis.step": {
-    "title": "Filing",
+   "std.off": {
+    "title": "On stand",
     "rows": [
      {
-      "wire": "dis.state",
-      "label": "Plan",
-      "text": "done"
-     },
-     {
-      "wire": "dis.state",
-      "label": "File",
-      "text": "your turn"
-     },
-     {
-      "wire": "dis.state",
-      "label": "Launch",
-      "text": "to come"
-     },
-     {
-      "wire": "dis.state",
-      "label": "Connect",
-      "text": "to come"
-     }
-    ]
-   },
-   "dis.dep": {
-    "title": "Off blocks",
-    "rows": [
-     {
-      "wire": "more.source",
+      "head": true,
       "label": "From the plan",
+      "wire": "more.planRead",
+      "text": "SimBrief, read 10:00Z"
+     },
+     {
+      "wire": "more.flightTime",
+      "label": "Air time",
+      "text": "35 min"
+     },
+     {
+      "wire": "more.cruise",
+      "label": "Cruise level",
+      "text": "FL250"
+     },
+     {
+      "wire": "more.fuel.block",
+      "label": "Block fuel",
+      "text": "6,500 kg"
+     },
+     {
+      "wire": "more.fuel.trip",
+      "label": "Trip fuel",
+      "text": "2,900 kg"
+     },
+     {
+      "wire": "more.fuel.landing",
+      "label": "Landing fuel",
+      "text": "3,400 kg"
+     },
+     {
+      "wire": "more.alternate",
+      "label": "Alternate",
+      "text": "XEXC"
+     },
+     {
+      "wire": "more.first",
+      "label": "First waypoint",
+      "text": "XAAAB"
+     },
+     {
+      "wire": "more.checks",
+      "label": "Checks",
+      "text": "3 of 4 match"
+     },
+     {
+      "head": true,
+      "label": "About this time"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "about": true
+     }
+    ],
+    "presses": [
+     {
+      "press": "dis.read",
+      "label": "Read plan again",
+      "icon": "refresh",
+      "args": {
+       "flight": "example"
+      },
+      "disabled": false
+     }
+    ],
+    "ofp": "#"
+   },
+   "std.pax": {
+    "title": "On board",
+    "rows": [
+     {
+      "wire": "std.pax",
+      "label": "State",
+      "text": "Done"
+     }
+    ]
+   },
+   "std.fuel": {
+    "title": "Fuel",
+    "rows": [
+     {
+      "wire": "std.fuel",
+      "label": "State",
+      "text": "Done"
+     },
+     {
+      "wire": "std.fuel",
+      "label": "On the plan",
+      "text": "6,500 kg",
+      "tag": "plan"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "The sim's fuel, which rose with the refuelling."
+     }
+    ]
+   },
+   "std.cargo": {
+    "title": "Cargo",
+    "rows": [
+     {
+      "wire": "std.cargo",
+      "label": "State",
+      "text": "Done"
+     },
+     {
+      "wire": "more.method",
+      "label": "How it is measured",
+      "text": "A percentage: nothing gives the weight."
+     }
+    ]
+   },
+   "std.rwy": {
+    "title": "Runway",
+    "rows": [
+     {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "The ATIS names none"
+     },
+     {
+      "wire": "more.wind.nose",
+      "label": "Wind on the runway",
+      "text": "10 kt from the right"
+     },
+     {
+      "wire": "more.source",
+      "label": "Runway read from",
       "text": "SimBrief, read 10:00Z",
-      "source": true
+      "source": true,
+      "tag": "plan"
      },
      {
-      "wire": "dis.dep",
-      "label": "Before the plan",
-      "text": "11:00Z, your choice on Fly"
+      "wire": "more.method",
+      "label": "How the runway is read",
+      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    },
-   "dis.type": {
-    "title": "Aircraft",
+   "txi.freq": {
+    "title": "ATC",
     "rows": [
      {
-      "wire": "more.registration",
-      "label": "Registration",
-      "text": "X-EXMP"
+      "wire": "txi.freq",
+      "label": "XEXA Tower",
+      "text": "120.500"
+     },
+     {
+      "wire": "txi.freq",
+      "label": "XEXA Approach",
+      "text": "121.300"
      },
      {
       "wire": "more.source",
       "label": "Read from",
-      "text": "Your choice on Fly"
-     }
-    ]
-   },
-   "dis.net": {
-    "title": "Network",
-    "rows": [
-     {
-      "wire": "dis.facts",
-      "label": "Flight plan",
-      "text": "Filed"
-     },
-     {
-      "wire": "more.source",
-      "label": "Read from",
-      "text": "Your choice on Fly"
+      "text": "VATSIM, just now"
      }
     ]
    }
@@ -45965,7 +45980,7 @@
      {
       "wire": "line.stop.more",
       "label": "Now",
-      "text": "to come"
+      "text": "here"
      },
      {
       "wire": "line.stop.more",
@@ -46012,6 +46027,11 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:20Z"
+     },
+     {
+      "wire": "air.toc",
+      "label": "Distance",
+      "text": "63 NM"
      }
     ]
    },
@@ -46022,6 +46042,11 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:28Z"
+     },
+     {
+      "wire": "air.tod",
+      "label": "Distance",
+      "text": "121 NM"
      }
     ]
    },
@@ -46032,6 +46057,11 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Distance",
+      "text": "198 NM"
      }
     ]
    },
@@ -46112,7 +46142,7 @@
      {
       "wire": "more.checks",
       "label": "Checks",
-      "text": "2 of 4 match"
+      "text": "3 of 4 match"
      }
     ],
     "presses": [
@@ -46166,15 +46196,15 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "to come"
+      "text": "done"
      },
      {
-      "wire": "dis.apps.sim",
+      "wire": "dis.apps.row",
       "label": "MSFS 2024",
-      "text": "Still loading",
+      "text": "Running",
       "app": {
        "icon": "msfs2024",
-       "state": "dim"
+       "state": "lit"
       }
      },
      {
@@ -46221,11 +46251,6 @@
        "icon": "simbrief",
        "state": "lit"
       }
-     },
-     {
-      "wire": "dis.facts",
-      "label": "Next",
-      "text": "Your apps start."
      }
     ]
    },
@@ -46235,7 +46260,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "to come"
+      "text": "at work"
      },
      {
       "wire": "dis.conn",
@@ -46279,7 +46304,7 @@
      "label": "Launch",
      "note": null,
      "time": null,
-     "state": "ahead",
+     "state": "done",
      "above": false
     },
     {
@@ -46289,7 +46314,7 @@
      "label": "Connect",
      "note": "vPilot",
      "time": null,
-     "state": "ahead",
+     "state": "working",
      "above": false
     },
     {
@@ -46300,7 +46325,7 @@
      "above": false,
      "note": null,
      "time": null,
-     "state": "ahead"
+     "state": "at"
     },
     {
      "id": "off",
@@ -46309,7 +46334,7 @@
      "label": "Off blocks",
      "above": false,
      "note": null,
-     "time": null,
+     "time": "10:03Z",
      "state": "ahead"
     },
     {
@@ -46437,19 +46462,19 @@
    "stretches": [
     {
      "from": -10,
-     "to": -6,
+     "to": -1,
      "kind": "flown",
      "label": null
     },
     {
-     "from": -6,
+     "from": -1,
      "to": 15.5,
      "kind": "aheadUnknown",
      "label": null
     }
    ],
    "aircraft": {
-    "at": -6,
+    "at": -1,
     "placed": true,
     "pitch": 0,
     "type": "XTWN",
@@ -46457,8 +46482,8 @@
     "dim": false
    },
    "camera": {
-    "from": -9.6,
-    "to": -1.6,
+    "from": -7.2,
+    "to": -0.09999999999999998,
     "rise": 0.75
    },
    "words": {
@@ -46480,58 +46505,10 @@
     "likely": "likely"
    }
   },
-  "label": "The flight from XEXA to XEXB as one line",
+  "label": "The flight from XEXA to XEXB as one line, 198 NM to go",
   "list": [
-   "The aircraft is between File and Launch"
+   "The aircraft is here: Parked"
   ],
-  "notes": {
-   "wide": [
-    {
-     "text": "Tour at XEXA, VATSIM required",
-     "when": "1 Jan to 31 Jan",
-     "links": [
-      {
-       "press": "evt.site",
-       "text": "Open its page",
-       "name": "Open its page: Example Summer Tour"
-      }
-     ]
-    },
-    {
-     "text": "Event at XEXB",
-     "when": "10:00 to 13:00Z",
-     "links": [
-      {
-       "press": "evt.site",
-       "text": "Open its page",
-       "name": "Open its page: Example Morning"
-      }
-     ]
-    }
-   ],
-   "phone": [
-    {
-     "text": "Tour, Example Summer Tour, VATSIM required, 1 Jan to 31 Jan",
-     "links": [
-      {
-       "press": "evt.site",
-       "text": "Open its page",
-       "name": "Open its page: Example Summer Tour"
-      }
-     ]
-    },
-    {
-     "text": "Event at XEXB, Example Morning, 10:00 to 13:00Z",
-     "links": [
-      {
-       "press": "evt.site",
-       "text": "Open its page",
-       "name": "Open its page: Example Morning"
-      }
-     ]
-    }
-   ]
-  },
   "around": {
    "time": "35 min",
    "sky": {
@@ -46589,8 +46566,8 @@
     {
      "end": "from",
      "icao": "XEXA",
-     "word": "light rain",
-     "icon": "weather-rain",
+     "word": null,
+     "icon": null,
      "age": null,
      "none": null,
      "forecast": null,
@@ -46599,10 +46576,10 @@
        "key": "dep.wind",
        "wire": "foot.wind",
        "label": "Wind",
-       "text": "250° 8 kt, crosswind 8",
+       "text": "252° 10 kt",
        "wind": {
-        "toDeg": 70,
-        "kt": 8,
+        "toDeg": 72,
+        "kt": 10,
         "gustKt": null
        }
       },
@@ -46618,64 +46595,36 @@
        "wire": "foot.cloud",
        "icon": "cloud",
        "label": "Cloud",
-       "text": "2,500 ft"
-      },
-      {
-       "key": "dep.runway",
-       "wire": "foot.rwy",
-       "icon": "runway",
-       "label": "Runway",
-       "text": "16, ILS"
+       "text": null
       },
       {
        "key": "dep.qnh",
        "wire": "foot.qnh",
        "icon": "gauge",
        "text": "QNH 1012"
-      },
-      {
-       "key": "dep.atis",
-       "wire": "foot.atis",
-       "icon": "radio",
-       "text": "ATIS C"
       }
      ],
-     "sent": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
+     "sent": null,
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "few",
-        "baseFt": 1200
-       },
-       {
-        "cover": "broken",
-        "baseFt": 2500
-       }
-      ],
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXA",
       "rows": [
        {
         "wire": "wx.source",
         "label": "Weather read from",
-        "text": "ATIS C"
+        "text": "the sim, at your aircraft"
        },
        {
         "wire": "wx.source",
-        "label": "Report of",
-        "text": "09:50Z, 10 min ago"
+        "label": "Read",
+        "text": "10:01Z, just now"
        },
        {
         "wire": "wx.brief",
         "label": "Departure",
-        "text": "Light wind, light rain, good visibility."
+        "text": "Light wind, good visibility."
        },
        {
         "wire": "wx.brief",
@@ -46705,44 +46654,29 @@
        {
         "wire": "foot.wind",
         "label": "Wind",
-        "text": "Wind from the west, 250°, 8 kt"
+        "text": "Wind from the west, 252°, 10 kt"
        },
        {
         "wire": "foot.vis",
         "label": "Visibility",
-        "text": "More than 10 km in light rain"
-       },
-       {
-        "wire": "foot.cloud",
-        "label": "Cloud",
-        "text": "Few clouds at 1,200 ft, broken cloud at 2,500"
+        "text": "More than 10 km"
        },
        {
         "wire": "foot.temp",
         "label": "Temperature",
-        "text": "7 °C, dew point 4 °C"
-       },
-       {
-        "wire": "foot.rwy",
-        "label": "Approach",
-        "text": "ILS approach. Transition level 70"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "8 kt from the right"
+        "text": "3 °C"
        }
       ],
       "ofp": "#"
      },
      "times": {
       "local": {
-       "time": "08:00",
+       "time": "08:01",
        "word": "local"
       },
-      "zulu": "10:00Z",
+      "zulu": "10:01Z",
       "note": "now",
-      "said": "Local 08:00, 10:00 UTC, now"
+      "said": "Local 08:01, 10:01 UTC, now"
      },
      "first": true,
      "city": "bright",
@@ -46752,126 +46686,32 @@
     {
      "end": "to",
      "icao": "XEXB",
-     "word": "light rain showers",
-     "icon": "weather-rain",
+     "word": null,
+     "icon": null,
      "age": null,
-     "none": null,
-     "forecast": "then thunderstorms",
+     "none": "No weather report",
+     "forecast": null,
      "cells": [
-      {
-       "key": "arr.wind",
-       "wire": "foot.wind",
-       "label": "Wind",
-       "text": "220° 12 kt, gusts 22, crosswind 10",
-       "wind": {
-        "toDeg": 40,
-        "kt": 12,
-        "gustKt": 22
-       }
-      },
-      {
-       "key": "arr.visibility",
-       "wire": "foot.vis",
-       "icon": "eye",
-       "label": "Visibility",
-       "text": "over 10 km"
-      },
-      {
-       "key": "arr.cloud",
-       "wire": "foot.cloud",
-       "icon": "cloud",
-       "label": "Cloud",
-       "text": "3,000 ft",
-       "muted": "CB",
-       "then": "then 1,400"
-      },
       {
        "key": "arr.runway",
        "wire": "foot.rwy",
        "icon": "runway",
        "label": "Runway",
-       "text": "34, ILS"
-      },
-      {
-       "key": "arr.qnh",
-       "wire": "foot.qnh",
-       "icon": "gauge",
-       "text": "QNH 1012"
-      },
-      {
-       "key": "arr.atis",
-       "wire": "foot.atis",
-       "icon": "radio",
-       "text": "ATIS K"
+       "text": "34",
+       "muted": "plan"
       }
      ],
-     "sent": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+     "sent": "XEXB INFORMATION L.",
      "sentAs": "ATIS",
      "differs": null,
-     "picture": {
-      "clouds": [
-       {
-        "cover": "scattered",
-        "baseFt": 1800
-       },
-       {
-        "cover": "broken",
-        "baseFt": 3000
-       }
-      ],
-      "storm": true,
-      "precip": {
-       "kind": "rain",
-       "strength": "light"
-      }
-     },
+     "picture": {},
      "list": {
       "title": "XEXB",
       "rows": [
        {
-        "wire": "wx.source",
-        "label": "Weather read from",
-        "text": "ATIS K"
-       },
-       {
-        "wire": "wx.source",
-        "label": "Report of",
-        "text": "09:50Z, 10 min ago"
-       },
-       {
-        "wire": "foot.then",
-        "label": "At landing",
-        "text": "Thunderstorms at times"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Wind",
-        "text": "Wind from the south-west, 220°, 12 kt, gusts 22"
-       },
-       {
-        "wire": "foot.vis",
-        "label": "Visibility",
-        "text": "More than 10 km in light rain showers"
-       },
-       {
-        "wire": "foot.cloud",
-        "label": "Cloud",
-        "text": "Scattered clouds with cumulonimbus at 1,800 ft, broken cloud at 3,000"
-       },
-       {
-        "wire": "foot.temp",
-        "label": "Temperature",
-        "text": "7 °C, dew point 4 °C"
-       },
-       {
-        "wire": "foot.rwy",
-        "label": "Approach",
-        "text": "ILS approach"
-       },
-       {
-        "wire": "foot.wind",
-        "label": "Crosswind",
-        "text": "10 kt from the left, gusts 19"
+        "wire": "more.why",
+        "label": "No weather report",
+        "text": "Its ATIS gives no weather. Active Sky's file is not read yet."
        }
       ]
      },

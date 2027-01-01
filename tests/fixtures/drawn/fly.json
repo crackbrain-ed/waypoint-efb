@@ -97,6 +97,7 @@
   "dis.connectAnyway",
   "dis.copy",
   "dis.done",
+  "dis.fileAgain",
   "dis.filingOpen",
   "dis.filingRead",
   "dis.later",
@@ -109,6 +110,7 @@
   "dis.useAirports",
   "dis.usePlan",
   "dis.values",
+  "dis.withoutFiling",
   "fly.openTracker",
   "head.time",
   "line.whole",
@@ -142,8 +144,8 @@
   "": []
  },
  "scenes": {
-  "pc": 733,
-  "device": 798,
+  "pc": 755,
+  "device": 820,
   "book": 0
  }
 }
