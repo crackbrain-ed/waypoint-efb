@@ -178,9 +178,9 @@ public sealed partial class WordsTests
         [.. File.ReadLines(Path.Combine(Root, "design-system", "line", "wording.md")).SkipWhile(l => !l.StartsWith(head)).Skip(2).TakeWhile(l => l.StartsWith('|'))
             .Select(l => l.Split('|')[1..^1].Select(c => c.Trim().Trim('`')).ToArray())];
 
-    /// <summary>The first table of section 5; each phrase is looked for whole, in every spelling of "can't" and "could not".</summary>
+    /// <summary>The first table of section 5; each phrase is looked for whole, in every spelling of "can't" and "could not", a button (with a capital) as it is written.</summary>
     private static readonly (string Phrase, Regex Finds)[] Never = [.. Table("| Say | Never |").SelectMany(r => r[1].Split(", ")).Select(p => (p, new Regex(
-        $"{(char.IsLetter(p[0]) ? "\\b" : "")}{Regex.Escape(p).Replace("can't", "(can('|’)?t|can ?not)").Replace("could\\ not", "could( not|n('|’)t)")}{(char.IsLetter(p[^1]) ? "\\b" : "")}", RegexOptions.IgnoreCase)))];
+        $"{(char.IsLetter(p[0]) ? "\\b" : "")}{Regex.Escape(p).Replace("can't", "(can('|’)?t|can ?not)").Replace("could\\ not", "could( not|n('|’)t)")}{(char.IsLetter(p[^1]) ? "\\b" : "")}", char.IsUpper(p[0]) ? RegexOptions.None : RegexOptions.IgnoreCase)))];
 
     /// <summary>An honest text that has such a phrase in it.</summary>
     private static readonly (string? File, string Text, string Why)[] Honest =
@@ -293,6 +293,8 @@ public sealed partial class WordsTests
     [InlineData("Say(\"wayPoint can’t tell if it runs.\");", "\"can't tell\": wayPoint can’t tell if it runs.")]
     [InlineData("Say(\"It couldn’t be read.\");", "\"could not be read\": It couldn’t be read.")]
     [InlineData("Say($\"{name} is ready. Click {(late ? \"it\" : \"here\")}.\");", "\"click\": Click {}.")]
+    [InlineData("Say(\"Nothing was switched: press Read again.\");", "\"Read again\": press Read again.")]
+    [InlineData("Say(\"Your airlines were read again.\");", null)]
     [InlineData("Say(\"one two three four five six seven \" + \"eight nine ten eleven twelve thirteen fourteen fifteen.\");", "over 14 words: one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen.")]
     [InlineData("Say(\"one two three four five six seven \" + \"eight nine ten eleven twelve thirteen fourteen.\");", null)]
     [InlineData("Say(\"one two three four five six seven \" + n + \" eight nine ten eleven twelve thirteen fourteen.\");", "over 14 words: one two three four five six seven {} eight nine ten eleven twelve thirteen fourteen.")]

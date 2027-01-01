@@ -6,7 +6,7 @@ import { LockContext } from '../../lockContext.ts';
 import {
   appsOf, askedOf, booksIn, bookSays, follows, lastSays, proofOf, pinWrong, questionsOf, savedIn, savedNow, stopsOf, ticksOf, turned, usedWith, waysIn, waysOf, waysSay, whereOf, wrongIn, type FieldId, type Question,
 } from '../../stage/first.ts';
-import { READ_AGAIN, UNANSWERED } from '../../phrases.ts';
+import { CHECK_AGAIN, UNANSWERED } from '../../phrases.ts';
 import type { Insights, SetupView } from '../../state.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -186,7 +186,7 @@ export default function FirstStart(props: PageProps) {
     end(true);
   };
 
-  const works = [SAVE, LEAVE, BOOK, PIN].some((key) => busy.has(key)), again = (what: 'setup' | 'plugins', press: 'set.read' | 'plg.read') => <Button kind="quiet" press={press} onPress={() => held.read(what)}>{READ_AGAIN}</Button>;
+  const works = [SAVE, LEAVE, BOOK, PIN].some((key) => busy.has(key)), again = (what: 'setup' | 'plugins', press: 'set.read' | 'plg.read') => <Button kind="quiet" press={press} onPress={() => held.read(what)}>{CHECK_AGAIN}</Button>;
   const list = view && catalogue && at === 'apps' ? appsOf({ s: told, view, catalogue, lost, place, tablet: __TABLET__, open: apps.where }) : [];
   const asked = view && askedOf(at, view, { apps: list.length, list: catalogue ? 'read' : problem.plugins || lost ? 'failed' : 'reading', looking: apps.looking, pinSet, here });
   const texts = (lines: readonly string[]) => lines.map((text) => <p className="wl-page-first__text" key={text}>{text}</p>);

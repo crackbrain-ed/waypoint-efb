@@ -6,7 +6,7 @@
   { "says": "Jumpseat in {airline}", "reads": "Jumpseat in vAMSYS" },
   { "says": "Read where {airline} has you", "reads": "Read where vAMSYS has you" },
   "You are at {airport}",
-  { "says": "Read {airline} again", "reads": "Read vAMSYS again" },
+  { "says": "Check {airline} again", "reads": "Check vAMSYS again" },
   "Another airport",
   "Jumpseat to {airport}",
   "Jumpseat",

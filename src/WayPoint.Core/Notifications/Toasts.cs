@@ -92,6 +92,8 @@ public abstract record ToastPress
 public sealed class ToastRules
 {
     public const int TitleLength = 40, BodyLength = 90;
+    /// <summary>A card in the sim has no buttons, so there it says where that Stop is.</summary>
+    internal const string PressStop = "Press Stop";
     private const string NotRecorded = "not recorded", GoesOn = "wayPoint goes on after that.";
 
     private readonly HashSet<string> _told = [];
@@ -240,7 +242,7 @@ public sealed class ToastRules
                 var who = callsign ?? "Your flight";
                 yield return new($"countdown-{flight.Id}-{ask.Id}-{count.Round}", ToastKind.Countdown,
                     Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} in {count.SecondsLeft} s", TitleLength),
-                    Clip($"{who} {(connect ? "goes on" : "leaves")} {count.Names.Network} unless you stop it.", BodyLength),
+                    Clip(connect ? $"{who} goes on {count.Names.Network} unless you stop it." : $"wayPoint disconnects you from {count.Names.Network}. {PressStop} to stay online.", BodyLength),
                     [new("Stop", ToastPress.StopAction(flight.Id, count.Round)), new("Open wayPoint", ToastPress.OpenAction)])
                     { CardTitle = Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} shortly", TitleLength) };
             }

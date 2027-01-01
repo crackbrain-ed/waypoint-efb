@@ -9,7 +9,7 @@ import {
   callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
   type Fields,
 } from '../startFields.ts';
-import { noticesCount, READ_AGAIN, SITE_UNREAD, UNANSWERED } from '../phrases.ts';
+import { noticesCount, CHECK_AGAIN, SITE_UNREAD, UNANSWERED } from '../phrases.ts';
 import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
 import { flyLines } from '../tips.ts';
 import { withRole, type Role } from '../tools.ts';
@@ -189,7 +189,7 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
     };
   });
   // Why the last reading brought nothing stands under the boxes, with its press.
-  const may = flightsReadable(s, f), again = { press: 'fly.lists.read', name: 'Read the flights again', text: [endedOf(f) ? null : f.waits.flights, reads(view?.readAt, live.now(s))].filter(Boolean).join(' ') || undefined, link: may && !shown ? READ_AGAIN : undefined }, reading = f.at === 'reading', said = unreadOf(f);
+  const may = flightsReadable(s, f), again = { press: 'fly.lists.read', name: 'Check the flights again', text: [endedOf(f) ? null : f.waits.flights, reads(view?.readAt, live.now(s))].filter(Boolean).join(' ') || undefined, link: may && !shown ? CHECK_AGAIN : undefined }, reading = f.at === 'reading', said = unreadOf(f);
   const ways = [...chips.map(([id, text]) => ({ id, text, on: id === lead?.[0], press: 'fly.events.first' })), ...(f.eventAirport ? [{ id: 'airport', text: `Only ${f.eventAirport}`, name: `To and from ${f.eventAirport}. Show all`, on: true, press: 'fly.lists.all' }] : [])];
   return {
     ...(ways.length > 0 && { first: { label: 'First', ways } }), id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
@@ -197,7 +197,7 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
     ...(listRead(f) && { explain: `The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}.${view?.cut ? ' The list is longer than wayPoint keeps.' : ''}` }),
     empty: listRead(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading },
     // That it reads is said under the boxes, with the way to its window.
-    ...(!listRead(f) && !reading && may && !shown && { failed: { text: said, again: READ_AGAIN, press: 'fly.lists.read' } }),
+    ...(!listRead(f) && !reading && may && !shown && { failed: { text: said, again: CHECK_AGAIN, press: 'fly.lists.read' } }),
   };
 }
 /** That none of the flights has the airport of an event; null while one has, or no airport was pressed. */
@@ -243,7 +243,7 @@ function craftBox({ s, fly: f }: FormTold): FormBox {
     const read = f.fleet?.at === 'ready', refused = f.fleetRefused || (!read && f.row) ? noFleetOf(f) : null;
     return {
       ...base, press: 'fly.pick.craft', value, options, explain: f.row ? [`The aircraft ${rowAirline(f.row, f.identity)} allows on ${f.row.callsign ?? 'this flight'}.`, why].filter(Boolean).join(' ') : 'They come with the flight.', empty: refused ?? (f.row ? 'The list holds no aircraft.' : 'Choose the flight first.'),
-      ...(f.fleetReads ? { loading: true as const } : refused !== null && readable(s, f) && { failed: { text: refused, again: READ_AGAIN, press: 'fly.lists.aircraft' } }),
+      ...(f.fleetReads ? { loading: true as const } : refused !== null && readable(s, f) && { failed: { text: refused, again: CHECK_AGAIN, press: 'fly.lists.aircraft' } }),
     };
   }
   if (f.byPlan) return { ...base, press: 'fly.pick.craft', value, options: [], disabled: true };
@@ -346,7 +346,7 @@ function profBox({ s, fly: f }: FormTold): FormBox {
       { id: 'default', text: 'Default', second: f.type ? `for ${f.type}` : undefined }, ...(view?.listed ?? []).map((p) => ({ id: p.id, text: p.name, group: say('From {planner}') })), ...(view?.saved ?? []).map((p) => ({ id: p.id, text: p.name, group: 'Saved by you' })),
     ],
     ...((view?.listed.length ?? 0) + (view?.saved.length ?? 0) > 7 && { search: 'Profile' }), explain: tip(s, 'Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.'), ...((reading || rereading) && { loading: true as const }),
-    ...(view && (again || said || view.readAt) && { again: { text: said ?? reads(view.readAt, live.now(s)), link: again && !wait ? READ_AGAIN : undefined, press: 'fly.profiles.read', name: `Read again: ${label}` } }),
+    ...(view && (again || said || view.readAt) && { again: { text: said ?? reads(view.readAt, live.now(s)), link: again && !wait ? CHECK_AGAIN : undefined, press: 'fly.profiles.read', name: `Check again: ${label}` } }),
   };
 }
 
@@ -388,7 +388,7 @@ function linesOf({ s, fly: f }: FormTold, lead: BeforeCase | null, listed: boole
   const lines: FormLine[] = [], look = f.offer?.planLook, plan = f.madePlan, ended = f.airline && listRead(f) ? endedOf(f) : null;
   if (f.signedOut && f.signedOut !== SITE.airline) lines.push({ key: 'signedOut', text: say(f.signedOut === SITE.network ? "You're signed out of {network}." : "You're signed out of {planner}."), tone: 'caution', links: [{ press: 'fly.signIn', text: 'Sign in' }] });
   if (f.airline && f.at === 'reading' && !f.silent) lines.push({ key: 'reading', text: say('Reading your flights in {airline}'), work: true, links: [{ press: 'fly.lists.show', text: 'Show the window' }] });
-  if (ended) lines.push({ key: 'ended', text: listed ? `${ended} These are the flights from before.` : ended, tone: 'caution', links: !readsUnder(s, f, read) ? [] : [{ press: 'fly.lists.read', text: READ_AGAIN }] });
+  if (ended) lines.push({ key: 'ended', text: listed ? `${ended} These are the flights from before.` : ended, tone: 'caution', links: !readsUnder(s, f, read) ? [] : [{ press: 'fly.lists.read', text: CHECK_AGAIN }] });
   if (f.kind === 'planned') {
     const again = f.waits.plan || look?.state === 'checking' || f.lacks === 'planner' ? [] : [{ press: 'fly.checkPlan', text: 'Look for my plan' }];
     if (look?.state === 'checking') lines.push({ key: 'plan', text: say('Reading your plan from {planner}'), work: true, links: [] });

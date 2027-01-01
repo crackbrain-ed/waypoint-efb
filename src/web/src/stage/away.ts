@@ -6,7 +6,7 @@ import { durationText, formatNumber, formatTime, inAbout } from '../wire/format.
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { StepState } from './activity.ts';
-import { fresh } from './atc.ts';
+import { fresh, stationHere, stationNamed } from './atc.ts';
 import type { StageButton, StageButtons } from './buttons.ts';
 import type { StageAsk } from './dispatch.ts';
 import { otherConnection } from './dropped.ts';
@@ -61,12 +61,13 @@ const turn = (icon: string, text: string, second?: string): Says => ({ tone: 'tu
 const caution = (icon: string, text: string, second?: string): Says => ({ tone: 'caution', icon, text, ...(second && { second }) });
 const both = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
-/** A station by its name where the core has one. */
-const nameOf = (s: Snapshot, callsign: string): string => live.atcHere(s)?.find((x) => x.callsign === callsign)?.name ?? callsign;
-const nameHere = ({ s, away: { here } }: Case): string | null => (here ? nameOf(s, here.callsign) : null);
+const nameHere = ({ s }: Case): string | null => stationHere(s);
 const airline = (s: Snapshot): string | null => (isAirline(live.start(s)?.scenario) ? say('Your airline may not count time off {network}.') : null);
 const before = ({ away }: Case) => (away.seenFiled ? 'The filed plan read' : away.unasked ? 'Before the connection ended it read' : 'When you left it read');
 
+/** After so many minutes away the network may have let go of the plan. */
+const LONG = 15;
+const long = ({ s, away: a }: Case) => Date.parse(live.now(s)) - Date.parse(a.since) >= LONG * 60000;
 /** Under so many minutes the pilot is called back. */
 const SOON = 3;
 /** By when the pilot is needed, in the core's own time. Null where nothing may be counted down. */
@@ -143,7 +144,7 @@ export const awayRows: Record<AwayStep, Row> = {
   connectByHand: {
     says: ({ away: a }) => turn('hand', say('Connect in {client}.'), a.line ?? 'wayPoint goes on once you are connected.'), values: 'away', link: stop, copies: true, at: ['connect', 'turn'],
   },
-  lookingForPlan: { says: () => work('Looking for your flight plan.'), values: 'own', filled: mine, link: carryOnMine, at: ['plan', 'work'] },
+  lookingForPlan: { says: (c) => work('Looking for your flight plan.', c.away.ifGone === 'files' && long(c) ? 'If it is gone, wayPoint files it again in a moment.' : undefined), values: 'own', filled: mine, link: carryOnMine, at: ['plan', 'work'] },
   planUnread: { says: () => caution('unknown', "wayPoint doesn't know if your flight plan is attached.", say('No connection to {network}. wayPoint keeps looking.')), values: 'own', filled: mine, link: carryOn, at: ['plan', 'unknown'] },
   planWaits: { says: () => caution('pending', 'Your flight plan is filed, not attached yet.', 'wayPoint keeps looking.'), values: 'own', filled: mine, link: carryOn, at: ['plan', 'work'] },
   planChanged: {
@@ -282,7 +283,7 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
     sentence: { ...said, icon }, atc: !!r.atc && !(r.call && a.here), values: (own) => valuesOf(c, page, r, own, here),
     buttons: { filled: named(r.filled?.(c)), quiet: named(r.quiet?.(c)), link: named(r.link?.(c)) },
     rows: [
-      ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'No ATC online' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
+      ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'No ATC online' : online.map((x) => `${stationNamed(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
       ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('distance not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "wayPoint doesn't know since when. It was not watching." : `since ${formatTime(a.since)}`)] : []),
       ...(air ? [row('away.step', 'Your airline', say('It may not count time off {network}.'))] : []),
     ],
@@ -293,8 +294,8 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
   };
 }
 
-/** Where on the line the pilot has to be back. Already needed, not known, or off by the pilot's own choice: no mark. */
+/** Where on the line the pilot has to be back. Already needed, not known, a connection that ended, or off by the pilot's own choice: no mark. */
 export function awayMark(s: Snapshot, page: Page, here: number): LineAway | null {
   const back = live.awayBackBy(s), by = need(s, page), place = milesAhead(s, here);
-  return back && by && place && !by.already && live.awayStep(s) && !live.away(s)?.quiet ? { at: place(back.nm), label: 'be back here', soon: by.minutes < SOON } : null;
+  return back && by && place && !by.already && live.awayStep(s) && !live.away(s)?.quiet && !live.away(s)?.unasked ? { at: place(back.nm), label: 'be back here', soon: by.minutes < SOON } : null;
 }

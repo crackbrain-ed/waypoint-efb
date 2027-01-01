@@ -189,5 +189,5 @@ export function countdownOf(s: Snapshot, lost: boolean): Countdown | null {
     (flight, round) => { stop = { press: 'deb.leave', args: { flight, round } }; }, (flight, round) => { stop = { press: 'dis.stop', args: { flight, round } }; });
   // The banner's own press only says here which one it is.
   shown?.action?.run();
-  return shown?.action && stop ? { text: `${shown.title}${shown.count ?? ''}`, second: shown.body || undefined, label: shown.action.label, ...(stop as Pick<Countdown, 'press' | 'args'>) } : null;
+  return shown?.action && stop ? { text: `${say(shown.title)}${shown.count ?? ''}`, second: shown.body || undefined, label: shown.action.label, ...(stop as Pick<Countdown, 'press' | 'args'>) } : null;
 }

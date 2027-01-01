@@ -24071,11 +24071,7 @@
      "label": "Wind at the top of descent, plan: tailwind 18 kt"
     }
    ],
-   "away": {
-    "at": 9.2,
-    "label": "be back here",
-    "soon": false
-   },
+   "away": null,
    "stretches": [
     {
      "from": -1,
@@ -24146,7 +24142,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "Offline between Top of climb and Top of descent",
    "No ATC online between Top of climb and Landing",
-   "Be back between Top of descent and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
    "Wind at the aircraft: tailwind 30 kt",

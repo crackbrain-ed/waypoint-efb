@@ -6,7 +6,7 @@ import type { Debrief, Snapshot } from '../../state.ts';
 import { storedFlight } from '../../storedFlight.ts';
 import { isOnline } from '../../viewModel.ts';
 import { formatNumber, formatTime } from '../../wire/format.ts';
-import { READ_AGAIN } from '../../phrases.ts';
+import { CHECK_AGAIN } from '../../phrases.ts';
 import { say } from '../../wire/names.ts';
 import { live } from '../../wire/select.ts';
 import type { ActivityId } from '../../wire/rows.ts';
@@ -140,7 +140,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const trackers = !asking && !counts && (report?.state === 'turn' || report?.state === 'stopped' || report?.state === 'failed');
   // While something is left for the pilot, Done is not the button that stands out.
   const waits = left.find((x) => !x.stop && x.state !== 'done' && x.sentence && !(asking && x === report)), yours = !!waits && waits.state !== 'work';
-  const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief was not read.", second: unread } : null, again = press('deb.again', READ_AGAIN, 'refresh');
+  const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief was not read.", second: unread } : null, again = press('deb.again', CHECK_AGAIN, 'refresh');
   const notOff = (b: StageButton | null) => (warns && b?.press === 'end.disconnect' ? null : b);
   // Alone, the warning has the place of the question at the end: its time is short, and nothing else may be pressed in its stead.
   const ending: EndNote | null = end ? { ...end, quiet: notOff(end.quiet), ways: [...end.ways.filter(notOff), ...(end.folded ? [on] : [])] }

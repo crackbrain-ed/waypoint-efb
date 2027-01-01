@@ -7,7 +7,7 @@ import type { ActivityId } from '../../wire/rows.ts';
 import { live } from '../../wire/select.ts';
 import { callsignOf } from '../../flightPage.ts';
 import type { ActivityMap, Step, StepState } from '../activity.ts';
-import { askRows, askSays, lookOf, type AskCase, type AskPress } from '../asks.ts';
+import { askRows, askSays, disconnectsIn, lookOf, type AskCase, type AskPress } from '../asks.ts';
 import type { StageButton } from '../buttons.ts';
 import type { StageSentence } from '../sentence.ts';
 import { stepOfAsk, TURN } from '../stepNote.ts';
@@ -79,7 +79,7 @@ export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | nul
   const { state, sentence, ask } = askedOf(s, lost, open, maps[act], "I've disconnected"), flight = live.flightId(s)!;
   if (open.countdown && !lost) {
     return {
-      act, state: 'work', sentence: counted(name, open.countdown.secondsLeft), steps: steps([name, 'work'], [off, 'toCome']), ask,
+      act, state: 'work', sentence: { tone: 'working', icon: 'timer', ...disconnectsIn(open.countdown.secondsLeft) }, steps: steps([name, 'work'], [off, 'toCome']), ask,
       stop: { press: 'dis.stop', label: 'Stop', name: 'Stop: disconnecting', icon: 'stopped', args: { flight, round: open.countdown.round }, disabled: false },
     };
   }

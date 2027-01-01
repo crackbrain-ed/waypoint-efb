@@ -28,6 +28,10 @@ export const stationSign: Record<StationKind, string> = { delivery: 'clipboard',
 
 /** What is told of who is online is of now: the core itself says when its reading is too old. */
 export const fresh = (s: Snapshot): boolean => ['online', 'notConnected'].includes(live.online(s)!);
+/** A station by its name where the core has one. */
+export const stationNamed = (s: Snapshot, callsign: string): string => live.atcHere(s)?.find((x) => x.callsign === callsign)?.name ?? callsign;
+/** In a time away: who is online where the aircraft is. */
+export const stationHere = (s: Snapshot): string | null => { const here = live.away(s)?.here; return here ? stationNamed(s, here.callsign) : null; };
 /** Nobody seen is only said where nothing is in doubt: a station near the aircraft that can't be placed may be the one here. */
 export const nobodyMissed = (s: Snapshot, page: Page): boolean => !page.lost && fresh(s) && !live.atcUnplaced(s)?.length;
 const flownOnline = (s: Snapshot): boolean => { const on = live.flownOn(s)?.value; return !!on && on !== 'offline'; };

@@ -11,7 +11,7 @@ import { wholeCatalogue } from '../testing/plugins.ts';
 
 /** What each press says. */
 const pressWords = {
-  connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window', notices: 'Open the NOTAMs',
+  connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Check again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window', notices: 'Open the NOTAMs',
 };
 import { learn } from '../tools.ts';
 import { eventNotes, eventsPage, flightNow, footEvents, goesTo, linkOf, linkWords, whenOf, type EventsTold } from './events.ts';
@@ -28,7 +28,7 @@ const states = Object.keys(eventsStates) as EventsAt[];
 test("E13.5: every state of the airline's reading has today's sentence and presses, whatever stands around it", () => {
   let walked = 0;
   for (const at of states) for (const readAt of [null, READ]) for (const some of [true, false]) for (const flightOpen of [false, true]) for (const signedIn of [true, false]) for (const [connected, reads] of [[true, true], [true, false], [false, false]] as const)
-    for (const refused of [null, 'It said no.']) for (const waits of [null, 'Read again at 09:58Z.']) for (const name of ['Example Air', null]) for (const off of [null, 'Its plugin does not work.']) {
+    for (const refused of [null, 'It said no.']) for (const waits of [null, 'Check again at 09:58Z.']) for (const name of ['Example Air', null]) for (const off of [null, 'Its plugin does not work.']) {
       // What was read once is never "not read yet".
       if ((off && at !== 'notInUse') || (at === 'none' && readAt)) continue;
       const view = eventsView({ airline: { at, readAt, off, ...(!some && { events: [] }) } }), today = airlineState({ view, name, connected, reads, flightOpen, signedIn, refused, waits });
@@ -54,13 +54,13 @@ test("E13.5: every state of the airline's reading has today's sentence and press
 });
 
 test("E13.5: every state of the network's reading has today's sentence and press", () => {
-  for (const at of states) for (const readAt of [null, READ]) for (const reading of [false, true]) for (const refused of [null, 'It said no.']) for (const waits of [null, 'Read again at 09:58Z.']) {
+  for (const at of states) for (const readAt of [null, READ]) for (const reading of [false, true]) for (const refused of [null, 'It said no.']) for (const waits of [null, 'Check again at 09:58Z.']) {
     const view = eventsView({ networkAt: at, networkReadAt: readAt }), { state, again, beside, none } = eventsPage(told(view, { networkReading: reading, refused: { airline: null, network: refused }, waits: { airline: null, network: waits } })).network, say = JSON.stringify({ at, readAt, reading, refused, waits });
     if (at === 'notInUse') { assert.deepEqual([state!.text, state!.links.map((l) => l.text), again], ['Plugin off.', ['Go to Plugins'], null], say); continue; }
     // As the page before said it.
     const today = readAt && (reading || waits) ? null : reading ? "Reading VATSIM's events" : waits ?? refused ?? (at === 'noAnswer' ? (readAt ? "No newer list: VATSIM didn't answer." : "VATSIM's events were not read.") : at === 'none' ? 'Not read yet.' : null);
     assert.equal(state?.text ?? null, today, say);
-    assert.deepEqual(state?.links.map((l) => l.text) ?? [], today === null || reading || waits ? [] : [at === 'none' && !refused ? 'Read now' : 'Read again'], say);
+    assert.deepEqual(state?.links.map((l) => l.text) ?? [], today === null || reading || waits ? [] : [at === 'none' && !refused ? 'Read now' : 'Check again'], say);
     assert.equal(beside?.text ?? null, !readAt ? null : reading ? "Reading VATSIM's events" : waits, say);
     if (reading || waits) assert.equal(again, null, say);
     assert.equal(none, null, say);

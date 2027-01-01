@@ -102,7 +102,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "Off blocks" **Not:** "Departure" over a time
 - **Spoken** `spoken`: `{what it is}, {its state or value}`; a button that stands more than once: `{label}: {its object}`.
   - Must: every sign has its words. Short forms are spoken as pilots say them. No "button", no "icon".
-  - Good: "Read again: Where" · "Altimeter, not read now" **Not:** two buttons "Stop" on one screen that sound the same
+  - Good: "Check again: Where" · "Altimeter, not read now" **Not:** two buttons "Stop" on one screen that sound the same
 
 The limits, as the tests read them. "Sentences 0" means no full stop. Words are counted up to a full stop, a question mark or a colon, and what is filled in is one word. The table gives each kind's limit; 14 only where a text must say what wayPoint will not do, give a privacy or own-risk note, or tell how a figure is measured. The tests hold the limits of a button and of a notification's title and body, and for every text 14 words and no three dots. The reviewer holds the rest.
 
@@ -145,7 +145,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Send the report | Send it | Sending your report in Pegasus | Report sent |
 | Answer how a flight ended that did not go as planned. Each reason is one sentence: "You landed at XEXC, not at XEXB. Send the report?" | Send it in Pegasus · No report · End this flight · Later | Waiting for your Submit in Pegasus. | Sent |
 | Refresh: the tracker's list only | none, or "press refresh in Pegasus" | wayPoint refreshes Pegasus | the booking shows |
-| Read again: a source, anew | Read again | Reading your flights | Read 10:00Z |
+| Check again: a source is read anew | Check again; where its name is needed: Check vAMSYS again | Reading your flights | Read 10:00Z |
 | Try again: only the act named above it, once more | Try again | as the act | as the act |
 | Look for the booking: wayPoint looks by itself, and books nothing | Look for the booking | Looking for your booking | what it found |
 | Look at {site}: its page opens for you | Look at vAMSYS | | the page |
@@ -162,7 +162,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Close the apps, which also disconnects | Close the apps · Keep them open | Closing your apps. | |
 | Exit: wayPoint ends, and its icon in the tray goes | Exit wayPoint · Keep wayPoint open | | |
 | Skip | Skip booking · Skip the plan · Skip filing | | Skipped |
-| Stop: a count before wayPoint acts | Stop | | Stopped. Connect in vPilot. |
+| Stop: a count before wayPoint acts. It begins with what happens | Stop | wayPoint disconnects you from VATSIM in 10 s. Press Stop to stay online. | Stopped. Connect in vPilot. |
 | Say that it is done | Done · I've booked it · I've generated it | | |
 | Say what became of a silent MSFS | Keep waiting · It crashed | | |
 
@@ -170,7 +170,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 
 ## 5. One word for one thing
 
-A new word is added here first, then used everywhere. The tests hold this first table: no text has a phrase of "Never", but those the test names with their reason.
+A new word is added here first, then used everywhere. The tests hold this first table: no text has a phrase of "Never", but those the test names with their reason. A phrase with a capital is a button and is looked for as it is written.
 
 | Say | Never | When |
 |---|---|---|
@@ -193,6 +193,7 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | switch on, switch off | turn on, turn off, turn them on | a setting |
 | your flights file | flight file | the file of all flights |
 | Try again | retry | repeat an act that did not work |
+| Check again | Read again | the button for a source read anew. "Was read again" stays: it says what wayPoint did |
 | Your turn | needs you | the pilot must act |
 | Press I've booked it | come back and press | the pilot was in another product |
 | wayPoint books nothing | only looks for the booking | beside the button "Look for the booking" |

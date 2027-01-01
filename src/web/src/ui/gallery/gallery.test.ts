@@ -139,7 +139,7 @@ test('a sky with a band is found; the browser\'s own grain is none', () => {
 });
 
 /** What the components of the scene "words" say beside the good texts: a label, a time, the name of the app. */
-const BESIDE: Record<string, string> = { question: 'Your turn', warning: 'wayPoint 10 24', setting: 'File the plan', notification: 'wayPoint 10 24', label: '10 24 Z', spoken: 'Read again' };
+const BESIDE: Record<string, string> = { question: 'Your turn', warning: 'wayPoint 10 24', setting: 'File the plan', notification: 'wayPoint 10 24', label: '10 24 Z', spoken: 'Check again' };
 const plainly = (text: string) => ` ${(text.match(/[\p{L}\d]+/gu) ?? []).join(' ')} `;
 /** The good texts a view lacks, and what it says that is neither one of them nor BESIDE. */
 function strayed(kind: string, good: string[], shown: string): string[] {

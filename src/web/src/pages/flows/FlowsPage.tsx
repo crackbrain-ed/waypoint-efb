@@ -1,7 +1,7 @@
 // The Flows page: the line of a flight standing up. Each step says who does it, wayPoint or the pilot, and opens its rows in place. Every
 // change goes out by the routes of today, and a switch shows it once the core has saved it.
 import { useContext, useEffect, useRef, useState } from 'react';
-import { READ_AGAIN } from '../../phrases.ts';
+import { CHECK_AGAIN } from '../../phrases.ts';
 import { ArrivalContext, PlacesContext } from '../../places.ts';
 import { FlowContext } from '../../flowView.ts';
 import { appAt, flowFor, flowHead, flowOf, lineAt, openFlight, versionsOut, type FlowTold } from '../../stage/flows.ts';
@@ -56,7 +56,7 @@ export default function FlowsPage(props: PageProps) {
       case 'flows.suggested': apps.focus([apps.adds]); return void save(key, ({ view: { version } }) => send(id, { version }));
     }
   };
-  const again = (what: 'setup' | 'plugins', id: 'set.read' | 'plg.read') => <Button kind="quiet" press={id} onPress={() => held.read(what)}>{READ_AGAIN}</Button>;
+  const again = (what: 'setup' | 'plugins', id: 'set.read' | 'plg.read') => <Button kind="quiet" press={id} onPress={() => held.read(what)}>{CHECK_AGAIN}</Button>;
   return (
     <div className="wl-root">
       <AppShell title="Flows" about={placeLine(told, 'flows')} place={place} nav={nav} header={<Head told={told} lost={lost} />}>
