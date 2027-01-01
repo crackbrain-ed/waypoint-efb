@@ -637,6 +637,8 @@ public sealed class VPilotHostTests
         link.State = new ClientState.Disconnected();
         link.Back.SetResult(ClientAnswer.Taken);
         await turn;
+        // The worker takes the answer after the turn that sent the command.
+        await Until(() => Task.FromResult(!run.Host.Latest.Finishing));
         Assert.Equal(WayPoint.Core.Updates.Updater.Result.Started, updater.Install(() => { }));
     }
 
