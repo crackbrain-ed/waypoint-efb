@@ -110,10 +110,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -171,22 +171,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -579,10 +580,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -640,22 +641,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -1048,10 +1050,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -1109,22 +1111,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -1523,10 +1526,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -1584,22 +1587,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -1986,10 +1990,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -2417,10 +2421,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -2479,22 +2483,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -2924,10 +2929,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -2986,22 +2991,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -4009,7 +4015,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -5057,7 +5063,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -5790,7 +5796,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -6252,7 +6258,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -8978,10 +8984,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -9040,22 +9046,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -9472,10 +9479,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -9534,22 +9541,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -11501,7 +11509,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -11899,7 +11907,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -12297,7 +12305,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -12695,7 +12703,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -13863,7 +13871,7 @@
        "text": "XAMPLE4",
        "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
        "second": "XEXD to XEXC, Lakowo, XTWN",
-       "note": "10:40Z, 399 NM, 0:50 h"
+       "note": "10:40Z, in 50 min, 399 NM"
       }
      ],
      "search": "Airport or callsign",
@@ -14870,10 +14878,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -14931,22 +14939,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -15372,10 +15381,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -15804,10 +15813,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -16567,10 +16576,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -16629,22 +16638,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -17081,10 +17091,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -17495,10 +17505,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -17557,22 +17567,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -17930,7 +17941,7 @@
    "sentence": {
     "tone": "plain",
     "icon": null,
-    "text": "Which aircraft?"
+    "text": "Ready."
    },
    "boxes": [
     {
@@ -17981,10 +17992,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -18033,32 +18044,45 @@
      "placeholder": "Choose",
      "search": "Registration or type",
      "press": "fly.pick.craft",
+     "value": {
+      "id": "XX-AAC",
+      "text": "XX-AAC",
+      "second": "XTRI"
+     },
      "options": [
+      {
+       "id": "XX-AAC",
+       "text": "XX-AAC",
+       "second": "XTRI",
+       "note": "flown last",
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
       {
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
+       "find": "XXAAA",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAE",
+       "text": "XX-AAE",
+       "second": "XTWN",
+       "find": "XXAAE",
+       "group": "Not in your sim"
       },
       {
        "id": "XX-AAB",
        "text": "XX-AAB",
        "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
-      },
-      {
-       "id": "XX-AAC",
-       "text": "XX-AAC",
-       "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
-     "empty": "The list holds no aircraft.",
-     "need": true
+     "empty": "The list holds no aircraft."
     },
     {
      "id": "dep",
@@ -18102,7 +18126,7 @@
      "explain": "When you leave the stand, in UTC."
     }
    ],
-   "missing": "craft",
+   "missing": null,
    "act": null,
    "nets": {
     "options": [
@@ -18120,13 +18144,27 @@
     "value": "online"
    },
    "dispatch": {
-    "opens": "craft",
+    "opens": null,
     "busy": false,
     "disabled": false
    },
    "way": null,
    "more": [],
-   "set": null,
+   "set": {
+    "by": "Set by Example Air:",
+    "facts": [
+     {
+      "value": "142 passengers"
+     },
+     {
+      "value": "FL250"
+     },
+     {
+      "word": "alternate",
+      "value": "XEXC"
+     }
+    ]
+   },
    "nothingSet": null,
    "ideas": null,
    "lines": [
@@ -18227,7 +18265,7 @@
     "at": -11.4,
     "placed": true,
     "pitch": 0,
-    "type": null,
+    "type": "XTRI",
     "gear": true,
     "dim": false
    },
@@ -18487,10 +18525,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Your other flights",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h",
+       "note": "10:03Z, in 13 min, 190 NM",
        "marks": [
         "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
        ]
@@ -18498,7 +18536,7 @@
       {
        "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
        "text": "XAMPLE5",
-       "group": "Your other flights",
+       "group": "Today",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN",
        "note": "12:05Z, 310 NM, 0:57 h",
@@ -18509,7 +18547,7 @@
       {
        "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
        "text": "XAMPLE7",
-       "group": "Your other flights",
+       "group": "Other days",
        "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
        "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
        "note": "18:30Z, 310 NM, 0:57 h",
@@ -18607,6 +18645,442 @@
     "towns": [
      "Sampleville",
      "Lakowo",
+     "Demo Bay"
+    ]
+   },
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Launch",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": "10:00Z",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "aheadNoAtc": "No ATC online",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "hour": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": "fly.lists.aircraft",
+  "header": {
+   "meta": "Example Air",
+   "clock": "09:50Z"
+  },
+  "net": {
+   "state": "notYet",
+   "text": "Not online yet",
+   "short": "Not online"
+  },
+  "form": {
+   "first": true,
+   "from": "XEXA",
+   "to": null,
+   "title": "XEXA",
+   "case": null,
+   "steps": null,
+   "greets": true,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": null,
+    "text": "Hi Captain, where do you want to go today?",
+    "second": "Choose how you fly and which flight, then press Dispatch."
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "7 flights from XEXA"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    },
+    {
+     "id": "flight",
+     "label": "Flight",
+     "press": "fly.lists.aircraft",
+     "wire": "pre.flight",
+     "notes": "pre.flight.dist",
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "[\"XEXB\",\"XAMPLE2\",\"09:40\"]",
+       "text": "XAMPLE2",
+       "group": "Within an hour",
+       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
+       "second": "XEXA to XEXB, Sampleville, XTWN",
+       "note": "09:40Z, 10 min ago, 190 NM"
+      },
+      {
+       "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
+       "text": "XAMPLE1",
+       "group": "Within an hour",
+       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
+       "second": "XEXA to XEXB, Sampleville, XTWN",
+       "note": "10:03Z, in 13 min, 190 NM"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE9\",\"10:45\"]",
+       "text": "XAMPLE9",
+       "group": "Within an hour",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN",
+       "note": "10:45Z, in 55 min, 310 NM"
+      },
+      {
+       "id": "[\"XEXC\",\"XAMPLE4\",\"06:15\"]",
+       "text": "XAMPLE4",
+       "group": "Today",
+       "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
+       "second": "XEXA to XEXC, Lakowo, XTWN",
+       "note": "06:15Z, 240 NM, 0:40 h"
+      },
+      {
+       "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
+       "text": "XAMPLE3",
+       "group": "Today",
+       "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
+       "second": "XEXA to XEXC, Lakowo, XTWN",
+       "note": "11:20Z, 240 NM, 0:48 h"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
+       "text": "XAMPLE5",
+       "group": "Today",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN",
+       "note": "12:05Z, 310 NM, 0:57 h"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
+       "text": "XAMPLE7",
+       "group": "Other days",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
+       "note": "18:30Z, 310 NM, 0:57 h"
+      }
+     ],
+     "search": "Airport or callsign",
+     "explain": "The flights Example Air lists from XEXA.",
+     "empty": "Example Air lists no flight from here.",
+     "again": {
+      "press": "fly.lists.read",
+      "name": "Read the flights again",
+      "text": "Read 09:48Z.",
+      "link": "Read again"
+     }
+    },
+    {
+     "id": "craft",
+     "label": "Aircraft",
+     "wire": "pre.craft",
+     "notes": "pre.craft.note",
+     "placeholder": "Choose",
+     "search": "Registration or type",
+     "press": "fly.pick.craft",
+     "options": [],
+     "explain": "They come with the flight.",
+     "empty": "Choose the flight first."
+    },
+    {
+     "id": "dep",
+     "label": "Off blocks",
+     "press": "fly.pick.time",
+     "wire": "pre.dep",
+     "notes": "pre.dep.options",
+     "placeholder": "Choose",
+     "value": {
+      "id": "10:00",
+      "text": "10:00",
+      "unit": "Z",
+      "second": "in 10 min",
+      "keep": true
+     },
+     "options": [
+      {
+       "id": "10:00",
+       "text": "10:00 Z",
+       "second": "as soon as possible",
+       "note": "in 10 min",
+       "find": "1000"
+      },
+      {
+       "id": "10:30",
+       "text": "10:30 Z",
+       "second": "more time to prepare",
+       "note": "in 40 min",
+       "find": "1030"
+      }
+     ],
+     "search": "Your own time, UTC",
+     "free": "time",
+     "explain": "When you leave the stand, in UTC."
+    }
+   ],
+   "missing": "flight",
+   "act": null,
+   "nets": {
+    "options": [
+     {
+      "id": "online",
+      "text": "VATSIM",
+      "icon": "globe"
+     },
+     {
+      "id": "offline",
+      "text": "Offline",
+      "icon": "power"
+     }
+    ],
+    "value": "online"
+   },
+   "dispatch": null,
+   "way": null,
+   "more": [],
+   "set": null,
+   "nothingSet": null,
+   "ideas": {
+    "label": "Example Air flies from here to",
+    "codes": [
+     "XEXC",
+     "XEXB",
+     "XEXD"
+    ],
+    "towns": [
+     "Lakowo",
+     "Sampleville",
      "Demo Bay"
     ]
    },
@@ -18902,10 +19376,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -18964,22 +19438,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -19386,10 +19861,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -21127,10 +21602,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h",
+       "note": "10:03Z, in 13 min, 190 NM",
        "marks": [
         "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
        ]
@@ -21195,22 +21670,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -21665,10 +22141,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h",
+       "note": "10:03Z, in 13 min, 190 NM",
        "marks": [
         "Focus +50, Example Focus Week, 8 Jun to 14 Jun"
        ]
@@ -21739,22 +22215,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -22497,10 +22974,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -22559,22 +23036,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -22985,10 +23463,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -23415,10 +23893,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -23477,22 +23955,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -23917,10 +24396,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -23979,22 +24458,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -24415,10 +24895,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -24477,22 +24957,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",
@@ -24913,10 +25394,10 @@
       {
        "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
        "text": "XAMPLE1",
-       "group": "Today",
+       "group": "Within an hour",
        "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
        "second": "XEXA to XEXB, Sampleville, XTWN",
-       "note": "10:03Z, 190 NM, 0:40 h"
+       "note": "10:03Z, in 13 min, 190 NM"
       },
       {
        "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
@@ -24975,22 +25456,23 @@
        "id": "XX-AAA",
        "text": "XX-AAA",
        "second": "XTWN",
-       "note": "in your sim",
-       "find": "XXAAA"
-      },
-      {
-       "id": "XX-AAB",
-       "text": "XX-AAB",
-       "second": "XTWN",
-       "disabled": "booked by someone",
-       "find": "XXAAB"
+       "find": "XXAAA",
+       "group": "In your sim"
       },
       {
        "id": "XX-AAC",
        "text": "XX-AAC",
        "second": "XTRI",
-       "note": "in your sim",
-       "find": "XXAAC"
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
       }
      ],
      "explain": "The aircraft Example Air allows on XAMPLE1.",

@@ -20,7 +20,7 @@ export interface SelectOption extends Sign {
   note?: string;
   /** What marks this row among the others, a line of its own each: an event that counts for it. */
   marks?: readonly string[];
-  /** Why it can't be taken, in place of the note. The row stays readable. */
+  /** Why it can't be taken, in place of the note; not drawn where the group's name says it. The row stays readable. */
   disabled?: string;
   /** Rows of one group stand together under its name. */
   group?: string;
@@ -67,6 +67,8 @@ export interface SelectBoxProps extends Sign {
   wire?: { value?: string; notes?: string; marks?: string };
   press: string;
   onPick: (id: string) => void;
+  /** The list opens or closes. */
+  onOpen?: (open: boolean) => void;
   disabled?: boolean;
   /** `sheet`: from the lower edge at every width. */
   place?: 'auto' | 'sheet';
@@ -76,6 +78,9 @@ export interface SelectBoxProps extends Sign {
 const MOST = 200;
 /** After the last letter: until the page is asked, and until the count is read out. */
 const ASK = 150, COUNT = 700;
+
+/** The rows that can be taken: the keys go from one to the next. */
+const OPEN = '[role="option"]:not([aria-disabled="true"])';
 
 const drawn = ({ icon, app, swatch }: Sign) => (swatch ? <span className="wl-select-box__swatch" style={swatch === 'none' ? undefined : { background: swatch }} aria-hidden="true" /> : app ? <AppIcon id={app} /> : icon ? <Icon name={icon} /> : null);
 const plain = (text: string) => text.trim().toLowerCase();
@@ -144,14 +149,14 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
   };
   const keys = (e: KeyboardEvent<HTMLElement>) => {
     if (e.nativeEvent.isComposing) return;
-    const every = [...list.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? []], upwards = [...every].reverse(), here = e.target as HTMLElement;
+    const every = [...list.current?.querySelectorAll<HTMLElement>(OPEN) ?? []], upwards = [...every].reverse(), here = e.target as HTMLElement;
     const go = (to: HTMLElement | null | undefined) => { e.preventDefault(); to?.focus(); };
     if (here === field.current) {
       if (e.key === 'ArrowDown') go(every[0]);
       else if (e.key === 'Enter') { e.preventDefault(); if (!e.repeat) enter(); }
       return;
     }
-    const onRow = every.includes(here);
+    const onRow = here.getAttribute('role') === 'option';
     if (!onRow && here !== list.current) return;
     if (e.key === 'ArrowDown') go(onRow ? every.find((one) => here.compareDocumentPosition(one) & 4) : every[0]);
     else if (e.key === 'ArrowUp') go(upwards.find((one) => here.compareDocumentPosition(one) & 2) ?? field.current);
@@ -173,11 +178,12 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
       const row = chosen.getBoundingClientRect(), whole = at.getBoundingClientRect();
       at.scrollTop += row.top - whole.top - (whole.height - row.height) / 2;
     }
-    return (phone ? undefined : field.current) ?? chosen ?? at?.querySelector<HTMLElement>('[role="option"]') ?? field.current;
+    return (phone ? undefined : field.current) ?? chosen ?? at?.querySelector<HTMLElement>(OPEN) ?? field.current;
   };
 
   const row = (o: SelectOption, chosen: boolean, lead: boolean, press: () => void): ReactNode => {
     const signed = Boolean(o.icon || o.app || o.swatch), check = <span className="wl-select-box__check">{chosen && <Icon name="check" size={18} />}</span>;
+    const note = o.disabled && plain(o.disabled) === plain(o.group ?? '') ? o.note : o.disabled ?? o.note;
     return (
       <button type="button" key={o.id} id={`${id}-${o.id}`} className={`wl-select-box__option${signed ? ' wl-select-box__option--sign' : ''}`} role="option" tabIndex={chosen || lead ? 0 : -1}
         aria-selected={chosen} aria-disabled={o.disabled ? true : undefined} data-at={o === aim || undefined} data-press={p.press} onClick={press}>
@@ -187,14 +193,14 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
           {o.second && <> <span className="wl-select-box__more">{o.second}</span></>}
         </span>
         {' '}
-        {(o.disabled || o.note) && <span className="wl-select-box__note" data-v={p.wire?.notes}>{o.disabled ?? o.note}</span>}
+        {note && <span className="wl-select-box__note" data-v={p.wire?.notes}>{note}</span>}
         {o.marks?.map((mark, i) => <span className="wl-select-box__mark" data-v={p.wire?.marks} key={i}>{i > 0 && ' '}{mark}</span>)}
         {signed && chosen && check}
       </button>
     );
   };
   const has = rows.some((o) => o.id === value?.id);
-  const lines = rows.map((o, i) => [o.group && o.group !== rows[i - 1]?.group && <p key={`group ${o.group}`} className="wl-select-box__group" role="presentation">{o.group}</p>, row(o, o.id === value?.id, i === 0 && !has && !now, () => pick(o))]);
+  const lines = rows.map((o, i) => [o.group && o.group !== rows[i - 1]?.group && <p key={`group ${o.group}`} className="wl-select-box__group" role="presentation">{o.group}</p>, row(o, o.id === value?.id, o === open[0] && !has && !now, () => pick(o))]);
   const say = p.failed?.text ?? (missed ? search!.failed : undefined);
   const none = !say && !waits && !rows.length && !now ? (typed ? words.none : p.empty ?? words.none) : undefined;
   return (
@@ -233,10 +239,13 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
 
 /** A box that shows the choice, and opens the full list. In a Row it has the row's name. */
 export function SelectBox(props: SelectBoxProps) {
-  const { label, value, placeholder, need = false, disabled = false, chosen, press, wire, words } = props, reads = props.loading && !value;
+  const { label, value, placeholder, need = false, disabled = false, chosen, press, wire, words, onOpen } = props, reads = props.loading && !value;
   const box = useRef<HTMLButtonElement>(null), [open, setOpen] = useState(false), row = useContext(RowName), id = useId(), sign = reads ? <WorkingRing icon="search" work /> : drawn(props);
   const up = open && !disabled;
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+  const told = useRef(onOpen);
+  told.current = onOpen;
+  useLayoutEffect(() => told.current?.(up), [up]);
   return (
     <>
       <button type="button" ref={box} className={['wl-select-box', sign && 'wl-select-box--sign', row && 'wl-select-box--small'].filter(Boolean).join(' ')} data-press={press} data-need={need || undefined} data-chosen={chosen}

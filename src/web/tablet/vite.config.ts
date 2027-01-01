@@ -61,10 +61,10 @@ const noPhoneCode = (): Plugin => ({
   transform: (_, id) => (/\/ui\/data\/QrCode\.tsx$/.test(id) ? { code: 'export const QrCode = () => null;', map: null } : null),
 });
 
-/** The drawings of the aircraft without the spaces before a minus sign and the L before one where a line goes on, which a path doesn't need: the same points. The first tag, with its size, stays. */
+/** The drawings of the aircraft without the spaces before a minus sign and the L before one where a line goes on, which a path doesn't need: the same points. Of the first tag only the size stays: the page draws what is inside it. */
 const drawingsClose = (): Plugin => ({
   name: 'drawings-close', enforce: 'pre',
-  transform: (code, id) => (/\/wallpapers\/aircraft\/[\w-]+\.svg\?raw$/.test(id) ? { code: code.replace(/^[^>]*>|(\d) -(?=\d)/g, (all, digit) => (digit === undefined ? all : `${digit}-`)).replace(/M[^A-KM-Za-z"]*/g, (run) => run.replace(/(\d)L-/g, '$1-')), map: null } : null),
+  transform: (code, id) => (/\/wallpapers\/aircraft\/[\w-]+\.svg\?raw$/.test(id) ? { code: code.replace(/^[^>]*>|(\d) -(?=\d)/g, (all, digit) => (digit === undefined ? all.replace(/ xmlns=\\?"[^"]*"| fill=\\?"currentColor\\?"/g, '') : `${digit}-`)).replace(/M[^A-KM-Za-z"]*/g, (run) => run.replace(/(\d)L-/g, '$1-')), map: null } : null),
 });
 
 /** Every button of the page is drawn through buttons.mjs. */

@@ -116,12 +116,27 @@ test('risk 1: for a flight of the airline only its listed flights can be taken; 
 });
 
 test('risk 1: an aircraft that someone has booked can not be taken', async () => {
-  const b = await openBefore(beforeViews.craft()), held = b.options()[1];
-  assert.match(held.textContent!, /XX-AAB.*booked by someone/);
+  const b = await openBefore(beforeViews.craft()), held = b.options().at(-1)!, was = b.value('fly.pick.craft'), groups = [...document.querySelectorAll('.wl-select-box__group')].map((g) => g.textContent);
+  assert.match(held.textContent!, /XX-AAB/);
+  assert.deepEqual([groups.at(-1), /booked/.test(held.textContent!)], ['Booked by another pilot', false]);
   assert.equal(held.getAttribute('aria-disabled'), 'true');
   b.page.click(held);
   await tick();
-  assert.equal(b.value('fly.pick.craft'), 'Choose');
+  assert.equal(b.value('fly.pick.craft'), was);
+  b.end();
+});
+
+test('the flights that are open stay as they are while an hour goes by, and opened again they are sorted anew', async () => {
+  const view = beforeViews.hour(), b = await openBefore(view), rows = () => b.options().map((o) => o.textContent), was = rows(), box = b.boxOf('fly.lists.aircraft');
+  act(() => b.page.update({ ...view.snapshot, now: '2026-06-10T10:50:00Z' }));
+  await tick();
+  assert.deepEqual(rows(), was);
+  act(() => { document.activeElement!.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  await tick();
+  assert.equal(rows().length, 0);
+  b.page.click(box);
+  await tick();
+  assert.match(rows()[0]!, /^XAMPLE9.*5 min ago/);
   b.end();
 });
 

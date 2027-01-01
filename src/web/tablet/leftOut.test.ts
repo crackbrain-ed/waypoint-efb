@@ -25,7 +25,7 @@ test('the drawings of the aircraft lose only what a path does without: every out
   const points = (d: string) => { let at = ''; return [...d.matchAll(/([A-Z])|(-?[\d.]+) ?(-?[\d.]+)/g)].flatMap(([, letter, x, y]) => { if (letter) { at = letter; return letter === 'Z' ? [letter] : []; } const is = at; at = at === 'M' ? 'L' : at; return [is, x, y]; }); };
   for (const file of readdirSync(folder).filter((f) => f.endsWith('.svg'))) {
     const whole = readFileSync(new URL(file, folder), 'utf8'), less = plugin('drawings-close')(whole, `C:/x/design-system/wallpapers/aircraft/${file}?raw`)!.code;
-    assert.ok(less.length < whole.length && first(less) === first(whole), file);
+    assert.ok(less.length < whole.length && /^<svg viewBox="[-\d. ]+"$/.test(first(less)) && first(whole) === first(less).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"') + ' fill="currentColor"', file);
     for (const gear of [true, false]) {
       const [a, b] = [outlinesOf(whole, gear), outlinesOf(less, gear)];
       assert.equal(b.lowest, a.lowest, file);
