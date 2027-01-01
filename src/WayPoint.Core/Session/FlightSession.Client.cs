@@ -96,7 +96,7 @@ public sealed partial class FlightSession
             Network?.OnlineNow(now) == true && !OfBefore(Network), StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
             flight is { Status: FlightStatus.Open } && !flight.State.MovedUnseen
                 && !flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)),
-            EndRuns(flight) && DisconnectAfter == TimeSpan.Zero,
+            EndRuns(flight) && DisconnectAfter == TimeSpan.Zero && flight.State.Ended?.StayedAt is null,
             loaded && FlightPresence.ParkedEnginesOff(sample!, _enginesRead),
             screenSeen, plan.StateOf(AskId.Connect) is not (null or "open"), plan.StateOf(AskId.Disconnect) is not (null or "open"),
             Network?.Use(picked?.Callsign, now) ?? CallsignUse.CantTell)
@@ -116,6 +116,7 @@ public sealed partial class FlightSession
         var before = _link;
         (_link, _linkRead) = (link, true);
         SeeClientOff(before, now);
+        SeeTimedOff(now);
         _anyLogon.Look(link is ClientState.Connected { Type: not null }, now);
         // The client closed ends the connection too.
         if (_stillConnected is { } still && (link is ClientState.None || Ended(link, still))) _stillConnected = null;

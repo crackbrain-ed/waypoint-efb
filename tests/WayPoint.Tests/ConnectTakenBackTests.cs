@@ -159,6 +159,20 @@ public sealed class ConnectTakenBackTests
             Assert.Equal("Stopped. Connect in vPilot with this callsign and type.", (await run.Ask("connect")).GetProperty("line").GetString());
     }
 
+    /// <summary>"Stay connected" after the time parked decided, and before the disconnect is on the pipe.</summary>
+    [Fact]
+    public async Task A_disconnect_after_parking_is_taken_back_before_Stay_connected_answers()
+    {
+        await using var run = await VPilotHostTests.Landed();
+        await run.Host.Setup("vpilot/disconnect-after", new { value = "after5" });
+        var send = new HeldSend(run, Capability.Disconnect);
+        await send.Reached();
+        try { Assert.Equal(CommandResult.Ok, (await run.Host.Worker.StayConnectedAsync(run.Id).WaitAsync(Limit)).Result); }
+        finally { await send.GoOn(); }
+        await run.Turns(20);
+        Assert.Empty(run.VPilot.Sent);
+    }
+
     /// <summary>What takes nothing back leaves the connect alone, and it goes out once.</summary>
     [Fact]
     public async Task A_connect_still_wanted_is_made_once()

@@ -121,10 +121,10 @@ public sealed partial class FlightSession
         return CommandResult.Ok;
     }
 
-    private ClientHandling? ToDisconnectAtEnd(ClientState link) => (EndHeld() is not null || (_parkedOff.At is not null && _parkedOff.FlightId == _flight?.Id)) && Connecting(onPress: true) is { } handling
+    private ClientHandling? ToDisconnectAtEnd(ClientState link) => (EndHeld() is not null || _flight?.State.Ended?.StayedAt is not null || (_parkedOff.At is not null && _parkedOff.FlightId == _flight?.Id)) && Connecting(onPress: true) is { } handling
         && handling.At(false) != ClientAt.Sent && ClientHandling.Ours(link, Plan?.Picked?.Callsign) ? handling : null;
 
-    /// <summary>"Disconnect now" beside the question, which stays, or beside the warning. Saved before it goes out.</summary>
+    /// <summary>"Disconnect now" beside the question, which stays, beside the warning, or after "Stay connected". Saved before it goes out.</summary>
     public (CommandResult Result, ClientCommand? Command) DisconnectAtEnd(string id, DateTimeOffset now, TimeSpan at, ClientState link)
     {
         if (LeftStands && _left!.Value.FlightId == id && _parkedOff.At is not null && _parkedOff.FlightId == id && ClientHandling.Ours(link, _left.Value.Callsign))

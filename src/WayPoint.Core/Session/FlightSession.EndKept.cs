@@ -32,7 +32,7 @@ public sealed partial class FlightSession
 
     /// <summary>When wayPoint started again, while a step of the end is still to come.</summary>
     private DateTimeOffset? StartedAgainAt(StoredFlight flight) => EndGoesOn && flight.Id != _doneId && (OpenReport() is not null || flight.State.Ended?.Apps is { Is: AppsAt.Open }
-        || (ClientLeft(flight) && (!_linkRead || NetworkClient.ClientHandling.Ours(_link, Plan?.Picked?.Callsign)))) ? _goesOn!.Value.At : null;
+        || (flight.State.Ended?.StayedAt is null && ClientLeft(flight) && (!_linkRead || NetworkClient.ClientHandling.Ours(_link, Plan?.Picked?.Callsign)))) ? _goesOn!.Value.At : null;
 
     private void KeepOnStand()
     {
@@ -88,7 +88,7 @@ public sealed partial class FlightSession
 
     private bool ClientLeft(StoredFlight flight) => Scenarios.Of(flight.Start) is { Online: true, Client: { } client }
         && Its(client).On(SettingUse.Connect) && flight.State.TakenOff?.Contains(client) != true
-        && flight.State.Client is null or { LeftOn: false, OffAt: null } && flight.State.Ended is null or { StayedAt: null }
+        && flight.State.Client is null or { LeftOn: false, OffAt: null }
         && !flight.Asks.Any(a => a.Id == "disconnect" && a.ClosedHow is not null);
 
     /// <summary>The first reading after the restart: another aircraft or another place is another flight's.</summary>
