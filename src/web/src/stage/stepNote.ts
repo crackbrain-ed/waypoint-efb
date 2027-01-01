@@ -1,7 +1,7 @@
 // A step of the flight as the core tells it, in two lines: what happened or what to do, then why and what comes next. Its presses stand in one
 // order. It decides nothing: which step stands where, since when and what leads on is the core's.
 import { ASK } from '../oldNames.ts';
-import { LOOK_FOR, TRY_AGAIN } from '../phrases.ts';
+import { LOOK_FOR, noticesFirst, readThere, TRY_AGAIN } from '../phrases.ts';
 import type { AskId, Interruption, Snapshot, StepId, StepOn, StepOut, StepState, StepWhy } from '../state.ts';
 import { SIM, toolOfAsk } from '../tools.ts';
 import { formatTime } from '../wire/format.ts';
@@ -60,7 +60,7 @@ const steps: Record<StepId, Words> = {
 
 /** What it waits for. Of the pilot's it says what to do. */
 const waitsOn: Record<StepOn, string> = {
-  signIn: 'Sign in to {place}.', airlineChoice: 'Choose your airline in {place}.', securityCheck: 'Do the security check of {place}.', notices: '{Place} has NOTAMs you must read first.', yourAnswer: 'The flight did not end as planned.',
+  signIn: 'Sign in to {place}.', airlineChoice: 'Choose your airline in {place}.', securityCheck: 'Do the security check of {place}.', notices: noticesFirst(), yourAnswer: 'The flight did not end as planned.',
   siteLimit: 'wayPoint waits before it opens {place} again.', booking: 'Your apps wait for the booking.', plan: 'Waiting for the plan from {planner}.', filing: 'Your apps wait for the filing.',
   feed: "Waiting for {network}'s data.", disconnect: 'Waiting for your last flight to leave {network}.', earlierProgram: '{It} waits for the app before it.', sim: 'Waiting for MSFS.',
   simGone: "wayPoint doesn't know if MSFS is closed.", screen: 'Open wayPoint, or press it in {tracker} yourself.', tracker: 'Waiting for {tracker}.', trackerBooking: 'Waiting for your booking in {tracker}.',
@@ -115,7 +115,7 @@ export function noteOf(st: StepState, { now, lost, mine }: NoteCase): StageSente
   const [text, second] = ((): [string, string | undefined] => {
     if (kind === 'again') return [joined(why, againText(st))!, goes && `Then ${words.then}.`];
     if (kind === 'skipped') return [words.left, joined(st.why !== 'youLeftOut' && why, words.less)];
-    if (st.on === 'notices') return [waitsOn.notices, joined('Read them there.', goes)];
+    if (st.on === 'notices') return [waitsOn.notices, joined(`${readThere()}.`, goes)];
     if (st.on) return st.on === 'signIn' || st.on === 'airlineChoice' || st.on === 'securityCheck' ? [waitsOn[st.on], goes] : [(st.step === 'connect' && atConnect[st.on]) || (st.step === 'look' && atLook[st.on]) || waitsOn[st.on], joined(why, kind === 'waits' && mine && st.on !== 'flightEnd' && `Then ${words.then}.`, kind === 'waits' && waitText(st))];
     if (kind === 'waits') return [words.now, undefined];
     if (st.why === 'signInExpired') return ['Sign in to {place} again.', joined(why, goes)];
