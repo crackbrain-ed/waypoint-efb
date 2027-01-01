@@ -74,7 +74,7 @@ public sealed class AppUpdatesTests
             world.Source.Apps["any2gsx"] = [("0.5.6", 10)];
             world.Source.Apps["activeSky"] = [("9720", 10)];
             var (host, clock) = (world.Host, world.Clock);
-            bool Flight() => host.Latest.Flight is not null;
+            bool Flight() => host.Latest.FlightOpen;
             AppVersionWays Ways()
             {
                 Interlocked.Increment(ref world.TablesAsked);
