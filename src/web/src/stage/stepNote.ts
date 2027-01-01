@@ -88,7 +88,8 @@ const because: Record<StepWhy, string> = {
 const places: Partial<Record<StepId, string>> = {
   look: '{airline}', book: '{airline}', plan: '{planner}', file: '{network}', connect: '{client}', disconnect: '{client}', trackerRefresh: '{tracker}', trackerStart: '{tracker}', trackerComplete: '{tracker}', report: '{tracker}',
 };
-const big = (word: string) => word.replace(/^./, (c) => c.toUpperCase());
+/** A name keeps the spelling of its owner: vAMSYS, vPilot. */
+const big = (word: string) => word.replace(/^[a-z](?![a-z]*[A-Z])/, (c) => c.toUpperCase());
 /** The names of what the step is about. A name that begins a sentence as a plain word gets a capital. */
 function fill(text: string, { step, program }: Pick<StepState, 'step' | 'program'>): string {
   const place = say(` ${places[step] ?? 'the page'}`).slice(1), it = program ? (program === SIM ? 'MSFS' : calledOf(program)) : places[step] === places.trackerStart ? place : 'the app', client = say(' {client}').slice(1);
