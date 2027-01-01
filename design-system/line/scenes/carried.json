@@ -1393,7 +1393,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:44",
+    "figure": "about 10:43",
     "unit": "Z"
    }
   ],
@@ -1438,7 +1438,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 20 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector.warning",
@@ -1771,17 +1771,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:44Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "2 min late"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 20 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -1806,12 +1806,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:48Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "2 min late"
+      "text": "on time"
      }
     ]
    }
@@ -1905,7 +1905,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:48Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -2395,12 +2395,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:44",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:44Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:44, about 10:44 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -2532,7 +2532,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:44",
+    "figure": "about 10:43",
     "unit": "Z"
    }
   ],
@@ -2577,7 +2577,7 @@
      {
       "wire": "more.togo.in",
       "label": "To go",
-      "text": "in about 20 min"
+      "text": "in about 18 min"
      },
      {
       "wire": "more.sector",
@@ -2886,17 +2886,17 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:44Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "2 min late"
+      "text": "on time"
      },
      {
       "wire": "line.stop.more",
       "label": "Distance",
-      "text": "107 NM, in about 20 min"
+      "text": "107 NM, in about 18 min"
      }
     ]
    },
@@ -2921,12 +2921,12 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:48Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "2 min late"
+      "text": "on time"
      }
     ]
    }
@@ -3020,7 +3020,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:48Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -3502,12 +3502,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:44",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:44Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:44, about 10:44 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",

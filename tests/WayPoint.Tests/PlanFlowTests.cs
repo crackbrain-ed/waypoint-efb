@@ -562,7 +562,7 @@ public sealed partial class PlanFlowTests
                 Assert.True(Math.Abs(ToGo(plan, nm, kt) - lands) <= 3, $"{nm} NM: {ToGo(plan, nm, kt):0.0} min, truly {lands}");
             // Over the top of descent at the speed it is flown at there.
             var (before, after) = (flown[2], flown[3]);
-            Assert.InRange(ToGo(plan, before.Nm, before.Kt) - ToGo(plan, after.Nm, after.Kt) - (before.Lands - after.Lands), -2, 2);
+            Assert.InRange(ToGo(plan, before.Nm, before.Kt) - ToGo(plan, after.Nm, after.Kt) - (before.Lands - after.Lands), -1, 1);
         }
     }
 
