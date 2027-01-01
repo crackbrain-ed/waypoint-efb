@@ -19115,12 +19115,7 @@
   "lead": {
    "wire": "air.tod",
    "label": "Top of descent",
-   "tag": {
-    "wire": "air.tod",
-    "text": "plan",
-    "muted": false
-   },
-   "figure": "10:28",
+   "figure": "about 10:28",
    "unit": "Z",
    "more": {
     "press": "more.value",
@@ -19425,6 +19420,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:28Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -19435,6 +19440,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:43Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:42Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    },
@@ -19455,6 +19470,16 @@
       "wire": "line.stop.more",
       "label": "Plan",
       "text": "10:47Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Estimate",
+      "text": "10:46Z"
+     },
+     {
+      "wire": "line.stop.more",
+      "label": "Difference",
+      "text": "on time"
      }
     ]
    }
@@ -19528,7 +19553,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "10:43Z",
+     "time": "about 10:42Z",
      "state": "ahead"
     },
     {
@@ -19548,7 +19573,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "10:47Z",
+     "time": "about 10:46Z",
      "state": "ahead"
     }
    ],

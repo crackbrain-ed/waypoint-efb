@@ -91,7 +91,8 @@ function found(s: Snapshot, lost: boolean, d: Drawing, key: string, { wires, at 
   // The time of a gate stands once: with its value, or on the line where no value has it.
   const timed = d.values.find((v) => v.wire === TIMED[key] && /\d\d:\d\d/.test(`${v.figure} ${v.under?.text}`));
   if (timed) return [`${timed.figure} ${timed.under?.text ?? ''}`];
-  if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).map((n) => n.time?.at.slice(11, 16) ?? n.note ?? '');
+  // One that is moved with the flight has the plan's time in its list.
+  if (at === 'line') return d.line.nodes.filter((n) => `gate ${n.id}` === key).flatMap((n) => [n.time?.at.slice(11, 16) ?? n.note ?? '', ...(n.time?.kind === 'estimate' ? d.stops[n.id].rows.filter((r) => r.label === 'Plan').map((r) => r.text) : [])]);
   return [
     ...(has('say.text') && d.sentence ? [[d.sentence.text, d.sentence.second].join(' ')] : []),
     // The wind's direction is its arrow, and in words in its list.
