@@ -42,7 +42,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
       aircraft: (to: string, callsign: string | null, departs: string | null, version: string) => answered(press('fly.lists.aircraft', { to, callsign, departs, version }), view),
       switchAirline: (id: string, name: string) => answered(press('fly.airline.switch', { id, name }), view),
       readProfiles: (type: string, registration: string) => answered(press('fly.profiles.read', { type, registration }), () => calls.current.profiles!(type, registration)),
-      show: () => answered(press('fly.lists.show'), view), choose: () => answered(press('fly.airline.choose'), view),
+      show: () => answered(press('fly.lists.show'), view), choose: () => answered(press('fly.airline.choose'), view), notices: () => answered(press('fly.notices'), view),
       jumpseat: (icao: string, notThrough: boolean) => answered(press('fly.jumpseat', { icao, notThrough }), view), open: () => answered(press('fly.airline.open'), async () => told as never),
       readEvents: (again: boolean) => answered<unknown>(press('fly.events.read.airline', { again }), async () => undefined), readNetworkEvents: () => answered<unknown>(press('fly.events.read.network'), async () => undefined),
     };
@@ -208,7 +208,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     if (flight && mayAnswer(flight)) fly.tell(done(press(id, { flight })));
   };
   const presses: Record<string, (args: NonNullable<FormLink['args']>) => void> = {
-    'fly.signIn': ({ airline }) => fly.sign(airline ? SITE.airline : fly.signedOut ?? SITE.airline), 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose,
+    'fly.signIn': ({ airline }) => fly.sign(airline ? SITE.airline : fly.signedOut ?? SITE.airline), 'fly.lists.show': fly.lists.show, 'fly.lists.read': fly.lists.again, 'fly.airline.choose': fly.lists.choose, 'fly.notices': fly.lists.notices,
     'fly.checkPlan': fly.checkPlan, 'fly.plan.use': ({ use }) => fly.usePlan(!!use), 'fly.swap': fly.swap,
     'plg.toPlugins': ({ plugin }) => go('settings', { plugin, ...(form.case?.id !== 'account' && { switched: true }) }),
     'fly.airline.open': fly.openAirline, 'found.answer': () => go(null), 'dis.skip': ({ flight }) => { if (flight) fly.tell(done(press('dis.skip', { flight, ask: ASK.complete }))); },

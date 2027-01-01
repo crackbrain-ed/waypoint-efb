@@ -4,4 +4,6 @@ namespace WayPoint.Core.Pages;
 public static class PageTitles
 {
     public const string ChooseAirline = "Choose your airline · wayPoint";
+    /// <param name="site">What sentences call the airline's site.</param>
+    public static string Notices(string site) => $"NOTAMs at {site} · wayPoint";
 }

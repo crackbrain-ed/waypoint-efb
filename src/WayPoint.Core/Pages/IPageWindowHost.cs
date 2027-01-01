@@ -66,5 +66,7 @@ public interface IPageWindow
     void Again() => Front();
     /// <summary>The window is not wanted on the screen. Nothing happens to a hidden one.</summary>
     void Hide();
+    /// <summary>What the window is called from now on; null: its own title again.</summary>
+    void Name(string? title) { }
     void Close();
 }

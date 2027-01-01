@@ -459,6 +459,8 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
                 running.Shown = false;
                 running.Window?.Hide();
             }
+            if ((step.At == BookingAt.NoticesFirst) != (running.Told?.At == BookingAt.NoticesFirst))
+                running.Window?.Name(step.At == BookingAt.NoticesFirst ? PageTitles.Notices(running.Source.Place!.Name) : null);
             running.Told = step;
             running.Job.Told.Step(step);
         }

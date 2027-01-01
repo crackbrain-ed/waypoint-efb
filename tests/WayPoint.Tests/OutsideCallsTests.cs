@@ -328,13 +328,14 @@ public sealed class OutsideCallsTests : IDisposable
         // SimBrief's planning page and the airline's site are counted apart.
         var second = gated.Open(Request("https://dispatch.simbrief.com/options/custom"), ends.Add);
         second.Front();
+        second.Name("Another name");
         Assert.Single(pages.Windows);
         Assert.Null(await second.AskAsync("{}", acts: false));
         _clock.Advance(TimeSpan.FromSeconds(2));
         for (var i = 0; i < 100 && pages.Windows.Count < 2; i++) await Task.Delay(20);
         Assert.Equal(2, pages.Windows.Count);
         await Task.Delay(50);
-        Assert.Equal(1, pages.Window.Fronts);
+        Assert.Equal((1, "Another name"), (pages.Window.Fronts, pages.Window.Named));
         // Closed before its turn: it never opens.
         gated.Open(Request("https://dispatch.simbrief.com/options/custom"), ends.Add).Close();
         _clock.Advance(TimeSpan.FromSeconds(10));

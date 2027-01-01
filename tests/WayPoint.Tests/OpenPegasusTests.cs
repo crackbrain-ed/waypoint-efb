@@ -66,16 +66,18 @@ public sealed class OpenPegasusTests
         await using var run = await HandledRun.Start("no-flight-view");
         run.Watch.States[ProgramId.Pegasus] = false;
         bool Asks() => run.Host.Latest.Flight?.Asks.Any(a => a.Line == "Pegasus is not running.") == true;
+        // A press is answered before its state is told: one more command, and that state is in.
+        async Task<bool> AsksNow() { await run.Host.Command((_, _) => true); return Asks(); }
         var flown = await run.FlyTo(Asks, out _, everySecond: true);
         Assert.True(Asks());
         var open = $"/api/flights/{flown.Id}/pegasus/open";
         run.Host.Front.Result = FrontResult.Failed;
         Assert.Equal(HttpStatusCode.Conflict, (await run.Host.Post(open)).Status);
-        Assert.True(Asks());
+        Assert.True(await AsksNow());
         run.Host.Front.Result = FrontResult.Started;
         Assert.Equal(HttpStatusCode.OK, (await run.Host.Post(open)).Status);
         Assert.Equal(HttpStatusCode.OK, (await run.Host.Post(open)).Status);
-        Assert.False(Asks());
+        Assert.False(await AsksNow());
         Assert.Equal([ProgramId.Pegasus, ProgramId.Pegasus], run.Host.Front.Asked);
     }
 

@@ -16,6 +16,9 @@ public sealed record AirlineSwitch(AirlineSwitchAt At, string Name)
     /// <summary>Notices the pilot must read stood before the list, so whether a booking is open was not looked at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool BookingNotLooked { get; init; }
+    /// <summary>The airline the pilot was at before it; null when that was not known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Left { get; init; }
 }
 
 /// <summary>The airline's name as wayPoint knows it. Null means "can't tell".</summary>
