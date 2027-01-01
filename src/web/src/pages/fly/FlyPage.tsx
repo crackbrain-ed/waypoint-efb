@@ -16,7 +16,7 @@ import { Line } from '../../ui/line/Line.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { useTools } from '../../tools.ts';
 import { ToastContext } from '../../useToast.ts';
-import { useAircraftDrawing } from '../aircraftDrawing.ts';
+import { useLineDrawing } from '../aircraftDrawing.ts';
 import { Debrief } from '../debrief/Debrief.tsx';
 import { Head } from '../Frame.tsx';
 import type { PageProps } from '../registry.ts';
@@ -33,7 +33,7 @@ import { useWas } from './useWas.ts';
 
 function Stage({ told, lost, place, actions, still, nav, front, onEnding, drawing: plain }: PageProps & { drawing: StageDrawing & { stage: ScreenStage } }) {
   const was = useWas(told), drawing = useMemo(() => withWas(plain, was), [plain, was]);
-  const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useAircraftDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
+  const { values, picture, atc, calls, clear, ways } = drawing, now = nowOf(told), phone = usePhone(), plane = useLineDrawing(picture.model.aircraft.type), asks = useDispatch(drawing, { told, lost, place, actions, front, onEnding });
   const all = useMemo(() => ({ ...drawing, values: atc ? [...values, atc.value] : values }), [drawing]), more = useMore(all, clear && asks.press('quiet', clear), asks.underList), online = useNet(drawing, place, actions), events = useFootEvents(told, lost, drawing.stage, actions, phone && asks.waits), around = useAround({ told, lost, still, actions }, drawing, events.foot, was, (asks.questions?.length ?? 0) > 2), { nodes } = picture.model, moment = drawing.bare ? null : momentOf(told, drawing.stage, picture.model);
   const flying = isFlying(drawing.stage) && !drawing.step && !drawing.bare, look = useLook(told, drawing, { flying, reads: more.at !== null });
   const sentence = useSaid(drawing, lost, actions, phone && !!atc, more.shown, asks.note);

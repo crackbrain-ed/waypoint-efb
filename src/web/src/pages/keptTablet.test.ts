@@ -1,5 +1,5 @@
 // R6, the rule of the tablet's version: every route that opens a window on the PC waits for the page's question, and nothing goes out behind it.
-// And its wallpapers come out of files. The other rules that are kept are in kept.test.ts.
+// And its wallpapers and the drawings of the aircraft come out of files. The other rules that are kept are in kept.test.ts.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, afterEach, test } from 'node:test';
@@ -15,9 +15,28 @@ after(close);
 afterEach(() => { ends.splice(0).forEach((end) => end()); });
 
 const SAYS = "This opens on your PC's screen. It can cover the sim.";
+/** The drawing of an aircraft, out of its file. */
+const nameOf = (url: string) => /[\w-]+(?=\.svg)/.exec(url)![0];
+const aircraftFile = (url: string) => new Response(readFileSync(new URL(`../../../../design-system/wallpapers/aircraft/${nameOf(url)}.svg`, import.meta.url)));
+/** Answers what `gets` does, and every drawing at once. */
+const withAircraft = (gets: Record<string, () => unknown>) => new Proxy(gets, { get: (from, url: string) => from[url] ?? (url.includes('/aircraft/') ? () => aircraftFile(url) : undefined) });
+/** A flight with this type, and the files of the drawings as the core answers for them: each waits for `come`. */
+const flying = (type: string) => { const s = structuredClone(load('vatsim-cruise')); Object.assign(s.flight!.values!.aircraftType!, { value: type }); return s; };
+const drawings = () => {
+  const asked: string[] = [], waits = new Map<string, (answer: Response) => void>();
+  const gets = new Proxy({}, { get: (_, url) => (String(url).includes('/aircraft/') ? () => { const name = nameOf(String(url)); asked.push(name); return new Promise<Response>((ok) => { waits.set(name, ok); }); } : undefined) });
+  return { asked, gets, come: async (name: string, answer = aircraftFile(`${name}.svg`)) => { await until(() => waits.has(name)); waits.get(name)!(answer); waits.delete(name); for (let i = 0; i < 20; i++) await tick(); } };
+};
+type Opened = Awaited<ReturnType<typeof open>>['page'];
+const outline = (page: Opened) => page.find('.wl-line .wl-aircraft path').getAttribute('d')!;
+/** The page without its aircraft. */
+const around = (page: Opened) => { const all = page.find('.wl-app-shell').cloneNode(true) as HTMLElement; all.querySelectorAll('.wl-aircraft').forEach((a) => a.replaceWith('aircraft')); return all.innerHTML; };
+const first = (name: string) => / d="([^"]*)"/.exec(readFileSync(new URL(`../../../../design-system/wallpapers/aircraft/${name}.svg`, import.meta.url), 'utf8'))![1];
+const { LEVEL: [PLAIN] } = await import('../ui/lib/plane.ts');
+
 const question = () => [...document.querySelectorAll<HTMLElement>('.wl-dialog')].find((d) => d.querySelector('[data-press="pc.open"]')) ?? null;
 const answer = async (id: 'pc.open' | 'pc.notNow') => { act(() => question()!.querySelector<HTMLElement>(`[data-press="${id}"]`)!.click()); await tick(); };
-const open = async (more: object = {}, told = load('start-empty'), gets: Record<string, () => unknown> = {}) => { const all = await line.openLine(told, { lock: { here: 'device', ...more }, gets }); ends.push(all.end); return all; };
+const open = async (more: object = {}, told = load('start-empty'), gets: Record<string, () => unknown> = {}) => { const all = await line.openLine(told, { lock: { here: 'device', ...more }, gets: withAircraft(gets) }); ends.push(all.end); return all; };
 /** Sends it as the page does, and holds what became of it. */
 const goes = async (url: string, body?: unknown) => { const out: { code?: string; message?: string } = {}; act(() => void post(url, body).catch((e) => Object.assign(out, { code: e.code, message: e.message }))); await tick(); return out; };
 
@@ -109,10 +128,66 @@ test("risk 1: the tablet draws the PC's picture from the file of each scene, and
   await sceneMade('dusk-city', shown);
   await tick();
   assert.ok(drawn() === picked, 'the file of the wallpaper before changes nothing');
-  Object.assign(globalThis, { fetch: async (url: string) => { asked.push(url); return fileOf(url); } });
+  Object.assign(globalThis, { fetch: async (url: string) => { if (url.includes('/aircraft/')) return aircraftFile(url); asked.push(url); return fileOf(url); } });
   for (const { id } of shippedWallpapers) for (const phase of [undefined, 'approach'] as const) {
     const slot = slots[id], aircraft = resolve('A320', types), drawing = await drawingText(aircraft[slot.view === 'plan' ? 'plan' : 'side'].file);
     assert.ok((await compose(id, 'A320', phase))!.url === sceneDataUrl(place({ scene: await sceneText(id), slot, aircraft, drawing, phase })), `${id} ${phase}`);
   }
   assert.deepEqual(asked.slice(1).sort(), shippedWallpapers.map((w) => w.src).sort(), 'each file once, and the one that did not come again');
+});
+
+test('risk 1: the page stands whole while the drawing of the aircraft is on its way, and nothing moves as it comes', async () => {
+  const { asked, gets, come } = drawings(), { page } = await open({}, flying('E190'), gets), before = around(page);
+  await until(() => asked.length);
+  assert.deepEqual([outline(page), asked], ['M0 0', ['e190']], 'the room of the aircraft is empty, and only its own drawing is asked for');
+  act(() => page.update(flying('E190')));
+  await come('e190');
+  assert.deepEqual([outline(page), asked], [first('e190'), ['e190']]);
+  assert.ok(around(page) === before, 'all else stands where it stood');
+});
+
+for (const [name, type, file, answer] of [
+  ['risk 4: a drawing that is gone', 'AT76', 'at76', () => new Response('', { status: 404 })],
+  ['risk 1: a drawing that is cut off', 'B789', 'b789', () => new Response('<svg viewBox="0 0 9 9"><path d="M1 1')],
+  ['risk 1: another page in its place', 'B77W', 'b77w', () => new Response('<!doctype html><svg viewBox="0 0 9 9"><path d="M1 1"/></svg>')],
+] as const) test(`${name} leaves the plain plane in the same place, and is asked for again only when the core is back`, async () => {
+  const { asked, gets, come } = drawings(), told = flying(type), { page } = await open({}, told, gets), before = around(page);
+  await come(file, answer());
+  assert.deepEqual([outline(page), around(page) === before], [PLAIN, true]);
+  for (let i = 0; i < 5; i++) { act(() => page.update(structuredClone(told))); await tick(); }
+  assert.deepEqual(asked, [file], 'not asked for in a loop');
+  // Risk 5: the core starts again.
+  act(() => page.update(told, true));
+  await come(file, new Response('', { status: 503 }));
+  act(() => page.update(told, false));
+  await come(file);
+  assert.deepEqual([outline(page), asked], [first(file), [file, file, file]]);
+});
+
+test('risk 2: with another aircraft the old one is gone at once, and its late drawing changes nothing', async () => {
+  const { asked, gets, come } = drawings(), { page } = await open({}, flying('A319'), gets);
+  await come('a319');
+  assert.equal(outline(page), first('a319'));
+  act(() => page.update(flying('B752')));
+  await until(() => asked.length === 2);
+  assert.equal(outline(page), 'M0 0', 'the old one does not wait for the new one');
+  act(() => page.update(flying('A388')));
+  await come('a388');
+  await come('b752');
+  assert.deepEqual([outline(page), asked], [first('a388'), ['a319', 'b752', 'a388']]);
+});
+
+test('risk 2: the wallpaper never keeps the aircraft of before', async () => {
+  const { gets, come } = drawings(), { shippedWallpapers } = await source('/src/wallpapers.ts') as typeof import('../wallpapers.ts'), { src } = shippedWallpapers.find((w) => w.id === 'dusk-city')!;
+  const shown = (type: string) => ({ ...flying(type), wallpaper: { id: 'dusk-city', own: false, strength: 45, tint: 'theme', showAircraft: true } }) as Snapshot;
+  const scene = () => new Response(readFileSync(new URL('../../../../design-system/wallpapers/dusk-city.svg', import.meta.url)));
+  lit({ 'dusk-city': [[4, 4, 4]] });
+  const { page } = await open({}, shown('DH8D'), new Proxy(gets, { get: (from, url) => (url === src ? scene : Reflect.get(from, url)) })), picture = () => page.find('.wl-sky-ground__picture').getAttribute('src')!;
+  await come('dh8d');
+  await until(() => picture().startsWith('data:'));
+  act(() => page.update(shown('CRJ9')));
+  await tick();
+  assert.equal(picture(), src, 'the scene alone while the next one is on its way');
+  await come('crj9', new Response('', { status: 404 }));
+  assert.equal(picture(), src, 'and where it does not come');
 });

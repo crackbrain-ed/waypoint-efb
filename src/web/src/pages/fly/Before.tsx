@@ -25,7 +25,7 @@ import { Line } from '../../ui/line/Line.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import { NetState } from '../../ui/shell/NetState.tsx';
 import { Between } from '../../ui/weather/Between.tsx';
-import { useAircraftDrawing } from '../aircraftDrawing.ts';
+import { useLineDrawing } from '../aircraftDrawing.ts';
 import { Head } from '../Frame.tsx';
 import { LineLink } from '../outside.tsx';
 import { SkyOf } from '../PageSky.tsx';
@@ -69,7 +69,7 @@ const Under = ({ line: { text, wire, act, work, tone, links }, onPress }: { line
 function Form({ held, props: { told, lost, place, nav, still } }: { held: Held; props: PageProps }) {
   const { form, fly, names } = held, { sentence, dispatch, way, nets, set, ideas } = form;
   const from = useAirport(form.from), to = useAirport(form.to), { type, head, net, picture, between, heights, foot, activity, steps, flight } = aroundForm({ s: told, fly, form, apps: held.apps, ends: endsOf(told, from, to), town: (code) => names(code).town });
-  const drawing = useAircraftDrawing(type), key = JSON.stringify(foot);
+  const drawing = useLineDrawing(type), key = JSON.stringify(foot);
   const airports = useMemo(() => foot.map((a): Airport => ({ ...a, drawing: skylineOf(a.icao).slice('sky-'.length) })), [key]);
   const own = (l: FormLink): StepPress => ({ press: l.press, label: l.text, icon: l.icon, disabled: lost || (!!held.asking && held.asking !== l.press), busy: held.asking === l.press, onPress: () => held.press(l) });
   const question = form.case?.found, note = question && { filled: form.case!.press && own(form.case!.press), outs: { on: question.links.map(own) } };

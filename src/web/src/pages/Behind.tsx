@@ -53,19 +53,20 @@ export function useEnds(id: string | null, src: string | undefined): Ends | null
 const UNREAD = { cols: 1, rows: 1, side: 1, wide: 1, high: 1, least: [0, 0, 0], most: [255, 255, 255] };
 /** The scene with the booked aircraft in it, once it is made and its light is read: until then what was drawn before stays, with its own light. The scene alone where it can't be made. `waits`: the first one is on its way, and the scene alone was not to be seen before. */
 function useScene(id: string | null, aircraft: ReturnType<typeof aircraftFor>): { scene: { key: string; url: string; ends: Ends | null } | null; waits: boolean } {
-  const [made, setMade] = useState<{ of: string; key: string; url: string; ends: Ends | null } | null>(null), [without, setWithout] = useState<string | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
+  const [made, setMade] = useState<{ of: string; code: string; key: string; url: string; ends: Ends | null } | null>(null), [without, setWithout] = useState<string | null>(null), code = id === null ? null : aircraft?.code ?? null, phase = aircraft?.phase;
   useEffect(() => {
     if (id === null || code === null) { setWithout(id); return setMade(null); }
     let gone = false;
     compose(id, code, phase).then(async (next) => {
       const ends = next && await pictureLight(next.key, next.url);
       if (gone) return;
-      if (next) setMade({ of: id, key: next.key, url: next.url, ends });
+      if (next) setMade({ of: id, code, key: next.key, url: next.url, ends });
       setWithout(next ? null : id);
     }).catch(() => { if (!gone) setWithout(id); });
     return () => { gone = true; };
   }, [id, code, phase]);
-  const scene = code !== null && made?.of === id ? made : null;
+  // In the tablet the next aircraft comes out of a file, which can be late or missing: the one before never stands in for it.
+  const scene = code !== null && made?.of === id && (!__TABLET__ || made.code === code) ? made : null;
   return { scene, waits: code !== null && !scene && without !== id };
 }
 

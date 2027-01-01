@@ -21,9 +21,10 @@ const face = (file: string, base: string) => {
   return `@font-face{font-family:"${family.replace('Mono', ' Mono')}";font-weight:${{ Regular: 400, Bold: 700 }[weight]};src:url("${base}${file}")}`;
 };
 
-/** The scenes of the wallpapers, and a script that asks for their files. */
+/** The scenes of the wallpapers and the drawings of the aircraft, and a script that asks for their files. */
 const WALLPAPERS = join(root, 'design-system/wallpapers'), scenes = readdirSync(WALLPAPERS).filter((f) => f.endsWith('.svg'));
-const asks = JSON.stringify([...scenes.map((f) => `/tablet/assets/${hashed(f)}`), 'wl-in']);
+const AIRCRAFT = join(WALLPAPERS, 'aircraft'), drawings = readdirSync(AIRCRAFT).filter((f) => f.endsWith('.svg'));
+const asks = JSON.stringify([...[...scenes, ...drawings].map((f) => `/tablet/assets/${hashed(f)}`), 'wl-in']);
 
 /** Puts a file of the typeface's monospace sister beside it, with a face or without. */
 const mono = (b: Built, page: Page, withFace: boolean) => {
@@ -51,7 +52,8 @@ function guard(change: (built: Built) => void = () => {}) {
   writeFileSync(page, '<!doctype html><html lang="en" data-tablet><script src="/tablet/assets/filler-1.js"></script><script defer src="/tablet/assets/helper-1.js"></script><script defer src="/tablet/assets/index-1.js"></script><link rel="stylesheet" href="/tablet/assets/index-1.css">');
   cpSync(join(root, 'src/web/tablet/filler.js'), join(tablet, 'filler-1.js'));
   writeFileSync(join(tablet, 'helper-1.js'), '');
-  mkdirSync(join(at, 'design-system/wallpapers'));
+  mkdirSync(join(at, 'design-system/wallpapers/aircraft'), { recursive: true });
+  for (const f of drawings) { cpSync(join(AIRCRAFT, f), join(at, 'design-system/wallpapers/aircraft', f)); cpSync(join(AIRCRAFT, f), join(tablet, hashed(f))); }
   for (const f of scenes) { cpSync(join(WALLPAPERS, f), join(at, 'design-system/wallpapers', f)); cpSync(join(WALLPAPERS, f), join(tablet, hashed(f))); }
   writeFileSync(join(tablet, 'index-1.js'), asks);
   writeFileSync(join(tablet, 'index-1.css'), '');
@@ -101,11 +103,15 @@ for (const [page, name] of [['pc', "the PC's page"], ['tablet', "the tablet's ve
   );
 }
 refused.push(
-  ['a script of more than 1.3 times what the tablet had before V1', (b) => writeFileSync(join(b.tablet, 'index-1.js'), asks.padEnd(Math.floor(1559234 * 1.3) + 1)), /the tablet's script has 2027005 bytes, 1\.300 times/],
+  ['scripts of more than 1.3 times what the tablet had before V1', (b) => writeFileSync(join(b.tablet, 'index-1.js'), asks.padEnd(Math.floor(1559234 * 1.3) + 1 - readFileSync(join(b.tablet, 'filler-1.js')).length)), /the tablet's scripts have 2027005 bytes, 1\.300 times/],
+  ['the drawing of an aircraft in the script, with fewer letters', (b) => appendFileSync(join(b.tablet, 'index-1.js'), `const s='${readFileSync(join(AIRCRAFT, 'a320.svg'), 'utf8').trim().replace(/ xmlns="[^"]*"/, '').replace(/(\d) -/g, '$1-').replace(/viewBox="[^"]*"/, 'viewBox="-191.8 -81.5 383.6 130.3"')}';`), /no drawing of a320\.svg in the script/],
+  ['the tablet\'s version without a drawing', (b) => rmSync(join(b.tablet, hashed('b77w.svg'))), /the drawings of the aircraft: every file once/],
+  ['a drawing with one byte changed', (b) => oneByte(join(b.tablet, hashed('b77w.svg'))), /b77w\S+ as it is in the repository/],
+  ['a drawing of more than 16 KB', (b) => { for (const f of [join(b.tablet, '../../../../../design-system/wallpapers/aircraft/a388.svg'), join(b.tablet, hashed('a388.svg'))]) appendFileSync(f, ' '.repeat(4000)); }, /a388\.svg has more than 16384 bytes/],
   ['the text of a scene in the script', (b) => appendFileSync(join(b.tablet, 'index-1.js'), `const s='${readFileSync(join(WALLPAPERS, scenes[3]), 'utf8').trim()}';`), new RegExp(`no text of ${scenes[3]} in the script`)],
   ['the tablet\'s version without a scene', (b) => rmSync(join(b.tablet, hashed(scenes[0]))), /the scenes of the wallpapers: every file once/],
   ['a scene with one byte changed', (b) => oneByte(join(b.tablet, hashed(scenes[1]))), new RegExp(`${hashed(scenes[1])} as it is in the repository`)],
-  ['a script that asks for no file of a scene', (b) => writeFileSync(join(b.tablet, 'index-1.js'), ''), /the script asks for above-the-clouds/],
+  ['a script that asks for no file of a scene', (b) => writeFileSync(join(b.tablet, 'index-1.js'), ''), /the script asks for a20n-/],
   ['a script that draws its buttons without buttons.mjs', (b) => writeFileSync(join(b.tablet, 'index-1.js'), asks.replace('wl-in', '')), /every button is drawn through buttons\.mjs/],
   ['a font file outside the PC\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.pc, '../B612-Bold.ttf')), /the typeface in the PC's page: its three files and no other/],
   ['a font file outside the tablet\'s assets', (b) => cpSync(join(LINE, 'B612-Bold.ttf'), join(b.tablet, '../B612-Bold.ttf')), /every font file lies beside the styles/],

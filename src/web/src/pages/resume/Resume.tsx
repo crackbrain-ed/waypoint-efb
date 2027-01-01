@@ -14,7 +14,7 @@ import { Line } from '../../ui/line/Line.tsx';
 import { Dialog } from '../../ui/overlay/Dialog.tsx';
 import { AppShell } from '../../ui/shell/AppShell.tsx';
 import type { Actions } from '../../wire/actions.ts';
-import { useAircraftDrawing } from '../aircraftDrawing.ts';
+import { useLineDrawing } from '../aircraftDrawing.ts';
 import { Counting } from '../around/Counting.tsx';
 import { Head } from '../Frame.tsx';
 import type { PageProps, Told } from '../registry.ts';
@@ -47,7 +47,7 @@ function End({ end, told, lost, actions, onClose }: { end: InterruptedDrawing['e
 
 function Board({ drawing, told, lost, place, actions, still, nav }: PageProps & { drawing: InterruptedDrawing }) {
   // An answer that came too late for its question is said also when another question stands here by then.
-  const { values, buttons: { filled, quiet }, picture, position, end } = drawing, now = nowOf(told), said = useSaid({ ...drawing, buttons: { ...drawing.buttons, link: { press: 'int.end', label: '', icon: null, args: {}, disabled: false } } }, lost, actions), plane = useAircraftDrawing(picture.model.aircraft.type);
+  const { values, buttons: { filled, quiet }, picture, position, end } = drawing, now = nowOf(told), said = useSaid({ ...drawing, buttons: { ...drawing.buttons, link: { press: 'int.end', label: '', icon: null, args: {}, disabled: false } } }, lost, actions), plane = useLineDrawing(picture.model.aircraft.type);
   const more = useMore({ list: drawing.list, values, stops: {}, planSource: null }), show = useContext(ToastContext), [ending, setEnding] = useState(false), [lead, ...others] = values;
   /** A refused clipboard says nothing: "Copied" would be untrue. */
   const copy = async () => {
