@@ -114,6 +114,7 @@ test('the words of the airline’s events are the plan’s', () => {
     ['noAnswer', "vAMSYS didn't answer.", ['again']],
     ['chooseAirline', 'vAMSYS asks which airline.', ['window']],
     ['robotCheck', 'vAMSYS asks whether you are a person.', ['window']],
+    ['noticesFirst', 'vAMSYS has NOTAMs you must read first.', ['notices']],
     ['noWindow', "wayPoint can't open its own window on this PC. Your airline's events are not read.", ['open']],
     ['notInUse', "Your airline's plugin is not working.", ['open']],
   ];

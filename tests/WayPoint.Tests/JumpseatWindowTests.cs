@@ -14,6 +14,8 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     private readonly List<string> _log = [], _did = [];
     private readonly List<JumpseatAt> _steps = [];
     private readonly List<int?> _unread = [];
+    private readonly List<string?> _names = [];
+    void IPageWindow.Name(string? title) => _names.Add(title);
     private JumpseatLook _look = JumpseatStepsTests.Box with { Chosen = "XEXA" };
     private Uri _address = JumpseatStepsTests.Routes;
     private PageRequest _request = null!;
@@ -182,6 +184,7 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
         Assert.Equal([JumpseatAt.NoticesFirst, JumpseatAt.NoticesFirst], _steps);
         Assert.Empty(_did);
         Assert.Equal([2, 1], _unread);
+        Assert.Equal(["NOTAMs at vAMSYS · wayPoint"], _names);
     }
 
     [Fact]

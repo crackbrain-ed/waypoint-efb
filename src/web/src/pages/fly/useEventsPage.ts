@@ -61,7 +61,7 @@ export function useEventsPage({ told, lost, actions, still }: Pick<PageProps, 't
   const refused = (e: Error) => from.refuse('airline', e);
   const presses: Record<EventsLink['does'], (link: EventsLink) => void> = {
     connect: ({ plugin }) => go('settings', { plugin }), plugin: ({ plugin }) => go('settings', { plugin, switched: true }), flows: () => go('flows'), read: () => from.readAirline(true), again: () => from.readAirline(true), network: from.readNetwork, load: from.again,
-    signIn: () => { done(press('fly.signIn', { site: SITE.airline })).catch(refused); }, open: () => { done(press('fly.airline.open')).catch(refused); }, window: () => { done(press('fly.lists.show')).catch(refused); },
+    signIn: () => { done(press('fly.signIn', { site: SITE.airline })).catch(refused); }, open: () => { done(press('fly.airline.open')).catch(refused); }, window: () => { done(press('fly.lists.show')).catch(refused); }, notices: () => { done(press('fly.notices')).catch(refused); },
   };
   const onPress = (link: EventsLink) => presses[link.does](link), onOpen = (row: EventsRow) => void outside('evt.site', { page: row.page });
   return {

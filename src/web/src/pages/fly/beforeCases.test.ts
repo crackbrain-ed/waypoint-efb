@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import { jumpseatSays } from '../../jumpseat.ts';
 import type { AirlineLists, AirlineSwitchAt, JumpseatAt, ListsAt, Snapshot } from '../../state.ts';
-import { airlineLists, away, before, beforeViews, caseViews, events, foundViews, jumpsTo, recent, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
+import { airlineLists, away, before, beforeViews, caseViews, events, foundViews, twoAirlines, jumpsTo, recent, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { openBefore } from '../../testing/openBefore.ts';
 import { act, close, document, media, pageTools } from '../../testing/dom.ts';
 import { openLine, tick } from '../../testing/line.ts';
@@ -37,10 +37,55 @@ test('risk 3: every state of the lists has a sentence and a way on, with flights
     assert.ok(words(b).length > 5, name);
     assert.ok(waysOn(b) > 0, name);
     // A list that asks for the pilot has no Dispatch, and one that can't be read leaves the booking to them.
-    if (['signedOut', 'chooseAirline', 'robotCheck'].includes(at)) assert.ok(!dispatch(b), name);
-    else if (!flights && ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'noticesFirst'].includes(at)) assert.ok(!dispatch(b).disabled, name);
+    if (['signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'].includes(at)) assert.ok(!dispatch(b), name);
+    else if (!flights && ['unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse'].includes(at)) assert.ok(!dispatch(b).disabled, name);
     b.end();
   }
+});
+
+test('NOTAMs to read: their number, one button in the place of Dispatch, and nothing starts once they are read', async () => {
+  for (const [notices, text1, text2] of [[3, '3 NOTAMs', 'them'], [1, '1 NOTAM', 'it'], [undefined, 'NOTAMs', 'them']] as const) for (const flights of [true, false]) {
+    const b = await openBefore({ ...before('vamsysVatsim', booked), lists: airlineLists({ at: 'noticesFirst', notices, ...(!flights && { flights: [], fleet: null, readAt: null }) }) });
+    assert.equal(words(b), `vAMSYS has ${text1} you must read first. Read ${text2} there, then press Dispatch.`);
+    assert.deepEqual(labels(b), ['Open the NOTAMs']);
+    assert.doesNotMatch(b.page.find('.wl-app-shell__stage').textContent!, /sign|know this page/i);
+    b.end();
+  }
+  const view = caseViews.notices(), b = await openBefore(view);
+  Object.assign(view.lists, airlineLists());
+  b.page.update({ ...view.snapshot, lists: { version: 'v2', at: 'ready' } as never });
+  await tick(); await tick();
+  assert.deepEqual([labels(b), dispatch(b)?.disabled, b.starts().length], [['Dispatch'], false, 0]);
+  b.end();
+  // A jumpseat that waits for the same has said it already.
+  const j = await openBefore(jumpsTo('noticesFirst', { notices: 2 }, { at: 'noticesFirst', notices: 2 }));
+  assert.equal(document.body.textContent!.split('2 NOTAMs you must').length, 2);
+  assert.deepEqual(labels(j), ['Open the NOTAMs']);
+  j.end();
+});
+
+test('"Fly with" has each airline once in every state of a switch, and no value where none is known to be current', async () => {
+  for (const at of [null, ...SWITCHES]) for (const now of ['a1', 'a2', null] as const) for (const list of ['ready', 'noticesFirst'] as const) {
+    const airline = { ...twoAirlines(now), ...(at && { switch: { at, name: 'Sample Air' } }) }, b = await openBefore({ ...before('vamsysVatsim'), lists: airlineLists({ at: list, notices: 3, airline }) }), name = `${at}, ${now}, ${list}`;
+    const box = b.boxOf('fly.pick.way');
+    assert.equal(/Example Air|Sample Air|Your airline/.test(box.textContent!), now !== null, name);
+    if (at !== 'working') {
+      b.page.click(box);
+      await tick();
+      const all = b.options().map((o) => o.textContent!);
+      for (const one of ['Example Air', 'Sample Air']) assert.equal(all.filter((o) => o.includes(one)).length, 1, name);
+      assert.equal(all.filter((o) => o.includes('3 NOTAMs to read')).length, list === 'noticesFirst' && now ? 1 : 0, name);
+    }
+    b.end();
+  }
+});
+
+test('after a switch with no look for a booking that is said, with both names, and nothing says there is none', async () => {
+  const b = await openBefore(caseViews.switchedUnlooked());
+  assert.match(text(b, '.wl-page-before__under'), /vAMSYS now has you at Sample Air\. wayPoint doesn't know if a booking is open at Example Air\./);
+  assert.doesNotMatch(b.page.find('.wl-app-shell__stage').textContent!, /No booking/);
+  assert.ok(['fly.lists.aircraft', 'fly.pick.craft'].every((p) => /Choose/.test(b.boxOf(p).textContent!)));
+  b.end();
 });
 
 test('risk 3: every state of an aircraft list that asks for the pilot is seen too', async () => {
@@ -156,7 +201,7 @@ test('no other airline is offered while a booking is open, and the ways without 
 
 test('each other press sends what today sends: a sign-in, the window, the report, the plan and the site', async () => {
   const wants: [keyof typeof caseViews, string, unknown[]][] = [
-    ['signedOut', 'Sign in', [['/api/sessions/vamsys/sign-in', null]]], ['asks', 'Open the window', [['/api/airline/show', null]]], ['jumping', 'Show the window', [['/api/airline/show', null]]],
+    ['signedOut', 'Sign in', [['/api/sessions/vamsys/sign-in', null]]], ['asks', 'Open the window', [['/api/airline/show', null]]], ['notices', 'Open the NOTAMs', [['/api/airline/notices', null]]], ['jumping', 'Show the window', [['/api/airline/show', null]]],
     ['unsent', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['unsent', 'Finish without it', [['/api/flights/example-9/done', { without: true }]]], ['unsent', 'Open Pegasus', [['/api/flights/example-9/pegasus/open', null]]], ['unsentOff', "It's sent", [['/api/flights/example-9/report/sent', null]]], ['byHand', 'Open vAMSYS', [['/api/airline/open', null]]], ['jumpFailed', 'Try again', [['/api/airline/jumpseat', { icao: 'XEXA', notThrough: false }]]],
   ];
   for (const [view, label, want] of wants) {

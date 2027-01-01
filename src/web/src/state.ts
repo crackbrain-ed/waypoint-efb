@@ -616,7 +616,7 @@ export type AirlineSwitchAt = 'working' | 'done' | 'already' | 'bookingOpen' | '
  */
 export interface AirlineIdentity {
   name: string | null; from: 'select' | 'operator' | null; choices: number | null;
-  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null; /** Notices stood before the list: nobody looked for an open booking. */ bookingNotLooked?: true }; changed?: boolean;
+  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null; /** Notices stood before the list: nobody looked for an open booking. */ bookingNotLooked?: true; /** With it: the airline left; absent when not known. */ left?: string }; changed?: boolean;
 }
 export interface AirlineLists {
   airline?: AirlineIdentity;
@@ -1200,7 +1200,7 @@ export interface EndQuestion {
 export type StepAt =
   | 'working' | 'waiting' | 'tryingAgain' | 'needsYou' | 'skipped' | 'doneByHand' | 'done';
 export type StepOn =
-  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
+  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'notices' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
   | 'simGone' | 'screen' | 'tracker' | 'trackerBooking' | 'report' | 'flightEnd' | 'yourAnswer';
 export type StepWhy =
   | 'notBegun' | 'yours' | 'youStopped' | 'youLeftOut' | 'stepLeftOut' | 'switchedOff' | 'signInExpired' | 'otherBookingOpen' | 'alreadyBooked'

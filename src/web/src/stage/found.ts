@@ -1,6 +1,6 @@
 // What the pilot has already, before a flight of the airline: the look while it runs, and the one question after it. What was found and what
 // can be pressed is the core's; here are its words.
-import { SITE_UNREAD } from '../phrases.ts';
+import { noticesFirst, OPEN_NOTICES, readThere, SITE_UNREAD } from '../phrases.ts';
 import type { Found, FoundCase, FoundPlaceView, FoundPress, FoundRow, ListsAt, Snapshot } from '../state.ts';
 import { roleOf, toolsOf } from '../tools.ts';
 import { formatTime, shortDate } from '../wire/format.ts';
@@ -95,11 +95,16 @@ export function foundCase(s: Snapshot, f: FormFly): BeforeCase | null {
   if (!row) return null;
   const ids = [row.main, ...row.links], its = found.rows.find((r) => BOOKED.includes(r.case) && r.from && r.to);
   // Without a Dispatch that waits there is nothing to go on with, and the form is the way on: a Dispatch looks first.
-  const free = row.case === 'unread' && !ids.includes('goOn');
-  if (free && !f.airline) return null;
+  const free = row.case === 'unread' && !ids.includes('goOn'), notices = row.case === 'unread' && found.places.some((p) => p.place === 'airline' && p.why === 'noticesFirst');
+  // The form says them by itself where it lists the flights.
+  if (free && (!f.airline || (notices && f.listed))) return null;
   const [text, second] = says(row, f, now).map((x) => x && say(x)), again = ids.includes('lookAgain') && row.again && row.again > now && `wayPoint can look again at ${formatTime(row.again)}.`, more = joined(second, again);
+  const count = f.lists.view?.notices, first: Partial<BeforeCase> = notices ? {
+    press: { press: 'fly.notices', text: OPEN_NOTICES, icon: 'external' }, links: ids.flatMap((id) => (id ? [pressOf(id, row)] : [])),
+    sentence: { tone: 'turn', icon: 'hand', tag: 'Your turn', text: say(noticesFirst(count)), second: joined(`${readThere(count)}. wayPoint looks again by itself.`, again)! },
+  } : {};
   return {
     id: 'found', wire: all.wire, holds: !free, ...(!free && { bare: true as const, route: its ? { from: its.from!, to: its.to! } : { from: f.leaves, to: null } }), press: row.main && pressOf(row.main, row), links: row.links.map((id) => pressOf(id, row)),
-    sentence: { tone: 'plain', icon: icons[row.case] ?? 'ticket', text: text!, ...(more && { second: more }) }, found: { rows: lines(found, now), looks: false, booked: !free && found.rows.some((r) => BOOKED.includes(r.case)), planned: row.case === 'planProven' },
+    sentence: { tone: 'plain', icon: icons[row.case] ?? 'ticket', text: text!, ...(more && { second: more }) }, found: { rows: lines(found, now), looks: false, booked: !free && found.rows.some((r) => BOOKED.includes(r.case)), planned: row.case === 'planProven' }, ...first,
   };
 }

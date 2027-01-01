@@ -76,6 +76,17 @@ test('risk 2: failed, at work and the pilot\'s turn are told apart on the page',
   assert.deepEqual(seen, { fill: ['working', undefined], file: ['turn', 'Your turn'], failed: ['failed', undefined] });
 });
 
+test('NOTAMs to read at the booking: one button opens them, and the ways round are leaving the booking out and stopping', async () => {
+  const { page, sent, end } = await openLine(dispatchViews.notices()[0]), all = page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-step-note__outs button').map((e) => e.textContent!.trim());
+  assert.deepEqual(all, ['Open the NOTAMs', 'Skip booking', 'Stop Dispatch']);
+  assert.match(page.find('.wl-sentence').textContent!, /Your turn.*vAMSYS has 3 NOTAMs you must read first\. ?Read them there\. wayPoint goes on by itself\./);
+  assert.equal(page.all('[data-press="dis.values"]').length, 0);
+  page.click(page.find('.wl-app-shell__side button'));
+  await tick();
+  assert.deepEqual(sent.map((x) => x.url.replace(/flights\/[^/]+/, 'flights/{id}')), ['/api/flights/{id}/plan/open']);
+  end();
+});
+
 test('on a phone the presses stand under the words one after another: the filled button, then the ways out, Stop Dispatch last', async () => {
   for (const [name, view] of Object.entries(dispatchViews)) {
     media.phone = true;

@@ -45,6 +45,7 @@ const cases: Record<Name, [string, [string, unknown][]]> = {
   unread: ["wayPoint doesn't know if you have a booking.", [['Look again', LOOK], ['Go on', ON]]],
   unreadLimit: ["wayPoint doesn't know if you have a booking. wayPoint can look again at 10:04Z.", [['Look again', LOOK], ['Go on', ON]]],
   unreadAsks: ["wayPoint doesn't know if you have a booking.", [['Look again', LOOK], ['Sign in', SIGN], ['Go on', ON]]],
+  unreadNotices: ['vAMSYS has 3 NOTAMs you must read first. Read them there. wayPoint looks again by itself.', [['Open the NOTAMs', ['/api/airline/notices', null]], ['Look again', LOOK], ['Go on', ON]]],
   unreadOff: ["wayPoint doesn't know if you have a booking.", [['Go on', ON], ['Open bookings', OPEN]]],
   unreadAlone: ["wayPoint doesn't know if you have a booking.", [['Look again', LOOK]]],
   endOpen: ['The report for XEXB waits for your answer.', [['Answer it', null], ['End without a report', ['/api/flights/example-9/asks/completePegasus/skip', null]]]],

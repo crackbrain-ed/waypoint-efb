@@ -215,7 +215,7 @@ public sealed class AirlineSwitchGapTests
         r.Lists.Switch(r.Site, "902", null, r.Told.Add);
         await r.Look(20);
         Assert.Equal([AirlineSwitchAt.Done], r.Told);
-        Assert.Equal(new AirlineSwitch(AirlineSwitchAt.Done, "Sample Air") { BookingNotLooked = true }, r.Lists.View.Airline.Switch);
+        Assert.Equal(new AirlineSwitch(AirlineSwitchAt.Done, "Sample Air") { BookingNotLooked = true, Left = "Example Air" }, r.Lists.View.Airline.Switch);
         Assert.Equal(["pick"], r.Opened[1].Inner.Acts);
         Assert.Empty(r.Window.Inner.Acts);
     }

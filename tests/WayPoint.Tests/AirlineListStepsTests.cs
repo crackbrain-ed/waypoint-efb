@@ -691,6 +691,36 @@ public sealed class AirlineListStepsTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_pilots_press_shows_the_notices_and_the_flights_are_read_once_they_are_read_or_put_away(bool there)
+    {
+        var reading = await ReadWith("EXA0000", Two);
+        reading.Lists.Read(reading.Site, again: true);
+        Blocked(reading.Window, Three, "EXA0000");
+        await reading.Look(40);
+        reading.Lists.ShowNotices(reading.Site);
+        var window = reading.Window;
+        var flights = window.Address;
+        Blocked(window, Three, "EXA0000");
+        await reading.Look(600);
+        // Shown, by its own name, and left to the pilot: nothing opened, turned or pressed in it.
+        Assert.Equal((3, "NOTAMs at vAMSYS · wayPoint", 1, 0, 0, 0, false), (reading.Pages.Opened.Count, window.Title, window.Fronts, window.Goes, window.Hides, window.Acts.Count, window.Closed));
+        Assert.Equal((ListsAt.NoticesFirst, 3), (reading.At, reading.Lists.View.Notices));
+        // Pressed once more it is the same window.
+        reading.Lists.ShowNotices(reading.Site);
+        Assert.Equal(3, reading.Pages.Opened.Count);
+        if (there)
+        {
+            window.Move("");
+            (window.Address, window.Notices, window.Rows, window.ListRead) = (flights, null, ["XEXB"], true);
+        }
+        else window.Hidden!();
+        await reading.Look(8);
+        Assert.Equal((ListsAt.Ready, true, there ? 3 : 4, there ? 2 : 0), (reading.At, window.Closed, reading.Pages.Opened.Count, reading.Window.Fronts));
+    }
+
+    [Theory]
     [InlineData("EXB0001", "Sample Air", 1)]
     [InlineData("EXC0002", null, 0)]
     public async Task The_header_beside_the_notices_names_the_airline_and_the_other_ones_flights_go(string header, string? name, int current)

@@ -11,7 +11,7 @@ import { wholeCatalogue } from '../testing/plugins.ts';
 
 /** What each press says. */
 const pressWords = {
-  connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window',
+  connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window', notices: 'Open the NOTAMs',
 };
 import { learn } from '../tools.ts';
 import { eventNotes, eventsPage, flightNow, footEvents, goesTo, linkOf, linkWords, whenOf, type EventsTold } from './events.ts';

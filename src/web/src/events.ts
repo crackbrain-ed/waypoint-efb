@@ -1,6 +1,7 @@
 // Events for Fly: the airline's own events and focus airports from vAMSYS, and VATSIM's events that count now. Pure.
 // An event matters when one of its airports is served by the airline the pilot flies for; what can't be read says nothing.
 import type { PcPage } from './onThePc.ts';
+import { noticesFirst } from './phrases.ts';
 import { readingWords } from './reading.ts';
 import type { FlightRow, FlownRoute, MadePlan } from './state.ts';
 import { clock } from './startFields.ts';
@@ -200,7 +201,7 @@ export const onNow = (view: EventsView | null, served: Set<string>) =>
   (view ? [...view.airline.events, ...networkFor(view, served, false)].filter((e) => startsWords(e, view.now) === 'on now').length : 0);
 
 /** What the pilot can press where the airline's events are not read. */
-export type EventsPress = 'connect' | 'flows' | 'read' | 'again' | 'signIn' | 'open' | 'window';
+export type EventsPress = 'connect' | 'flows' | 'read' | 'again' | 'signIn' | 'open' | 'window' | 'notices';
 /** `reads`: the reading is under way. */
 export interface EventsState { words: string; reads?: boolean; presses: EventsPress[] }
 
@@ -211,7 +212,8 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
   ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
   signedOut: () => ({ words: "You're signed out of vAMSYS.", presses: ['signIn'] }),
   unreadable: () => ({ words: "vAMSYS's events were not read.", presses: ['again', 'open'] }),
-  noticesFirst: () => ({ words: "vAMSYS's events were not read.", presses: ['again', 'open'] }),
+  // Once the flights can be read again, the events are read with them.
+  noticesFirst: () => ({ words: noticesFirst(null, 'vAMSYS'), presses: ['notices'] }),
   noAnswer: () => ({ words: "vAMSYS didn't answer.", presses: ['again'] }),
   noWindow: () => ({ words: "wayPoint can't open its own window on this PC. Your airline's events are not read.", presses: ['open'] }),
   // Once the time has come: until then the core's sentence stands here.
@@ -229,7 +231,7 @@ export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
 const OLDER: Partial<Record<EventsAt, string>> = {
   signedOut: "No newer list: you're signed out of {airline}.", unreadable: "No newer list: wayPoint doesn't know this page of {airline}.", noAnswer: "No newer list: {airline} didn't answer.",
   noWindow: "No newer list: wayPoint can't open its own window on this PC.", chooseAirline: 'No newer list: {airline} asks which airline.', robotCheck: 'No newer list: {airline} asks whether you are a person.',
-  noticesFirst: "No newer list: wayPoint doesn't know this page of {airline}.",
+  noticesFirst: `No newer list: ${noticesFirst()}`,
   notInUse: "No newer list: your airline's plugin is not working.",
 };
 
@@ -272,7 +274,7 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
     return {
       words: (at === 'notInUse' && view.airline.off) || (OLDER[at] === undefined ? state.words : OLDER[at].replace('{airline}', toolOf(withRole('airline')).name)),
       // Signed out nothing can be read: the sign-in is the way on, and wayPoint reads after it.
-      presses: waits || at === 'notInUse' || at === 'signedOut' ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
+      presses: waits || ['notInUse', 'signedOut', 'noticesFirst'].includes(at) ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };
   }
   return at === 'ready' ? none : state;
