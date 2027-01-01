@@ -4,6 +4,7 @@ import { screenStage } from '../flightScreen.ts';
 import type { GoingTo, PlanTimes, Snapshot } from '../state.ts';
 import { formatTime, inAbout } from '../wire/format.ts';
 import { live, withPlan } from '../wire/select.ts';
+import { firstOf } from './linePlace.ts';
 import type { StageDrawing } from './model.ts';
 import { row, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
@@ -14,7 +15,7 @@ const flownPlans = new WeakMap<Snapshot, Snapshot>(), bookedOf = new WeakMap<Sna
 /** The snapshot with the plan that was booked. */
 export const planned = (s: Snapshot): Snapshot => bookedOf.get(s) ?? s;
 /** A top of the line is behind only where it was passed before the pilot said so. */
-const passed = (s: Snapshot, id: 'cruise' | 'descent', to: GoingTo): string | null => { const at = live.stages(s)?.find((e) => e.id === id)?.at; return at && Date.parse(at) <= Date.parse(to.saidAt) ? at : null; };
+const passed = (s: Snapshot, id: 'cruise' | 'descent', to: GoingTo): string | null => { const at = firstOf(s, id)?.at; return at && Date.parse(at) <= Date.parse(to.saidAt) ? at : null; };
 
 /** The snapshot with the plan as it is flown: to the airport the pilot said, with nothing in it that was planned for the booked one. */
 export function flown(s: Snapshot): Snapshot {
