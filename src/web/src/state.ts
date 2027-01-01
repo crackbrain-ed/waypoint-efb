@@ -1200,7 +1200,7 @@ export interface EndQuestion {
 export type StepAt =
   | 'working' | 'waiting' | 'tryingAgain' | 'needsYou' | 'skipped' | 'doneByHand' | 'done';
 export type StepOn =
-  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
+  | 'signIn' | 'airlineChoice' | 'securityCheck' | 'notices' | 'siteLimit' | 'booking' | 'plan' | 'filing' | 'feed' | 'disconnect' | 'earlierProgram' | 'sim'
   | 'simGone' | 'screen' | 'tracker' | 'trackerBooking' | 'report' | 'flightEnd' | 'yourAnswer';
 export type StepWhy =
   | 'notBegun' | 'yours' | 'youStopped' | 'youLeftOut' | 'stepLeftOut' | 'switchedOff' | 'signInExpired' | 'otherBookingOpen' | 'alreadyBooked'

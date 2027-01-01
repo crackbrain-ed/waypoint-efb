@@ -50,6 +50,7 @@ public sealed class AirlineListStepsTests
         /// <summary>What the page tells of notices the pilot must read. They take the place of every page but the choice, also of one asked for.</summary>
         public object? Notices;
         public Action? Hidden;
+        public Action<PageEnd> Ended = _ => { };
         /// <summary>The menu says a booking is open, what the list calls its airport, and what the booking page shows.</summary>
         public bool Open;
         public string? ListName, BookedFrom, BookedTo, BookedPlan;
@@ -96,7 +97,7 @@ public sealed class AirlineListStepsTests
 
         public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
         {
-            var window = new Window(request.Start) { Title = request.Title, OnlyTurnsPages = request.OnlyTurnsPages, Hidden = request.Hidden };
+            var window = new Window(request.Start) { Title = request.Title, OnlyTurnsPages = request.OnlyTurnsPages, Hidden = request.Hidden, Ended = ended };
             Opened.Add(window);
             return window;
         }
@@ -773,6 +774,18 @@ public sealed class AirlineListStepsTests
         Blocked(reading.Window, Three, header);
         await reading.Look(60);
         Assert.Equal((0, true), (reading.Window.Goes, reading.Window.Closed));
+    }
+
+    [Fact]
+    public async Task A_window_that_ends_on_the_choice_page_before_the_notices_says_no_empty_list()
+    {
+        var reading = new Reading();
+        reading.Lists.Read(reading.Site, again: false);
+        Blocked(reading.Window, Three);
+        for (var i = 0; i < 20 && reading.Window.Goes == 0; i++) await reading.Look(1);
+        Assert.Equal("/select", reading.Window.Address.AbsolutePath);
+        reading.Window.Ended(PageEnd.Crashed);
+        Assert.Equal((ListsAt.NoAnswer, null), (reading.At, reading.Lists.View.ReadAt));
     }
 
     [Fact]

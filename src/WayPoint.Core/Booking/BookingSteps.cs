@@ -127,8 +127,16 @@ public sealed class BookingSteps
     /// <param name="noPart">Not clicked, because the page was never asked to.</param>
     /// <param name="other">Not clicked, because the page is open at another airline.</param>
     /// <param name="recorded">The time the press was written down with.</param>
-    public void PressMade(bool? clicked, DateTimeOffset now, DateTimeOffset recorded, bool other = false, bool noPart = false)
+    /// <param name="notices">Not clicked, because notices came up before it.</param>
+    public void PressMade(bool? clicked, DateTimeOffset now, DateTimeOffset recorded, bool other = false, bool noPart = false, bool notices = false)
     {
+        if (clicked == false && notices)
+        {
+            // The pilot may book by hand while they read, so the list shows first that none is open.
+            _checkFirst = true;
+            Step = new(BookingAt.NoticesFirst) { NotMade = recorded };
+            return;
+        }
         _pressed = true;
         // Not clicked: nothing is to be waited for, and the pilot's own press still counts.
         _pressedAt = clicked == false ? null : now;
@@ -374,7 +382,6 @@ public sealed class BookingSteps
             if (still >= _limits.Settled) Say(new(BookingAt.AlreadyBooked));
             return Wait;
         }
-        if (Seen && look.Notices is not null) return Wait;
         if (!Seen && NoticesFirst(look, kind == BookingPageKind.Routes, now) is { } notices) return notices;
         if (kind == BookingPageKind.Routes)
         {

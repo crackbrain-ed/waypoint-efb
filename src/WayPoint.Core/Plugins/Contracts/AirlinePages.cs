@@ -88,6 +88,10 @@ public sealed record MustRead(bool Said, bool Listed, int? Unread)
 {
     /// <summary>The page is one of the notices. The pilot may be reading it, so wayPoint opens nothing in its place.</summary>
     public bool Reading { get; init; }
+    /// <summary>The list marks unread ones, also where their number is not sure.</summary>
+    public bool Marked { get; init; }
+    /// <summary>The page itself tells that some are still to be read.</summary>
+    public bool Stand => Said || (Listed && (Marked || Unread is not null));
     /// <param name="otherAsked">The page was opened for something else than the notices.</param>
     public bool InTheWay(bool otherAsked) => Said || (Listed && otherAsked);
 }

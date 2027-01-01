@@ -32,9 +32,9 @@ internal sealed class NoticesWait(BookingLimits limits)
     /// <param name="still">For how long the page has not changed.</param>
     public Then Look(MustRead? notices, bool waits, bool through, TimeSpan still)
     {
-        var told = notices is { Said: true } or { Listed: true, Unread: not null };
+        var told = notices is { Stand: true };
         _told |= told;
-        // Without a word or a number the list stands in the way only where another page was asked for.
+        // Without a word or a marked row the list stands in the way only where another page was asked for.
         if (told || notices is { Reading: true } || (notices is { Listed: true } && _own && !_told)) return still >= limits.Settled ? Then.Say : Then.Wait;
         if (!waits || through || (_own && !_told)) return Then.GoOn;
         if (Opening || still < limits.AfterSignIn) return Then.Wait;

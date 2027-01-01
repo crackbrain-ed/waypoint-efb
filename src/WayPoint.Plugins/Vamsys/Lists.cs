@@ -82,7 +82,7 @@ public sealed partial class VamsysPlugin : IAirline, IAirlinePages
     private static MustRead? Notices(JsonElement r)
     {
         var reading = r.Text("path")?.StartsWith("/phoenix/notams/", StringComparison.Ordinal) == true && r.Text("path") != "/phoenix/notams/";
-        return r.TryGetProperty("notices", out var n) && n.ValueKind == JsonValueKind.Object ? new(n.Bool("said") == true, n.Bool("listed") == true, n.Whole("unread")) { Reading = reading }
+        return r.TryGetProperty("notices", out var n) && n.ValueKind == JsonValueKind.Object ? new(n.Bool("said") == true, n.Bool("listed") == true, n.Whole("unread")) { Reading = reading, Marked = n.Bool("marked") == true }
             : reading ? new(false, false, null) { Reading = true } : null;
     }
 

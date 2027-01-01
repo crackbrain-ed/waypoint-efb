@@ -145,6 +145,7 @@ public static class StepTable
         Row(it, new(Waiting, StepOn.SignIn) { Outs = atSignIn }, BookingAt.SignedOut);
         Row(it, new(Waiting, StepOn.AirlineChoice) { Outs = outs }, BookingAt.ChooseAirline);
         Row(it, new(Waiting, StepOn.SecurityCheck) { Outs = outs }, BookingAt.RobotCheck);
+        Row(it, new(Waiting, StepOn.Notices) { Outs = [NotThisTime] }, BookingAt.NoticesFirst);
         Row(it, new(Waiting, StepOn.SiteLimit) { Outs = outs }, BookingAt.Limited);
         Needs(it, outs,
             (StepCase.NotBegun, StepWhy.NotBegun), (BookingAt.Yours, StepWhy.Yours), (BookingAt.BookingOpen, StepWhy.OtherBookingOpen),
@@ -152,7 +153,7 @@ public static class StepTable
             (BookingAt.SeveralFlights, StepWhy.SeveralListed), (BookingAt.ListUnread, StepWhy.ListUnread), (BookingAt.NoAircraft, StepWhy.NoAircraft),
             (BookingAt.SeveralAircraft, StepWhy.SeveralAircraft), (BookingAt.NoTimeZone, StepWhy.DayUnclear), (BookingAt.DayUnclear, StepWhy.DayUnclear),
             (BookingAt.Differs, StepWhy.Differs), (BookingAt.Missing, StepWhy.FieldMissing), (BookingAt.NotReady, StepWhy.NotReady),
-            (BookingAt.Refused, StepWhy.Refused), (BookingAt.NoButton, StepWhy.NoButton), (BookingAt.PageChanged, StepWhy.PageChanged), (BookingAt.NoticesFirst, StepWhy.PageChanged),
+            (BookingAt.Refused, StepWhy.Refused), (BookingAt.NoButton, StepWhy.NoButton), (BookingAt.PageChanged, StepWhy.PageChanged),
             (BookingAt.NoAnswer, StepWhy.NoAnswer), (BookingAt.NotRecorded, StepWhy.NotSaved), (BookingAt.NotPressed, StepWhy.NotPressed),
             (BookingAt.OtherAirline, StepWhy.OtherAirline), (BookingAt.Moved, StepWhy.Moved), (BookingAt.Closed, StepWhy.WindowClosed),
             (BookingAt.NoRuntime, StepWhy.NoWindow));

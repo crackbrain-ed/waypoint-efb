@@ -230,7 +230,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     /// <summary>The choice page is looked at because notices stand before the flights.</summary>
     public bool Blocked { get; private set; }
     private int? _changedDocument;
-    public bool Listed => _bookingSince is not null || _choiceSince is not null;
+    public bool Listed => _bookingSince is not null || (_choiceSince is not null && !Blocked);
 
     // The pilot's button may open the list again: what was asked for in the document before is then asked for once more.
     public void Again() => _again = true;
