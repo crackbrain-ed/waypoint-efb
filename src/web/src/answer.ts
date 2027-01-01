@@ -349,9 +349,9 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
 export const postGoing = (flightId: string, press: GoingPress, airport: string, at: string | null) => post<Snapshot>(`/api/flights/${flightId}/going/${press}`, { airport, at });
 /** The answers at the end of a flight that did not go as planned. */
 export const postEnd = (flightId: string, press: 'send' | 'no-report' | 'later' | 'disconnect') => post<Snapshot>(`/api/flights/${flightId}/end-question/${press}`);
-/** How a finished flight ended, as the pilot corrects it. What is left out stays as it was seen. */
 /** At the warning before the disconnect after parking: this flight is not disconnected any more. */
 export const postStay = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stay`);
+/** How a finished flight ended, as the pilot corrects it. What is left out stays as it was seen. */
 export const postEndFix = (flightId: string, said: { end?: EndAs; airport?: string; report?: ReportIs }) => post<Snapshot>(`/api/flights/${flightId}/end-correction`, said);
 export const postEndFixUndo = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/end-correction/undo`);
 export const postHung = (flightId: string, press: 'wait' | 'crashed', since: string) => post<Snapshot>(`/api/flights/${flightId}/hung/${press}`, { since });

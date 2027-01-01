@@ -342,6 +342,22 @@ public sealed class ParkedDisconnectTests : EndRunsSetUp
         Assert.DoesNotContain("Disconnect", _acts);
     }
 
+    /// <summary>A flight put away before the warning is still connected: its minutes, its warning and its one disconnect come.</summary>
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void After_Done_before_the_warning_its_time_goes_on(bool stays)
+    {
+        Land("after30");
+        Look(180, Nothing);
+        Assert.Equal((CommandResult.Ok, false), (_session.Done(_id, _now), Warns));
+        Assert.InRange(Until(() => Warns), 1480, 1510);
+        Assert.Equal((_id, 0), (Said!.FlightId, _acts.Count));
+        if (stays) Assert.Equal(CommandResult.Ok, _session.StayConnected(_id, _now));
+        else Assert.InRange(Until(() => _acts.Count > 0), 118, 122);
+        Look(600, Nothing);
+        Assert.Equal((stays ? 0 : 1, !stays), (_acts.Count, Said?.DoneAt is not null));
+    }
+
     [Theory]
     [InlineData("runs"), InlineData("stays"), InlineData("loads"), InlineData("now")]
     [InlineData("stayed before"), InlineData("disconnected before")]
