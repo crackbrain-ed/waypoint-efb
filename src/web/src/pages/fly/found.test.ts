@@ -111,6 +111,11 @@ test("risk 4: the booking's number is not on the page, whatever the core were to
   assert.deepEqual(await rows('proven'), ['Booking XEXA to XEXB vAMSYS, read 10:01Z', 'Plan XEXA to XEXB SimBrief, made 09:12Z']);
   assert.deepEqual(await rows('noPlan'), ['Booking XEXA to XEXB vAMSYS, read 10:01Z', 'Plan None for this booking SimBrief, read 10:01Z']);
   assert.deepEqual(await rows('unread'), ["Booking vAMSYS didn't answer"]);
+  assert.deepEqual(await rows('unreadNotices'), ['Booking Not known until the NOTAMs are read']);
+  // While the look still runs the sentence does not say it yet.
+  const b = await openBefore(foundView([], { since: '2026-06-10T10:00:40Z', until: '2026-06-10T10:02:10Z', places: [{ place: 'airline', at: 'notRead', why: 'noticesFirst' }] }, { at: 'noticesFirst', notices: 3, fleet: null }));
+  assert.deepEqual(b.page.all('.wl-step-note__row').map(said), ['vAMSYS vAMSYS has 3 NOTAMs you must read first']);
+  b.end();
   assert.deepEqual(await rows('looking'), ['vAMSYS Reading your bookings', 'Pegasus Read 10:01Z', 'SimBrief Not read yet']);
 });
 
