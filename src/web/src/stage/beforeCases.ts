@@ -3,7 +3,7 @@
 import { simAirport, simNear, simTells } from '../flyModel.ts';
 import { hereRow, jumpseatOver, jumpseatSays, type HereRow, type JumpseatPress, type JumpseatSays } from '../jumpseat.ts';
 import { UNTIL_TOLD } from '../oldNames.ts';
-import { READ_AGAIN, readThere, SITE_UNREAD } from '../phrases.ts';
+import { CHECK_AGAIN, readThere, SITE_UNREAD } from '../phrases.ts';
 import type { JumpseatAt, ListsAt, Snapshot } from '../state.ts';
 import { knownTool, roleOf, withRole } from '../tools.ts';
 import { knowsWay } from '../viewModel.ts';
@@ -107,7 +107,7 @@ function ofJumpseat(s: Snapshot, f: FormFly, act: ActivityMap, again?: string): 
   // With a booking open, signed out, or without the airport of a list that was read, nothing here starts a jumpseat.
   // Its words name the press that reads again, so it stays in sight while the airline can't be read.
   const may = readable(s, f), all = said.presses.filter((p) => !(unsure && starts(p.does)) && !(f.openBooking && p.does === 'look')).map((p): FormLink => ({ ...press[p.does], text: words(p.words), ...(p.does === 'read' && !may && { disabled: true as const }) }));
-  if (may && unsure && f.listed && !f.airlineOut && !over && !all.some((p) => p.press === 'fly.lists.read')) all.push({ press: 'fly.lists.read', text: say('Read {airline} again') });
+  if (may && unsure && f.listed && !f.airlineOut && !over && !all.some((p) => p.press === 'fly.lists.read')) all.push({ press: 'fly.lists.read', text: say('Check {airline} again') });
   const turn = step.look === 'turn', holds = step.work || turn, [first, ...rest] = all, filled = first && !(step.work && first.press === 'fly.lists.show') ? first : null;
   return {
     id: 'jumpseat', holds, ...(!f.listed && { bare: true as const }), ...(over && { line: true as const }), press: filled && { ...filled, icon: icons[filled.press] }, links: filled ? rest : all,
@@ -159,7 +159,7 @@ function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | n
   const how = [say(why ? 'Press Dispatch, then choose and book your flight in {airline}.' : 'Press Dispatch, then book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights && !offers(others, 'fly.lists.read');
   return {
     id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You choose the flight in {airline}.'), second: how },
-    links: [...(again ? [{ press: 'fly.lists.read', text: READ_AGAIN }] : []), ...(opens ? [{ press: 'fly.airline.open', text: say('Open {airline}') }] : [])],
+    links: [...(again ? [{ press: 'fly.lists.read', text: CHECK_AGAIN }] : []), ...(opens ? [{ press: 'fly.airline.open', text: say('Open {airline}') }] : [])],
   };
 }
 

@@ -94,7 +94,7 @@ internal static class PluginRoutes
             {
                 OwnAnswer.Ok => Now(context),
                 OwnAnswer.Unknown => Unknown(),
-                OwnAnswer.Changed => WebServer.Refused(409, "profile-changed", "That file has changed since this page showed it. Nothing was switched: press Read again."),
+                OwnAnswer.Changed => WebServer.Refused(409, "profile-changed", "That file has changed since this page showed it. Nothing was switched: press Check again."),
                 OwnAnswer.TooMuch => WebServer.Refused(409, "too-many-variables", "Your profiles together ask for more values than wayPoint reads from the sim. Nothing was switched."),
                 _ => WebServer.Refused(503, "settings-unavailable", Words.SetupNotSaved),
             };

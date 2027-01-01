@@ -25,7 +25,7 @@ test('the airline is the button while the pilot books, and while it looks nothin
     const { end } = await openLine(s);
     assert.deepEqual([filled(), links()], [wantFilled, wantLinks], words);
     assert.ok(said().includes(words), said());
-    assert.doesNotMatch(said(), /Nothing is read until|wayPoint books XEXA|Read again/);
+    assert.doesNotMatch(said(), /Nothing is read until|wayPoint books XEXA|Check again/);
     end();
   }
 });

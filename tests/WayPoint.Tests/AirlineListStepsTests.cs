@@ -259,7 +259,7 @@ public sealed class AirlineListStepsTests
         Assert.Equal(before.Flights.Select(f => f.To), after.Flights.Select(f => f.To));
         // The page wayPoint can't read is shown as it is, for the pilot to see; Fly says why.
         Assert.Equal((false, 0, 1), (reading.Window.Closed, reading.Window.Fronts, reading.Window.Behinds));
-        // "Read again" starts afresh in a new window.
+        // "Check again" starts afresh in a new window.
         reading.Lists.Read(reading.Site, again: true);
         Assert.True(reading.Pages.Opened[^2].Closed);
         Assert.Equal(3, reading.Pages.Opened.Count);

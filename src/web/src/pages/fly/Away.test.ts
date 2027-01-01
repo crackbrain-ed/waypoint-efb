@@ -97,6 +97,11 @@ test('E5.3: the offline part and the place to be back by are on the line, the st
   assert.match(away.page.text('.wl-away-mark'), /be back here/);
   assert.match(away.page.text('svg.wl-line'), /offline/);
   away.end();
+  // Who did not choose to be off comes back now, not at a place ahead.
+  const lost = await open('lostAsks');
+  assert.equal(lost.page.all('.wl-away-mark').length, 0);
+  assert.match(lost.page.text('svg.wl-line'), /offline/);
+  lost.end();
   const back = await open('connecting');
   assert.equal(back.page.app.parentElement!.querySelector('[data-act]')!.getAttribute('data-act'), 'act.back');
   assert.match(back.page.text(), /Look who is online.*Connect.*Check the flight plan/);

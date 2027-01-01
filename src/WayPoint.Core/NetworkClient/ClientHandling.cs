@@ -368,7 +368,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
 
     private (string Line, LeftTo LeftTo)? DisconnectLine()
     {
-        if (_counting is { Connect: false }) return ("You are parked with the engines off. Press Stop to stay connected.", LeftTo.WayPoint);
+        if (_counting is { Connect: false }) return ($"wayPoint disconnects you from {Network}. Press Stop to stay online.", LeftTo.WayPoint);
         return _disconnect.End switch
         {
             End.Sent => ($"wayPoint asked {Client} to disconnect.", LeftTo.WayPoint),

@@ -4,6 +4,7 @@ import { isAirline } from '../viewModel.ts';
 import { formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
+import { stationHere } from './atc.ts';
 import type { StageButton } from './buttons.ts';
 import { row, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
@@ -34,13 +35,14 @@ export const otherConnection = (a: AwayView): string | null => (!a.observer ? nu
 export function droppedSentence(s: Snapshot): StageSentence | null {
   if (!dropped(s)) return null;
   const a = asked(s);
-  if (a?.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save the flight, so it did not connect.", second: say('{network} connection lost.') };
+  if (a?.notSaved) return { tone: 'failed', icon: 'failed', text: "wayPoint can't save the flight, so it did not connect.", second: say('You are still off {network}.') };
   // Without the client's own word it is the network's data that says so.
   if (a?.observer) return {
     tone: 'caution', icon: 'users', text: otherConnection(a)!,
     second: a.noPlugin ? 'wayPoint does not count that as this flight.' : 'wayPoint does not count that as this flight. Reconnect asks before it ends that connection.',
   };
-  return { tone: 'caution', icon: 'headset', text: say('{network} connection lost.'), ...(!a && { second: say('Look in {client} and connect again.') }) };
+  const who = a && stationHere(s), second = a ? who && `${who} is online where you are.` : say('Look in {client} and connect again.');
+  return { tone: 'caution', icon: 'headset', text: say('You are off {network}.'), ...(second && { second }) };
 }
 export function droppedRows(s: Snapshot): StageRow[] {
   if (!dropped(s)) return [];

@@ -432,7 +432,7 @@
   {"in":"app/insights.ts","at":"milestoneText","value":"you.milestones","says":["Through {}","First flight in your logbook","{} ft/min","First flight on the {} with wayPoint","{} soft or good in a row","{} stable approaches in a row","{} flights","{} hours in your logbook","Best landing score so far: {}","into {}"]},
   {"in":"app/insights.ts","at":"RUN_RULE","value":"ins.how","says":["A run counts soft and good landings alike, by the G at touchdown. A landing without a G ends a run. So does a flight that was not read."]},
   {"in":"app/insights.ts","at":"CAUGHT","value":"ev.caught","says":["The plan was not tonight's","The filed plan differed from yours","The aircraft was not at the departure airport","The aircraft differed from the plan","The callsign differed","A newer plan was read"]},
-  {"in":"app/insights.ts","at":"caughtText","value":"ev.caught","says":["A check found a difference","Read again","Still so at off blocks","Fixed"]},
+  {"in":"app/insights.ts","at":"caughtText","value":"ev.caught","says":["A check found a difference","Plan read","Still so at off blocks","Fixed"]},
   {"in":"app/insights.ts","at":"MUTE_LABELS","value":"you.muted","says":["Approach speed notes","Descent timing notes"]},
   {"in":"app/insights.ts","at":"PIECE_WORDS","value":"ev.last","says":["A wayPoint step","Services at the stand","Your own time","Not told apart","Waiting for an app"]},
   {"in":"app/insights.ts","at":"SOURCE","value":"log.how","says":["wayPoint's recordings of your flights in the sim"]},

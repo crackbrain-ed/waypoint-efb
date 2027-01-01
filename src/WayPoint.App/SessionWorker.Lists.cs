@@ -285,8 +285,8 @@ internal static class CommandAnswers
         ListsResult.HeldByEmergency => Refusal(CommandResult.HeldByEmergency),
         ListsResult.OtherHasHand => Refusal(CommandResult.OtherHasHand),
         ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
-        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", $"wayPoint does not know yet what the last jumpseat did. Press Read {worker.AirlineName} again first."),
-        ListsResult.NoAirport => Failure(409, "no-airport", $"wayPoint must know where {worker.AirlineName} has you first. Press Read {worker.AirlineName} again."),
+        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", $"wayPoint does not know yet what the last jumpseat did. Press Check {worker.AirlineName} again first."),
+        ListsResult.NoAirport => Failure(409, "no-airport", $"wayPoint must know where {worker.AirlineName} has you first. Press Check {worker.AirlineName} again."),
         _ => Failure(409, "nothing-to-show", "There is nothing to show."),
     };
 

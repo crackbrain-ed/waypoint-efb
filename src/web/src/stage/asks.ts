@@ -7,7 +7,7 @@ import { LOOK_FOR, TRY_AGAIN } from '../phrases.ts';
 import { clock } from '../startFields.ts';
 import type { PlanAsk, Snapshot, StepState } from '../state.ts';
 import { toolOfAsk, withRole, type Role } from '../tools.ts';
-import { isAirline, isOnline } from '../viewModel.ts';
+import { DISCONNECTS, isAirline, isOnline } from '../viewModel.ts';
 import { formatTime, shortDate } from '../wire/format.ts';
 import { calledFor, calledOf, plain, say } from '../wire/names.ts';
 import type { ActivityId } from '../wire/rows.ts';
@@ -130,6 +130,8 @@ const submitFiling = (c: AskCase): AskPresses => {
   };
 };
 
+/** The countdown before wayPoint disconnects. */
+export const disconnectsIn = (seconds: number) => ({ text: say(`${DISCONNECTS.title} in ${seconds} s.`), second: DISCONNECTS.body });
 const connect = (c: AskCase): AskPresses => {
   const { s, ask } = c, { callsign, type } = live.connect(s) ?? {};
   // While wayPoint connects only its countdown can be stopped, and another press on its way never holds that back.

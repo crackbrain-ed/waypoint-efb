@@ -398,7 +398,6 @@ end
 ended
 endurance
 engine
-engines
 enough
 enroute
 entries
@@ -640,7 +639,6 @@ lb
 lbs
 leads
 leave
-leaves
 led
 left
 less

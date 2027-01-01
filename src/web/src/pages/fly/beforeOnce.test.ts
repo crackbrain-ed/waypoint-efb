@@ -62,7 +62,7 @@ async function through() {
     const filled = buttons().filter((e) => !/wl-button--(quiet|link)/.test(e.className));
     if (filled.length > 1) once.push(`${name}: filled ${filled.map(said).join(', ')}`);
     // What is pressed at the airline or the planner is said to be there.
-    for (const [, label] of text.matchAll(/\b[Pp]ress (Read \w+ again|Open \w+|Jumpseat to (?:another airport|[A-Z]{4})|[A-Z]\w+)\b(?! (?:once )?there)/g)) {
+    for (const [, label] of text.matchAll(/\b[Pp]ress ((?:Read|Check) \w+ again|Check again|Open \w+|Jumpseat to (?:another airport|[A-Z]{4})|[A-Z]\w+)\b(?! (?:once )?there)/g)) {
       named++;
       // Dispatch gives its place to the NOTAMs, and stands there again once they are read.
       if (!there.includes(label) && !(label === 'Dispatch' && there.includes(OPEN_NOTICES))) once.push(`${name}: names ${label}, has ${there.join(', ')}`);
@@ -72,7 +72,7 @@ async function through() {
     const no = lists!.at === 'limited' || lists!.at === 'notInUse' || asks.includes(lists!.at) || asks.includes(fleet) || snapshot.sessions?.vamsys === 'signedOut' || asks.includes(jump) || jump === 'working';
     // One reading under way serves: another press on the flights would do nothing.
     if (lists!.at === 'reading' && b.page.all('.wl-page-before__under [data-press="fly.lists.read"]').length + document.querySelectorAll('.wl-select-box__state [data-press="fly.lists.read"]').length) reads.push(`${name}: while it reads`);
-    if (no && labels().some((x) => /^Read (vAMSYS )?again$/.test(x))) reads.push(name);
+    if (no && labels().some((x) => /^Check (vAMSYS )?again$/.test(x))) reads.push(name);
 
     const works = lists!.at === 'reading' || ['reading', 'noAnswer'].includes(jump ?? '');
     if (!works && !b.page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-page-before__under button:not([data-press="evt.open"]), .wl-where-to__field, .wl-page-before__ask button, .wl-select-box[data-press="fly.pick.way"][data-need="true"]').some((e) => !e.disabled)) stuck.push(name);
@@ -99,9 +99,9 @@ test('V1-R1: in every state something can still be pressed, or wayPoint is at wo
 
 /** What is said and what can be pressed, with one box open. */
 async function shows(view: BeforeView) { const b = await openBefore(view), out = { said: sentences().join(' '), can: labels() }; b.end(); return out; }
-const readsIn = ({ can }: { can: string[] }) => can.filter((x) => x === 'Read again').length;
+const readsIn = ({ can }: { can: string[] }) => can.filter((x) => x === 'Check again').length;
 
-test('V1-R1: "Read again" is there again in both boxes once the pilot has signed in or answered, or the time has come', async () => {
+test('V1-R1: "Check again" is there again in both boxes once the pilot has signed in or answered, or the time has come', async () => {
   const flights = 'fly.lists.aircraft', craft = 'fly.pick.craft', gone: Partial<AirlineLists> = { ...empty, from: null };
   for (const [is, then] of [['signedOut', 'Sign in'], ['robotCheck', 'Open the window'], ['chooseAirline', 'Open the window']] as const) {
     for (const [box, lists] of [[flights, gone], [craft, { fleet: null }]] as const) {
@@ -164,7 +164,7 @@ test('no flight is listed while the aircraft stands at another airport: it is sa
 test('the longest name an airline\'s site may have stands whole in the presses, and is left out beside the airline', async () => {
   assert.equal(LONGEST.length, 40);
   const b = await openBefore(beforeViews.jumpLongName());
-  assert.ok(labels().includes(`Look at ${LONGEST}`) && labels().includes(`Read ${LONGEST} again`));
+  assert.ok(labels().includes(`Look at ${LONGEST}`) && labels().includes(`Check ${LONGEST} again`));
   assert.equal(b.value('fly.pick.way'), 'Example Air');
   b.end();
 });
@@ -180,10 +180,10 @@ test('a last callsign that is still connected: the header does not say the oppos
 });
 
 test('a jumpseat the pilot makes in the window has the way to it first, and reading again after it', async () => {
-  for (const name of ['jumpSeveral', 'jumpPage', 'jumpNoWindow'] as const) assert.deepEqual((await shows(beforeViews[name]())).can.slice(0, 3).filter((x) => /vAMSYS/.test(x)), ['Look at vAMSYS', 'Read vAMSYS again'], name);
+  for (const name of ['jumpSeveral', 'jumpPage', 'jumpNoWindow'] as const) assert.deepEqual((await shows(beforeViews[name]())).can.slice(0, 3).filter((x) => /vAMSYS/.test(x)), ['Look at vAMSYS', 'Check vAMSYS again'], name);
   // At the limit the press that is named stays in sight, and can't be pressed.
   const b = await openBefore(beforeViews.jumpLimit());
-  assert.deepEqual(buttons().filter((e) => e.dataset.press === 'fly.lists.read').map((e) => [said(e), e.disabled]), [['Read vAMSYS again', true]]);
+  assert.deepEqual(buttons().filter((e) => e.dataset.press === 'fly.lists.read').map((e) => [said(e), e.disabled]), [['Check vAMSYS again', true]]);
   b.end();
 });
 

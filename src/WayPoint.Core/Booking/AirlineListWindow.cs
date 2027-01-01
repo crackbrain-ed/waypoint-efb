@@ -904,7 +904,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 running.Window?.Name(notices ? PageTitles.Notices(running.To.Name) : running.ForNotices ? running.To.Title : null);
             running.Told = at;
             if (notices) NoticesSeen(running);
-            // A failed "Read again" keeps the old list, with its time; the reason is what is said.
+            // A failed "Check again" keeps the old list, with its time; the reason is what is said.
             Settle(running, at);
             // A page wayPoint can't read is shown as it is, with the reason said on Fly: the pilot sees what wayPoint saw. Nothing waits there.
             if (at == ListsAt.Unreadable && !running.Quiet && running.Window is { } shown)

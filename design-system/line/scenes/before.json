@@ -149,7 +149,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -623,7 +623,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -1097,7 +1097,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -1577,7 +1577,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -2041,9 +2041,9 @@
      "empty": "Sample Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -2480,9 +2480,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -2992,9 +2992,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -3639,9 +3639,9 @@
      "explain": "Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.",
      "again": {
       "text": "Read 09:49Z.",
-      "link": "Read again",
+      "link": "Check again",
       "press": "fly.profiles.read",
-      "name": "Read again: SimBrief profile"
+      "name": "Check again: SimBrief profile"
      }
     }
    ],
@@ -4051,9 +4051,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -4522,7 +4522,7 @@
      "links": [
       {
        "press": "fly.lists.read",
-       "text": "Read again"
+       "text": "Check again"
       },
       {
        "press": "fly.airline.open",
@@ -5103,9 +5103,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -5840,7 +5840,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -6306,9 +6306,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -9067,9 +9067,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -9566,9 +9566,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -10044,7 +10044,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read again"
+     "text": "Check again"
     },
     {
      "press": "fly.airline.open",
@@ -11182,9 +11182,9 @@
      "explain": "Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.",
      "again": {
       "text": "Read 09:49Z.",
-      "link": "Read again",
+      "link": "Check again",
       "press": "fly.profiles.read",
-      "name": "Read again: SimBrief profile"
+      "name": "Check again: SimBrief profile"
      }
     }
    ],
@@ -11569,7 +11569,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -11647,7 +11647,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read vAMSYS again"
+     "text": "Check vAMSYS again"
     }
    ],
    "set": null,
@@ -11910,7 +11910,7 @@
    "sentence": {
     "tone": "failed",
     "icon": "failed",
-    "text": "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Read vAMSYS again."
+    "text": "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Check vAMSYS again."
    },
    "boxes": [
     {
@@ -11971,7 +11971,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -12049,7 +12049,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read vAMSYS again"
+     "text": "Check vAMSYS again"
     }
    ],
    "set": null,
@@ -12312,7 +12312,7 @@
    "sentence": {
     "tone": "caution",
     "icon": "needs-you",
-    "text": "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again."
+    "text": "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Check vAMSYS again."
    },
    "boxes": [
     {
@@ -12373,7 +12373,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -12451,7 +12451,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read vAMSYS again"
+     "text": "Check vAMSYS again"
     }
    ],
    "set": null,
@@ -12714,7 +12714,7 @@
    "sentence": {
     "tone": "caution",
     "icon": "needs-you",
-    "text": "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again."
+    "text": "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Check vAMSYS again."
    },
    "boxes": [
     {
@@ -12775,7 +12775,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -12853,7 +12853,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read vAMSYS again",
+     "text": "Check vAMSYS again",
      "disabled": true
     }
    ],
@@ -13167,9 +13167,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -13551,9 +13551,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -13955,7 +13955,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -14033,7 +14033,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read Exampletonianairline Crew Booking Centre again"
+     "text": "Check Exampletonianairline Crew Booking Centre again"
     }
    ],
    "set": null,
@@ -14347,7 +14347,7 @@
      "empty": "They come once you are signed in.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again"
+      "name": "Check the flights again"
      },
      "reading": {
       "at": null,
@@ -14660,7 +14660,7 @@
      "empty": "They come after your answer in vAMSYS.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again"
+      "name": "Check the flights again"
      },
      "reading": {
       "at": null,
@@ -15005,7 +15005,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -15512,7 +15512,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -15948,7 +15948,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -16362,7 +16362,7 @@
      "empty": "Not read yet.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again"
+      "name": "Check the flights again"
      },
      "reading": {
       "at": null,
@@ -16719,9 +16719,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -17234,9 +17234,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -17656,9 +17656,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -18147,9 +18147,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -18681,9 +18681,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -19121,9 +19121,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -19543,9 +19543,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -20028,9 +20028,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -20584,9 +20584,9 @@
      "explain": "Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.",
      "again": {
       "text": "Read 09:49Z.",
-      "link": "Read again",
+      "link": "Check again",
       "press": "fly.profiles.read",
-      "name": "Read again: SimBrief profile"
+      "name": "Check again: SimBrief profile"
      }
     }
    ],
@@ -21783,9 +21783,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -22332,9 +22332,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -23157,9 +23157,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -23646,9 +23646,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -24084,9 +24084,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -24591,9 +24591,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -25094,9 +25094,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -25597,9 +25597,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",

@@ -5,7 +5,7 @@ import type { OpenDebrief } from '../../debriefPage.ts';
 import type { StageButton } from '../../stage/buttons.ts';
 import { approachWords } from '../../approachWords.ts';
 import { endOf } from '../../flightEnd.ts';
-import { READ_AGAIN } from '../../phrases.ts';
+import { CHECK_AGAIN } from '../../phrases.ts';
 import { belowOf, headings, muted, readAt } from '../../stage/debrief/below.ts';
 import { debriefTop, type DebriefTop } from '../../stage/debrief/debrief.ts';
 import { freeAt, slotsOf, type Slot } from '../../stage/debrief/held.ts';
@@ -81,7 +81,7 @@ function Unread({ told, lost, place, nav, error, from, again }: PageProps & { er
     <div className="wl-root">
       <AppShell title="Debrief" place={place} nav={nav} header={<Head told={told} lost={lost} />}>
         <Sentence tone={error ? 'failed' : 'working'} icon={error ? 'failed' : null} work={!error && !lost} second={lost ? undefined : error ?? undefined}>{error ? "The debrief was not read." : 'Reading the flight.'}</Sentence>
-        {error && <Button kind="quiet" icon="refresh" press="deb.again" disabled={lost} onPress={again}>{READ_AGAIN}</Button>}
+        {error && <Button kind="quiet" icon="refresh" press="deb.again" disabled={lost} onPress={again}>{CHECK_AGAIN}</Button>}
         <Button kind="link" icon="chevron-left" press="deb.back" onPress={from.close}>{BACK}</Button>
       </AppShell>
     </div>
