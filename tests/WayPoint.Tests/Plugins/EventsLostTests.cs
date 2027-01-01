@@ -6,33 +6,39 @@ using WayPoint.Core.Setup;
 
 namespace WayPoint.Tests.Plugins;
 
-/// <summary>The flights were read. The pilot picks one while the events are being read, and its aircraft can or can't be read.</summary>
+/// <summary>An airline that is asked by calls. The flights were read, and the pilot presses on while the events are being read.</summary>
 public sealed class EventsLostTests
 {
-    private sealed class SlowEvents(params string[] without) : IPlugin, IAirline
+    private sealed class HeldEvents(params string[] without) : IPlugin, IAirline
     {
         private readonly LessAir _air = new(without);
-        public int Asked;
+        public int Asked, Flights;
+        /// <summary>The first answer of the events waits for it.</summary>
+        public readonly TaskCompletionSource Held = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public PluginManifest Manifest => _air.Manifest;
         public AirlineFacts Facts => _air.Facts;
         public void Start(IPluginHost host) => _air.Start(host);
         public Task<Answer<string>> PlaceAsync(CancellationToken ct) => _air.PlaceAsync(ct);
-        public Task<Answer<ImmutableList<AirlineFlight>>> FlightsAsync(string from, CancellationToken ct) => _air.FlightsAsync(from, ct);
+        public Task<Answer<ImmutableList<AirlineFlight>>> FlightsAsync(string from, CancellationToken ct)
+        {
+            Interlocked.Increment(ref Flights);
+            return _air.FlightsAsync(from, ct);
+        }
         public Task<Answer<ImmutableList<AirlineAircraft>>> AircraftAsync(AirlineFlight flight, CancellationToken ct) => _air.AircraftAsync(flight, ct);
         public async Task<Answer<ImmutableList<ServiceEvent>>> EventsAsync(CancellationToken ct)
         {
-            // The first is still under way when the aircraft are asked for.
-            if (Interlocked.Increment(ref Asked) == 1) await Task.Delay(Timeout.Infinite, ct);
+            if (Interlocked.Increment(ref Asked) == 1) await Held.Task.WaitAsync(ct);
             return await _air.EventsAsync(ct);
         }
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task The_events_are_read_after_the_aircraft_whatever_became_of_these(bool aircraft)
+    [InlineData("aircraft", "ready")]
+    [InlineData("aircraft", "unreadable")]
+    [InlineData("flights", "ready")]
+    public async Task The_events_under_way_are_asked_once_and_their_answer_is_shown(string press, string ends)
     {
-        var air = new SlowEvents(aircraft ? [] : ["AircraftAsync"]);
+        var air = new HeldEvents(ends == "ready" ? [] : ["AircraftAsync"]);
         var start = Support.Example().StartUtc;
         var shipped = Registries.Ways;
         var ways = new ScenarioTable([new(ExampleRun.Way, new() { Airline = "exampleair", Planner = "exampleplanner", Network = "examplenet" }, Lasting: true),
@@ -48,16 +54,33 @@ public sealed class EventsLostTests
             }) { Keys = m => m.Id == "exampleair" ? SecretKey.Parse(AirlineKeyTests.Token) : null });
         async Task<JsonNode> Ready(string path, Func<JsonNode, bool> there)
         {
-            JsonNode said = null!;
-            for (var i = 0; i < 300 && !there(said = await run.Get(path)); i++) await Task.Delay(10);
+            var until = DateTime.UtcNow + Support.Hung;
+            JsonNode said;
+            while (!there(said = await run.Get(path)))
+            {
+                Assert.True(DateTime.UtcNow < until, $"{path}, the events asked {air.Asked} times: {said.ToJsonString()}");
+                await Task.Delay(10);
+            }
             return said;
         }
         await run.Post("/api/airline/read", new { again = true });
-        var lists = await Ready("/api/airline/lists", l => l["flights"]!.AsArray().Count == 1);
-        await Ready("/api/events", _ => air.Asked == 1);
-        var row = lists["flights"]![0]!;
-        await run.Post("/api/airline/aircraft", new { to = "XEXB", flight = (string?)row["callsign"], callsign = (string?)row["callsign"], departs = (string?)row["departs"], version = (string?)(await run.Get("/api/airline/lists"))["version"] });
-        var events = await Ready("/api/events", e => e["airline"]!["events"]!.AsArray().Count == 1);
-        Assert.True(events["airline"]!["events"]!.AsArray().Count == 1, $"asked {air.Asked}: {events.ToJsonString()} {(await run.Get("/api/airline/lists")).ToJsonString()}");
+        await Ready("/api/events", e => air.Asked == 1 && (string?)e["airline"]!["at"] == "reading");
+        var lists = await Ready("/api/airline/lists", l => (string?)l["at"] == "ready" && l["flights"]!.AsArray().Count == 1);
+        // The calls' gap is over.
+        run.Clock.Advance(TimeSpan.FromSeconds(3));
+        if (press == "flights")
+        {
+            await run.Post("/api/airline/read", new { again = true });
+            await Ready("/api/airline/lists", l => air.Flights == 2 && (string?)l["at"] == "ready");
+        }
+        else
+        {
+            var row = lists["flights"]![0]!;
+            await run.Post("/api/airline/aircraft", new { to = "XEXB", flight = (string?)row["callsign"], callsign = (string?)row["callsign"], departs = (string?)row["departs"], version = (string?)lists["version"] });
+            await Ready("/api/airline/lists", l => (string?)l["fleet"]?["at"] == ends);
+        }
+        air.Held.SetResult();
+        var events = await Ready("/api/events", e => (string?)e["airline"]!["at"] is not ("reading" or "none"));
+        Assert.Equal(("ready", 1, 1), ((string?)events["airline"]!["at"], events["airline"]!["events"]!.AsArray().Count, air.Asked));
     }
 }
