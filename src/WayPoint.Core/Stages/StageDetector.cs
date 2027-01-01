@@ -526,11 +526,14 @@ public sealed class StageDetector
             case FlightStage.Cruise:
                 if (level && (_s.Leaving is null || inBand)) Hold(feet, held);
                 _s.LevelAltitude ??= feet;
+                // The short drop counts from the lower edge of the level, or a dip right after an early cruise would be the descent.
+                var underLevel = Math.Min(_s.LevelAltitude.Value, _s.Held - _rules.LevelRangeFt ?? double.MaxValue);
                 if (feet - _s.LevelAltitude > _rules.CruiseToClimbFt && climbing && ahead is not { TopOfClimbBehind: true })
                     Enter(FlightStage.Climb, at, StageBasis.Observed, changes);
                 // After a large climb that held no level, down is counted from its highest point.
                 else if (_s.Highest - _s.LevelAltitude > _rules.CruiseToClimbFt ? Descends(_s.Highest.Value, _rules.DescentDropFt)
-                    : Descends(_s.LevelAltitude.Value, ahead?.TopOfDescentNm <= _rules.NearDescentNm ? _rules.NearDescentDropFt : _rules.DescentDropFt))
+                    : ahead?.TopOfDescentNm <= _rules.NearDescentNm ? Descends(underLevel, _rules.NearDescentDropFt)
+                    : Descends(_s.LevelAltitude.Value, _rules.DescentDropFt))
                     Enter(FlightStage.Descent, _s.Leaving, StageBasis.Observed, changes);
                 break;
             case FlightStage.Descent:

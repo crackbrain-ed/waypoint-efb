@@ -214,6 +214,23 @@ public sealed partial class PlanSessionTests
         Assert.Equal([.. climbs, FlightStage.Cruise], Shown());
     }
 
+    [Fact]
+    public void A_climb_after_a_long_gap_does_not_count_from_the_climb_before_it()
+    {
+        Connect(0);
+        _t = 2;
+        Go(5, _ => Ground());
+        Taxi();
+        var feet = 500d;
+        Go(300, t => Air(feet += 35, t));
+        Assert.NotNull(At_(_t).Stage.Since);
+        _t += 31 * 60;
+        Go(60, t => Air(feet += 35, t));
+        var rows = _store.Load(_session.FlightId!)!.Stages;
+        Assert.Equal([FlightStage.Climb, null, FlightStage.Climb], rows.TakeLast(3).Select(r => r.Stage));
+        Assert.Equal((FlightStage.Climb, rows[^1].At), (At_(_t).Stage.Id, At_(_t).Stage.Since));
+    }
+
     /// <summary>105 miles to go are not far for 25,000 ft. Without the route the first 2,000 ft down could still be a level change.</summary>
     [Fact]
     public void The_plans_route_tells_a_first_step_down_near_the_airport_as_the_descent()

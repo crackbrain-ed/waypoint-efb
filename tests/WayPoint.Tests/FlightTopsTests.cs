@@ -126,6 +126,7 @@ public class FlightTopsTests
         var began = Rows()[^1].At;
         Assert.InRange((began!.Value - Support.At(rig.T - 40)).TotalSeconds, -15, 5);
         Assert.Equal((began, began, began), (At(rig.Now, S.Cruise), rig.Now.Stage.Since, FromTheFile(Rows())));
+        Assert.Null(FlightTops.From(rig.Store.LoadTrack(rig.Id), Rows(), null, null).Climb);
         // A cruise that began unseen has no time, and not the level-off's.
         Assert.Null(FromTheFile([.. Rows()[..^1], Rows()[^1] with { At = null }]));
 

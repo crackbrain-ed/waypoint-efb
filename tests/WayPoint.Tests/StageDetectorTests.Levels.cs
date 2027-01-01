@@ -262,6 +262,7 @@ public partial class StageDetectorTests
     [InlineData("plan14 ground500 14 =100", "Climb")]
     // Passed, or left again at once.
     [InlineData("plan360 far fpm900 404", "Climb")]
+    [InlineData("plan360 far fpm900 368 355", "Climb")]
     [InlineData("plan360 far 360 =20 404 =310", "Climb Cruise")]
     // A restart starts the half minute anew.
     [InlineData("plan360 far 360 =20 save =20", "Climb")]
@@ -270,6 +271,8 @@ public partial class StageDetectorTests
 
     [Theory]
     [InlineData("plan360 tod4 360 =150 340", "Climb Cruise Descent:352>352")]
+    [InlineData("plan360 nm10 360 =150 340", "Climb Cruise Descent:352>352")]
+    [InlineData("plan360 tod4 360 =35 340", "Climb Cruise Descent:352>352")]
     // Farther before it, or with a plan that has none.
     [InlineData("plan360 nm150 360 =150 340", "Climb Cruise Descent:347>347")]
     [InlineData("plan360 notod 360 =150 340", "Climb Cruise Descent:347>347")]
@@ -280,6 +283,10 @@ public partial class StageDetectorTests
     [InlineData("plan360 tod4 360 =150 353 360 =60", "Climb Cruise")]
     [InlineData("plan360 tod4 360 =150 355 =150", "Climb Cruise")]
     [InlineData("plan360 tod4 366 360 =150", "Climb Cruise")]
+    // The same right after the cruise is told.
+    [InlineData("plan360 tod4 360 =35 353 360 =150", "Climb Cruise")]
+    [InlineData("plan360 tod4 360 =35 355 =150", "Climb Cruise")]
+    [InlineData("plan360 tod4 362 360 =35 355 =60", "Climb Cruise")]
     [InlineData("plan360 tod4 360 =150 404 396 =150", "Climb Cruise")]
     public void Near_the_planned_top_of_descent_the_descent_is_told_sooner(string flown, string rows) => Gives(rows, new(flown));
 
