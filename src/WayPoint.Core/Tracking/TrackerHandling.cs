@@ -226,6 +226,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>A readable open look showed the open flight with this flight's line.</summary>
     public bool BookingShows { get; private set; }
 
+    /// <summary>wayPoint's start is counted down or pressed.</summary>
+    internal bool Starts => Of(TrackerStep.Start).State is State.Counting or State.Pressed;
+    /// <summary>wayPoint refreshed, its wait is over, and the open window still lists no booking.</summary>
+    internal bool RefreshedEmpty => Of(TrackerStep.Refresh) is { Made: true, State: State.Stopped } && _facts?.Look is { SignedOut: false } look && NothingLeft(look);
+
     /// <summary>wayPoint's own Submit, proven by the log's line and then "No Flight".</summary>
     public bool ReportProven => ProvenLog is not null;
 

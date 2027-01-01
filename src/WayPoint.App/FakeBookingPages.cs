@@ -25,6 +25,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         "two-pages", "no-flights", "list-changed", "very-long", "no-from", "no-list-zone", "fleet-booked", "no-times",
         // A booking is open: the menu in its real shape, folded away.
         "open-booking",
+        "no-booking",
         // For the jumpseat, which "elsewhere" offers as the real page does.
         "jumpseat-none", "jumpseat-two", "jumpseat-slow", "jumpseat-loading", "jumpseat-charge", "jumpseat-field", "jumpseat-submits", "jumpseat-booked",
         "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from", "jumpseat-airline",
@@ -179,6 +180,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         if (mode == "robot" && !_human) return Page(context, "robot.html", ("{action}", "/robot"));
         if (mode == "signed-out" && !_signedIn) return Results.Redirect("/sign-in");
         if (mode == "choose-airline" && !_chosen) return Results.Redirect("/select");
+        if (mode == "no-booking") return Page(context, "no-booking.html");
         // A page wayPoint has no name for.
         if (mode == "changed") return Results.Redirect(Center + "/overview");
         // The airline was switched in another window: once, the page that says so stands in the way.

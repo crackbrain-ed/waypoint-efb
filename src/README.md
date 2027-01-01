@@ -588,6 +588,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `two-pages` | The route list has two pages |
 | `very-long` | 21 pages: the list is cut and says so |
 | `no-flights` | No flights listed |
+| `no-booking` | The list as it stands with no booking open |
 | `list-changed` | **Read again** gives another list |
 | `no-from` | No From column: the aircraft read brings it |
 | `no-list-zone` | The times name no zone |

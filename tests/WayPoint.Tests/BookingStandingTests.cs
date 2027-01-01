@@ -1,0 +1,176 @@
+using System.Net;
+using System.Text.Json;
+using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Outside;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Tracking;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+public sealed class BookingStandingTests
+{
+    private const string Number = "778899";
+    private static readonly SimSampled AtTheGate = Example().Signals().OfType<SimSampled>().First();
+
+    private sealed class Evening : IAsyncDisposable
+    {
+        private readonly PumpedSource _source = VamsysRunTests.AtTheStart();
+        public readonly ScriptedPages Pages = new();
+        public Host Host = null!;
+        public ScriptedTracker Script = null!;
+        public string Id = "", Pilot = "EXA0000", To = "XEXB", There = Number, Case = "";
+        public bool Booked;
+        private int _before;
+
+        public static async Task<Evening> Open(TempFolder folder, string window = "booking", bool books = true, bool flies = true)
+        {
+            var (e, script) = (new Evening(), Path.Combine(folder.Path, "tracker.jsonl"));
+            await File.WriteAllLinesAsync(script, [$$"""{"at": 0, "window": "{{window}}"}"""]);
+            (e.Pages.Says, e.Script) = (e.Page, new(script, () => TimeSpan.FromHours(1), e._source.Hand));
+            if (!flies) e._source.Hand.Advance(TimeSpan.FromMinutes(5));
+            e.Host = await Host.Start(e._source, folder: folder, pages: e.Pages, booksForMe: books, windows: e.Pages.Clock, pegasus: e.Script, watch: new FixedProgramWatch(), handling: new(e.Script, e._source.Hand));
+            e.Host.Page();
+            foreach (var signal in Example().Signals().TakeWhile(s => s is not SimSampled)) (await e._source.Sink).TryWrite(signal);
+            if (flies) await e.Fly();
+            return e;
+        }
+
+        private async Task Fly()
+        {
+            await VamsysRunTests.SetUp(Host);
+            await Host.Setup("pegasus", new { on = true });
+            await Said(null, 1);
+            await Host.Ok("/api/flights", FoundHostTests.Dispatch);
+            Assert.True(await Pages.Clock.Until(async () => (await Host.State()).GetProperty("flight").GetProperty("start").ValueKind == JsonValueKind.Object, 60));
+            Id = Host.Latest.Flight!.Id;
+            foreach (var open in Pages.Windows.Where(w => !w.Closed)) open.Ended(WayPoint.Core.Pages.PageEnd.Crashed);
+            Host.Opener.BookingMade(Number, _source.Clock.GetUtcNow().AddSeconds(1));
+            Booked = await Host.Command((s, now) => s.Booked(Id, Number, now));
+            await Host.Ok($"/api/flights/{Id}/plan/read", new { reason = "made" });
+            await Host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != JsonValueKind.Null, 10);
+            _before = Pages.Windows.Count;
+        }
+
+        private object? Page(Uri address)
+        {
+            var on = Booked && address.AbsolutePath.Contains("/booking");
+            if (on && !address.AbsolutePath.EndsWith(There)) Pages.Window.Load(new(address, "booking/" + There));
+            return Case == "silent" ? null : new
+            {
+                ready = Case != "tracking already", origin = 1, path = address.AbsolutePath, signIn = Case == "signedOut", robot = Case == "robotCheck", listRead = Case is "" or "cut", more = false,
+                pageSize = false, mark = "1", rows = Array.Empty<object>(), from = Booked || Case == "cut" ? null : "XEXA", passengers = (string?)null, level = (string?)null, alternate = (string?)null,
+                aircraft = Array.Empty<string>(), notices = Case == "noticesFirst" ? new { said = true, listed = true, unread = 2 } : null, pilot = Pilot, open = Booked,
+                bookedFrom = on ? "XEXA" : null, bookedTo = on ? To : null, bookedPlan = (string?)null,
+            };
+        }
+
+        /// <summary>The tracker is looked at, a second a turn, until the booking is said to stand as given. Null: for all of the turns.</summary>
+        public async Task<BookingStandingView?> Said(BookingStands? at, int turns = 90)
+        {
+            for (var i = 0; i < turns && (at is null || Standing?.At != at); i++)
+            {
+                _source.Hand.Advance(TimeSpan.FromSeconds(1));
+                (await _source.Sink).TryWrite(AtTheGate with { At = _source.Hand.GetUtcNow() });
+                await Host.SampleIn(_source.Hand.GetUtcNow());
+                await Host.PollPegasus();
+                await Pages.Clock.Until(() => Task.FromResult(!Host.Lists.Busy), 2);
+                await Host.Round();
+            }
+            Assert.True(at is null || Standing?.At == at, $"{Standing}\n{string.Join('\n', Host.Log)}");
+            return Standing;
+        }
+
+        public BookingStandingView? Standing => Host.Latest.Flight?.BookingStanding;
+        public IReadOnlyList<ScriptedWindow> Looks => [.. Pages.Windows.Skip(_before).Where(w => !w.Address.AbsolutePath.Contains("/events"))];
+
+        public async ValueTask DisposeAsync()
+        {
+            await Host.DisposeAsync();
+            Assert.DoesNotContain(Host.Log, l => l.Contains(Number) || l.Contains("EXA0000"));
+            Assert.All(Pages.Windows, w => Assert.Empty(w.Pressed));
+        }
+    }
+
+    [Theory]
+    [InlineData("booking", true)]
+    [InlineData("noFlight", true)]
+    [InlineData("booking", false)]
+    public async Task Risk_3_and_4_one_look_as_the_tracker_starts_or_lists_nothing_and_no_other_while_the_flight_is_open(string window, bool on)
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder, window, on);
+        // The gate is shut until the look is due, and after it.
+        for (var i = 0; i < 2; i++)
+        {
+            Assert.Equal(HttpStatusCode.Conflict, (await e.Host.Post("/api/airline/read", new { again = true })).Item1);
+            // With the switch for the airline off nothing is read there, and nothing is said.
+            Assert.Equal(on ? BookingStands.Stands : null, (await e.Said(null, 45))?.At);
+            Assert.Equal(on ? [0] : [], e.Looks.Select(w => w.Fronts));
+        }
+        Assert.Contains(window == "booking" ? TrackerStep.Start : TrackerStep.Refresh, e.Script.Presses);
+    }
+
+    [Theory]
+    [InlineData("signedOut", ListsAt.SignedOut)]
+    [InlineData("robotCheck", ListsAt.RobotCheck)]
+    [InlineData("noticesFirst", ListsAt.NoticesFirst)]
+    [InlineData("limited", ListsAt.Limited)]
+    [InlineData("unreadable", ListsAt.Unreadable)]
+    [InlineData("cut", ListsAt.Unreadable)]
+    [InlineData("silent", ListsAt.NoAnswer)]
+    [InlineData("another airline", ListsAt.None)]
+    [InlineData("tracking already", ListsAt.None)]
+    public async Task Risk_2_a_page_that_proves_nothing_never_says_gone_and_the_start_goes_on(string what, ListsAt why)
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder);
+        (e.Booked, e.Case) = (false, what == "another airline" ? "" : what);
+        if (what == "another airline") e.Pilot = "EXB0001";
+        if (what == "limited") e.Pages.Limit = OutsideHold.Refused("vAMSYS", e.Pages.Clock.GetUtcNow().AddMinutes(10), e.Pages.Clock.GetUtcNow());
+        if (what == "tracking already")
+        {
+            await e.Said(BookingStands.Reading);
+            await e.Host.Command((s, now) => { s.TrackerArrived(e.Id, new(true, [TrackerSign.TrackingStarted]), now); return true; });
+            e.Case = "";
+        }
+        Assert.Equal(why, (await e.Said(BookingStands.NotKnown))!.Why);
+        await e.Said(null, 12);
+        if (what != "tracking already") Assert.Contains(TrackerStep.Start, e.Script.Presses);
+        Assert.All(e.Looks, w => Assert.Equal((0, true), (w.Fronts, w.Closed)));
+    }
+
+    [Theory]
+    [InlineData("XEXC", Number)]
+    [InlineData("XEXB", "778900")]
+    public async Task Another_number_or_other_airports_are_told_as_changed(string to, string number)
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Open(folder);
+        (e.To, e.There) = (to, number);
+        Assert.Equal((to == "XEXB" ? null : to, number != Number), await e.Said(BookingStands.Changed) is { } said ? (said.To, said.OtherNumber) : default);
+    }
+
+    [Fact]
+    public async Task Risk_1_a_booking_that_is_gone_books_nothing_by_itself_also_over_a_restart()
+    {
+        using var folder = new TempFolder();
+        string id, title;
+        await using (var e = await Evening.Open(folder))
+        {
+            e.Booked = false;
+            await e.Said(BookingStands.Gone);
+            await e.Said(null, 30);
+            (id, title) = (e.Id, Assert.Single(e.Looks).Request.Title);
+        }
+        await using var again = await Evening.Open(folder, flies: false);
+        Assert.Equal(BookingStands.Gone, (await again.Said(null, 5))!.At);
+        Assert.DoesNotContain(again.Pages.Windows, w => w.Request.Title == title);
+        await again.Host.Ok($"/api/flights/{id}/booking/without");
+        Assert.Null(await again.Said(null, 1));
+        Assert.Equal(id, again.Host.Latest.Flight!.Id);
+    }
+}

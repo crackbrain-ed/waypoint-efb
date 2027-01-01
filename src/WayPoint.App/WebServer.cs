@@ -413,6 +413,7 @@ public static class WebServer
         // The time of the press as the page was given it. Nothing is opened: the next press on the ask looks first.
         app.MapPost("/api/flights/{id}/booking/none", async (string id, HttpRequest request) =>
             await Body<NoBookingBody>(request) is { } said ? Answer(await worker.NoBookingThereAsync(id, said.Press)) : BadRequest());
+        app.MapPost("/api/flights/{id}/booking/without", async (string id) => Answer(await worker.GoOnUnbookedAsync(id)));
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
             Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/filing/read", async (string id) =>

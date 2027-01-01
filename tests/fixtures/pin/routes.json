@@ -32,6 +32,7 @@
   "POST /api/flights/{id}/away/{press}",
   "POST /api/flights/{id}/booking/none",
   "POST /api/flights/{id}/booking/retry",
+  "POST /api/flights/{id}/booking/without",
   "POST /api/flights/{id}/cancel",
   "GET /api/flights/{id}/debrief",
   "POST /api/flights/{id}/done",

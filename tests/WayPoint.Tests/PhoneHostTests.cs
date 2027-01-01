@@ -179,6 +179,7 @@ public class PhoneHostTests
         ["POST /api/setup/briefing"] = "Text or Figures at the top of More on the flight page, which a phone shows too; behind its PIN like every setting",
         ["POST /api/report/crash/seen"] = "Report it and Not now on Fly, which a phone shows too",
         ["POST /api/flights/{id}/booking/none"] = "No booking there at the booking, which a phone shows too, like Try again; it opens nothing and presses nothing",
+        ["POST /api/flights/{id}/booking/without"] = "Go on without a booking, where the booking is gone; it closes the question, opens nothing and presses nothing",
         ["POST /api/found/look"] = "Look again at the question before a flight, which a phone shows too, like Dispatch; the reading works in a window on the PC",
         ["POST /api/found/back"] = "The same look when the page is in front again after Open bookings",
         ["POST /api/found/fly"] = "Fly this booking at that question; it starts the flight as Dispatch does, and books nothing",
