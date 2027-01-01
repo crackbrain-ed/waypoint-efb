@@ -39,6 +39,9 @@ public static class PageSaid
     /// <summary>What a press said of the airline: "same", "other" or "unread"; null when it said nothing.</summary>
     public static string? Airline(string? json) => Of(json, r => r.Text("airline") is "same" or "other" or "unread" ? r.Text("airline") : null);
 
+    /// <summary>It was not done because notices stand there, which are the pilot's to read.</summary>
+    public static bool Notices(string? json) => Of(json, r => r.Bool("notices") == true ? "stand" : null) is not null;
+
     /// <summary>Why a jumpseat was not pressed: another airline or another airport than asked for, else a page that is not the known one.</summary>
     public static JumpseatNext.Stop WhyNot(string? json, JumpseatAsk ask) =>
         Of(json, r => r.Bool("same") == false ? "other" : null) is not null ? new(JumpseatAt.OtherAirline)

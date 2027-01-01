@@ -247,9 +247,13 @@ public sealed partial class SessionWorker
 
     private sealed class JumpseatTold(SessionWorker worker, JumpseatAsk ask, string host) : IJumpseatTold
     {
-        public void Step(JumpseatAt at) => worker._work.Writer.TryWrite((s, _) =>
+        public void Step(JumpseatAt at) => Stands(new(at, ask.Icao));
+
+        public void Notices(int? unread) => Stands(new(JumpseatAt.NoticesFirst, ask.Icao) { Notices = unread });
+
+        private void Stands(JumpseatView view) => worker._work.Writer.TryWrite((s, _) =>
         {
-            if (worker.Jumpseating && worker._jumpseat?.Icao == ask.Icao) worker.Say(s, new(at, ask.Icao));
+            if (worker.Jumpseating && worker._jumpseat?.Icao == ask.Icao) worker.Say(s, view);
         });
 
         public async Task<bool> MayPressAsync()

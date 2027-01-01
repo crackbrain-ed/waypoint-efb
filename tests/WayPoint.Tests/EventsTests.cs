@@ -274,7 +274,7 @@ public sealed class EventsTests
         private PageRequest _request = null!;
         public int Events = 3, Opened;
         public List<string> Visited { get; } = [];
-        public bool SignedOut, Silent, Robot, Fails;
+        public bool SignedOut, Silent, Robot, Fails, Blocked;
         /// <summary>The page loads itself again before every look.</summary>
         public bool Reloads;
         public Func<string, int> Status = _ => 200;
@@ -306,7 +306,7 @@ public sealed class EventsTests
             {
                 ready = true, path = _at.AbsolutePath, signIn = SignedOut, robot = Robot, more = false, mark = string.Join(',', ids),
                 cards = ids.Select(i => new { id = i, href = $"/phoenix/events/{i}", name = $"Invented {i}", lines = new[] { $"Invented {i}", "Event" } }),
-                lines = ids.Count > 0 ? [] : DetailPage,
+                lines = ids.Count > 0 ? [] : DetailPage, notices = Blocked ? new { said = true, listed = true, unread = 2 } : null,
             })));
         }
 
@@ -393,6 +393,16 @@ public sealed class EventsTests
         clock.SetWall(Now.AddHours(5));
         Assert.Equal(new DateTimeOffset(2026, 1, 11, 0, 0, 0, TimeSpan.Zero), calls.Until(OutsideSite.VamsysPage, 10)?.At);
         Assert.Null(calls.Until(OutsideSite.VamsysPage));
+    }
+
+    [Fact]
+    public async Task Notices_before_the_events_end_the_reading_as_what_they_are()
+    {
+        var r = new Reading { Pages = { Events = 0, Blocked = true } };
+        Assert.Null(r.Window.Read(Airline));
+        await r.Finish();
+        Assert.Equal((EventsAt.NoticesFirst, (DateTimeOffset?)null, 1), (r.Window.View.At, r.Window.View.ReadAt, r.Turns));
+        Assert.Equal([SessionState.SignedIn], r.Sessions);
     }
 
     [Fact]

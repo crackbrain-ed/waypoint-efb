@@ -47,7 +47,7 @@ internal static class Waits
     public static IReadOnlyDictionary<string, string> Booking { get; } = Known(BookingAsks, new()
     {
         ["opening"] = Page, ["finding"] = Page, ["formOpening"] = Page, ["aircraft"] = Trouble, ["setting"] = Trouble, ["checking"] = Trouble, ["pressed"] = "booking, after the press",
-        ["booked"] = "booking, made and its plan to come", ["signedOut"] = Books, ["chooseAirline"] = Books, ["robotCheck"] = Books, ["limited"] = "booking, wayPoint's own limit",
+        ["booked"] = "booking, made and its plan to come", ["signedOut"] = Books, ["chooseAirline"] = Books, ["robotCheck"] = Books, ["noticesFirst"] = Books, ["limited"] = "booking, wayPoint's own limit",
     });
     public static IReadOnlyDictionary<string, string> Making { get; } = Known(MakingAsks, new()
     {
@@ -139,7 +139,7 @@ internal static class Waits
             { End = held, Beside = s.Steps?.Any(x => x.Step == StepId.Recording && x.Outs.Contains(StepOut.EndFlight)) != false });
         if (flight is { Status: FlightStatus.Interrupted, Interruption.ResumeWaiting: true }) all.Add(new("interruption", "the same flight in the sim", false, "interrupted, the sim to come back"));
         if (s.Jumpseat?.At is JumpseatAt.Working or JumpseatAt.Reading) all.Add(new("jumpseat", "the airline's page", false, "jumpseat, the airline's page"));
-        if (s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck) all.Add(new("jumpseat", "the pilot at the airline's page", false, Books) { Pilot = true });
+        if (s.Jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck or JumpseatAt.NoticesFirst) all.Add(new("jumpseat", "the pilot at the airline's page", false, Books) { Pilot = true });
         return all;
     }
 

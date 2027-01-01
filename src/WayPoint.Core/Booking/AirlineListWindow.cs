@@ -353,7 +353,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         Running? made = null;
         // Only for the flights: when no airlines are held, after a switch, or when the header names none of them.
         Func<bool>? wanted = flight is null && to.Place is { Choice: not null } ? () => afterSwitch || CardsWanted(made!) : null;
-        _running = made = new(new AirlineListSteps(new BookingLimits(), flight, from, wanted), to, flight, clock.GetUtcNow())
+        Func<bool>? none = wanted is null ? null : () => { lock (_gate) return _cards is null && !made!.Shown; };
+        _running = made = new(new AirlineListSteps(new BookingLimits(), flight, from, wanted, none), to, flight, clock.GetUtcNow())
         {
             Asked = airline, AfterSwitch = afterSwitch,
         };
@@ -568,9 +569,16 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 case ListNext.OpenChoice when running.To.Choice is { } choice && host.Until(choice, Events.AirlineEventsWindow.KeptForBooking) is null:
                     window.Go(choice);
                     break;
+                case ListNext.OpenChoice when running.Steps.Blocked:
+                    running.Steps.NoChoice();
+                    break;
                 case ListNext.OpenChoice:
                     Finish(running);
                     return;
+                // The pilot opened the window meanwhile: what they are to read is there again.
+                case ListNext.ChoiceSeen when running.Shown:
+                    window.Go(running.To.Flights);
+                    break;
                 // The turns left are the booking's: then it is said without its route.
                 case ListNext.OpenBooking when running.To.Booking is { } booking && host.Until(booking, Events.AirlineEventsWindow.KeptForBooking) is null:
                     window.Go(booking);
@@ -625,7 +633,12 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private void NoticesSeen(Running running)
     {
         _notices = running.Steps.Notices;
-        if (running.Pilots.Count != 1) return;
+        if (_cards is null && running.Steps is { Blocked: true } steps) (_cards, _cardsWhy) = (steps.Cards, steps.CardsWhy);
+        if (running.Pilots.Count != 1)
+        {
+            if (running.Steps.Cards is not null) _airline = AirlineIdentity.Judge(_cards, _cardsWhy, null, _flights) with { Switch = _airline.Switch };
+            return;
+        }
         var header = running.Pilots.Single();
         if (_pilot is not null && !string.Equals(_pilot, header, StringComparison.OrdinalIgnoreCase))
         {

@@ -9,5 +9,12 @@
   "wayPoint isn't answering. Nothing was changed.",
   {"says":"{airline} didn't answer.","reads":"vAMSYS didn't answer."},
   "wayPoint can't open its own window on this PC.",
-  {"says":"wayPoint doesn't know this page of {airline}.","reads":"wayPoint doesn't know this page of vAMSYS."}
+  {"says":"wayPoint doesn't know this page of {airline}.","reads":"wayPoint doesn't know this page of vAMSYS."},
+  "NOTAMs",
+  "1 NOTAM",
+  "{n} NOTAMs",
+  "{site} has {n} you must read first.",
+  "Read it there",
+  "Read them there",
+  "Open the NOTAMs"
 ]

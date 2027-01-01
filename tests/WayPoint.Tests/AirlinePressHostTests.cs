@@ -253,13 +253,15 @@ public sealed class AirlinePressHostTests
     }
 
     /// <summary>Its turn is given back once: told a second time, the step takes no other press's turn, neither a booking's nor a jumpseat's.</summary>
-    [Fact]
-    public async Task The_same_step_told_twice_gives_back_no_other_press_s_turn()
+    [Theory]
+    [InlineData(BookingAt.NotPressed, true)]
+    [InlineData(BookingAt.NoticesFirst, false)]
+    public async Task The_same_step_told_twice_gives_back_no_other_press_s_turn(BookingAt at, bool noPart)
     {
         await using var b = await Booking.Open();
         var calls = Plans(b.Host).Outside!;
         var told = Get<BookingJob>(Running(b.Of), "Job").Told;
-        BookingStep step = new(BookingAt.NotPressed) { NoPart = true, NotMade = (await b.Record())!.PressedAt };
+        BookingStep step = new(at) { NoPart = noPart, NotMade = (await b.Record())!.PressedAt };
         Assert.NotNull(b.BookingHold);
         // The step is told of a press that is over.
         Assert.True(b.Of.TakeBack());

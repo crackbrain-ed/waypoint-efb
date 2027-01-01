@@ -11,7 +11,7 @@ import { shortDate } from './wire/format.ts';
 export const networkName = () => toolOf(withRole('network')).name;
 
 /** Where a reading stands (WayPoint.Core/Events/NetworkEvents.cs). */
-export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'chooseAirline' | 'robotCheck' | 'notInUse';
+export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'chooseAirline' | 'robotCheck' | 'notInUse' | 'noticesFirst';
 export type AirlineEventKind = 'event' | 'focus' | 'tour';
 
 /** One of the airline's events (WayPoint.Core/Events/AirlineEvents.cs). */
@@ -211,6 +211,7 @@ export const eventsStates: Record<EventsAt, (name: string | null) => EventsState
   ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
   signedOut: () => ({ words: "You're signed out of vAMSYS.", presses: ['signIn'] }),
   unreadable: () => ({ words: "vAMSYS's events were not read.", presses: ['again', 'open'] }),
+  noticesFirst: () => ({ words: "vAMSYS's events were not read.", presses: ['again', 'open'] }),
   noAnswer: () => ({ words: "vAMSYS didn't answer.", presses: ['again'] }),
   noWindow: () => ({ words: "wayPoint can't open its own window on this PC. Your airline's events are not read.", presses: ['open'] }),
   // Once the time has come: until then the core's sentence stands here.
@@ -228,6 +229,7 @@ export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
 const OLDER: Partial<Record<EventsAt, string>> = {
   signedOut: "No newer list: you're signed out of {airline}.", unreadable: "No newer list: wayPoint doesn't know this page of {airline}.", noAnswer: "No newer list: {airline} didn't answer.",
   noWindow: "No newer list: wayPoint can't open its own window on this PC.", chooseAirline: 'No newer list: {airline} asks which airline.', robotCheck: 'No newer list: {airline} asks whether you are a person.',
+  noticesFirst: "No newer list: wayPoint doesn't know this page of {airline}.",
   notInUse: "No newer list: your airline's plugin is not working.",
 };
 

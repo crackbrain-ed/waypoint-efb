@@ -50,6 +50,7 @@ public sealed class AirlineListStepsTests
         /// <summary>What the page tells of notices the pilot must read. They take the place of every page but the choice, also of one asked for.</summary>
         public object? Notices;
         public Action? Hidden;
+        public Action<PageEnd> Ended = _ => { };
         /// <summary>The menu says a booking is open, what the list calls its airport, and what the booking page shows.</summary>
         public bool Open;
         public string? ListName, BookedFrom, BookedTo, BookedPlan;
@@ -96,7 +97,7 @@ public sealed class AirlineListStepsTests
 
         public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
         {
-            var window = new Window(request.Start) { Title = request.Title, OnlyTurnsPages = request.OnlyTurnsPages, Hidden = request.Hidden };
+            var window = new Window(request.Start) { Title = request.Title, OnlyTurnsPages = request.OnlyTurnsPages, Hidden = request.Hidden, Ended = ended };
             Opened.Add(window);
             return window;
         }
@@ -752,7 +753,53 @@ public sealed class AirlineListStepsTests
         Blocked(reading.Window, new { said = false, listed = true, unread = 2 });
         reading.Window.SignIn = false;
         await reading.Look(60);
-        Assert.Equal((ListsAt.NoticesFirst, 2, 1, 0), (reading.At, reading.Lists.View.Notices, reading.Window.Goes, reading.Window.Acts.Count));
+        // The flights, and then the choice page for the airlines.
+        Assert.Equal((ListsAt.NoticesFirst, 2, 2, 0), (reading.At, reading.Lists.View.Notices, reading.Window.Goes, reading.Window.Acts.Count));
+    }
+
+    [Theory]
+    [InlineData("EXA0000", "Example Air")]
+    [InlineData(null, null)]
+    public async Task With_no_airlines_held_the_choice_page_is_looked_at_once_before_the_notices_end_the_reading(string? header, string? name)
+    {
+        var reading = new Reading();
+        reading.Lists.Read(reading.Site, again: false);
+        (reading.Window.Airlines, reading.Window.Pilot) = (Two, header);
+        Blocked(reading.Window, Three, header);
+        await reading.Look(60);
+        var view = reading.Lists.View;
+        Assert.Equal((ListsAt.NoticesFirst, 3, name, 2), (view.At, view.Notices, view.Airline.Name, view.Airline.List?.Count));
+        Assert.Equal((1, 0, true), (reading.Window.Goes, reading.Window.Acts.Count, reading.Window.Closed));
+        reading.Lists.Read(reading.Site, again: true);
+        Blocked(reading.Window, Three, header);
+        await reading.Look(60);
+        Assert.Equal((0, true), (reading.Window.Goes, reading.Window.Closed));
+    }
+
+    [Fact]
+    public async Task A_window_that_ends_on_the_choice_page_before_the_notices_says_no_empty_list()
+    {
+        var reading = new Reading();
+        reading.Lists.Read(reading.Site, again: false);
+        Blocked(reading.Window, Three);
+        for (var i = 0; i < 20 && reading.Window.Goes == 0; i++) await reading.Look(1);
+        Assert.Equal("/select", reading.Window.Address.AbsolutePath);
+        reading.Window.Ended(PageEnd.Crashed);
+        Assert.Equal((ListsAt.NoAnswer, null), (reading.At, reading.Lists.View.ReadAt));
+    }
+
+    [Fact]
+    public async Task A_notice_the_pilot_opened_after_a_sign_in_is_not_taken_away_by_a_reading()
+    {
+        var reading = new Reading();
+        reading.Lists.Read(reading.Site, again: false);
+        reading.Lists.Show();
+        reading.Window.SignIn = true;
+        await reading.Look(3);
+        (reading.Window.SignIn, reading.Window.Rows, reading.Window.ListRead) = (false, [], false);
+        reading.Window.Move("../notams/12");
+        await reading.Look(600);
+        Assert.Equal((ListsAt.NoticesFirst, 0, false), (reading.At, reading.Window.Goes, reading.Window.Closed));
     }
 
     [Fact]
