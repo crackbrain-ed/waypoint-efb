@@ -851,14 +851,14 @@ public sealed class AppsHostTests
         if (another)
         {
             pc.Pc.End(InventedPc.Volanta);
-            pc.Pc.Run(InventedPc.Volanta, number: 1);
+            pc.Pc.Run(InventedPc.Volanta, number: 1001);
         }
         PumpedSource later = new();
         later.Hand.Advance(source.Hand.GetUtcNow() - later.Hand.GetUtcNow());
         await using var again = await Host.Start(later, folder: folder, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
         await ClosingHostTests.Gone(again, tools);
         await ClosingHostTests.Countdown(again, tools);
-        Assert.Equal(another ? [] : [new AppRun(1, 1, InventedPc.Volanta)], pc.Pc.Asked);
+        Assert.Equal(another ? [] : [new AppRun(1001, 1001, InventedPc.Volanta)], pc.Pc.Asked);
     }
 
     [Theory]
