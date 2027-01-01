@@ -42,6 +42,49 @@ public sealed partial class GroundPartTests
     }
 
     [Theory]
+    [InlineData("stand", 0, S.Prepare)]
+    [InlineData("taxiway", 0, S.TaxiOut)]
+    [InlineData("taxiway", 12, S.TaxiOut)]
+    // The parts tell it as a taxi there too.
+    [InlineData("stand", 9, S.TaxiOut)]
+    [InlineData("stand", 3, null)]
+    [InlineData("runway", 0, null)]
+    [InlineData("none", 0, null)]
+    [InlineData("not read", 0, null)]
+    public void Joined_with_its_engines_running_the_place_tells_the_stage(string place, double speed, S? told)
+    {
+        foreach (var read in new Func<SimSample, SimSample>?[] { null, s => s with { EnginesRunning = [null, null, null, null] } })
+        {
+            var m = new Mover { Place = Of(place) }.Go(5, speed, read: read);
+            Assert.Null(m.Detector.Stage);
+            m.Go(60, speed, read: read);
+            Assert.Equal(told, m.Detector.Stage);
+            Assert.Equal(told is null ? [] : [new StageChange(told, null, StageBasis.Inferred)], m.Changes);
+        }
+    }
+
+    [Fact]
+    public void Joined_in_a_taxi_past_stands_it_is_never_at_the_gate()
+    {
+        var m = new Mover();
+        foreach (var (place, seconds, speed) in new[] { (Gate, 3, 9d), (Next, 2, 4), (Gate, 4, 0), (Apron, 4, 9), (Next, 4, 3), (Gate, 4, 0), (Way, 20, 9), (Gate, 30, 0), (Way, 20, 9) })
+        {
+            m.Place = place;
+            m.Go(seconds, speed);
+        }
+        Assert.Equal([S.TaxiOut], m.Changes.Select(c => c.Stage!.Value));
+        // Parked on a taxiway with its engines off it is as before, and one that has flown is not before its take-off.
+        var cold = new Mover { Place = Way, Engines = false }.Go(5, 0);
+        Assert.Equal(S.Prepare, cold.Detector.Stage);
+        foreach (var place in new[] { Gate, Way })
+        {
+            var flown = new StageDetector(new StageRules());
+            for (var t = 0; t < 60; t++) flown.Process(At(t), Ground(0, true), false, place: place, flown: true);
+            Assert.Null(flown.Stage);
+        }
+    }
+
+    [Theory]
     [InlineData(true)]
     [InlineData(false)]
     public void The_way_that_was_flown_is_told_by_place_and_movement(bool tug)

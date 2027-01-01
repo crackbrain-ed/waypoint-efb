@@ -1408,6 +1408,22 @@ public sealed class BookingRestartTests : IDisposable
         Reopen();
         Assert.Null(Flight());
         Assert.Null(_store.Load(id));
+        // Fly is filled as it was, and nothing starts from it.
+        KeptStart? Kept(int t) => _session.Snapshot(At(t)).Offer!.Kept;
+        Assert.Equal(new KeptStart(Tools.VamsysOffline, "XEXA", "XEXB", "X-EXMP", "XTWN", null, "11:00"), Kept(3));
+        for (var t = 4; t < 60; t++) _session.Tick(At(t));
+        Assert.Equal((null, false), (_session.FlightId, _session.Looks));
+        Assert.Empty(_log);
+        // What was typed for a later flight is the newer one.
+        var later = Start(60, to: "XEXC");
+        Assert.Null(_session.Snapshot(At(61)).Offer?.Kept);
+        Assert.Equal(CommandResult.Ok, _session.Cancel(later, At(62)));
+        Assert.Equal("XEXC", Kept(63)!.To);
+        // A flight under way puts it away.
+        Connect(64);
+        Run(65, 3, _ => Ground());
+        Run(68, 10, _ => Ground(engines: true));
+        Assert.Null(_session.Snapshot(At(78)).Offer?.Kept);
     }
 
     [Theory]
@@ -1524,6 +1540,7 @@ public sealed class BookingRestartTests : IDisposable
         _session.Tick(At(100));
         Assert.Null(Flight());
         Assert.Null(_store.Load(id));
+        Assert.Equal("XEXB", _session.Snapshot(At(101)).Offer!.Kept!.To);
     }
 
     [Fact]
@@ -1569,6 +1586,28 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal(FlightStatus.Open, Flight()!.Status);
         _session.Handle(new SimClosed(At(130)));
         Assert.Equal(rows, late.LoadTrack(id).Count(r => r.At < At(120)));
+    }
+
+    [Fact]
+    public void A_skipped_flight_dropped_beside_one_under_way_does_not_fill_Fly_after_it()
+    {
+        var skipped = Start();
+        Assert.True(Press(skipped));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(skipped, AskId.MakePlan, At(2)));
+        _store.Dispose();
+        var locked = true;
+        using var late = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_folder.Db));
+        _session = New(late);
+        Connect(100);
+        Run(101, 5, _ => Ground(engines: true));
+        var flown = Flight(106)!.Id;
+        locked = false;
+        _session.Tick(At(120));
+        Assert.Equal((flown, null), (Flight(120)!.Id, late.Load(skipped)));
+        Assert.Equal(CommandResult.Ok, _session.End(flown, At(121)));
+        var offer = _session.Snapshot(At(122)).Offer;
+        Assert.NotNull(offer);
+        Assert.Null(offer.Kept);
     }
 
     [Fact]

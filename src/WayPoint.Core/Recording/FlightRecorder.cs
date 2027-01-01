@@ -63,6 +63,9 @@ public sealed class FlightRecorder(IFlightStore store, Action<string>? log = nul
         if (Current is { } p) p.Dirty = true;
     }
 
+    /// <summary>The first flight with anything the file does not have yet.</summary>
+    public StoredFlight? NotSaved => _queue.Find(p => p.Dirty)?.Flight;
+
     /// <summary>Samples of the current flight still in memory.</summary>
     public IReadOnlyList<TrackRow> Unsaved => Current?.Samples ?? [];
     /// <summary>Its events still in memory.</summary>

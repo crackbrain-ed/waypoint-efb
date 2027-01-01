@@ -22,9 +22,15 @@ internal static class Program
     /// <summary>The start picture's window while it stands; none in a start that shows none.</summary>
     private static Splash? _splash;
 
+    /// <summary>Who starts wayPoint again after a crash; none before the start is through.</summary>
+    private static Comeback? _comeback;
+    private static bool _quiet;
+
     [STAThread]
     private static int Main(string[] args)
     {
+        // The second run that only waits for a crash. It has no part of the program's start.
+        if (Comeback.Run(args) is { } watched) return watched;
         // Velopack first: an install, update or uninstall hook is handled here and the process ends. The shortcuts carry
         // the same app id (vpk pack --aumid), so Windows heads the notifications with "wayPoint" and the diamond. On
         // uninstall wayPoint's notification key and its entry in Windows' start list go; the data folder and the client's
@@ -57,12 +63,15 @@ internal static class Program
             return Fail(2, e.Message, AppOptions.FailedLogFolder(args) is { } folder ? new FileLog(folder) : null);
         }
 
+        _quiet = options.Back;
         var log = new FileLog(options.DataFolder);
         var url = $"http://{(options.Bind == "::1" ? "[::1]" : options.Bind)}:{options.Port}/";
 
         // One instance per data folder: a second start asks the running one to show its window.
         var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(options.DataFolder.ToUpperInvariant())))[..16];
         using var mutex = new Mutex(true, $@"Local\wayPoint-{key}", out var first);
+        // The pilot was faster: theirs stays as it is, and is not brought to the front.
+        if (!first && options.Back) return 0;
         var reset = new FolderReset(options.DataFolder, WayPoint.Plugins.BuiltIn.All);
         // A restart after a reset waits for the wayPoint that asked for it to have gone.
         if (!first && reset.Pending is not null) first = WaitedFor(mutex);
@@ -74,7 +83,7 @@ internal static class Program
             second.Ask();
             return 0;
         }
-        CrashLine.Watch(log.Write, () => _splash?.End());
+        CrashLine.Watch(log.Write, () => _splash?.End(), () => _comeback?.Leave());
         // Before any window handle exists, or it fails.
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         var moments = StartMoments.OfThisProcess();
@@ -115,6 +124,12 @@ internal static class Program
         {
             var windows = new WindowsThread(log.Write);
             Action<Action> post = action => windows.Post(_ => action(), null);
+            // Every end that somebody wants goes this way.
+            Action end = () =>
+            {
+                _comeback?.Leave();
+                post(TrayIcon.End);
+            };
             var services = Services.Build(options, fixture, log.Write, post: post);
             var source = services.Sim;
             store.TryOpen(source.Clock.GetUtcNow());
@@ -153,7 +168,7 @@ internal static class Program
                     Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.Plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), TimeProvider.System, services.ClosingRound),
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
                     Handling = new(services.TrackerWindow, TimeProvider.System),
-                    Apps = apps, Front = services.Front,
+                    Apps = apps, CameBack = options.Back, Front = services.Front,
                     // Of the real sim's wayPoints alone: an example or a test run acts on nothing they share.
                     Hand = options.Sim == SimSourceKind.Real && !UnseenWindows.Test ? new(new HandMark(HandMark.Name), TimeProvider.System) : null,
                 });
@@ -216,10 +231,10 @@ internal static class Program
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? new WindowsResetCopyPlace(post) : new BesideResetCopyPlace(options.DataFolder);
             var resetting = new ResetService(reset, copyPlace, () => hub.Latest.Flight is not null,
-                () => AppRestart.Restart(args, post, log.Write), log.Write);
+                () => AppRestart.Restart(args, end, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
-                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Cards = cards, NotifyTest = () => toasts?.TestAsync(), WindowsShows = () => toasts?.Sender.Shows(), Updates = (updater, () => post(TrayIcon.End)),
+                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Cards = cards, NotifyTest = () => toasts?.TestAsync(), WindowsShows = () => toasts?.Sender.Shows(), Updates = (updater, end),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
                     Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
             var web = WebServer.Build(options, parts);
@@ -242,14 +257,16 @@ internal static class Program
             var awake = new KeepAwakeService(hub, () => setup.Settings.KeepAwake, services.KeepAwake, log.Write);
             awake.Start();
             log.Write($"Started at {url}");
+            _comeback = Comeback.Begin(options, args, log.Write);
             _ = Task.Run(worker.ReadAheadAsync);
 
+            var exit = new ExitQuestion([worker.NotSavedAsync], ExitWindow.Ask, end, log.Write);
             DesktopWindow? window = null;
             SynchronizationContext.SetSynchronizationContext(windows);
-            using (var tray = new TrayIcon(() => window?.Open(), log.Write, pin))
+            using (var tray = new TrayIcon(() => window?.Open(), () => exit.Press(), log.Write, pin))
             {
                 window = new DesktopWindow(new Uri(url), options.DataFolder, post, services.Opener,
-                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash, Moments = moments, ToTray = () => setup.Settings.CloseToTray, UnderWay = worker.UnderWayAsync, Exit = TrayIcon.End };
+                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write)) { Splash = splash, Moments = moments, ToTray = () => setup.Settings.CloseToTray, UnderWay = worker.UnderWayAsync, Exit = () => exit.Press(kept: () => window?.Open()) };
                 var shown = window;
                 if (services.Apps.Picker is WindowsAppPicker picker)
                     picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
@@ -282,16 +299,18 @@ internal static class Program
                 tray.Way = toasts.TellAsync;
                 tray.WindowsEnds = () =>
                 {
+                    _comeback?.Leave();
                     log.Write("Windows is closing.");
                     worker.SaveNow();
                     // The rest of the end, as far as Windows leaves time for it.
-                    post(TrayIcon.End);
+                    end();
                 };
                 toasts.Start();
                 // In the tray no window is on its way: when the pilot opens it later, that is no part of the start.
                 if (options.Tray) moments.End();
                 else shown.Open();
                 Application.Run();
+                _comeback?.Leave();
                 windows.End();
                 // This thread waits for tasks from here on.
                 SynchronizationContext.SetSynchronizationContext(null);
@@ -320,6 +339,7 @@ internal static class Program
             services.FakeFiling?.DisposeAsync().AsTask().GetAwaiter().GetResult();
             phoneListener.DisposeAsync().AsTask().GetAwaiter().GetResult();
             web.StopAsync().GetAwaiter().GetResult();
+            _comeback?.End(log.Write);
             log.Write("Stopped.");
             return 0;
         }
@@ -337,6 +357,6 @@ internal static class Program
     private static int Fail(int code, string message, FileLog? log) => StartFailure.Tell(code, message, log is null ? null : log.Write, _splash, text =>
     {
         Console.Error.WriteLine(text);
-        if (!Console.IsErrorRedirected) MessageBox.Show(text, "wayPoint", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        if (!Console.IsErrorRedirected && !_quiet) MessageBox.Show(text, "wayPoint", MessageBoxButtons.OK, MessageBoxIcon.Error);
     });
 }

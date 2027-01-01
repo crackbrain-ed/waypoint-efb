@@ -131,9 +131,11 @@ public class RecorderTests
         store.Fail = true;
         Feed(recorder, 0, 12);
         Assert.True(recorder.Failed);
+        Assert.Equal("a", recorder.NotSaved?.Id);
         store.Fail = false;
         recorder.SaveIfDue(At(14));
         Assert.False(recorder.Failed);
+        Assert.Null(recorder.NotSaved);
         Assert.Equal(12, Assert.Single(store.Saves).Samples);
     }
 

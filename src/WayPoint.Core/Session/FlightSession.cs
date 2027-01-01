@@ -113,7 +113,7 @@ public sealed partial class FlightSession
     private bool _preparedBefore;
     /// <summary>What was typed for the flight held, which "Use the plan's airport" does not change.</summary>
     private (string Id, string From, string? To)? _typed;
-    /// <summary>What a cancel gives back to Start. In memory only.</summary>
+    /// <summary>What a cancel gives back to Start, and a skipped flight that a restart lets go. In memory only.</summary>
     private KeptStart? _kept;
     /// <summary>Where the aircraft stood at the last usable sample, when that one was on the ground. In memory only.</summary>
     private (double Lat, double Lon)? _standing;
@@ -582,8 +582,7 @@ public sealed partial class FlightSession
         // The booking may exist: the next flight must know of the press. Without a site there is nowhere to press.
         if (!KeepPress() && !GoesWithPress) return CommandResult.StoreUnavailable;
         var prepared = _detector?.Stage == FlightStage.Prepare;
-        var (start, pick) = (flight.Start!, flight.State.Pick);
-        var (from, to) = _typed is { } typed && typed.Id == id ? (typed.From, typed.To) : (start.From, start.To);
+        var typed = TypedFor(flight);
         var cancelled = On.HasPlan
             ? new CancelledFlight(now, PlanTag.Of(id), On.Booked, Plan?.PickedIds ?? []) 
             {
@@ -592,21 +591,28 @@ public sealed partial class FlightSession
                 Filing = flight.State.Filing is { MayBeFiled: true } press ? press with { Of = press.Of ?? (Plan?.Picked is { } its ? FiledFlight.Of(its) : null) } : null,
             }
             : null;
-        var picked = Plan?.Picked;
-        // A plan the flight was changed to fly is still the booking's airports.
-        var stays = On.Booked && flight.State.Booking is { Known: true } && to is not null
-            ? new Aircraft.StillBooked(picked?.Origin.Icao ?? from, picked?.Destination.Icao ?? to, picked is not null) : null;
         if (!_recorder.TryDiscard(cancelled)) return CommandResult.StoreUnavailable;
 
-        _kept = new(start.Scenario, from, to, pick?.Registration, pick?.AircraftType, pick?.Callsign,
-            pick?.DepartureTime.UtcDateTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))
-            { Row = pick?.Row, PlanId = pick?.PlanId, Airframe = pick?.Airframe, Booked = stays };
+        _kept = typed;
         LetGo();
         _generation++;
         // The aircraft may still be running: it must not begin the next flight by itself and take the page from Start.
         (_holdAfterEnd, _loadedSinceEnd, _preparedBefore) = (true, false, prepared);
         _recorder.Flush(now);
         return CommandResult.Ok;
+    }
+
+    /// <summary>What Fly held at the flight's Dispatch, for a flight that is let go: it fills Fly again and starts nothing.</summary>
+    private KeptStart TypedFor(StoredFlight flight)
+    {
+        var (start, pick, picked) = (flight.Start!, flight.State.Pick, Plan?.Picked);
+        var (from, to) = _typed is { } typed && typed.Id == flight.Id ? (typed.From, typed.To) : (start.From, start.To);
+        // A plan the flight was changed to fly is still the booking's airports.
+        var stays = On.Booked && flight.State.Booking is { Known: true } && to is not null
+            ? new Aircraft.StillBooked(picked?.Origin.Icao ?? from, picked?.Destination.Icao ?? to, picked is not null) : null;
+        return new(start.Scenario, from, to, pick?.Registration, pick?.AircraftType, pick?.Callsign,
+            pick?.DepartureTime.UtcDateTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))
+            { Row = pick?.Row, PlanId = pick?.PlanId, Airframe = pick?.Airframe, Booked = stays };
     }
 
     /// <summary>
@@ -1183,7 +1189,8 @@ public sealed partial class FlightSession
         var was = _detector!.Stage;
         var changes = _detector.Process(at, sample, _pause != 0, open && (AwayFromDeparture(sample) || (_cameBack == flight.Id && _presence.IsUsable(sample))), open ? Plan?.Pushing : null,
             open && sample.OnGround == false && Plan?.Picked is { } route ? PlanRoute.Ahead(route, sample.Latitude, sample.Longitude) : null,
-            open ? Plan?.Picked?.InitialAltitudeFt : null, _placeNow, AlongRunway(sample));
+            open ? Plan?.Picked?.InitialAltitudeFt : null, _placeNow, AlongRunway(sample), HasFlown(flight),
+            flight.Stages.LastOrDefault(s => s.Stage is not null)?.Stage == FlightStage.TaxiOut);
         var offBlocks = open && changes.Any(c => c.Stage == FlightStage.TaxiOut) && flight.Stages.All(s => s.Stage != FlightStage.TaxiOut);
         if (_recorder.AddSample(at, _pause != 0, segment, Kept(sample)) is { } row) _figures!.Add(row);
         if (!elsewhere) saveNow |= MarkMoves(flight, at, sample, changes);
@@ -1458,6 +1465,9 @@ public sealed partial class FlightSession
         _recorder.Flush(now);
         KeepReport();
     }
+
+    /// <summary>After <see cref="Shutdown"/>: the flight whose save failed. Its last rows are in memory only.</summary>
+    public StoredFlight? NotSaved => _recorder.NotSaved;
 
     private static FlightStage? ConfirmedStage(StoredFlight flight) =>
         flight.Stages.LastOrDefault(s => s.Segment == 0 && s.Stage is not null)?.Stage;

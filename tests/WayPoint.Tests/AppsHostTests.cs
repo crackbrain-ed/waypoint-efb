@@ -161,6 +161,19 @@ public sealed class AppsHostTests
         }
     }
 
+    /// <summary>After a crash wayPoint is there again by itself: an app the pilot closed since stays closed.</summary>
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public async Task An_app_that_starts_with_wayPoint_is_not_started_by_one_that_came_back(bool cameBack, int started)
+    {
+        var pc = new InventedPc();
+        using var folder = WithApps(new PilotApp("volanta", "Volanta", InventedPc.Volanta, Hash(pc, InventedPc.Volanta), true, AppMoment.WithWayPoint, false));
+        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting, cameBack: cameBack);
+        await Turn(host, pc);
+        Assert.Equal(started, pc.Pc.Started.Count);
+    }
+
     [Fact]
     public async Task An_old_version_is_refused()
     {

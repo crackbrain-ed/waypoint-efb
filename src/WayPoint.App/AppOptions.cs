@@ -47,7 +47,11 @@ public sealed record AppOptions
     /// <summary>--tray: a start without the start picture and without the window, as Windows does it at sign-in. The tray icon opens the window.</summary>
     public bool Tray { get; init; }
     public const string TraySwitch = "--tray";
-    internal static bool IsTray(string arg) => arg.Equals(TraySwitch, StringComparison.OrdinalIgnoreCase);
+    /// <summary>--back: wayPoint started itself again after a crash. As --tray, and it brings nothing to the front.</summary>
+    public bool Back { get; init; }
+    public const string BackSwitch = "--back";
+    private static bool IsBack(string arg) => arg.Equals(BackSwitch, StringComparison.OrdinalIgnoreCase);
+    internal static bool IsTray(string arg) => arg.Equals(TraySwitch, StringComparison.OrdinalIgnoreCase) || IsBack(arg);
 
     /// <summary>The example logbook written for the fake source; null for none.</summary>
     public string? Logbook { get; init; }
@@ -102,7 +106,7 @@ public sealed record AppOptions
         var (reset, tray) = (false, false);
         for (var i = 0; i < args.Length; i++)
         {
-            // The two switches with no value.
+            // The switches with no value.
             if (IsTray(args[i]))
             {
                 tray = true;
@@ -145,6 +149,7 @@ public sealed record AppOptions
             Logbook = values.GetValueOrDefault("logbook")?.ToLowerInvariant(),
             Reset = reset,
             Tray = tray,
+            Back = args.Any(IsBack),
             PassSelcal = values.GetValueOrDefault(ProgramNames.PassSelcal, "false").ToLowerInvariant() switch
             {
                 "true" => true,

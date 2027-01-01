@@ -160,6 +160,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | End the flight | End this flight · Keep the flight | | kept as incomplete |
 | Stop for tonight: a flight at the gate, never a booking | Stop for tonight | | Stopped for tonight. |
 | Close the apps, which also disconnects | Close the apps · Keep them open | Closing your apps. | |
+| Exit: wayPoint ends, and its icon in the tray goes | Exit wayPoint · Keep wayPoint open | | |
 | Skip | Skip booking · Skip the plan · Skip filing | | Skipped |
 | Stop: a count before wayPoint acts | Stop | | Stopped. Connect in vPilot. |
 | Say that it is done | Done · I've booked it · I've generated it | | |
