@@ -7314,7 +7314,7 @@
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
-     "note": null,
+     "note": "Runway 34",
      "time": null,
      "state": "ahead"
     },
@@ -11462,7 +11462,7 @@
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
-     "note": null,
+     "note": "Runway 16",
      "time": null,
      "state": "at"
     },
@@ -13480,7 +13480,7 @@
      "icon": "takeoff",
      "label": "Take-off",
      "above": false,
-     "note": null,
+     "note": "Runway 16",
      "time": null,
      "state": "at"
     },
