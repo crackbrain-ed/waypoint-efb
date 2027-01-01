@@ -210,6 +210,7 @@ public partial class StageDetectorTests
     [InlineData("plan360 far unread 404 360 =150", "Climb Descent:394>394")]
     // After a first cruise the levels held count.
     [InlineData("plan380 far 360 =150 404 200", "Climb Cruise Descent:394>314")]
+    [InlineData("plan380 far 360 =150 off 420 far 200", "Climb Cruise Climb Descent:410>330")]
     public void Elsewhere_the_planned_level_holds_no_descent_back(string flown, string rows) => Gives(rows, new(flown));
 
     [Theory]
