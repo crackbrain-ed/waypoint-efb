@@ -1,4 +1,3 @@
-/* Banner: One line across the page about wayPoint itself. */
 @layer wl-components {
   .wl-banner { display: flex; align-items: center; gap: var(--wl-space-3); min-height: var(--wl-size-hit); padding: var(--wl-space-1) var(--wl-space-page); border-bottom: var(--wl-size-hair) solid var(--wl-color-rule); background: var(--wl-color-panel); }
   .wl-banner__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }

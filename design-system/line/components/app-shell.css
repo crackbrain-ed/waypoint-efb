@@ -1,4 +1,3 @@
-/* AppShell: The frame of a page: places, header, top, line and foot. */
 @layer wl-components {
   .wl-app-shell { position: relative; display: grid; grid-template: minmax(0, 1fr) / var(--wl-size-rail) minmax(0, 1fr); height: var(--wl-size-view); overflow: hidden; }
   /* Nothing of the page has a layer of its own: a sheet or a toast in it lies over the places too. */
@@ -92,7 +91,7 @@
     .wl-app-shell__page { padding: var(--wl-space-4) var(--wl-space-page); }
     .wl-app-shell__page[data-fixed] { padding: var(--wl-space-2) 0 0; }
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
-    .wl-app-shell__ask[data-ask] { grid-template-columns: minmax(0, 1fr); }
+    .wl-app-shell__ask[data-ask], .wl-app-shell__stage[data-before] .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); }
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
     .wl-app-shell__pair[data-one] { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
@@ -105,7 +104,7 @@
     .wl-app-shell__side--fly > :first-child { grid-area: 1 / 1 / auto / -1; }
     .wl-app-shell__call--fly:not(:last-child) > :first-child { padding-right: calc(var(--wl-size-hit) * 3 + var(--wl-space-4)); }
     .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: 0; }
-    .wl-app-shell__stage[data-tight] :is(.wl-app-shell__top, .wl-app-shell__side) { row-gap: var(--wl-space-2); }
+    .wl-app-shell__stage[data-tight] :is(.wl-app-shell__top, .wl-app-shell__side), .wl-app-shell__stage[data-before] :is(.wl-app-shell__top, .wl-app-shell__now) { row-gap: var(--wl-space-2); }
     .wl-app-shell__foot { padding-top: 0; }
     /* On a phone the press of a note has a row of its own. */
     .wl-app-shell__notes { gap: var(--wl-space-2) var(--wl-space-8); padding-bottom: var(--wl-space-3); }
@@ -114,8 +113,6 @@
     .wl-app-shell__stage[data-tight] .wl-app-shell__call { grid-auto-flow: column; justify-content: space-between; }
     .wl-app-shell__boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wl-space-2); }
     .wl-app-shell__between { justify-self: start; margin: var(--wl-space-3) 0 var(--wl-space-5); }
-    .wl-app-shell__stage[data-before] :is(.wl-app-shell__top, .wl-app-shell__now) { row-gap: var(--wl-space-2); }
-    .wl-app-shell__stage[data-before] .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); }
     .wl-app-shell__stage[data-before] .wl-app-shell__values { min-width: 0; }
   }
 }

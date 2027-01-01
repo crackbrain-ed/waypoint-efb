@@ -1,4 +1,3 @@
-/* WindArrow: An arrow that points where the wind blows to. */
 @layer wl-components {
   .wl-wind-arrow { display: block; flex: none; width: var(--wl-size-icon-s); height: var(--wl-size-icon-s); fill: none; stroke: currentColor; stroke-width: var(--wl-size-icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
   .wl-wind-arrow--sky { color: var(--wl-color-accent); overflow: visible; opacity: .42; }

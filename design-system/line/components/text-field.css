@@ -1,4 +1,3 @@
-/* TextField: A line to type in. */
 @layer wl-components {
   .wl-text-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-1); }
   .wl-text-field__label, .wl-text-field__note { color: var(--wl-color-muted); font: var(--wl-type-label); }

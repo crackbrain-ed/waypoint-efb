@@ -1,4 +1,3 @@
-/* SelectBox: A box that shows the choice and opens the full list. */
 @layer wl-components {
   .wl-select-box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-3); min-height: calc(var(--wl-size-hit) + var(--wl-space-5)); padding: var(--wl-space-2) var(--wl-space-3) var(--wl-space-2) var(--wl-space-4); border: var(--wl-size-hair) solid var(--wl-color-edge); border-radius: var(--wl-radius-m); background: var(--wl-color-box); transition: background var(--wl-motion-short), border-color var(--wl-motion-short); }
   .wl-select-box--sign { grid-template-columns: auto minmax(0, 1fr) auto; }
@@ -8,7 +7,7 @@
   .wl-select-box__words { min-width: 0; }
   .wl-select-box:not(.wl-select-box--small) .wl-select-box__words { align-self: start; margin: var(--wl-size-hair) 0 calc(var(--wl-size-hair) * -1); }
   .wl-select-box__label, .wl-select-box__second, .wl-select-box__unit, .wl-select-box__group, .wl-select-box__more, .wl-select-box__note, .wl-select-box__first { color: var(--wl-color-muted); font: var(--wl-type-small); }
-  .wl-select-box__label { display: block; }
+  .wl-select-box__label, .wl-select-box__more, .wl-select-box__note { display: block; }
   .wl-select-box__value { display: block; overflow: hidden; font: var(--wl-type-lead-strong); text-overflow: ellipsis; white-space: nowrap; }
   .wl-select-box__second { margin-left: var(--wl-space-2); }
   /* What is always shown stands under the value: beside it the box would push the next one into a row of its own. */
@@ -40,12 +39,11 @@
   .wl-select-box__group:not(:first-child) { margin-top: var(--wl-space-2); border-top: var(--wl-size-hair) solid var(--wl-color-edge); }
   .wl-select-box__option { display: grid; grid-template-columns: var(--wl-size-icon-s) minmax(0, 1fr) auto; align-items: center; gap: 0 var(--wl-space-3); width: 100%; min-height: calc(var(--wl-size-hit) + var(--wl-space-2)); padding: var(--wl-space-1) var(--wl-space-3); border-radius: var(--wl-radius-s); }
   .wl-select-box__option--sign { grid-template-columns: var(--wl-size-icon) minmax(0, 1fr) auto; grid-auto-flow: column; }
-  .wl-select-box__option:hover, .wl-select-box__option[data-at="true"], .wl-select-box__option[aria-selected="true"] { background: var(--wl-color-picked); }
+  .wl-select-box__option:is(:hover, [data-at="true"], [aria-selected="true"]) { background: var(--wl-color-picked); }
   .wl-select-box__check { visibility: hidden; color: var(--wl-color-accent); }
   .wl-select-box__option[aria-selected="true"] .wl-select-box__check { visibility: visible; }
   .wl-select-box__option[aria-disabled="true"] .wl-select-box__text { color: var(--wl-color-muted); font: var(--wl-type-body); }
   .wl-select-box__text { display: block; overflow-wrap: break-word; font: var(--wl-type-body-strong); }
-  .wl-select-box__more, .wl-select-box__note { display: block; }
   .wl-select-box__mark { grid-column: 2 / -1; font: var(--wl-type-small); overflow-wrap: anywhere; }
   .wl-select-box__first { flex: none; padding: 0 var(--wl-space-3); }
   .wl-select-box__way { display: inline-flex; align-items: center; justify-content: center; gap: var(--wl-space-1); min-width: var(--wl-size-hit); min-height: var(--wl-size-hit); margin-left: var(--wl-space-2); vertical-align: middle; color: var(--wl-color-accent); font: var(--wl-type-label); }

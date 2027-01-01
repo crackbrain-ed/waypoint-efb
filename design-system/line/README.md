@@ -95,7 +95,7 @@ Every unit is refused outside `tokens.css`, `fr` and `%` too. What may stay stan
 
 `src/web/src/sky.ts` is the sky as the page uses it: the colours at a height of the sun, or none when the height isn't known. Its test holds the same limits as `check-tokens.mjs`, also for two different lights side by side. After a change of `tokens.css` or `sky.json` look at the gallery's scene `Theme`: every colour with its job, the text styles, the colours of the charts.
 
-After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes them into `COMPONENTS.md` and what each component is into the head of its file; with `--check` it only compares.
+After changing an icon run `node design-system/line/tools/icons.mjs`. After `descriptions.json` run `node design-system/line/tools/descriptions.mjs`, which writes them into `COMPONENTS.md`; with `--check` it only compares.
 
 ## Alignment
 

@@ -1,4 +1,3 @@
-/* HowMeasured: A link to where a figure comes from. */
 @layer wl-components {
   .wl-how-measured { min-height: var(--wl-size-hit); color: var(--wl-color-accent); }
   .wl-how-measured:hover { color: var(--wl-color-accent-strong); }
