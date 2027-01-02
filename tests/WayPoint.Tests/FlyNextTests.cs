@@ -67,9 +67,9 @@ public sealed class FlyNextTests
         Assert.Equal("From XEXA, where your last flight with wayPoint ended. The sim is not read now.", FlyNext.Say(view.Stand));
         Assert.Equal([("way", "XEXB"), ("place", "XEXD"), ("type", "XEXE")], view.Offers.Select(o => (o.Kind, o.To)));
         Assert.All(view.Offers, o => Assert.Equal("XEXA", o.From));
-        Assert.Equal(["The way you came, 3:20 h in the air.", "Longest not seen of 4 airports from your flights with wayPoint, 1 landing there.",
+        Assert.Equal(["The way back, 3:20 h in the air.", "Longest not seen of 4 airports from your flights with wayPoint, 1 landing there.",
             "XREG, longest not flown of 2 types with wayPoint."], view.Offers.Select(FlyNext.Say));
-        Assert.Equal("The way you came. wayPoint doesn't know the air time.", FlyNext.Say(Offer(view, "way")! with { AirMinutes = null }));
+        Assert.Equal("The way back. wayPoint doesn't know the air time.", FlyNext.Say(Offer(view, "way")! with { AirMinutes = null }));
         Assert.Equal([Rows[4].Date, Rows[0].Date, Rows[2].Date], view.Offers.Select(o => o.On));
         Assert.Equal(Rows[2].Date, view.Offers[2].RouteOn);
     }

@@ -63,6 +63,7 @@ const HONEST: [text: string, why: string][] = [
   ['API token', "the source's own name for its key"],
   ['could not make the press in', 'a press that failed, no step for the pilot'],
   ['screen may still turn off', 'the screen does it, it is no setting'],
+  ['The way back, picked from', "wayPoint's own pick, where the pilot chose nothing"],
   ['Example Tool', 'the name of an invented app'],
 ];
 export const neverIn = (text: string): string[] => {

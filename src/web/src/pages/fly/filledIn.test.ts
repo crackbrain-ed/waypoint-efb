@@ -168,7 +168,7 @@ test('risk 4: without a flight to take the way stands there with the reason, and
     assert.match(stage(b), field ? /XEXA to/ : /XEXA to XEXB/, what);
     if (field) assert.deepEqual([field.value, b.value(FLIGHT)], ['XEXB', 'Choose'], what);
     assert.match(stage(b), says, what);
-    assert.doesNotMatch(stage(b), /has no flight/, what);
+    assert.doesNotMatch(stage(b), /no flight/, what);
     b.end();
   }
 });
@@ -408,4 +408,91 @@ test("after the pilot's own jumpseat the aircraft's box leads to the flights fro
   for (let i = 0; i < 5; i++) await tick();
   assert.match(panel()!.textContent!, /XAMPLE4/);
   b.end();
+});
+
+const noWay = (lists: Partial<AirlineLists> = {}, suggestion = way) => back({ flights: airlineLists().flights.slice(1), fleet: null, ...lists }, 'vamsysVatsim', suggestion);
+const JUMP = 'fly.jumpseat.other', links = (b: Open) => b.page.all<HTMLElement>(`[data-press="${JUMP}"]`).map((e) => e.textContent), NONE_BACK = 'Example Air lists no flight back to XEXB.', PICKED = "The way back, picked from Example Air's flights.";
+
+test('who picked the flight is said once, by the name of the airline whose list has it, and no more once the pilot chose', async () => {
+  const view = back(), b = await openBefore(view);
+  assert.equal(times(b, PICKED), 1);
+  await tells(b, view, 'v2', { lists: airlineLists({ airline: { name: 'Example Two', from: 'select', choices: 2 } }) });
+  assert.deepEqual([times(b, PICKED), times(b, "The way back, picked from Example Two's flights.")], [0, 1]);
+  await b.take(FLIGHT, 'XAMPLE3');
+  assert.equal(times(b, 'The way back'), 0);
+  b.end();
+  for (const [what, one, says] of [['kept', back(kept), PICKED], ['own route', back({}, 'simbriefOffline'), 'The way back.'], ['free flight', back({}, 'justFly'), 'The way back.']] as const) {
+    const c = await openBefore(one);
+    assert.deepEqual([times(c, says), times(c, 'The way back')], [1, 1], what);
+    c.end();
+  }
+});
+
+test('on to the planned airport, or with a booking, nothing is called the way back', async () => {
+  for (const view of [back({}, 'vamsysVatsim', { ...way, kind: 'plannedAirport' }), noWay({}, { ...way, kind: 'plannedAirport' }), suggests(foundViews.noPlan(), { ...way, kind: 'booking', bookings: 'one' })]) {
+    const b = await openBefore(view);
+    assert.doesNotMatch(stage(b), /way back|flight back/i);
+    b.end();
+  }
+});
+
+test('the sentence is read aloud once: not again as the aircraft come, or on a newer list', async () => {
+  const fleet = airlineLists().fleet!, view = back({ fleet: null }), b = await openBefore(view), heard = new Set<string>(), hear = () => heard.add(b.page.find('.wl-sentence [role="status"]').textContent!);
+  hear();
+  for (const [version, now] of [['v2', { ...fleet, at: 'reading', aircraft: [] }], ['v3', fleet], ['v4', fleet]] as const) { await tells(b, view, version, { lists: airlineLists({ fleet: now as never }) }); hear(); }
+  assert.deepEqual([...heard], [PICKED]);
+  b.end();
+});
+
+test('risk 8: without a flight back the jumpseat is offered with that airport, and nobody moves before the press that names it', async () => {
+  const view = inSim(noWay()), b = await openBefore(view), moves = () => b.sent.filter((x) => x.url === '/api/airline/jumpseat').map((x) => x.body);
+  assert.deepEqual([times(b, NONE_BACK), links(b), b.value(FLIGHT)], [1, ['Jumpseat to another airport'], 'Choose']);
+  const asked = b.asked().length;
+  b.page.click(b.of(JUMP));
+  await tick();
+  assert.deepEqual([b.value('fly.pick.jumpseat'), b.of('fly.jumpseat').textContent, b.asked().length], ['XEXB', 'Jumpseat to XEXB', asked]);
+  assert.equal(times(b, 'flight back'), 0);
+  await b.typed('fly.pick.jumpseat', 'XEXC');
+  assert.deepEqual([b.of('fly.jumpseat').textContent, moves()], ['Jumpseat to XEXC', []]);
+  b.page.click(b.of('fly.jumpseat'));
+  await tick();
+  assert.deepEqual(moves(), [{ icao: 'XEXC', notThrough: false }]);
+  b.end();
+});
+
+test('risk 8: no jumpseat is offered for the way back with a booking open or not known, or without an airline', async () => {
+  for (const sim of [inSim, landed]) for (const bookings of ['notKnown', 'one', 'moreMayBeOpen'] as const) {
+    const b = await openBefore(sim(noWay({}, { ...way, bookings })));
+    assert.deepEqual([times(b, NONE_BACK), links(b)], [1, []], bookings);
+    b.end();
+  }
+  const jump = inSim(noWay());
+  jump.snapshot.jumpseat = { at: 'working', icao: 'XEXB' };
+  for (const [what, view] of [['open booking', noWay({ open: { from: 'XEXA', to: 'XEXC', listName: null, listCode: 'XEXA' } })], ['own route', back({}, 'simbriefOffline')], ['a jumpseat under way', jump]] as const) {
+    const b = await openBefore(inSim(view));
+    assert.deepEqual(links(b), [], what);
+    b.end();
+  }
+});
+
+test('a list that is cut, kept, not read or of another day never says that there is no flight back, and offers no jumpseat for it', async () => {
+  const [first, ...rest] = airlineLists().flights;
+  for (const more of [{ cut: true }, kept, { flights: [{ ...first, today: false }, ...rest] }, { from: 'XEXD' }, ...(['reading', 'signedOut', 'noAnswer', 'limited', 'noticesFirst'] as const).map((at) => ({ at }))] as Partial<AirlineLists>[]) {
+    const b = await openBefore(inSim(noWay(more))), what = JSON.stringify(more).slice(0, 60);
+    assert.deepEqual([times(b, 'flight back'), links(b).filter((x) => x === 'Jumpseat to another airport')], [0, []], what);
+    b.end();
+  }
+});
+
+test('risk 6: a report not seen as sent stands above the way back with its presses, and Dispatch is the quiet button', async () => {
+  for (const [view, says] of [[back(), PICKED], [inSim(noWay()), NONE_BACK]] as const) {
+    Object.assign(view.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' });
+    const b = await openBefore(view), words = b.page.find('.wl-sentence'), line = b.page.all('.wl-page-before__line').find((e) => e.textContent!.includes(says))!, filled = b.page.all('.wl-app-shell__stage .wl-button').filter((e) => !/wl-button--(quiet|link)/.test(e.className));
+    assert.equal(words.querySelector('[role="status"]')!.textContent, 'The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.');
+    assert.ok(words.compareDocumentPosition(line) & 4, 'the way back stands under it');
+    assert.equal(times(b, says), 1);
+    assert.deepEqual([filled.map((e) => e.textContent), b.of('fly.reportSent').textContent, b.of('fly.withoutReport').textContent], [['Open Pegasus'], "It's sent", 'Finish without it']);
+    if (says === PICKED) assert.match(b.of('fly.dispatch').className, /wl-button--quiet/);
+    b.end();
+  }
 });

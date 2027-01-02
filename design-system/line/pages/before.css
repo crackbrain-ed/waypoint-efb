@@ -3,6 +3,7 @@
   .wl-page-before__way { display: grid; }
   .wl-page-before__net { display: grid; justify-items: start; }
   .wl-page-before__ask { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 6), max-content)); align-items: center; justify-items: start; gap: var(--wl-space-3) var(--wl-space-8); }
+  .wl-page-before__ask[data-near] { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--wl-space-3); }
   .wl-page-before__label { color: var(--wl-color-muted); font: var(--wl-type-small); }
   .wl-page-before__recent { display: grid; gap: var(--wl-space-2); }
   /* The notes at the left edge, and who controls under the network in the boxes' row. They never make a box wider. */
