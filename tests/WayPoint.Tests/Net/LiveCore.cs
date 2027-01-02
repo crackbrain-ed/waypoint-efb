@@ -156,6 +156,7 @@ internal sealed class LiveCore : IAsyncDisposable
         var pin = new PinLock(world.Pc.Pins, clock, () => OpenAsks.Count(_hub.Latest), messages: () => OpenAsks.Messages(_hub.Latest));
         // Somebody has the page open, and it is locked or not.
         _worker.ScreenSeen = () => pin.AnyUnlocked;
+        _worker.Locked = () => !pin.AnyUnlocked;
         var copies = new StoreBackup(db, clock, _ => null, Note, rules: kept);
         _worker.Backups = _backups = new(new BackupService(copies, _worker, _hub, _setup, _ => { }, Note), () => _file?.StartedBeside);
         _updater = new(seat.Pc, null, new(version, 0), () => _hub.Latest.Flight is not null, clock, Note);

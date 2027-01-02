@@ -52,7 +52,7 @@ public sealed class CardDeck(long first = 1)
     {
         ToastKind.WrongAltimeter or ToastKind.Countdown => null,
         ToastKind.OffNetwork => TimeSpan.FromSeconds(60),
-        ToastKind.AtcMessage or ToastKind.Away => TimeSpan.FromSeconds(30),
+        ToastKind.AtcMessage or ToastKind.PilotMessage or ToastKind.Away => TimeSpan.FromSeconds(30),
         ToastKind.NeedsYou or ToastKind.FlightDone or ToastKind.Landing or ToastKind.ArrivalChanged => TimeSpan.FromSeconds(20),
         ToastKind.AtcAhead or ToastKind.TopOfDescent or ToastKind.StandReady => TimeSpan.FromSeconds(15),
         _ => TimeSpan.FromSeconds(10),

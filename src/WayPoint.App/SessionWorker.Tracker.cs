@@ -54,6 +54,8 @@ public sealed partial class SessionWorker
     /// <summary>Whether somebody could see a countdown and stop it: a connected page that is not locked.</summary>
     public Func<bool> ScreenSeen { get; set; } = () => false;
 
+    public Func<bool> Locked { set => _session.Locked = value; }
+
     private async Task PollToHandle()
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));

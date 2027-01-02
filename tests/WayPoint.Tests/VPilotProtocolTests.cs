@@ -59,7 +59,7 @@ public sealed class VPilotProtocolTests
     public void Only_wayPoint_asks_to_listen()
     {
         var m = VPilotProtocol.FromCore(VPilotProtocol.Listen())!;
-        Assert.Equal(("listen", 2), (m.Kind, m.Number));
+        Assert.Equal(("listen", 3), (m.Kind, m.Number));
         Assert.Null(VPilotProtocol.FromPlugin(VPilotProtocol.Listen()));
     }
 
@@ -116,6 +116,28 @@ public sealed class VPilotProtocolTests
     }
 
     [Theory]
+    [InlineData("WPT102", true)]
+    [InlineData(" wpt102 ", true)]
+    [InlineData("XXABC", true)]
+    [InlineData("X-ABCD", true)]
+    [InlineData("XAMP_OBS", true)]
+    [InlineData("XTWN_TWR", false)]
+    [InlineData("SERVER", false)]
+    [InlineData("VATSIM", false)]
+    [InlineData("WPT 102", false)]
+    [InlineData("<B>102", false)]
+    [InlineData("", false)]
+    [InlineData(null, false)]
+    public void Another_pilot_s_message_has_a_line_of_its_own_and_no_server_s_or_station_s_has_it(string? from, bool passes)
+    {
+        var line = VPilotProtocol.Pilot(from, "Hello <b>there</b>");
+        Assert.Equal(passes, line is not null);
+        if (!passes) return;
+        var m = VPilotProtocol.FromPlugin(line!)!;
+        Assert.Equal(("pilot", from!.Trim().ToUpperInvariant(), "Hello <b>there</b>"), (m.Kind, m.Callsign, m.Text));
+    }
+
+    [Theory]
     [InlineData("WPT101, turn left", true)]
     [InlineData("Turn left,wpt101.", true)]
     [InlineData("WPT1012 turn left", false)]
@@ -135,6 +157,8 @@ public sealed class VPilotProtocolTests
     [InlineData("pm EDDF_APP %")]
     [InlineData("pm EDDF_APP %4")]
     [InlineData("pm EDDF_APP %ZZ")]
+    [InlineData("pilot EDDF_APP Hello")]
+    [InlineData("pilot SERVER Hello")]
     [InlineData("radio EDDF_APP 120.805 Hello")]
     [InlineData("radio EDDF_APP Hello")]
     [InlineData("selcal EDDF_CTR")]
