@@ -86,7 +86,7 @@ public sealed class SimCardRouteTests
 
     [Fact]
     public void Every_kind_that_can_be_a_card_has_its_word() =>
-        Assert.Equal("needsYou countdown flightDone test atcMessage offNetwork wrongAltimeter away atcAhead atcOnline landing topOfDescent arrivalChanged standReady",
+        Assert.Equal("needsYou countdown flightDone test atcMessage offNetwork wrongAltimeter away pilotMessage atcAhead atcOnline landing topOfDescent arrivalChanged standReady",
             string.Join(' ', Enum.GetValues<ToastKind>().Except([ToastKind.Update, ToastKind.Tray]).Select(k => CardDeck.Look(new("a", k, "", "")))));
 
     /// <summary>N2-R1 and N2-R2.</summary>
@@ -182,8 +182,11 @@ public sealed class SimCardRouteTests
         var token = await LockHostTests.Unlock(rig.Host, Pin);
         rig.Settle();
         rig.Cards.Show(Message());
+        rig.Cards.Show(Message("alert-2") with { Kind = ToastKind.PilotMessage });
         // Unlocked on one screen: the full text, as Windows has it.
-        Assert.Contains(Words, (await Asked(rig.Host.Http)).Body);
+        var open = (await Asked(rig.Host.Http)).Body;
+        Assert.Contains(Words, open);
+        Assert.Contains("\"look\":\"pilotMessage\"", open);
         using (var lockNow = new HttpRequestMessage(HttpMethod.Post, "/api/lock/now"))
         {
             lockNow.Headers.Add("X-WayPoint-Token", token);

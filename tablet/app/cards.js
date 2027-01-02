@@ -4,6 +4,7 @@
 /** Every look wayPoint may name: its icon, from design-system/line/icons, and its colour. Another word than these is drawn as `test`, plain. */
 export const LOOKS = {
   atcMessage: ['headset', 'blue'],
+  pilotMessage: ['user', 'grey'],
   atcAhead: ['radio-tower', 'blue'],
   atcOnline: ['tower', 'blue'],
   offNetwork: ['plug', 'red'],

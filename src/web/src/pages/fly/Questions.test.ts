@@ -71,7 +71,7 @@ test('a step in every tone with a controller who wants to talk, and with a lost 
     const { page, sent, end } = await openLine(change(dispatchViews[name]()[0])), now = online(), keys = Object.keys(now), step = keys.find((k) => k !== 'stage')!;
     if (with_ === 'a lost connection' && connects.includes(name)) {
       assert.deepEqual([keys, now.one.words, now.one.presses], [['one'], before.words, before.presses], of);
-      assert.match(document.querySelector('.wl-header')!.textContent!, name === 'conn' ? /Connecting/ : /VATSIM lost/, of);
+      assert.match(document.querySelector('.wl-header')!.textContent!, name === 'conn' ? /Connecting/ : /Off VATSIM/, of);
       end();
       continue;
     }

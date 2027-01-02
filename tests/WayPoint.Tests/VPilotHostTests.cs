@@ -447,7 +447,11 @@ public sealed class VPilotHostTests
     public async Task Nothing_counts_without_the_plugin_the_filing_the_switch_or_somebody_looking(string what)
     {
         await using var run = await Run.Start(on: what != "switch", watched: what != "unseen");
-        if (what == "plugin") run.VPilot.Say(new VPilotState.None());
+        if (what == "plugin")
+        {
+            await run.Host.ConnectTurn();
+            run.VPilot.Say(new VPilotState.None());
+        }
         await run.Filed(route: what == "differs" ? "XAAAB XAAAF" : "XAAAB XAAAC XAAAD XAAAE", filed: what != "unfiled");
         await run.Turns(8);
         Assert.Empty(run.VPilot.Sent);
@@ -816,6 +820,7 @@ public sealed class VPilotHostTests
 
             run.VPilot.Say(new AtcSaid(MessageKind.Private, "EDDF_APP", null, "secretwords one"));
             run.VPilot.Say(new AtcSaid(MessageKind.Radio, "EDDF_TWR", 20805, "XAMPLE1 secretwords two"));
+            run.VPilot.Say(new AtcSaid(MessageKind.Pilot, "WPT102", null, "secretwords of a pilot"));
             run.VPilot.Say(new AtcSaid(MessageKind.Selcal, "EDGG_CTR", 36130));
             await Until(async () => (await flight()).TryGetProperty("messages", out var m) && m.GetArrayLength() == 3);
             var rows = (await flight()).GetProperty("messages").EnumerateArray()
@@ -824,6 +829,8 @@ public sealed class VPilotHostTests
 
             unlocked.Look(run.Host.Hub.Latest);
             Assert.Equal(["EDDF_APP is calling you", "EDDF_TWR on 120.805", "SELCAL from EDGG_CTR"], toasts.Shown.Where(t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage).Select(t => t.Title).Order());
+            var pilots = Assert.Single(toasts.Shown, t => t.Kind == WayPoint.Core.Notifications.ToastKind.PilotMessage);
+            Assert.Equal(("WPT102", "secretwords of a pilot"), (pilots.Title, pilots.Body));
             behind.Look(run.Host.Hub.Latest);
             var one = Assert.Single(locked.Shown, t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage);
             Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read them."), (one.Title, one.Body));
@@ -832,12 +839,19 @@ public sealed class VPilotHostTests
             var pin = Pins.NewPin();
             Assert.Equal(PinResult.Ok, (await run.Host.Lock.SetAsync(pin, null, null)).Result);
             run.Host.Lock.LockAll();
+            run.Source.Hand.Advance(WayPoint.Core.NetworkClient.PilotMessages.OfAny);
+            run.VPilot.Say(new AtcSaid(MessageKind.Pilot, "WPT103", null, "secretwords while locked"));
+            // The pilot's message read before the lock is none of them.
+            await Until(() => Task.FromResult(run.Host.Lock.Status(null).MessagesWaiting == 4));
+            Assert.DoesNotContain("while locked", JsonSerializer.Serialize(run.Host.Hub.Latest, WayPoint.Core.Session.Snapshot.Json));
             var status = await run.Host.Http.GetFromJsonAsync<JsonElement>("/api/lock");
-            Assert.Equal(3, status.GetProperty("messagesWaiting").GetInt32());
             var refused = await run.Host.Http.PostAsync($"/api/flights/{run.Id}/messages/clear", null);
             Assert.Equal(System.Net.HttpStatusCode.Unauthorized, refused.StatusCode);
             Assert.DoesNotContain("secretwords", await refused.Content.ReadAsStringAsync() + status.GetRawText());
             await run.Host.Lock.RemoveAsync(pin);
+            await Until(() => Task.FromResult(run.Host.Hub.Latest.Flight!.Alerts!.Any(a => a.Title == "WPT103")));
+            unlocked.Look(run.Host.Hub.Latest);
+            Assert.Equal(["WPT102", "WPT103"], toasts.Shown.Where(t => t.Kind == WayPoint.Core.Notifications.ToastKind.PilotMessage).Select(t => t.Title));
 
             await run.Host.Ok($"/api/flights/{run.Id}/messages/clear");
             Assert.False((await flight()).TryGetProperty("messages", out _));
@@ -846,7 +860,8 @@ public sealed class VPilotHostTests
 
             Assert.Equal(["An ATC message arrived (private).", "An ATC message arrived (on frequency).", "An ATC message arrived (SELCAL).", "An ATC message arrived (private)."],
                 run.Host.Log.Where(l => l.Contains("ATC message")));
-            foreach (var word in new[] { "secretwords", "EDDF_APP", "EDDF_TWR", "EDGG_CTR", "120.805", "20805" })
+            Assert.Equal(2, run.Host.Log.Count(l => l == "A message of another pilot arrived."));
+            foreach (var word in new[] { "secretwords", "WPT102", "WPT103", "EDDF_APP", "EDDF_TWR", "EDGG_CTR", "120.805", "20805" })
                 Assert.DoesNotContain(run.Host.Log, l => l.Contains(word));
         }
         foreach (var file in Directory.GetFiles(folder.Path, "*", SearchOption.AllDirectories))
