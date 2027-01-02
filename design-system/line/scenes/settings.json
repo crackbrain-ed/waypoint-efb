@@ -818,8 +818,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -827,7 +841,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },
@@ -2584,8 +2598,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -2593,7 +2621,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },
@@ -4282,8 +4310,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -4291,7 +4333,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },
@@ -4742,8 +4784,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -4751,7 +4807,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },
@@ -5513,8 +5569,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -5522,7 +5592,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },
@@ -5975,8 +6045,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -5984,7 +6068,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },
@@ -7677,8 +7761,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -7686,7 +7784,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },
@@ -8621,8 +8719,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -8630,7 +8742,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },
@@ -9592,8 +9704,22 @@
      }
     },
     {
+     "key": "notify-pilotMessages",
+     "label": "A pilot messages me",
+     "note": "Another pilot sends you a private message.",
+     "control": {
+      "kind": "switch",
+      "press": "set.notify",
+      "args": {
+       "which": "pilotMessages"
+      },
+      "name": "A pilot messages me",
+      "on": true
+     }
+    },
+    {
      "key": "notify-offVatsim",
-     "label": "Connection to Example Network lost",
+     "label": "You are off Example Network",
      "note": "The connection ended during a flight and wayPoint did not end it.",
      "control": {
       "kind": "switch",
@@ -9601,7 +9727,7 @@
       "args": {
        "which": "offVatsim"
       },
-      "name": "Connection to Example Network lost",
+      "name": "You are off Example Network",
       "on": true
      }
     },

@@ -28,7 +28,7 @@ export function netState(f: NetFacts): NetState {
 
 /** With the network's name in its place. */
 export const netWords: Record<NetState, string> = {
-  offline: 'Offline', connecting: 'Connecting', away: 'Away', unknown: '{network}?', online: 'On {network}', lost: '{network} lost', notYet: 'Not online yet',
+  offline: 'Offline', connecting: 'Connecting', away: 'Away', unknown: '{network}?', online: 'On {network}', lost: 'Off {network}', notYet: 'Not online yet',
 };
 /** Shorter for a phone, where a wide callsign and wide airports leave no room for the longest one. */
 export const netShort: Partial<Record<NetState, string>> = { notYet: 'Not online' };

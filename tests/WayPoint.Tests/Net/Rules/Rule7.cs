@@ -88,7 +88,7 @@ internal static class Rule7
             ToastKind.Countdown => flight.Asks.Any(a => a.Countdown is { } count && tag == $"countdown-{flight.Id}-{a.Id}-{count.Round}"),
             ToastKind.FlightDone => tag == $"done-{flight.Id}" && flight is { Report: null, ReportValue: { Open: false, Is: ReportIs.Sent or ReportIs.MayBeSent } } && s.UnsentReportFlight != flight.Id && flight.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State == "seen"),
             null => false,
-            _ => (kind == ToastKind.AtcMessage && tag == ToastRules.LockedMessages && flight.Alerts?.Any(a => a.Kind == kind) == true) || flight.Alerts?.Any(a => a.Kind == kind && tag == $"alert-{flight.Id}-{a.Id}") == true,
+            _ => (ToastRules.IsMessage(kind.Value) && tag == ToastRules.LockedMessages && flight.Alerts?.Any(a => a.Kind == kind) == true) || flight.Alerts?.Any(a => a.Kind == kind && tag == $"alert-{flight.Id}-{a.Id}") == true,
         };
     }
 }

@@ -119,7 +119,7 @@ test('risk 13: every sentence with a name in it reads as today under the shipped
   // What is filled in beside the name stands in both.
   for (const e of named) assert.equal(bare(say(e.says)), bare(e.reads!));
   // Held here as well, so that a changed inventory alone can't change them.
-  assert.deepEqual(Object.values(netWords).filter(jobIn).map((s) => [s, say(s)]), [['{network}?', 'VATSIM?'], ['On {network}', 'On VATSIM'], ['{network} lost', 'VATSIM lost']]);
+  assert.deepEqual(Object.values(netWords).filter(jobIn).map((s) => [s, say(s)]), [['{network}?', 'VATSIM?'], ['On {network}', 'On VATSIM'], ['Off {network}', 'Off VATSIM']]);
 });
 
 test('the jobs of the shipped catalogue have the names of today', () => {

@@ -79,10 +79,25 @@ test('risk R1: never on the lock, and not again after it', async () => {
   end();
 });
 
+test("another pilot's message that came while locked is told after it, and one read before the lock is not", async () => {
+  const pilots = (id: string, body: string): FlightAlert => ({ ...alert(id, 'WPT102'), kind: 'pilotMessage', body }), { page, end } = await openLine(alerted(), { lock: { pinSet: true } }), read = pilots('a', 'read'), came = pilots('b', '<b>came</b>'), counted = { ...pilots('c', ''), title: '' };
+  page.update(alerted(read));
+  assert.equal(toast(), 'WPT102 read');
+  for (const [all, says] of [[[read], null], [[came, read], 'WPT102 <b>came</b>']] as const) {
+    page.update(null, false, shut);
+    page.update(alerted(counted, ...all), false, shut);
+    assert.ok(!document.body.textContent!.includes('WPT102'));
+    page.update(alerted(counted, ...all), false, open);
+    await tick();
+    assert.equal(toast(), says);
+  }
+  end();
+});
+
 /** An alert as the core wrote it into a recorded flight. */
 const recorded = (name: Parameters<typeof load>[0], kind: FlightAlert['kind']): FlightAlert => { const all = load(name).flight!.alerts!, found = all.find((a) => a.kind === kind); assert.ok(found, `${name}: ${all.map((a) => a.kind).join()}`); return found; };
 const KINDS: Record<FlightAlert['kind'], boolean> = {
-  atcMessage: false, offVatsim: false, wrongAltimeter: false, away: false, atcAhead: false, atcOnline: false, landing: true, topOfDescent: true, arrivalChanged: true, standReady: false,
+  atcMessage: false, offVatsim: false, wrongAltimeter: false, away: false, atcAhead: false, atcOnline: false, landing: true, topOfDescent: true, arrivalChanged: true, standReady: false, pilotMessage: true,
 };
 
 test('the landing and the top of descent say their own text under the title, word for word and once', async () => {

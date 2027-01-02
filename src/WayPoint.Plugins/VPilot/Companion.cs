@@ -18,6 +18,7 @@ public sealed partial class VPilotPlugin : INetworkClient, IConnects, IDisconnec
             "connected" => new ClientHeard.Stands(new ClientState.Connected(m.Callsign!, m.Type)),
             "disconnected" => new ClientHeard.Stands(new ClientState.Disconnected()),
             "pm" => new ClientHeard.Said(new(MessageKind.Private, m.Callsign!, null, m.Text)),
+            "pilot" => new ClientHeard.Said(new(MessageKind.Pilot, m.Callsign!, null, m.Text)),
             "radio" => new ClientHeard.Said(new(MessageKind.Radio, m.Callsign!, m.Frequency, m.Text)),
             "selcal" => new ClientHeard.Said(new(MessageKind.Selcal, m.Callsign!, m.Frequency)),
             _ => new ClientHeard.Answered(m.Number, m.Why switch

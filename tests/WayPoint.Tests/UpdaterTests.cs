@@ -123,7 +123,8 @@ public sealed class UpdaterTests
     [InlineData("1.0.2204", "1.0.22", 4, true)]
     [InlineData("1.0.2205", "1.0.22", 5, true)]
     [InlineData("1.0.2301", "1.0.23", 1, false)]
-    [InlineData("1.0.24", "1.0.24", 1, false)]
+    [InlineData("1.1.1", "1.1.0", 1, false)]
+    [InlineData("1.1.2", "1.1.0", 2, false)]
     [InlineData("1.0.2300", "1.0.22", 4, true)]
     [InlineData("1.0.2205-beta", "1.0.22", 4, true)]
     public async Task What_is_named_is_what_is_put_in_and_never_by_the_package_number(string package, string version, int build, bool newBuild)

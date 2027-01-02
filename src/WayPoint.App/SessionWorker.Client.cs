@@ -261,6 +261,7 @@ public sealed partial class SessionWorker
         if (s.MessageArrived(said, now)) _log?.Invoke(said.Kind switch
         {
             MessageKind.Private => "An ATC message arrived (private).",
+            MessageKind.Pilot => "A message of another pilot arrived.",
             MessageKind.Radio => "An ATC message arrived (on frequency).",
             _ => "An ATC message arrived (SELCAL).",
         });
