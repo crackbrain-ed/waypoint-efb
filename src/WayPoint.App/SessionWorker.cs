@@ -638,6 +638,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 TakeUpLook(_session, _source.Clock.GetUtcNow());
                 LookJobs(_source.Clock.GetUtcNow());
                 StandingJobs(_session, _source.Clock.GetUtcNow());
+                ReadAfterFault(_session);
                 ReleaseHeld(_session, _source.Clock.GetUtcNow());
                 SeeApps();
                 SeeHand();

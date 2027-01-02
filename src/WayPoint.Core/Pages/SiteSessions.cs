@@ -46,6 +46,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
         public bool SignInSeen;
         public DateTimeOffset? LostSince;
         public DateTimeOffset? SignedInSince;
+        public readonly ErrorPage Error = new();
     }
 
     private sealed class Known
@@ -92,6 +93,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
     /// <param name="now">The switch was turned on; else at most once in 10 minutes.</param>
     public void Check(string site, bool now)
     {
+        if (page(site) is { } to && host.Until(to.Start) is { Why: Outside.OutsideWhy.Down }) return;
         lock (_gate)
         {
             var known = Of(site);
@@ -243,6 +245,13 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
             if (!Current(running)) return;
             // A security check mostly passes by itself: a hidden look waits for it, and only then says the pilot is needed.
             var now = clock.GetUtcNow();
+            // A site with a fault says nothing of the pilot.
+            if (answer is { Down: true } down)
+            {
+                if (!running.Signing) Result(running, SessionState.CantTell);
+                else if (running.Error.Over(down, now)) window.Go(running.Page.Start);
+                return;
+            }
             if (answer is { Check: true } && !running.Signing && now - running.Started < CheckLimit) return;
             var (state, moreToCome) = answer is null ? default : answer.Check ? (SessionState.SignedOut, false) : await running.Page.Judge(answer);
             if (!Current(running)) return;

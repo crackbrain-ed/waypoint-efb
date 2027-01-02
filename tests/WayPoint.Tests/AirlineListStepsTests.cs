@@ -17,7 +17,7 @@ public sealed class AirlineListStepsTests
     private const string Base = "https://airline.example/phoenix/flight-center/";
 
     /// <summary>A clock that moves only when the test moves it, so the window's own watch never runs.</summary>
-    private sealed class Still : TimeProvider
+    internal sealed class Still : TimeProvider
     {
         public DateTimeOffset Now = new(2026, 12, 17, 8, 0, 0, TimeSpan.Zero);
         public override DateTimeOffset GetUtcNow() => Now;
