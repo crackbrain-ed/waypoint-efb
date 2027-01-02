@@ -31,6 +31,25 @@ export function matchOf(want: Wanted, view: AirlineLists | null, now: string, he
   return row ? { at: 'picked', row } : { at: view.kept || view.cut ? 'unread' : 'notListed', row: null };
 }
 
+/** A flight as its list had it, with the airport that list leaves from, and its airline where that was known. */
+export interface Seen { row: FlightRow; airline: string | null }
+/** listed: the list has it. stays: this list can't say that it is gone, as one of another airport. gone: a whole list of its airport lacks it. unread: nobody knows it. */
+export type Still = { at: 'listed' | 'stays'; row: FlightRow } | { at: 'gone' | 'unread'; row: null };
+
+/** The code the flights listed leave from; with an open booking that is not where the pilot was read last. */
+export const leavesOf = (view: AirlineLists | null): string | null => view?.open?.listCode ?? view?.from ?? null;
+
+/** What became of the flight in the box, once another list came. One of another airport with the same callsign and time is not it. */
+export function stillOf(key: Key | null, seen: Seen | null | undefined, view: AirlineLists | null, airline: string | null): Still {
+  if (!key || !view) return { at: 'unread', row: null };
+  const had = seen && sameRow(seen.row, key) && (!seen.airline || !airline || seen.airline === airline) ? seen.row : null, leaves = leavesOf(view), from = (r: FlightRow) => r.from ?? leaves;
+  const row = view.flights.find((r) => sameRow(r, key) && (!had?.from || !from(r) || from(r) === had.from));
+  if (row) return { at: 'listed', row };
+  if (!had || view.open || (!view.flights.length && view.at !== 'ready')) return { at: 'unread', row: null };
+  const ofHere = !had.from || leaves === had.from || view.flights.some((r) => from(r) === had.from);
+  return ofHere && view.at === 'ready' && !view.kept && !view.cut ? { at: 'gone', row: null } : { at: 'stays', row: had };
+}
+
 /** `offered`: where From stands by itself. The same draft comes back where nothing is filled in. */
 export function fillIn(draft: StartDraft, kind: FlightKind, want: Wanted, row: FlightRow | null, offered: string | null): StartDraft {
   if (kind === 'airline') return row ? { ...draft, airline: { ...draft.airline, row: { to: row.to, callsign: row.callsign, departs: row.departs } } } : draft;

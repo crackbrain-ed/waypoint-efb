@@ -1,7 +1,7 @@
 // Which flight of the airline's list is filled in for a route, and what the form takes of it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fillIn, matchOf, blank, wantedOf } from './fillIn.ts';
+import { fillIn, matchOf, blank, stillOf, wantedOf } from './fillIn.ts';
 import { draftOf, emptyDraft } from './startFields.ts';
 import type { AirlineLists, FlightRow, Suggestion } from './state.ts';
 
@@ -41,6 +41,21 @@ test('the flight that was filled in stays while it is listed, and no other takes
   assert.equal(match(list([next, was]), was), 'XAMPLE2');
   assert.equal(match(list([next, was], { at: 'reading' }), was), 'XAMPLE2');
   assert.equal(match(list([next]), was), 'gone');
+});
+
+test('a flight in the box is gone only where a whole list of its own airport lacks it', () => {
+  const was = row('XAMPLE2', '09:40'), next = row('XAMPLE1', '10:05'), seen = { row: was, airline: 'Example Air' };
+  const still = (view: AirlineLists | null, airline: string | null = 'Example Air', had: typeof seen | null = seen) => { const s = stillOf(was, had, view, airline); return [s.at, s.row?.from ?? null]; };
+  assert.deepEqual(still(list([next, was])), ['listed', 'XEXA']);
+  assert.deepEqual(still(list([next])), ['gone', null]);
+  assert.deepEqual(still(list([])), ['gone', null]);
+  for (const more of [{ kept: true, at: 'none' }, { cut: true }, { at: 'reading' }, { at: 'noAnswer' }] as Partial<AirlineLists>[]) assert.deepEqual(still(list([next], more)), ['stays', 'XEXA'], JSON.stringify(more));
+  const other = [row('XAMPLE4', '10:40', { from: 'XEXD' })];
+  assert.deepEqual(still(list(other, { from: 'XEXD' })), ['stays', 'XEXA']);
+  assert.deepEqual(still(list([{ ...was, from: null }, ...other], { from: 'XEXD' })), ['stays', 'XEXA'], 'the same callsign and time from another airport is another flight');
+  assert.deepEqual(still(list([next]), 'Example Two'), ['unread', null], 'another airline never had it');
+  assert.deepEqual(still(list([next], { open: { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' } })), ['unread', null]);
+  assert.deepEqual([still(null), still(list([], { at: 'signedOut' })), still(list([next]), 'Example Air', null)], [['unread', null], ['unread', null], ['unread', null]]);
 });
 
 test('a booking, or nothing known, fills nothing in', () => {

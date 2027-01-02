@@ -118,6 +118,11 @@ test('flights kept from before are offered, and no sentence says that a flight o
   const view = (kept?: true) => ({ view: { at: 'none', readAt: '2026-06-10T09:00:00Z', from: 'XEXA', cut: false, flights: [row('XAMPLE1', '10:03')], kept } });
   const flight = (kept?: true, more = {}) => boxOf('flight', { at: 'none', lists: view(kept), ...more });
   assert.deepEqual([flight(true).options.length, flight(true).again?.text], [1, 'Read 09:00Z.']);
+  assert.deepEqual([flight(true).explain, flight().explain], [undefined, 'The flights Example Air lists from XEXA.'], 'not as if it was read now');
+  const pressed = { chips: [['focus', 'Focus']], eventFilter: 'focus' };
+  assert.deepEqual([flight(true, pressed).options[0].group, flight(undefined, pressed).options[0].group], [undefined, 'None fits, so all flights']);
+  const open = boxOf('flight', { flights: [row('XAMPLE1', '10:03'), row('XAMPLE2', '10:45')] });
+  assert.doesNotMatch(JSON.stringify(keptOpen(open, flight(true))), /no longer listed/);
   assert.deepEqual(boxOf('flight', { at: 'none', flights: [], lists: { view: { ...view().view, readAt: null, from: null, flights: [] } } }).failed, { text: 'Not read yet.', again: 'Check again', press: 'fly.lists.read' });
   assert.deepEqual([flight(true, { eventAirport: 'XEXD' }).empty, flight(undefined, { eventAirport: 'XEXD' }).empty], ['Not read yet.', 'Example Air has no flight between XEXA and XEXD.']);
   const said = (kept?: true) => { boxOf('flight', { at: 'none', lists: view(kept), row: null, to: '', asked: 'XEXC' }); return last.sentence?.text; };

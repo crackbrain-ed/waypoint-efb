@@ -120,10 +120,16 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   useEffect(() => {
     if (!opensList || !fly.lists.view) return undefined;
     // After the page has given the focus to its heading.
-    const timer = window.setTimeout(() => { setOpensList(false); if (fly.flights.length) boxAt('fly.lists.aircraft')?.click(); });
+    const timer = window.setTimeout(() => { setOpensList(false); if (fly.flights.length && !document.querySelector('.wl-select-box__panel')) boxAt('fly.lists.aircraft')?.click(); });
     return () => window.clearTimeout(timer);
   }, [opensList, !!fly.lists.view]);
   useEffect(() => () => { if (between) between.wanted.current = null; }, []);
+  // The flight in the box is gone from a newer list: the list opens, once for each.
+  const stood = useRef(false);
+  useEffect(() => {
+    if (fly.row) stood.current = true;
+    else if (stood.current && !fly.busy) { stood.current = false; if (fly.gone) setOpensList(true); }
+  }, [fly.row, fly.gone, fly.busy]);
 
   // After a choice the focus goes to the box that is missing now, else it stays at the one that was pressed.
   const next = useRef<{ press: string; opens?: true } | null>(null);
@@ -190,8 +196,9 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     }
     if (!fly.airline) { next.current = { press: 'fly.pick.to' }; return flown ? fly.pickFlown(code) : fly.typeTo(code); }
     put('known');
-    if (rows.length === 1) { next.current = { press: 'fly.lists.aircraft' }; pickFlight(JSON.stringify([rows[0].to, rows[0].callsign, rows[0].departs])); }
-    else if (rows.length > 1) next.current = { press: 'fly.lists.aircraft', opens: true };
+    // A flight from another airport than that of From is the pilot's to choose, by its row.
+    if (rows.length === 1 && (!fly.from || (rows[0].from ?? fly.leaves) === fly.from)) { next.current = { press: 'fly.lists.aircraft' }; pickFlight(JSON.stringify([rows[0].to, rows[0].callsign, rows[0].departs])); }
+    else if (rows.length) next.current = { press: 'fly.lists.aircraft', opens: true };
   };
   const airports = async (typed: string): Promise<SelectOption[]> => {
     const out = await press('fly.airports.find', { typed });
@@ -222,7 +229,7 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.reportSent': ({ flight }) => answer('fly.reportSent', flight), 'fly.withoutReport': ({ flight }) => answer('fly.withoutReport', flight),
     'fly.lists.all': () => fly.setEventAirport(null), 'evt.site': ({ page }) => { if (page) void outside('evt.site', { page }); },
     // An own route begins where the aircraft stands, unless the airport was typed for the airline's own.
-    'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ ...(asked && { to: asked, toBy: typed.text ? 'typed' as const : 'suggested' as const }), planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao || (!asked && fly.simElsewhere(fly.leaves)) ? null : fly.leaves, fromBy: 'typed' as const }) }); },
+    'fly.ownRoute': ({ icao }) => { const leaves = fly.from || fly.leaves; fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, leaves); } fly.setPlanned({ ...(asked && { to: asked, toBy: typed.text ? 'typed' as const : 'suggested' as const }), planId: null, ...(leaves && { from: leaves === fly.offered?.icao || (!asked && fly.simElsewhere(leaves)) ? null : leaves, fromBy: 'typed' as const }) }); },
   };
   return {
     /** Over the flights: pressed again it is off. */
