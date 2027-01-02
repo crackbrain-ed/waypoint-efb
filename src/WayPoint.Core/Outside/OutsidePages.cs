@@ -142,9 +142,12 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
             var turn = calls.Take(site);
             // Not let out: the page stays, and the job stops on its own time limit.
             if (turn.No) return;
-            lock (_gate) (_asked, _fine) = (address, false);
+            int? error;
+            lock (_gate) (_asked, _fine, error) = (address, false, _again is null ? null : _judged);
             if (turn.Wait <= TimeSpan.Zero) Window?.Go(address);
-            else _ = Task.Delay(turn.Wait, clock).ContinueWith(_ => { lock (_gate) if (!_closed) _window?.Go(address); }, TaskScheduler.Default);
+            // An error page the pilot has left meanwhile is not left a second time.
+            else _ = Task.Delay(turn.Wait, clock).ContinueWith(_ => { lock (_gate) if (!_closed && (error is null || error == _judged)) _window?.Go(address); },
+                CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         }
 
         public void Front()

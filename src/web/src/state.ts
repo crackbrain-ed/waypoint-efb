@@ -377,7 +377,7 @@ export interface PlanAsk {
   window?: 'working' | 'waiting' | 'stopped' | 'booked' | 'limited';
   /** One value is not the same on the page as in the flight: both sides, with the words around them. */
   differs?: { said: string; then: string; here: DifferenceSide; there: DifferenceSide };
-  /** On the filing ask: wayPoint files by itself from then on. */
+  /** On the filing ask: wayPoint files by itself from then on. On the booking ask: the site has a fault, and wayPoint looks for the booking again then. */
   until?: string;
   /** The pilot's press was answered without the new plan: it may be pressed again. Left out when false. */
   stalled?: boolean;
@@ -595,7 +595,7 @@ export interface FlowLine {
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
-export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse' | 'noticesFirst';
+export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse' | 'noticesFirst' | 'siteDown';
 export interface FlightRow {
   to: string; from: string | null; callsign: string | null; operator: string | null; types: string[];
   departs: string | null; arrives: string | null; duration: string | null; days: string | null;

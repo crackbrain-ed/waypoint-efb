@@ -48,6 +48,7 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
     private readonly AirlineListStepsTests.Still _clock = new();
     private readonly List<Window> _windows = [];
     private readonly Dictionary<string, int> _asked = [];
+    private readonly OutsideCalls _calls;
     private readonly OutsidePages _gate;
     private readonly BookingSite _site = BookingSite.For(AirlineSite.Parse("airline.example")!);
     private readonly List<SessionState> _sessions = [];
@@ -60,7 +61,8 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
 
     public SiteDownTests()
     {
-        _gate = new(this, new(null, _clock, _ => { }, OutsideLimits.Sites), _clock);
+        _calls = new(null, _clock, _ => { }, OutsideLimits.Sites);
+        _gate = new(this, _calls, _clock);
         _lists = new(_gate, _clock, VamsysPages.At, session: _sessions.Add);
     }
 
@@ -91,6 +93,23 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         }
     }
     private Task Lists(int seconds) => Look(seconds, _lists.LookAsync);
+
+    /// <summary>As the program goes on after a fault while somebody looks.</summary>
+    private Task ListsByThemselves(int seconds) => Look(seconds, () =>
+    {
+        if (_lists.FaultOver(out _)) _lists.Read(_site, again: true, quiet: true);
+        return _lists.LookAsync();
+    });
+
+    /// <summary>Other windows of wayPoint's take turns at the site; none given: until only so many are left this hour.</summary>
+    private void Others(int? turns = null, int left = 0)
+    {
+        for (var i = 0; turns is { } n ? i < n : _gate.Until(new(Center + "routes"), left) is not { Why: OutsideWhy.Count }; i++)
+        {
+            _calls.Take(OutsideSite.VamsysPage);
+            _clock.Now += TimeSpan.FromSeconds(3);
+        }
+    }
 
     private BookingWindow Booking(bool lookOnly)
     {
@@ -200,6 +219,67 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         await Lists(10);
         Assert.Equal((then, null, false, null), (_lists.View.At, _lists.View.Limit, _lists.FaultOver(out _), _gate.Until(_windows[^1].Address)));
         Assert.Equal(session, _sessions[^1]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task After_a_fault_and_then_wayPoints_own_limit_the_lists_are_read_again_by_themselves(bool back)
+    {
+        _lists.Read(_site, again: true);
+        await Lists(1);
+        Others(left: AirlineEventsWindow.KeptForBooking);
+        await ListsByThemselves(5);
+        Assert.Equal((1, false), (_windows.Count, _lists.FaultOver(out _)));
+        Assert.EndsWith("which is its own limit. It can read again at 09:00Z.", _lists.View.Limit);
+        _down = !back;
+        await ListsByThemselves(3000);
+        Assert.Equal(1, _windows.Count);
+        await ListsByThemselves(3600);
+        if (!back) Assert.InRange(_windows.Count, 3, 9);
+        else Assert.Equal((2, ListsAt.Ready), (_windows.Count, _lists.View.At));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task WayPoints_own_limit_alone_has_nothing_read_by_itself_also_when_a_fault_was_over_before(bool fault)
+    {
+        if (fault)
+        {
+            _lists.Read(_site, again: true);
+            await Lists(1);
+            _down = false;
+            await ListsByThemselves(70);
+            Assert.Equal(ListsAt.Ready, _lists.View.At);
+        }
+        Others();
+        if (fault) _lists.ReadAircraft(_site, new("XEXB", null, null));
+        else _lists.Read(_site, again: true);
+        Assert.EndsWith("which is its own limit. It can read again at 09:00Z.", _lists.View.Limit);
+        var windows = _windows.Count;
+        await ListsByThemselves(3700);
+        Assert.Equal(windows, _windows.Count);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task An_error_page_the_gate_holds_back_is_opened_anew_once_the_gate_opens_and_not_under_the_pilots_hands(bool left)
+    {
+        var start = new Uri(Center + "routes");
+        SiteSessions sessions = new(_gate, _clock, _ => new("Sign in", start, new([start]), "", """{"do":"look"}""", _ => Task.FromResult<(SessionState?, bool)>((SessionState.SignedOut, false))));
+        Others(turns: 45);
+        sessions.SignIn("airline");
+        await Look(1, () => sessions.LookAsync("airline"));
+        Others();
+        await Look(600, () => sessions.LookAsync("airline"));
+        Assert.Equal(0, _windows[^1].Goes);
+        _down = false;
+        // By themselves, and they type from here on.
+        if (left) _windows[^1].Go(start);
+        await Look(3600, () => sessions.LookAsync("airline"));
+        Assert.Equal((1, start, false), (_windows[^1].Goes, _windows[^1].Address, _windows[^1].Closed));
     }
 
     [Fact]

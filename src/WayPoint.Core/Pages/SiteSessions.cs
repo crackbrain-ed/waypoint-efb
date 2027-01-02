@@ -249,7 +249,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
             if (answer is { Down: true } down)
             {
                 if (!running.Signing) Result(running, SessionState.CantTell);
-                else if (running.Error.Over(down, now)) window.Go(running.Page.Start);
+                else if (running.Error.Over(down, now, () => host.Until(running.Page.Start))) window.Go(running.Page.Start);
                 return;
             }
             if (answer is { Check: true } && !running.Signing && now - running.Started < CheckLimit) return;

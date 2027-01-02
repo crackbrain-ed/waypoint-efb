@@ -46,6 +46,10 @@ public sealed record StandingSeen(ListsAt At, bool Whole = false, bool SamePilot
 {
     /// <summary>A booking is open, and the site's limit had no page left for it.</summary>
     public bool NoTurn { get; init; }
+    /// <summary>With <see cref="NoTurn"/>: its page has a fault.</summary>
+    public bool Down { get; init; }
+    /// <summary>Why the booking's airports were not read.</summary>
+    public ListsAt RouteUnread => !NoTurn ? ListsAt.Unreadable : Down ? ListsAt.SiteDown : ListsAt.Limited;
     /// <summary>The list named nobody, so nobody can tell whose it is.</summary>
     public bool PilotUnread { get; init; }
     /// <summary>It was made since the flight began; null: the reading of then does not prove it.</summary>
@@ -137,7 +141,7 @@ public sealed partial class FlightSession
         if (!seen.SamePilot && !(number == true && route == true) && !(before.Number is { } shown && shown == seen.Number)) return NotKnown(ListsAt.None);
         if (number == false || route == false)
             return new(before.Made, BookingStands.Changed, ListsAt.Ready, From: route == true ? null : open.From, To: route == true ? null : open.To, OtherNumber: number == false) { Number = seen.Number, SameAirports = route == true };
-        return number is null && route is null ? NotKnown(seen.NoTurn ? ListsAt.Limited : ListsAt.Unreadable) : new(before.Made, BookingStands.Stands);
+        return number is null && route is null ? NotKnown(seen.RouteUnread) : new(before.Made, BookingStands.Stands);
     }
 
     private BookingStandingView? StandingNow(StoredFlight flight, DateTimeOffset now)
