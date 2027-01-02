@@ -9,7 +9,7 @@ using WayPoint.Core.Sim;
 namespace WayPoint.Core.Session;
 
 /// <summary>Stored as a number: never reorder.</summary>
-public enum ValueSource { Pilot, Sim, Booking, Plan }
+public enum ValueSource { Pilot, Sim, Booking, Plan, Soonest }
 
 /// <summary>A value with where it came from, or the reason there is none. Never both, never neither.</summary>
 public sealed record FlightValue(string? Value, ValueSource? Source, string? Reason)
@@ -28,7 +28,8 @@ public sealed record FlightValues(FlightValue Departure, FlightValue Destination
     public const string NotTyped = "notTyped", NotRead = AircraftText.NotRead, NoSource = "noSource", NotChosen = "notChosen";
 
     /// <param name="pick">What the pilot chose on Start. Per slot it comes first, then the sim, then the plan.</param>
-    public static FlightValues Resolve(StartInfo? start, AircraftText? aircraft, PlanSummary? plan, FlightPick? pick = null, FlightPlugins? on = null)
+    /// <param name="booked">The booking's press was made, with the time the pick has.</param>
+    public static FlightValues Resolve(StartInfo? start, AircraftText? aircraft, PlanSummary? plan, FlightPick? pick = null, FlightPlugins? on = null, bool booked = false)
     {
         FlightValue Typed(string? code) => string.IsNullOrEmpty(code) ? FlightValue.None(NotTyped) : FlightValue.Of(code, ValueSource.Pilot);
 
@@ -72,7 +73,7 @@ public sealed record FlightValues(FlightValue Departure, FlightValue Destination
         }
 
         static string Utc(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-        var time = pick is not null ? FlightValue.Of(Utc(pick.DepartureTime), ValueSource.Pilot)
+        var time = pick is not null ? FlightValue.Of(Utc(pick.DepartureTime), booked ? ValueSource.Booking : pick.Soon ? ValueSource.Soonest : ValueSource.Pilot)
             : plan?.Times.EstOut is { } out_ ? FlightValue.Of(Utc(out_), ValueSource.Plan)
             : FlightValue.None(NoSource);
 

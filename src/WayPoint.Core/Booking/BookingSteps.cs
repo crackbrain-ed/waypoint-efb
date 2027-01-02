@@ -574,9 +574,17 @@ public sealed class BookingSteps
         // A text field that holds a day takes a day.
         var dated = look.TimeKind == "text" && look.Time.Contains('-');
         var today = _today?.Invoke() ?? now;
-        if (!FormTime.Same(look.Time, look.TimeKind, offset, _values.Departure, today))
+        var (departure, own) = (_values.Departure, false);
+        if (_values.Soon)
         {
-            var typed = FormTime.ToType(_values.Departure, dated ? "datetime-local" : look.TimeKind, offset, today);
+            // The form's own time is the one booked. Only an empty one, or one that can't be read, gets a time from here.
+            var shows = FormTime.Own(look.Time, look.TimeKind, offset, today, out var unclear);
+            if (unclear) return Stop(new(BookingAt.DayUnclear));
+            (departure, own) = (shows ?? today + TimeSpan.FromMinutes(10), shows is not null);
+        }
+        if (!own && !FormTime.Same(look.Time, look.TimeKind, offset, departure, today))
+        {
+            var typed = FormTime.ToType(departure, dated ? "datetime-local" : look.TimeKind, offset, today);
             if (dated) typed = typed?.Replace('T', ' ');
             if (typed is null) return Stop(new(BookingAt.DayUnclear));
             if (_acts.ContainsKey("time")) return Stop(new(BookingAt.Differs, "Departure time", typed.Replace('T', ' '), look.Time.Replace('T', ' ')));
@@ -591,7 +599,7 @@ public sealed class BookingSteps
         if (look.Buttons != 1) return still >= _limits.Trouble ? Stop(new(BookingAt.NoButton)) : Wait;
         if (_acts.ContainsKey("press")) return Wait;
         _acts["press"] = now;
-        return new BookingNext.Press(_values, look, BookingCommand.Press(_values, look, _pilot), document);
+        return new BookingNext.Press(_values with { Departure = departure }, look, BookingCommand.Press(_values, look, _pilot), document);
 
         BookingNext Do(string what, string? value = null)
         {

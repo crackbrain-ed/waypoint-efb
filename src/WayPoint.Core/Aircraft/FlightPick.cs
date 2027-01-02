@@ -13,6 +13,10 @@ public sealed partial record FlightPick(string Registration, string? AircraftTyp
     Booking.Lists.RowKey? Row = null, string? Airframe = null, string? PlanId = null,
     string? ProfileName = null)
 {
+    /// <summary>The pilot chose no time: the airline's form keeps its own, and until the press <see cref="DepartureTime"/> is a guess. A flight stored without this had its time chosen.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Soon { get; init; }
+
     [GeneratedRegex(@"^[A-Za-z0-9_-]{1,40}\z", RegexOptions.CultureInvariant)] private static partial Regex AirframeShape();
 
     public static string? ParseAirframe(string? text) => text is not null && AirframeShape().IsMatch(text) ? text : null;
@@ -46,9 +50,14 @@ public sealed partial record FlightPick(string Registration, string? AircraftTyp
         callsign is not null && SplitShape().Match(callsign) is { Success: true } m ? (m.Groups[1].Value, m.Groups[2].Value) : null;
 
     /// <summary>Now and 40 minutes, up to the next 5 minutes; an exact multiple stays. UTC.</summary>
-    public static DateTimeOffset DefaultDeparture(DateTimeOffset now)
+    public static DateTimeOffset DefaultDeparture(DateTimeOffset now) => UpToFive(now, 40);
+
+    /// <summary>As soon as possible, by the same rule as on Fly (startFields.ts, soonest): now and 10 minutes, up to the next 5.</summary>
+    public static DateTimeOffset Soonest(DateTimeOffset now) => UpToFive(now, 10);
+
+    private static DateTimeOffset UpToFive(DateTimeOffset now, int minutes)
     {
-        var t = now.UtcDateTime.AddMinutes(40);
+        var t = now.UtcDateTime.AddMinutes(minutes);
         var floor = new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute / 5 * 5, 0, DateTimeKind.Utc);
         if (floor < t) floor = floor.AddMinutes(5);
         return new DateTimeOffset(floor);

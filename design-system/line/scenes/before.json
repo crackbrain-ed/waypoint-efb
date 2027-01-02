@@ -202,41 +202,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -328,7 +324,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -675,41 +671,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -801,7 +793,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -1148,41 +1140,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -1274,7 +1262,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -1627,41 +1615,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -1753,7 +1737,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -2063,34 +2047,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -2200,7 +2181,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -2529,41 +2510,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -2697,7 +2674,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -3040,41 +3017,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -3207,7 +3180,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -3551,7 +3524,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -3560,25 +3532,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -4070,34 +4040,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -4240,7 +4207,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -4587,7 +4554,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -5119,34 +5086,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -5251,7 +5215,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -5574,7 +5538,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -5852,34 +5816,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -6045,7 +6006,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -6319,34 +6280,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -6451,7 +6409,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -9099,41 +9057,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -9251,7 +9205,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -9597,41 +9551,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -9759,7 +9709,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -10096,7 +10046,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -10343,7 +10293,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -11073,7 +11023,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -11082,25 +11031,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -11566,34 +11513,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -11698,7 +11642,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -11967,34 +11911,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -12099,7 +12040,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -12368,34 +12309,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -12500,7 +12438,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -12769,34 +12707,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -12909,7 +12844,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -13160,34 +13095,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -13282,7 +13214,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -13543,34 +13475,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -13678,7 +13607,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -13946,34 +13875,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -14078,7 +14004,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -14335,34 +14261,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -14454,7 +14377,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -14647,34 +14570,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -14766,7 +14686,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -15020,41 +14940,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -15178,7 +15094,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -15498,41 +15414,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -15624,7 +15536,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -15934,41 +15846,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": "craft",
@@ -16078,7 +15986,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -16345,34 +16253,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -16476,7 +16381,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -16731,41 +16636,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -16913,7 +16814,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -17217,34 +17118,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -17348,7 +17246,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -17666,41 +17564,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -17818,7 +17712,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -18164,41 +18058,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -18316,7 +18206,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -18661,34 +18551,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -18792,7 +18679,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -19100,34 +18987,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -19231,7 +19115,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -19549,41 +19433,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -19701,7 +19581,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -20006,34 +19886,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -20140,7 +20017,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -20453,7 +20330,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -20462,25 +20338,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -20950,7 +20824,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:15",
@@ -21784,41 +21657,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -21949,7 +21818,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -22332,41 +22201,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -22507,7 +22372,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -22817,7 +22682,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -23155,41 +23020,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -23311,7 +23172,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -23615,34 +23476,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -23746,7 +23604,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -24080,41 +23938,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -24232,7 +24086,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -24586,41 +24440,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -24738,7 +24588,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -25088,41 +24938,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -25240,7 +25086,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -25590,41 +25436,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -25742,7 +25584,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
