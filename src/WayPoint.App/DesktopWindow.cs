@@ -159,7 +159,7 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>Not before the splash has gone: a window on top would come over it.</summary>
     private void KeepOnTop(AppForm form)
     {
-        if (!_cloaked && !_under && form.TopMost != _onTop) form.TopMost = _onTop;
+        if (!_cloaked && !_under) OnTop.Set(form.Handle, _onTop);
     }
 
     public void Dispose()

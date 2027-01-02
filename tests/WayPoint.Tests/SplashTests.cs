@@ -317,30 +317,40 @@ public sealed class SplashTests : IDisposable
     public async Task The_window_stands_under_the_splash_from_before_its_fade_until_its_end()
     {
         await using var pages = await LocalPages.Start();
-        var looks = new List<(bool Seen, bool Under, bool Topmost)>();
-        DesktopWindow window = null!;
-        IntPtr handle = default;
-        Begin(fading: () =>
+        var until = DateTime.UtcNow + Support.Hung;
+        // On a busy PC the picture may give up its fade, as it should: then another start shows it.
+        for (var steps = 0; steps <= 3;)
         {
-            var all = Win.Mine();
-            var (over, under) = (all.FindIndex(w => w.Title == Splash.Title), all.FindIndex(w => w.Handle == handle));
-            lock (looks) looks.Add((window.OnScreen, over >= 0 && over < under, all[under].Topmost));
-            if (looks.Count == 3) window.Open();
-        });
-        window = Behind(_splash!, pages.Origin);
-        window.KeepOnTop(true);
-        window.Open();
-        await DesktopRig.Page(window, $"location.port === '{pages.Origin.Port}' && document.readyState === 'complete'");
-        handle = _rig.Handle(window);
-        await Draws(window);
-        await Gone();
-        lock (looks)
-        {
-            Assert.True(looks.Count > 3, $"{looks.Count} steps");
-            Assert.All(looks, look => Assert.Equal((true, true, false), look));
+            Assert.True(DateTime.UtcNow < until, $"{steps} steps");
+            steps = await Once();
         }
-        await DesktopRig.Until(() => Win.Of(handle).Topmost, "the window on top");
-        End();
+
+        async Task<int> Once()
+        {
+            var looks = new List<(bool Seen, bool Under, bool Topmost)>();
+            DesktopWindow window = null!;
+            IntPtr handle = default;
+            Begin(fading: () =>
+            {
+                var all = Win.Mine();
+                var (over, under) = (all.FindIndex(w => w.Title == Splash.Title), all.FindIndex(w => w.Handle == handle));
+                lock (looks) looks.Add((window.OnScreen, over >= 0 && over < under, all[under].Topmost));
+                if (looks.Count == 3) window.Open();
+            });
+            window = Behind(_splash!, pages.Origin);
+            window.KeepOnTop(true);
+            window.Open();
+            await DesktopRig.Page(window, $"location.port === '{pages.Origin.Port}' && document.readyState === 'complete'");
+            handle = _rig.Handle(window);
+            await Draws(window);
+            await Gone();
+            // A fault in a step ends the picture early: it is no fade given up.
+            lock (_log) Assert.Empty(_log);
+            lock (looks) Assert.All(looks, look => Assert.Equal((true, true, false), look));
+            await DesktopRig.Until(() => Win.Of(handle).Topmost, "the window on top");
+            End();
+            return looks.Count;
+        }
     }
 
     [RuntimeFact]

@@ -19,10 +19,13 @@ export default function SettingsPage(props: PageProps) {
   const page: PageProps = __TABLET__ ? { ...props, place: 'device' } : props, held = useHeld(page);
   const { problem, view, catalogue, answer, led } = held, plugins = catalogue?.plugins;
   // A section that somebody is led to is there at once, before the plugins are read: they may say that it is the other one.
-  const { opening, arrived, section } = useContext(ArrivalContext), to = opening?.plugin ? sectionFor(opening, plugins) : null;
+  const { opening, arrived, onOpened, section } = useContext(ArrivalContext), to = opening?.section || opening?.plugin ? sectionFor(opening, plugins) : null;
   const [at, setAt] = useState<GroupId>(() => to ?? section.current as GroupId | null ?? LIST[0][0]), [open, setOpen] = useState(to !== null), here = useRef(arrived);
   const show = (next: GroupId) => { section.current = next; setAt(next); setOpen(true); };
-  useEffect(() => { if (to) show(to); }, [to]);
+  useEffect(() => {
+    if (to) show(to);
+    if (opening?.section) onOpened();
+  }, [to]);
   useEffect(() => { if (led) show(led.group); }, [led]);
   // Settings pressed in the bar, with nothing to open: where the list has no room beside the section, the list.
   useEffect(() => {

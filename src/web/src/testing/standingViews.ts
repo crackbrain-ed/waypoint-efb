@@ -24,6 +24,10 @@ export const appsOut = (many: number, flow = 'justFly'): Partial<Snapshot> => {
     .map(([name, installed, newest], n) => ({ id: `own.${n + 1}`, name: `Example ${name}`, installed, newest, told: false }));
   return { appUpdates: { apps, flows: { [flow]: apps.map((a) => a.id) } } };
 };
+const off = (name: string, section: string, plugin?: string, row?: string) => ({ name, section, ...(plugin && { plugin }), ...(row && { row }) });
+/** What a damaged settings file has left off: a switch of a plugin and the phone's, and so many that the rest stand in a list. */
+export const leftOff: Partial<Snapshot> = { leftOff: [off('Book for me with your airline', 'flows', 'airline', 'book'), off('Open wayPoint on my phone or tablet', 'phone')] };
+export const leftOffMany: Partial<Snapshot> = { leftOff: [...leftOff.leftOff!, off('Connect Example Client for me', 'flows', 'chat', 'connect'), off('Close my apps when MSFS closes', 'flows', undefined, 'close'), off('Start with Windows', 'window')] };
 export const otherHasHand = { hand: 'other' } as Partial<Snapshot>;
 export const crashed = { crashedLastTime: true } as unknown as Partial<Snapshot>;
 
@@ -38,6 +42,7 @@ export const standing: Record<string, Standing> = {
   countAdministrator: { told: asksWindows() }, leftAdministrator: { told: start(closing('left', refused)) },
   tonight: { told: start({ closing: { state: 'asks', round: 3, secondsLeft: null, tools: [], stays: { booking: true, flightPlan: true, disconnects: true } } }) }, gate: { told: atGate(), page: 'settings' }, longAgo: { told: atGate('longAgo'), page: 'settings' },
   app: { told: start(changed) }, 'app-phone': { told: start(changed), place: 'device' }, failed: { told: start(failed) }, backup: { told: start(noBackup) }, damaged: { told: start(damaged) },
+  leftOff: { told: start(leftOff) }, 'leftOff-phone': { told: start(leftOff), place: 'device' }, 'leftOff-many': { told: start(leftOffMany), opens: 'set.leftOff.list' },
   newer: { told: start(newer) }, notThrough: { told: start(notThrough) }, byHand: { told: start(byHand) }, installing: { told: start(installing) }, ready: { told: start(ready) }, crash: { told: start(crashed) },
   apps: { told: start(appsOut(5)) }, 'apps-phone': { told: start(appsOut(3)), place: 'device' }, 'apps-several': { told: start({ ...changed, ...appsOut(2), ...crashed }), opens: 'line.more' },
   several: { told: start({ ...changed, ...noBackup, ...closing('closing', working), ...newer, ...crashed }), opens: 'line.more' }, clock: { told: start(), opens: 'head.time' },

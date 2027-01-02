@@ -11,6 +11,7 @@ public sealed partial class WordsTests
     public void An_answer_for_a_press_that_failed_says_that_nothing_was_changed()
     {
         Assert.Equal("wayPoint can't save your setup. Nothing was changed.", Words.SetupNotSaved);
+        Assert.Equal("wayPoint can't save your setup: it can't keep your damaged settings file. Nothing was changed. Check for a full disk or a write-protected file, then try again.", Words.DamagedNotCopied);
         Assert.Equal("wayPoint didn't understand that. Nothing was changed.", Words.NotUnderstood);
     }
 

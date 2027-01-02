@@ -142,15 +142,6 @@ public sealed class WebViewPageHost : IPageWindowHost
     [DllImport("user32.dll")]
     private static extern IntPtr GetForegroundWindow();
 
-    private const int ExtendedStyle = -20, OnTopStyle = 8;
-    private const uint SamePlace = 0x1 | 0x2, NotActive = 0x10;
-
-    [DllImport("user32.dll")]
-    private static extern int GetWindowLong(IntPtr window, int index);
-
-    [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
-
     [DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int key);
 
@@ -508,18 +499,7 @@ public sealed class WebViewPageHost : IPageWindowHost
             catch (Exception x) when (x is InvalidOperationException or COMException) { }
             // A window behind wayPoint kept on top would never be seen. Set on the shown window: Windows drops it on a
             // window that was never shown.
-            var top = _host.OnTop();
-            if (behind)
-            {
-                // TopMost would activate it.
-                if ((GetWindowLong(form.Handle, ExtendedStyle) & OnTopStyle) != 0 != top)
-                {
-                    // Windows now and then ignores "on top" for a window just shown, says it worked, and goes on ignoring it until "not on top" was asked.
-                    SetWindowPos(form.Handle, -2, 0, 0, 0, 0, SamePlace | NotActive);
-                    if (top) SetWindowPos(form.Handle, -1, 0, 0, 0, 0, SamePlace | NotActive);
-                }
-            }
-            else if (form.TopMost != top) form.TopMost = top;
+            App.OnTop.Set(form.Handle, _host.OnTop());
             if (front || !shown)
             {
                 if (!behind && form.WindowState == FormWindowState.Minimized) form.WindowState = FormWindowState.Normal;
