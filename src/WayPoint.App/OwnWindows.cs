@@ -13,16 +13,11 @@ namespace WayPoint.App;
 /// <param name="Asks">Told of each call into the window while it is read, by what is asked.</param>
 /// <param name="Offscreen">Given an element's name and what Windows says of it.</param>
 /// <param name="BeforePress">Runs between the second look and the press.</param>
-/// <param name="Show">Brings a minimised window back without giving it the keyboard.</param>
 internal sealed record OwnWindowCalls(
     Func<SafeProcessHandle, string?> PathOf, Func<SafeProcessHandle, bool?> Higher, Func<string, bool, bool> Offscreen, Action BeforePress, Action<string> Asks, Action<nint> Show);
 
-/// <summary>
-/// Where the <c>window.read</c> and <c>window.press</c> of each plugin come from. All of it is about the one window of the one
-/// program its manifest declares, through UI Automation, and a button is pressed with its own action. It types nothing, sends no
-/// key or mouse, and neither moves nor closes a window; a minimised one comes back where the core asks for it. The only file that
-/// uses UI Automation. What it reads goes to the plugin whose window it is and into no log.
-/// </summary>
+// Only the one window of the program a plugin's manifest declares. It types nothing, sends no key or mouse, and neither moves nor
+// closes a window; a minimised one comes back where the core asks. What it reads goes to that plugin and into no log.
 public sealed class OwnWindows
 {
     private static readonly TimeSpan LookLimit = TimeSpan.FromSeconds(5);
@@ -127,10 +122,7 @@ public sealed class OwnWindows
             finally { Volatile.Write(ref over, true); }
         }
 
-        /// <summary>
-        /// Only the one window there is, and only while it is minimised. One the program took off the screen itself is left: which of its
-        /// unseen windows that is, Windows does not say.
-        /// </summary>
+        // One the program took off the screen itself is left: which of its unseen windows that is, Windows does not say.
         private bool Show(Func<bool> may)
         {
             var shown = false;

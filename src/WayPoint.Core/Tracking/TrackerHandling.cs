@@ -1193,10 +1193,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         return true;
     }
 
-    /// <summary>
-    /// The window is hidden, and only that keeps wayPoint from its press: it is brought back once, and then the pilot opens it, however
-    /// long that takes. What counted starts again in full, on a look of its own.
-    /// </summary>
+    /// <summary>Only the hidden window keeps wayPoint from its press: it is brought back once, then the pilot opens it, however long that takes.</summary>
     private bool Hidden(TrackerStep step, TrackerFacts facts, TimeSpan at)
     {
         if (!Hides(facts) || StandPress(facts) != step) return false;

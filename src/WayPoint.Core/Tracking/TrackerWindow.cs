@@ -19,10 +19,7 @@ public interface ITrackerWindow
     /// <param name="goesOut">Asked once and last, right before the press: false when it was taken back or may not be made now, and then it is not. Safe on any thread.</param>
     Task<PressAnswer> PressAsync(TrackerStep step, TrackerLook seen, FlightRoles? flight, TrackedFlight? expected, Func<bool> goesOut, CancellationToken ct);
 
-    /// <summary>
-    /// Brings the tracker's hidden window back behind what is in front, for this step's press. It presses nothing, and only the next look says
-    /// what came of it. False where it was not done.
-    /// </summary>
+    /// <summary>Brings the tracker's hidden window back behind what is in front, for this step's press. Only the next look says what came of it.</summary>
     /// <param name="may">Asked last, right before it.</param>
     Task<bool> ShowAsync(TrackerStep step, FlightRoles? flight, Func<bool> may, CancellationToken ct) => Task.FromResult(false);
 }
