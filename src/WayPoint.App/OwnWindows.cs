@@ -167,8 +167,8 @@ public sealed class OwnWindows
             try
             {
                 using var process = Process.GetProcessById(seen.Process);
-                var (listed, asking) = ToolProcess.Windows(process, ToolProcess.ProcessOf);
-                var open = listed.Where(w => !ToolProcess.Minimised(w)).ToList();
+                var (_, asking, visible) = ToolProcess.Windows(process, ToolProcess.ProcessOf);
+                var open = visible.Where(w => !ToolProcess.Minimised(w)).ToList();
                 if (asking || open.Count != 1 || open[0] != seen.Window) return false;
                 var now = button.Current;
                 var name = now.Name ?? "";
@@ -233,12 +233,14 @@ public sealed class OwnWindows
                 var (program, its) = here[0];
                 if (_calls.Higher(its) != false) return WindowReach.Elevated;
 
-                var (listed, asking) = ToolProcess.Windows(program, ToolProcess.ProcessOf);
-                var windows = listed.Where(w => !ToolProcess.Minimised(w)).ToList();
+                var (listed, asking, visible) = ToolProcess.Windows(program, ToolProcess.ProcessOf);
+                var open = visible.Where(w => !ToolProcess.Minimised(w)).ToList();
+                // While it asks something, no window is left out.
+                var windows = asking ? open : listed.Where(open.Contains).ToList();
                 if (windows.Count == 0) return WindowReach.TrayOnly;
                 if (ToolProcess.MadeAt(its) is not { } made) return WindowReach.CantRead;
                 var (elements, known, field) = Elements(windows[0]);
-                return new(new(WindowReach.Open) { Window = $"{made:x}-{windows[0]:x}", Asks = asking || windows.Count > 1, Elements = elements },
+                return new(new(WindowReach.Open) { Window = $"{made:x}-{windows[0]:x}", Asks = asking || open.Count > 1, Elements = elements },
                     windows[0], program.Id, known, field);
             }
             finally

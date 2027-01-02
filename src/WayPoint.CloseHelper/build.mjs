@@ -12,7 +12,7 @@ const [llvm, exe, version] = process.argv.slice(2), work = dirname(exe);
 const IMPORTS = {
   kernel32: 'ExitProcess SetDefaultDllDirectories GetCommandLineW GetCurrentProcess OpenProcess CloseHandle WaitForSingleObject GetProcessTimes QueryFullProcessImageNameW CompareStringOrdinal',
   ntdll: 'NtQueryInformationProcess',
-  user32: 'EnumWindows IsWindowVisible IsWindowEnabled GetWindow GetWindowThreadProcessId GetClassNameW PostMessageW',
+  user32: 'EnumWindows IsWindowVisible IsWindowEnabled GetWindow GetWindowThreadProcessId GetClassNameW GetWindowRect PostMessageW',
 };
 // Windows' question comes with the start wayPoint asks for, so the program itself asks for no rights. With a manifest inside, one beside it counts for nothing.
 const MANIFEST = '<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">'

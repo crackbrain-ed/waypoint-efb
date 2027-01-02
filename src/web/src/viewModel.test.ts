@@ -177,7 +177,7 @@ test("an app left open is named by its own name, not by a tool's", () => {
   const closing = { state: 'left' as const, round: 1, secondsLeft: null, tools: [{ id: 'x-1', name: 'Example Tool', state: 'leftOpen' as const, why: 'noWindow' as const }] };
   const line = closingBanner({ closing, setup: {} } as unknown as Snapshot, false, () => {})!;
   assert.equal(line.title, 'Still open: Example Tool');
-  assert.match(line.body, /^Example Tool: has no window/);
+  assert.equal(line.body, 'Example Tool: has no window to close, only its tray icon; close it there.');
   // Never on a guess.
   assert.ok(Object.values(leftOpenReasons).every((why) => !/may run/.test(why)));
 });
