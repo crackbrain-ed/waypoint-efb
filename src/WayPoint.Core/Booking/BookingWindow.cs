@@ -218,7 +218,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
     private void SiteDown(Running running, IPageWindow window, PageAnswer down)
     {
         var now = clock.GetUtcNow();
-        if (running.Hand is not null && running.Error.Over(down, now)) window.Go(running.Start);
+        if (running.Hand is not null && running.Error.Over(down, now, () => host.Until(running.Start))) window.Go(running.Start);
         if (running.Hand is not null) return;
         lock (_gate)
         {

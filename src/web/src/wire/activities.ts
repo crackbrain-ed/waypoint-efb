@@ -150,7 +150,7 @@ export const activities = {
 
   'act.lists': {
     does: "Read the airline's lists", under: 'the control', state: 'lists', steps: [{ name: 'Read', at: ['reading'] }], done: ['ready'], yours: ['signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'],
-    failed: ['unreadable', 'noAnswer'], stopped: ['noWindow', 'limited'], aside: ['none', 'notInUse'], reads: ['lists.at'], moves: 'the ring on the control',
+    failed: ['unreadable', 'noAnswer'], stopped: ['noWindow', 'limited', 'siteDown'], aside: ['none', 'notInUse'], reads: ['lists.at'], moves: 'the ring on the control',
   },
   'act.sessions': {
     does: 'Look whether the pilot is signed in', under: 'the control', state: 'session', steps: [{ name: 'Look', at: ['checking'] }], done: ['signedIn'], yours: ['signedOut'], failed: ['cantTell'], stopped: [],

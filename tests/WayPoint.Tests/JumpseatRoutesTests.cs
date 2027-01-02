@@ -100,6 +100,7 @@ public sealed class JumpseatRoutesTests
             return (status, status == HttpStatusCode.Accepted ? "" : body.Code());
         }
         public async Task<string> Refusal(string icao) => (await Host.Post("/api/airline/jumpseat", new { icao, notThrough = false })).Item2.GetProperty("error").GetProperty("message").GetString()!;
+        public async Task<(string?, string?)> NextFrom() => (await Host.State()).GetProperty("suggestion") is var next ? (next.GetProperty("why").GetString(), next.GetProperty("from").GetString()) : default;
         public async Task Begin(string icao = "XEXA") => Assert.Equal((HttpStatusCode.Accepted, ""), await Press(icao));
 
         public IReadOnlyList<ScriptedWindow> Windows => Pages.Windows.Where(w => w.Request.Title == "Jumpseat in vAMSYS · wayPoint").ToList();
@@ -119,6 +120,7 @@ public sealed class JumpseatRoutesTests
         Assert.Equal("working", (await a.View())!.Value.GetProperty("at").GetString());
         await a.Until("done");
         Assert.Equal(1, a.Submits);
+        Assert.Equal(("noWayBack", "XEXA"), await a.NextFrom());
         // Written before the click was asked for: airline, airport, time and step, and gone once the result is known.
         using var press = JsonDocument.Parse(written!);
         Assert.Equal(["host", "icao", "at", "step"], press.RootElement.EnumerateObject().Select(p => p.Name));
@@ -367,6 +369,7 @@ public sealed class JumpseatRoutesTests
         }
         await using var a = await Airline.Open(folder, read: false);
         await a.Until("unknown");
+        Assert.Equal(("placeUnknown", null), await a.NextFrom());
         Assert.Equal((HttpStatusCode.Conflict, "jumpseat-open"), await a.Press());
         Assert.Equal((HttpStatusCode.Conflict, "jumpseat-open"), await a.Press("XEXD"));
         // Nothing is read by itself either.
@@ -376,6 +379,7 @@ public sealed class JumpseatRoutesTests
         await a.Read();
         // Nobody knows any more whose reading this is, so it is not said that the jumpseat did nothing.
         await a.Until("elsewhere");
+        Assert.Equal(("placeUnknown", null), await a.NextFrom());
         Assert.Equal("vAMSYS has you at XEXB, not XEXA.", (await a.View())!.Value.GetProperty("says").GetString());
         Assert.Equal("", a.File);
         await a.Begin();

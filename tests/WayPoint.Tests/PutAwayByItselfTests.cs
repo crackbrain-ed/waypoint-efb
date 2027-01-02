@@ -34,6 +34,7 @@ public sealed class PutAwayByItselfTests : EndRunsSetUp
     {
         Look(seconds, Nothing);
         Assert.Equal((_id, false, true, null), (Now.Flight!.Id, Now.Flight.AllOver, Now.FlightOpen, Over));
+        Assert.Null(Now.Suggestion);
     }
 
     /// <summary>Put away, and its page stands with the way to the next flight.</summary>
@@ -48,6 +49,8 @@ public sealed class PutAwayByItselfTests : EndRunsSetUp
     {
         Assert.Equal((_id, true, false, true, false), (Now.Flight!.Id, Now.Flight.AllOver, Now.Flight.Closed, Now.Flight.OnStand, Now.FlightOpen));
         Assert.NotNull(Over);
+        // The next flight is filled in beside the page that stands.
+        Assert.NotNull(Now.Suggestion);
     }
 
     private void Again(bool sim = true)

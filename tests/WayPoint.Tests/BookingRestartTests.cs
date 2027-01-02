@@ -462,11 +462,12 @@ public sealed class BookingRestartTests : IDisposable
         if (press == "own") Assert.True(Press(id, 11));
         if (press == "said") _session.SaidBooked(id, () => { }, At(11));
         var tried = 0;
-        foreach (var step in Enum.GetValues<BookingAt>().Select(at => new BookingStep(at, "From", "XEXA", "No.")).Append(Looked))
+        foreach (var step in Enum.GetValues<BookingAt>().Select(at => new BookingStep(at, "From", "XEXA", "No.")).Append(Looked).Append(new(BookingAt.CantTell, Shown: "vAMSYS has a fault.") { Again = At(20) }))
         {
             _session.DropBooking();
             _session.Booking(id, step, At(12));
             var (ask, look) = (Ask(), press != "none");
+            Assert.Equal(step.Again, ask.Until);
             if (!ask.CanRetry) continue;
             tried++;
             Assert.True(look == (ask.OpenPress is { } open ? open.At is not null : ask.MayBeBooked && ask.Title.StartsWith("Check your booking", StringComparison.Ordinal)), $"{step.At}: {ask.Title}");

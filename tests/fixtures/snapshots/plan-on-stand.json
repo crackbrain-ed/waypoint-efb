@@ -2086,6 +2086,17 @@
       "on": true
     }
   ],
+  "suggestion": {
+    "kind": "none",
+    "from": "XEXB",
+    "to": null,
+    "why": "noWayBack",
+    "bookings": "notKnown",
+    "scenario": null,
+    "airline": null,
+    "registration": null,
+    "aircraftType": null
+  },
   "steps": [
     {
       "step": "plan",

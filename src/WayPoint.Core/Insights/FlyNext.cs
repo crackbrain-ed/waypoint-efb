@@ -54,15 +54,18 @@ public static class FlyNext
             if (offer is not null && places.Knows(offer.To) && !Taken(offer.To)) offers.Add(offer);
         }
 
-        // The pilot came here on the last flight only when it ended here and nothing else is known to have come after it.
         var last = rows[^1];
-        var since = last.UnreadableAfter || own.Unfinished.Any(u => u > last.Flight.At) || own.Sessions.Any(s => s.Imported.Session.Start > last.Flight.At);
-        if (!since && places.EndOf(last) is { } end && places.Same(end, at) && places.StartOf(last) is { } back)
+        if (CameHere(own, places, at) && places.StartOf(last) is { } back)
             Add(new(Way, at, back, last.Date, AirTime(last)));
         Add(LongestNotSeen(own, places, at));
         Add(LongestNotFlown(own, places, at, Taken));
         return new(stand, offers, own.ToCome);
     }
+
+    /// <summary>The pilot came here on the last flight: it ended here, and nothing else is known to have come after it.</summary>
+    internal static bool CameHere(OwnFlights own, PlacesFlown places, string at) => own.Rows is [.., var last]
+        && !(last.UnreadableAfter || own.Unfinished.Any(u => u > last.Flight.At) || own.Sessions.Any(s => s.Imported.Session.Start > last.Flight.At))
+        && places.EndOf(last) is { } end && places.Same(end, at);
 
     private static StandView StandOf(OwnFlights own, PlacesFlown places, (double Lat, double Lon)? simNow)
     {

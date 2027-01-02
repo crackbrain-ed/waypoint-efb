@@ -44,7 +44,7 @@ export const flight = {
     ...ofFlight, on: 'Button in "plan differs"', does: "take the plan's airports",
     send: ({ flight, requestId, from, to }: Flight & { requestId: string; from: string; to: string | null }) => postPlan(flight, { type: 'useAirports', requestId, from, to }),
   },
-  'dis.retry': { ...ofFlight, on: 'Button "Try again"; "Look for the booking" where it only looks', does: 'look for the booking; book only where no press was made', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }) },
+  'dis.retry': { ...ofFlight, on: 'Button "Try again"; "Look for the booking" where it only looks, "Check again" where the site has a fault', does: 'look for the booking; book only where no press was made', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'retry' }) },
   'dis.notBooked': { ...ofFlight, on: 'Button "No booking there" at the booking', does: 'end the press that may have booked; the next one looks first', send: ({ flight, press }: Flight & { press: string | null }) => postPlan(flight, { type: 'notBooked', press }) },
   'dis.bookAgain': { ...ofFlight, on: 'Button "Book again" where the booking is gone', does: 'look once more, then book once', opens: 'yes', works: 'act.book', send: ({ flight }: Flight) => postPlan(flight, { type: 'bookAgain' }) },
   'dis.back': { ...ofFlight, who: 'pc', on: "wayPoint's page in front again while the booking is the pilot's", does: 'look for the booking once; book nothing', opens: 'yes', send: ({ flight }: Flight) => postPlan(flight, { type: 'cameBack' }) },

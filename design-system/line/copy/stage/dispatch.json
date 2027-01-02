@@ -26,6 +26,7 @@
   "File it myself",
   "Skip filing",
   { "says": "Look for the booking", "from": "phrases.ts" },
+  { "says": "Check again", "from": "phrases.ts" },
   { "says": "Look at {network}", "reads": "Look at VATSIM" },
   "Look at the form",
   "Stop",

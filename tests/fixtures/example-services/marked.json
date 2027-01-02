@@ -5,6 +5,7 @@
     "sim": {"state":"off","name":null,"since":"2026-01-10T10:00:00+00:00","lastSampleAt":null,"flightLoaded":false,"mainMenu":false,"lastName":null},
     "stage": {"id":null,"since":null,"reason":"simOff"},
     "flight": null,
+    "suggestion": {"kind":"none","from":null,"to":null,"why":"noFlight","bookings":"notKnown","scenario":null,"airline":null,"registration":null,"aircraftType":null},
     "values": {
       "aircraft": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},
       "pressureAltitude": {"value":null,"state":"unavailable","at":null,"reason":"simOff"},

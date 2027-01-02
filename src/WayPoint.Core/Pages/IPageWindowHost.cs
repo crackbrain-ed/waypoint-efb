@@ -47,10 +47,14 @@ public sealed class ErrorPage
 {
     private (int Document, DateTimeOffset Until, bool Left) _seen;
 
-    public bool Over(PageAnswer down, DateTimeOffset now)
+    /// <param name="held">Why the start may not be opened now. Opened then, it would be refused and never tried again.</param>
+    public bool Over(PageAnswer down, DateTimeOffset now, Func<Outside.OutsideHold?> held)
     {
         if (down.Document != _seen.Document) _seen = (down.Document, down.Again ?? now + Outside.OutsidePages.FirstWait, false);
-        return !_seen.Left && now >= _seen.Until && (_seen.Left = true);
+        if (_seen.Left || now < _seen.Until) return false;
+        if (held() is { } hold) _seen.Until = hold.At;
+        else _seen.Left = true;
+        return _seen.Left;
     }
 }
 

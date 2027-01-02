@@ -461,6 +461,27 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Equal((fronts, behinds), (pages.Window.Fronts, pages.Window.Behinds));
     }
 
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 0)]
+    public async Task An_error_page_is_opened_anew_after_the_gap_unless_the_pilot_has_left_it(bool left, int goes)
+    {
+        var (pages, start) = (new ScriptedPages { Down = true, Says = _ => new { } }, new Uri("https://dispatch.simbrief.com/options/custom"));
+        using var gate = new OutsidePages(pages, Calls(), _clock);
+        var window = gate.Open(new("A page", start, new PageRules(SimBriefAddress.Origins), ""), _ => { });
+        Assert.True((await window.AskAsync("""{"do":"look"}""", acts: false))!.Down);
+        window.Go(start);
+        if (left)
+        {
+            pages.Window.Down = false;
+            pages.Window.Load(start);
+            Assert.NotNull((await window.AskAsync("""{"do":"look"}""", acts: false))!.Json);
+        }
+        Assert.Equal(0, pages.Window.Goes);
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.Equal(goes, pages.Window.Goes);
+    }
+
     private sealed class Told : IBookingJobTold
     {
         public readonly List<BookingStep> Steps = [];

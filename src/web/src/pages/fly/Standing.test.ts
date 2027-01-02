@@ -126,6 +126,7 @@ test('the sentences of a booking that is another one, and why a look told nothin
   assert.ok(other.includes('Your booking in vAMSYS is now XEXA to XEXD.') && other.includes(`${PLAN} Fly this booking takes its plan and files it.`) && other.includes('Go on without Pegasus'));
   assert.match(same, /vAMSYS now has a different booking for XEXA to XEXB\.\s*Your plan is for XMP123\. Fly this booking/);
   assert.ok((await says(standing('changed', { why: 'noAnswer' }))).includes(`vAMSYS didn't answer. ${PLAN}`));
+  assert.ok((await says(standing('changed', { why: 'siteDown' }))).includes(`vAMSYS has a fault. ${PLAN}`));
   assert.ok((await says(standing('changed', { why: 'limited' }))).includes(`vAMSYS was not read again. ${PLAN}`));
   assert.ok((await says(standing('gone'))).includes('Book again: wayPoint looks once more, then books once. Without a booking, no report will be sent.'));
 });

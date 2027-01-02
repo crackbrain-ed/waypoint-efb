@@ -18,7 +18,9 @@ public sealed record FleetRow(string Registration, string? TypeName, bool Booked
 /// <summary>What names one row of the list.</summary>
 public sealed record RowKey(string To, string? Callsign, string? Departs);
 
-public enum ListsAt { None, Reading, Ready, SignedOut, ChooseAirline, RobotCheck, Unreadable, NoAnswer, NoWindow, Limited, NotInUse, NoticesFirst }
+public enum ListsAt { None, Reading, Ready, SignedOut, ChooseAirline, RobotCheck, Unreadable, NoAnswer, NoWindow, Limited, NotInUse, NoticesFirst,
+    /// <summary>Only of a look during a flight: the site has a fault.</summary>
+    SiteDown }
 
 public sealed record FormFigures(string? Passengers, string? Level, string? Alternate);
 

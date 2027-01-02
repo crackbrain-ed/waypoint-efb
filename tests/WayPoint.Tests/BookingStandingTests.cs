@@ -61,15 +61,17 @@ public sealed class BookingStandingTests
             _before = Pages.Windows.Count;
         }
 
+        public OutsideHold Fault() => OutsideHold.Down("vAMSYS", Pages.Clock.GetUtcNow().AddMinutes(10), Pages.Clock.GetUtcNow());
         private object? Page(Uri address)
         {
             var on = Booked && address.AbsolutePath.Contains("/booking");
             if (on && !address.AbsolutePath.EndsWith(There)) Pages.Windows.Last(w => w.Address == address).Load(new(address, "booking/" + There));
             // The list takes the last turn.
             if (Case == "no turn") Pages.Limit = OutsideHold.Refused("vAMSYS", Pages.Clock.GetUtcNow().AddMinutes(10), Pages.Clock.GetUtcNow());
+            if (Case == "its page is down") Pages.Limit = Fault();
             return Case == "silent" ? null : new
             {
-                ready = Case != "tracking already", origin = 1, path = address.AbsolutePath, signIn = Case == "signedOut", robot = Case == "robotCheck", listRead = Case is "" or "cut" or "no turn", more = false,
+                ready = Case != "tracking already", origin = 1, path = address.AbsolutePath, signIn = Case == "signedOut", robot = Case == "robotCheck", listRead = Case is "" or "cut" or "no turn" or "its page is down", more = false,
                 pageSize = false, mark = "1", rows = Array.Empty<object>(), from = Booked || Case == "cut" ? null : "XEXA", passengers = (string?)null, level = (string?)null, alternate = (string?)null,
                 aircraft = Array.Empty<string>(), notices = Case == "noticesFirst" ? new { said = true, listed = true, unread = 2 } : null, pilot = Pilot, open = Booked,
                 bookedFrom = on ? "XEXA" : null, bookedTo = on && To != "" ? To : null, bookedPlan = (string?)null,
@@ -132,6 +134,9 @@ public sealed class BookingStandingTests
     [InlineData("noticesFirst", ListsAt.NoticesFirst)]
     [InlineData("limited", ListsAt.Limited)]
     [InlineData("no turn", ListsAt.Limited)]
+    [InlineData("down", ListsAt.SiteDown)]
+    [InlineData("held after a fault", ListsAt.SiteDown)]
+    [InlineData("its page is down", ListsAt.SiteDown)]
     [InlineData("unreadable", ListsAt.Unreadable)]
     [InlineData("cut", ListsAt.Unreadable)]
     [InlineData("silent", ListsAt.NoAnswer)]
@@ -141,7 +146,8 @@ public sealed class BookingStandingTests
     {
         using var folder = new TempFolder();
         await using var e = await Evening.Open(folder);
-        (e.Booked, e.Case) = (what == "no turn", what == "another airline" ? "" : what);
+        (e.Booked, e.Case, e.Pages.Down) = (what is "no turn" or "its page is down", what == "another airline" ? "" : what, what == "down");
+        if (what == "held after a fault") e.Pages.Limit = e.Fault();
         if (what == "another airline") e.Pilot = "EXB0001";
         if (what == "limited") e.Pages.Limit = OutsideHold.Refused("vAMSYS", e.Pages.Clock.GetUtcNow().AddMinutes(10), e.Pages.Clock.GetUtcNow());
         if (what == "tracking already")

@@ -886,7 +886,7 @@ public sealed partial class PlanFlow
                 Reads = id == AskId.MakePlan && _airline && ask.Open && BookedNoPlan,
                 Differs = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingFormDifference : MakingDifference
                     : id == AskId.SubmitFiling ? FilingDifference : null,
-                Until = id == AskId.SubmitFiling && ask.Open ? FilingUntil : null,
+                Until = !ask.Open ? null : id == AskId.SubmitFiling ? FilingUntil : id == AskId.MakePlan && _airline ? LooksAgainAt : null,
                 Stalled = id == AskId.MakePlan && ask.Open && NotThere, LeftTo = !ask.Open ? null : doubted ? LeftTo.Pilot : LeftToOf(id, amber, (title, line) == ReadsPlan),
                 Offers = id == AskId.MakePlan && ask.Open && Offered is { } plan ? new(plan.RequestId, plan.Origin.Icao, plan.Destination.Icao, plan.MadeAt) : null,
             };
