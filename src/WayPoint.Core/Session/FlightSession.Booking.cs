@@ -343,6 +343,7 @@ public sealed partial class FlightSession
 
     /// <summary>The job in the window only looks. Until that is told, a step that waits may be of the job that pressed.</summary>
     public bool BookingLooks { get; set; }
+    public DateTimeOffset? DispatchedAt => _flight?.Start?.At;
 
     /// <summary>
     /// The pilot looked and says "No booking there": the open press ends, and the flight may be booked again after a look. The way out

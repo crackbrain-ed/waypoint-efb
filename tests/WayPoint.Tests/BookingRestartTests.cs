@@ -695,6 +695,7 @@ public sealed class BookingRestartTests : IDisposable
             (new(BookingAt.AlreadyBooked), "vAMSYS has a booking open, so wayPoint did not book again.", "Look at vAMSYS"),
             (new(BookingAt.OtherAirline), "vAMSYS is at another airline, so wayPoint can't look and books nothing. Switch to this flight's airline there.", null),
             (new(BookingAt.Limited, Shown: "Later."), "Later. Look at vAMSYS then: wayPoint books nothing.", "Look at vAMSYS"),
+            (new(BookingAt.CantTell, Shown: "vAMSYS has a fault.") { Again = At(9) }, "vAMSYS has a fault. wayPoint books nothing.", "Look at vAMSYS"),
             (new(BookingAt.NoRuntime), "You said it is booked. Press I've booked it again to go on.", null),
             (new(BookingAt.Closed), "You said it is booked. wayPoint books nothing.", "Look at vAMSYS"),
         })
@@ -1275,6 +1276,9 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal("The flight list was not read, so wayPoint doesn't know if you are booked. Press No booking there only if vAMSYS shows none.", Said(new(BookingAt.ListUnread)).Line);
         Assert.Equal("wayPoint can't read vAMSYS's page, so it doesn't know if you are booked. Press No booking there only if vAMSYS shows none.", Said(new(BookingAt.PageChanged)).Line);
         Assert.Equal("vAMSYS is at another airline, so wayPoint can't look and books nothing. Switch to this flight's airline there. Press No booking there only if vAMSYS shows none.", Said(new(BookingAt.OtherAirline)).Line);
+        Assert.Equal(("Check your booking in vAMSYS", "vAMSYS has a fault. wayPoint tries again at 10:05Z. wayPoint pressed Create Booking once and does not press again."),
+            Said(new(BookingAt.CantTell, Shown: "vAMSYS has a fault. wayPoint tries again at 10:05Z.") { Again = At(9) }));
+        Assert.False(Offered(3));
         Assert.Equal("vAMSYS has a booking open, so wayPoint did not book again.", Said(new(BookingAt.AlreadyBooked)).Line);
         Assert.Equal("wayPoint pressed Create Booking once, so your flight may already be booked. Look in vAMSYS in your browser. Press No booking there only if it shows none.", Said(new(BookingAt.NoRuntime)).Line);
         Assert.Equal(("Look at vAMSYS", false), (Ask().Open, Ask().CanRetry));

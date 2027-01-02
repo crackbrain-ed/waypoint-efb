@@ -181,7 +181,7 @@ public sealed partial class SessionWorker
             if (over.At == JumpseatAt.NotPressed) GiveJumpseatTurnBack();
             // The script said itself that it did not click, or never got the press.
             if (_pressed?.Icao == icao) DropPress();
-            Say(session, over.At == JumpseatAt.Working ? null : new(over.At, icao)
+            Say(session, over.At == JumpseatAt.Working ? null : over.At == JumpseatAt.Limited && MayRead(session, out var its) == ListsResult.Ok && _plans?.Jumpseat?.Until(its) is { } held ? Limited(icao, held) : new(over.At, icao)
             {
                 Says = over.Found is { } found ? $"{AirlineName} has you at {found}, not {ask.From}, so wayPoint pressed nothing." : null,
             });

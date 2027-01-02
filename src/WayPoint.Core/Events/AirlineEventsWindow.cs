@@ -367,6 +367,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
             try { answer = await window.AskAsync(AirlineCommand.Events, acts: false); }
             // A page that can't be asked has its time too, as one that does not load.
             catch (Exception e) when (e is not OperationCanceledException) { log?.Invoke($"airline events: a look failed ({e.GetType().Name})"); }
+            if (answer is { Down: true } && !steps.ListRead) { Ended(running, PageEnd.Limited); window.Close(); return; }
             // The time and the status are of the look, however long the plugin takes to read it.
             var (now, status) = (clock.GetUtcNow(), running.Status);
             var look = await running.Source.ReadEventsAsync(answer);

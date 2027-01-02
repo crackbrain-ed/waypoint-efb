@@ -4,8 +4,8 @@ using WayPoint.Core.RealWorld;
 
 namespace WayPoint.Core.Outside;
 
-/// <summary>Why the gate holds a call back: wayPoint's own gap, its own count, the service told it to slow down, or no plugin in use declares it.</summary>
-public enum OutsideWhy { Gap, Count, Refused, NotDeclared }
+/// <summary>Why the gate holds a call back: wayPoint's own gap, its own count, the service told it to slow down, no plugin in use declares it, or the site's page has a fault.</summary>
+public enum OutsideWhy { Gap, Count, Refused, NotDeclared, Down }
 
 /// <summary>A service is not to be asked now: whose limit that is, from when it may be, and the sentence that says so.</summary>
 /// <param name="In">How long that was when it was judged.</param>
@@ -25,6 +25,13 @@ public sealed record OutsideHold(OutsideWhy Why, DateTimeOffset At, TimeSpan In,
     /// <param name="tries">wayPoint asks again by itself; else it waits for a flight or a press.</param>
     public static OutsideHold Refused(string name, DateTimeOffset at, DateTimeOffset now, bool tries = false) => new(OutsideWhy.Refused, at, at - now,
         $"{name} asked wayPoint to wait. It {(tries ? "tries" : "can ask")} again at {OutsideCalls.Clock(at, now)}.");
+
+    /// <param name="again">What wayPoint may do again then, on a press; null: it tries again by itself.</param>
+    public static OutsideHold Down(string name, DateTimeOffset at, DateTimeOffset now, string? again = null) => new(OutsideWhy.Down, at, at - now,
+        $"{name} has a fault. wayPoint {(again is null ? "tries" : $"can {again}")} again at {OutsideCalls.Clock(at, now)}.");
+
+    /// <summary>The same for a job that waits and then tries again by itself.</summary>
+    public static OutsideHold Tries(string name, DateTimeOffset? at, DateTimeOffset now) => Down(name, at > now ? at.Value : now + OutsidePages.FirstWait, now);
 
     /// <summary>No plugin in use declares the site, so there is no limit to keep to. That lasts until wayPoint restarts; the hour is only for those who look again.</summary>
     public static OutsideHold NotDeclared(DateTimeOffset now) => new(OutsideWhy.NotDeclared, now.AddHours(1), TimeSpan.FromHours(1),
