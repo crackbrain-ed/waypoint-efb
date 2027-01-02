@@ -97,6 +97,38 @@ public sealed class PegasusHandlingRestartTests : IDisposable
 
     private string Line(string ask = "refreshPegasus") => _session.Snapshot(At(30 + _turns)).Flight!.Asks.Single(a => a.Id == ask).Line;
 
+    [Theory]
+    [InlineData("at the gate", true)]
+    [InlineData("moving", false)]
+    [InlineData("not on the ground", false)]
+    [InlineData("MSFS closed", true)]
+    [InlineData("in the menu", true)]
+    [InlineData("MSFS lost", false)]
+    [InlineData("silent", false)]
+    public void Before_the_flight_the_window_comes_back_only_at_rest_or_with_MSFS_closed_or_in_its_menu(string what, bool shows)
+    {
+        Booked();
+        var still = Ground() with { OnRunway = false };
+        if (what.StartsWith("MSFS", StringComparison.Ordinal))
+        {
+            _session.Handle(new SimClosed(At(18)));
+            _session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, t => (bool?)(what == "MSFS lost" && t == ProgramList.Sim)));
+        }
+        else _session.Handle(what == "in the menu" ? new SimFlightLoaded(At(18), true, false) : new SimSampled(At(18), what switch
+        {
+            "moving" => still with { GroundSpeedKt = 5 }, "not on the ground" => still with { OnGround = false }, _ => still,
+        }));
+        if (what == "silent") _turns = 60;
+        TrackerStep? expected = shows ? TrackerStep.Refresh : null;
+        Assert.Null(Turn(new(WindowReach.TrayOnly)));
+        Assert.Equal(expected, _session.TrackerShows());
+        if (shows || what == "MSFS lost") return;
+        // Nothing else kept it away.
+        _session.Handle(new SimSampled(At(21 + _turns), still));
+        Assert.Null(Turn(new(WindowReach.TrayOnly)));
+        Assert.Equal(TrackerStep.Refresh, _session.TrackerShows());
+    }
+
     [Fact]
     public void Once_an_engine_ran_the_asks_say_the_pilots_own_words()
     {

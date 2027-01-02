@@ -49,14 +49,17 @@ internal sealed class NotingWindow(ITrackerWindow inner) : ITrackerWindow
     /// <summary>The window is minimised: it is so until it is brought back, or stays so.</summary>
     public bool Hidden { get; set; }
     public bool ComesBack { get; set; }
+    /// <summary>Runs after it was decided to bring the window back, before it is done.</summary>
+    public Func<Task> Showing { get; set; } = () => Task.CompletedTask;
     public List<TrackerStep> Shown { get; } = [];
 
-    public Task<bool> ShowAsync(TrackerStep step, FlightRoles? chosen, Func<bool> may, CancellationToken ct)
+    public async Task<bool> ShowAsync(TrackerStep step, FlightRoles? chosen, Func<bool> may, CancellationToken ct)
     {
-        if (!may()) return Task.FromResult(false);
+        await Showing();
+        if (!may()) return false;
         Shown.Add(step);
         Hidden &= !ComesBack;
-        return Task.FromResult(!Hidden);
+        return !Hidden;
     }
 
     /// <summary>The expected flight each look and press was given.</summary>
@@ -436,7 +439,7 @@ public sealed class PegasusHandlingAskHostTests
     public async Task A_tray_only_pegasus_ends_in_the_ask_with_one_line_and_presses_nothing()
     {
         await using var run = await HandledRun.Start("tray");
-        const string line = "Pegasus is running, but its window is hidden. Open it: wayPoint goes on by itself.";
+        const string line = "Pegasus is running, but its window is hidden. Once it is open, wayPoint goes on by itself.";
         await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
         var ask = await run.Ask("refreshPegasus");
@@ -461,8 +464,21 @@ public sealed class PegasusHandlingAskHostTests
         Assert.Contains($"Bringing Pegasus's window back for complete: {(comesBack ? "done" : "not done")}.", run.Host.Log);
         if (comesBack) return;
         var ask = await run.Ask("completePegasus");
-        Assert.Equal(("Open Pegasus", "Pegasus is running, but its window is hidden. Open it: wayPoint goes on by itself.", "Open Pegasus"),
+        Assert.Equal(("Report not sent yet", "Pegasus is running, but its window is hidden. Once it is open, wayPoint goes on by itself.", "Open Pegasus"),
             (ask.GetProperty("title").GetString(), ask.GetProperty("line").GetString(), ask.GetProperty("open").GetString()));
+    }
+
+    [Fact]
+    public async Task Switched_off_right_before_it_the_window_stays_minimised()
+    {
+        await using var run = await HandledRun.Start();
+        await run.Fly(() => run.StandCountdown);
+        (run.Window.Hidden, run.Window.ComesBack) = (true, true);
+        run.Window.Showing = () => run.Host.Setup("pegasus", new { on = false });
+        await run.Run(30, null, s => s with { OnRunway = false });
+        Assert.Contains("Bringing Pegasus's window back for complete: not done.", run.Host.Log);
+        Assert.Empty(run.Window.Shown);
+        Assert.Empty(run.Pressed);
     }
 
     [Fact]

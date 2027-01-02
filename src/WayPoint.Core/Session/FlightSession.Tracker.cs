@@ -124,10 +124,15 @@ public sealed partial class FlightSession
             ParkedElsewhere = StaysOpen(flight) && !_elsewhereNow,
             ReportSent = plan.ReportSending && (StaysOpen(flight) || plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done" or "skipped"),
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
-            MayShow = loaded && sample is { OnRunway: false, GroundSpeedKt: < 1 } && FlightPresence.Grounded(sample) == true && !RaisesNothing(now),
+            MayShow = !SeenGone && !RaisesNothing(now) && (BeforeTheSim(flight)
+                || (loaded && sample is { OnRunway: false, GroundSpeedKt: < 1 } && FlightPresence.Grounded(sample) == true)),
             ComesWithApps = On.Tracker is { } its && Run?.Brings(its, StartsKnown ? Refusal : null) == true, LeftOut = plan.StartLeftOut,
         };
     }
+
+    /// <summary>Not off blocks, and MSFS known to be closed or in its menu. One that is only silent, or not connected yet, is not known to be closed.</summary>
+    private bool BeforeTheSim(StoredFlight flight) => flight is { Status: FlightStatus.Open, Active: false } && !OffBlocks(flight)
+        && (_connected ? _presence.MainMenu : Known(ProgramList.Sim) == false);
 
     /// <summary>The one reason that is told: what hides most of the flight goes first.</summary>
     private static ReportYours? YoursFor(SavedState state, PlanSummary? plan) => state switch

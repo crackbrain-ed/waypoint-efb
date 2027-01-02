@@ -662,10 +662,12 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     [InlineData("runs above wayPoint")]
     [InlineData("taken off the screen")]
     [InlineData("open")]
+    [InlineData("asks something")]
     [InlineData("two programs")]
     public async Task Any_other_window_is_left_as_it_is(string what)
     {
         var window = await Start();
+        if (what == "asks something") await window.Order("block");
         if (what != "open") await window.Order(what == "taken off the screen" ? "hide" : "minimise");
         if (what == "two programs") await Start();
         var before = await window.State();

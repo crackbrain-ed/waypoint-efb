@@ -48,7 +48,7 @@ public sealed record TrackerFacts(
     /// <summary>The log has said since then that a flight is tracked. It does not say which.</summary>
     public bool LogTracks { get; init; }
 
-    /// <summary>The aircraft is known to stand on the ground and off every runway, and nothing keeps quiet: a window may come up beside the sim.</summary>
+    /// <summary>A window may come up beside the sim: the aircraft is known to stand off every runway, or MSFS is not flying yet.</summary>
     public bool MayShow { get; init; }
 
     /// <summary>The start of the flight's programs still brings the tracker, or asks about it.</summary>
@@ -283,18 +283,22 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
 
     /// <summary>The step whose press needs the hidden window now: it is brought back before the next look. Null after every look that asks for nothing.</summary>
     public TrackerStep? Shows { get; private set; }
-    /// <summary>How many presses were decided, and how many there were when the window was last brought back: once for each press.</summary>
     private int _decided;
-    private int? _shownAt;
+    /// <summary>What the window was brought back for: the step, and how many presses were decided before. Once for each.</summary>
+    private readonly HashSet<(TrackerStep Step, int Decided)> _shown = [];
+    /// <summary>When the window was last seen hidden with only Submit left.</summary>
+    private TimeSpan? _reportHidden;
+
+    private bool Tried(TrackerStep step) => _shown.Contains((step, _decided));
 
     private static bool Hides(TrackerFacts f) => f.Look is { Reach: WindowReach.TrayOnly };
 
     /// <summary>Asks once for the window. False when that was done for this press already, or may not be now.</summary>
     private bool Show(TrackerStep step, TrackerFacts f)
     {
-        if (!f.MayShow || f.SimGone || !f.ScreenSeen || _shownAt == _decided) return false;
+        if (!f.MayShow || !f.ScreenSeen || !_shown.Add((step, _decided))) return false;
         // The next look is due at once: whatever follows is judged on that one.
-        (Shows, _shownAt, _lastLook) = (step, _decided, null);
+        (Shows, _lastLook) = (step, null);
         return true;
     }
 
@@ -310,7 +314,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     }
 
     /// <summary>Only Start Flight is left, and the sim is not ready for it: the window is not needed yet.</summary>
-    private bool SimFirst(TrackerFacts f) => Hides(f) && _shownAt != _decided && !f.SimGone && NextPress(f) == TrackerStep.Start && !ReadyToStart(f);
+    private bool SimFirst(TrackerFacts f) => Hides(f) && !Tried(TrackerStep.Start) && NextPress(f) == TrackerStep.Start && !ReadyToStart(f);
 
     /// <summary>The press on stand that is wayPoint's and could be made now, but for the window; null without one.</summary>
     private TrackerStep? StandPress(TrackerFacts f)
@@ -320,9 +324,18 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         return Of(step).Open && known.Contains(step) && (step == TrackerStep.Complete || f.Submits) ? step : null;
     }
 
-    private TrackerOwnWords HiddenWords(bool goesOn, string? title = null) => Shows is not null
-        ? new(null, $"Waiting for {name}'s window to open.", LeftTo.WayPoint) { Works = true }
-        : new(title, goesOn ? $"{HiddenLine} Open it: wayPoint goes on by itself." : HiddenLine, LeftTo.Pilot) { Hidden = true };
+    private TrackerOwnWords HiddenWords(bool goesOn, string? title = null) => Shows is { } step
+        ? new(null, $"Waiting for {name}'s window to open. Then wayPoint {ActOf(step)}.", LeftTo.WayPoint) { Works = true }
+        : new(title, goesOn ? $"{HiddenLine} Once it is open, wayPoint goes on by itself." : HiddenLine, LeftTo.Pilot) { Hidden = true };
+
+    private string ActOf(TrackerStep step) => step switch
+    {
+        TrackerStep.Refresh => $"refreshes {name}", TrackerStep.Complete => $"completes the flight in {name}", TrackerStep.Submit => "sends your report",
+        _ => $"starts the flight in {name}",
+    };
+
+    /// <summary>The window was hidden until just now: its page may still be on its way.</summary>
+    private bool ReportComes(TimeSpan at) => Of(TrackerStep.Submit).State is State.Waiting or State.Held && at - _reportHidden < TrackerRules.StandWait;
 
     private bool WaitsToRun(TrackerFacts f) => !_pilotStarts && f.Booked && (f.Running == false || f.Look?.Reach == WindowReach.NotRunning)
         && (f.LooksAgain ? f.StartAsk && Still == StillTracks.NotRunning
@@ -544,10 +557,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             return new(null, OtherFlight, LeftTo.Pilot) { LookFirst = true };
         if (complete is { State: State.Stopped, Made: false }) return new(null, PressComplete, LeftTo.Pilot);
         if (Hides(f) && StandPress(f) is { } hidden)
-            return Shows is null && _shownAt != _decided && !f.ScreenSeen ? new(null, HeldWords(hidden), LeftTo.Pilot) : HiddenWords(true, $"Open {name}");
+            return Shows is null && !Tried(hidden) && !f.ScreenSeen ? new(null, HeldWords(hidden), LeftTo.Pilot) : HiddenWords(true, "Report not sent yet");
         if (complete.State == State.Done)
         {
             if (submit.State == State.Held) return new(null, HeldWords(TrackerStep.Submit), LeftTo.Pilot);
+            if (f.Submits && ReportComes(_at)) return new(null, $"Waiting for {name}'s report page. Then wayPoint sends your report.", LeftTo.WayPoint) { Works = true };
             // Only while the summary was last seen open, and wayPoint does not send it.
             if (f.Look is { ReportOpen: true } && (!f.Submits || submit.State == State.Stopped))
                 return new(null, submit.Why == Comment ? $"{Needs}finish your comment, then press Submit in {name}." : PressSubmit, LeftTo.Pilot);
@@ -1187,6 +1201,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     {
         if (!Hides(facts) || StandPress(facts) != step) return false;
         (Of(step).State, _standAt, _why) = (State.Waiting, at, NoWindow);
+        if (step == TrackerStep.Submit) _reportHidden = at;
         Show(step, facts);
         return true;
     }
@@ -1207,14 +1222,19 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         }
         if (facts.Look is not { } look) return null;
         if (PilotAsked(s, look, at) || Hidden(TrackerStep.Submit, facts, at)) return null;
-        var why = Unfit(facts) ?? NotYet(facts) ?? Unreached(look.Reach)
+        var page = Unreached(look.Reach) ?? (look.ReportReady && look.Window == _window ? null : NotAsKnown);
+        var why = Unfit(facts) ?? NotYet(facts)
             ?? (look.Line == FlightMatch.Differs ? Differs : null)
             // Only emptiness is read; a comment half written must not be sent.
-            ?? (look.Comment ? Comment : null)
-            ?? (look.ReportReady && look.Window == _window ? null : NotAsKnown);
-        if (why is not null)
+            ?? (look.Comment ? Comment : null);
+        if (why is null && page is not null && ReportComes(at))
         {
-            Stop(TrackerStep.Submit, why);
+            (s.State, _why) = (State.Waiting, page);
+            return null;
+        }
+        if ((why ?? page) is { } ends)
+        {
+            Stop(TrackerStep.Submit, ends);
             return null;
         }
         return Count(TrackerStep.Submit, look, facts, at);

@@ -135,7 +135,7 @@ public sealed class PegasusHandlingTests
     private const string CompletePressed = "wayPoint pressed Complete Flight in Pegasus. Look there before you press anything.";
     private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
     private const string UnknownBooking = "wayPoint doesn't know this page of Pegasus. Press Start Flight there.";
-    private const string Hidden = "Pegasus is running, but its window is hidden. Open it: wayPoint goes on by itself.";
+    private const string Hidden = "Pegasus is running, but its window is hidden. Once it is open, wayPoint goes on by itself.";
     private const string RefreshOut = "wayPoint pressed refresh. Waiting for your booking to show.";
 
     [Fact]
@@ -995,8 +995,8 @@ public sealed class PegasusHandlingTests
     }
 
     private static readonly PegasusLook Tray = new(WindowReach.TrayOnly);
-    private static readonly TrackerOwnWords Opens = new(null, "Waiting for Pegasus's window to open.", LeftTo.WayPoint) { Works = true };
-    private static readonly TrackerOwnWords OpenIt = new("Open Pegasus", Hidden, LeftTo.Pilot) { Hidden = true };
+    private static TrackerOwnWords Opens(string then) => new(null, $"Waiting for Pegasus's window to open. Then wayPoint {then}.", LeftTo.WayPoint) { Works = true };
+    private static readonly TrackerOwnWords OpenIt = new("Report not sent yet", Hidden, LeftTo.Pilot) { Hidden = true };
 
     [Fact]
     public void On_stand_a_hidden_window_is_asked_back_once_for_each_press_and_each_is_counted_in_full_on_a_new_look()
@@ -1004,7 +1004,7 @@ public sealed class PegasusHandlingTests
         var run = new Run(Stand with { MayShow = true, Submits = true });
         Assert.True(run.Handling.Wants(run.Facts, TimeSpan.FromSeconds(1)));
         run.Turn(Tray);
-        Assert.Equal(Opens, run.Handling.Words.Complete);
+        Assert.Equal(Opens("completes the flight in Pegasus"), run.Handling.Words.Complete);
         // Due at once, not when the next look would have been.
         Assert.True(run.Handling.Wants(run.Facts, TimeSpan.FromSeconds(run.Now)));
         run.Turns(Completed, 10);
@@ -1013,6 +1013,7 @@ public sealed class PegasusHandlingTests
         run.Turns(Summary, 5);
         run.Turn(Tray);
         Assert.Equal([TrackerStep.Complete, TrackerStep.Submit], run.Shown);
+        Assert.Equal(Opens("sends your report"), run.Handling.Words.Complete);
         run.Turns(Summary, 10);
         Assert.Equal([TrackerStep.Complete], run.Presses);
         run.Turn(Summary);
@@ -1024,7 +1025,7 @@ public sealed class PegasusHandlingTests
     {
         var run = new Run(Prepare with { MayShow = true });
         run.Turn(Tray);
-        Assert.Equal(Opens, run.Handling.Words.Refresh);
+        Assert.Equal(Opens("refreshes Pegasus"), run.Handling.Words.Refresh);
         Assert.True(run.Until(TrackerStep.Refresh, Empty));
         run.Turn(Pilot());
         run.Turn(Tray);
@@ -1062,6 +1063,79 @@ public sealed class PegasusHandlingTests
             run.Turn(page);
             Assert.Equal([step], run.Presses);
         }
+    }
+
+    [Fact]
+    public void A_window_brought_back_for_a_press_the_pilot_made_is_brought_back_for_the_next_ones_too()
+    {
+        var run = new Run(Prepare with { MayShow = true });
+        run.Turn(Tray);
+        run.Turn(Pilot());
+        run.Turn(Booking);
+        run.Facts = run.Facts with { SimRunning = false };
+        run.Turn(Tray);
+        Assert.Equal("Waiting for the sim to be unpaused. Then wayPoint starts the flight in Pegasus.", run.Line);
+        run.Facts = run.Facts with { SimRunning = true };
+        run.Turn(Tray);
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Start], run.Shown);
+        run.Facts = Stand with { MayShow = true, ScreenSeen = false };
+        run.Turn(Tray);
+        Assert.Equal("wayPoint needs you: open wayPoint, or press Complete Flight in Pegasus yourself.", run.Line);
+        run.Facts = run.Facts with { ScreenSeen = true };
+        run.Turns(Tray, 3);
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Start, TrackerStep.Complete], run.Shown);
+        Assert.Empty(run.Presses);
+        Assert.True(run.Until(TrackerStep.Complete, Completed));
+    }
+
+    [Fact]
+    public void A_refresh_that_ended_with_the_pilot_brings_no_window_back_for_Next()
+    {
+        var run = new Run(Prepare with { MayShow = true });
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
+        run.Turns(Empty, 60);
+        run.Turns(Tray, 3);
+        Assert.Empty(run.Shown);
+        Assert.Equal("Pegasus is running, but its window is hidden.", run.Line);
+    }
+
+    [Theory]
+    [InlineData(59, true)]
+    [InlineData(60, false)]
+    public void After_a_hidden_window_the_summary_is_waited_for_and_nothing_is_pressed_on_another_page(int seconds, bool sends)
+    {
+        var run = Summarised();
+        run.Facts = run.Facts with { MayShow = true };
+        run.Turns(Tray, 200);
+        Assert.Equal([TrackerStep.Submit], run.Shown);
+        Assert.Equal(OpenIt, run.Handling.Words.Complete);
+        run.Turn(new(WindowReach.CantRead));
+        Assert.Equal(new TrackerOwnWords(null, "Waiting for Pegasus's report page. Then wayPoint sends your report.", LeftTo.WayPoint) { Works = true }, run.Handling.Words.Complete);
+        run.Turns(Completed, seconds - 1);
+        Assert.Equal([TrackerStep.Complete], run.Presses);
+        if (!sends) Assert.Equal(("Report not confirmed", CompletePressed), (run.Handling.Words.Complete!.Title, run.Line));
+        Assert.Equal(sends, run.Until(TrackerStep.Submit, Summary, 20));
+    }
+
+    [Fact]
+    public void A_doubt_in_the_countdown_after_a_hidden_window_ends_it_at_once()
+    {
+        var run = Summarised();
+        run.Facts = run.Facts with { MayShow = true };
+        run.Turn(Tray);
+        run.Turns(Summary, 3);
+        run.Turn(Completed);
+        Assert.Equal(CompletePressed, run.Line);
+        Assert.False(run.Until(TrackerStep.Submit, Summary, 20));
+    }
+
+    [Fact]
+    public void A_window_opened_late_on_stand_has_the_whole_wait_for_its_page()
+    {
+        var run = new Run(Stand with { MayShow = true });
+        run.Turns(Tray, 100);
+        run.Turns(new(WindowReach.CantRead), 30);
+        Assert.True(run.Until(TrackerStep.Complete, Completed));
     }
 
     [Theory]
