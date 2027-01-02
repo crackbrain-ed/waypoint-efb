@@ -4,29 +4,28 @@ using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Booking.Lists;
 
-/// <summary>The flights from one airport, as the airline's pages had them: the same for every pilot of the airline there.</summary>
 /// <param name="ReadAt">By the PC's clock.</param>
 public sealed record KeptList(string Icao, DateTimeOffset ReadAt, bool Cut, IReadOnlyList<AirlineRow> Rows);
 
 /// <summary>The flights read last, by airport, from one start to the next. Never who the pilot is, a booking, their airlines, an aircraft, an event or a notice.</summary>
-/// <param name="airline">The airline's plugin: the file goes by its id, and its manifest declares it for the reset.</param>
 public sealed class AirlineListsFile(string folder, string airline, Action<string> log)
 {
     public const string FileEnd = "-lists.json";
     public const int Version = 1, MostAirports = 8;
     private const long Longest = 8_000_000;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
     private sealed record Stored(int Version, string Host, string? Airline, IReadOnlyList<KeptList> Airports);
-
     private string Path_ => Path.Combine(folder, airline + FileEnd);
 
     public KeptList? Load(string host, string icao) => Read(host)?.Airports.FirstOrDefault(a => a.Icao == icao);
 
-    /// <param name="name">What the airline is called as read. Another one than before: nothing kept is this airline's.</param>
-    public void Keep(string host, string? name, KeptList list)
+    public void Keep(string host, string? name, KeptList? list)
     {
-        var before = Read(host) is { } held && held.Airline == name ? held.Airports : [];
+        var held = Read(host);
+        // Flights read of another airline that can't be kept take those of the last one away.
+        if (list is null && held is not null && name is not null && held.Airline != name) Drop();
+        if (list is null) return;
+        var before = held is not null && held.Airline == name ? held.Airports : [];
         var after = before.Where(a => a.Icao != list.Icao).Concat(list.Rows.Count > 0 ? [list] : []).OrderByDescending(a => a.ReadAt).Take(MostAirports).ToList();
         try
         {

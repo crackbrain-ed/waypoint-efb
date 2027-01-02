@@ -35,7 +35,6 @@ public sealed partial class FlightSession
         return next.Stand.Reason switch { "reading" => _arrival, "noFlight" => _airlineAirport?.Icao, _ => null };
     }
 
-    /// <summary>A flight ended or was cancelled after it, or the pilot took a jumpseat.</summary>
     public bool HappenedSince(DateTimeOffset at)
     {
         if (MovedNow?.At > at) return true;

@@ -22,7 +22,6 @@ public sealed partial class SessionWorker
     /// <summary>The pilot pressed for them, so what is held does not serve.</summary>
     private bool _eventsAgain;
 
-    /// <summary>The airport whose kept flights were looked for last.</summary>
     private string? _here;
     /// <summary>Fly was opened since the last flight, so a kept list that changes under it is looked behind.</summary>
     private bool _flyAsked;
@@ -53,14 +52,17 @@ public sealed partial class SessionWorker
         lists.Changed = () => _work.Writer.TryWrite((s, now) =>
         {
             StandingJobs(s, now);
-            var view = lists.View;
+            var (view, site) = (lists.View, SiteOf(PilotsAirline));
+            var anew = view is { At: ListsAt.Ready, ReadAt: not null } && _standing is null && lists.Began != _flightsRead && ReadsAirline;
+            // Before the jumpseat: the reading that settles one is no later word than it.
+            if (anew && view.From is { } icao && site is not null) AirportSeen(s, icao, site.Host, view.ReadAt!.Value);
             JumpseatRead(s, view);
             s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
-            if (view is { At: ListsAt.Ready, ReadAt: { } at } && _standing is null && lists.Began != _flightsRead && ReadsAirline)
+            if (anew)
             {
                 (_flightsRead, _eventsDue) = (lists.Began, true);
-                if (view.From is { } icao && SiteOf(PilotsAirline) is { } airline) AirportSeen(s, icao, airline.Host, at);
-                if (lists.ToKeep is var (list, name) && SiteOf(PilotsAirline) is { } its) lists.File?.Keep(its.Host, name, list);
+                var keep = lists.ToKeep;
+                if (site is not null) lists.File?.Keep(site.Host, keep is null ? view.Airline?.Name : keep.Value.Airline, keep?.List);
             }
             ReadEvents(s);
         });

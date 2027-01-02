@@ -73,7 +73,6 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private bool _kept;
     /// <summary>With it: nothing is known to have happened since it was read, so while it is young Fly needs no reading.</summary>
     private bool _serves;
-    /// <summary>The username a page showed last, whatever is held: another one is another airline, or another pilot.</summary>
     private string? _seenPilot;
     private FleetView? _fleet;
     /// <summary>Each flight's aircraft as read, with when by the PC's clock: kept for the evening.</summary>
@@ -102,7 +101,6 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <summary>Told when a page shows another airline or pilot than before, also under the gate: it may only queue.</summary>
     public Action Another { get; set; } = () => { };
 
-    /// <summary>Where the flights are kept over a restart; null: nowhere.</summary>
     public AirlineListsFile? File { get; init; }
 
     public bool Busy
@@ -204,11 +202,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <summary>The flights held where they may be kept over a restart, and what the airline is called: a whole list read live, from one airport, with no booking open and nothing happened since.</summary>
     public (KeptList List, string? Airline)? ToKeep
     {
-        get
-        {
-            lock (_gate) return _at == ListsAt.Ready && !_kept && !_past && !_cut && _called is null && _open is null && _readAt is { } at && Aircraft.KnownAirports.IsCode(_from)
-                    ? (new(_from!, at, false, _rows), _airline.Name) : null;
-        }
+        get { lock (_gate) return _at == ListsAt.Ready && !_kept && !_past && !_cut && _called is null && _open is null && _readAt is { } at && Aircraft.KnownAirports.IsCode(_from) ? (new(_from!, at, false, _rows), _airline.Name) : null; }
     }
 
     /// <summary>The list kept for where the pilot is takes the place of none, of another kept one and of one from before something happened.</summary>
@@ -219,7 +213,6 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             if (!_kept && _readAt is not null && !_past) return false;
             var now = clock.GetUtcNow();
-            // A time still to come can't be believed.
             if (list is null || list.ReadAt > now) return DropKept();
             var day = today?.Invoke() ?? now;
             (_rows, _called, _cut, _open, _mark, _noTurn, _pilot, _fleet) = (list.Rows, null, false, null, null, null, null, null);
@@ -231,11 +224,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         }
     }
 
-    /// <summary>The kept flights are no more this pilot's airline's. What was read live stays.</summary>
     public void LeaveKept()
     {
-        lock (_gate)
-            if (!DropKept()) return;
+        lock (_gate) if (!DropKept()) return;
         Changed();
     }
 
@@ -249,15 +240,15 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     }
 
     // Callers hold _gate.
+    private void LeaveAnother() { DropKept(); Another(); }
+
+    // Callers hold _gate.
     private void SeenAs(string? pilot)
     {
         if (pilot is null) return;
-        if (_seenPilot is { } was && !string.Equals(was, pilot, StringComparison.OrdinalIgnoreCase))
-        {
-            DropKept();
-            Another();
-        }
+        var other = _seenPilot is { } was && !string.Equals(was, pilot, StringComparison.OrdinalIgnoreCase);
         _seenPilot = pilot;
+        if (other) LeaveAnother();
     }
 
     public AirlineListsView View
@@ -812,8 +803,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running != running) return;
             running.Pilots.Clear();
             _past = true;
-            DropKept();
-            Another();
+            LeaveAnother();
             var said = NoneCurrent() with { Changed = true };
             if (said == _airline) return;
             _airline = said;

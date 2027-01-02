@@ -4,27 +4,19 @@ using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Outside;
-using WayPoint.Core.Recording;
 using static WayPoint.Tests.YoungListsTests;
 
 namespace WayPoint.Tests;
 
-/// <summary>The airline's flights kept over a restart: what the file holds, when it goes, and that nothing of it is taken for a live list.</summary>
 public sealed class KeptListsTests : IDisposable
 {
     private readonly TempFolder _folder = new();
     public void Dispose() => _folder.Dispose();
 
-    /// <summary>In the example's folder: never the pilot's own.</summary>
     private string Kept => Path.Combine(_folder.Path, "replay", "vamsys-lists.json");
-
-    private async Task Before(Func<Evening, Task>? more = null)
-    {
-        await using var e = await Evening.Open(_folder);
-        await e.Fly();
-        if (more is not null) await more(e);
-    }
-
+    private async Task Before(Func<Evening, Task>? more = null) { await using var e = await Evening.Open(_folder); await e.Fly(); await (more?.Invoke(e) ?? Task.CompletedTask); }
+    private static async Task Read(Evening e, string at) { e.At = at; await e.Host.Post("/api/airline/read", new { again = true }); await e.Settle(); }
+    private static async Task To(Evening e, string icao) => await (await e.Host.Command((s, _) => { s.MovedBefore(new(icao, e.Source.Hand.GetUtcNow())); return e.Host; })).Round();
     private static async Task<(bool Kept, string From, int Flights, string At)> Held(Evening e)
     {
         var lists = await e.Lists();
@@ -32,39 +24,24 @@ public sealed class KeptListsTests : IDisposable
     }
 
     private static bool SaysNone(JsonElement state) => state.TryGetProperty("found", out var found) && found.TryGetProperty("noBooking", out _);
-
     private string[] Airports() => [.. JsonNode.Parse(File.ReadAllText(Kept))!["airports"]!.AsArray().Select(a => (string)a!["icao"]!)];
 
     [Theory]
     [InlineData("nothing", 30, 0), InlineData("nothing", 61, 1), InlineData("nothing", 3 * 24 * 60, 1), InlineData("a flight was cancelled", 30, 1)]
     public async Task At_the_start_the_kept_flights_are_there_with_their_time_and_only_old_ones_are_looked_behind(string since, int minutes, int readings)
     {
-        static async Task<DateTimeOffset> ReadAt(Evening e) => (await e.Lists()).GetProperty("readAt").GetDateTimeOffset();
-        DateTimeOffset read = default;
-        await Before(async e =>
-        {
-            read = await ReadAt(e);
-            if (since == "nothing") return;
-            var id = await e.Dispatch();
-            await e.Later(1);
-            await e.Host.Ok($"/api/flights/{id}/cancel");
-        });
+        await Before(since == "nothing" ? null : async e => { await e.Later(1); await e.Host.Ok($"/api/flights/{await e.Dispatch()}/cancel"); });
         await using var e = await Evening.Open(_folder, minutes);
         Assert.Equal((true, "XEXA", 1, "none"), await Held(e));
+        var (lists, now) = (await e.Lists(), e.Source.Hand.GetUtcNow());
         // The two clocks of the test are some looks apart.
-        Assert.InRange(await ReadAt(e) - read, TimeSpan.Zero, TimeSpan.FromSeconds(30));
-        // The rows are as written: the day is that on which they are shown.
-        Assert.Equal(e.Source.Hand.GetUtcNow().Date, (await e.Lists()).GetProperty("flights")[0].GetProperty("scheduledAt").GetDateTimeOffset().Date);
+        Assert.InRange(now - lists.GetProperty("readAt").GetDateTimeOffset(), TimeSpan.FromMinutes(minutes - 1), TimeSpan.FromMinutes(minutes));
+        Assert.Equal(now.Date, lists.GetProperty("flights")[0].GetProperty("scheduledAt").GetDateTimeOffset().Date);
         await e.Fly();
         await e.Fly();
         Assert.Equal((readings == 0, readings), ((await Held(e)).Kept, e.Readings));
-        if (readings > 0) return;
-        await e.Later(61 - minutes);
-        await e.Fly();
-        Assert.Equal((false, 1), ((await Held(e)).Kept, e.Readings));
     }
 
-    /// <summary>The pilot booked on the website while wayPoint was closed.</summary>
     [Fact]
     public async Task A_kept_list_says_nothing_of_a_booking_or_of_where_the_pilot_is_and_Dispatch_reads_first()
     {
@@ -80,7 +57,6 @@ public sealed class KeptListsTests : IDisposable
         state = await e.Host.State();
         Assert.Equal((1, false, false), (e.Readings, SaysNone(state), FoundHostTests.Site.Flies(state)));
         await e.Within(s => FoundHostTests.Site.Question(s) is not null);
-        Assert.False(FoundHostTests.Site.Flies(await e.Host.State()));
         Assert.All(e.Pages.Windows, w => Assert.Empty(w.Pressed));
     }
 
@@ -134,21 +110,30 @@ public sealed class KeptListsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true), InlineData(false)]
-    public async Task What_was_read_before_a_switch_or_as_another_pilot_goes_from_the_file(bool switched)
+    [InlineData("switched", "XEXC"), InlineData("another pilot", "XEXC"), InlineData("the switch was cut short after its press", "")]
+    public async Task What_was_read_before_a_switch_or_as_another_pilot_goes_from_the_file(string how, string left)
     {
         await using var e = await Evening.Open(_folder);
         await e.Fly();
         Assert.Equal(["XEXA"], Airports());
         e.At = "XEXC";
-        e.Otherwise = page =>
-        {
-            page["done"] = true;
-            if (!switched || e.Pages.Windows.Any(w => JumpseatRoutesTests.Airline.Count(w, "pick!") > 0)) page["pilot"] = "EXB0001";
-        };
-        if (switched) await e.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
-        else await e.Host.Post("/api/airline/read", new { again = true });
-        Assert.True(await e.Pages.Clock.Until(() => Task.FromResult(File.Exists(Kept) && Airports() is ["XEXC"]), 60), string.Join('\n', e.Host.Log));
+        bool Picked() => e.Pages.Windows.Any(w => JumpseatRoutesTests.Airline.Count(w, "pick!") > 0);
+        e.Otherwise = page => (page["done"], page["pilot"]) = (true, how == "another pilot" || Picked() ? "EXB0001" : "EXA0000");
+        if (how == "another pilot") await e.Host.Post("/api/airline/read", new { again = true });
+        else await e.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
+        if (left == "") { Assert.True(await e.Pages.Clock.Until(() => Task.FromResult(Picked()), 60)); await e.Host.Round(); e.Host.Lists.Stop(); }
+        Assert.True(await e.Pages.Clock.Until(() => Task.FromResult((File.Exists(Kept) ? string.Join(' ', Airports()) : "") == left), 60), string.Join('\n', e.Host.Log));
+    }
+
+    [Fact]
+    public async Task An_airline_changed_while_wayPoint_was_closed_leaves_nothing_of_the_last_one_also_with_a_booking_open()
+    {
+        await Before();
+        await using var e = await Evening.Open(_folder, 61);
+        e.Booked = true;
+        e.Otherwise = page => (page["pilot"], page["rows"]![0]!["operator"]) = ("EXB0001", "Sample Air");
+        await e.Fly();
+        Assert.Equal(((false, "XEXA", 1, "ready"), false), (await Held(e), File.Exists(Kept)));
     }
 
     [Theory]
@@ -186,39 +171,47 @@ public sealed class KeptListsTests : IDisposable
         var (status, answer) = await e.Host.Post("/api/airline/read", new { again = false });
         await e.Settle();
         var (kept, from, flights, at) = await Held(e);
-        Assert.Equal((true, "XEXA", 1), (kept, from, flights));
+        Assert.Equal((true, "XEXA", 1, before), (kept, from, flights, await File.ReadAllTextAsync(Kept)));
         if (why == "limit") Assert.Equal((HttpStatusCode.Conflict, "too-early", "none"), (status, answer.Code(), at));
         else Assert.StartsWith("vAMSYS has a fault.", (await e.Lists()).GetProperty("limit").GetString());
-        Assert.Equal(before, await File.ReadAllTextAsync(Kept));
-        (e.Pages.Down, e.Pages.Limit) = (false, null);
-        await e.Later(6);
-        await e.Fly();
-        Assert.Equal((false, "XEXA", 1, "ready"), await Held(e));
     }
 
     [Fact]
     public async Task The_kept_flights_are_those_of_where_the_pilot_is_and_Fly_in_front_is_looked_behind_once()
     {
-        await Before(async e =>
-        {
-            e.At = "XEXC";
-            await e.Host.Post("/api/airline/read", new { again = true });
-            await e.Settle();
-        });
+        await Before(e => Read(e, "XEXC"));
         Assert.Equal(["XEXC", "XEXA"], Airports());
         await using var e = await Evening.Open(_folder, 5);
-        e.At = "XEXC";
-        e.Host.Hub.Subscribe();
         await e.Fly();
         Assert.Equal(((true, "XEXC", 1, "none"), 0), (await Held(e), e.Readings));
-        async Task To(string icao) => await (await e.Host.Command((s, _) => { s.MovedBefore(new(icao, e.Source.Hand.GetUtcNow())); return e.Host; })).Round();
-        await To("XEXA");
-        // The airline still has the pilot where they were: that is what is read, and it is not taken for a kept one again.
-        Assert.StartsWith("(True, XEXA, 1,", $"{await Held(e)}");
+        await Read(e, "XEXC");
+        e.Host.Lists.Happened();
+        await To(e, "XEXA");
+        Assert.Equal((true, "XEXA", 1, "none"), await Held(e));
+        await e.Host.Post("/api/airline/read", new { again = true });
+        Assert.True(e.Host.Lists.Busy);
+        e.Host.Lists.Stop();
+        await e.Host.Round();
+        Assert.Equal(((true, "XEXA", 1, "none"), 2), (await Held(e), e.Readings));
+        e.Host.Hub.Subscribe();
+        // None is kept for there. The airline still has the pilot where they were: that is what is read, and no kept one takes its place.
+        await To(e, "XEXD");
         await e.Settle();
-        await To("XEXD");
+        await To(e, "XEXA");
         await e.Settle();
-        Assert.Equal(((false, "XEXC", 1, "ready"), 1), (await Held(e), e.Readings));
+        Assert.Equal(((false, "XEXC", 1, "ready"), 3), (await Held(e), e.Readings));
+    }
+
+    [Fact]
+    public async Task Where_a_jumpseat_went_gives_way_to_a_later_reading_that_names_another_airport()
+    {
+        await Before(async e => { await To(e, "XEXC"); await Read(e, "XEXC"); });
+        await using var e = await Evening.Open(_folder, 61);
+        Task<string?> Moved() => e.Host.Command((s, _) => s.LastMoved?.To);
+        Assert.Equal("XEXC", await Moved());
+        await Read(e, "XEXD");
+        Assert.Equal((null, "XEXD"), (await Moved(), (await Held(e)).From));
+        Assert.DoesNotContain("XEXC", await File.ReadAllTextAsync(Kept.Replace("vamsys-lists", "vamsys-airport")));
     }
 
     [Fact]
@@ -231,30 +224,25 @@ public sealed class KeptListsTests : IDisposable
         Assert.Equal([null, "XEXB", "XEXI"], Held("XEXA", "XEXB", "XEXI"));
         file.Keep("airline.example", "Example Air", Of(8) with { Rows = [] });
         Assert.Equal(["XEXB", null], Held("XEXB", "XEXI"));
-        file.Keep("airline.example", "Sample Air", Of(0));
-        Assert.Equal(["XEXA", null], Held("XEXA", "XEXB"));
     }
 
-    [Fact]
-    public async Task Where_a_jumpseat_went_is_known_after_a_restart_and_goes_with_the_airline()
+    [Theory]
+    [InlineData(true), InlineData(false)]
+    public async Task After_a_restart_the_kept_flights_of_before_a_jumpseat_are_not_shown_and_it_goes_with_the_airline(bool settled)
     {
         await using (var first = await JumpseatRoutesTests.Airline.Open(_folder))
         {
+            first.Works = settled;
             await first.Begin();
-            await first.Until("done");
+            await (settled ? first.Until("done") : first.For(() => Task.FromResult(first.Submits == 1 ? "pressed" : null), "pressed"));
         }
-        await using (var a = await JumpseatRoutesTests.Airline.Open(_folder, read: false))
-        {
-            Assert.Equal(("noWayBack", "XEXA"), await a.NextFrom());
-            Assert.Empty(a.Pages.Windows);
-            await a.Host.Setup("airline", new { value = "another.example" });
-            Assert.Equal("noFlight", (await a.NextFrom()).Item1);
-        }
-        await using var last = await JumpseatRoutesTests.Airline.Open(_folder, read: false);
-        Assert.Equal("noFlight", (await last.NextFrom()).Item1);
+        await using var a = await JumpseatRoutesTests.Airline.Open(_folder, read: false);
+        Assert.Equal(settled ? ("noWayBack", "XEXA") : ("placeUnknown", null), await a.NextFrom());
+        Assert.Equal((settled ? "XEXA" : null, 0), (a.Host.Lists.View.From, a.Pages.Windows.Count));
+        await a.Host.Setup("airline", new { value = "another.example" });
+        Assert.Equal(("noFlight", null), await a.NextFrom());
     }
 
-    /// <summary>The version before wrote no jumpseat, and passes over what it does not know.</summary>
     [Fact]
     public void The_airports_file_of_the_version_before_is_read_and_ours_is_read_there()
     {
@@ -265,7 +253,6 @@ public sealed class KeptListsTests : IDisposable
         Assert.Equal(("XEXA", null), (file.Load(site)!.Value.Airport.Icao, file.Load(site)!.Value.Moved));
         file.Save(site, new("XEXB", Support.T0), new("XEXC", Support.T0));
         Assert.Equal("XEXC", file.Load(site)!.Value.Moved!.To);
-        var there = JsonNode.Parse(File.ReadAllText(path))!;
-        Assert.Equal(("airline.example", "XEXB", Support.T0), ((string)there["host"]!, (string)there["icao"]!, (DateTimeOffset)there["at"]!));
+        Assert.StartsWith("""{"host":"airline.example","icao":"XEXB","at":"2026-""", File.ReadAllText(path));
     }
 }

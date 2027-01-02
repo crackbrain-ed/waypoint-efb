@@ -26,8 +26,12 @@ public sealed partial class FlightSession
 
     public Booking.AirlineAirport? AirlineAirport => _airlineAirport;
 
-    /// <summary>Where the airline has the pilot, as its page said it last. Null: it is another airline, and a jumpseat at the last one goes too.</summary>
-    public void AirlineAirportSeen(Booking.AirlineAirport? airport) => (_airlineAirport, _moved) = (airport, airport is null ? null : _moved);
+    /// <summary>Where the airline has the pilot, as its page said it last. A settled jumpseat gives way to a later word, and to another airline (null).</summary>
+    public void AirlineAirportSeen(Booking.AirlineAirport? airport)
+    {
+        _airlineAirport = airport;
+        if (airport is null || (_moving is null && _moved is { } moved && airport.At > moved.At && airport.Icao != moved.To)) _moved = null;
+    }
 
     private Booking.JumpseatView? _jumpseat;
 

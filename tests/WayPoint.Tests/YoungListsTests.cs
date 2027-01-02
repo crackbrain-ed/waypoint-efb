@@ -39,22 +39,17 @@ public sealed class YoungListsTests
         public readonly PumpedSource Source = new();
         public Host Host = null!;
         public volatile bool SignedOut, Booked;
-        /// <summary>Where the airline has the pilot, and what its pages say otherwise.</summary>
         public volatile string At = "XEXA";
         public Action<JsonObject>? Otherwise;
 
-        /// <param name="later">Minutes after the start of the first evening in this folder, whose setup stays.</param>
         public static async Task<Evening> Open(TempFolder? folder = null, double later = 0)
         {
             var e = new Evening();
             e.Pages.Clock.Advance(TimeSpan.FromMinutes(later));
             e.Source.Hand.Advance(TimeSpan.FromMinutes(later));
             e.Host = await Host.Start(e.Source, folder: folder, pages: e.Pages, booksForMe: true, windows: e.Pages.Clock);
-            if (later == 0)
-            {
-                await e.Host.SetUp();
-                await e.Host.Setup("airline", new { value = "airline.example" });
-            }
+            if (later == 0) await e.Host.SetUp();
+            if (later == 0) await e.Host.Setup("airline", new { value = "airline.example" });
             await e.Pages.ForgetChecks(e.Host);
             e.Pages.Says = a =>
             {

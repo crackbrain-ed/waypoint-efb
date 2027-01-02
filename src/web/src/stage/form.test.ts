@@ -6,6 +6,8 @@ import { loadSetup } from '../testing/snapshots.ts';
 import { planned } from '../testing/start.ts';
 import type { FleetRow, FlightRow } from '../state.ts';
 import { entry } from '../testing/start.ts';
+import { jumpseatRow } from './beforeCases.ts';
+import { airlineFrom } from '../flyModel.ts';
 import { formOf, keptOpen, type FormBox, type FormTold } from './form.ts';
 import { aroundForm, fromSetup } from './formLine.ts';
 
@@ -116,6 +118,10 @@ test('flights kept from before are offered, and no sentence says that a flight o
   const said = (kept?: true) => { boxOf('flight', { at: 'none', lists: view(kept), row: null, to: '', asked: 'XEXC' }); return last.sentence?.text; };
   assert.equal(said(), 'Example Air has no flight from XEXA to XEXC.');
   assert.doesNotMatch(said(true) ?? '', /no flight/);
+  const s = Object.assign(told(), { airlineAirport: { icao: 'XEXC', at: '2026-06-10T09:00:00Z' } });
+  const here = (kept?: true) => jumpseatRow(s, { ...(fly as object), airline: true, listed: true, at: 'none', lists: view(kept) } as never, false).here;
+  assert.deepEqual([here(), here(true)], ['XEXA', 'XEXC']);
+  assert.deepEqual([airlineFrom('Example Air', true, null, s.airlineAirport), airlineFrom('Example Air', false, 'XEXA', s.airlineAirport), airlineFrom('Example Air', false, 'XEXC', s.airlineAirport)], ['where Example Air has you', null, 'Your airport in vAMSYS, read 10 Jun 09:00Z']);
 });
 const shown = (box: FormBox) => box.options.map((o) => [o.group, o.text, o.disabled ?? o.note]);
 

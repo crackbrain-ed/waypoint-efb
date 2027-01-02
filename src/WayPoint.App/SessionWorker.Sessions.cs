@@ -22,11 +22,9 @@ public sealed partial class SessionWorker
         _airframesKept = plans.Airframes?.Load(PilotsPlannerName) ?? [];
         plans.Airframes?.Seen(_airframesKept);
         _session.AirframesSeen(_airframesKept);
-        if (plans.AirlineAirport?.Load(SiteOf(PilotsAirline)) is var (airport, moved))
-        {
-            _session.AirlineAirportSeen(airport);
-            _session.MovedBefore(moved);
-        }
+        var saved = plans.AirlineAirport?.Load(SiteOf(PilotsAirline));
+        _session.AirlineAirportSeen(saved?.Airport);
+        _session.MovedBefore(saved?.Moved);
         // The view is read on the channel, so an older one never follows a newer one.
         sessions.Changed = () => _work.Writer.TryWrite((s, _) =>
         {

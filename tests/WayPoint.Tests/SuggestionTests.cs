@@ -295,7 +295,6 @@ public sealed class SuggestionSessionTests : ReportKeptSetUp
         _session.JumpseatSeen(null);
         Assert.Equal((NoSuggestion.NoWayBack, "XEXC"), (Now!.Why, Now.From));
         NothingIsDone();
-        // The worker hands it back after a restart: the old way back is not suggested.
         var moved = _session.LastMoved;
         Restart();
         Assert.Equal((Back, "XEXB"), (Flight, _session.StandsAt(At(_now))));
@@ -303,6 +302,16 @@ public sealed class SuggestionSessionTests : ReportKeptSetUp
         Assert.Equal((NoSuggestion.NoWayBack, "XEXC", "XEXC"), (Now!.Why, Now.From, _session.StandsAt(At(_now))));
         Seat(JumpseatAt.Unknown);
         Assert.Null(_session.StandsAt(At(_now)));
+        foreach (var at in new[] { JumpseatAt.Done, JumpseatAt.Elsewhere })
+        {
+            Seat(at);
+            Seat(JumpseatAt.Reading);
+            _session.AirlineAirportSeen(new("XEXD", At(_now + 1)));
+            _session.JumpseatSeen(null);
+            Assert.NotNull(_session.LastMoved);
+            _session.AirlineAirportSeen(new("XEXD", At(_now + 1)));
+            Assert.Equal((Back, "XEXB"), (Flight, _session.StandsAt(At(_now))));
+        }
     }
 
     [Fact]
