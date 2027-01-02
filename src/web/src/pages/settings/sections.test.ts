@@ -19,7 +19,7 @@ const NAMES = groups.flat().map((g) => g.name), entries = (page: { all: (s: stri
 const ROWS: Record<string, string> = {
   Look: 'look-name look-theme look-behind (look-pictures) look-motion look-tips look-charts',
   Window: 'window-startWithWindows window-onTop window-closeToTray window-keepAwake',
-  Notifications: 'notify-where notify-test notify-needsYou notify-countdown notify-flightDone notify-updates notify-sound notify-atcAhead notify-atcOnline notify-atcMessages notify-offVatsim notify-away notify-landing notify-topOfDescent notify-arrivalChanged notify-standReady notify-wrongAltimeter notify-samples (notify-foot)',
+  Notifications: 'notify-where notify-test notify-needsYou notify-countdown notify-flightDone notify-updates notify-sound notify-atcAhead notify-atcOnline notify-atcMessages notify-pilotMessages notify-offVatsim notify-away notify-landing notify-topOfDescent notify-arrivalChanged notify-standReady notify-wrongAltimeter notify-samples (notify-foot)',
   Accounts: 'account-site account-plans account-live account-real',
   Plugins: 'plugin-site plugin-plans plugin-live plugin-real plugin-sky plugin-load plugin-track plugin-wx plugin-chat plugin-xtwn plugin-own-xjet plugin-yours.2 own-profiles',
   'Phone and tablet': 'phone-on pin tablet-app',

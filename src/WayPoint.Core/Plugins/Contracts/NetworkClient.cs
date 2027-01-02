@@ -16,7 +16,12 @@ public abstract record ClientState
 
 public enum ClientAnswer { Taken, AlreadyConnected, SimNotReady, NotConnected, Failed, NoAnswer }
 
-public enum MessageKind { Private, Radio, Selcal }
+public enum MessageKind
+{
+    Private, Radio, Selcal,
+    /// <summary>A private message of another pilot, or of anyone else who is no controller.</summary>
+    Pilot,
+}
 
 /// <summary>What a station sent the pilot. In memory only: its sender and text are in no log, file or exception.</summary>
 /// <param name="From">The station's name as it came. What kind of station it is, the flying network knows.</param>

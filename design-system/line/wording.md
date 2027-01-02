@@ -35,7 +35,7 @@ Two things are fixed. The one greeting stands on the first screen: "Hi Captain, 
 | Moment | The pilot | wayPoint | Example |
 |---|---|---|---|
 | At the gate | has time, wants to see what is done and what is theirs | says each step once: what is at work, whose turn it is | "SimBrief generates the plan." |
-| Busy in the air | reads at a glance | shows values and says only what needs an act; from lining up to 10,000 ft, from 10,000 ft on the way down until the runway is left, and for 5 minutes after a rejected take-off or a go-around, it holds back what can wait and tells the newest of each kind afterwards. What can't wait comes at once: a controller's message, the top of descent, a wrong altimeter setting, a call back from a time away, a sign-in or a security check. Another runway or QNH at the destination on the way down comes at once too, on the page alone | "Top of descent in 2 min. Come back." |
+| Busy in the air | reads at a glance | shows values and says only what needs an act; from lining up to 10,000 ft, from 10,000 ft on the way down until the runway is left, and for 5 minutes after a rejected take-off or a go-around, it holds back what can wait and tells the newest of each kind afterwards, and of other pilots' messages the newest of each pilot with its time. What can't wait comes at once: a controller's message, the top of descent, a wrong altimeter setting, a call back from a time away, a sign-in or a security check. Another runway or QNH at the destination on the way down comes at once too, on the page alone | "Top of descent in 2 min. Come back." |
 | Emergency | has no hand free | shows the nearest airport with what is known of it, and nothing that asks, counts or acts; a controller who calls is told at once, the rest after it, then for 5 minutes only what can't wait. It calls no airport suitable and says how old a wind is | "Nothing is sent, closed or disconnected." |
 | Something wrong | wants to know what failed, what still holds, what to do | says these three, in this order, and nothing else | "Pegasus didn't start. Without Pegasus, no report will be sent." |
 | Done | wants the result | gives the value, never "Done" | "Report sent through Pegasus. Landing 180 ft/min, air time 1 h 05 min." |
@@ -44,7 +44,7 @@ The levels of an alert are those of the flight deck. Colour is never the only si
 
 | Level | Means | How it shows | Today |
 |---|---|---|---|
-| Warning | notice now, act now | amber with its sign on the page, and a notification; the card in the sim is red. The page keeps it until the cause is gone; the card of a lost connection goes after 60 s | wrong altimeter setting, connection lost in flight |
+| Warning | notice now, act now | amber with its sign on the page, and a notification; the card in the sim is red. The page keeps it until the cause is gone; the card of a lost connection goes after 60 s | wrong altimeter setting, off VATSIM in flight |
 | Caution | notice now, act later | amber with its sign, in the sentence; it stays until the cause is gone | severe turbulence ahead, the filed level differs from the plan |
 | Advisory | notice, perhaps act | a plain sentence or a quiet notification that goes by itself | ATC ahead, top of descent, ready at the stand |
 | Silence | all is as planned | nothing | no "all good", no "nothing to do" |
@@ -175,6 +175,7 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | Say | Never | When |
 |---|---|---|
 | No ATC online | can't see ATC, no ATC seen online, nobody is online | nobody is there |
+| Off VATSIM | VATSIM lost, connection lost, connection to VATSIM lost | the pilot's connection ended |
 | No connection to VATSIM | can't be read, could not be read, can't be reached | the network does not answer |
 | no reading | unavailable, no data | the sim or the ground handling gives no value |
 | not known | unclear | it can't be worked out |

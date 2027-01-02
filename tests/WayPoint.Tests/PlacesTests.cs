@@ -43,7 +43,7 @@ public sealed class PlacesTests
     private static readonly NotifyWhere[] Choices = Enum.GetValues<NotifyWhere>();
     private static readonly ToastKind[] Flights =
     [
-        ToastKind.AtcMessage, ToastKind.OffNetwork, ToastKind.WrongAltimeter, ToastKind.Away, ToastKind.AtcAhead, ToastKind.AtcOnline,
+        ToastKind.AtcMessage, ToastKind.OffNetwork, ToastKind.WrongAltimeter, ToastKind.Away, ToastKind.PilotMessage, ToastKind.AtcAhead, ToastKind.AtcOnline,
         ToastKind.Landing, ToastKind.TopOfDescent, ToastKind.ArrivalChanged, ToastKind.StandReady,
     ];
 
