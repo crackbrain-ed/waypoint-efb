@@ -74,6 +74,7 @@ internal sealed class Controls : Form
             // As under a question whose own window is not listed.
             case "block": Enabled = false; break;
             case "hide": Hide(); break;
+            case "empty" or "question" or "minimised": Planted.Show(order[0]); break;
             case "minimise": WindowState = FormWindowState.Minimized; break;
             case "state":
                 Say($"state {Visible} {Location.X} {Location.Y} {_page.Controls.OfType<TextBox>().FirstOrDefault()?.Text.Length} {_activated}");

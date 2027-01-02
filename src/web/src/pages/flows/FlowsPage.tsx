@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { CHECK_AGAIN } from '../../phrases.ts';
 import { ArrivalContext, PlacesContext } from '../../places.ts';
 import { FlowContext } from '../../flowView.ts';
-import { appAt, flowFor, flowHead, flowOf, lineAt, openFlight, versionsOut, type FlowTold } from '../../stage/flows.ts';
+import { appAt, flowFor, flowHead, flowOf, lineAt, openFlight, switchAt, versionsOut, type FlowTold } from '../../stage/flows.ts';
 import { placeLine } from '../../stage/placeLine.ts';
 import { useTools } from '../../tools.ts';
 import { Button } from '../../ui/base/Button.tsx';
@@ -39,10 +39,10 @@ export default function FlowsPage(props: PageProps) {
   }, [versions]);
 
   useEffect(() => {
-    if (!(opening?.line || opening?.app || opening?.row) || !flow) return;
-    const { step, app, row }: ReturnType<typeof lineAt> = opening.row ? { step: 'start', row: opening.row } : opening.app ? appAt(flow, opening.app) : lineAt(flow, opening.line!);
+    if (!(opening?.line || opening?.app || opening?.row || opening?.leftOff) || !flow) return;
+    const { step, app, row }: ReturnType<typeof lineAt> = opening.leftOff ? switchAt(flow, opening.leftOff) : opening.row ? { step: 'start', row: opening.row } : opening.app ? appAt(flow, opening.app) : lineAt(flow, opening.line!);
     setOpen({ step: step ?? null, app: app ?? null });
-    apps.focus([...(app ? [opener(app)] : []), ...(row ? [`#${row}`] : []), ...(step ? [`[data-step="${step}"]>[aria-expanded]`] : []), '[data-press="flows.kind"]'], true);
+    apps.focus([...(app ? [opener(app)] : []), ...(row ? [`#${row}`] : []), ...(step ? [...(opening.leftOff ? [`[data-step="${step}"]>span>[data-press="flows.switch"]`] : []), `[data-step="${step}"]>[aria-expanded]`] : []), ...(opening.leftOff ? [] : ['[data-press="flows.kind"]'])], true);
     onOpened();
   });
 

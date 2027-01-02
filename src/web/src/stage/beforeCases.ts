@@ -158,7 +158,7 @@ function ofByHand(s: Snapshot, f: FormFly, others: BeforeCase[]): BeforeCase | n
   const seen = !['noWindow', 'notInUse', 'limited'].includes(f.at), plans = !live.needs(s)?.[f.scenario]?.includes(withRole('planner')), opens = !offers(others, 'fly.airline.open');
   const how = [say(why ? 'Press Dispatch, then choose and book your flight in {airline}.' : 'Press Dispatch, then book it there.'), seen && (plans ? 'wayPoint sees the booking, reads its plan and goes on.' : 'wayPoint sees the booking and goes on.')].filter(Boolean).join(' '), again = f.cantList && f.at !== 'noWindow' && f.at !== 'notInUse' && !f.waits.flights && !offers(others, 'fly.lists.read');
   return {
-    id: 'byHand', holds: false, bare: true, route: { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You choose the flight in {airline}.'), second: how },
+    id: 'byHand', holds: false, bare: true, route: f.way ?? { from: hereOf(s, f), to: null }, press: null, sentence: why ? caution(why, how) : { tone: 'plain', icon: null, text: say('You choose the flight in {airline}.'), second: how },
     links: [...(again ? [{ press: 'fly.lists.read', text: CHECK_AGAIN }] : []), ...(opens ? [{ press: 'fly.airline.open', text: say('Open {airline}') }] : [])],
   };
 }

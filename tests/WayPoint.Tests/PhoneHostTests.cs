@@ -378,6 +378,7 @@ public class PhoneHostTests
             ["/api/settings/phone/sign-out"] = "Phone and tablet access is switched on and off on the PC.",
             ["/api/setup/window"] = "Window settings are changed on the PC.",
             ["/api/setup/app-versions"] = "Whether wayPoint tells you about newer versions is changed on the PC.",
+            ["/api/setup/left-off/seen"] = "The note about your settings file is closed on the PC.",
             ["/api/setup/closing/administrator"] = "Whether wayPoint closes apps that run as administrator is changed on the PC.",
             ["/api/setup/notifications/sound"] = "The sound of the notifications is changed on the PC.",
             ["/api/setup/notifications/where"] = "Where the notifications appear is changed on the PC.",
@@ -509,6 +510,9 @@ public class PhoneHostTests
         var result = await own.StartAsync(new IPEndPoint(IPAddress.Loopback, port));
         Assert.False(result.Ok);
         Assert.Contains("another program uses port", result.Message);
+        // The PC's own page comes up on the same server.
+        await using var page = WebServer.BuildPhone(new(null!, null!, TimeSpan.Zero, "none", host.Lock), new IPEndPoint(IPAddress.Loopback, port));
+        Assert.Contains("another program uses port", StartFailure.OfPort(await Assert.ThrowsAnyAsync<Exception>(() => page.StartAsync()), port));
         Assert.NotEmpty(pc);
     }
 

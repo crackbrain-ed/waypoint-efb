@@ -631,27 +631,35 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     }
 
     [Theory]
-    [InlineData("hide", WindowReach.TrayOnly)]
-    [InlineData("minimise", WindowReach.TrayOnly)]
-    public async Task A_window_that_is_not_open_is_left_so(string order, WindowReach reach)
+    [InlineData("hide", false, WindowReach.TrayOnly)]
+    [InlineData("hide", true, WindowReach.TrayOnly)]
+    [InlineData("minimise", false, WindowReach.TrayOnly)]
+    [InlineData("minimise", true, WindowReach.TrayOnly)]
+    public async Task A_window_that_is_not_open_is_left_so(string order, bool besideAnEmptyOne, WindowReach reach)
     {
         var window = await Start();
         await window.Order(order);
+        if (besideAnEmptyOne) await window.Order("empty");
         var before = await window.State();
         Assert.Equal(reach, (await Look(Real())).Reach);
         Assert.Equal(before, await window.State());
     }
 
-    [Fact]
-    public async Task A_minimised_window_comes_back_as_it_was_without_the_keyboard_and_can_be_read()
+    /// <summary>Beside Windows' own empty window it comes back too. That one on the screen reads as a question, so the pilot is asked and nothing is pressed.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_minimised_window_comes_back_as_it_was_without_the_keyboard_and_can_be_read(bool besideAnEmptyOne)
     {
         var window = await Start();
+        if (besideAnEmptyOne) await window.Order("empty");
         var before = await window.State();
         Assert.EndsWith(" False", before);
         await window.Order("minimise");
         var real = Real();
         Assert.True(await real.ShowAsync());
-        Assert.Equal(WindowReach.Open, (await Look(real)).Reach);
+        var look = await Look(real);
+        Assert.Equal((WindowReach.Open, besideAnEmptyOne), (look.Reach, look.Question));
         Assert.Equal(before, await window.State());
     }
 
@@ -664,11 +672,15 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     [InlineData("open")]
     [InlineData("asks something")]
     [InlineData("two programs")]
+    [InlineData("only an empty one left")]
+    [InlineData("beside a second one")]
     public async Task Any_other_window_is_left_as_it_is(string what)
     {
         var window = await Start();
         if (what == "asks something") await window.Order("block");
-        if (what != "open") await window.Order(what == "taken off the screen" ? "hide" : "minimise");
+        if (what != "open") await window.Order(what is "taken off the screen" or "only an empty one left" ? "hide" : "minimise");
+        if (what == "only an empty one left") await window.Order("empty");
+        if (what == "beside a second one") await window.Order("minimised");
         if (what == "two programs") await Start();
         var before = await window.State();
         var shown = 0;
@@ -678,13 +690,18 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         Assert.Equal((0, before), (shown, await window.State()));
     }
 
-    [Fact]
-    public async Task A_second_window_is_a_question()
+    [Theory]
+    [InlineData("dialog", false)]
+    [InlineData("empty", false)]
+    [InlineData("question", true)]
+    public async Task A_second_window_is_a_question(string second, bool inTheTray)
     {
         var window = await Start();
-        await window.Order("dialog");
+        if (inTheTray) await window.Order("hide");
+        await window.Order(second);
         await Task.Delay(500);
-        Assert.True((await Look(Real())).Question);
+        var look = await Look(Real());
+        Assert.Equal((WindowReach.Open, true), (look.Reach, look.Question));
     }
 
     [Fact]

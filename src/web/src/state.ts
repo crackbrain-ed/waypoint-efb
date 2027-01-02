@@ -641,6 +641,8 @@ export interface AirlineLists {
   off?: string | null;
   /** Kept from before, and not read since: these flights are offered, and nothing is said of one that is not among them, nor of where the pilot is. */
   kept?: boolean;
+  /** With it: whose flights they are. It is no word on the airline the pilot has now. */
+  keptAirline?: string;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
   /** A booking is open in vAMSYS: its route when known, and where the flights listed now leave from. The name is vAMSYS's text. */
   open?: { from: string | null; to: string | null; listName: string | null; listCode: string | null };
@@ -786,6 +788,8 @@ export interface AppsView {
   groups: { id: string; title: string; apps: AppRow[] }[];
 }
 
+/** A switch that a damaged settings file has left off: its name, and where it stands. */
+export interface LeftOff { name: string; section: string; plugin?: string; /** In Flows: which switch. */ row?: string }
 /** A changed file to ask about, or a start that failed. */
 export interface AppNotice {
   key: string; id: string; name: string; kind: 'changed' | 'failed';
@@ -1440,6 +1444,8 @@ export interface Snapshot {
   needs?: Record<string, string[]>;
   /** What is said or asked about the pilot's apps, oldest first. */
   appNotices?: AppNotice[];
+  /** Absent once the pilot has answered. None: nothing could be read of the file. */
+  leftOff?: LeftOff[];
   /** What was found before a flight of the airline; absent while nothing was looked at. */
   found?: Found;
   /** Where each step of the flight stands, in the order of the evening, or of the look before one; absent without either. */

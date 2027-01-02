@@ -2,7 +2,7 @@
 // the reason Start waits, and the times. Pure: the screen holds only what was typed.
 import { SITE } from './oldNames.ts';
 import { UNANSWERED } from './phrases.ts';
-import type { OfferedAircraft, Snapshot, StartOffer } from './state.ts';
+import type { FlightRow, OfferedAircraft, Snapshot, StartOffer } from './state.ts';
 import { isOnline, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from './viewModel.ts';
 
 export const cleanRegistration = (text: string) => text.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
@@ -66,11 +66,13 @@ export interface TypedEnd { text: string; code: string | null }
 
 export interface RouteDraft { from: string | null; to: string; fromBy?: RouteBy; toBy?: RouteBy }
 /** Who gave a value of the route: the pilot, a route flown before, an idea of Insights, the flight that was cancelled, or what wayPoint suggests. */
-export type RouteBy = 'typed' | 'flown' | 'event' | 'idea' | 'kept' | 'offered';
+export type RouteBy = 'typed' | 'flown' | 'event' | 'idea' | 'kept' | 'offered' | 'suggested';
 
 /** What was picked for an airline's flight: the row of its list, the aircraft, and the time the pilot chose. */
 export interface AirlineDraft {
   row: { to: string; callsign: string | null; departs: string | null } | null;
+  /** That flight as its list had it: it stays in the box while a list of another airport is there. */
+  seen?: { row: FlightRow; airline: string | null } | null;
   fleet: string | null;
   /** The instant, so that its day stays; `listed`: it is the time of that row. Null: company time. */
   departure: { at: string; listed: boolean } | null;

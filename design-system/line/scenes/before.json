@@ -154,7 +154,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -623,7 +626,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -1092,7 +1097,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -1567,7 +1574,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -2027,7 +2036,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Sample Air"
      }
     },
     {
@@ -2462,7 +2474,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -2969,7 +2984,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -4019,7 +4037,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -5065,7 +5086,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -5796,7 +5820,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      }
     },
     {
@@ -6259,7 +6286,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -9009,7 +9039,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -9503,7 +9536,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -11492,7 +11528,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -11890,7 +11929,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -12288,7 +12330,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -12686,7 +12731,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -13075,7 +13122,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -13455,7 +13505,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      }
     },
     {
@@ -13854,7 +13907,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -14241,7 +14297,9 @@
      },
      "reading": {
       "at": null,
-      "runs": false
+      "runs": false,
+      "from": null,
+      "airline": "Example Air"
      }
     },
     {
@@ -14550,7 +14608,9 @@
      },
      "reading": {
       "at": null,
-      "runs": false
+      "runs": false,
+      "from": null,
+      "airline": "Example Air"
      }
     },
     {
@@ -14892,7 +14952,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -15394,7 +15456,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -15825,7 +15890,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -16233,7 +16300,9 @@
      },
      "reading": {
       "at": null,
-      "runs": true
+      "runs": true,
+      "from": null,
+      "airline": "Example Air"
      }
     },
     {
@@ -16588,7 +16657,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -17098,7 +17170,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -17516,7 +17591,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -18002,7 +18080,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -18531,7 +18612,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -18967,7 +19051,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -19385,7 +19472,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -19865,7 +19955,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -21609,7 +21702,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -22153,7 +22249,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -22972,7 +23071,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -23456,7 +23558,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -23890,7 +23995,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -24392,7 +24500,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -24890,7 +25001,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -25388,7 +25502,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {

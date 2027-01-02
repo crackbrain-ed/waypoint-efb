@@ -72,6 +72,10 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Kept { get; init; }
 
+    /// <summary>With <see cref="Kept"/>: whose flights they are. It is no word on the airline the pilot has now.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? KeptAirline { get; init; }
+
     /// <summary>Null: the menu showed none when the flights were read.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public OpenBooking? Open { get; init; }

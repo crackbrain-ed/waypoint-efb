@@ -126,7 +126,7 @@ public sealed class OwnWindows
         private bool Show(Func<bool> may)
         {
             var shown = false;
-            Found((program, _, listed, asking) =>
+            Found((program, _, listed, asking, _) =>
             {
                 if (asking || listed is not [var window] || !ToolProcess.Minimised(window) || ToolProcess.ProcessOf(window) != program.Id || !may()) return WindowReach.TrayOnly;
                 _calls.Show(window);
@@ -193,8 +193,8 @@ public sealed class OwnWindows
             try
             {
                 using var process = Process.GetProcessById(seen.Process);
-                var (listed, asking) = ToolProcess.Windows(process, ToolProcess.ProcessOf);
-                var open = listed.Where(w => !ToolProcess.Minimised(w)).ToList();
+                var (_, asking, visible) = ToolProcess.Windows(process, ToolProcess.ProcessOf);
+                var open = visible.Where(w => !ToolProcess.Minimised(w)).ToList();
                 if (asking || open.Count != 1 || open[0] != seen.Window) return false;
                 var now = button.Current;
                 var name = now.Name ?? "";
@@ -229,18 +229,20 @@ public sealed class OwnWindows
         private static bool? Empty(AutomationElement field) => field.TryGetCurrentPattern(ValuePattern.Pattern, out var value)
             ? ((ValuePattern)value).Current.Value.Length == 0 : null;
 
-        private Seen Read() => Found((program, its, listed, asking) =>
+        private Seen Read() => Found((program, its, listed, asking, visible) =>
         {
-            var windows = listed.Where(w => !ToolProcess.Minimised(w)).ToList();
+            var open = visible.Where(w => !ToolProcess.Minimised(w)).ToList();
+            // While it asks something, no window is left out.
+            var windows = asking ? open : listed.Where(open.Contains).ToList();
             if (windows.Count == 0) return WindowReach.TrayOnly;
             if (ToolProcess.MadeAt(its) is not { } made) return WindowReach.CantRead;
             var (elements, known, field) = Elements(windows[0]);
-            return new(new(WindowReach.Open) { Window = $"{made:x}-{windows[0]:x}", Asks = asking || windows.Count > 1, Elements = elements },
+            return new(new(WindowReach.Open) { Window = $"{made:x}-{windows[0]:x}", Asks = asking || open.Count > 1, Elements = elements },
                 windows[0], program.Id, known, field);
         });
 
-        /// <summary>Finds the one program at the right path and goes on with its visible windows, whether one of them asks, and its handle held.</summary>
-        private Seen Found(Func<Process, SafeProcessHandle, IReadOnlyList<nint>, bool, Seen> then)
+        /// <summary>Finds the one program at the right path and goes on with its windows, whether one asks, and all that are visible. Its handle is held.</summary>
+        private Seen Found(Func<Process, SafeProcessHandle, IReadOnlyList<nint>, bool, IReadOnlyList<nint>, Seen> then)
         {
             var executable = of._executable(plugin);
             var processes = Process.GetProcessesByName(processName);
@@ -269,8 +271,8 @@ public sealed class OwnWindows
                 var (program, its) = here[0];
                 if (_calls.Higher(its) != false) return WindowReach.Elevated;
 
-                var (listed, asking) = ToolProcess.Windows(program, ToolProcess.ProcessOf);
-                return then(program, its, listed, asking);
+                var (listed, asking, visible) = ToolProcess.Windows(program, ToolProcess.ProcessOf);
+                return then(program, its, listed, asking, visible);
             }
             finally
             {

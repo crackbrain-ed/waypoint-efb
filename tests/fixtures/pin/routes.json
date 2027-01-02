@@ -145,6 +145,7 @@
   "POST /api/setup/fr24-ceiling",
   "POST /api/setup/fr24/remove (this PC only)",
   "POST /api/setup/fr24/usage",
+  "POST /api/setup/left-off/seen (this PC only)",
   "POST /api/setup/name (this PC only)",
   "POST /api/setup/notifications",
   "GET /api/setup/notifications/sim (this PC only)",

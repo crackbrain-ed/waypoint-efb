@@ -137,6 +137,9 @@ public sealed class PluginRegistry
     /// <summary>In the order of the list, with those that were left out.</summary>
     public IReadOnlyList<PluginEntry> All => _all;
 
+    /// <summary>Those with an account or a key of the pilot's: they send the pilot's data or cost something.</summary>
+    public IEnumerable<string> Careful => _all.Where(p => p.Manifest is { Kind: not PluginKind.App } m && m.Settings.Any(s => s.Kind is SettingKind.Account or SettingKind.Secret)).Select(p => p.Id);
+
     /// <summary>Found at the start: a client is used with the network that names it and that it names, and with no other.</summary>
     public IReadOnlyList<NetworkPair> Pairs { get; private set; } = [];
 

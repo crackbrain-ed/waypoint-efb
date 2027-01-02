@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { AppUpdates, Snapshot } from '../../state.ts';
 import { before, beforeViews, withApps, type BeforeView } from '../../testing/beforeViews.ts';
-import { close, document, source } from '../../testing/dom.ts';
+import { act, close, document, source } from '../../testing/dom.ts';
 import { openFlowsPage, row, step } from '../../testing/flowsLine.ts';
 import { flowsViews, newer, versions } from '../../testing/flowsViews.ts';
 import { load } from '../../testing/snapshots.ts';
@@ -82,6 +82,24 @@ test('"Show the setting" goes to its row and sends nothing', async () => {
   assert.equal(document.activeElement!.id, ADMINISTRATORS);
   assert.equal(page.find('[data-press="flows.closing.administrator"]').getAttribute('aria-checked'), 'false');
   assert.deepEqual(sent.slice(before).map((s) => s.url), []);
+});
+
+test('"Show the setting" about a damaged file goes to the very switch in Flows, and to none where this flow does not have it', async () => {
+  for (const [row, at] of [['closeAdministrators', `#${ADMINISTRATORS}`], ['close', '#flow-closing'], ['start', '[data-step="start"] [data-press="flows.switch"]'], ['book', '[data-step="book"] [data-press="flows.switch"]'], ['handle', '#flow-report-handle'], ['makePlan', null]] as const) {
+    const told = flowsViews.line();
+    Object.assign(told.snapshot, { flight: null, leftOff: [{ name: 'Example switch', section: 'flows', row }] });
+    const { page, sent, end } = await openFlowsPage(told);
+    ends.push(end);
+    page.click(page.button('Fly'));
+    await until(() => page.all('[data-press="set.leftOff.show"]').length);
+    const before = sent.length;
+    page.click(page.find('[data-press="set.leftOff.show"]'));
+    await until(() => page.all('[data-press="flows.closing"], .wl-step-list__step').length);
+    await act(async () => {});
+    assert.ok(at ? document.activeElement === document.querySelector(at) : !document.activeElement!.closest('.wl-page-flows [role="switch"], .wl-step-list'), row);
+    assert.deepEqual(sent.slice(before).map((s) => s.url), [], row);
+    ends.pop()!();
+  }
 });
 
 test('"Show in Flows" opens the first named app in "Start your apps" of that flow, also one with a step of its own', async () => {

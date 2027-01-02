@@ -1,7 +1,7 @@
 // The form before a flight: its boxes and their lists, the one thing that is missing, the sentence and what stands under the boxes. What a
 // choice does and what Dispatch sends is worked out in useFly.ts; here is only what is shown of it.
 import { ordered, withinHour } from '../airlineRows.ts';
-import { airlineSays, dayWords, FLEET, fleetGroups, hoursWords, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
+import { airlineSays, dayWords, FLEET, fleetGroups, hoursWords, listedBy, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
 import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, type EventsView, type RowBadge } from '../events.ts';
 import type { PcPage } from '../onThePc.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
@@ -32,7 +32,7 @@ export interface FormFly {
   accounts: { airline: boolean; planner: boolean; inBrowser: boolean; generates: boolean };
   offer: Snapshot['offer']; identity: AirlineIdentity | null; lists: { view: AirlineLists | null };
   listed: boolean; /** The list could not be read, so the pilot books. */ cantList: boolean; at: ListsAt; /** Why the airline's plugin does not work. */ off: string | null; silent: boolean; /** What the core holds was not told yet. */ waiting: boolean; openBooking: AirlineLists['open'] | null; airlineOut: boolean; leaves: string | null; airport: { icao: string } | null;
-  row: FlightRow | null; fleet: FleetView | null; fleetReads: boolean; fleetRefused: string | null; fleetEntry: FleetRow | null; lastFlown: string | null;
+  row: FlightRow | null; /** The flight that stood in the box and is no longer listed. */ gone?: { callsign: string | null } | null; /** The list that came behind the chosen flight is of another airport. */ offList?: boolean; fleet: FleetView | null; fleetReads: boolean; fleetRefused: string | null; fleetEntry: FleetRow | null; lastFlown: string | null;
   madePlan: MadePlan | null; plan: MadePlan | null; otherFlight: { before: { from: string; to: string } | null } | null; byPlan: boolean; airframe: { id: string } | null; fields: Fields; typed: { departure: string | null };
   callsignOf: string | null; otherAirline: string | null; offered: { icao: string; source: 'sim' | 'lastFlight' } | null; simElsewhere: (code: string | null) => string | null;
   from: string; to: string; /** Where each came from: "typed by you". */ fromSays: string | null; toSays: string | null; same: string | null; registration: string; type: string; callsign: string; departureAt: string; /** No time was chosen for the airline's flight. */ soon?: boolean; hhmm: string | null;
@@ -41,6 +41,8 @@ export interface FormFly {
   events: EventsView | null; served: Set<string>; badgesOf: (row: FlightRow) => RowBadge[];
   /** Only the airline's flights to and from this airport are listed: it was pressed on the page of the events. */
   eventAirport?: string | null;
+  /** The way that would be filled in, while the airline's list has no flight to take for it. Nothing of it is sent. */
+  way?: { from: string; to: string } | null;
   /** Which of the airline's flights can come first, by their events, and which do. None is hidden by it. */
   chips?: readonly (readonly [EventFilter, string])[]; eventFilter?: EventFilter | null;
 }
@@ -75,9 +77,9 @@ export interface FormBox {
   /** One line a row, in a narrow list. */
   short?: true;
   free?: keyof typeof checks; need?: true; loading?: true; disabled?: true; empty?: string;
-  failed?: { text: string; again: string; press: string };
+  failed?: { text: string; again: string; press: string; /** It opens the list of the flights. */ leaves?: true };
   /** When the flights were last read, and whether they are being read now. */
-  reading?: { at: string | null; runs: boolean };
+  reading?: { at: string | null; runs: boolean; /** From before, and not read since. */ kept?: true; /** Read now and to its end: it alone says that a flight is gone. */ whole?: true; from?: string | null; airline?: string | null };
   /** What was read stands here, and can be read again. */
   again?: { text?: string; link?: string; press: string; name: string };
 }
@@ -154,7 +156,7 @@ const flownSays = ({ times: n, last }: FlownRoute) => (n === 1 ? `flown once, ${
 
 function wayBox({ s, fly: f }: FormTold, unknown: boolean): FormBox {
   const { list: airlines, working } = airlineSays(f.identity), here = f.leaves, n = f.lists.view?.flights.length ?? 0;
-  const leave = f.at === 'noticesFirst' ? `${noticesCount(f.lists.view?.notices)} to read` : listRead(f) && here && n ? `${f.lists.view!.cut ? 'over ' : ''}${n} ${n === 1 ? 'flight' : 'flights'} from ${here}` : here ? `has you at ${here}` : undefined;
+  const leave = f.at === 'noticesFirst' ? `${noticesCount(f.lists.view?.notices)} to read` : f.lists.view?.kept ? undefined : listRead(f) && here && n ? `${f.lists.view!.cut ? 'over ' : ''}${n} ${n === 1 ? 'flight' : 'flights'} from ${here}` : here ? `has you at ${here}` : undefined;
   const none = (role: 'airline' | 'planner') => (f.accounts[role] ? undefined : 'not set up');
   const own: FormOption[] = airlines && !f.busy ? airlines.filter((a) => a.current || !f.openBooking).map((a) => ({ id: a.current ? 'airline' : `airline-${a.id}`, text: a.name, second: say('{airline}'), icon: icons.airline, note: a.current ? leave : undefined }))
     : [{ id: 'airline', text: airlineOf(f), second: say('{airline}'), icon: icons.airline, note: none('airline') ?? leave }];
@@ -181,7 +183,7 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
   const chips = f.chips ?? [], lead = chips.find(([id]) => id === f.eventFilter), leads = (r: FlightRow) => !!lead && matchesFilter(f.badgesOf(r), lead[0]);
   const view = f.lists.view, listed = rowsOf(f), soon = withinHour(listed, live.now(s));
   const rows = firstMatching([...soon.keys(), ...listed.filter((r) => !soon.has(r))], f.badgesOf, lead?.[0] ?? null), some = !!rows[0] && leads(rows[0]), first = asked ? [...rows.filter((r) => r.to === asked), ...rows.filter((r) => r.to !== asked)] : rows;
-  const at = { from: f.leaves }, goes = asked !== null && rows.some((r) => r.to === asked), none = lead && !some && !goes;
+  const at = { from: f.leaves }, goes = asked !== null && rows.some((r) => r.to === asked), none = lead && !some && !goes && !view?.kept;
   const titleOf = (r: FlightRow) => (none ? 'None fits, so all flights' : goes && r.to === asked ? `To ${asked}` : leads(r) ? lead![1] : soon.has(r) ? 'Within an hour' : r.today ? 'Today' : r.today === null ? 'Day not known' : 'Other days');
   const grouped = none || new Set(rows.map(titleOf)).size > 1;
   const options = first.map((r): FormOption => {
@@ -198,8 +200,9 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
   return {
     ...(ways.length > 0 && { first: { label: 'First', ways } }), id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
     value: f.row ? { id: flightKey(f.row), text: f.row.callsign ?? f.row.to } : undefined,
-    ...(listRead(f) && { explain: `The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}.${view?.cut ? ' The list is longer than wayPoint keeps.' : ''}` }),
-    empty: tellsNone(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading },
+    // From a kept list its time alone says what it is.
+    ...(listRead(f) && !view?.kept && { explain: `The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}.${view?.cut ? ' The list is longer than wayPoint keeps.' : ''}` }),
+    empty: tellsNone(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading, ...(view?.kept && { kept: true as const }), ...(f.at === 'ready' && !view?.kept && !view?.cut && { whole: true as const }), from: f.leaves, airline: listedBy(view, f.identity) ?? undefined },
     // That it reads is said under the boxes, with the way to its window.
     ...(!listRead(f) && !reading && may && !shown && { failed: { text: said, again: CHECK_AGAIN, press: 'fly.lists.read' } }),
   };
@@ -232,6 +235,13 @@ const noFleetOf = (f: FormFly): string => f.fleetRefused ?? comesAfter(f) ?? (at
 
 /** Why the aircraft are not sorted by what is in the sim. */
 const simUnread = { looking: 'wayPoint is still looking for the aircraft in your sim.', notFound: 'No aircraft was found in your sim.', cantTell: "wayPoint doesn't know which aircraft your sim has." } as const;
+/** The aircraft of a flight that the list there does not have: when they come, and what brings them. */
+function offListOf(s: Snapshot, f: FormFly): { text: string; again?: string; press: string; leaves?: true } {
+  const text = comesAfter(f) ?? (f.row?.from ? `They come once the flights from ${f.row.from} are read.` : 'They come with the flight.');
+  // After the pilot's own jumpseat the airline lists the flights from there, however often it is read.
+  const moved = ['done', 'alreadyThere'].includes(live.jumpseatAt(s) ?? '') && live.jumpseat(s)!.icao === f.leaves;
+  return flightsReadable(s, f) && !moved ? { text, again: CHECK_AGAIN, press: 'fly.lists.read' } : { text, ...(f.lists.view?.flights.length && { again: 'Choose another flight', leaves: true as const }), press: 'fly.lists.aircraft' };
+}
 function craftBox({ s, fly: f }: FormTold): FormBox {
   const base = { id: 'craft', label: 'Aircraft', wire: 'pre.craft', notes: 'pre.craft.note', placeholder: 'Choose', search: 'Registration or type' } as const, type = f.airline ? f.fleetEntry?.typeName : f.type;
   const value = f.registration ? { id: f.airframe && !f.byPlan ? `frame-${f.airframe.id}` : f.registration, text: f.registration, second: type || 'type not known' } : undefined;
@@ -244,10 +254,10 @@ function craftBox({ s, fly: f }: FormTold): FormBox {
     })));
     if (unread) options.sort((a, b) => Number(!!a.disabled) - Number(!!b.disabled) || Number(!!b.note) - Number(!!a.note) || a.text.localeCompare(b.text));
     const why = !options.length ? null : unread ?? (!groups.some((g) => g.title === FLEET.unknown) ? null : groups.length > 1 ? 'wayPoint could not match some types with your sim.' : 'Not known: wayPoint could not match the type with your sim.');
-    const read = f.fleet?.at === 'ready', refused = f.fleetRefused || (!read && f.row) ? noFleetOf(f) : null;
+    const read = f.fleet?.at === 'ready', off = f.offList ? offListOf(s, f) : null, refused = off ? off.text : f.fleetRefused || (!read && f.row) ? noFleetOf(f) : null;
     return {
       ...base, press: 'fly.pick.craft', value, options, explain: f.row ? [`The aircraft ${rowAirline(f.row, f.identity)} allows on ${f.row.callsign ?? 'this flight'}.`, why].filter(Boolean).join(' ') : 'They come with the flight.', empty: refused ?? (f.row ? 'The list holds no aircraft.' : 'Choose the flight first.'),
-      ...(f.fleetReads ? { loading: true as const } : refused !== null && readable(s, f) && { failed: { text: refused, again: CHECK_AGAIN, press: 'fly.lists.aircraft' } }),
+      ...(f.fleetReads ? { loading: true as const } : off ? off.again && { failed: { ...off, again: off.again } } : refused !== null && readable(s, f) && { failed: { text: refused, again: CHECK_AGAIN, press: 'fly.lists.aircraft' } }),
     };
   }
   if (f.byPlan) return { ...base, press: 'fly.pick.craft', value, options: [], disabled: true };
@@ -265,13 +275,17 @@ const waysOn = (box: FormBox) => box.first?.ways.filter((w) => w.on).map((w) => 
 /**
  * The airline's flights and aircraft while their list is open: the rows, their order and their words stay as they were when it opened, so that
  * none moves under the hand. One that went or was booked since can't be chosen; a new one comes when the list is opened again, or after the
- * pilot's own press that reads it again.
+ * pilot's own press that reads it again. A list read from another airport, or of another airline, is shown at once: none of the rows is in it.
  */
 export function keptOpen(before: FormBox | null, now: FormBox): FormBox {
   const airlines = now.id === 'flight' || (now.id === 'craft' && !now.free);
   if (!airlines || !before?.options.length || before.loading || before.failed || now.loading || now.failed || waysOn(before) !== waysOn(now)) return now;
-  const rows = new Map(now.options.map((o) => [o.id, o]));
-  return { ...now, explain: before.explain, first: before.first, options: before.options.map((o) => ({ ...o, disabled: o.disabled ?? (rows.has(o.id) ? rows.get(o.id)!.disabled : 'no longer listed') })) };
+  const rows = new Map(now.options.map((o) => [o.id, o])), { reading: was, again } = before, is = now.reading, other = (key: 'from' | 'airline') => !!was?.[key] && !!is?.[key] && was[key] !== is[key];
+  if (other('airline') || (other('from') && !is?.kept)) return now;
+  // A kept list, or one that was not read to its end, says of no flight that it is not there.
+  if (is?.kept) return { ...now, explain: before.explain, first: before.first, options: before.options, again, reading: was };
+  const gone = now.id === 'flight' && !is?.whole ? undefined : 'no longer listed';
+  return { ...now, explain: before.explain, first: before.first, options: before.options.map((o) => ({ ...o, disabled: o.disabled ?? (rows.has(o.id) ? rows.get(o.id)!.disabled : gone) })) };
 }
 
 /** The types of the planner, where the aircraft does not tell its own. */
@@ -470,11 +484,13 @@ const lineOf = (c: BeforeCase): FormLine => ({ key: c.id, text: [c.sentence.text
 
 /** Four letters that are no airport wayPoint knows, or that nobody looked up. */
 export const notFound = (code: string, none: boolean): StageSentence => ({ tone: 'caution', icon: 'needs-you', text: none ? `wayPoint knows no airport ${code}.` : `wayPoint could not look up ${code}.`, second: 'Type its four letters again, or choose it from a list.' });
+/** The pilot answers the airline first, and its flights come after that. */
+const UNREAD: readonly CaseId[] = ['signedOut', 'asks', 'notices'];
 export function formOf(told: FormTold): Form {
   const { s, fly: f, lost, asked, unknown, name } = told, off = wayOff(s, f.kind), net = f.online && netOff(s, f.kind), turn = switchOf(f), bad = turn?.tone === 'failed' || turn?.tone === 'caution';
   const needs = off ? { text: say(f.airline ? 'This flight needs {airline}, which is off.' : 'This flight needs {planner}, which is off.'), plugin: withRole(f.airline ? 'airline' : 'planner') }
     : net ? { text: say('This flight needs {network}, which is off.'), plugin: withRole('network') } : null;
-  const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), noneTo = !!asked && f.airline && !f.row && tellsNone(f) && flightsTo(f, asked).length === 0;
+  const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), noneTo = !!asked && asked !== f.way?.to && f.airline && !f.row && tellsNone(f) && flightsTo(f, asked).length === 0;
   // The list was read and is empty: there is nothing to pick, wherever to.
   const empty = f.airline && f.listed && !f.row && listRead(f) && f.lists.view!.flights.length === 0;
   // Where the pilot picks the flight alone nothing of it is chosen here, also while another case is in front: Dispatch is there.
@@ -482,7 +498,8 @@ export function formOf(told: FormTold): Form {
   const cases = casesOf(s, f, told.jumpseat, told.act).filter((c) => !needs || c.id === 'unsent' || c.id === 'stillConnected'), booked = cases.find((c) => c.found && c.holds), read = offers(cases, 'fly.lists.read'), [next] = cases.filter((c) => !c.line);
   const lead = !next || needs || (next.holds ? f.busy : noneTo || unknown || f.same || (empty && next.id === 'stillConnected')) ? null : next, none = noneTo || (empty && !lead), rest = cases.filter((c) => c !== lead && !(c.holds && f.busy)), alone = !!lead && (lead.holds || !!lead.bare || cases.some((c) => c.id === 'byHand'));
   const missing = off || alone ? (lead?.id === 'unknownWay' ? 'way' : null) : empty ? null : missingOf(f), first = !f.to && !alone;
-  const greets = first && !lead && !f.busy && !lost && !f.wrong && !needs && !none && !unknown && !bad && !f.same && (missing === null || missing === 'flight' || missing === 'to');
+  const goneSaid: StageSentence | null = f.gone && !empty ? { tone: 'caution', icon: 'needs-you', text: `${airlineOf(f)} no longer lists ${f.gone.callsign ?? 'your flight'}.`, second: 'Choose another flight.' } : null;
+  const greets = first && !goneSaid && !lead && !f.busy && !lost && !f.wrong && !needs && !none && !unknown && !bad && !f.same && (missing === null || missing === 'flight' || missing === 'to');
   const own = !wayOff(s, 'planned') && f.accounts.planner, noneFrom = `${airlineOf(f)} has no flight${f.leaves ? ` from ${f.leaves}` : ''}${noneTo ? ` to ${asked}` : ''}.`;
   // An airport of an event that was pressed goes with it.
   const event = !noneTo && f.eventAirport && f.eventAirport !== f.leaves ? f.eventAirport : null, ownRoute: FormLink = { press: 'fly.ownRoute', ...(event ? { text: say(`Fly to ${event} with {planner}`), args: { icao: event } } : { text: noneTo ? say('Fly it with {planner}') : 'Fly my own route' }) };
@@ -499,6 +516,7 @@ export function formOf(told: FormTold): Form {
     : unknown?.why === 'looking' ? { tone: 'working', icon: null, text: `Looking up ${unknown.code}` }
     : unknown?.why === 'short' ? plain('Type all four letters, or leave it empty.')
     : unknown ? notFound(unknown.code, unknown.why === 'none')
+      : goneSaid ? goneSaid
       // The line of the place stands under it. What became of a switch takes its room.
       : greets ? plain(greeting(name), turn && !turn.alone ? undefined : tip(s, flyLines[f.kind]))
         : f.same ? caution(say('From and To are the same airport. {planner} needs two.'))
@@ -518,9 +536,9 @@ export function formOf(told: FormTold): Form {
   if (greets && !asked) for (const b of boxes) delete b.need;
   const network = say('{network}'), ways = f.airline ? [...new Set(ordered(f.lists.view?.flights ?? []).map((r) => r.to))] : [...new Set((live.offerFlown(s) ?? []).filter((r) => r.from === f.from).map((r) => r.to))];
   const waits = unknown?.why === 'looking' || unknown?.why === 'short', ready = !missing && !needs && !none && !unknown && !f.disabled && (!f.airline || !f.listed || f.from.length === 4);
-  const route = lead?.route ?? booked?.route ?? { from: f.from || null, to: f.to || null }, far = jumpseatStep(s, f, told.act), steps = far && (lead?.id === 'jumpseat' || (far.look === 'done' && f.at === 'reading')) ? far : null;
+  const route = lead?.route ?? booked?.route ?? { from: f.from || null, to: f.to || (lead && UNREAD.includes(lead.id) && f.way?.to) || null }, far = jumpseatStep(s, f, told.act), steps = far && (lead?.id === 'jumpseat' || (far.look === 'done' && f.at === 'reading')) ? far : null;
   // The way to another airport is there also where wayPoint can't tell where the aircraft stands.
-  const row = f.airline && !needs && !lead?.holds ? jumpseatRow(s, f, told.jumpseat.opened) : null, away: FormLine[] = row?.opener && !row.offer && !row.field ? [{ key: 'jumpseat-other', text: row.landed ? `You landed last at ${row.landed}.` : '', links: [{ press: 'fly.jumpseat.other', text: 'Jumpseat to another airport' }] }] : [];
+  const row = f.airline && !needs && !lead?.holds ? jumpseatRow(s, f, told.jumpseat.opened) : null, away: FormLine[] = row?.opener && !row.offer && !row.field ? [{ key: 'jumpseat-other', text: [row.landed && !f.lists.view?.kept && f.leaves && f.from !== f.leaves && `${airlineOf(f)} has you at ${f.leaves}.`, row.landed && `You landed last at ${row.landed}.`].filter(Boolean).join(' '), links: [{ press: 'fly.jumpseat.other', text: 'Jumpseat to another airport' }] }] : [];
   const shows = !!lead?.links.some((l) => l.press === 'fly.lists.show');
   return {
     first, ...route, title: lead?.title ? lead.title : route.from && route.to ? `${route.from} to ${route.to}` : route.to ? `to ${route.to}` : route.from, case: lead && { id: lead.id, ...(lead.wire && { wire: lead.wire }), press: f.busy ? null : lead.press, ...(lead.found && { found: { ...lead.found, links: f.busy ? [] : lead.links } }) }, steps, greets, typed: told.typed, sentence, boxes, missing,
@@ -533,8 +551,8 @@ export function formOf(told: FormTold): Form {
     way: lead?.holds || (lead?.id === 'unsent' && lead.press) || f.busy ? null : needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: needs.plugin } } : none && own ? ownRoute : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: other[0] } } : null,
     more: leads && turn!.window && !f.busy ? [window] : lead && !f.busy && !lead.found ? lead.links : [],
     set: alone || off ? null : setOf(f), nothingSet: f.kind === 'free' && !alone ? 'Nothing is booked, planned or filed.' : null,
-    ideas: first && !off && !f.busy && f.from && ways.length ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,
+    ideas: first && !off && !f.busy && f.from && ways.length && !(f.airline && f.leaves && f.leaves !== f.from) ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,
     // What is said stays while a Dispatch runs, but nothing of it can be pressed: all it sends would come beside the start.
-    lines: [...apart, ...(alone || off || empty ? [] : withLine(s, f)), ...(empty && lead && !lead.holds ? [{ key: 'none', text: noneFrom, links: own ? [ownRoute] : [] }] : []), ...rest.map(lineOf), ...(off || booked || lead?.id === 'unknownWay' ? [] : linesOf(told, lead, boxed, read).filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
+    lines: [...apart, ...(alone || off || empty ? [] : withLine(s, f)), ...(empty && lead && !lead.holds ? [{ key: 'none', text: noneFrom, links: own ? [ownRoute] : [] }] : []), ...(goneSaid && lead && boxed ? [{ key: 'gone', text: [goneSaid.text, goneSaid.second].join(' '), tone: 'caution' as const, links: [] }] : []), ...rest.map(lineOf), ...(off || booked || lead?.id === 'unknownWay' ? [] : linesOf(told, lead, boxed, read).filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
   };
 }

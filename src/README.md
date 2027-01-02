@@ -192,7 +192,7 @@ The program opens its window at start. The tray icon "wayPoint" has **Open** (al
 
 `--bind` and `--port` can also be set in `appsettings.json` beside the program.
 
-Exit codes: 2 for a bad option or fixture, 3 when the port is in use.
+Exit codes: 2 for a bad option or fixture, 3 when the port is in use or Windows keeps it back. Another port is for a trial: the sim's tablet and toolbar know 9317 alone.
 
 ## The window
 
@@ -298,7 +298,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 2. The replay runs from the start of the program, not from Dispatch, and the engines start 120 s into it. At speed 5 the first run uses up those 24 s. A flight that starts by itself records in the background and the first run stays on the page. Dispatch needs a parked aircraft, so finish the first run once, press **Exit** in the tray, run the same command again, then type and press **Dispatch**. If the replay had already moved by then, the restart asks **Resume flight** or **End as incomplete**: press the second.
 3. Type four letters into **From** (made-up codes such as `XEXA` will do), **To** if you like, and press **Dispatch**. If you miss the engine start, the flight records by itself; restart the program to try again.
 4. Prepare shows what you typed. The flight then runs itself to On stand, about 10 minutes at this speed.
-5. On stand, **Open debrief**, then **Done**. Fly lists the flight under Recent flights; its row opens the debrief again. **Fly on from here** beside it does the same and opens Fly with the cursor in **To**, for the next leg: From is where the aircraft stands. Nothing is booked, planned or filed before you press Dispatch.
+5. On stand, **Open debrief**, then **Done**. Fly lists the flight under Recent flights; its row opens the debrief again. **Fly on from here** beside it does the same and opens Fly for the next leg: From is where the aircraft stands, and the way back is filled in where it is known, from the airline's list for a flight of the airline. Else the cursor is in **To**. What you change stays. Nothing is booked, planned or filed before you press Dispatch.
 
 The fake source is connected from its first moment, so the ask to start the sim does not show with it. It comes only with the real sim: when MSFS was seen running for the flight and then went before the link was up, or when wayPoint does not start MSFS.
 
@@ -966,6 +966,7 @@ A network plugin may have `outside.http`, `page.window`, `secret` and actions on
 - Logs: `logs\waypoint.log` beside each database.
 - What was remembered of the aircraft: `aircraft.json` beside `pin.dat` (in `replay` for the fake source).
 - The window's place: `window.json` beside `settings.json`. Its browser profile: the folder `app-profile` there.
+- A value of `settings.json` that can't be read loses only itself, and the file as it was is kept as `settings.unreadable.json`. A switch for booking, filing, sending, connecting, starting or closing that can't be read is off.
 - The PIN: `pin.dat` beside `settings.json`. It is protected for your Windows account and holds a salted hash, never the PIN.
 - Your own wallpapers: the folder `wallpapers` in the data folder, two files per picture.
 - Your own aircraft profiles: the folder `profiles` in the data folder. **Reset settings** leaves the files and switches them off; **Erase everything** removes them. "Save a copy" holds them, but nothing behind a link there; a backup of the flights does not.

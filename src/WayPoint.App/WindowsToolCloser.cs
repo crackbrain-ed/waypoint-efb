@@ -117,7 +117,7 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
         try
         {
             using var process = Process.GetProcessById(id);
-            var (windows, asking) = ToolProcess.Windows(process, _calls.ProcessOf);
+            var (windows, asking, _) = ToolProcess.Windows(process, _calls.ProcessOf);
             return windows.Count > 0 && !asking;
         }
         catch (ArgumentException) { return null; }
@@ -141,7 +141,7 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
         // Looked at again on the very process: it may have been started anew, with or without rights, since the countdown.
         var administrator = _calls.NeedsRights(handle) == true;
         // Listed once: a question that appears later is never touched.
-        var (windows, asking) = ToolProcess.Windows(process, _calls.ProcessOf);
+        var (windows, asking, _) = ToolProcess.Windows(process, _calls.ProcessOf);
         LeftOpen? why = asking ? LeftOpen.Asking : windows.Count == 0 ? LeftOpen.NoWindow : null;
         if (why is null)
         {
