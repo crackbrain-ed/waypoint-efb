@@ -14,6 +14,9 @@ test('of several flights the one with the same type comes first, then the next t
   assert.equal(match(list([row('XAMPLE1', '10:05', { types: ['XJET'] }), row('XAMPLE2', '12:00'), row('XAMPLE3', '11:00', { types: ['Example Twinjet XTWN-200'] }), row('XAMPLE4', '08:00')])), 'XAMPLE3');
   assert.equal(match(list([row('XAMPLE4', '08:00'), row('XAMPLE2', '12:00')])), 'XAMPLE2');
   assert.equal(match(list([row('XAMPLE5', '10:30', { today: false }), row('XAMPLE2', '12:00')])), 'XAMPLE2', 'another day');
+  assert.equal(match(list([row('XAMPLE5', '10:30', { today: false }), row('XAMPLE2', '12:00', { types: ['XJET'] })])), 'XAMPLE2', 'today goes before the same type');
+  assert.equal(match(list([row('XAMPLE6', '10:30', { today: null }), row('XAMPLE2', '12:00', { types: ['XJET'] })])), 'XAMPLE2', 'a day that is not known comes after today');
+  assert.equal(match(list([row('XAMPLE5', '10:30', { today: false })])), 'otherDay');
   assert.equal(match(list([row('XAMPLE1', '10:05', { types: ['XJET'] })])), 'XAMPLE1');
 });
 

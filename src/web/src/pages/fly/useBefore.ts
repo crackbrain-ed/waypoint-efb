@@ -79,11 +79,11 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   if (typed !== kept) setKept(typed);
   const newest = useRef({ fly, typed });
   newest.current = { fly, typed };
-  const asked = !typed.text ? fly.wayTo : typed.at === 'known' ? typed.text : null;
+  const asked = !typed.text ? fly.way?.to ?? null : typed.at === 'known' ? typed.text : null;
   // Only a free flight could start without an airport, so only there the first letters hold Dispatch back.
   const unknown: FormTold['unknown'] = !typed.text || typed.at === 'known' || (typed.at === 'short' && fly.kind !== 'free') ? null : { code: typed.text, why: typed.at };
   const looking = useSyncExternalStore(actions.subscribe, () => actions.running().some((r) => r.id === 'fly.sessions'));
-  const form: Form = formOf({ s: told, fly, lost, name, asked, typed: typed.text || (fly.wayTo ?? ''), unknown, place: names, far, jumpseat, act: activities['act.jumpseat'] });
+  const form: Form = formOf({ s: told, fly, lost, name, asked, typed: typed.text || (fly.way?.to ?? ''), unknown, place: names, far, jumpseat, act: activities['act.jumpseat'] });
 
   // One press of the question at a time: a second beside it would be about what was found before.
   const its = form.case?.found, asking = useSyncExternalStore(actions.subscribe, () => actions.running().find((r) => r.id === 'fly.airline.open' || (r.id.startsWith('found.') && r.id !== 'found.back'))?.id ?? null);

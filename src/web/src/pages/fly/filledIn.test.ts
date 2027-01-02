@@ -157,6 +157,34 @@ test('risk 7: an aircraft the airline does not offer for that flight is not fill
   }
 });
 
+test('risk 4: without a flight to take the way stands there with the reason, and none is said to be missing', async () => {
+  const [first, ...rest] = airlineLists().flights, limit = { at: 'limited', limit: 'Ask again at 10:05Z.', limitSeconds: 600 };
+  for (const [what, lists, says] of [
+    ['limit, no list', { ...unread, ...limit }, /Ask again at 10:05Z/], ['no answer, no list', { ...unread, at: 'noAnswer' }, /vAMSYS didn't answer/],
+    ['limit, older flights', { ...limit, flights: rest }, /Ask again at 10:05Z/], ['no answer, older flights', { at: 'noAnswer', flights: rest }, /vAMSYS didn't answer/],
+    ['another day', { flights: [{ ...first, today: false }, ...rest] }, /./],
+  ] as [string, Partial<AirlineLists>, RegExp][]) {
+    const b = await openBefore(back({ fleet: null, ...lists })), field = b.page.all<HTMLInputElement>('[data-press="fly.pick.where"]')[0];
+    assert.match(stage(b), field ? /XEXA to/ : /XEXA to XEXB/, what);
+    if (field) assert.deepEqual([field.value, b.value(FLIGHT)], ['XEXB', 'Choose'], what);
+    assert.match(stage(b), says, what);
+    assert.doesNotMatch(stage(b), /has no flight/, what);
+    b.end();
+  }
+});
+
+test('another airline takes its own flight for the way, or none, and never one of the airline before', async () => {
+  const view = back(), b = await openBefore(view), [first, ...rest] = airlineLists().flights, other = { name: 'Example Two', from: 'select', choices: 2 } as const;
+  assert.equal(b.value(FLIGHT), 'XAMPLE1');
+  await tells(b, view, 'v2', { lists: airlineLists({ airline: other, fleet: null, flights: [{ ...first, callsign: 'XOTHER1' }, ...rest] }) });
+  assert.equal(b.value(FLIGHT), 'XOTHER1');
+  await tells(b, view, 'v3', { lists: airlineLists({ fleet: null, flights: rest }), suggestion: none });
+  assert.equal(b.value(FLIGHT), 'Choose');
+  await press(b);
+  assert.deepEqual(b.starts(), []);
+  b.end();
+});
+
 const CRAFTS = '/api/airline/aircraft', loads = (b: Open) => b.asked().filter((u) => u === CRAFTS).length;
 /** The list each opening of Fly asks for is answered, as the core does: with the list it holds while that is young. */
 async function read(b: Open, view: BeforeView) { for (const x of b.sent.filter((s) => s.url === '/api/airline/read')) await x.answer(structuredClone(view.lists)); await tick(); }
@@ -204,9 +232,11 @@ test('risk 1: nothing is read for a kept list, a booking, no suggestion, or whil
     ['booking', back({ fleet: null }, 'vamsysVatsim', { ...way, kind: 'booking', bookings: 'one' })], ['no suggestion', back({ fleet: null }, 'vamsysVatsim', none)], ['signed out', signedOut],
     ...(['signedOut', 'noAnswer', 'siteDown', 'limited', 'noticesFirst', 'robotCheck', 'reading'] as const).map((at): [string, BeforeView] => [at, asks({ at })]),
   ];
-  for (const [what, view] of cases) {
+  const told = (more: Partial<BeforeView['snapshot']>) => { const view = asks({}); Object.assign(view.snapshot, more); return view; }, jump = (at: 'working' | 'done' | 'alreadyThere') => told({ jumpseat: { at, icao: 'XEXA' } });
+  cases.push(['a limit on a list that was read', asks({ limit: 'Ask again at 10:05Z.', limitSeconds: 600 } as Partial<AirlineLists>)], ['a jumpseat under way', jump('working')], ['still checking', told({ sessions: { ...asks({}).snapshot.sessions, vamsys: 'checking' } })]);
+  for (const [what, view, times = 0] of [...cases, ['a jumpseat that is over', jump('done'), 1], ['already there', jump('alreadyThere'), 1]] as [string, BeforeView, number?][]) {
     const b = await inFront(view);
-    assert.equal(loads(b), 0, what);
+    assert.equal(loads(b), times, what);
     b.end();
   }
 });

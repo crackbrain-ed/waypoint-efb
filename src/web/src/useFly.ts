@@ -151,8 +151,9 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const rowFrom = row ? row.from ?? fleet?.from ?? null : null;
   const airport = airline ? snapshot.airlineAirport ?? null : null;
   const from = airline ? (openBooking ? row?.from ?? leaves : row ? rowFrom ?? listFrom : listed ? listFrom ?? suggested?.from ?? airport?.icao : null) ?? '' : plan ? plan.from : typing.from ? typing.from.code ?? '' : route.from ?? offered?.icao ?? '';
-  /** Where the flight would go, while the airline's list is not there to take it from. */
-  const wayTo = wanted && match?.at === 'unread' && from === wanted.from && (lists.view?.kept || !lists.view?.flights.length) ? wanted.to : null;
+  /** The way that would be filled in, while the airline's list has no flight to take for it. */
+  const noFlight = airline && (cantList || match?.at === 'unread' || match?.at === 'otherDay');
+  const way = wanted && noFlight && !openBooking && (cantList ? listFrom ?? wanted.from : from) === wanted.from ? { from: wanted.from, to: wanted.to } : null;
   const to = airline ? row?.to ?? '' : plan ? plan.to : typing.to ? typing.to.code ?? '' : route.to;
   const registration = airline ? fleetEntry?.registration ?? '' : kind === 'free' ? '' : byPlan ? planRegistration : fields.registration;
   const type = byPlan ? planType : typedType;
@@ -396,7 +397,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   // The aircraft of the flight that was filled in come without a press, as they do once a flight is chosen: once for each flight, from a
   // list that was read, and only while the airline's site asks nothing of the pilot.
   const free = lists.answered && at === 'ready' && !lists.view?.kept && !lists.view?.limit && !waits.flights && !airlineOut && snapshot.sessions?.vamsys !== 'checking'
-    && (!snapshot.jumpseat || snapshot.jumpseat.at === 'done') && !lost && !busy;
+    && (!snapshot.jumpseat || ['done', 'alreadyThere'].includes(snapshot.jumpseat.at)) && !lost && !busy;
   const due = match?.row && free && !openBooking && !fleet && !asking ? JSON.stringify([match.row.to, match.row.callsign, match.row.departs]) : null, came = useRef(new Set<string>());
   useEffect(() => {
     if (!due) return;
@@ -436,7 +437,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
         else setRefusal(e.message);
       });
     },
-    setAirline, setPlanned, setTyped, typeFrom, typeTo, standsAgain, swap, usePlan, pickScenario, pickAirline, dropAirline, pickFlown, openAircraft, openCraft, hold, wayTo,
+    setAirline, setPlanned, setTyped, typeFrom, typeTo, standsAgain, swap, usePlan, pickScenario, pickAirline, dropAirline, pickFlown, openAircraft, openCraft, hold, way,
     events, eventFilter, setEventFilter, eventAirport, setEventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
     eventsFailed: reading.failed, eventsRetrying: reading.retrying, eventsAgain: reading.again, eventsRefused: reading.refused, networkReading: reading.networkReading, readNetworkEvents: reading.readNetwork, openEvents, pressEvents, pickEventAirport, vamsysIn, reads, airlineSaved,
     eventsOn: onNow(events, served), flyToEvent, unread, served, badgesOf, chips, flights,

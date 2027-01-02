@@ -13,20 +13,21 @@ export const wantedOf = (s: Suggestion | undefined): Wanted | null =>
 /** A part of the draft is another object from the first thing that was put into it, or taken out again. */
 export const blank = (draft: StartDraft): boolean => (['airline', 'planned', 'free'] as const).every((part) => draft[part] === emptyDraft[part]);
 
-/** unread: nobody knows whether the airline flies it. gone: the flight that was filled in is no longer listed. */
-export type Match = { at: 'picked'; row: FlightRow } | { at: 'notListed' | 'gone' | 'unread'; row: null };
+/** unread: nobody knows whether the airline flies it. otherDay: it does, but not today. gone: the flight that was filled in is no longer listed. */
+export type Match = { at: 'picked'; row: FlightRow } | { at: 'notListed' | 'otherDay' | 'gone' | 'unread'; row: null };
 
 const isType = (row: FlightRow, type: string | null) => !!type && row.types.some((t) => t.toUpperCase().split(/[^A-Z0-9]+/).includes(type));
 const LATER = Number.MAX_SAFE_INTEGER;
-const ahead = (row: FlightRow, now: string) => { const at = row.today === false || !row.scheduledAt ? NaN : Date.parse(row.scheduledAt); return at > Date.parse(now) ? at : LATER; };
+const ahead = (row: FlightRow, now: string) => { const at = row.scheduledAt ? Date.parse(row.scheduledAt) : NaN; return at > Date.parse(now) ? at : LATER; };
 
-/** The airline's flight for the route: with the same type of aircraft first, then the next to leave. `held`: the one filled in before. It stays, and no other takes its place. */
+/** The airline's flight for the route, never one of another day: those known to fly today, with the same type of aircraft first, then the next to leave. `held`: the one filled in before. It stays, and no other takes its place. */
 export function matchOf(want: Wanted, view: AirlineLists | null, now: string, held: Key | null): Match {
   if (!view || view.open || view.from !== want.from) return { at: 'unread', row: null };
   const rows = ordered(view.flights).filter((r) => r.to === want.to && (r.from ?? view.from) === want.from);
   if (held) { const row = rows.find((r) => sameRow(r, held)); return row ? { at: 'picked', row } : { at: 'gone', row: null }; }
   if (!view.kept && view.at !== 'ready') return { at: 'unread', row: null };
-  const [row] = rows.sort((a, b) => Number(isType(b, want.aircraftType)) - Number(isType(a, want.aircraftType)) || ahead(a, now) - ahead(b, now));
+  const [row] = rows.filter((r) => r.today !== false).sort((a, b) => Number(b.today === true) - Number(a.today === true) || Number(isType(b, want.aircraftType)) - Number(isType(a, want.aircraftType)) || ahead(a, now) - ahead(b, now));
+  if (!row && rows.length) return { at: 'otherDay', row: null };
   return row ? { at: 'picked', row } : { at: view.kept || view.cut ? 'unread' : 'notListed', row: null };
 }
 
