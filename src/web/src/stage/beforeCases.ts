@@ -62,7 +62,7 @@ const HAS_WINDOW: readonly (JumpseatAt | undefined)[] = ['working', 'signedOut',
 /** Reading the airline again can bring something: the pilot has nothing to do first, and the core would not refuse it. */
 export const readable = (s: Snapshot, f: FormFly): boolean => !signedOutOf(f) && !asksOf(f) && !noticesOf(f) && f.at !== 'notInUse' && !atLimit(f) && !HAS_WINDOW.includes(live.jumpseatAt(s));
 /** The same for the flights, which also keep some of the turns for a booking. One reading under way serves. */
-export const flightsReadable = (s: Snapshot, f: FormFly): boolean => readable(s, f) && !f.waits.flights && f.at !== 'reading';
+export const flightsReadable = (s: Snapshot, f: FormFly): boolean => readable(s, f) && !f.waits.flights && f.at !== 'reading' && !f.waiting;
 /** One of the cases has this press, so nothing else offers it. */
 export const offers = (cases: readonly (BeforeCase | null)[], press: string): boolean => cases.some((c) => !!c && [c.press, ...c.links].some((l) => l?.press === press));
 // Opening the airline's site has none: beside the large field for where to a tablet has no room for it.
