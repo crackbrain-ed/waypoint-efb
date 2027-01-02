@@ -366,7 +366,7 @@ test('versions that can\'t be compared are told at once in the row "Version", al
   assert.deepEqual(plain({ ...said, unmatched: undefined }), ['2.3.0', undefined]);
   assert.deepEqual(plain(said, { s: load('cruise') }), ['2.3.0', undefined]);
   // At the stand nothing is said yet; once the flight is put away, all of it again.
-  const at = (closed: boolean) => { const s = load('on-stand'); s.flight!.closed = closed; return { s }; };
+  const at = (closed: boolean) => { const s = load('on-stand'); s.flight!.closed = s.flight!.allOver = closed; return { s }; };
   assert.deepEqual([plain(said, at(false)), plain(said, at(true))], [['2.3.0', undefined], ['2.3.0', APART]]);
   assert.deepEqual([plain(newer, at(false)), plain(newer, at(true))], [['1.0', undefined], ['1.0', OUT]]);
 });

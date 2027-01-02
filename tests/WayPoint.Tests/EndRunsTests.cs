@@ -370,7 +370,7 @@ public sealed class EndRunsTests : EndRunsSetUp
     [
         "ClientHandling.cs Ready", "FlightSession.Airline.cs JudgeOnStand", "FlightSession.Client.cs ToDisconnect",
         "FlightSession.EndKept.cs EndLeft", "FlightSession.EndKept.cs KeepApps", "FlightSession.EndKept.cs KeepOnStand", "FlightSession.EndKept.cs KeepRuns", "FlightSession.EndKept.cs LeaveStand", "FlightSession.EndKept.cs SeeClientOff", "FlightSession.EndKept.cs StampStand",
-        "FlightSession.EndRuns.cs EndRuns", "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished",
+        "FlightSession.EndOver.cs IsOver", "FlightSession.EndOver.cs SeeOver", "FlightSession.EndRuns.cs EndRuns", "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished",
         "FlightSession.EndRuns.cs OnStand", "FlightSession.EndRuns.cs ReportSettled", "FlightSession.Network.cs JudgeDisconnect", "FlightSession.Network.cs NetworkRequest",
         "FlightSession.ParkedDisconnect.cs HasEnded", "FlightSession.ParkedDisconnect.cs SayDisconnect", "FlightSession.Plan.cs Answer", "FlightSession.Report.cs OpenReport",
         "FlightSession.Report.cs SeeReport", "FlightSession.Tracker.cs Facts", "FlightSession.Tracker.cs MarkTracked", "FlightSession.cs HoldsOpen", "FlightSession.cs Sampled", "FlightSession.cs View", "OpenAsks.cs ForPilot", "OpenAsks.cs OfFlight",

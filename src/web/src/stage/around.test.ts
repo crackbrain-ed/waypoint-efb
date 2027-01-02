@@ -116,7 +116,7 @@ test('P1-R1: the line about the apps never stands beside or behind one about a n
     for (const update of [newer, installing, ready, notThrough, byHand]) assert.deepEqual(ids({ ...appsOut(2), ...update }, { ...flown, place, tablet: true }), ['apps']);
   }
   // Both wait for the end of a flight, and one that was put away holds neither back.
-  const over = load('on-stand').flight!, at = (closed: boolean, out: Partial<Snapshot>, more = {}) => ids({ ...out, flight: { ...over, closed } }, { ...flown, ...more });
+  const over = { ...load('on-stand').flight!, allOver: false }, at = (closed: boolean, out: Partial<Snapshot>, more = {}) => ids({ ...out, flight: { ...over, closed } }, { ...flown, ...more });
   for (const out of [appsOut(1), newer]) assert.deepEqual([at(false, out), at(true, out)], [[], ids(out, flown)]);
   assert.deepEqual([at(false, newer, { page: 'logbook' }), at(true, newer, { page: 'logbook' })], [[], ['update']]);
   // "Later" was pressed: that line is gone, so this one may come.

@@ -26,7 +26,7 @@ export interface WaypointTold {
 const PRESS_DONE = 'Press Done on Fly first.';
 
 /** Why an update and a reset wait for a flight; null: they need not. */
-export const updateWaits = (s: Snapshot): string | null => (!flightOpen(s) ? null : doneIsThere(s) ? PRESS_DONE : finishing(s) ? 'It can wait until wayPoint has finished your flight.' : 'It can wait until after the flight.');
+export const updateWaits = (s: Snapshot): string | null => (!flightOpen(s) ? null : finishing(s) ? 'It can wait until wayPoint has finished your flight.' : doneIsThere(s) ? PRESS_DONE : 'It can wait until after the flight.');
 
 /** During a flight an update waits: the row tells of it and has no press that puts it in. */
 function versionRow({ s, where, early }: WaypointTold): SettingRow {
