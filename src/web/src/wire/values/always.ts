@@ -75,6 +75,7 @@ export const always = {
   'gate.kept': { shows: 'That MSFS closed at the gate and the flight is kept', reads: ['live.atGate', 'live.interruption', 'live.startingSim'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'trk.count': { shows: "The countdown to a press in the tracker's window", reads: ['live.trackerCountdown'], shape: ['viewModel.countdownBanner'], missing: 'hide', pace: 'snap' },
   'app.notice': { shows: 'A changed or failed app', reads: ['live.appNotices'], shape: ['viewModel.appBanner'], missing: 'hide', pace: 'step' },
+  'set.leftOff': { shows: 'What a damaged settings file has left off', reads: ['live.leftOff'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'backup.notice': { shows: 'A failed or damaged backup', reads: ['live.backupNotice'], shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },
   'update.line': { shows: 'A newer version', reads: ['live.update'], shape: ['update.updateLine'], missing: 'hide', pace: 'step' },
   'apps.line': { shows: 'The apps of the chosen flow with a newer version', reads: ['live.appUpdates'], page: 'the flow chosen on Fly', shape: ['stage/around.ts'], missing: 'hide', pace: 'step' },

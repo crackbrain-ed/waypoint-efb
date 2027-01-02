@@ -17,7 +17,8 @@ const files = Object.values(import.meta.glob<{ default: SettingsGroup }>('./grou
 export const groups: readonly (readonly SettingsGroup[])[] = LIST.map((ids) => ids.map((id) => files.find((f) => f.id === id)!));
 
 /** The section somebody is led to for a plugin: its account where it has one, else its row in Plugins. Until the plugins are read it is the one that is likely. */
-export const sectionFor = ({ plugin, switched }: OpenOnArrival, plugins: readonly Plugin[] | undefined): 'accounts' | 'plugins' => {
+export const sectionFor = ({ section, plugin, switched }: OpenOnArrival, plugins: readonly Plugin[] | undefined): GroupId => {
+  if (section) return section as GroupId;
   const at = plugins?.find((p) => p.id === plugin);
   return !switched && (plugins === undefined || (at && hasAccount(at))) ? 'accounts' : 'plugins';
 };

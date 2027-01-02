@@ -8,7 +8,7 @@ import { openLogbook, settle } from '../../testing/logbook.ts';
 import { historyAt, twenty } from '../../testing/logbookViews.ts';
 import { unsaved } from '../../testing/missingViews.ts';
 import { load } from '../../testing/snapshots.ts';
-import { changed, closing, crashed, damaged, newer, noBackup, openStanding, standing, start, working } from '../../testing/standing.ts';
+import { changed, closing, crashed, damaged, leftOff, newer, noBackup, openStanding, standing, start, working } from '../../testing/standing.ts';
 
 after(close);
 const texts = (all: HTMLElement[]) => all.map((e) => e.textContent!);
@@ -50,6 +50,16 @@ test('Take over here asks the core, and what it refuses stands in the line', asy
   assert.equal(sent[0].url, '/api/hand');
   await sent[0].answer({ error: { code: 'hand-busy', message: 'The other wayPoint is pressing, sending or in an emergency. Take over when that is over.' } }, 409);
   assert.match(find('.wl-banner').textContent!, /Take over when that is over\./);
+  end();
+});
+
+test('Close at the line about a damaged file is sent once, and a refusal stands in the line, which stays', async () => {
+  const { find, press, sent, end } = await openStanding({ told: start(leftOff) }), says = 'wayPoint can\'t save your setup: it can\'t keep your damaged settings file. Nothing was changed. Check for a full disk or a write-protected file, then try again.';
+  await press('set.leftOff.close');
+  assert.deepEqual(sent.map((s) => [s.url, s.body]), [['/api/setup/left-off/seen', null]]);
+  await sent[0].answer({ error: { code: 'settings-unavailable', message: says } }, 503);
+  assert.ok(find('.wl-banner').textContent!.includes(says));
+  assert.ok(find('[data-press="set.leftOff.close"]'));
   end();
 });
 

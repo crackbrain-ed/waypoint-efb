@@ -13,7 +13,7 @@ internal static class TabletRoutes
 {
     private const string OnThePc = "The app in the sim's tablet is added and removed on the PC.";
 
-    public static void Map(WebApplication app, TabletService tablet)
+    public static void Map(WebApplication app, TabletService tablet, Func<string> notSaved)
     {
         IResult Answer(TabletAnswer answer) => answer switch
         {
@@ -22,7 +22,7 @@ internal static class TabletRoutes
             TabletAnswer.DialogOpen => WebServer.Refused(409, "dialog-open", "The folder window is already open on the PC."),
             TabletAnswer.NoDialog => WebServer.Refused(503, "no-dialog", "wayPoint can't open the folder window."),
             TabletAnswer.NotCommunity => WebServer.Refused(400, "not-community", "Choose the folder that is named Community, not a link to it. Nothing was changed."),
-            _ => WebServer.Refused(503, "settings-unavailable", Words.SetupNotSaved),
+            _ => WebServer.Refused(503, "settings-unavailable", notSaved()),
         };
         WebServer.PcOnlyRoute(app.MapGet("/api/tablet", () => Answer(TabletAnswer.Ok)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/tablet/add", async () => Answer(await tablet.PressAsync(true))), OnThePc);
