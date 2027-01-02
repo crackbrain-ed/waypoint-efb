@@ -4,8 +4,7 @@ using WayPoint.Core.Plugins.Contracts;
 namespace WayPoint.Core.Setup;
 
 /// <param name="Name">As Settings or Flows calls it, with its plugin where the name alone doesn't say whose it is.</param>
-/// <param name="Section">The section of Settings it stands in, or "flows".</param>
-/// <param name="Row">In Flows: which switch. Of a plugin's setting it is what it is used for.</param>
+/// <param name="Section">The section of Settings it stands in, or "flows": then Row is which switch, of a plugin's setting what it is used for.</param>
 public sealed record LeftOffView(string Name, string Section,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Plugin = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Row = null);

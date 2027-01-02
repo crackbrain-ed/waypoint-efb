@@ -46,7 +46,6 @@ public sealed record SetupSettings(
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.
     // PluginsOff: the plugins the pilot switched off, by id, and never a program's: that has its tick. One that is not in it is on.
     // CallMe: what wayPoint calls the pilot, by the rules of PilotName. Personal: only SetupService reads it.
-    // LeftOff: what a damaged file has left off and the pilot has not answered yet, by the keys of the class of that name.
     // SimTabletPc: the PC both belong to, not its name. On another PC neither counts: read them through SetupService.
 
     /// <summary>Goes up with each change <see cref="WithDefaults"/> makes once.</summary>
