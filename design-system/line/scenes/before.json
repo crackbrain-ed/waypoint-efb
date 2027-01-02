@@ -207,9 +207,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -230,10 +232,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -678,9 +677,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -701,10 +702,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -1149,9 +1147,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -1172,10 +1172,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -1626,9 +1623,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -1649,10 +1648,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -2060,9 +2056,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -2077,10 +2075,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -2525,9 +2520,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -2548,10 +2545,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -3034,9 +3028,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -3057,10 +3053,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -3538,7 +3531,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -3547,25 +3539,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -4063,9 +4053,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -4080,10 +4072,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -5113,9 +5102,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -5130,10 +5121,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -5846,9 +5834,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -5863,10 +5853,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -6312,9 +6299,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -6329,10 +6318,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -9098,9 +9084,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -9121,10 +9109,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -9594,9 +9579,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -9617,10 +9604,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -11067,7 +11051,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -11076,25 +11059,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -11566,9 +11547,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -11583,10 +11566,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -11966,9 +11946,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -11983,10 +11965,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -12366,9 +12345,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -12383,10 +12364,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -12766,9 +12744,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -12783,10 +12763,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -13156,9 +13133,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -13173,10 +13152,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -13538,9 +13514,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -13555,10 +13533,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -13940,9 +13915,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -13957,10 +13934,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -14328,9 +14302,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -14345,10 +14321,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -14639,9 +14612,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -14656,10 +14631,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -15011,9 +14983,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -15034,10 +15008,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -15487,9 +15458,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -15510,10 +15483,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -15921,9 +15891,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -15944,10 +15916,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "craft",
@@ -16330,9 +16299,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -16347,10 +16318,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -16715,9 +16683,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -16738,10 +16708,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -17199,9 +17166,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -17216,10 +17185,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -17647,9 +17613,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -17670,10 +17638,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -18143,9 +18108,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -18166,10 +18133,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -18638,9 +18602,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -18655,10 +18621,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -19076,9 +19039,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -19093,10 +19058,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -19524,9 +19486,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -19547,10 +19511,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -19979,9 +19940,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -19996,10 +19959,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -20420,7 +20380,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -20429,25 +20388,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -21758,9 +21715,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -21781,10 +21740,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -22304,9 +22260,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -22327,10 +22285,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -23126,9 +23081,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -23149,10 +23106,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -23584,9 +23538,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -23601,10 +23557,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -24048,9 +24001,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -24071,10 +24026,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -24552,9 +24504,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -24575,10 +24529,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -25052,9 +25003,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -25075,10 +25028,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -25552,9 +25502,11 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -25575,10 +25527,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
