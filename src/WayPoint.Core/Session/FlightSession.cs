@@ -539,7 +539,7 @@ public sealed partial class FlightSession
     /// <param name="without">"Finish without it", also at Fly's reminder: there is no report for this flight, and nothing reminds of one.</param>
     public CommandResult Done(string id, DateTimeOffset now, bool without = false)
     {
-        if (without && Reminder(id) is { } reminder) return AnswerReminder(reminder, ReportIs.None, now);
+        if (without && Reminder(id) is { } reminder) return MayGoOut(reminder, now) ? CommandResult.ReportGoes : AnswerReminder(reminder, ReportIs.None, now);
         if (_flight is not { } flight || !Finished || flight.Id != id) return CommandResult.NotCompleted;
         // A flight completed a moment ago may not have been judged yet.
         JudgeOnStand(now);
@@ -1808,7 +1808,7 @@ public sealed partial class FlightSession
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = unsent?.Callsign, UnsentReportFlight = unsent?.FlightId, UnsentReportTracker = UnsentTracker(unsent)?.Id, UnsentReportElsewhere = unsent?.Elsewhere == true,
-            UnsentReportCount = _unsent.Count > 1 ? _unsent.Count : null, UnsentReportAt = _unsent.Count > 1 ? unsent?.At : null, StillConnected = _stillConnected,
+            UnsentReportCount = _unsent.Count > 1 ? _unsent.Count : null, UnsentReportAt = _unsent.Count > 1 ? unsent?.At : null, UnsentReportStands = unsent is null ? null : MayGoOut(unsent, now) ? "goes" : unsent.SubmitAt is not null ? "maybe" : unsent.Stopped ? "notSent" : null, StillConnected = _stillConnected,
             ParkedDisconnect = ParkedDisconnectNow(), DisconnectComes = ParkedCounts, DisconnectGoes = ParkedGoes(now),
             Finishing = !HoldsOpen && (_endAtWork || _flownOff is not null || ParkedCounts || ParkedGoes(now)),
             Steps = StepsNow(state, now), Found = FoundNow(now), Suggestion = SuggestionNow(now), Hand = _hand,

@@ -1277,6 +1277,8 @@ export interface Snapshot {
   unsentReportCount?: number;
   /** When the newest of several ended; absent when unknown. */
   unsentReportAt?: string;
+  /** `goes`: wayPoint pressed Submit a moment ago. `maybe`: what came of it is not known. `notSent`: it stopped before Submit. */
+  unsentReportStands?: 'goes' | 'maybe' | 'notSent';
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** The disconnect after parking: `at` while its warning stands, `doneAt` once it was made. `flightId` goes with its presses. */
