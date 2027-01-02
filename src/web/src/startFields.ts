@@ -40,10 +40,10 @@ export function minutesFrom(nowIso: string, hhmm: string): number {
   return Math.round(diff);
 }
 
-export function inWords(minutes: number, about = false): string {
+export function inWords(minutes: number): string {
   const n = Math.abs(minutes);
   const words = n >= 120 ? `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ''}` : `${n} min`;
-  return minutes < 0 ? `${words} ago` : about ? `in about ${words}` : `in ${words}`;
+  return minutes >= 0 ? `in ${words}` : `${words} ago`;
 }
 
 export interface Typed {
