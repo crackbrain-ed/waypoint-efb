@@ -203,8 +203,8 @@ public sealed partial class FlightSession
     /// <summary>From the Start and the pick alone: nothing read from the sim or a plan is booked.</summary>
     private BookingValues? ValuesToBook() =>
         _flight is { Start: { To: { } to } start, State.Pick: { } pick }
-            ? new(start.From, to, pick.Registration, pick.Callsign, pick.DepartureTime,
-                Site.NetworkWord(On.Network is { } network ? NetworkClient.FlightNetwork.Flown(_plugins, network).Name : null), pick.Row)
+            ? new(start.From, to, pick.Registration, pick.Callsign, pick.Soon ? default : pick.DepartureTime,
+                Site.NetworkWord(On.Network is { } network ? NetworkClient.FlightNetwork.Flown(_plugins, network).Name : null), pick.Row) { Soon = pick.Soon }
             : null;
 
     /// <summary>
@@ -221,15 +221,25 @@ public sealed partial class FlightSession
         if (!string.Equals(AirlineAt!.Host, site.Start.Host, StringComparison.OrdinalIgnoreCase) || site.Airline is { } other && other != AirlineId) return Held(BookingAt.NotPressed);
         if (flight.Active) return Held(BookingAt.Moved);
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(BookingAt.NotRecorded);
-        if (read != ValuesToBook()) return Held(BookingAt.NotPressed);
+        if (read.Asked != ValuesToBook() || read.Departure == default) return Held(BookingAt.NotPressed);
         if (!_presses.Add(new(AirlineId ?? "", AirlineAt.Host, read.From, read.To, now))) return Held(BookingAt.NotRecorded);
-        var before = flight.State.Booking;
+        var (before, pick) = (flight.State.Booking, flight.State.Pick!);
         flight.State.Booking = new(now, null, null);
+        // The time the form has is the flight's from here on, in the same save as the press.
+        if (read.Soon) Departs(pick with { DepartureTime = read.Departure });
         _recorder.Touch();
         if (_recorder.Flush(now)) return true;
         flight.State.Booking = before;
+        if (read.Soon) Departs(pick);
         _presses.End(now);
         return Held(BookingAt.NotRecorded);
+
+        void Departs(Aircraft.FlightPick its)
+        {
+            flight.State.Pick = its;
+            _plan?.PickIs(its);
+            SyncValues();
+        }
 
         bool Held(BookingAt why)
         {
@@ -243,7 +253,7 @@ public sealed partial class FlightSession
     /// The values are the Start's and the pick's, so nothing that is read later appears in them or goes missing.
     /// </summary>
     public BookingAt? BookingOff(string id, BookingValues read) => !BookingWanted(id) ? null
-        : _flight!.Active ? BookingAt.Moved : PilotBooked ? BookingAt.CantTell : read != ValuesToBook() ? BookingAt.NotPressed : null;
+        : _flight!.Active ? BookingAt.Moved : PilotBooked ? BookingAt.CantTell : read.Asked != ValuesToBook() ? BookingAt.NotPressed : null;
 
     /// <summary>
     /// The press allowed just before was taken back in time, so it was never made: the flight has it again, after a look for a
