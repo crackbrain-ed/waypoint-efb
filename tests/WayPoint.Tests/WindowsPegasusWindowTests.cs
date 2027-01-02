@@ -624,24 +624,32 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     }
 
     [Theory]
-    [InlineData("hide", WindowReach.TrayOnly)]
-    [InlineData("minimise", WindowReach.TrayOnly)]
-    public async Task A_window_that_is_not_open_is_left_so(string order, WindowReach reach)
+    [InlineData("hide", false, WindowReach.TrayOnly)]
+    [InlineData("hide", true, WindowReach.TrayOnly)]
+    [InlineData("minimise", false, WindowReach.TrayOnly)]
+    [InlineData("minimise", true, WindowReach.TrayOnly)]
+    public async Task A_window_that_is_not_open_is_left_so(string order, bool besideAnEmptyOne, WindowReach reach)
     {
         var window = await Start();
         await window.Order(order);
+        if (besideAnEmptyOne) await window.Order("empty");
         var before = await window.State();
         Assert.Equal(reach, (await Look(Real())).Reach);
         Assert.Equal(before, await window.State());
     }
 
-    [Fact]
-    public async Task A_second_window_is_a_question()
+    [Theory]
+    [InlineData("dialog", false)]
+    [InlineData("empty", false)]
+    [InlineData("question", true)]
+    public async Task A_second_window_is_a_question(string second, bool inTheTray)
     {
         var window = await Start();
-        await window.Order("dialog");
+        if (inTheTray) await window.Order("hide");
+        await window.Order(second);
         await Task.Delay(500);
-        Assert.True((await Look(Real())).Question);
+        var look = await Look(Real());
+        Assert.Equal((WindowReach.Open, true), (look.Reach, look.Question));
     }
 
     [Fact]

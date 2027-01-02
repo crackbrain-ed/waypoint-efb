@@ -57,7 +57,6 @@ Radar
 Reconnect
 Registrations
 Reported
-Restart
 Restrictions
 Safety
 Saving
@@ -642,6 +641,7 @@ leave
 led
 left
 less
+let
 letters
 level
 levels
@@ -952,6 +952,7 @@ reports
 required
 reset
 rest
+restart
 restarting
 restarts
 retry

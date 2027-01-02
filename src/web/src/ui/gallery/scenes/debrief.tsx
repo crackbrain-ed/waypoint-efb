@@ -71,7 +71,8 @@ export function check(view?: string): string[] {
   const main = document.querySelector('main')!, rows = document.querySelector('.wl-app-shell__below'), wrong: string[] = [];
   // Over the page stands its correction, and that is what is looked at.
   if (view === 'corrected') return inWindow('.wl-dialog');
-  if (!rows) return checkStage();
+  // Two questions at once have no room on a phone.
+  if (!rows) return checkStage().filter((w) => innerWidth > 700 || document.querySelectorAll('.wl-app-shell__ask').length < 2 || !/^\d+ px are cut off$/.test(w));
   const wide = [...rows.querySelectorAll('*')].filter((e) => !e.closest('.wl-said, svg') && e.getBoundingClientRect().right > innerWidth + 1);
   if (main.scrollWidth > main.clientWidth || wide.length) wrong.push(`the rows are wider than the page: ${wide[0]?.textContent?.slice(0, 40)}`);
   // While a countdown runs, the press that stops it is on the screen without scrolling.

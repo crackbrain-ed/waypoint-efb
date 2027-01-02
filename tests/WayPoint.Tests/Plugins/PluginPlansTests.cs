@@ -182,7 +182,7 @@ public sealed class PluginPlansTests
         var plugin = new Gives(_ => new TaskCompletionSource<Answer<PlanFound>>().Task);
         var (plans, _, _) = Over(plugin, clock);
         var asked = plans.ReadLatestAsync(Id, default);
-        while (clock.TimersCreated < 1 && !asked.IsCompleted) await Task.Delay(1);
+        while ((clock.TimersCreated < 1 || Volatile.Read(ref plugin.Asked) < 1) && !asked.IsCompleted) await Task.Delay(1);
         clock.Advance(TimeSpan.FromSeconds(25));
         Assert.IsType<PlanAnswer.NoAnswer>(await asked.WaitAsync(Hung));
         Assert.IsType<PlanAnswer.NoAnswer>(await plans.ReadLatestAsync(Id, default));

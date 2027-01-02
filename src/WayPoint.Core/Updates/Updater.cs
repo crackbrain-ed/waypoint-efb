@@ -10,7 +10,8 @@ public interface IUpdateSource
     Task<string?> FindAsync(CancellationToken ct);
 
     /// <summary>Fetches the version <see cref="FindAsync"/> found, ready for a restart.</summary>
-    Task DownloadAsync(CancellationToken ct);
+    /// <param name="moved">Told of each part that came: true while more is waited for, false once the rest is this PC's own work.</param>
+    Task DownloadAsync(Action<bool> moved, CancellationToken ct);
 
     /// <summary>Starts the updater, which waits for wayPoint to close, puts the new version in and starts it again.</summary>
     void Apply();
@@ -51,6 +52,8 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
 {
     public static readonly TimeSpan First = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan Every = TimeSpan.FromHours(6);
+    /// <summary>A download ends when nothing came for this long, however slow it was before. The next look offers the update again.</summary>
+    public static readonly TimeSpan Silent = TimeSpan.FromSeconds(60);
     /// <summary>A look put off by a flight is tried again this much later.</summary>
     public static readonly TimeSpan AfterFlight = TimeSpan.FromMinutes(1);
     /// <summary>An answer this young serves again: the limiter lets no second read through.</summary>
@@ -169,7 +172,7 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
         {
             if (!ready)
             {
-                if (await source.FindAsync(ct) is not { } package)
+                if (await source.FindAsync(ct).WaitAsync(Silent, time, ct) is not { } package)
                 {
                     log("Updates: the newer version was not found to fetch.");
                     Change(Fail);
@@ -180,7 +183,7 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
                     Change(v => Named(v, _found = found));
                 var told = View;
                 log($"Updates: fetching version {told.Version} build {told.Build}.");
-                await source.DownloadAsync(ct);
+                await FetchAsync(ct);
             }
             ct.ThrowIfCancellationRequested();
             if (flightOpen())
@@ -200,6 +203,39 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
             return;
         }
         exit();
+    }
+
+    /// <exception cref="TimeoutException">Nothing came for <see cref="Silent"/>.</exception>
+    private async Task FetchAsync(CancellationToken ct)
+    {
+        var (last, waits) = (time.GetTimestamp(), true);
+        var gate = new object();
+        var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var fetching = source.DownloadAsync(more => { lock (gate) (last, waits) = (time.GetTimestamp(), more); }, stop.Token);
+        // One that is ended here may fail later, when nobody waits for it.
+        _ = fetching.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+        for (var left = Silent; ;)
+            try
+            {
+                await fetching.WaitAsync(left, time, ct);
+                return;
+            }
+            catch (TimeoutException)
+            {
+                if (fetching.IsCompleted)
+                {
+                    await fetching;
+                    return;
+                }
+                lock (gate) left = waits ? Silent - time.GetElapsedTime(last) : Silent;
+                if (left > TimeSpan.Zero)
+                {
+                    left = TimeSpan.FromMilliseconds(Math.Ceiling(left.TotalMilliseconds));
+                    continue;
+                }
+                _ = stop.CancelAsync();
+                throw;
+            }
     }
 
     private UpdateView Named(UpdateView v, ProgramBuild found) =>

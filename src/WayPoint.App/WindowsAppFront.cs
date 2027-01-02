@@ -41,7 +41,7 @@ internal sealed class WindowsAppFront(Func<string, string?> processName, IToolSt
         {
             foreach (var process in processes)
             {
-                var (windows, _) = ToolProcess.Windows(process, ToolProcess.ProcessOf);
+                var (windows, _, _) = ToolProcess.Windows(process, ToolProcess.ProcessOf);
                 if (windows.Count == 0) continue;
                 var window = windows[0];
                 if (ToolProcess.Minimised(window)) ShowWindow(window, Restore);
