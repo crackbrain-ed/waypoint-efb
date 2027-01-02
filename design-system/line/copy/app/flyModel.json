@@ -2,6 +2,7 @@
   "read {now}",
   "read {days} ago, may be old",
   "Your airport in vAMSYS, read {at} {at}Z",
+  "where {name} has you",
   "your airline",
   "vAMSYS's airline page shows no airline card.",
   "an airline card lacks its name, code or id.",
