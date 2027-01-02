@@ -377,7 +377,7 @@ export interface PlanAsk {
   window?: 'working' | 'waiting' | 'stopped' | 'booked' | 'limited';
   /** One value is not the same on the page as in the flight: both sides, with the words around them. */
   differs?: { said: string; then: string; here: DifferenceSide; there: DifferenceSide };
-  /** On the filing ask: wayPoint files by itself from then on. */
+  /** On the filing ask: wayPoint files by itself from then on. On the booking ask: the site has a fault, and wayPoint looks for the booking again then. */
   until?: string;
   /** The pilot's press was answered without the new plan: it may be pressed again. Left out when false. */
   stalled?: boolean;
@@ -595,7 +595,7 @@ export interface FlowLine {
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
-export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse' | 'noticesFirst';
+export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse' | 'noticesFirst' | 'siteDown';
 export interface FlightRow {
   to: string; from: string | null; callsign: string | null; operator: string | null; types: string[];
   departs: string | null; arrives: string | null; duration: string | null; days: string | null;
@@ -1183,6 +1183,16 @@ export interface Found {
   noBooking?: string;
 }
 
+/** The one flight to fill in next: a booking, the way back, or after a diversion on to the planned airport. `why` only with "none". */
+export interface Suggestion {
+  kind: 'none' | 'booking' | 'wayBack' | 'plannedAirport'; from: string | null; to: string | null;
+  why: 'reading' | 'noFlight' | 'placeUnknown' | 'noWayBack' | 'bookingElsewhere' | 'bookingUnread' | 'otherPlan' | null;
+  /** "otherPlan" also while a look goes on. "notOpen" alone says that no booking is open. */
+  bookings: 'notKnown' | 'notOpen' | 'one' | 'moreMayBeOpen';
+  /** How the last flight was flown; all null with a booking. `airline` is the code of its callsign. */
+  scenario: ScenarioId | null; airline: string | null; registration: string | null; aircraftType: string | null;
+}
+
 export type StepId =
   | 'look' | 'book' | 'plan' | 'file' | 'appsHeld' | 'program' | 'simReady' | 'trackerRefresh' | 'trackerStart' | 'connect' | 'recording' | 'endQuestion'
   | 'trackerComplete' | 'report' | 'disconnect' | 'closePrograms';
@@ -1281,6 +1291,8 @@ export interface Snapshot {
   crashedLastTime?: boolean;
   /** Which wayPoint of this PC acts; none where this one is alone. */
   hand?: 'other' | 'taken' | 'takenInFlight';
+  /** Absent while a flight is open or its debrief stands. */
+  suggestion?: Suggestion;
   source: 'real' | 'replay';
   sim: { state: 'off' | 'running' | 'paused' | 'noData'; name: string | null; since: string; lastSampleAt: string | null; flightLoaded: boolean; mainMenu: boolean; lastName: string | null;
     /** MSFS's program runs and has not let wayPoint in yet. Left out when false. */

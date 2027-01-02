@@ -138,9 +138,12 @@ test('trying again is called a look only where it books nothing, and no two pres
   const title = 'Check your booking in vAMSYS', note = { of: 'note', button: 'Create Booking', at: null, mayEnd: false } as const;
   assert.deepEqual([{}, { openPress: note, title }, { openPress }, { title }].map((more) => retry(at('alreadyBooked', more))), ['Try again', 'Try again', look, look]);
   assert.equal(retry(at('otherAirline', { title, open: undefined })), look);
+  // While the site has a fault, and only where it books nothing.
+  const until = '2026-01-10T10:02:00+00:00';
+  assert.deepEqual([{ openPress }, { title }, {}, { openPress: note, title }].map((more) => retry(at('cantTell', { until, ...more }))), ['Check again', 'Check again', 'Try again', 'Try again']);
   // While the plan is read the step's own table has the press.
   const reads = (more: Partial<PlanAsk>) => { const s = dispatchViews.looked()[0]; Object.assign(current(s), more); s.flight!.planRead = { state: 'checking' } as never; return retry(s); };
-  assert.deepEqual([reads({}), reads({ openPress: undefined, title: 'Book your flight in vAMSYS' })], [look, 'Try again']);
+  assert.deepEqual([reads({}), reads({ until }), reads({ until, openPress: undefined, title: 'Book your flight in vAMSYS' })], [look, 'Check again', 'Try again']);
   for (const [view, make] of Object.entries(dispatchViews)) { const labels = said(make()[0]).map((p) => p.label); assert.equal(new Set(labels).size, labels.length, `${view}: ${labels.join(', ')}`); }
 });
 

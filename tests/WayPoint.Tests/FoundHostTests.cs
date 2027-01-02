@@ -54,6 +54,7 @@ public sealed class FoundHostTests
         }
 
         public static string? Question(JsonElement state) => state.TryGetProperty("found", out var found) && found.GetProperty("rows").EnumerateArray().ToList() is [var row, ..] ? row.GetProperty("case").GetString() : null;
+        public static string? Bookings(JsonElement state) => state.GetProperty("suggestion").GetProperty("bookings").GetString();
         public static bool Flies(JsonElement state) => state.TryGetProperty("flight", out var flight) && flight.ValueKind == JsonValueKind.Object;
 
         public async ValueTask DisposeAsync()
@@ -187,13 +188,18 @@ public sealed class FoundHostTests
         await using var site = await Site.Open(booked: true);
         await site.Host.Ok("/api/flights", Dispatch);
         await site.Until(s => Site.Question(s) is not null);
+        Assert.Equal("one", Site.Bookings(await site.Host.State()));
         await site.Host.Ok("/api/found/other");
+        // What the pilot does at the airline nobody knows before the next look.
         await site.Host.Ok("/api/airline/open");
+        Assert.Equal("notKnown", Site.Bookings(await site.Host.State()));
         var bookings = site.Pages.Window;
         // The pilot cancels it there, and closes the window.
         site.Booked = false;
         bookings.Request.Hidden!();
         await site.Until(s => Site.Question(s) is null && s.TryGetProperty("found", out var found) && found.TryGetProperty("noBooking", out _));
+        // The list named no airport, so it does not show that none is open.
+        Assert.Equal("notKnown", Site.Bookings(await site.Host.State()));
         Assert.False(Site.Flies(await site.Host.State()));
         var windows = site.Looks.Count;
         await site.Host.Ok("/api/found/back");

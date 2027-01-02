@@ -91,7 +91,13 @@ public sealed record FoundView(IReadOnlyList<FoundPlaceView> Places, IReadOnlyLi
 /// <param name="Shown">Its window is before the pilot.</param>
 /// <param name="ReadAt">When the flights held were read.</param>
 /// <param name="Again">With Limited: from when it may be read.</param>
-public sealed record AirlineSeen(ListsAt At, bool Busy, bool Shown, DateTimeOffset? ReadAt, OpenBooking? Open, BookingMark? Mark, DateTimeOffset? Again = null);
+public sealed record AirlineSeen(ListsAt At, bool Busy, bool Shown, DateTimeOffset? ReadAt, OpenBooking? Open, BookingMark? Mark, DateTimeOffset? Again = null)
+{
+    /// <summary>Read before a flight, or before the pilot's own visit to the airline.</summary>
+    public bool Old { get; init; }
+    /// <summary>The list was read to its end, its airport with it: only then can it show that no booking is open.</summary>
+    public bool Whole { get; init; }
+}
 
 /// <param name="Read">False: it runs, and what it tracks could not be read.</param>
 /// <param name="Match">Whether the flight it tracks is the open booking.</param>

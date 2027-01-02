@@ -31,7 +31,7 @@ test('the airline is the button while the pilot books, and while it looks nothin
 });
 
 test('what the look said stands before how to book, and only a list that was read says that there is none', async () => {
-  for (const [why, first] of [['ready', 'vAMSYS shows no booking for this flight yet.'], ['none', 'vAMSYS is at another airline.'], ['signedOut', "You're signed out of vAMSYS."], ['robotCheck', 'vAMSYS asks whether you are a person.'], ['noAnswer', "vAMSYS didn't answer."], ['limited', 'vAMSYS was not read again.']] as const) {
+  for (const [why, first] of [['ready', 'vAMSYS shows no booking for this flight yet.'], ['none', 'vAMSYS is at another airline.'], ['signedOut', "You're signed out of vAMSYS."], ['robotCheck', 'vAMSYS asks whether you are a person.'], ['noAnswer', "vAMSYS didn't answer."], ['limited', 'vAMSYS was not read again.'], ['siteDown', 'vAMSYS has a fault.']] as const) {
     const { end } = await openLine(byHand(why));
     assert.ok(said().includes(`${first} Set network VATSIM`), said());
     assert.equal(/shows no booking/.test(said()), why === 'ready');

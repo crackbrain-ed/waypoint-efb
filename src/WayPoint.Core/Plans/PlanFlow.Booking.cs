@@ -129,6 +129,9 @@ public sealed partial class PlanFlow
     private bool MayRetry => BooksInWindow && Back is not { Looks: true } && !BookedAlready && !BookedByPilot && (!SaidBooked || Booking is { At: BookingAt.AlreadyBooked or BookingAt.OtherAirline }) && Booking is { Works: false, Waits: false, At: not BookingAt.Yours, InBrowser: false } step
         && step.At is not (BookingAt.NoRuntime or BookingAt.NoPlanYet or BookingAt.Limited);
 
+    /// <summary>A look for the booking waits for a site with a fault, and goes on by itself then.</summary>
+    private DateTimeOffset? LooksAgainAt => Booking is { At: BookingAt.CantTell } step ? step.Again : null;
+
     private const string BookWords = "Book it for me", AirlineWords = "Choose the airline", FlightWords = "Choose the flight", AircraftWords = "Choose the aircraft";
     private string BookingSignInWords => $"Sign in to {_site.Name}";
     private string BookThereWords => $"Book it in {_site.Name}";

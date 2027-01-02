@@ -147,7 +147,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Refresh: the tracker's list only | none, or "press refresh in Pegasus" | wayPoint refreshes Pegasus | the booking shows |
 | Check again: a source is read anew | Check again; where its name is needed: Check vAMSYS again | Reading your flights | Read 10:00Z |
 | Try again: only the act named above it, once more | Try again | as the act | as the act |
-| Look for the booking: wayPoint looks by itself, and books nothing | Look for the booking | Looking for your booking | what it found |
+| Look for the booking: wayPoint looks by itself, and books nothing | Look for the booking; Check again while the site has a fault | Looking for your booking | what it found |
 | Look at {site}: its page opens for you | Look at vAMSYS | | the page |
 | Sign in · Sign out | Sign in to vAMSYS | Checking the sign-in | Signed out of vAMSYS. |
 | Choose | Choose | | the chosen value |
