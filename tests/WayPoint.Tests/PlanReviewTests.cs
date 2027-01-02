@@ -471,7 +471,7 @@ public sealed class PlanRaceTests : IDisposable
         await using var w = Wire(opener: opener, clock: new ManualClock());
         var (_, started) = await w.Worker.StartFlightAsync(Offline);
         await Until(() => opener.Opened.Count == 1);
-        Assert.EndsWith("press I've generated it.", (await MakeAsk(w)).Line);
+        Assert.EndsWith("Press Generate Flight there. wayPoint reads the plan once you say it is generated.", (await MakeAsk(w)).Line);
         Assert.Equal(0, w.Source.Count);
         await w.Worker.OpenPlanPageAsync(started.Flight!.Id);
         await Until(() => opener.Opened.Count == 2);

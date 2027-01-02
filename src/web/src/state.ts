@@ -639,6 +639,8 @@ export interface AirlineLists {
   notices?: number;
   /** With notInUse: the airline's plugin does not work, and why. */
   off?: string | null;
+  /** Kept from before, and not read since: these flights are offered, and nothing is said of one that is not among them, nor of where the pilot is. */
+  kept?: boolean;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
   /** A booking is open in vAMSYS: its route when known, and where the flights listed now leave from. The name is vAMSYS's text. */
   open?: { from: string | null; to: string | null; listName: string | null; listCode: string | null };
@@ -1051,7 +1053,7 @@ export interface AwayStretch {
 /** One message of a controller (WayPoint.Core/NetworkClient/AtcMessages.cs). */
 export interface AtcMessage { n: number; kind: 'private' | 'radio' | 'selcal'; from: string; frequency?: string; at: string; text?: string }
 
-export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | null; reason: string | null }
+export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | 'soonest' | null; reason: string | null }
 
 export interface FlightValues {
   departure: FlightValue; destination: FlightValue; aircraftType: FlightValue; registration: FlightValue; airline: FlightValue;

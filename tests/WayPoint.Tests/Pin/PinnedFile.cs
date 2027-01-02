@@ -22,14 +22,14 @@ internal static class PinnedFile
 
     public static bool Writes(Func<string, string?> environment) => environment(Switch) == "1";
 
-    public static void Check(string name, JsonNode now) => Check(name, now, Folder, Writes(Environment.GetEnvironmentVariable));
+    public static void Check(string name, JsonNode now, int width = Width) => Check(name, now, Folder, Writes(Environment.GetEnvironmentVariable), width);
 
-    public static void Check(string name, JsonNode now, string folder, bool write)
+    public static void Check(string name, JsonNode now, string folder, bool write, int width = Width)
     {
         var path = Path.Combine(folder, name + ".json");
         if (write)
         {
-            File.WriteAllText(path, Text(now) + "\n");
+            File.WriteAllText(path, Text(now, width: width) + "\n");
             Assert.Fail($"{name}.json was written anew, because {Switch} is set. Look at its diff, then run without it.");
         }
         Assert.True(File.Exists(path), $"tests/fixtures/pin/{name}.json is missing.");
@@ -69,14 +69,14 @@ internal static class PinnedFile
     }
 
     /// <summary>Indented, but whatever fits on one line stays on one, and a long list of plain values fills its lines.</summary>
-    public static string Text(JsonNode? node, int depth = 0)
+    public static string Text(JsonNode? node, int depth = 0, int width = Width)
     {
         var line = node?.ToJsonString(Json) ?? "null";
-        if (depth > 0 && line.Length + 2 * depth <= Width || node is not (JsonObject or JsonArray)) return line;
+        if (depth > 0 && line.Length + 2 * depth <= width || node is not (JsonObject or JsonArray)) return line;
         var (inner, outer) = (new string(' ', 2 * depth + 2), new string(' ', 2 * depth));
         var parts = node is JsonObject o
-            ? o.Select(p => $"{inner}{JsonSerializer.Serialize(p.Key, Json)}: {Text(p.Value, depth + 1)}")
-            : ((JsonArray)node).Select(v => inner + Text(v, depth + 1));
+            ? o.Select(p => $"{inner}{JsonSerializer.Serialize(p.Key, Json)}: {Text(p.Value, depth + 1, width)}")
+            : ((JsonArray)node).Select(v => inner + Text(v, depth + 1, width));
         if (node is JsonArray list && list.All(v => v is null or JsonValue && Said(v, whole: true).Length <= 12)) parts = Filled(list, inner);
         var (open, close) = node is JsonObject ? ('{', '}') : ('[', ']');
         return new StringBuilder().Append(open).Append('\n').AppendJoin(",\n", parts).Append('\n').Append(outer).Append(close).ToString();

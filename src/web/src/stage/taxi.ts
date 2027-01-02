@@ -1,7 +1,6 @@
 // The two taxis: to the runway, and from it to the stand, with the landing that is just behind.
 import { level as levelText, runwayDeg } from '../openLeg.ts';
 import type { Snapshot } from '../state.ts';
-import { TOUCH_METHOD } from '../phrases.ts';
 import { hasPlan } from '../viewModel.ts';
 import { degreesText, durationText, formatAge, formatNumber } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
@@ -12,7 +11,7 @@ import { reportLeft, timesFlown } from './ending.ts';
 import { gateAt, takeOffAhead, taxiPlace } from './linePlace.ts';
 import { onBlocks, timeOf } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
-import { aboutTime, flaps, from, measured, ofPlan, planFigure, planRow, planWeight, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
+import { flaps, from, fuelNotKnown, ofPlan, planFigure, planRow, planWeight, row, runsUntil, simRow, type StageList, type StageRow } from './more.ts';
 import { anotherRunway, inUse, runway, runwayAside, usedAt } from './runway.ts';
 import { groundSpeed, placedNow, windOnGround, type Page, type StageValue } from './values.ts';
 
@@ -71,7 +70,7 @@ export function touchdown(s: Snapshot, wire: 'txi.land' | 'deb.land' = 'txi.land
   const why = figures && !figures.readable ? "The recorded track was not read." : null;
   const more: StageList = { title: 'Landing', rows: [
     ...(rate === null ? [row('more.why', 'Landing rate, not recorded', why ?? "wayPoint didn't see the sim's touchdown values change.")] : []), ...(g === null ? [row('more.why', 'G, not recorded', why ?? 'This flight has no G reading.')] : []),
-    ...(g === null ? [] : judgedBy(s)), ...wind, from('the sim, recorded by wayPoint at touchdown', t ? formatAge(t.at, live.now(s)) : null), measured(TOUCH_METHOD), row('more.method', 'Beside other apps', OTHER),
+    ...(g === null ? [] : judgedBy(s)), ...wind, from('the sim, recorded by wayPoint at touchdown', t ? formatAge(t.at, live.now(s)) : null), row('more.method', 'Beside other apps', OTHER),
   ] };
   const base = { wire, label: 'Landing', more } as const, fpm = rate === null ? null : formatNumber(rate);
   if (g !== null) return { ...base, figure: g.toFixed(2), unit: fpm === null ? 'G' : `G, ${fpm} ft/min`, ...(word && { tag: { wire, text: word, muted: false } }), state: 'ok' };
@@ -82,7 +81,7 @@ export function touchdown(s: Snapshot, wire: 'txi.land' | 'deb.land' = 'txi.land
 function fuelLeft(s: Snapshot): StageValue | null {
   const kg = live.planLandingFuel(s), plan = live.plan(s);
   if ((!plan && !hasPlan(live.start(s)?.scenario)) || live.goingTo(s)) return null;
-  const more: StageList = { title: 'Fuel', rows: [...ofPlan(s), measured("The plan's fuel at the landing. The sim's figure may not be the aircraft's own.")] };
+  const more: StageList = { title: 'Fuel', rows: [...ofPlan(s), fuelNotKnown()] };
   return kg == null ? { wire: 'txi.fuel', label: 'Fuel', figure: null, state: 'sign', sign: 'no reading', more } : { wire: 'txi.fuel', label: 'Fuel, plan', ...planFigure(s, kg), state: 'ok', more };
 }
 
@@ -102,7 +101,7 @@ export function taxiIn(s: Snapshot, page: Page): StageDrawing {
   const stays = live.staysOpen(s), another = anotherRunway(s, 'to');
   return drawingOf(s, page, {
     says: [stays ? { tone: 'plain', icon: 'stage-on-stand', text: stays } : rolls ? (another ? { tone: 'plain', icon: 'landing', text: another } : null) : { tone: 'plain', icon: 'stage-taxi-in', text: 'Taxi to the stand.', ...(another && { second: another }) }], list: { title: 'Taxi in', rows }, none: NO_SPEED,
-    values: asked ? [touchdown(s, 'deb.land'), ...timesFlown(s), reportLeft(s)] : [onBlocks(s, page, { title: 'On blocks', rows: [...ofPlan(s), aboutTime("The time of the landing and the plan's time for the taxi.")] }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
+    values: asked ? [touchdown(s, 'deb.land'), ...timesFlown(s), reportLeft(s)] : [onBlocks(s, page, { title: 'On blocks', rows: ofPlan(s) }), groundSpeed(s, page, 'txo.gs'), touchdown(s), fuelLeft(s)],
     place, shape: { own: rolls ? 'ld' : place.at === gateAt.on ? 'on' : 'taxiIn', ground: true, along: runwayDeg(inUse(s, 'to').runway) },
   });
 }

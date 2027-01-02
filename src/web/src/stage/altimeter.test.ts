@@ -69,7 +69,7 @@ test('a wrong one says in the list what to set, whatever has the sentence, and o
   assert.deepEqual(rows(wrong(unsaved(load('vatsim-cruise')))), ['Set standard. You are above the transition level.']);
   assert.deepEqual(rows(setting(load('vatsim-cruise'), {})), []);
   const opened = draw(setting(stages.taxiOut()[0], {})).values.find((v) => v.wire === 'txo.alt')!.more.rows;
-  assert.deepEqual([opened.at(-1)!.text, opened.some((r) => r.label === 'Read from')], ["The sim's altimeter setting. wayPoint reads it and never sets it.", false]);
+  assert.deepEqual(opened.map((r) => r.label), ['The nearer airport reports']);
 });
 
 test('the plan\'s level that gives way to a caution on a phone is in the list of Level', () => {

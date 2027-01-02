@@ -38,7 +38,12 @@ public sealed partial class SessionWorker
         if (_pressed is { } press) Say(_session, new(JumpseatAt.Unknown, press.Icao));
     }
 
-    private void Say(FlightSession session, JumpseatView? view, DateTimeOffset? pressed = null) => session.JumpseatSeen(_jumpseat = view, pressed ?? _pressed?.At);
+    private void Say(FlightSession session, JumpseatView? view, DateTimeOffset? pressed = null)
+    {
+        var before = session.LastMoved;
+        session.JumpseatSeen(_jumpseat = view, pressed ?? _pressed?.At);
+        if (session.LastMoved != before && session.AirlineAirport is { } airport && SiteOf(PilotsAirline) is { } airline) _plans!.AirlineAirport?.Save(airline, airport, session.LastMoved);
+    }
 
     /// <summary>The result is known, or the airline is another one.</summary>
     private void DropPress()
