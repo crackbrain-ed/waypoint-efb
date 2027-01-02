@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { AirlineLists, Suggestion } from '../../state.ts';
 import { airlineLists, before, foundViews, type BeforeView } from '../../testing/beforeViews.ts';
-import { act, close } from '../../testing/dom.ts';
+import { act, close, document, window } from '../../testing/dom.ts';
 import { tick } from '../../testing/line.ts';
 import { openBefore as opened, write } from '../../testing/openBefore.ts';
 
 after(close);
 type Open = Awaited<ReturnType<typeof opened>>;
 let left: (() => void) | null = null;
-afterEach(() => left?.());
+afterEach(() => { left?.(); facing(false); });
 async function openBefore(view: BeforeView): Promise<Open> {
   const b = await opened(view), end = left = () => { if (left === end) left = null; b.end(); };
   return { ...b, end };
@@ -157,11 +157,77 @@ test('risk 7: an aircraft the airline does not offer for that flight is not fill
   }
 });
 
-test('the aircraft of the flight are read once their box is opened, and not before', async () => {
-  const b = await openBefore(back({ fleet: null }));
-  assert.deepEqual([...shown(b), ...more(b)], ['XAMPLE1', 'Choose']);
+const CRAFTS = '/api/airline/aircraft', loads = (b: Open) => b.asked().filter((u) => u === CRAFTS).length;
+/** The list each opening of Fly asks for is answered, as the core does: with the list it holds while that is young. */
+async function read(b: Open, view: BeforeView) { for (const x of b.sent.filter((s) => s.url === '/api/airline/read')) await x.answer(structuredClone(view.lists)); await tick(); }
+const facing = (on: boolean) => Object.defineProperty(document, 'hasFocus', { value: () => on, configurable: true });
+const front = async () => { act(() => { window.dispatchEvent(new window.Event('focus')); }); await tick(); };
+/** Fly as it stands in front of the pilot, with its list answered. */
+async function inFront(view: BeforeView, change?: (b: Open) => Promise<unknown>): Promise<Open> { facing(true); const b = await openBefore(view); await change?.(b); await read(b, view); return b; }
+
+test('risk 1: the aircraft of the flight are read once: not again in front, on a new list or for a second device', async () => {
+  const fleet = airlineLists().fleet, view = back({ fleet: null }), b = await openBefore(view);
+  facing(true);
+  await front();
+  assert.equal(loads(b), 0, 'the list this opening asked for is not answered');
+  facing(false);
+  await read(b, view);
+  await front();
+  assert.equal(loads(b), 0, 'behind another window');
+  await tells(b, view, 'v1b', { lists: { ...view.lists!, at: 'limited' } });
+  facing(true);
+  await front();
+  assert.equal(loads(b), 0, 'at its limit by now');
+  await tells(b, view, 'v1', { lists: { ...view.lists!, at: 'ready' } });
+  assert.deepEqual(b.sent.filter((x) => x.url === CRAFTS).map((x) => x.body), [{ to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03', version: 'v1' }]);
+  view.lists = airlineLists({ version: 'v2', fleet });
+  await b.sent.find((x) => x.url === CRAFTS)!.answer(structuredClone(view.lists));
+  assert.deepEqual(shown(b), ['XAMPLE1', 'XX-AAA']);
+  await front();
+  await tells(b, view, 'v3', { lists: airlineLists({ fleet: null }) });
+  await front();
+  assert.equal(loads(b), 1);
+  b.end();
+  for (const at of ['ready', 'reading', 'none'] as const) {
+    const again = await inFront(back({ fleet: { ...fleet!, at } }));
+    assert.equal(loads(again), 0, `opened again, or on a second device: ${at}`);
+    again.end();
+  }
+});
+
+test('risk 1: nothing is read for a kept list, a booking, no suggestion, or while the site is down, at its limit or asks for something', async () => {
+  const asks = (more: Partial<AirlineLists>) => back({ fleet: null, ...more });
+  const signedOut = asks({});
+  signedOut.snapshot.sessions = { ...signedOut.snapshot.sessions, vamsys: 'signedOut' };
+  const cases: [string, BeforeView][] = [
+    ['kept', asks({ kept: true })], ['open booking', asks({ open: { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXA' } })],
+    ['booking', back({ fleet: null }, 'vamsysVatsim', { ...way, kind: 'booking', bookings: 'one' })], ['no suggestion', back({ fleet: null }, 'vamsysVatsim', none)], ['signed out', signedOut],
+    ...(['signedOut', 'noAnswer', 'siteDown', 'limited', 'noticesFirst', 'robotCheck', 'reading'] as const).map((at): [string, BeforeView] => [at, asks({ at })]),
+  ];
+  for (const [what, view] of cases) {
+    const b = await inFront(view);
+    assert.equal(loads(b), 0, what);
+    b.end();
+  }
+});
+
+test('risk 5: another flight the pilot takes meanwhile wins over the aircraft that come late', async () => {
+  const view = back({ fleet: null }), b = await inFront(view);
+  await b.take(FLIGHT, 'XAMPLE3');
+  assert.deepEqual(b.sent.filter((x) => x.url === CRAFTS).map((x) => (x.body as { to: string }).to), ['XEXB', 'XEXC']);
+  await b.sent.find((x) => x.url === CRAFTS)!.answer(airlineLists({ version: 'v2' }));
+  assert.deepEqual(shown(b), ['XAMPLE3', 'Readin']);
+  b.end();
+});
+
+test('a reading that was refused says nothing and is not tried again by itself; the box reads once it is opened', async () => {
+  const view = back({ fleet: null }), b = await inFront(view);
+  await b.sent.find((x) => x.url === CRAFTS)!.answer({ error: { message: 'Not now.', code: 'x' } }, 409);
+  await front();
+  assert.deepEqual([...shown(b), loads(b)], ['XAMPLE1', 'Choose', 1]);
+  assert.doesNotMatch(document.body.textContent!, /Not now\./);
   for (let i = 0; i < 3; i++) { b.page.click(b.boxOf(CRAFT)); await tick(); }
-  assert.deepEqual(more(b), ['/api/airline/aircraft']);
+  assert.equal(loads(b), 2);
   b.end();
 });
 

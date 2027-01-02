@@ -11,7 +11,7 @@ export const wantedOf = (s: Suggestion | undefined): Wanted | null =>
   (s && (s.kind === 'wayBack' || s.kind === 'plannedAirport') && s.from && s.to ? { from: s.from, to: s.to, aircraftType: s.aircraftType } : null);
 
 /** A part of the draft is another object from the first thing that was put into it, or taken out again. */
-export const untouched = (draft: StartDraft): boolean => (['airline', 'planned', 'free'] as const).every((part) => draft[part] === emptyDraft[part]);
+export const blank = (draft: StartDraft): boolean => (['airline', 'planned', 'free'] as const).every((part) => draft[part] === emptyDraft[part]);
 
 /** unread: nobody knows whether the airline flies it. gone: the flight that was filled in is no longer listed. */
 export type Match = { at: 'picked'; row: FlightRow } | { at: 'notListed' | 'gone' | 'unread'; row: null };

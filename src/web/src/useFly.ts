@@ -7,7 +7,7 @@ import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
 import { PlacesContext } from './places.ts';
 import { current, firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
-import { fillIn, matchOf, untouched, wantedOf } from './fillIn.ts';
+import { fillIn, matchOf, blank, wantedOf } from './fillIn.ts';
 import { airlineFrom, callsignAirline, isOf, simAirport, simTells } from './flyModel.ts';
 import { SITE } from './oldNames.ts';
 import type { FlightRow, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
@@ -35,6 +35,9 @@ export interface FlyCalls {
   draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
 }
 
+/** Nothing is read by itself behind another window. */
+const inFront = () => document.visibilityState === 'visible' && document.hasFocus();
+
 export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, draft: given, change }: FlyCalls) {
   const go = useContext(PlacesContext);
   const setup = snapshot.setup;
@@ -60,7 +63,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const offered = offer?.from?.source === 'lastFlight' && simTells(snapshot) ? null : offer?.from ?? null;
   const [eventAirport, setEventAirport] = useState<string | null>(null);
   // What wayPoint fills in is only shown: it follows what the core says until the pilot changes something or presses Dispatch. Then the form holds it.
-  const suggested = wantedOf(snapshot.suggestion), wanted = untouched(given) && !eventAirport ? suggested : null, filled = useRef<{ route: string; airline: string | null; row: Key } | null>(null);
+  const suggested = wantedOf(snapshot.suggestion), wanted = blank(given) && !eventAirport ? suggested : null, filled = useRef<{ route: string; airline: string | null; row: Key } | null>(null);
   const wantedRoute = wanted && `${wanted.from} ${wanted.to}`, was = filled.current, stays = was?.route === wantedRoute && (!was?.airline || !identity?.name || was.airline === identity.name);
   const match = wanted && airline && listed ? matchOf(wanted, lists.view, snapshot.now, stays ? was!.row : null) : null;
   if (match?.row) filled.current = { route: wantedRoute!, airline: identity?.name ?? (stays ? was!.airline : null), row: match.row };
@@ -73,7 +76,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   useEffect(() => {
     if (!airline || !reads || lost || asked.current) return;
     const read = () => {
-      if (asked.current || document.visibilityState !== 'visible' || !document.hasFocus()) return;
+      if (asked.current || !inFront()) return;
       asked.current = true;
       lists.chosen();
     };
@@ -87,15 +90,15 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   }, []);
 
   /** Every change of the flight begins with what is shown. From then on nothing is filled in any more. */
-  const own = (next: (now: StartDraft) => StartDraft) => change((now) => next(untouched(now) ? { ...now, [kind]: { ...draft[kind] } } : now));
-  const hold = () => { if (untouched(given)) own((now) => now); };
+  const edit = (next: (now: StartDraft) => StartDraft) => change((now) => next(blank(now) ? { ...now, [kind]: { ...draft[kind] } } : now));
+  const hold = () => { if (blank(given)) edit((now) => now); };
   // Each scenario's own part of the draft: nothing here writes into another's.
-  const setAirline = (patch: Partial<AirlineDraft>) => own((now) => ({ ...now, airline: { ...now.airline, ...patch } }));
-  const setPlanned = (patch: Partial<PlannedDraft>) => own((now) => ({ ...now, planned: { ...now.planned, ...patch } }));
+  const setAirline = (patch: Partial<AirlineDraft>) => edit((now) => ({ ...now, airline: { ...now.airline, ...patch } }));
+  const setPlanned = (patch: Partial<PlannedDraft>) => edit((now) => ({ ...now, planned: { ...now.planned, ...patch } }));
   const setTyped = (patch: Partial<Typed>) =>
-    own((now) => ({ ...now, planned: { ...now.planned, typed: { ...now.planned.typed, ...patch } } }));
+    edit((now) => ({ ...now, planned: { ...now.planned, typed: { ...now.planned.typed, ...patch } } }));
   const setRoute = (patch: Partial<RouteDraft>) =>
-    own((now) => (kind === 'free' ? { ...now, free: { ...now.free, ...patch } } : { ...now, planned: { ...now.planned, planId: null, ...patch } }));
+    edit((now) => (kind === 'free' ? { ...now, free: { ...now.free, ...patch } } : { ...now, planned: { ...now.planned, planId: null, ...patch } }));
   // What is being typed into From and To on the pass; null while the field shows its value.
   const [typing, setTyping] = useState<{ from: TypedEnd | null; to: TypedEnd | null }>({ from: null, to: null });
   const writeFrom = (next: TypedEnd | null) => setTyping((now) => ({ ...now, from: next }));
@@ -331,7 +334,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     if (next && airline && row && !fleet && !openBooking) lists.aircraft(row);
   };
 
-  /** The aircraft of the flight that was filled in are read once their box is opened: that is the pilot's press. */
+  /** Where that reading did not come, it is read once the box of the aircraft is opened: that is the pilot's press. */
   const openCraft = () => { if (row && !fleet && !asking && sameRow(row, filled.current?.row)) lists.aircraft(row); };
 
   const wrong = refusal ?? (airline ? lists.problem ?? fleetRefused : null);
@@ -390,6 +393,22 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const silent = (held === 'reading' || waiting) && unknown;
   const at = silent ? 'none' : held;
   const airlineOut = listed && snapshot.sessions?.vamsys === 'signedOut' || (listed && at === 'signedOut');
+  // The aircraft of the flight that was filled in come without a press, as they do once a flight is chosen: once for each flight, from a
+  // list that was read, and only while the airline's site asks nothing of the pilot.
+  const free = lists.answered && at === 'ready' && !lists.view?.kept && !lists.view?.limit && !waits.flights && !airlineOut && snapshot.sessions?.vamsys !== 'checking'
+    && (!snapshot.jumpseat || snapshot.jumpseat.at === 'done') && !lost && !busy;
+  const due = match?.row && free && !openBooking && !fleet && !asking ? JSON.stringify([match.row.to, match.row.callsign, match.row.departs]) : null, came = useRef(new Set<string>());
+  useEffect(() => {
+    if (!due) return;
+    const read = () => {
+      if (came.current.has(due) || !inFront()) return;
+      came.current.add(due);
+      lists.aircraft(match!.row!, true);
+    };
+    read();
+    window.addEventListener('focus', read);
+    return () => window.removeEventListener('focus', read);
+  }, [due, lists.view?.version]);
   /** An airport pressed in the panel: the airline's flights to and from it, else where the pilot's own route goes. Null: nothing to choose with it. */
   // Nothing ever said where the airline has the pilot.
   const unread = !listFrom && !airport && !lists.view?.readAt;

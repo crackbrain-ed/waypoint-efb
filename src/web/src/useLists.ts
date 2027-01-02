@@ -18,6 +18,8 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
   const [unanswered, setUnanswered] = useState(false);
   // The press on a flight's aircraft by itself: what the list says later does not take its refusal away.
   const [aircraft, setAircraft] = useState<{ row: AircraftRow; problem: string | null } | null>(null);
+  // The list this opening asked for was answered: what is shown from then on is no older one that is about to be read again.
+  const [answered, setAnswered] = useState(false);
   const got = (v: AirlineLists) => {
     setView(v);
     setLimited(limitOf(v));
@@ -26,9 +28,9 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
     const { fleet } = v;
     setAircraft((now) => (now?.problem && (fleet?.at === 'ready' || fleet?.at === 'reading') && sameRow(fleet.flight, now.row) ? null : now));
   };
-  const take = (asked: Promise<AirlineLists>, look = false) => {
+  const take = (asked: Promise<AirlineLists>, look = false, first = false) => {
     setProblem(null);
-    asked.then(got, (e: Error) => {
+    asked.then((v) => { got(v); if (first) setAnswered(true); }, (e: Error) => {
       const wait = tooEarly(e);
       if (wait) setPressed(wait);
       else setProblem(e.message);
@@ -39,13 +41,13 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
     if (wanted && stamp !== undefined && stamp !== view?.version) take(calls.view(), true);
   }, [wanted, stamp]);
   return {
-    view, problem, unanswered,
+    view, problem, unanswered, answered,
     /** Why vAMSYS may not be read now, for `useWait`. */
     waits: [pressed, limited] as const,
     /** The read of a flight's aircraft that runs or was refused; null once it was answered. */
     aircraftAsked: aircraft,
     /** vAMSYS was chosen: a list that is still young serves. */
-    chosen: () => take(calls.read(false)),
+    chosen: () => take(calls.read(false), false, true),
     again: () => take(calls.read(true)),
     show: () => take(calls.show()),
     choose: () => take(calls.choose()),
@@ -53,13 +55,14 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
     /** Switches airline in vAMSYS; the view then says how it went. */
     switchAirline: (id: string, name: string) => { if (calls.switchAirline) take(calls.switchAirline(id, name)); },
     jumpseat: (icao: string, notThrough = false) => take(calls.jumpseat(icao, notThrough)),
-    aircraft: (row: AircraftRow) => {
+    /** `quiet`: nobody pressed for it, so a refusal is not said. */
+    aircraft: (row: AircraftRow, quiet = false) => {
       if (!view) return;
       const mine = { row, problem: null };
       setProblem(null);
       setAircraft(mine);
       const over = (then: typeof aircraft) => setAircraft((now) => (now === mine ? then : now));
-      calls.aircraft(row.to, row.callsign, row.departs, view.version).then((v) => { got(v); over(null); }, (e: Error) => over({ row, problem: e.message }));
+      calls.aircraft(row.to, row.callsign, row.departs, view.version).then((v) => { got(v); over(null); }, (e: Error) => over(quiet ? null : { row, problem: e.message }));
     },
   };
 }

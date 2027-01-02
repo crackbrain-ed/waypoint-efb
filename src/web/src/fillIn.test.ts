@@ -1,7 +1,7 @@
 // Which flight of the airline's list is filled in for a route, and what the form takes of it.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { fillIn, matchOf, untouched, wantedOf } from './fillIn.ts';
+import { fillIn, matchOf, blank, wantedOf } from './fillIn.ts';
 import { draftOf, emptyDraft } from './startFields.ts';
 import type { AirlineLists, FlightRow, Suggestion } from './state.ts';
 
@@ -47,9 +47,9 @@ test('a booking, or nothing known, fills nothing in', () => {
 });
 
 test('an own route takes the two airports, and nothing where From stands somewhere else', () => {
-  assert.ok(untouched(emptyDraft) && untouched(draftOf(undefined)) && untouched({ ...emptyDraft, scenario: 'justFly' }));
+  assert.ok(blank(emptyDraft) && blank(draftOf(undefined)) && blank({ ...emptyDraft, scenario: 'justFly' }));
   const own = fillIn(emptyDraft, 'planned', want, null, 'XEXA');
-  assert.deepEqual([own.planned.from, own.planned.to, own.planned.toBy, own.free === emptyDraft.free, untouched(own)], [null, 'XEXB', 'suggested', true, false]);
+  assert.deepEqual([own.planned.from, own.planned.to, own.planned.toBy, own.free === emptyDraft.free, blank(own)], [null, 'XEXB', 'suggested', true, false]);
   assert.deepEqual([fillIn(emptyDraft, 'free', want, null, null).free.from, fillIn(emptyDraft, 'free', want, null, null).free.to], ['XEXA', 'XEXB']);
   assert.ok(fillIn(emptyDraft, 'planned', want, null, 'XEXC') === emptyDraft);
   assert.ok(fillIn(emptyDraft, 'airline', want, null, 'XEXA') === emptyDraft);
