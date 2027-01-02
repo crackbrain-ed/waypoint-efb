@@ -47,6 +47,8 @@ public sealed class PegasusHandlingTests
         public bool Answers = true;
         public TrackerFacts Seen => Facts with { LogAtLook = Facts.Log };
         public readonly List<TrackerStep> Presses = [];
+        /// <summary>The steps the hidden window was asked back for.</summary>
+        public readonly List<TrackerStep> Shown = [];
 
         public Run(TrackerFacts facts, PegasusNames? names = null)
         {
@@ -60,6 +62,7 @@ public sealed class PegasusHandlingTests
             var at = TimeSpan.FromSeconds(Now);
             var given = Handling.Step(Facts with { Look = look?.Told(), LogAtLook = Facts.Log }, at);
             Why = Handling.Why ?? Why;
+            if (Handling.Shows is { } shows) Shown.Add(shows);
             if (given is not { } press) return null;
             Presses.Add(press.Step);
             _pressed.Add(press.Step);
@@ -132,7 +135,7 @@ public sealed class PegasusHandlingTests
     private const string CompletePressed = "wayPoint pressed Complete Flight in Pegasus. Look there before you press anything.";
     private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
     private const string UnknownBooking = "wayPoint doesn't know this page of Pegasus. Press Start Flight there.";
-    private const string Hidden = "Pegasus is running, but its window is hidden.";
+    private const string Hidden = "Pegasus is running, but its window is hidden. Open it: wayPoint goes on by itself.";
     private const string RefreshOut = "wayPoint pressed refresh. Waiting for your booking to show.";
 
     [Fact]
@@ -890,7 +893,7 @@ public sealed class PegasusHandlingTests
     public static TheoryData<string> Guards => new(
         "simPaused", "simUnknown", "simGone", "moving", "movingUnknown", "airborne", "groundUnknown", "engine", "engineUnknown",
         "elsewhere", "whereUnknown", "endedElsewhere", "endUnknown", "brake", "logUnreadable", "notCompleted", "disabled", "missing", "two", "question",
-        "unknownButton", "tray", "cantRead", "elevated", "otherPlace");
+        "unknownButton", "cantRead", "elevated", "otherPlace");
 
     private static (TrackerFacts, PegasusLook, string) Fault(string name) => name switch
     {
@@ -916,7 +919,6 @@ public sealed class PegasusHandlingTests
         "two" => (Stand, Look(complete: ControlState.Several, cancels: 1), NotAsKnown),
         "question" => (Stand, Look(complete: ControlState.Enabled, cancels: 1, question: true), NotAsKnown),
         "unknownButton" => (Stand, Look(complete: ControlState.Enabled, cancels: 1, other: 1), NotAsKnown),
-        "tray" => (Stand, new(WindowReach.TrayOnly), "no open window"),
         "cantRead" => (Stand, new(WindowReach.CantRead), "the window was not read"),
         "elevated" => (Stand, new(WindowReach.Elevated), "Pegasus runs as administrator"),
         _ => (Stand, new(WindowReach.OtherPlace), "Pegasus runs from another folder"),
@@ -961,7 +963,6 @@ public sealed class PegasusHandlingTests
     [InlineData("simPaused")]
     [InlineData("missing")]
     [InlineData("question")]
-    [InlineData("tray")]
     public void What_is_only_not_yet_met_is_waited_for_from_the_stand(string name)
     {
         var (facts, look, _) = Fault(name);
@@ -991,6 +992,115 @@ public sealed class PegasusHandlingTests
         run.Turns(Completed, 11);
         run.Turn(Summary);
         return run;
+    }
+
+    private static readonly PegasusLook Tray = new(WindowReach.TrayOnly);
+    private static readonly TrackerOwnWords Opens = new(null, "Waiting for Pegasus's window to open.", LeftTo.WayPoint) { Works = true };
+    private static readonly TrackerOwnWords OpenIt = new("Open Pegasus", Hidden, LeftTo.Pilot) { Hidden = true };
+
+    [Fact]
+    public void On_stand_a_hidden_window_is_asked_back_once_for_each_press_and_each_is_counted_in_full_on_a_new_look()
+    {
+        var run = new Run(Stand with { MayShow = true, Submits = true });
+        Assert.True(run.Handling.Wants(run.Facts, TimeSpan.FromSeconds(1)));
+        run.Turn(Tray);
+        Assert.Equal(Opens, run.Handling.Words.Complete);
+        // Due at once, not when the next look would have been.
+        Assert.True(run.Handling.Wants(run.Facts, TimeSpan.FromSeconds(run.Now)));
+        run.Turns(Completed, 10);
+        Assert.Empty(run.Presses);
+        run.Turn(Completed);
+        run.Turns(Summary, 5);
+        run.Turn(Tray);
+        Assert.Equal([TrackerStep.Complete, TrackerStep.Submit], run.Shown);
+        run.Turns(Summary, 10);
+        Assert.Equal([TrackerStep.Complete], run.Presses);
+        run.Turn(Summary);
+        Assert.Equal([TrackerStep.Complete, TrackerStep.Submit], run.Presses);
+    }
+
+    [Fact]
+    public void Before_the_flight_it_is_asked_back_once_for_each_press_and_for_the_start_only_when_the_sim_is_ready()
+    {
+        var run = new Run(Prepare with { MayShow = true });
+        run.Turn(Tray);
+        Assert.Equal(Opens, run.Handling.Words.Refresh);
+        Assert.True(run.Until(TrackerStep.Refresh, Empty));
+        run.Turn(Pilot());
+        run.Turn(Tray);
+        Assert.True(run.Until(TrackerStep.Next, Pilot()));
+        run.Turn(Booking);
+        run.Facts = run.Facts with { SimRunning = false };
+        run.Turns(Tray, 40);
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next], run.Shown);
+        Assert.Equal("Waiting for the sim to be unpaused. Then wayPoint starts the flight in Pegasus.", run.Line);
+        run.Facts = run.Facts with { SimRunning = true };
+        run.Turn(Tray);
+        Assert.Equal([TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start], run.Shown);
+        Assert.True(run.Until(TrackerStep.Start, Booking));
+        // It may be started: nothing brings the window up for it again.
+        run.Turns(Tray, 90);
+        Assert.Equal(3, run.Shown.Count);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    public void A_window_that_stays_hidden_or_is_minimised_again_is_the_pilots_to_open_and_wayPoint_goes_on_then(int counted)
+    {
+        foreach (var (facts, step, page) in new[] { (Stand, TrackerStep.Complete, Completed), (Prepare, TrackerStep.Refresh, Empty) })
+        {
+            var run = new Run(facts with { MayShow = true });
+            run.Turn(Tray);
+            run.Turns(page, counted);
+            run.Turns(Tray, 200);
+            Assert.Equal([step], run.Shown);
+            Assert.Empty(run.Presses);
+            Assert.Equal(facts.OnStand ? OpenIt : OpenIt with { Title = null }, run.Handling.Words.Complete ?? run.Handling.Words.Refresh);
+            run.Turns(page, 10);
+            Assert.Empty(run.Presses);
+            run.Turn(page);
+            Assert.Equal([step], run.Presses);
+        }
+    }
+
+    [Theory]
+    [InlineData("landed elsewhere", LandedElsewhere)]
+    [InlineData("end not known", EndNotTold)]
+    [InlineData("stopped", PressComplete)]
+    [InlineData("went on without it", PressComplete)]
+    [InlineData("button not known", PressComplete)]
+    [InlineData("no brake", null)]
+    [InlineData("not completed", null)]
+    [InlineData("the report is the pilot's", CompletePressed)]
+    [InlineData("nobody looks", "wayPoint needs you: open wayPoint, or press Complete Flight in Pegasus yourself.")]
+    [InlineData("on the runway", Hidden)]
+    public void A_hidden_window_stays_where_the_press_is_not_wayPoints_or_may_not_be_made_now(string what, string? line)
+    {
+        var may = Stand with { MayShow = true };
+        var run = what == "the report is the pilot's" ? Summarised(submits: false) : new Run(what switch
+        {
+            "landed elsewhere" => may with { EndedAsPlanned = false }, "end not known" => may with { EndedAsPlanned = null },
+            "went on without it" => may with { LeftOut = true }, "no brake" => may with { BrakeSet = false },
+            "not completed" => may with { Log = Log }, "nobody looks" => may with { ScreenSeen = false }, "on the runway" => may with { MayShow = false }, _ => may,
+        }, what == "button not known" ? Proven with { Controls = [.. Proven.Controls.Where(c => c.Control != PegasusControl.CompleteFlight)] } : null);
+        if (what == "the report is the pilot's") run.Facts = run.Facts with { MayShow = true };
+        if (what == "stopped")
+        {
+            run.Turns(Completed, 3);
+            Assert.True(run.Handling.Leave(run.Handling.View!.Round));
+        }
+        run.Turns(Tray, 3);
+        Assert.Empty(run.Shown);
+        Assert.Equal(line, run.Line);
+    }
+
+    [Fact]
+    public void After_a_restart_the_report_is_the_pilots_and_a_hidden_window_stays()
+    {
+        var handling = new TrackerHandling(Id, "Pegasus", Proven.Steps(), _ => false, afterRestart: true);
+        handling.Step(Stand with { MayShow = true, Look = Tray.Told(), LogAtLook = Stand.Log }, TimeSpan.FromSeconds(1));
+        Assert.Equal((null, MayBeSent), (handling.Shows, handling.Words.Complete!.Line));
     }
 
     [Fact]
@@ -1128,7 +1238,7 @@ public sealed class PegasusHandlingTests
     private const string TakenBack = "press taken back";
 
     public static TheoryData<string> SubmitGuards => new(
-        "simPaused", "simUnknown", "simGone", "moving", "airborne", "engine", "elsewhere", "endedElsewhere", "endUnknown", "disabled", "missing", "two", "tray");
+        "simPaused", "simUnknown", "simGone", "moving", "airborne", "engine", "elsewhere", "endedElsewhere", "endUnknown", "disabled", "missing", "two");
 
     private static (TrackerFacts, PegasusLook, string) SubmitFault(string name)
     {
@@ -1138,7 +1248,6 @@ public sealed class PegasusHandlingTests
             "disabled" => (Stand, Submit(ControlState.Disabled), NotAsKnown),
             "missing" => (Stand, Submit(ControlState.Missing), NotAsKnown),
             "two" => (Stand, Submit(ControlState.Several), NotAsKnown),
-            "tray" => Fault(name),
             _ => (Fault(name).Item1, Summary, Fault(name).Item3),
         };
         return (facts with { Submits = true }, look, note);
@@ -1156,7 +1265,7 @@ public sealed class PegasusHandlingTests
             run.Facts = facts;
             run.Turns(look, 40);
             // "Press Submit" only if the look that stopped it showed the summary.
-            Assert.Equal(Held(name, name is "tray" or "missing" ? CompletePressed : PressSubmit), run.Line);
+            Assert.Equal(Held(name, name is "missing" ? CompletePressed : PressSubmit), run.Line);
             run.Facts = Stand with { Submits = true };
             run.Turns(Summary, 20);
             Assert.Equal([TrackerStep.Complete], run.Presses);
@@ -2577,6 +2686,17 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     }
 
     private string? _why;
+
+    [Theory]
+    [InlineData(false, TrackerStep.Complete)]
+    [InlineData(true, null)]
+    [InlineData(null, null)]
+    public void The_trackers_window_comes_up_only_where_the_sim_says_that_it_is_on_no_runway(bool? onRunway, TrackerStep? shows)
+    {
+        Feed(Stand(0), s => s with { OnRunway = onRunway });
+        Assert.Null(_session.TrackerTurn(_now, TimeSpan.FromSeconds(++_turns), true, true, new PegasusLook(WindowReach.TrayOnly).Told(), _session.TrackerLogNow()));
+        Assert.Equal(shows, _session.TrackerShows());
+    }
 
     [Theory]
     [InlineData("good", null)]

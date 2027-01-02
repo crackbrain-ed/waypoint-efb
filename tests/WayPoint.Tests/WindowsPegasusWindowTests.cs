@@ -123,6 +123,7 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         private readonly WindowPresses _presses = new();
         private readonly PluginTrackerWindow _core;
         private readonly FlightRoles _roles;
+        private readonly OwnWindows _windows;
         private PegasusWindow _window = null!;
         private string? _exe = Exe;
 
@@ -130,8 +131,8 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         {
             var its = new PegasusPlugin().Manifest;
             Manifest = its with { Program = its.Program! with { Process = Name }, Window = names.Window };
-            var windows = new OwnWindows(SimSourceKind.Real, _presses, _ => _exe, calls);
-            var registry = Registries.Start([() => this], _ => { }, windows.For);
+            _windows = new OwnWindows(SimSourceKind.Real, _presses, _ => _exe, calls);
+            var registry = Registries.Start([() => this], _ => { }, _windows.For);
             Assert.Null(registry.Find("pegasus")!.Failed);
             (_core, _roles) = (new(_presses) { Allowed = _ => true }, new(registry));
             Assert.Equal(RoleChoice.Chosen, _roles.Choose<IFlightTracker>("pegasus"));
@@ -155,6 +156,12 @@ public sealed class WindowsPegasusWindowTests : IDisposable
             await Window.PressAsync(press, ct);
             // What it says of the press counts for nothing.
             return Answer.Of(ActState.Done);
+        }
+
+        public Task<bool> ShowAsync(Func<bool>? may = null, string? executable = null, string plugin = "pegasus")
+        {
+            _exe = executable ?? Exe;
+            return _windows.ShowAsync(plugin, may ?? (() => true), default);
         }
 
         public async Task<PegasusLook> LookAsync(string? executable, TrackedFlight? flight, CancellationToken ct)
@@ -633,6 +640,40 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         var before = await window.State();
         Assert.Equal(reach, (await Look(Real())).Reach);
         Assert.Equal(before, await window.State());
+    }
+
+    [Fact]
+    public async Task A_minimised_window_comes_back_as_it_was_without_the_keyboard_and_can_be_read()
+    {
+        var window = await Start();
+        var before = await window.State();
+        Assert.EndsWith(" False", before);
+        await window.Order("minimise");
+        var real = Real();
+        Assert.True(await real.ShowAsync());
+        Assert.Equal(WindowReach.Open, (await Look(real)).Reach);
+        Assert.Equal(before, await window.State());
+    }
+
+    [Theory]
+    [InlineData("taken back")]
+    [InlineData("another folder")]
+    [InlineData("another plugin")]
+    [InlineData("runs above wayPoint")]
+    [InlineData("taken off the screen")]
+    [InlineData("open")]
+    [InlineData("two programs")]
+    public async Task Any_other_window_is_left_as_it_is(string what)
+    {
+        var window = await Start();
+        if (what != "open") await window.Order(what == "taken off the screen" ? "hide" : "minimise");
+        if (what == "two programs") await Start();
+        var before = await window.State();
+        var shown = 0;
+        var real = Real(Calls(higher: what == "runs above wayPoint") with { Show = _ => shown++ });
+        Assert.False(await real.ShowAsync(() => what != "taken back", what == "another folder" ? @"C:\ExampleTools\other\" + Name + ".exe" : null,
+            what == "another plugin" ? "other" : "pegasus"));
+        Assert.Equal((0, before), (shown, await window.State()));
     }
 
     [Fact]

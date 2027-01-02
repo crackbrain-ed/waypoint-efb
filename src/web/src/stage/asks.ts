@@ -182,7 +182,7 @@ const own = (c: AskCase, leave?: string): AskPresses => {
   const { s, ask } = c, says = ask.canDone || unseen(ask) ? done(c) : null, rest = ask.inRest && live.starting(s)?.canRest ? press(c, 'dis.startRest', 'Start the rest', 'refresh') : null;
   return c.works ? { ways: [skip(c, leave)] } : { filled: says ?? rest, ways: [says && rest, skip(c, leave)] };
 };
-/** At the tracker: its window may be hidden, and only the pilot opens it. The way there comes first, the pilot's word that it is done beside it. */
+/** At the tracker: its window may be hidden, and then the pilot opens it. The way there comes first, the pilot's word that it is done beside it. */
 const atTracker = (c: AskCase): AskPresses => {
   const away = trackerAway(c.s, c.ask.id);
   if (away) return { filled: noteOuts(away, c).filled, ways: [] };

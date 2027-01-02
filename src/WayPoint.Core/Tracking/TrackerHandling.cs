@@ -48,6 +48,9 @@ public sealed record TrackerFacts(
     /// <summary>The log has said since then that a flight is tracked. It does not say which.</summary>
     public bool LogTracks { get; init; }
 
+    /// <summary>The aircraft is known to stand on the ground and off every runway, and nothing keeps quiet: a window may come up beside the sim.</summary>
+    public bool MayShow { get; init; }
+
     /// <summary>The start of the flight's programs still brings the tracker, or asks about it.</summary>
     public bool ComesWithApps { get; init; }
     /// <summary>The pilot went on without the tracker, whatever its log said later.</summary>
@@ -102,7 +105,7 @@ public sealed record TrackerOwnWords(string? Title, string Line, LeftTo LeftTo)
     public bool Works { get; init; }
     /// <summary>A press may be made already, or another flight is loaded: nothing else may be said over it.</summary>
     public bool LookFirst { get; init; }
-    /// <summary>The tracker runs with its window hidden: the ask offers to open it. wayPoint never raises it by itself.</summary>
+    /// <summary>The tracker runs with its window hidden: the ask offers to open it. wayPoint could not show it, or may not.</summary>
     public bool Hidden { get; init; }
     /// <summary>The wait for the tracker to run is over, and it does not run.</summary>
     public bool NotRunning { get; init; }
@@ -174,6 +177,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private readonly string UnknownPage = $"wayPoint doesn't know this page of {name}. ";
     private readonly string AsksLine = $"{name} asks you something. Answer it there: wayPoint presses nothing until then.";
     private readonly string HiddenLine = $"{name} is running, but its window is hidden.";
+    private const string NoWindow = "no open window";
 
     internal static readonly TrackerStep[] Prepares = [TrackerStep.Continue, TrackerStep.Refresh, TrackerStep.Next, TrackerStep.Start, TrackerStep.Forward];
 
@@ -276,6 +280,49 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             return null;
         }
     }
+
+    /// <summary>The step whose press needs the hidden window now: it is brought back before the next look. Null after every look that asks for nothing.</summary>
+    public TrackerStep? Shows { get; private set; }
+    /// <summary>How many presses were decided, and how many there were when the window was last brought back: once for each press.</summary>
+    private int _decided;
+    private int? _shownAt;
+
+    private static bool Hides(TrackerFacts f) => f.Look is { Reach: WindowReach.TrayOnly };
+
+    /// <summary>Asks once for the window. False when that was done for this press already, or may not be now.</summary>
+    private bool Show(TrackerStep step, TrackerFacts f)
+    {
+        if (!f.MayShow || f.SimGone || !f.ScreenSeen || _shownAt == _decided) return false;
+        // The next look is due at once: whatever follows is judged on that one.
+        (Shows, _shownAt, _lastLook) = (step, _decided, null);
+        return true;
+    }
+
+    /// <summary>The press before the flight that is wayPoint's and comes next, as far as that is known without the window; null when it is the pilot's.</summary>
+    private TrackerStep? NextPress(TrackerFacts f)
+    {
+        bool Ours(TrackerStep s) => known.Contains(s) && Of(s).Open && Asked(s, f);
+        if (!f.Booked || f.BookingAsked || f.LooksAgain || !f.Unmoved || _runs || Of(TrackerStep.Start).Made) return null;
+        if (Ours(TrackerStep.Refresh)) return TrackerStep.Refresh;
+        // A refresh that ended with the pilot: nothing goes on before they have opened the booking.
+        if (Ours(TrackerStep.Next)) return f.RefreshAsk && Of(TrackerStep.Refresh).State == State.Stopped ? null : TrackerStep.Next;
+        return Ours(TrackerStep.Start) && Of(TrackerStep.Next).State == State.Done ? TrackerStep.Start : null;
+    }
+
+    /// <summary>Only Start Flight is left, and the sim is not ready for it: the window is not needed yet.</summary>
+    private bool SimFirst(TrackerFacts f) => Hides(f) && _shownAt != _decided && !f.SimGone && NextPress(f) == TrackerStep.Start && !ReadyToStart(f);
+
+    /// <summary>The press on stand that is wayPoint's and could be made now, but for the window; null without one.</summary>
+    private TrackerStep? StandPress(TrackerFacts f)
+    {
+        if (f is not { OnStand: true, CompleteAsk: true, LeftOut: false } || AwaitsSend || Unfit(f) is not null || NotYet(f) is not null) return null;
+        var step = Of(TrackerStep.Complete).State == State.Done ? TrackerStep.Submit : TrackerStep.Complete;
+        return Of(step).Open && known.Contains(step) && (step == TrackerStep.Complete || f.Submits) ? step : null;
+    }
+
+    private TrackerOwnWords HiddenWords(bool goesOn, string? title = null) => Shows is not null
+        ? new(null, $"Waiting for {name}'s window to open.", LeftTo.WayPoint) { Works = true }
+        : new(title, goesOn ? $"{HiddenLine} Open it: wayPoint goes on by itself." : HiddenLine, LeftTo.Pilot) { Hidden = true };
 
     private bool WaitsToRun(TrackerFacts f) => !_pilotStarts && f.Booked && (f.Running == false || f.Look?.Reach == WindowReach.NotRunning)
         && (f.LooksAgain ? f.StartAsk && Still == StillTracks.NotRunning
@@ -384,8 +431,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         var title = refresh ? $"wayPoint refreshes {name}" : $"wayPoint starts the flight in {name}";
         var needs = PressedNote(Prepares) is null ? NeedsYou(first ? step : TrackerStep.Refresh, f) : null;
         if (first && PressedNote(Prepares) is { } at) return new(title, at, LeftTo.WayPoint) { Works = true };
-        // Said at once: nothing can be pressed in a window that is hidden, and only the pilot opens it.
-        if (first && f.Look is { Reach: WindowReach.TrayOnly }) return new(null, HiddenLine, LeftTo.Pilot) { Hidden = true };
+        // Said at once: nothing can be pressed in a window that is hidden.
+        if (first && Hides(f) && !SimFirst(f)) return HiddenWords(NextPress(f) is not null);
         if (first && needs is not null) return new(null, needs, LeftTo.Pilot);
         if (Over(step)) return null;
         var (wait, byItself) = Waits(step, f);
@@ -496,6 +543,8 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (!complete.Made && (complete.Why == Differs || (complete.State != State.Done && f.Look is { Line: FlightMatch.Differs })))
             return new(null, OtherFlight, LeftTo.Pilot) { LookFirst = true };
         if (complete is { State: State.Stopped, Made: false }) return new(null, PressComplete, LeftTo.Pilot);
+        if (Hides(f) && StandPress(f) is { } hidden)
+            return Shows is null && _shownAt != _decided && !f.ScreenSeen ? new(null, HeldWords(hidden), LeftTo.Pilot) : HiddenWords(true, $"Open {name}");
         if (complete.State == State.Done)
         {
             if (submit.State == State.Held) return new(null, HeldWords(TrackerStep.Submit), LeftTo.Pilot);
@@ -607,7 +656,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         // Nothing has been looked at yet.
         if (f is { Running: null, Look: null }) return (null, true);
         if (f.Running == false || f.Look?.Reach == WindowReach.NotRunning) return ($"Waiting for {name} to run.", false);
-        if (f.Running is null || f.Look?.Reach == WindowReach.TrayOnly) return ($"Waiting for {name}'s window to open.", true);
+        if (f.Running is null || (Hides(f) && !SimFirst(f))) return ($"Waiting for {name}'s window to open.", true);
         if (step != TrackerStep.Start) return (null, true);
         if (f.SimRunning == false) return ("Waiting for the sim to be unpaused.", false);
         if (f.SimRunning is null) return ("Waiting for data from MSFS.", true);
@@ -717,7 +766,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>Takes one look and gives at most one press.</summary>
     public (TrackerStep Step, TrackerLook Seen)? Step(TrackerFacts facts, TimeSpan at)
     {
-        (_facts, _at, _why) = (facts, at, null);
+        (_facts, _at, _why, Shows) = (facts, at, null, null);
         if (facts.OnStand && !AwaitsSend) _standAt ??= at;
         Booking(facts);
         Recorded();
@@ -905,7 +954,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     private string? Unreached(WindowReach reach) => reach switch
     {
         WindowReach.Open => null,
-        WindowReach.TrayOnly or WindowReach.NotRunning => "no open window",
+        WindowReach.TrayOnly or WindowReach.NotRunning => NoWindow,
         WindowReach.Elevated => $"{name} runs as administrator",
         WindowReach.OtherPlace => $"{name} runs from another folder",
         WindowReach.NoPath => $"wayPoint doesn't know where {name} is installed",
@@ -920,6 +969,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         var s = Of(step);
         (s.State, s.PressedAt, s.Out, s.Made) = (State.Pressed, at, true, true);
         (_window, _atPress) = (look.Window, facts.Log);
+        _decided++;
         if (step == TrackerStep.Submit) _holds = true;
         if (step == TrackerStep.Forward)
         {
@@ -980,6 +1030,11 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         }
         // A press that is out is waited for: its own result decides, and no other step acts meanwhile.
         if (open.Count == 0 || Prepares.Any(step => Of(step).State == State.Pressed)) _waitSince = null;
+        else if (SimFirst(facts) || (Hides(facts) && NextPress(facts) is { } needs && Show(needs, facts)))
+        {
+            _waitSince = null;
+            Again(open);
+        }
         else if (Gate(facts, at, open) is { } seen)
         {
             var page = seen.Step;
@@ -1098,7 +1153,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             return null;
         }
         if (facts.Look is not { } look) return null;
-        if (PilotAsked(s, look, at)) return null;
+        if (PilotAsked(s, look, at) || Hidden(TrackerStep.Complete, facts, at)) return null;
         var control = look.Button(TrackerStep.Complete);
         // Another flight's line: Complete Flight would end that flight, so it is never pressed.
         var shape = Unreached(look.Reach) ?? (look.Line == FlightMatch.Differs ? Differs
@@ -1124,6 +1179,18 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         return true;
     }
 
+    /// <summary>
+    /// The window is hidden, and only that keeps wayPoint from its press: it is brought back once, and then the pilot opens it, however
+    /// long that takes. What counted starts again in full, on a look of its own.
+    /// </summary>
+    private bool Hidden(TrackerStep step, TrackerFacts facts, TimeSpan at)
+    {
+        if (!Hides(facts) || StandPress(facts) != step) return false;
+        (Of(step).State, _standAt, _why) = (State.Waiting, at, NoWindow);
+        Show(step, facts);
+        return true;
+    }
+
     private (TrackerStep, TrackerLook)? Submit(TrackerFacts facts, TimeSpan at)
     {
         var s = Of(TrackerStep.Submit);
@@ -1139,7 +1206,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             return null;
         }
         if (facts.Look is not { } look) return null;
-        if (PilotAsked(s, look, at)) return null;
+        if (PilotAsked(s, look, at) || Hidden(TrackerStep.Submit, facts, at)) return null;
         var why = Unfit(facts) ?? NotYet(facts) ?? Unreached(look.Reach)
             ?? (look.Line == FlightMatch.Differs ? Differs : null)
             // Only emptiness is read; a comment half written must not be sent.

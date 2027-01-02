@@ -124,6 +124,7 @@ public sealed partial class FlightSession
             ParkedElsewhere = StaysOpen(flight) && !_elsewhereNow,
             ReportSent = plan.ReportSending && (StaysOpen(flight) || plan.StateOf(AskIds.Of(TrackerStep.Complete)) is "seen" or "done" or "skipped"),
             LooksAgain = plan.LooksAgain && flight.Status == FlightStatus.Open, LogTracks = plan.LogTracks,
+            MayShow = loaded && sample is { OnRunway: false, GroundSpeedKt: < 1 } && FlightPresence.Grounded(sample) == true && !RaisesNothing(now),
             ComesWithApps = On.Tracker is { } its && Run?.Brings(its, StartsKnown ? Refusal : null) == true, LeftOut = plan.StartLeftOut,
         };
     }
@@ -296,6 +297,9 @@ public sealed partial class FlightSession
         }
         return (handling.FlightId, press.Step, press.Seen);
     }
+
+    /// <summary>Asked right after <see cref="TrackerTurn"/>: the step whose press needs the tracker's hidden window; null when none does.</summary>
+    public TrackerStep? TrackerShows() => Handled()?.Shows;
 
     public void TrackerAnswered(string flightId, TrackerStep step, PressAnswer answer, TimeSpan at)
     {
