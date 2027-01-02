@@ -28,6 +28,11 @@ test('how many apps start is said, and not when it is not known', () => {
   assert.deepEqual([null, 0, 1, 4].map(note), ['your apps', 'no apps', '1 app', '4 apps']);
 });
 
+test('off blocks on the line says "about" while nobody chose the time, and not with the time of a plan', () => {
+  const note = (more: object) => aroundForm({ s: told(), fly: { ...(fly as object), ...more } as never, form: form(), apps: null, ends: { from: null, to: null } as never, town: () => null }).line.nodes.find((n) => n.id === 'off')!.note;
+  assert.deepEqual([{ soon: true }, { soon: false }, { soon: true, plan: {} }].map(note), ['about 00:10Z', '00:10Z', '00:10Z']);
+});
+
 test('the remembered type draws the aircraft of the line, and the head does not say it', () => {
   const { type, line, head } = aroundForm({ s: told(), fly: { ...(fly as object), kind: 'free' } as never, form: form({ from: null, to: null }), apps: null, ends: { from: null, to: null } as never, town: () => null });
   assert.deepEqual([type, line.aircraft?.type, head], ['XTWN', 'XTWN', { callsign: null, from: null, to: null, free: null, meta: '' }]);
@@ -83,7 +88,7 @@ test('while the airline is being switched its sentence is a wait beside the ring
   const said = (at: string) => formOf({
     s: told(), lost: false, name: null, asked: null, typed: '', unknown: null, place: () => ({ line: null, town: null, find: '' }), far: () => null, jumpseat: { opened: false, to: '' }, act: {},
     fly: {
-      ...(fly as object), accounts: { airline: true, planner: true, inBrowser: false, generates: false }, lists: { view: null }, waits: {}, profiles: { view: null }, fields: {}, served: new Set(), badgesOf: () => [], simElsewhere: () => null,
+      ...(fly as object), accounts: { airline: true, planner: true, inBrowser: false, generates: false }, lists: { view: null }, waits: {}, profiles: { view: null }, fields: {}, typed: { departure: null }, served: new Set(), badgesOf: () => [], simElsewhere: () => null,
       from: 'XEXA', to: 'XEXB', departureAt: '', registration: '', identity: { name: 'Example Air', from: 'select', choices: 2, list, switch: { at, name: 'Sample Wings' } },
     },
   } as unknown as FormTold).sentence;

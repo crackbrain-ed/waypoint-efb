@@ -98,8 +98,9 @@ test('risk 3: an event that is over by now marks no flight, no route and no way 
   const own2 = kept(await openBefore({ ...before('simbriefVatsim', { to: 'XEXB' }), events: over, open: 'fly.pick.to' }));
   assert.deepEqual(rows().flatMap((r) => r.marks), []);
   own2.end();
-  await flights({ events: eventsView({ network: [], airline: { events: [own('s', 'Soon', { airports: ['XEXD'], start: '2026-06-10T12:00:00Z', end: '2026-06-10T14:00:00Z' })] } }) });
-  assert.deepEqual(rows().map((r) => r.marks), [[], [], ['Event, Soon, 12:00 to 14:00Z'], []]);
+  await flights({ events: eventsView({ network: [], airline: { events: [own('s', 'Soon', { airports: ['XEXD'], start: '2026-06-10T09:55:00Z', end: '2026-06-10T14:00:00Z' })] } }) });
+  // By the time it would be booked for, ten minutes from now, whatever hour the list has.
+  assert.deepEqual(rows().map((r) => r.marks), [[], [], ['Event, Soon, 09:55 to 14:00Z'], ['Event, Soon, 09:55 to 14:00Z']]);
   assert.ok(!/on now/.test(document.body.textContent!));
 });
 

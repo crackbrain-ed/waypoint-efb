@@ -121,7 +121,7 @@ public sealed partial class PlanFlow
     private readonly Dictionary<AskId, Ask> _asks = [];
     private readonly string _staticId;
     private readonly PluginPlans _planner;
-    private readonly FlightPick? _pick;
+    private FlightPick? _pick;
     private readonly bool _airline;
     private readonly WayPoint.Core.Booking.FlightAirline _site;
     /// <summary>The flight's plan is found by its values: the planner keeps no tag, or the airline's plans carry none.</summary>
@@ -336,6 +336,9 @@ public sealed partial class PlanFlow
         if (Offered is not { } plan || plan.RequestId != shown || NoPlanComes) return (CommandResult.QuestionChanged, PlanEffects.None);
         return (CommandResult.Ok, Read(_got!, now, chosen: true));
     }
+
+    /// <summary>The booking's press gave the flight its departure.</summary>
+    public void PickIs(FlightPick pick) => _pick = pick;
 
     /// <summary>The sim closed or the flight was replaced: nothing read from the old one says anything about the next.</summary>
     public void SimGone()
