@@ -257,7 +257,6 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <param name="opening">Told before a window is opened, and not when what is held serves or none may be opened.</param>
     /// <param name="needed">The pilot can't go on without it, as with the first one: it may take the turns kept for a booking.</param>
     /// <param name="quiet">Never brought before the pilot, and never on the turns kept for a booking.</param>
-    /// <param name="within">How old the held reading may be. Without it <see cref="Young"/>, or <see cref="Kept"/> after a reading that failed and with a booking open.</param>
     /// <returns>Why nothing was read, while what is held stays. With nothing held the view says it.</returns>
     public OutsideHold? Read(BookingSite airline, bool again, Action? opening = null, bool needed = false, bool quiet = false, TimeSpan? within = null)
     {
@@ -265,6 +264,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             // One under way serves, unless it stopped on a page it can't read: then it starts again.
             if (_running is { Flight: null, Told: not ListsAt.Unreadable }) return null;
+            // What is said of an open booking is never older than Kept, and after a failed reading the next comes as soon.
             if (!again && !_past && _readAt is { } at && clock.GetUtcNow() - at < (within ?? (_at == ListsAt.Ready && _open is null ? Young : Kept))) return null;
             needed |= _readAt is null && !quiet;
         }
