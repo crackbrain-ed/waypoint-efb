@@ -126,9 +126,9 @@ public sealed class EndKeptTests : EndRunsSetUp
         Assert.Equal(["Disconnect"], _acts);
         Assert.NotNull(Kept.Client!.OffAt);
         Assert.Equal((_id, null), (Now.Flight!.Id, Now.Flight.StartedAgainAt));
-        // Nothing is left of it.
+        // Nothing is left of it but its page.
         Again();
-        Assert.Null(_session.FlightId);
+        Assert.Equal((_id, true, null), (Now.Flight!.Id, Now.Flight.AllOver, Now.Flight.StartedAgainAt));
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public sealed class EndKeptTests : EndRunsSetUp
         Look(2, AtItsEnd);
         Assert.NotNull(Kept.Client!.OffAt);
         Again();
-        Assert.Null(_session.FlightId);
+        Assert.Equal((_id, true), (Now.Flight!.Id, Now.Flight.AllOver));
     }
 
     [Fact]
@@ -352,6 +352,6 @@ public sealed class EndKeptTests : EndRunsSetUp
         Assert.Equal(CommandResult.Ok, _session.ReportSent(_id, _now));
         Look(60, Looks.Empty.Told());
         Assert.Empty(_acts);
-        Assert.Null(Kept.Ended);
+        Assert.NotNull(Kept.Ended!.OverAt);
     }
 }

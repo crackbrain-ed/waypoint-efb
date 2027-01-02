@@ -428,9 +428,9 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Log(TrackerSign.ReportSending);
         Second();
         File.WriteAllText(Kept, file);
-        // The same with the planner there from the start.
+        // The same with the planner there from the start: its page stands, without a question.
         Restart();
-        Assert.Null(Snap().Flight);
+        Assert.Equal((id, null, false), (Snap().Flight!.Id, Snap().Flight!.Report, Snap().Flight!.EndOpen));
         _session.Tick(At(_now));
         Assert.False(File.Exists(Kept));
 

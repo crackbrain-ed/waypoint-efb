@@ -52,7 +52,7 @@ public sealed partial class FlightSession
     /// <param name="onPress">The pilot's own disconnect, which a flight held for its report alone has too.</param>
     private ClientHandling? Connecting(bool onPress = false)
     {
-        if (ActsHeld || _rowsUnread || (HeldForReport && !onPress) || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (ActsHeld || _rowsUnread || (HeldForReport && !onPress) || !ConnectsForMe || _flight is not { } flight || PageOnly(flight) || Plan is not { } plan || plan.FlightId != flight.Id
             || !On.Online || OnNetwork.Roles is null) return null;
         // Off the network, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;

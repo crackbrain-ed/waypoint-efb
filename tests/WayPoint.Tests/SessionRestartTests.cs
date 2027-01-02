@@ -1331,7 +1331,7 @@ public sealed class StartedRestartTests : IDisposable
     }
 
     [Fact]
-    public void A_completed_flight_is_not_picked_up_again_without_Done()
+    public void A_completed_flight_is_not_picked_up_again_and_its_page_stays()
     {
         using (var first = Started())
         {
@@ -1340,7 +1340,7 @@ public sealed class StartedRestartTests : IDisposable
             first.Session.Shutdown(At(first.T));
         }
         using var rig = new Rig(_folder);
-        Assert.Null(rig.Now.Flight);
+        Assert.Equal((FlightStatus.Completed, true, false), (rig.Now.Flight!.Status, rig.Now.Flight.AllOver, rig.Now.FlightOpen));
         Assert.Equal("XEXA", Assert.Single(rig.Now.Recent!).From);
     }
 }

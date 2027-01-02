@@ -47,6 +47,7 @@ internal static class Rule7
             foreach (var ask in flight.Asks.Where(a => a.State is "current" or "waiting" && Trackers.Contains(a.Id))) yield return Differ("status", $"the flight is completed, and ask {ask.Id} is open");
             if (flight.Report is { MayBeSent: true }) yield return Differ("status", "the flight is completed, and whether its report was sent is not known");
         }
+        if (flight is { AllOver: true } and not { Status: FlightStatus.Completed, EndOpen: false, Report: null, EndQuestion: null }) yield return Differ("put away", "the flight is put away, and something of it is open");
         if (s.UnsentReportFlight == flight.Id && flight.Report is null) yield return Differ("report", "its report is said to be not sent, and the flight itself says nothing of it");
         if (s.UnsentReportFlight != flight.Id && flight is { Closed: true, Report: not null }) yield return Differ("report", "the flight says that its report was not seen as sent, and nothing beside it does");
     }

@@ -242,8 +242,8 @@ public sealed partial class FlightSession
 
     private void MarkTracked(StoredFlight flight, PlanFlow plan, TrackerRead read, DateTimeOffset now)
     {
-        // Once the report is on its way out, a new start is the next flight's.
-        var next = RecordingOver(flight) && (plan.ReportSending || read.Signs.TakeWhile(s => s != TrackerSign.TrackingStarted).Contains(TrackerSign.ReportSending));
+        // Once it is put away, or the report is on its way out, a new start is the next flight's.
+        var next = RecordingOver(flight) && (IsOver(flight) || plan.ReportSending || read.Signs.TakeWhile(s => s != TrackerSign.TrackingStarted).Contains(TrackerSign.ReportSending));
         if (_readOffBlocks == flight.Id && !next && read.Signs.Contains(TrackerSign.TrackingStarted) && Mark(flight, m => m with { TrackedLate = true }))
             _recorder.Flush(now, stamp: false);
         if (read.Readable && OffBlocks(flight)) _readOffBlocks = flight.Id;
