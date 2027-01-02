@@ -30,6 +30,10 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
     /// <summary>A call that has not come back.</summary>
     private sealed class Running
     {
+        /// <summary>When the plugin was entered; null while the call waits for a thread, which a busy PC may not have.</summary>
+        public long? Began;
+        /// <summary>Nobody waits for it and it never began: it is not made any more.</summary>
+        public bool Dropped;
         /// <summary>Nobody waits for it: it had its time.</summary>
         public bool GivenUp;
         /// <summary>
@@ -55,6 +59,8 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
     private bool _off;
     private readonly List<Running> _running = [];
     private string? _logged;
+
+    private static Answer<T> TooBusy<T>() where T : notnull => Answer.CantTell<T>("This PC was too busy to ask.");
 
     public GuardCount Count
     {
@@ -105,13 +111,16 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
                 for (; next < turns.Count; next++)
                 {
                     turns[next].Guard.Back(turns[next].Running);
-                    answers[turns[next].Of] = Answer.CantTell<T>("This PC was too busy to ask.");
+                    answers[turns[next].Of] = TooBusy<T>();
                 }
         }
         return answers;
     }
 
-    /// <summary>A call that reads the PC or the network, or an action. It is never made a second time by itself.</summary>
+    /// <summary>
+    /// A call that reads the PC or the network, or an action. It is never made a second time by itself. Its limit counts from when it
+    /// began; one that found no thread in that time is taken back, and is no failure of the plugin.
+    /// </summary>
     /// <param name="within">What the contract allows, where that is less than the usual.</param>
     /// <param name="outsideCalls">How many answers from outside the contract lets it wait for, one after another. Each has its own limit, which comes on top.</param>
     /// <param name="kept">Made also while the plugin is switched off: it only reads what wayPoint already holds.</param>
@@ -120,13 +129,13 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         ct.ThrowIfCancellationRequested();
         if (Closed<T>(out var running, kept) is { } closed) return closed;
         var limit = (within is { } less && less < _limits.Elsewhere ? less : _limits.Elsewhere) + outsideCalls * PluginOutside.Limit;
-        var began = clock.GetTimestamp();
         // Not linked to ct: what the plugin does on a cancel must not run on the thread that cancels.
         var stop = new CancellationTokenSource();
         var token = stop.Token;
         var asked = Task.Run(async () =>
         {
             var reply = new Reply<T>();
+            if (!Begin(running)) return reply;
             try { reply.Said = await call(token).ConfigureAwait(false); }
             catch (Exception e) { reply.Threw = e.GetType().Name; }
             Back(running);
@@ -134,21 +143,59 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         }, CancellationToken.None);
         try
         {
-            var reply = await asked.WaitAsync(limit, clock, ct).ConfigureAwait(false);
-            stop.Dispose();
-            return Judge(reply, clock.GetElapsedTime(began));
-        }
-        // It catches what the plugin throws, so this is the limit alone.
-        catch (TimeoutException)
-        {
-            Stop(stop);
-            return GivenUp<T>(running, clock.GetElapsedTime(began), (clock.GetTimestamp(), limit));
+            for (var left = limit; ;)
+            {
+                try
+                {
+                    var reply = await asked.WaitAsync(left, clock, ct).ConfigureAwait(false);
+                    stop.Dispose();
+                    return Judge(reply, clock.GetElapsedTime(running.Began!.Value));
+                }
+                // It catches what the plugin throws, so this is the limit alone.
+                catch (TimeoutException)
+                {
+                    if (Drop(running))
+                    {
+                        Stop(stop);
+                        return TooBusy<T>();
+                    }
+                    var took = clock.GetElapsedTime(running.Began!.Value);
+                    // Whole milliseconds: a wait counts nothing smaller.
+                    left = TimeSpan.FromMilliseconds(Math.Ceiling((limit - took).TotalMilliseconds));
+                    if (left > TimeSpan.Zero) continue;
+                    Stop(stop);
+                    return GivenUp<T>(running, took, (clock.GetTimestamp(), limit));
+                }
+            }
         }
         catch (OperationCanceledException)
         {
             Stop(stop);
-            lock (_gate) (_calls, running.Next) = (_calls + 1, (began, limit));
+            if (!Drop(running))
+                lock (_gate) (_calls, running.Next) = (_calls + 1, (running.Began!.Value, limit));
             throw;
+        }
+    }
+
+    /// <returns>False when nobody waits for the call any more.</returns>
+    private bool Begin(Running running)
+    {
+        var now = clock.GetTimestamp();
+        lock (_gate)
+        {
+            if (running.Dropped) return false;
+            running.Began = now;
+            return true;
+        }
+    }
+
+    /// <summary>Takes back a call that has no thread yet. False when it began.</summary>
+    private bool Drop(Running running)
+    {
+        lock (_gate)
+        {
+            if (running.Began is not null) return false;
+            return running.Dropped = _running.Remove(running);
         }
     }
 
