@@ -70,6 +70,7 @@ internal static class Waits
     {
         ["away"] = ["still"], ["back"] = ["still"], ["leaving"] = ["client, the event"], ["connecting"] = ["client, the event"], ["checking"] = ["away, the checks"],
         ["lookingForPlan"] = ["away, the checks", "away, the network to let go"], ["filing"] = ["filing, the feed", "filing, a page to open", "filing, the proof"],
+        ["filingFirst"] = ["filing, the feed", "filing, a page to open", "filing, the proof"], ["planNotFiled"] = [],
         ["askLeave"] = [], ["leaveByHand"] = [], ["taken"] = [], ["connectedAs"] = [], ["coordinate"] = [], ["observer"] = [], ["cantTellAtc"] = [], ["connectByHand"] = [],
         ["planUnread"] = [], ["planWaits"] = [], ["planChanged"] = [], ["planGone"] = [], ["planByHand"] = [], ["filingUnknown"] = [],
     };

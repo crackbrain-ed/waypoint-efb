@@ -114,6 +114,13 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on, string planner
 
     /// <summary>The newest feed has this flight's own plan: filed ahead, or on the pilot's connection.</summary>
     public bool Shows(PlanSummary plan) => new[] { _prefile, _pilot?.Plan }.Any(f => ForAirportsOf(plan, f) && f!.CanBeOf(plan, Pressed));
+    /// <summary>The newest list has this plan waiting under this callsign. One that reads otherwise is not it.</summary>
+    public bool Holds(PlanSummary plan, string callsign) => ForAirportsOf(plan, _prefile) && _prefile!.CanBeOf(plan, Pressed)
+        && callsign.Equals(_prefile.Callsign?.Trim(), StringComparison.OrdinalIgnoreCase) && FilingComparison.Judge(plan, _prefile).State != "differs";
+
+    /// <summary>A plan of the pilot's that waits there and that no filing in flight may replace.</summary>
+    public FilingAt? InTheWay(PlanSummary plan) => Another(plan) ?? (ForAirportsOf(plan, _prefile) ? FilingAt.OtherFiling : null);
+
     public bool WasOnline => _connectedAt is not null;
 
     private bool _missed;

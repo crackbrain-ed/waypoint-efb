@@ -23,7 +23,8 @@ public sealed partial class FlightSession
     private string? _offAlert;
 
     /// <summary>What the last feed with the pilot under the flight's callsign showed, and the type the client connected with.</summary>
-    private (AwayPlan? Plan, string? Squawk, bool Differed)? _lastOnline;
+    /// <remarks>Bare: the first of the lists in a row without a plan. Gone: a later one had none either.</remarks>
+    private (AwayPlan? Plan, string? Squawk, bool Differed, DateTimeOffset? Bare, bool Gone)? _lastOnline;
     private string? _lastType;
     private OwnLogon _logon = new();
     /// <summary>The flight taken up from the file or resumed, until its connection was looked at once.</summary>
@@ -199,7 +200,8 @@ public sealed partial class FlightSession
         var ours = online && Plan?.Picked is { Callsign: { } callsign } && callsign.Equals(Network!.NetworkCallsign, StringComparison.OrdinalIgnoreCase);
         if (ours)
         {
-            _lastOnline = (AwayPlan.Of(Network!.OwnPlan), Network.AssignedSquawk, Differs(Network.OwnPlan));
+            var bare = Network!.OwnPlan is null ? _lastOnline?.Bare ?? readAt : (DateTimeOffset?)null;
+            _lastOnline = (AwayPlan.Of(Network.OwnPlan), Network.AssignedSquawk, Differs(Network.OwnPlan), bare, readAt > bare);
             _logon.Read(Network.OwnSince, readAt);
         }
         if (OffNetwork.Knows(_link)) return;

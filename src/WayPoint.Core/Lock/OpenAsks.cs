@@ -31,7 +31,7 @@ public static class OpenAsks
     /// <summary>The steps of a time away from the network that end with the pilot's answer.</summary>
     private static readonly HashSet<string> AwayAsks = new(new[]
     {
-        AwayStep.AskLeave, AwayStep.LeaveByHand, AwayStep.Taken, AwayStep.ConnectedAs, AwayStep.Coordinate, AwayStep.Observer, AwayStep.CantTellAtc, AwayStep.ConnectByHand,
+        AwayStep.AskLeave, AwayStep.LeaveByHand, AwayStep.Taken, AwayStep.ConnectedAs, AwayStep.Coordinate, AwayStep.Observer, AwayStep.CantTellAtc, AwayStep.PlanNotFiled, AwayStep.ConnectByHand,
         AwayStep.PlanUnread, AwayStep.PlanWaits, AwayStep.PlanChanged, AwayStep.PlanGone, AwayStep.PlanByHand, AwayStep.FilingUnknown,
     }.Select(step => step.ToString()), StringComparer.OrdinalIgnoreCase);
 
