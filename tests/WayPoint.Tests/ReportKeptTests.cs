@@ -52,8 +52,11 @@ public abstract class ReportKeptSetUp : IDisposable
     protected IReportKeeper Keeper() => ReportKeeperFile.For(_declares ?? _plugins, _folder.Path, _log.Add)!;
     protected string Kept => Path.Combine(_folder.Path, "pegasus-report.json");
 
+    /// <summary>The airports the session has a list of.</summary>
+    protected virtual WayPoint.Core.Airports.AirportDirectory? Listed => null;
+
     protected FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
-        () => _setup, null, Keeper(), _clock, _plugins);
+        () => _setup, null, Keeper(), _clock, _plugins) { Directory = Listed };
 
     protected void Restart(TimeSpan later = default, Action<StoredFlight>? change = null)
     {
@@ -425,9 +428,9 @@ public sealed class ReportKeptTests : ReportKeptSetUp
         Log(TrackerSign.ReportSending);
         Second();
         File.WriteAllText(Kept, file);
-        // The same with the planner there from the start.
+        // The same with the planner there from the start: its page stands, without a question.
         Restart();
-        Assert.Null(Snap().Flight);
+        Assert.Equal((id, null, false), (Snap().Flight!.Id, Snap().Flight!.Report, Snap().Flight!.EndOpen));
         _session.Tick(At(_now));
         Assert.False(File.Exists(Kept));
 

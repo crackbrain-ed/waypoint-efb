@@ -68,5 +68,7 @@ test('the rule of a run says what ends it', () => {
 test('what a check caught is told in words', () => {
   assert.equal(caughtText({ date: today, what: 'planRead', note: null, stillSo: false }).title, 'A newer plan was read');
   assert.equal(caughtText({ date: today, what: 'callsign', note: 'Example note', stillSo: true }).title, 'The callsign differed');
+  // What was kept in other words is shown as it was kept.
+  assert.equal(caughtText({ date: today, what: 'callsign', note: 'Press Read again.', stillSo: false }).detail, 'Press Read again.');
   assert.equal(caughtText({ date: today, what: 'somethingNew', note: null, stillSo: true }).title, 'A check found a difference');
 });

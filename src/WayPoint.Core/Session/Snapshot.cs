@@ -110,9 +110,32 @@ public sealed record Snapshot(
     /// <summary>Its time runs, also before the warning. The PC stays awake for it.</summary>
     [JsonIgnore] public bool DisconnectComes { get; init; }
 
+    /// <summary>No flight is open any more, and what ends the last one still runs: apps close, a report is sent, the client disconnects.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Finishing { get; init; }
+    /// <summary>A restart would cut something of a flight. The page asks the same in flightEnd.ts.</summary>
+    [JsonIgnore] public bool FlightOpen => Finishing || Flight is { } f && f.Status switch
+    {
+        FlightStatus.Open => f.Active || f.Start is not null,
+        FlightStatus.Interrupted => true,
+        FlightStatus.Completed => !f.Closed && !f.AllOver,
+        _ => false,
+    };
+    /// <summary>Its debrief has the button "Done". The page asks the same in doneIsThere.</summary>
+    private bool DoneIsThere => Flight is { OnStand: true, EndQuestion: null, Report: not { AfterRestart: true } } && ParkedDisconnect?.At is null;
+
+    /// <summary>Why an update or a reset waits; null: it need not.</summary>
+    /// <param name="inFlight">What is said during the flight.</param>
+    public string? WaitsFor(string inFlight) => !FlightOpen ? null : Finishing ? "wayPoint is still finishing your flight. Try again when it has."
+        : DoneIsThere ? "Press Done on Fly first." : inFlight;
+
     /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FoundView? Found { get; init; }
+
+    /// <summary>The one flight to fill in next, or why there is none; null while a flight is open or not put away yet.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Insights.SuggestionView? Suggestion { get; init; }
 
     /// <summary>other: another wayPoint on this PC acts, and this one only shows. taken: it was another's a moment ago. takenInFlight: with a flight that was not dispatched here. Null for a wayPoint alone.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -335,8 +358,11 @@ public sealed record FlightView(
     /// <summary>When wayPoint started again in the middle of this flight's end, which goes on. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? StartedAgainAt { get; init; }
-    /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
+    /// <summary>Finished, and its page stands: what is asked at the stand can be answered.</summary>
     [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
+    /// <summary>Nothing of it is open any more: wayPoint put it away, and only its page stays. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AllOver { get; init; }
     /// <summary>The flight is over, and its report is still open. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool EndOpen { get; init; }

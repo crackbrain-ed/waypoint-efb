@@ -35,6 +35,10 @@ public sealed record BookingStep(BookingAt At, string? Label = null, string? Fli
     public int? Notices { get; init; }
     /// <summary>The press recorded with this time was not made, and that is certain. Only the job that was to make it says so: a look never does.</summary>
     public DateTimeOffset? NotMade { get; init; }
+    /// <summary>The airline's site has a fault, which Shown says: the job waits, and goes on by itself at this time.</summary>
+    public DateTimeOffset? Again { get; init; }
+    /// <summary>With Limited: that wait is over, and nothing was booked.</summary>
+    public bool GaveUp { get; init; }
     public bool Works => At <= BookingAt.Booked;
     /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
     public bool Waits => At is BookingAt.SignedOut or BookingAt.ChooseAirline or BookingAt.RobotCheck or BookingAt.NoticesFirst;
@@ -570,9 +574,17 @@ public sealed class BookingSteps
         // A text field that holds a day takes a day.
         var dated = look.TimeKind == "text" && look.Time.Contains('-');
         var today = _today?.Invoke() ?? now;
-        if (!FormTime.Same(look.Time, look.TimeKind, offset, _values.Departure, today))
+        var (departure, own) = (_values.Departure, false);
+        if (_values.Soon)
         {
-            var typed = FormTime.ToType(_values.Departure, dated ? "datetime-local" : look.TimeKind, offset, today);
+            // The form's own time is the one booked. Only an empty one, or one that can't be read, gets a time from here.
+            var shows = FormTime.Own(look.Time, look.TimeKind, offset, today, out var unclear);
+            if (unclear) return Stop(new(BookingAt.DayUnclear));
+            (departure, own) = (shows ?? today + TimeSpan.FromMinutes(10), shows is not null);
+        }
+        if (!own && !FormTime.Same(look.Time, look.TimeKind, offset, departure, today))
+        {
+            var typed = FormTime.ToType(departure, dated ? "datetime-local" : look.TimeKind, offset, today);
             if (dated) typed = typed?.Replace('T', ' ');
             if (typed is null) return Stop(new(BookingAt.DayUnclear));
             if (_acts.ContainsKey("time")) return Stop(new(BookingAt.Differs, "Departure time", typed.Replace('T', ' '), look.Time.Replace('T', ' ')));
@@ -587,7 +599,7 @@ public sealed class BookingSteps
         if (look.Buttons != 1) return still >= _limits.Trouble ? Stop(new(BookingAt.NoButton)) : Wait;
         if (_acts.ContainsKey("press")) return Wait;
         _acts["press"] = now;
-        return new BookingNext.Press(_values, look, BookingCommand.Press(_values, look, _pilot), document);
+        return new BookingNext.Press(_values with { Departure = departure }, look, BookingCommand.Press(_values, look, _pilot), document);
 
         BookingNext Do(string what, string? value = null)
         {

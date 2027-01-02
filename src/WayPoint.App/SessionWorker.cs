@@ -181,8 +181,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 _work.Writer.TryWrite((s, now) => s.SwitchedOff(off, now));
             };
             WireSessions();
-            WireLists();
+            // A jumpseat that is not settled says first that nobody knows where the pilot is.
             WireJumpseat();
+            WireLists();
         }
         FirstHand();
         _hub.Publish(session.Snapshot(source.Clock.GetUtcNow()));
@@ -270,11 +271,18 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         bool On(FlightSession s, int apps) => _hasHand && !NotDispatchedHere(s) && (setup.Settings.CloseTools || apps > 0);
         var (needs, look, apps, names, proven) = await Command((s, now) =>
         {
+            var open = _hasHand ? s.TakeAppsOpen(now) : null;
+            foreach (var left in open ?? []) if (left.Run is { } run) _appStarts.RanBefore(left.Id, run);
+            foreach (var kept in _hasHand ? s.TakeRuns() : []) _appStarts.RanBefore(kept.Id, kept.Run);
             var apps = AppsToClose();
+            if (On(s, apps.Count) && open is not null) _closing.StillOpen(open);
             if (On(s, apps.Count) && s.TakeAppsLeft(now) is { } asked) _closing.GoOn(asked);
             var needs = _closing.Needs(On(s, apps.Count), Elapsed());
             var view = _closing.View();
             SeeClosing(s);
+            // Before the pace of the looks: an update may restart wayPoint right after Done.
+            if (setup.Loaded && (On(s, apps.Count) || (_hasHand && apps.Count == 0)))
+                s.KeepRuns(_closing.Over is null ? [.. apps.Where(a => !_ranOut.Contains(a.Run)).Select(a => new RunKept(a.Id, a.Run))] : [], now);
             // The ticked tools, and those still named on the page.
             var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
                 .Concat(view?.Tools.Where(t => !t.App).Select(t => t.Id) ?? []).Distinct().ToList();
@@ -291,7 +299,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         var (administrators, administratorApps) = !names ? ([], []) : await Task.Run(() => (
             look.Where(t => running.GetValueOrDefault(t) == true && parts.Closer.NeedsRights(t, parts.Executable(t)) == true).ToList(),
             apps.Where(a => alive.GetValueOrDefault(a.Id) == true && _plans!.Apps!.Parts.Closer.NeedsRights(a.Run) == true).Select(a => a.Id).ToList()), _stop.Token);
-        var (ask, askApps, round) = await Command((s, _) =>
+        var (ask, askApps, round) = await Command((s, now) =>
         {
             // The proof went while they were asked: what was said with it counts for nothing.
             if (proven && !Proven(s)) guards = guards.Keys.ToDictionary(g => g, _ => (Core.Plugins.Contracts.ClosingWait?)null);
@@ -310,6 +318,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var taken = _closing.TakeApps();
             var askApps = apps.Where(a => taken.Contains(a.Id)).ToList();
             SeeClosing(s);
+            _ranOut.UnionWith(apps.Where(a => alive.GetValueOrDefault(a.Id) == false).Select(a => a.Run));
             // On its way out until its close is answered, whatever the view still says.
             _busy.UnionWith(ask);
             _busyApps.UnionWith(askApps.Select(a => a.Id));
@@ -623,6 +632,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             try
             {
                 work(_session, _source.Clock.GetUtcNow());
+                SeeLists(_session);
                 Reads();
                 RealJobs();
                 BackupJobs();
@@ -630,10 +640,12 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 TakeUpLook(_session, _source.Clock.GetUtcNow());
                 LookJobs(_source.Clock.GetUtcNow());
                 StandingJobs(_session, _source.Clock.GetUtcNow());
+                ReadAfterFault(_session);
                 ReleaseHeld(_session, _source.Clock.GetUtcNow());
                 SeeApps();
                 SeeHand();
                 FilingJobs(_session, _source.Clock.GetUtcNow());
+                SeeEnd();
                 _hub.Publish(_session.Snapshot(_source.Clock.GetUtcNow()));
             }
             catch (Exception e) { _log?.Invoke($"Session error: {e}"); }
@@ -802,7 +814,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         // The list is for picking the flight: a reading still under way is not wanted any more.
         if (result == CommandResult.Ok) StopReading();
         // A booking may be made from here on, so the list held says no more that there is none.
-        if (result == CommandResult.Ok && s.OfAirline) (_startedOnOld, _listBefore) = (_plans?.Lists?.ReadAt == _listBefore, _plans?.Lists?.ReadAt);
+        if (result == CommandResult.Ok && s.OfAirline && _plans?.Lists is { } lists)
+        {
+            _startedOnOld = ListOld;
+            lists.Happened();
+        }
         if (result == CommandResult.Ok) FlightAfterJumpseat(s);
         // The airline's page opens with the accepted Start, in the same command. A refused Start opens nothing.
         if (result == CommandResult.Ok && s.OfAirline && s.FlightId is { } id
@@ -952,6 +968,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             SeeApps();
             SeeHand();
             EndSending();
+            SeeEnd();
             return (result, s.Snapshot(now));
         }, (s, now, answer) => (answer.Item1, s.Snapshot(now)));
 

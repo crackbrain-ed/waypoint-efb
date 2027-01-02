@@ -2,6 +2,7 @@
 // that goes on under one. Pure, like the stages. A product's name comes from the catalogue.
 import { askQueue, onStandAsks, type AskItem } from '../asks.ts';
 import { awayBar } from '../away.ts';
+import { withoutPutAway } from '../flightEnd.ts';
 import { screenStage, simAsk } from '../flightScreen.ts';
 import type { GateId } from '../flightBand.ts';
 import type { PlanAsk, Snapshot, StageId } from '../state.ts';
@@ -137,8 +138,8 @@ export const sameFlight = (s: Snapshot, { flight }: Ending): boolean => live.fli
 /** Its question stays as long as that flight can still be dropped, or is still open. */
 export const stillAsked = (s: Snapshot, { kind, flight }: Ending): boolean => live.flightId(s) === flight && (kind === 'cancel' ? !!live.mayCancel(s) : live.status(s) === 'open');
 
-export function moreOf(s: Snapshot, lost: boolean, shown: Shown = {}): More {
-  const apps = live.flightId(s) ? appRows(s, lost) : [], head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
+export function moreOf(told: Snapshot, lost: boolean, shown: Shown = {}): More {
+  const s = withoutPutAway(told), apps = live.flightId(s) ? appRows(s, lost) : [], head = headOf(s), flight = live.flightId(s), href = live.planCharts(s);
   return {
     callsign: head.callsign, route: head.from ? { from: head.from, to: head.to } : head.free, facts: head.more.rows, real: realRow(s), figures: !!live.figuresBrief(s),
     ...asks(s, shown), apps: { title: 'Apps', rows: [...apps, trackingRow(s, lost)] }, going: lost || (live.goingTo(s) && !live.emergency(s)) ? null : goingMore(s), record: record(flown(s)),
@@ -188,5 +189,5 @@ export function countdownOf(s: Snapshot, lost: boolean): Countdown | null {
     (flight, round) => { stop = { press: 'deb.leave', args: { flight, round } }; }, (flight, round) => { stop = { press: 'dis.stop', args: { flight, round } }; });
   // The banner's own press only says here which one it is.
   shown?.action?.run();
-  return shown?.action && stop ? { text: `${shown.title}${shown.count ?? ''}`, second: shown.body || undefined, label: shown.action.label, ...(stop as Pick<Countdown, 'press' | 'args'>) } : null;
+  return shown?.action && stop ? { text: `${say(shown.title)}${shown.count ?? ''}`, second: shown.body || undefined, label: shown.action.label, ...(stop as Pick<Countdown, 'press' | 'args'>) } : null;
 }

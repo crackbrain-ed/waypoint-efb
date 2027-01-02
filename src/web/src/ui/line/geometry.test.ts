@@ -222,6 +222,13 @@ test('the word "offline" stands at its own part, and no word of a stretch touche
   }
 });
 
+test('a part without a track has the words it was given, and the same dots without any say nothing', () => {
+  const p = STAGES.cruise.model, said = (kind: 'aheadUnknown' | 'aheadNoAtc', label: string | null) => [...laid({ ...p, stretches: p.stretches.map((x) => (x.kind === 'aheadNoAtc' ? { ...x, kind, label } : x)) }, ROOMS[4]).all.stretches.values()].map((w) => w.text);
+  assert.ok(p.stretches.some((x) => x.kind === 'aheadNoAtc'));
+  assert.ok(said('aheadUnknown', 'not recorded').includes('not recorded'));
+  assert.deepEqual([said('aheadUnknown', null), said('aheadNoAtc', null)].map((all) => all.filter((w) => w !== 'turbulence')), [[], []]);
+});
+
 test('the words of a warning and of time offline stand; only over the steps on a phone a warning may be its wave alone', () => {
   for (const size of ROOMS) for (const name of ['cruise', 'away', 'offline', 'back']) {
     const p = STAGES[name].model, texts = [...laid(p, size, hanging(STAGES[name].steps)).all.stretches.values()].map((w) => w.text);
@@ -359,7 +366,7 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
   const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/carried.json', import.meta.url), 'utf8')).unread.line as LinePicture;
   for (const width of [360, 390]) {
     const { all } = laid(p, { width, height: 124 }), said = [...all.stretches.values()];
-    assert.ok(said.some((w) => w.text === 'No ATC online'), `${width}`);
+    assert.ok(said.some((w) => w.text === 'SIGMETs not read') && !said.some((w) => /ATC/.test(w.text)), `${width}`);
     for (const w of said) for (const s of all.stops) {
       const words = wordsOf(s), box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
       assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}`);
@@ -370,9 +377,8 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
 test('on a low phone the words of a short stretch between the aircraft and the landing stand clear of the names of the stops, or are left out', () => {
   const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/stages.json', import.meta.url), 'utf8')).warned.line as LinePicture;
   for (const width of [360, 375, 390]) for (const height of [118, 121, 124, 180]) {
-    const { all } = laid(p, { width, height, edge: 18 }), w = [...all.stretches.values()].find((one) => one.text === 'No ATC online'); assert.ok(w || height < 180, `${width}`); if (!w) continue;
-    const box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 };
-    for (const s of all.stops) { const words = wordsOf(s); assert.ok(!words || !meet(box, words), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
+    const { all } = laid(p, { width, height, edge: 18 }), words = [...all.stretches.values()]; assert.ok(height < 180 || words.some((w) => w.text === 'turbulence'), `${width}`); assert.ok(words.every((w) => w.text === 'turbulence'), `${width}x${height}`);
+    for (const w of words) for (const s of all.stops) { const box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 }, name = wordsOf(s); assert.ok(!name || !meet(box, name), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
   }
   // With more height all of them have their names but the taxi.
   const { stops } = laid(p, { width: 375, height: 150, edge: 18 }).all;

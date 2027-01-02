@@ -480,6 +480,22 @@ public class FlightFiguresTests
     }
 
     [Fact]
+    public void The_take_off_speed_is_known_only_where_the_aircraft_was_seen_to_leave_the_ground()
+    {
+        List<TrackRow> rows = [];
+        double? Speed(params (double At, double Kt, bool Ground)[] seen)
+        {
+            rows = [.. seen.Select((s, i) => new TrackRow(i, At(s.At), false, 0, At35(0, ground: s.Ground) with { GroundSpeedKt = s.Kt }))];
+            return FlightFigures.From(rows, []).TakeOffKt;
+        }
+        Assert.Equal(150, Speed((0, 148, true), (1, 150, false), (2, 155, false), (900, 420, false)));
+        Assert.Null(Speed((0, 420, false), (1, 420, false)));
+        // The take-off was missed, and a lift off the stand is none.
+        Assert.Null(Speed((0, 20, true), (400, 380, false)));
+        Assert.Null(Speed((0, 0, true), (1, 0, false)));
+    }
+
+    [Fact]
     public void From_rows_equals_feeding_them_live()
     {
         var rows = new List<TrackRow>();

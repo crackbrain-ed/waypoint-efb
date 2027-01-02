@@ -75,6 +75,8 @@ export interface StartRequest {
   registration?: string; aircraftType?: string; callsign?: string; departureTime?: string;
   /** The row of the airline's list, the instant it departs, and the pilot's saved SimBrief airframe. */
   row?: { callsign: string | null; departs: string | null }; departureAt?: string; airframe?: string;
+  /** No time was chosen: the booking keeps the one the airline's form has. */
+  soon?: true;
   /** The profiles were there to choose from: what is sent, the default too, is remembered for the aircraft. */
   keepProfile?: true;
   /** The SimBrief plan already made that is to be used. */

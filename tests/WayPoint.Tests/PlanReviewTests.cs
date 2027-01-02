@@ -286,8 +286,33 @@ public sealed class PlanRaceTests : IDisposable
     private sealed class HeldBooking : WayPoint.Core.Booking.IBookingHandOver
     {
         public WayPoint.Core.Booking.BookingJob? Job;
+        public int Stops;
+        public bool Busy => Job is not null;
+        public bool WaitsForSite { get; set; }
         public void Book(WayPoint.Core.Booking.BookingJob job) => Job = job;
-        public void Stop() { }
+        public void Stop() => Stops++;
+    }
+
+    [Fact]
+    public async Task A_job_that_waits_for_its_site_stops_no_reading_goes_on_for_half_an_hour_and_only_looks_after_a_press()
+    {
+        var (sim, booking, seen) = (new PumpedSource(), new HeldBooking(), false);
+        await using var w = Wire(sim, booking: booking);
+        w.Worker.ScreenSeen = () => seen;
+        await w.Worker.StartFlightAsync(Plans.Start(Tools.VamsysOffline));
+        var (told, stops) = (booking.Job!.Told, booking.Stops);
+        Assert.Equal(CommandResult.BookingBusy, await w.Worker.AtWorkAsync());
+        booking.WaitsForSite = true;
+        Assert.Equal((CommandResult.Ok, null), (await w.Worker.AtWorkAsync(), told.GoesOn));
+        seen = true;
+        Assert.True(told.GoesOn);
+        sim.Hand.Advance(TimeSpan.FromMinutes(30));
+        Assert.False(told.GoesOn);
+        Assert.NotNull(await told.MayPressAsync(booking.Job.Values));
+        told.Step(new(WayPoint.Core.Booking.BookingAt.CantTell) { Again = sim.Hand.GetUtcNow() });
+        // The switch that lets wayPoint book ends a job that may press, and no look.
+        await w.Setup.SwitchAsync(w.Setup.Programs.Declared(w.Session.AirlineId!), WayPoint.Core.Plugins.Contracts.SettingUse.Book, false, w.Setup.View().Version);
+        Assert.Equal((true, stops), (await w.Worker.Command((s, _) => s.BookingLooks), booking.Stops));
     }
 
     [Fact]
@@ -446,7 +471,7 @@ public sealed class PlanRaceTests : IDisposable
         await using var w = Wire(opener: opener, clock: new ManualClock());
         var (_, started) = await w.Worker.StartFlightAsync(Offline);
         await Until(() => opener.Opened.Count == 1);
-        Assert.EndsWith("press I've generated it.", (await MakeAsk(w)).Line);
+        Assert.EndsWith("Press Generate Flight there. wayPoint reads the plan once you say it is generated.", (await MakeAsk(w)).Line);
         Assert.Equal(0, w.Source.Count);
         await w.Worker.OpenPlanPageAsync(started.Flight!.Id);
         await Until(() => opener.Opened.Count == 2);

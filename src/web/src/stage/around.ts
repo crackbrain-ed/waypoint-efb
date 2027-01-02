@@ -2,9 +2,10 @@
 // the pilot, the run before, a newer wayPoint, and newer versions of the pilot's apps. Pure, like the stages: what is asked, when and in which order is today's.
 import { backupWords } from '../backupWords.ts';
 import type { PageId } from '../page.ts';
+import { flightOpen } from '../flightEnd.ts';
 import { TRY_AGAIN } from '../phrases.ts';
 import type { ClosingView, Snapshot } from '../state.ts';
-import { DOWNLOAD, updateLine, updateWords } from '../update.ts';
+import { DOWNLOAD, newerName, updateLine, updateWords } from '../update.ts';
 import { appBanner, banners, closingBanner, countdownBanner, leftOpenReason, listed, windowsAsks, type BannerText } from '../viewModel.ts';
 import { nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
@@ -56,7 +57,7 @@ function countdown(s: Snapshot, { lost, page }: AroundPage): AroundLine | null {
   if (!c || (c.press !== 'close.keep' && page === 'flight')) return null;
   const { title, body, count } = countdownBanner(s, lost, () => {}, () => {}, () => {})!, closing = c.press === 'close.keep' ? live.closing(s) : null;
   return {
-    id: 'count', ...(closing && { wire: 'close.count', act: 'act.closing' }), ...caution, title, ...(closing && body && { body }), count, actions: [{ label: c.label, press: c.press, args: c.args }], ...(closing?.tools.length && { apps: appsOf(closing, live.closesAdministrators(s) === true) }),
+    id: 'count', ...(closing && { wire: 'close.count', act: 'act.closing' }), ...caution, title: say(title), ...(body && { body }), count, actions: [{ label: c.label, press: c.press, args: c.args }], ...(closing?.tools.length && { apps: appsOf(closing, live.closesAdministrators(s) === true) }),
   };
 }
 
@@ -156,16 +157,16 @@ function crash(s: Snapshot): AroundLine | null {
 
 /** Everywhere else a newer wayPoint is only named. Never while a flight is open. */
 function named(s: Snapshot): AroundLine | null {
-  const title = live.flightId(s) ? null : updateLine(live.update(s) ?? undefined);
+  const title = flightOpen(s) ? null : updateLine(live.update(s) ?? undefined);
   return title ? { id: 'update', wire: 'update.line', tone: 'plain', icon: 'info', title, actions: [] } : null;
 }
 
 /** On Start of the PC alone: the PC is what is updated. */
 function update(s: Snapshot, place: Place): AroundLine | null {
   const u = live.update(s), at = { id: 'update', wire: 'update.line', tone: 'plain', icon: 'refresh' } as const;
-  if (!u || place !== 'pc' || live.flightId(s)) return null;
-  if (u.state === 'installing') return { ...at, act: 'act.update', work: true, title: `Getting wayPoint ${u.version}`, body: 'It closes and starts again by itself.', actions: [] };
-  if (u.state === 'ready') return { ...at, title: `Version ${u.version} is ready.`, body: 'Restart to update.', actions: [{ label: 'Restart', press: 'update.press', args: { press: 'install' } }] };
+  if (!u || place !== 'pc' || flightOpen(s)) return null;
+  if (u.state === 'installing') return { ...at, act: 'act.update', work: true, title: `Getting wayPoint ${newerName(u)}`, body: 'It closes and starts again by itself.', actions: [] };
+  if (u.state === 'ready') return { ...at, title: `Version ${newerName(u)} is ready.`, body: 'Restart to update.', actions: [{ label: 'Restart', press: 'update.press', args: { press: 'install' } }] };
   if (u.state !== 'newer' || !u.prompt) return null;
   const { title, body } = updateWords(u);
   return {
@@ -177,7 +178,7 @@ function update(s: Snapshot, place: Place): AroundLine | null {
 /** On Start alone: the apps of the chosen flow with a newer version, but for those the pilot said "Not now" to. Nothing of a flight waits for it. */
 function apps(s: Snapshot, { place, tablet, scenario }: AroundPage): AroundLine | null {
   const told = live.appUpdates(s);
-  if (!told || !scenario || live.flightId(s)) return null;
+  if (!told || !scenario || flightOpen(s)) return null;
   const flow = Object.hasOwn(told.flows, scenario) ? told.flows[scenario] : [], newer = flow.flatMap((id) => told.apps.filter((a) => a.id === id && !a.told));
   if (!newer.length) return null;
   const [first] = newer, more = newer.length - NAMED, names = newer.slice(0, NAMED).map((a) => (more > 0 ? a.name : `${a.name} ${a.newest}`));

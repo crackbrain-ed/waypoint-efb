@@ -4,6 +4,7 @@ using System.Threading.Channels;
 using WayPoint.App;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.NetworkClient;
@@ -196,7 +197,7 @@ public sealed class VPilotHostTests
         await run.Turns(1);
         await run.Counting("disconnect");
         var ask = await run.Ask("disconnect");
-        Assert.Equal(("current", "Disconnecting XAMPLE1"), (Text(ask, "state"), Text(ask, "title")));
+        Assert.Equal(("current", "Disconnecting XAMPLE1", "wayPoint disconnects you from VATSIM. Press Stop to stay online."), (Text(ask, "state"), Text(ask, "title"), Text(ask, "line")));
         // The feed shows nobody: the plugin's word decides while it counts.
         await run.Feed();
         // A turn of the program's own between the feed and the next sample takes the countdown back, and the one after it starts it again.
@@ -446,7 +447,11 @@ public sealed class VPilotHostTests
     public async Task Nothing_counts_without_the_plugin_the_filing_the_switch_or_somebody_looking(string what)
     {
         await using var run = await Run.Start(on: what != "switch", watched: what != "unseen");
-        if (what == "plugin") run.VPilot.Say(new VPilotState.None());
+        if (what == "plugin")
+        {
+            await run.Host.ConnectTurn();
+            run.VPilot.Say(new VPilotState.None());
+        }
         await run.Filed(route: what == "differs" ? "XAAAB XAAAF" : "XAAAB XAAAC XAAAD XAAAE", filed: what != "unfiled");
         await run.Turns(8);
         Assert.Empty(run.VPilot.Sent);
@@ -584,6 +589,61 @@ public sealed class VPilotHostTests
         await ClosingHostTests.Countdown(run.Host, tools, 20);
         Assert.Equal(flies ? [] : [new VPilotCommand(false)], run.VPilot.Sent);
         Assert.Equal(!flies, tools.Closer.Asked.Count > 0);
+    }
+
+    /// <summary>An updater that knows of a newer wayPoint and asks this host whether a flight is open.</summary>
+    internal static async Task<WayPoint.Core.Updates.Updater> Newer(Host host, UpdaterTests.FakeSource source)
+    {
+        WayPoint.Core.Updates.Updater updater = new(source, new Out(), new(new(1, 0, 6), 1), () => host.Latest.FlightOpen, new ManualClock(), _ => { });
+        await updater.LookAsync(true, CancellationToken.None);
+        return updater;
+    }
+
+    private sealed class Out : WayPoint.Core.Updates.ILatestSource
+    {
+        public Task<WayPoint.Core.Updates.ProgramBuild?> ReadAsync(CancellationToken ct) => Task.FromResult<WayPoint.Core.Updates.ProgramBuild?>(new(new(1, 0, 7), 1));
+    }
+
+    private sealed class HeldLink : IClientLink
+    {
+        public TaskCompletionSource Asked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<ClientAnswer> Back { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public ClientState State { get; set; } = new ClientState.Disconnected();
+        public Action Changed { get; set; } = () => { };
+        public int Speaks => 2;
+        public Action<AtcSaid> Said { get; set; } = _ => { };
+        public Func<string, bool> Allowed { get; set; } = _ => false;
+        public void Listen(bool on) { }
+        public Task<ClientAnswer> SendAsync(ClientCommand command, WayPoint.Core.Plugins.FlightRoles? flight, Func<bool> goesOut, CancellationToken ct)
+        {
+            Assert.True(goesOut() && !command.Connect);
+            Asked.TrySetResult();
+            return Back.Task;
+        }
+    }
+
+    /// <summary>The pilot puts the flight away while the disconnect at its end is not answered.</summary>
+    [Fact]
+    public async Task An_update_waits_for_a_disconnect_that_is_still_out_after_Done()
+    {
+        HeldLink link = new();
+        await using var run = await Run.Start(watched: false, client: link);
+        await run.Filed();
+        await run.Fly();
+        link.State = new ClientState.Connected("XAMPLE1", "XTWN");
+        run.Watch();
+        var turn = Task.CompletedTask;
+        for (var i = 0; i < 30 && !link.Asked.Task.IsCompleted; i++) await Task.WhenAny(turn = run.Turns(1), link.Asked.Task);
+        Assert.True(link.Asked.Task.IsCompleted);
+        await using var updater = await Newer(run.Host, new());
+        await run.Host.Ok($"/api/flights/{run.Id}/done");
+        Assert.Equal((true, WayPoint.Core.Updates.Updater.Result.FlightOpen), (run.Host.Latest.Flight!.Closed, updater.Install(() => { })));
+        link.State = new ClientState.Disconnected();
+        link.Back.SetResult(ClientAnswer.Taken);
+        await turn;
+        // The worker takes the answer after the turn that sent the command.
+        await Until(() => Task.FromResult(!run.Host.Latest.Finishing));
+        Assert.Equal(WayPoint.Core.Updates.Updater.Result.Started, updater.Install(() => { }));
     }
 
     private static async Task<bool> Disconnects(Run run) =>
@@ -760,6 +820,7 @@ public sealed class VPilotHostTests
 
             run.VPilot.Say(new AtcSaid(MessageKind.Private, "EDDF_APP", null, "secretwords one"));
             run.VPilot.Say(new AtcSaid(MessageKind.Radio, "EDDF_TWR", 20805, "XAMPLE1 secretwords two"));
+            run.VPilot.Say(new AtcSaid(MessageKind.Pilot, "WPT102", null, "secretwords of a pilot"));
             run.VPilot.Say(new AtcSaid(MessageKind.Selcal, "EDGG_CTR", 36130));
             await Until(async () => (await flight()).TryGetProperty("messages", out var m) && m.GetArrayLength() == 3);
             var rows = (await flight()).GetProperty("messages").EnumerateArray()
@@ -768,6 +829,8 @@ public sealed class VPilotHostTests
 
             unlocked.Look(run.Host.Hub.Latest);
             Assert.Equal(["EDDF_APP is calling you", "EDDF_TWR on 120.805", "SELCAL from EDGG_CTR"], toasts.Shown.Where(t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage).Select(t => t.Title).Order());
+            var pilots = Assert.Single(toasts.Shown, t => t.Kind == WayPoint.Core.Notifications.ToastKind.PilotMessage);
+            Assert.Equal(("WPT102", "secretwords of a pilot"), (pilots.Title, pilots.Body));
             behind.Look(run.Host.Hub.Latest);
             var one = Assert.Single(locked.Shown, t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage);
             Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read them."), (one.Title, one.Body));
@@ -776,12 +839,19 @@ public sealed class VPilotHostTests
             var pin = Pins.NewPin();
             Assert.Equal(PinResult.Ok, (await run.Host.Lock.SetAsync(pin, null, null)).Result);
             run.Host.Lock.LockAll();
+            run.Source.Hand.Advance(WayPoint.Core.NetworkClient.PilotMessages.OfAny);
+            run.VPilot.Say(new AtcSaid(MessageKind.Pilot, "WPT103", null, "secretwords while locked"));
+            // The pilot's message read before the lock is none of them.
+            await Until(() => Task.FromResult(run.Host.Lock.Status(null).MessagesWaiting == 4));
+            Assert.DoesNotContain("while locked", JsonSerializer.Serialize(run.Host.Hub.Latest, WayPoint.Core.Session.Snapshot.Json));
             var status = await run.Host.Http.GetFromJsonAsync<JsonElement>("/api/lock");
-            Assert.Equal(3, status.GetProperty("messagesWaiting").GetInt32());
             var refused = await run.Host.Http.PostAsync($"/api/flights/{run.Id}/messages/clear", null);
             Assert.Equal(System.Net.HttpStatusCode.Unauthorized, refused.StatusCode);
             Assert.DoesNotContain("secretwords", await refused.Content.ReadAsStringAsync() + status.GetRawText());
             await run.Host.Lock.RemoveAsync(pin);
+            await Until(() => Task.FromResult(run.Host.Hub.Latest.Flight!.Alerts!.Any(a => a.Title == "WPT103")));
+            unlocked.Look(run.Host.Hub.Latest);
+            Assert.Equal(["WPT102", "WPT103"], toasts.Shown.Where(t => t.Kind == WayPoint.Core.Notifications.ToastKind.PilotMessage).Select(t => t.Title));
 
             await run.Host.Ok($"/api/flights/{run.Id}/messages/clear");
             Assert.False((await flight()).TryGetProperty("messages", out _));
@@ -790,7 +860,8 @@ public sealed class VPilotHostTests
 
             Assert.Equal(["An ATC message arrived (private).", "An ATC message arrived (on frequency).", "An ATC message arrived (SELCAL).", "An ATC message arrived (private)."],
                 run.Host.Log.Where(l => l.Contains("ATC message")));
-            foreach (var word in new[] { "secretwords", "EDDF_APP", "EDDF_TWR", "EDGG_CTR", "120.805", "20805" })
+            Assert.Equal(2, run.Host.Log.Count(l => l == "A message of another pilot arrived."));
+            foreach (var word in new[] { "secretwords", "WPT102", "WPT103", "EDDF_APP", "EDDF_TWR", "EDGG_CTR", "120.805", "20805" })
                 Assert.DoesNotContain(run.Host.Log, l => l.Contains(word));
         }
         foreach (var file in Directory.GetFiles(folder.Path, "*", SearchOption.AllDirectories))

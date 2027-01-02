@@ -398,7 +398,6 @@ end
 ended
 endurance
 engine
-engines
 enough
 enroute
 entries
@@ -434,6 +433,7 @@ falls
 false
 farther
 faster
+fault
 fcsts
 feed
 feed's
@@ -458,6 +458,7 @@ find
 finds
 finish
 finished
+finishing
 firewall
 firm
 first
@@ -638,7 +639,6 @@ lb
 lbs
 leads
 leave
-leaves
 led
 left
 less

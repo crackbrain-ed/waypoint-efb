@@ -3,7 +3,7 @@
 import { findHelp, findLink } from '../findHelp.ts';
 import { airlineName, airlineSays } from '../flyModel.ts';
 import { KEY, SITE, UNTIL_TOLD } from '../oldNames.ts';
-import { READ_AGAIN } from '../phrases.ts';
+import { CHECK_AGAIN } from '../phrases.ts';
 import { noteOf, siteOf, stepOf } from '../pluginNotes.ts';
 import { proofLine, siteHost } from '../setup.ts';
 import type { Plugin, PluginSetting, SessionState, Snapshot } from '../state.ts';
@@ -112,7 +112,7 @@ function field(p: Plugin, one: PluginSetting, key: string, told: Told): SettingR
         may ? { key: at, label, wide: true, note: left, control: typing('acct.key.limit', 'number') } : { key: at, label, state: one.value === undefined ? undefined : String(one.value), note: left, elsewhere },
         ...(has ? [{
           key: `${key}-usage`, label: typeof used === 'number' ? say(`{realFlights} counts ${credits(used)} credits used in the last 30 days`) : say('Credits used in the last 30 days: not read from {realFlights}'),
-          control: { kind: 'button', press: 'acct.key.usage', args: {}, text: READ_AGAIN, name: 'Read again: credits used' },
+          control: { kind: 'button', press: 'acct.key.usage', args: {}, text: CHECK_AGAIN, name: 'Check again: credits used' },
         } satisfies SettingRow] : []),
       ];
     }

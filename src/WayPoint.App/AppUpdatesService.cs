@@ -54,15 +54,15 @@ public sealed class AppUpdatesService : IAsyncDisposable
     /// <summary>The list and its looks: none during a flight, and none while the pilot's switch in Settings is off.</summary>
     /// <param name="folder">Where the list is kept.</param>
     public static AppVersions ListOf(IAppVersionsSource? source, SetupService setup, SnapshotHub hub, string folder, TimeProvider time, Action<string> log) =>
-        new(source, Path.Combine(folder, AppVersionsFile.FileName), () => hub.Latest.Flight is not null, () => setup.TellsVersions, time, log);
+        new(source, Path.Combine(folder, AppVersionsFile.FileName), () => hub.Latest.FlightOpen, () => setup.TellsVersions, time, log);
 
     /// <summary>The projects of the apps the pilot added, asked for under the same two conditions.</summary>
     /// <param name="folder">Where what was seen is kept.</param>
     public static AppProjects ProjectsOf(IProjectReleases? source, SetupService setup, SnapshotHub hub, InstalledVersions installed, string folder, TimeProvider time, Action<string> log) =>
-        new(source, folder, () => setup.Loaded ? setup.Projects : null, () => installed.All, () => hub.Latest.Flight is not null, () => setup.TellsVersions, time, log);
+        new(source, folder, () => setup.Loaded ? setup.Projects : null, () => installed.All, () => hub.Latest.FlightOpen, () => setup.TellsVersions, time, log);
 
     /// <summary>The versions of this app's project can't be compared with the program's. Said as a verdict is, but also before the program was looked at.</summary>
-    public bool Unmatched(string id) => _setup.TellsVersions && _hub.Latest.Flight is null && _projects?.Of(id) is { Unmatched: true };
+    public bool Unmatched(string id) => _setup.TellsVersions && !_hub.Latest.FlightOpen && _projects?.Of(id) is { Unmatched: true };
 
     /// <summary>Longer than this no save waits for GitHub; the answer comes to the row all the same.</summary>
     private static readonly TimeSpan SaveWaits = TimeSpan.FromSeconds(8);
@@ -88,7 +88,7 @@ public sealed class AppUpdatesService : IAsyncDisposable
     }
 
     /// <summary>What the row of this app says; null while there is nothing to say.</summary>
-    public AppVersionSaid? Of(string id) => _updates.Of(id, quiet: _hub.Latest.Flight is not null);
+    public AppVersionSaid? Of(string id) => _updates.Of(id, quiet: _hub.Latest.FlightOpen);
 
     private AppUpdatesView? View()
     {

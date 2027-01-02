@@ -486,7 +486,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -888,7 +887,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:42",
+    "figure": "about 10:43",
     "unit": "Z",
     "old": true,
     "more": {
@@ -971,11 +970,6 @@
       "text": "On, last read 10:22Z"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°, last read 10:22Z"
@@ -994,11 +988,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, last read 10:22Z"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -1115,9 +1104,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -1153,11 +1142,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -1290,7 +1274,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:42Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
@@ -1325,7 +1309,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:46Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
@@ -1424,7 +1408,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:46Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -1564,7 +1548,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2054,7 +2037,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:42",
+    "figure": "about 10:43",
     "unit": "Z",
     "old": true,
     "more": {
@@ -2137,11 +2120,6 @@
       "text": "On, last read 10:22Z"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°, last read 10:22Z"
@@ -2160,11 +2138,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "the planned route and the sim's position, last read 10:22Z"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -2281,9 +2254,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -2319,11 +2292,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -2456,7 +2424,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:42Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
@@ -2491,7 +2459,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:46Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
@@ -2590,7 +2558,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:46Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -2730,7 +2698,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3190,11 +3157,6 @@
       "text": "On the plan"
      },
      {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -3253,11 +3215,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -3643,7 +3600,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3898,12 +3854,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:42",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:42Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:42, about 10:42 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -4121,11 +4077,6 @@
       "text": "VATSIM, just now"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
-     },
-     {
       "wire": "more.togo.in",
       "label": "To go",
       "text": "in about 18 min"
@@ -4144,11 +4095,6 @@
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
      },
      {
       "wire": "more.track",
@@ -4224,11 +4170,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -4400,7 +4341,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:42Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
@@ -4435,7 +4376,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:46Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
@@ -4514,7 +4455,7 @@
      "label": "Landing",
      "above": false,
      "note": null,
-     "time": "about 10:42Z",
+     "time": "about 10:43Z",
      "state": "ahead"
     },
     {
@@ -4534,7 +4475,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:46Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -4703,7 +4644,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -5006,12 +4946,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:42",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:42Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:42, about 10:42 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -5198,11 +5138,7 @@
     "wire": "air.togo",
     "label": "To go",
     "figure": "107",
-    "unit": "NM",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "NM"
    },
    {
     "wire": "air.level",
@@ -5248,7 +5184,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:42",
+    "figure": "about 10:43",
     "unit": "Z"
    }
   ],
@@ -5303,11 +5239,6 @@
       "text": "VATSIM, just now"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
-     },
-     {
       "wire": "air.fuel",
       "label": "Fuel",
       "text": "5,400 kg",
@@ -5332,11 +5263,6 @@
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
      },
      {
       "wire": "more.track",
@@ -5388,13 +5314,7 @@
    },
    "air.togo": {
     "title": "To go",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
-     }
-    ]
+    "rows": []
    },
    "air.level": {
     "title": "Level",
@@ -5403,11 +5323,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -5583,7 +5498,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:42Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
@@ -5618,7 +5533,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:46Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
@@ -5717,7 +5632,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:46Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -5882,7 +5797,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -6184,12 +6098,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:42",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:42Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:42, about 10:42 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -6327,7 +6241,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:42",
+    "figure": "about 10:43",
     "unit": "Z"
    }
   ],
@@ -6397,11 +6311,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -6415,11 +6324,6 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-34 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -6461,11 +6365,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -6524,9 +6423,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -6556,11 +6455,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -6693,7 +6587,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:42Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
@@ -6728,7 +6622,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:46Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
@@ -6827,7 +6721,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:46Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -7007,7 +6901,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -7310,12 +7203,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:42",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:42Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:42, about 10:42 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -7452,7 +7345,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:42",
+    "figure": "about 10:43",
     "unit": "Z"
    }
   ],
@@ -7522,11 +7415,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -7540,11 +7428,6 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-34 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -7586,11 +7469,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -7654,9 +7532,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -7686,11 +7564,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -7823,7 +7696,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:42Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
@@ -7858,7 +7731,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:46Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
@@ -7957,7 +7830,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:46Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -8137,7 +8010,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -8440,12 +8312,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:42",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:42Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:42, about 10:42 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",
@@ -8619,7 +8491,7 @@
    {
     "wire": "air.eta",
     "label": "Landing",
-    "figure": "about 10:42",
+    "figure": "about 10:43",
     "unit": "Z"
    }
   ],
@@ -8689,11 +8561,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -8707,11 +8574,6 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-34 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -8753,11 +8615,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -8816,9 +8673,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -8848,11 +8705,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -8985,7 +8837,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:42Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
@@ -9020,7 +8872,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:46Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
@@ -9119,7 +8971,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:46Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -9299,7 +9151,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -9602,12 +9453,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:42",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:42Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:42, about 10:42 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",

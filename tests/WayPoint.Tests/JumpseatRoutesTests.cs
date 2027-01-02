@@ -33,17 +33,18 @@ public sealed class JumpseatRoutesTests
         public volatile int Unread;
         public Action Pressing = () => { };
 
-        public static async Task<Airline> Open(TempFolder? folder = null, bool read = true, OutsideCalls? outside = null, string? pin = null)
+        public static async Task<Airline> Open(TempFolder? folder = null, bool read = true, OutsideCalls? outside = null, string? pin = null, bool setUp = false, double later = 0)
         {
             var a = new Airline();
+            a.Pages.Clock.Advance(TimeSpan.FromMinutes(later));
             a.Pages.Says = a.Page;
             a.Host = await Host.Start(new PumpedSource(), folder: folder, pages: a.Pages, booksForMe: true, outside: outside, pin: pin, windows: a.Pages.Clock);
             if (pin is not null) a.Host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", await LockHostTests.Unlock(a.Host, pin));
-            if (read)
+            if (read || setUp)
             {
                 await a.Host.SetUp();
                 await a.Host.Setup("airline", new { value = "airline.example" });
-                await a.Read();
+                if (read) await a.Read();
             }
             await a.Pages.ForgetChecks(a.Host);
             return a;
@@ -99,6 +100,8 @@ public sealed class JumpseatRoutesTests
             var (status, body) = await Host.Post(path, new { icao, notThrough });
             return (status, status == HttpStatusCode.Accepted ? "" : body.Code());
         }
+        public async Task<string> Refusal(string icao) => (await Host.Post("/api/airline/jumpseat", new { icao, notThrough = false })).Item2.GetProperty("error").GetProperty("message").GetString()!;
+        public async Task<(string?, string?)> NextFrom() => (await Host.State()).GetProperty("suggestion") is var next ? (next.GetProperty("why").GetString(), next.GetProperty("from").GetString()) : default;
         public async Task Begin(string icao = "XEXA") => Assert.Equal((HttpStatusCode.Accepted, ""), await Press(icao));
 
         public IReadOnlyList<ScriptedWindow> Windows => Pages.Windows.Where(w => w.Request.Title == "Jumpseat in vAMSYS · wayPoint").ToList();
@@ -118,6 +121,7 @@ public sealed class JumpseatRoutesTests
         Assert.Equal("working", (await a.View())!.Value.GetProperty("at").GetString());
         await a.Until("done");
         Assert.Equal(1, a.Submits);
+        Assert.Equal(("noWayBack", "XEXA"), await a.NextFrom());
         // Written before the click was asked for: airline, airport, time and step, and gone once the result is known.
         using var press = JsonDocument.Parse(written!);
         Assert.Equal(["host", "icao", "at", "step"], press.RootElement.EnumerateObject().Select(p => p.Name));
@@ -236,6 +240,7 @@ public sealed class JumpseatRoutesTests
         Assert.NotEqual("", a.File);
         Assert.Equal("noAirport", (await a.View())!.Value.GetProperty("at").GetString());
         Assert.Equal((HttpStatusCode.Conflict, "jumpseat-open"), await a.Press());
+        Assert.Equal("wayPoint does not know yet what the last jumpseat did. Press Check vAMSYS again first.", await a.Refusal("XEXA"));
     }
 
     [Fact]
@@ -365,6 +370,7 @@ public sealed class JumpseatRoutesTests
         }
         await using var a = await Airline.Open(folder, read: false);
         await a.Until("unknown");
+        Assert.Equal(("placeUnknown", null), await a.NextFrom());
         Assert.Equal((HttpStatusCode.Conflict, "jumpseat-open"), await a.Press());
         Assert.Equal((HttpStatusCode.Conflict, "jumpseat-open"), await a.Press("XEXD"));
         // Nothing is read by itself either.
@@ -374,6 +380,7 @@ public sealed class JumpseatRoutesTests
         await a.Read();
         // Nobody knows any more whose reading this is, so it is not said that the jumpseat did nothing.
         await a.Until("elsewhere");
+        Assert.Equal(("placeUnknown", null), await a.NextFrom());
         Assert.Equal("vAMSYS has you at XEXB, not XEXA.", (await a.View())!.Value.GetProperty("says").GetString());
         Assert.Equal("", a.File);
         await a.Begin();
@@ -601,6 +608,7 @@ public sealed class JumpseatRoutesTests
     {
         await using var a = await Airline.Open();
         Assert.Equal((HttpStatusCode.Conflict, "no-airport"), await a.Press("XEXB"));
+        Assert.Equal("wayPoint must know where vAMSYS has you first. Press Check vAMSYS again.", await a.Refusal("XEXB"));
         await a.Host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "", to = "" });
         Assert.Equal((HttpStatusCode.Conflict, "flight-open"), await a.Press());
         Assert.Empty(a.Windows);
@@ -630,7 +638,7 @@ public sealed class JumpseatRoutesTests
         Assert.NotNull(calls.Until(OutsideSite.VamsysJumpseat));
     }
 
-    /// <summary>Each of them tells the pilot to press "Read vAMSYS again" (jumpseat.ts).</summary>
+    /// <summary>Each of them tells the pilot to press "Check vAMSYS again" (jumpseat.ts).</summary>
     [Theory]
     [InlineData("refused")]
     [InlineData("unknown")]

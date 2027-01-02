@@ -54,6 +54,7 @@ public sealed class FoundHostTests
         }
 
         public static string? Question(JsonElement state) => state.TryGetProperty("found", out var found) && found.GetProperty("rows").EnumerateArray().ToList() is [var row, ..] ? row.GetProperty("case").GetString() : null;
+        public static string? Bookings(JsonElement state) => state.GetProperty("suggestion").GetProperty("bookings").GetString();
         public static bool Flies(JsonElement state) => state.TryGetProperty("flight", out var flight) && flight.ValueKind == JsonValueKind.Object;
 
         public async ValueTask DisposeAsync()
@@ -139,6 +140,34 @@ public sealed class FoundHostTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task With_the_airlines_site_down_the_flight_goes_on_and_the_look_goes_on_by_itself_once_it_answers(bool waits)
+    {
+        await using var site = await Site.Open(booked: true);
+        site.Pages.Down = true;
+        await site.Host.Ok("/api/flights", Dispatch);
+        await site.Until(s => Site.Question(s) is not null);
+        var row = (await site.Host.State()).GetProperty("found").GetProperty("rows")[0];
+        Assert.Equal("unread", row.GetProperty("case").GetString());
+        Assert.Contains("goOn", row.GetProperty("links").EnumerateArray().Select(l => l.GetString()).Append(row.GetProperty("main").GetString()));
+        if (waits)
+        {
+            (site.Pages.Down, var looks) = (false, site.Looks.Count);
+            site.Pages.Clock.Advance(TimeSpan.FromMinutes(1));
+            // Nobody has wayPoint on a screen. What a turn of the worker leaves to do is done before the next one.
+            for (var i = 0; i < 2; i++) await site.Host.AppsAnswered();
+            Assert.Equal(looks, site.Looks.Count);
+            site.Host.Hub.Subscribe();
+            await site.Host.AppsAnswered();
+            await site.Until(s => Site.Question(s) == "planProven");
+        }
+        else await site.Host.Ok("/api/found/go-on");
+        Assert.Equal(!waits, Site.Flies(await site.Host.State()));
+        Assert.All(site.Pages.Windows, w => Assert.Equal((0, 0), (w.Fronts + w.Behinds, w.Pressed.Count)));
+    }
+
+    [Theory]
     [InlineData("simbriefOffline")]
     [InlineData("justFly")]
     public async Task Risk_7_a_flight_without_an_airline_has_no_look_and_starts_at_once(string scenario)
@@ -159,13 +188,18 @@ public sealed class FoundHostTests
         await using var site = await Site.Open(booked: true);
         await site.Host.Ok("/api/flights", Dispatch);
         await site.Until(s => Site.Question(s) is not null);
+        Assert.Equal("one", Site.Bookings(await site.Host.State()));
         await site.Host.Ok("/api/found/other");
+        // What the pilot does at the airline nobody knows before the next look.
         await site.Host.Ok("/api/airline/open");
+        Assert.Equal("notKnown", Site.Bookings(await site.Host.State()));
         var bookings = site.Pages.Window;
         // The pilot cancels it there, and closes the window.
         site.Booked = false;
         bookings.Request.Hidden!();
         await site.Until(s => Site.Question(s) is null && s.TryGetProperty("found", out var found) && found.TryGetProperty("noBooking", out _));
+        // The list named no airport, so it does not show that none is open.
+        Assert.Equal("notKnown", Site.Bookings(await site.Host.State()));
         Assert.False(Site.Flies(await site.Host.State()));
         var windows = site.Looks.Count;
         await site.Host.Ok("/api/found/back");

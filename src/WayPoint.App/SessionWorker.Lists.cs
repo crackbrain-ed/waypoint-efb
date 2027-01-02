@@ -22,25 +22,96 @@ public sealed partial class SessionWorker
     /// <summary>The pilot pressed for them, so what is held does not serve.</summary>
     private bool _eventsAgain;
 
+    private string? _here;
+    /// <summary>Fly was opened since the last flight, so a kept list that changes under it is looked behind.</summary>
+    private bool _flyAsked;
+
+    /// <summary>The flights kept for where the pilot is, until the airline is read. Never while a flight is open or looked for.</summary>
+    private void ShowKept(FlightSession s, AirlineListWindow lists)
+    {
+        if (!s.CanStart) _flyAsked = false;
+        if (lists.File is not { } file || !s.CanStart || s.Looks || _standing is not null || lists.Switching || !ReadsAirline || AirlineOff is not null || SiteOf(PilotsAirline) is not { } airline
+            || s.StandsAt(_source.Clock.GetUtcNow()) is not { } here || here == _here) return;
+        _here = here;
+        var kept = file.Load(airline.Host, here);
+        if (lists.ShowKept(kept, kept is not null && !s.HappenedSince(kept.ReadAt)) && _flyAsked && _hub.Watched) _readDue = true;
+    }
+
+    /// <summary>Signed out, or another airline: nobody knows whose the kept flights are.</summary>
+    private void DropKept()
+    {
+        _plans?.Lists?.File?.Drop();
+        _plans?.Lists?.LeaveKept();
+    }
+
     private void WireLists()
     {
-        if (_plans is not { Lists: { } lists } plans) return;
+        if (_plans is not { Lists: { } lists }) return;
+        lists.Another = () => _work.Writer.TryWrite((_, _) => DropKept());
         // The view is read on the channel, so an older one never follows a newer one.
         lists.Changed = () => _work.Writer.TryWrite((s, now) =>
         {
             StandingJobs(s, now);
-            var view = lists.View;
+            var (view, site) = (lists.View, SiteOf(PilotsAirline));
+            var anew = view is { At: ListsAt.Ready, ReadAt: not null } && _standing is null && lists.Began != _flightsRead && ReadsAirline;
+            // Before the jumpseat: the reading that settles one is no later word than it.
+            if (anew && view.From is { } icao && site is not null) AirportSeen(s, icao, site.Host, view.ReadAt!.Value);
             JumpseatRead(s, view);
             s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
-            if (view is { At: ListsAt.Ready, ReadAt: { } at } && _standing is null && lists.Began != _flightsRead && ReadsAirline)
+            if (anew)
             {
                 (_flightsRead, _eventsDue) = (lists.Began, true);
-                if (view.From is { } icao && SiteOf(PilotsAirline) is { } airline) AirportSeen(s, icao, airline.Host, at);
+                var keep = lists.ToKeep;
+                if (site is not null) lists.File?.Keep(site.Host, keep is null ? view.Airline?.Name : keep.Value.Airline, keep?.List);
             }
             ReadEvents(s);
         });
+        _stood = (_session.CanStart, _session.ReportOpen);
+        ShowKept(_session, lists);
         var first = lists.View;
         _session.ListsSeen(new(first.Version, first.At) { Airline = first.Airline });
+    }
+
+    /// <summary>How the flight and its report stood after the last work item.</summary>
+    private (bool Starts, bool Report) _stood;
+    /// <summary>The pilot is at the airline, or was: the list is old once no window of theirs stands there, for a reading would close it.</summary>
+    private bool _visits;
+    /// <summary>Fly asked for the flights while such a window stood there.</summary>
+    private bool _readDue;
+
+    /// <summary>The pilot has a window open at the airline, to sign in or left by a jumpseat.</summary>
+    private bool PilotThere => SignInOf(PilotsAirline) is { } site && _plans!.Sessions?.Signing(site) == true || _plans?.Jumpseat?.Left == true;
+
+    private bool ListOld => _visits || _plans?.Lists?.Old == true;
+
+    private void Visit()
+    {
+        _visits = true;
+        AfterVisit();
+    }
+
+    private void AfterVisit()
+    {
+        if (!_visits || PilotThere) return;
+        _visits = false;
+        _plans?.Lists?.Happened();
+    }
+
+    /// <summary>After each work item: a flight that is over, or its report, changes what the airline lists, and midnight which of it flies today.</summary>
+    private void SeeLists(FlightSession s)
+    {
+        if (_plans?.Lists is not { } lists) return;
+        var (was, now) = (_stood, _stood = (s.CanStart, s.ReportOpen));
+        if ((now.Starts && !was.Starts) || (was.Report && !now.Report)) lists.Happened();
+        AfterVisit();
+        ShowKept(s, lists);
+        if (_readDue && !PilotThere)
+        {
+            _readDue = false;
+            if (MayRead(s, out var site) == ListsResult.Ok) lists.Read(site, again: false, TakeAirlineWindow, quiet: true);
+        }
+        var view = lists.View;
+        s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
     }
 
     public AirlineListsView? ListsView => _plans?.Lists?.View.With(AirlineOff);
@@ -82,6 +153,7 @@ public sealed partial class SessionWorker
     {
         StopSignIn(PilotsAirline);
         LeaveJumpseat();
+        AfterVisit();
         if (_plans!.Events is not { HasWindow: true } events) return;
         // Read after this one instead.
         (_eventsDue, _eventsAgain) = (true, events.Stop());
@@ -90,7 +162,15 @@ public sealed partial class SessionWorker
     /// <returns>Held: why they can't be read again now and from when they can. With none read yet the view says it.</returns>
     public Task<(ListsResult Result, OutsideHold? Held)> ReadListsAsync(bool again) => Command<(ListsResult, OutsideHold?)>((s, _) =>
     {
+        AfterVisit();
         var result = MayRead(s, out var site);
+        _flyAsked |= !again && result == ListsResult.Ok;
+        // A reading would close their window, and only the pilot's press may do that.
+        if (result == ListsResult.Ok && !again && PilotThere)
+        {
+            _readDue = true;
+            return (result, null);
+        }
         // A jumpseat is done only once a reading says where it went: that one always may, and so may one its words ask the pilot for.
         var needed = _pressed is not null || _jumpseat?.At is JumpseatAt.Refused or JumpseatAt.Unknown or JumpseatAt.Several or JumpseatAt.BookingOpen
             or JumpseatAt.NoButton or JumpseatAt.UnknownPage or JumpseatAt.NoWindow;
@@ -107,6 +187,15 @@ public sealed partial class SessionWorker
         return result;
     });
 
+    /// <summary>After each work item: what a fault of the airline's site kept from being read is read again, as long as somebody sees wayPoint and no flight is open.</summary>
+    private void ReadAfterFault(FlightSession s)
+    {
+        if (_plans?.Lists is not { } lists || !lists.FaultOver(out var flight) || _standing is not null || SignInOpen || PilotThere || !_hub.Watched
+            || MayRead(s, out var site, forLook: s.Looks) != ListsResult.Ok) return;
+        if (flight is null) s.LookHeld(lists.Read(site, again: true, TakeAirlineWindow, quiet: true)?.At);
+        else lists.ReadAircraft(site, flight, TakeAirlineWindow);
+    }
+
     /// <summary>"Change airline": the window shows the choice page; the flights are read again after.</summary>
     public Task<ListsResult> ChooseAirlineAsync() => Command((s, _) =>
     {
@@ -114,7 +203,9 @@ public sealed partial class SessionWorker
         var result = MayRead(s, out var site);
         if (result != ListsResult.Ok) return result;
         LeaveAirline(s);
-        _plans!.Lists!.Choose(site, TakeAirlineWindow);
+        _plans!.Lists!.Happened();
+        DropKept();
+        _plans.Lists.Choose(site, TakeAirlineWindow);
         return result;
     });
 
@@ -191,6 +282,7 @@ public sealed partial class SessionWorker
         {
             session.AirlineAirportSeen(null);
             plans.AirlineAirport?.Save(airline, null);
+            DropKept();
         }
         _eventsDue = true;
     }
@@ -276,8 +368,8 @@ internal static class CommandAnswers
         ListsResult.HeldByEmergency => Refusal(CommandResult.HeldByEmergency),
         ListsResult.OtherHasHand => Refusal(CommandResult.OtherHasHand),
         ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
-        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", $"wayPoint does not know yet what the last jumpseat did. Press Read {worker.AirlineName} again first."),
-        ListsResult.NoAirport => Failure(409, "no-airport", $"wayPoint must know where {worker.AirlineName} has you first. Press Read {worker.AirlineName} again."),
+        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", $"wayPoint does not know yet what the last jumpseat did. Press Check {worker.AirlineName} again first."),
+        ListsResult.NoAirport => Failure(409, "no-airport", $"wayPoint must know where {worker.AirlineName} has you first. Press Check {worker.AirlineName} again."),
         _ => Failure(409, "nothing-to-show", "There is nothing to show."),
     };
 
@@ -312,7 +404,7 @@ internal static class CommandAnswers
         CommandResult.BadDeparture => Failure(400, "bad-departure", "Type the off-blocks time as hours and minutes, like 10:40."),
         CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
         CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
-        CommandResult.OpenedJustNow => Failure(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Wait a moment, then press again."),
+        CommandResult.OpenedJustNow => Failure(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Try again in a few seconds."),
         CommandResult.OtherHasHand => Failure(409, "other-has-hand", "Another wayPoint is at work on this PC. Take over here first."),
         CommandResult.HeldByEmergency => Failure(409, "held-by-emergency", "The emergency is still on. End it first, under More."),
         CommandResult.NoEmergency => Failure(409, "no-emergency", "The aircraft is not under way. Nothing was changed."),

@@ -377,7 +377,7 @@ export interface PlanAsk {
   window?: 'working' | 'waiting' | 'stopped' | 'booked' | 'limited';
   /** One value is not the same on the page as in the flight: both sides, with the words around them. */
   differs?: { said: string; then: string; here: DifferenceSide; there: DifferenceSide };
-  /** On the filing ask: wayPoint files by itself from then on. */
+  /** On the filing ask: wayPoint files by itself from then on. On the booking ask: the site has a fault, and wayPoint looks for the booking again then. */
   until?: string;
   /** The pilot's press was answered without the new plan: it may be pressed again. Left out when false. */
   stalled?: boolean;
@@ -595,7 +595,7 @@ export interface FlowLine {
 }
 
 /** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
-export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse' | 'noticesFirst';
+export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'notInUse' | 'noticesFirst' | 'siteDown';
 export interface FlightRow {
   to: string; from: string | null; callsign: string | null; operator: string | null; types: string[];
   departs: string | null; arrives: string | null; duration: string | null; days: string | null;
@@ -639,6 +639,8 @@ export interface AirlineLists {
   notices?: number;
   /** With notInUse: the airline's plugin does not work, and why. */
   off?: string | null;
+  /** Kept from before, and not read since: these flights are offered, and nothing is said of one that is not among them, nor of where the pilot is. */
+  kept?: boolean;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
   /** A booking is open in vAMSYS: its route when known, and where the flights listed now leave from. The name is vAMSYS's text. */
   open?: { from: string | null; to: string | null; listName: string | null; listCode: string | null };
@@ -709,6 +711,7 @@ export interface SetupView extends SetupBrief {
     /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
     /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean;
     /** Absent from a core before 1.0.16: on. */ landing?: boolean; topOfDescent?: boolean; arrivalChanged?: boolean; standReady?: boolean;
+    pilotMessages?: boolean; /** Absent from an older core: on. */
     /** Where they appear. Absent from a core before 1.0.16: 'automatic'. */ where?: NotifyWhere };
   /** Which settings these are: every setup post sends it back. */
   version: string;
@@ -951,7 +954,7 @@ export interface Starting {
 /** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
 export interface FlightAlert {
   id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'
-    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady'; title: string; body: string; at: string;
+    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady' | 'pilotMessage' | 'needsYou'; title: string; body: string; at: string;
 }
 
 /** The altimeter setting and what is to be set instead (WayPoint.Core/Sim/AltimeterRule.cs). */
@@ -963,7 +966,7 @@ export interface AltimeterSetting {
 }
 
 /** The part of the ground the aircraft is in and what tells it (WayPoint.Core/Stages/GroundPart.cs). `since` is null when its beginning was not seen. */
-export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn' | 'linedUp' | 'takeOffRoll'; since: string | null; from: 'handling' | 'movement'; /** In the taxi to the runway, how much of the way to where the take-off begins is behind, 0 to 1; absent where nothing tells it. */ way?: number }
+export interface GroundPart { part: 'pushback' | 'taxiOut' | 'rollOut' | 'taxiIn' | 'linedUp' | 'takeOffRoll'; since: string | null; from: 'handling' | 'movement'; /** In the taxi to the runway, how much of the way to where the take-off begins is behind, 0 to 1; absent where nothing tells it. */ way?: number; /** The runway the take-off begins on, as the sim names it; absent while it is not near, not read or not sure. */ runway?: string }
 
 /** Where on an airport the aircraft is (WayPoint.Core/Session/Snapshot.cs). `none`: on nothing the airport has. The name is the sim's own, null when it has none. */
 export interface AirportPlace { kind: 'none' | 'stand' | 'taxiway' | 'runway'; name: string | null; airport: string | null }
@@ -998,7 +1001,7 @@ export interface AwayAtc { callsign: string; frequency: string }
 
 /** Where a time away from VATSIM stands (AwayView in WayPoint.Core/Session/FlightSession.Away.cs). */
 export interface AwayView {
-  step: 'askLeave' | 'leaving' | 'leaveByHand' | 'away' | 'checking' | 'taken' | 'connectedAs' | 'coordinate' | 'observer' | 'cantTellAtc' | 'connecting' | 'connectByHand'
+  step: 'askLeave' | 'leaving' | 'leaveByHand' | 'away' | 'checking' | 'taken' | 'connectedAs' | 'coordinate' | 'observer' | 'cantTellAtc' | 'filingFirst' | 'planNotFiled' | 'connecting' | 'connectByHand'
     | 'lookingForPlan' | 'planUnread' | 'planWaits' | 'planChanged' | 'planGone' | 'planByHand' | 'filing' | 'filingUnknown' | 'back';
   since: string; offline: boolean; callsign: string; type: string | null;
   here: AwayAtc | null; online: AwayAtc[] | null; observer: string | null; squawk: string | null;
@@ -1017,9 +1020,9 @@ export interface AwayView {
   sinceUnknown?: boolean;
   /** The plan from before is the filing, not what the connection showed. */
   seenFiled?: boolean;
-  /** What Reconnect does when no plan is there. */
-  ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
-  /** Back, with the plan wayPoint filed on this return attached. */
+  /** What becomes of a plan that is not there: of Reconnect, and while it is looked for only `files`. `first`: filed before the connect. */
+  ifGone?: 'first' | 'files' | 'asks' | 'filed' | 'byHand' | null;
+  /** Back, with the plan wayPoint filed on this return attached; before the connect, the plan is in the network's list. */
   filed?: boolean;
   /** Back, with a plan on the pilot's own connection. */
   attached?: boolean;
@@ -1050,7 +1053,7 @@ export interface AwayStretch {
 /** One message of a controller (WayPoint.Core/NetworkClient/AtcMessages.cs). */
 export interface AtcMessage { n: number; kind: 'private' | 'radio' | 'selcal'; from: string; frequency?: string; at: string; text?: string }
 
-export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | null; reason: string | null }
+export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | 'soonest' | null; reason: string | null }
 
 export interface FlightValues {
   departure: FlightValue; destination: FlightValue; aircraftType: FlightValue; registration: FlightValue; airline: FlightValue;
@@ -1182,6 +1185,16 @@ export interface Found {
   noBooking?: string;
 }
 
+/** The one flight to fill in next: a booking, the way back, or after a diversion on to the planned airport. `why` only with "none". */
+export interface Suggestion {
+  kind: 'none' | 'booking' | 'wayBack' | 'plannedAirport'; from: string | null; to: string | null;
+  why: 'reading' | 'noFlight' | 'placeUnknown' | 'noWayBack' | 'bookingElsewhere' | 'bookingUnread' | 'otherPlan' | null;
+  /** "otherPlan" also while a look goes on. "notOpen" alone says that no booking is open. */
+  bookings: 'notKnown' | 'notOpen' | 'one' | 'moreMayBeOpen';
+  /** How the last flight was flown; all null with a booking. `airline` is the code of its callsign. */
+  scenario: ScenarioId | null; airline: string | null; registration: string | null; aircraftType: string | null;
+}
+
 export type StepId =
   | 'look' | 'book' | 'plan' | 'file' | 'appsHeld' | 'program' | 'simReady' | 'trackerRefresh' | 'trackerStart' | 'connect' | 'recording' | 'endQuestion'
   | 'trackerComplete' | 'report' | 'disconnect' | 'closePrograms';
@@ -1270,6 +1283,8 @@ export interface Snapshot {
   parkedDisconnect?: { flightId: string; client: string; callsign: string; since?: string; at?: string; doneAt?: string };
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** No flight is open any more, and what ends the last one still runs; absent otherwise. */
+  finishing?: boolean;
   /** Newer versions of the pilot's apps; absent when there is none, and while a flight is open. */
   appUpdates?: AppUpdates;
   /** A backup that failed, or one to put in the place of a damaged flights file; absent when there is nothing to say. */
@@ -1278,6 +1293,8 @@ export interface Snapshot {
   crashedLastTime?: boolean;
   /** Which wayPoint of this PC acts; none where this one is alone. */
   hand?: 'other' | 'taken' | 'takenInFlight';
+  /** Absent while a flight is open or not put away yet. */
+  suggestion?: Suggestion;
   source: 'real' | 'replay';
   sim: { state: 'off' | 'running' | 'paused' | 'noData'; name: string | null; since: string; lastSampleAt: string | null; flightLoaded: boolean; mainMenu: boolean; lastName: string | null;
     /** MSFS's program runs and has not let wayPoint in yet. Left out when false. */
@@ -1309,6 +1326,8 @@ export interface Snapshot {
     endQuestion?: EndQuestion;
     /** When wayPoint started again in the middle of this flight's end, which goes on. */
     startedAgainAt?: string;
+    /** Nothing of it is open any more: wayPoint put it away, and its page stays until the pilot flies on or the next flight begins. */
+    allOver?: boolean;
     /** The flight is over, and its report is still open. */
     endOpen?: boolean;
     /** What is to be told now, the first first. */

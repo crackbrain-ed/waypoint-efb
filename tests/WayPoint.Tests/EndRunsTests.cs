@@ -60,7 +60,16 @@ public abstract class EndRunsSetUp : IDisposable
         _folder.Dispose();
     }
 
-    protected Snapshot Now => _session.Snapshot(_now);
+    protected Snapshot Now
+    {
+        get
+        {
+            var now = _session.Snapshot(_now);
+            // What the updater and the reset read, and what the session itself says.
+            Assert.True(now.FlightOpen == (_session.FlightUnderWay || now.Finishing));
+            return now;
+        }
+    }
     protected string Id => _session.FlightId!;
     protected void Log(params TrackerSign[] signs) => _session.TrackerArrived(Id, new(true, signs), _now);
 
@@ -360,11 +369,11 @@ public sealed class EndRunsTests : EndRunsSetUp
     private static readonly string[] OnTheStand =
     [
         "ClientHandling.cs Ready", "FlightSession.Airline.cs JudgeOnStand", "FlightSession.Client.cs ToDisconnect",
-        "FlightSession.EndKept.cs EndLeft", "FlightSession.EndKept.cs KeepApps", "FlightSession.EndKept.cs KeepOnStand", "FlightSession.EndKept.cs LeaveStand", "FlightSession.EndKept.cs SeeClientOff", "FlightSession.EndKept.cs StampStand",
-        "FlightSession.EndRuns.cs EndRuns", "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished",
+        "FlightSession.EndKept.cs EndLeft", "FlightSession.EndKept.cs KeepApps", "FlightSession.EndKept.cs KeepOnStand", "FlightSession.EndKept.cs KeepRuns", "FlightSession.EndKept.cs LeaveStand", "FlightSession.EndKept.cs SeeClientOff", "FlightSession.EndKept.cs StampStand",
+        "FlightSession.EndOver.cs IsOver", "FlightSession.EndOver.cs SeeOver", "FlightSession.EndRuns.cs EndRuns", "FlightSession.EndRuns.cs EndWaits", "FlightSession.EndRuns.cs Finished",
         "FlightSession.EndRuns.cs OnStand", "FlightSession.EndRuns.cs ReportSettled", "FlightSession.Network.cs JudgeDisconnect", "FlightSession.Network.cs NetworkRequest",
         "FlightSession.ParkedDisconnect.cs HasEnded", "FlightSession.ParkedDisconnect.cs SayDisconnect", "FlightSession.Plan.cs Answer", "FlightSession.Report.cs OpenReport",
-        "FlightSession.Report.cs SeeReport", "FlightSession.Tracker.cs Facts", "FlightSession.Tracker.cs MarkTracked", "FlightSession.cs FlightUnderWay", "FlightSession.cs Sampled", "FlightSession.cs View", "OpenAsks.cs ForPilot", "OpenAsks.cs OfFlight",
+        "FlightSession.Report.cs SeeReport", "FlightSession.Tracker.cs Facts", "FlightSession.Tracker.cs MarkTracked", "FlightSession.cs HoldsOpen", "FlightSession.cs Sampled", "FlightSession.cs View", "OpenAsks.cs ForPilot", "OpenAsks.cs OfFlight",
         "TrackerHandling.cs LeftToDo", "TrackerHandling.cs OnStandStillFits", "TrackerHandling.cs PilotsReport", "TrackerHandling.cs ReportHeld", "TrackerHandling.cs Step", "TrackerHandling.cs Wants",
     ];
 
@@ -372,6 +381,6 @@ public sealed class EndRunsTests : EndRunsSetUp
     [
         "EndJudge.cs 2", "FlightSession.Airline.cs 2", "FlightSession.Away.cs 4", "FlightSession.Backup.cs 1", "FlightSession.Book.cs 1", "FlightSession.Brief.cs 2", "FlightSession.Client.cs 1",
         "FlightSession.End.cs 7", "FlightSession.EndQuestion.cs 1", "FlightSession.EndRuns.cs 3", "FlightSession.Found.cs 1", "FlightSession.Network.cs 2", "FlightSession.RealWorld.cs 1", "FlightSession.Steps.cs 1",
-        "FlightSession.Weather.cs 1", "FlightSession.cs 21", "FlightStore.cs 1", "HistoryFlights.cs 1", "KeepAwakeRule.cs 1", "Snapshot.cs 1",
+        "FlightSession.Weather.cs 1", "FlightSession.cs 21", "FlightStore.cs 1", "HistoryFlights.cs 1", "KeepAwakeRule.cs 1", "Snapshot.cs 2",
     ];
 }

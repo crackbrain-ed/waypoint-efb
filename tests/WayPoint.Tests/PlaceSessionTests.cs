@@ -471,6 +471,31 @@ public sealed class PlaceSessionTests : IDisposable
         Assert.Equal(before, Stored(id).State.Way);
     }
 
+    /// <summary>The plan has 34 and the map 09: what stands there is the map's.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_runway_read_ahead_is_told_from_near_it_until_the_aircraft_flies_or_leaves_it_and_never_again(bool flown)
+    {
+        Dispatched();
+        Maps(_rig, PlaceTests.Flown.Map);
+        var told = new List<(int At, string? Runway)>();
+        Fly(_rig, 0, flown ? 640 + Up : 640, flown, () => told.Add((_rig.T, _rig.Now.Flight?.Ground?.Runway)));
+        var named = told.Where(t => t.Runway is not null).ToList();
+        Assert.Equal(["Runway 09"], named.Select(t => t.Runway).Distinct());
+        // The heading leads in from 180 m on, at second 342; rejected, it leaves the runway at 438.
+        Assert.Equal((345, flown ? LiftOff + 2 : 437), (named[0].At, named[^1].At));
+        Assert.Equal(named[^1].At - named[0].At + 1, named.Count);
+    }
+
+    [Fact]
+    public void Without_a_map_the_plan_s_runway_is_not_told_as_read()
+    {
+        Dispatched();
+        Fly(_rig, 0, LiftOff, false, () => Assert.Null(_rig.Now.Flight?.Ground?.Runway));
+        Assert.NotNull(_rig.Now.Flight!.Plan!.OriginRunway);
+    }
+
     [Theory]
     [InlineData("no plan")]
     [InlineData("another runway")]
@@ -509,10 +534,10 @@ public sealed class PlaceSessionTests : IDisposable
             rig.Connect();
             if (map is not null) Maps(rig, map);
             var (told, quiet) = (new List<string>(), new List<bool>());
-            var way = 0d;
+            var (way, runway) = (0d, false);
             for (; rig.T < 0; rig.T++) Second(Way[0].Sample);
             for (; rig.T <= 640 + Up; rig.T++) Second(At(Math.Min(rig.T, flown ? 640 + Up : 640), flown));
-            Assert.Equal((map is not null, map is not null), (rig.Now.Flight!.KeptPlaces is not null, way > 0.5));
+            Assert.Equal((map is not null, map is not null, map is not null), (rig.Now.Flight!.KeptPlaces is not null, way > 0.5, runway));
             return (told, [.. programs.Presses.Select(p => p.ToString()), .. programs.Commands.Select(c => c.ToString())], quiet);
 
             void Second(SimSample sample)
@@ -521,6 +546,7 @@ public sealed class PlaceSessionTests : IDisposable
                 rig.Session.Tick(Support.At(rig.T));
                 programs.Turn();
                 way = Math.Max(way, rig.Now.Flight?.Ground?.Way ?? 0);
+                runway |= rig.Now.Flight?.Ground?.Runway is not null;
                 var node = JsonSerializer.SerializeToNode(rig.Now, Snapshot.Json)!;
                 quiet.Add(rig.Now.Flight!.Quiet);
                 foreach (var name in (string[])[.. New, "quiet"]) node["flight"]!.AsObject().Remove(name);

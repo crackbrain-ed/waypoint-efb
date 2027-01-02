@@ -42,7 +42,8 @@ test('the search finds each phrase and each limit, and leaves an honest text', (
   assert.deepEqual(found("const a = { countdown: 1, text: \"Your flights can't be read.\", note: 'Not read.', second: `No data for ${b}.` }; // can't be read"),
     ["stage.x stage/x.ts: \"can't be read\": Your flights can't be read.", 'stage.x stage/x.ts: "no data": No data for {}.']);
   for (const text of ["It couldn't be read.", 'It cannot be read.', 'It can not be read.', 'Wind, est. 12 kt', 'Expected: rain', 'Click it.']) assert.equal(found(`const a = { text: ${JSON.stringify(text)} };`).length, 1, text);
-  for (const text of ['Press Start Flight.', 'Flightradar24 API token', 'The departure airport', 'The toolbar', 'Your fastest descent.']) assert.deepEqual(found(`const a = { text: ${JSON.stringify(text)} };`), [], text);
+  assert.equal(found("const a = { text: 'Press Read again.' };").length, 1);
+  for (const text of ['Your flights were read again.', 'Press Start Flight.', 'Flightradar24 API token', 'The departure airport', 'The toolbar', 'Your fastest descent.']) assert.deepEqual(found(`const a = { text: ${JSON.stringify(text)} };`), [], text);
   assert.equal(found('const a = { text: "See https://example.test, or click it." };').length, 1, 'an address hides no phrase');
   const words = (n: number) => Array(n).fill('ab').join(' ');
   assert.equal(found(`const a = { text: 'Now ${words(13)}. ${words(14)}.' };`).length, 0);
@@ -52,7 +53,7 @@ test('the search finds each phrase and each limit, and leaves an honest text', (
   for (const source of ["const a = { press: 'x', label: 'Open it now for me' };", "press('dis.stop', 'Open it now for me');", 'const A = () => <Button press="x">Open it now for me</Button>;'])
     assert.deepEqual(hitsIn([['stage/x.tsx', source]]).map(([, hit]) => hit), ['stage/x.tsx: button over 4 words: Open it now for me'], source);
   assert.deepEqual(hitsIn([['stage/x.ts', "const a = { press: 'x', label: 'Reconfigure notifications.' };"]]).map(([, hit]) => hit.slice(12)), ['button with a full stop: Reconfigure notifications.', 'button over 24 characters: Reconfigure notifications.']);
-  assert.deepEqual(overLimits('Sent. Filed. Read again: here.', 'pressed'), ['pressed over 2 sentences: Sent. Filed. Read again: here.']);
+  assert.deepEqual(overLimits('Sent. Filed. Check again: here.', 'pressed'), ['pressed over 2 sentences: Sent. Filed. Check again: here.']);
   assert.deepEqual(found("const a = { key: 'x', press: 'x', label: 'Open it now for me' };"), []);
 });
 

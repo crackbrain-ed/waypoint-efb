@@ -9,7 +9,7 @@ export default function Scene() {
       <State name="not yet, with shorter words on a phone"><NetState state="notYet" text="Not online yet" short="Not online" {...press} /></State>
       <State name="connecting"><NetState state="connecting" text="Connecting" work {...press} /></State>
       <State name="online"><NetState state="online" text="On the network" {...press} /></State>
-      <State name="lost"><NetState state="lost" text="Network lost" {...press} /></State>
+      <State name="lost"><NetState state="lost" text="Off the network" {...press} /></State>
       <State name="away"><NetState state="away" text="Away" {...press} /></State>
       <State name="offline, only told"><NetState state="offline" text="Offline" /></State>
       <State name="not known"><NetState state="unknown" text="Network?" {...press} /></State>

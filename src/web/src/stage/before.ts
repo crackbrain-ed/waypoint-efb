@@ -65,12 +65,12 @@ function over(s: Snapshot, id: StopId): StageRow[] {
 
 const text = (v: { value: string | null } | null | undefined): string | null => (v?.value ? String(v.value) : null);
 const isTime = (v: string) => /^\d{4}-\d\d-\d\dT/.test(v);
-/** Off blocks as the plan has it, as on the line; before the plan as the flight was given it. `given`: that one, where the plan has another. */
+/** Off blocks as the plan has it, as on the line; before the plan as the flight was given it, "about" while nobody chose it and it is not booked. `given`: that one, where the plan has another. */
 export function offBlocks(s: Snapshot): { at: string; plan: boolean; given: string | null } | null {
   const own = text(live.departureTime(s)), given = own && isTime(own) ? formatTime(own) : own, planned = live.planOffBlocks(s), at = planned ? formatTime(planned) : null;
-  return at ? { at, plan: true, given: given === at ? null : given } : given ? { at: given, plan: false, given: null } : null;
+  return at ? { at, plan: true, given: given === at ? null : given } : given ? { at: live.departureTime(s)?.source === 'soonest' ? `about ${given}` : given, plan: false, given: null } : null;
 }
-const sources: Record<NonNullable<FlightValue['source']>, string> = { plan: 'the plan from {planner}', booking: 'your booking in {airline}', sim: 'the sim', pilot: 'your choice on Fly' };
+const sources: Record<NonNullable<FlightValue['source']>, string> = { plan: 'the plan from {planner}', booking: 'your booking in {airline}', sim: 'the sim', pilot: 'your choice on Fly', soonest: 'company time' };
 /** Who named a value that Dispatch passes on; null while nobody is known to have. */
 export const sourceOf = (v: FlightValue | null | undefined): string | null => (v?.source ? say(sources[v.source]) : null);
 /** The same as rows of its list. */

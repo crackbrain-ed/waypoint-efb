@@ -6,7 +6,7 @@ export interface Sent { press: string; args?: unknown; text?: string }
 
 const spaces = (text: string) => text.replace(/\s+/g, ' ').trim();
 const nameOf = (e: Element) => spaces(e.getAttribute('aria-label') ?? e.textContent ?? '');
-/** What a sentence tells to press, as a rule can read it: "press Read again". A press of another program, or of another page, is no press of this view. */
+/** What a sentence tells to press, as a rule can read it: "press Check again". A press of another program, or of another page, is no press of this view. */
 const TOLD = /\b[Pp]ress (\p{Lu}[\p{L}']+)/gu, ELSEWHERE = /^(Dispatch|Submit|Connect|Generate|Disconnect)$/;
 /**
  * Presses that stand once for each thing they belong to, under the same name: how each part was measured, a kind of note that is turned on again,

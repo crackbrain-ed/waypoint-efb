@@ -3,7 +3,7 @@ import type { ListsAt } from './state.ts';
 
 export const TRY_AGAIN = 'Try again';
 export const LOOK_FOR = 'Look for the booking';
-export const READ_AGAIN = 'Read again';
+export const CHECK_AGAIN = 'Check again';
 export const UNREAD_STATE = 'Not read';
 export const UNANSWERED = "wayPoint isn't answering.";
 /** Why nothing of the flights was read, when it is the file itself. */
@@ -16,7 +16,7 @@ export const TOUCH_METHOD = "Rate, pitch and bank are the sim's values at main w
 export const UNCHANGED = "wayPoint isn't answering. Nothing was changed.";
 /** Why the airline's site was not read, by how the reading ended. */
 export const SITE_UNREAD: Partial<Record<ListsAt, string>> = {
-  noAnswer: "{airline} didn't answer.", noWindow: "wayPoint can't open its own window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.",
+  noAnswer: "{airline} didn't answer.", noWindow: "wayPoint can't open its own window on this PC.", unreadable: "wayPoint doesn't know this page of {airline}.", siteDown: '{airline} has a fault.',
 };
 /** What the airline's site wants read before it goes on. `n`: absent when not known. */
 export const noticesCount = (n?: number | null): string => (!n ? 'NOTAMs' : n === 1 ? '1 NOTAM' : `${n} NOTAMs`);

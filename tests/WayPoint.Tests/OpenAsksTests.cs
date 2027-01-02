@@ -142,16 +142,18 @@ public class OpenAsksTests
     {
         var snapshot = Load("vatsim-connect");
         Assert.Equal((0, 0), (OpenAsks.Messages(snapshot), OpenAsks.Messages(Load("start-empty"))));
-        FlightAlert Alert(string id, WayPoint.Core.Notifications.ToastKind kind) => new(id, kind, "Title", "Body", DateTimeOffset.UnixEpoch);
+        FlightAlert Alert(string id, WayPoint.Core.Notifications.ToastKind kind, string body = "Body") => new(id, kind, "Title", body, DateTimeOffset.UnixEpoch);
         var told = snapshot with
         {
             Flight = snapshot.Flight! with
             {
                 Alerts = [Alert("msg:1", WayPoint.Core.Notifications.ToastKind.AtcMessage), Alert("msg:2", WayPoint.Core.Notifications.ToastKind.AtcMessage),
+                    // Read before the lock, and one that came while locked.
+                    Alert("pilot:1", WayPoint.Core.Notifications.ToastKind.PilotMessage), Alert("pilot:2", WayPoint.Core.Notifications.ToastKind.PilotMessage, ""),
                     Alert("off", WayPoint.Core.Notifications.ToastKind.OffNetwork)],
             },
         };
-        Assert.Equal(2, OpenAsks.Messages(told));
+        Assert.Equal(3, OpenAsks.Messages(told));
         Assert.Equal(OpenAsks.Count(snapshot), OpenAsks.Count(told));
     }
 

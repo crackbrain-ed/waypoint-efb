@@ -1,3 +1,4 @@
+using WayPoint.Core.Booking;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -25,13 +26,32 @@ public sealed partial class FlightSession
 
     public Booking.AirlineAirport? AirlineAirport => _airlineAirport;
 
-    /// <summary>Where the airline has the pilot, as its page said it last.</summary>
-    public void AirlineAirportSeen(Booking.AirlineAirport? airport) => _airlineAirport = airport;
+    /// <summary>Where the airline has the pilot, as its page said it last. A settled jumpseat gives way to a later word, and to another airline (null).</summary>
+    public void AirlineAirportSeen(Booking.AirlineAirport? airport)
+    {
+        _airlineAirport = airport;
+        if (airport is null || (_moving is null && _moved is { } moved && airport.At > moved.At && airport.Icao != moved.To)) _moved = null;
+    }
 
     private Booking.JumpseatView? _jumpseat;
 
     /// <summary>What is said of the jumpseat. It is no part of a flight.</summary>
-    public void JumpseatSeen(Booking.JumpseatView? jumpseat) => _jumpseat = jumpseat;
+    /// <param name="pressed">When it was pressed. Null: nothing was, or it is known that it did nothing.</param>
+    public void JumpseatSeen(Booking.JumpseatView? jumpseat, DateTimeOffset? pressed = null)
+    {
+        (_jumpseat, _moving) = (jumpseat, null);
+        if (pressed is not { } at || jumpseat is null) return;
+        if (jumpseat.At == JumpseatAt.Done) _moved = new(jumpseat.Icao, at);
+        // Settled after a restart: nobody knows whose reading it was.
+        else if (jumpseat.At == JumpseatAt.Elsewhere) _moved = new(null, at);
+        else if (jumpseat.At is not (JumpseatAt.NotDone or JumpseatAt.Refused)) _moving = at;
+    }
+
+    /// <summary>The last jumpseat that is settled, and the press of one that is not. The worker keeps the first over a restart.</summary>
+    private Insights.Moved? _moved;
+    public Insights.Moved? LastMoved => _moved;
+    public void MovedBefore(Insights.Moved? moved) => _moved = moved;
+    private DateTimeOffset? _moving;
 
     /// <summary>The open notices of the pilot's apps. They are no part of a flight.</summary>
     public void AppsSeen(IReadOnlyList<AppNoticeView> notices)

@@ -29,7 +29,7 @@ public sealed partial class SessionWorker
         job = job with { Show = show && job.LookOnly };
         // Picked from the airline's list: the booking is for that airline alone. No list is read while a flight is open.
         if (job is { ByHand: false, LookOnly: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
-        (told.Site, told.Press) = (job.Site, job.LookOnly ? session.OpenPress : null);
+        (told.Site, told.Press, told.Until) = (job.Site, job.LookOnly ? session.OpenPress : null, (session.DispatchedAt ?? now).AddMinutes(30));
         _bookingYes = null;
         _bookingJob = (id, job.Site.Airline, job.Site.Start.Host, job.ByHand, job.LookOnly);
         (_bookingTold, session.BookingLooks) = (told, job.LookOnly);
@@ -56,6 +56,7 @@ public sealed partial class SessionWorker
         if (!s.CanStart) return CommandResult.FlightOpen;
         if (Jumpseating) return CommandResult.Jumpseating;
         s.BookingsOpened();
+        Visit();
         // Before anything is stopped: that closes it.
         if (plans.Jumpseat is { Left: true } left && left.Show()) return CommandResult.Ok;
         var site = BookingSite.For(airline, PilotsAirline);
@@ -68,7 +69,7 @@ public sealed partial class SessionWorker
         {
             if (early?.Invoke() == true) return CommandResult.OpenedJustNow;
             // Nothing tells when that page is closed: wayPoint's own page in front again does.
-            (_listBefore, _bookingsOpen) = (plans.Lists?.ReadAt, true);
+            _bookingsOpen = true;
             plans.Opener.Open(airline.Uri);
             return CommandResult.Ok;
         }
@@ -96,7 +97,7 @@ public sealed partial class SessionWorker
             || !string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase)) return;
         AirlineAirport airport = new(icao, now);
         session.AirlineAirportSeen(airport);
-        plans.AirlineAirport?.Save(airline, airport);
+        plans.AirlineAirport?.Save(airline, airport, session.LastMoved);
     }
 
     /// <summary>"Try again": the old window goes, and the new job looks for a booking before it does anything. With an open press it only looks.</summary>
@@ -202,6 +203,8 @@ public sealed partial class SessionWorker
         public DateTimeOffset? Press;
         /// <summary>The pilot ended what this job was about: no step of it counts any more. On the session's channel.</summary>
         public bool Over;
+        /// <summary>A wait for the site ends in a press only so soon after the pilot's Dispatch: a later one is theirs.</summary>
+        public DateTimeOffset Until;
 
         public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
         {
@@ -217,6 +220,8 @@ public sealed partial class SessionWorker
             if (id == "" && step.At == BookingAt.Closed) worker.BackFromBookings(s, now);
             // The pilot comes back from the page of the booking they fly: one read for the plan they made there.
             if (step.At == BookingAt.Closed && s.BookingPageWanted(id)) worker.ReadAfterBooking(id);
+            // Its press may have booked: from here on the job only looks for it.
+            if (step is { At: BookingAt.CantTell, Again: not null } && worker._bookingJob is { } job) (s.BookingLooks, worker._bookingJob) = (true, job with { LookOnly = true });
             s.Booking(id, step, now);
             // The booking is there already: one read for its plan, so a matching one carries the flight on.
             if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);
@@ -260,6 +265,7 @@ public sealed partial class SessionWorker
         public void At(string icao) => worker._work.Writer.TryWrite((s, now) => { if (Site.Airline == worker.PilotsAirline) worker.AirportSeen(s, icao, Site.Start.Host, now); });
 
         public bool MayAct => worker.Acts;
+        public bool? GoesOn => worker._source.Clock.GetUtcNow() >= Until ? false : worker.ScreenSeen() ? true : null;
         public bool SwitchedOn => worker._plans?.Setup.Of(Site.Airline).On(SettingUse.Book) == true;
 
         public void NoWindow() => InBrowser(false);

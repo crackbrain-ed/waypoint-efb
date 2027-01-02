@@ -130,8 +130,8 @@ export const activities = {
   },
   'act.back': {
     does: 'Come back', under: 'the aircraft', state: 'away', shares: true,
-    steps: [{ name: 'Callsign is free', at: ['checking'] }, { name: 'Connect', at: ['connecting'] }, { name: 'Flight plan found', at: ['lookingForPlan'] }, { name: 'File it again', at: ['filing'] }],
-    done: ['back'], yours: ['taken', 'coordinate', 'observer', 'connectByHand', 'planByHand', 'planWaits', 'planChanged'],
+    steps: [{ name: 'Callsign is free', at: ['checking'] }, { name: 'Connect', at: ['connecting'] }, { name: 'Flight plan found', at: ['lookingForPlan'] }, { name: 'File it again', at: ['filing', 'filingFirst'] }],
+    done: ['back'], yours: ['taken', 'coordinate', 'observer', 'connectByHand', 'planNotFiled', 'planByHand', 'planWaits', 'planChanged'],
     failed: ['connectedAs', 'cantTellAtc', 'planUnread', 'planGone', 'filingUnknown'], stopped: [], reads: ['live.awayStep', 'live.awayLine'], moves: { rings: 'the aircraft' },
   },
   'act.report': {
@@ -150,7 +150,7 @@ export const activities = {
 
   'act.lists': {
     does: "Read the airline's lists", under: 'the control', state: 'lists', steps: [{ name: 'Read', at: ['reading'] }], done: ['ready'], yours: ['signedOut', 'chooseAirline', 'robotCheck', 'noticesFirst'],
-    failed: ['unreadable', 'noAnswer'], stopped: ['noWindow', 'limited'], aside: ['none', 'notInUse'], reads: ['lists.at'], moves: 'the ring on the control',
+    failed: ['unreadable', 'noAnswer'], stopped: ['noWindow', 'limited', 'siteDown'], aside: ['none', 'notInUse'], reads: ['lists.at'], moves: 'the ring on the control',
   },
   'act.sessions': {
     does: 'Look whether the pilot is signed in', under: 'the control', state: 'session', steps: [{ name: 'Look', at: ['checking'] }], done: ['signedIn'], yours: ['signedOut'], failed: ['cantTell'], stopped: [],

@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Notifications;
 
 /// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, Test, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, AtcAhead, AtcOnline, Landing, TopOfDescent, ArrivalChanged, StandReady }
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, Tray, Test, AtcMessage, [System.Text.Json.Serialization.JsonStringEnumMemberName(OldNames.OffNetwork)] OffNetwork, WrongAltimeter, Away, PilotMessage, AtcAhead, AtcOnline, Landing, TopOfDescent, ArrivalChanged, StandReady }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
@@ -92,6 +92,8 @@ public abstract record ToastPress
 public sealed class ToastRules
 {
     public const int TitleLength = 40, BodyLength = 90;
+    /// <summary>A card in the sim has no buttons, so there it says where that Stop is.</summary>
+    internal const string PressStop = "Press Stop";
     private const string NotRecorded = "not recorded", GoesOn = "wayPoint goes on after that.";
 
     private readonly HashSet<string> _told = [];
@@ -117,16 +119,16 @@ public sealed class ToastRules
         var emergency = _looked && snapshot.Flight?.Emergency is not null;
         var now = Wanted(snapshot).Where(t => !emergency || t.Kind == ToastKind.AtcMessage).ToList();
         var changes = new List<ToastChange>();
-        if (locked && now.Where(t => t.Kind == ToastKind.AtcMessage).ToList() is { Count: > 0 } messages)
+        if (locked && now.Where(t => Waits(t.Kind, t.Body) && Allowed(t.Kind, on)).ToList() is { Count: > 0 } messages)
         {
-            now.RemoveAll(t => t.Kind == ToastKind.AtcMessage);
-            var count = new Toast(LockedMessages, ToastKind.AtcMessage, OpenAsks.MessagesWaiting(messages.Count), messages.Count == 1 ? "Unlock wayPoint to read it." : "Unlock wayPoint to read them.",
+            var count = new Toast(LockedMessages, messages[0].Kind, OpenAsks.MessagesWaiting(messages.Count), messages.Count == 1 ? "Unlock wayPoint to read it." : "Unlock wayPoint to read them.",
                 [new("Open wayPoint", ToastPress.OpenAction)]);
             now.Insert(0, count);
-            // Told again for each new message, and the ones behind it not once more after the unlock.
+            // Told again for each new message, and a controller's not once more after the unlock: the page has it. A pilot's comes again with its words.
             if (messages.Count(m => _told.Add(m.Tag)) > 0) _told.Remove(LockedMessages);
             else _told.Add(LockedMessages);
         }
+        now.RemoveAll(t => locked ? HasWords(t.Kind, t.Tag) : t.Kind == ToastKind.PilotMessage && Waits(t.Kind, t.Body));
         var idle = snapshot.Flight is not { } flight ? [] : flight.Asks.Where(a => _looked ? Rests(a) : a.State == "current" && Rests(a)).Select(a => NeedsTag(flight, a)).ToList();
         if (emergency) { }
         else if (_looked) _foundOpen.IntersectWith(idle);
@@ -172,8 +174,13 @@ public sealed class ToastRules
         return changes;
     }
 
-    /// <summary>A controller's own words, which nobody gets while wayPoint is locked. The number of messages is none.</summary>
-    public static bool HasWords(ToastKind kind, string tag) => kind == ToastKind.AtcMessage && tag != LockedMessages;
+    public static bool IsMessage(ToastKind kind) => kind is ToastKind.AtcMessage or ToastKind.PilotMessage;
+
+    /// <summary>On the lock: each of a controller, and of pilots those without words, which came while locked.</summary>
+    public static bool Waits(ToastKind kind, string body) => kind == ToastKind.AtcMessage || kind == ToastKind.PilotMessage && body.Length == 0;
+
+    /// <summary>A controller's or a pilot's own words, which nobody gets while wayPoint is locked. The number of messages is none.</summary>
+    public static bool HasWords(ToastKind kind, string tag) => IsMessage(kind) && tag != LockedMessages;
 
     public static bool Allowed(ToastKind kind, NotificationSettings on) => kind switch
     {
@@ -183,6 +190,7 @@ public sealed class ToastRules
         ToastKind.AtcAhead => on.AtcAhead,
         ToastKind.AtcOnline => on.AtcOnline,
         ToastKind.AtcMessage => on.AtcMessages,
+        ToastKind.PilotMessage => on.PilotMessages,
         ToastKind.OffNetwork => on.OffNetwork,
         ToastKind.WrongAltimeter => on.WrongAltimeter,
         ToastKind.Away => on.Away,
@@ -213,7 +221,7 @@ public sealed class ToastRules
     public static IEnumerable<Toast> Wanted(Snapshot snapshot)
     {
         // Told once per version and build, and never while a flight is open: the update waits for the flight anyway.
-        if (snapshot is { Update: { State: Updates.UpdateState.Newer, Prompt: true } update, Flight: null })
+        if (snapshot is { Update: { State: Updates.UpdateState.Newer, Prompt: true } update, FlightOpen: false })
             yield return new($"update-{update.Version}-{update.Build}", ToastKind.Update,
                 Clip($"wayPoint {update.Version}{(update.NewBuild ? $" build {update.Build}" : "")} is out", TitleLength),
                 "Open wayPoint to update. Your flights and settings stay.", [new("Open wayPoint", ToastPress.OpenAction)]);
@@ -240,7 +248,7 @@ public sealed class ToastRules
                 var who = callsign ?? "Your flight";
                 yield return new($"countdown-{flight.Id}-{ask.Id}-{count.Round}", ToastKind.Countdown,
                     Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} in {count.SecondsLeft} s", TitleLength),
-                    Clip($"{who} {(connect ? "goes on" : "leaves")} {count.Names.Network} unless you stop it.", BodyLength),
+                    Clip(connect ? $"{who} goes on {count.Names.Network} unless you stop it." : $"wayPoint disconnects you from {count.Names.Network}. {PressStop} to stay online.", BodyLength),
                     [new("Stop", ToastPress.StopAction(flight.Id, count.Round)), new("Open wayPoint", ToastPress.OpenAction)])
                     { CardTitle = Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} shortly", TitleLength) };
             }

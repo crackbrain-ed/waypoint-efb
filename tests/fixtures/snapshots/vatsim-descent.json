@@ -1171,12 +1171,12 @@
       "next": {
         "ident": "XAAAE",
         "distanceNm": 18.525265666665405,
-        "minutes": 3.145799830188465
+        "minutes": 3.40498626967444
       },
       "lastIdent": "XEXB",
       "toGoNm": 54.67419581754578,
-      "toGoMinutes": 9.284297402979472,
-      "landingAbout": "2026-01-10T10:42:37.0578441\u002B00:00",
+      "toGoMinutes": 13.150099634819236,
+      "landingAbout": "2026-01-10T10:46:29.005978\u002B00:00",
       "todNm": null,
       "todMinutes": null,
       "todAbout": null,
@@ -1189,19 +1189,19 @@
         {
           "ident": "XAAAE",
           "distanceNm": 18.525265666665405,
-          "minutes": 3.145799830188465,
+          "minutes": 3.40498626967444,
           "altitudeFt": 9000
         },
         {
           "ident": "XAAAF",
           "distanceNm": 45.575477880267584,
-          "minutes": 7.739232092875628,
+          "minutes": 9.954446611264087,
           "altitudeFt": 3500
         },
         {
           "ident": "XEXB",
           "distanceNm": 54.67419581754578,
-          "minutes": 9.284297402979472,
+          "minutes": 13.150099634819236,
           "altitudeFt": null
         }
       ]
@@ -1212,7 +1212,7 @@
         "state": "seen",
         "kind": "seen",
         "title": "Generate the plan",
-        "line": "SimBrief is open in your browser, filled in. Press Generate Flight there, then press I\u0027ve generated it.",
+        "line": "SimBrief is open in your browser, filled in. Press Generate Flight there. wayPoint reads the plan once you say it is generated.",
         "raisedAt": "2026-01-10T10:00:00\u002B00:00",
         "closedAt": "2026-01-10T10:00:00\u002B00:00",
         "fact": "Plan read, made 10:00Z, XEXA to XEXB.",

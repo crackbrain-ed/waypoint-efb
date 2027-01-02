@@ -21,7 +21,7 @@ public sealed class BrowserTestsFirst : ITestCollectionOrderer
         typeof(PilotNameTests), typeof(Plugins.TrackerPressTests), typeof(Plugins.SwitchedOffPegasusPressTests),
         typeof(PinnedFlightTests), typeof(FakeRunTests), typeof(PinnedUnsentReportTests), typeof(PinnedHandledTests),
         typeof(PinnedFlightSimBriefTests), typeof(Plugins.RoleMissingTests), typeof(PegasusTakenBackLastHostTests),
-        typeof(FilingWindowHostTests), typeof(PlanSessionAwayTests), typeof(PlanSessionUnaskedTests),
+        typeof(FilingWindowHostTests), typeof(PlanSessionAwayTests), typeof(PlanSessionUnaskedTests), typeof(PlanSessionPlanFirstTests),
         typeof(PegasusHandlingAskHostTests), typeof(PegasusTakenBackHostTests), typeof(Plugins.PluginOffInFlightTests),
         typeof(FramingHeaderTests), typeof(WindowPressTakenBackTests), typeof(PinnedFlightOfflineTests),
         typeof(Plugins.PluginOffBeforeTests), typeof(Plugins.ProductWordTests), typeof(PlanSessionTests),

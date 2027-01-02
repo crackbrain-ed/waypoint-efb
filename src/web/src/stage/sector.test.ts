@@ -26,20 +26,30 @@ test('every warning ahead is in the list, not only the nearest', () => {
   assert.deepEqual(text(s, 'more.sector.read'), ['read 10:00Z']);
 });
 
-test('risk 1: what was not read, not in full or is over is said in the list and on the line, and "none" only when all was read', () => {
+test('risk 1: what was not read or is over is said in the list and on the line, what was not read in full in the list alone, and "none" only when all was read', () => {
   const cases: [SectorWeather['read'], string, string[]][] = [
-    ['none', 'SIGMETs not read.', ['SIGMETs not read']], ['part', 'SIGMETs not read in full.', ['SIGMETs not read in full']],
+    ['none', 'SIGMETs not read.', ['SIGMETs not read']], ['part', '', []],
     ['over', 'SIGMETs not known: those read are over.', ['SIGMETs not known']], ['whole', 'No thunderstorm or turbulence SIGMETs on this stretch.', []],
   ];
   for (const name of ['vatsim-cruise', 'plan-cruise', 'vatsim-climb', 'plan-climb']) for (const [read, says, line] of cases) {
     const s = cruise({ read, warnings: [] }, name);
     s.flight!.warning = null;
-    assert.deepEqual(text(s, 'more.sector'), [`Until top of ${name.endsWith('climb') ? 'climb' : 'descent'}. ${says}`], `${name} ${read}`);
+    assert.deepEqual(text(s, 'more.sector'), [`Until top of ${name.endsWith('climb') ? 'climb' : 'descent'}. ${says}`.trim()], `${name} ${read}`);
+    assert.equal(rows(s).some((r) => r.label === 'Real-world SIGMETs' && r.text === 'Not all were read. There may be more warnings.'), read === 'part', `${name} ${read}`);
     assert.deepEqual(word(s), line, `${name} ${read}`);
     assert.equal(/\bno thunderstorm/i.test(JSON.stringify(rows(s))), read === 'whole');
   }
-  // One warning told and the rest not read: both are said.
-  assert.deepEqual([rows(cruise({ read: 'part' })).filter((r) => r.iconSaid).length, text(cruise({ read: 'part' }), 'more.sector')], [1, ['Until top of descent. SIGMETs not read in full.']]);
+  assert.deepEqual(text(cruise({ read: 'part' }), 'more.sector.read'), ['Not all were read. There may be more warnings.']);
+  assert.deepEqual(text(cruise({ read: 'part', readAt: null }), 'more.sector.read'), ['Not all were read. There may be more warnings.']);
+});
+
+test('a warning on the route stays in front where not all were read: its wave, its sentence and its row', () => {
+  const s = cruise({ read: 'part' }), m = built(s), whole = built(cruise());
+  const front = (x: typeof m) => [x.sentence?.tone, x.sentence?.text, x.line.stretches.filter((w) => w.kind === 'turbulence').length];
+  assert.deepEqual(front(m), ['caution', whole.sentence!.text, 1]);
+  assert.match(m.sentence!.text, /^Severe turbulence near XAAAC/);
+  assert.equal(rows(s).filter((r) => r.iconSaid).length, 1);
+  assert.doesNotMatch(JSON.stringify([m.picture, m.sentence]), /SIGMET/);
 });
 
 test('risk 1: a warning is not shown as current without the core, and one by an old place has the time of that place', () => {

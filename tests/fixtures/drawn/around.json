@@ -143,7 +143,6 @@
   "pre.craft",
   "pre.craft.note",
   "pre.dep",
-  "pre.dep.options",
   "pre.events",
   "pre.flight",
   "pre.flight.dist",
@@ -374,8 +373,8 @@
   ]
  },
  "scenes": {
-  "pc": 534,
-  "device": 554,
+  "pc": 546,
+  "device": 566,
   "book": 0
  }
 }

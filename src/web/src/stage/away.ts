@@ -6,7 +6,7 @@ import { durationText, formatNumber, formatTime, inAbout } from '../wire/format.
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import type { StepState } from './activity.ts';
-import { fresh } from './atc.ts';
+import { fresh, stationHere, stationNamed } from './atc.ts';
 import type { StageButton, StageButtons } from './buttons.ts';
 import type { StageAsk } from './dispatch.ts';
 import { otherConnection } from './dropped.ts';
@@ -49,6 +49,7 @@ const anyway = press('away.connect', 'Connect anyway', 'headset');
 const carryOn = press('away.end', 'Go on without it', null, { again: true });
 const myself = press('dis.filingOpen', 'File it myself', 'external', { site: true });
 const fileAgain = press('away.file', 'File it again', 'refresh', { again: true });
+const connectFiled: Press = (c) => (c.away.filed ? connect(c) : filing(c) ?? anyway(c)), anywayToo: Press = (c) => (!c.away.filed && filing(c) ? anyway(c) : null);
 const mine: Press = (c) => (c.away.byHand ? myself(c) : null), carryOnMine: Press = (c) => (c.away.byHand ? carryOn(c) : null);
 /** What the core offers while it files: the pilot's own way, or its form. */
 const filing: Press = (c) => (!c.away.button ? null : c.away.button === 'File it myself' ? myself(c) : press('dis.filingOpen', c.away.button, 'external')(c));
@@ -61,12 +62,13 @@ const turn = (icon: string, text: string, second?: string): Says => ({ tone: 'tu
 const caution = (icon: string, text: string, second?: string): Says => ({ tone: 'caution', icon, text, ...(second && { second }) });
 const both = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
-/** A station by its name where the core has one. */
-const nameOf = (s: Snapshot, callsign: string): string => live.atcHere(s)?.find((x) => x.callsign === callsign)?.name ?? callsign;
-const nameHere = ({ s, away: { here } }: Case): string | null => (here ? nameOf(s, here.callsign) : null);
+const nameHere = ({ s }: Case): string | null => stationHere(s);
 const airline = (s: Snapshot): string | null => (isAirline(live.start(s)?.scenario) ? say('Your airline may not count time off {network}.') : null);
 const before = ({ away }: Case) => (away.seenFiled ? 'The filed plan read' : away.unasked ? 'Before the connection ended it read' : 'When you left it read');
 
+/** After so many minutes away the network may have let go of the plan. */
+const LONG = 15;
+const long = ({ s, away: a }: Case) => Date.parse(live.now(s)) - Date.parse(a.since) >= LONG * 60000;
 /** Under so many minutes the pilot is called back. */
 const SOON = 3;
 /** By when the pilot is needed, in the core's own time. Null where nothing may be counted down. */
@@ -100,7 +102,7 @@ function away(c: Case): Says {
 // ---- The small steps. The core's word alone moves them, and each name is true however the step was passed.
 
 type Name = 'leave' | 'gone' | 'look' | 'connect' | 'file' | 'plan';
-const LEAVE: Name[] = ['leave', 'gone'], BACK: Name[] = ['look', 'connect', 'plan'], FILES: Name[] = ['look', 'connect', 'file', 'plan'];
+const LEAVE: Name[] = ['leave', 'gone'], BACK: Name[] = ['look', 'connect', 'plan'], FIRST: Name[] = ['look', 'file', 'connect', 'plan'], FILES: Name[] = ['look', 'connect', 'file', 'plan'];
 const names: Record<Name, string> = { leave: 'Disconnect', gone: 'Off {network}', look: 'Look who is online', connect: 'Connect', file: 'File it again', plan: 'Check the flight plan' };
 
 /** Every step of the core. One that is not here has the core's own line. */
@@ -139,11 +141,15 @@ export const awayRows: Record<AwayStep, Row> = {
     says: () => caution('unknown', "wayPoint doesn't know who is online here.", say("Look at {client}'s controller list before you connect.")), values: 'away',
     filled: connect, link: stop, at: ['look', 'unknown'],
   },
+  filingFirst: { says: ({ away: a }) => (a.line ? work('Filing your flight plan again.', a.line) : work(say('wayPoint files your flight plan again, then connects you to {network}.'))), values: 'own', link: stop, at: ['file', 'work'] },
+  planNotFiled: {
+    says: ({ away: a }) => turn('hand', say('You are still off {network}.'), a.line ?? undefined), values: 'away', filled: connectFiled, quiet: anywayToo, link: stop, at: ['file', 'turn'],
+  },
   connecting: { says: ({ away: a }) => work(`Connecting as ${a.callsign}.`), values: 'own', link: stop, at: ['connect', 'work'] },
   connectByHand: {
     says: ({ away: a }) => turn('hand', say('Connect in {client}.'), a.line ?? 'wayPoint goes on once you are connected.'), values: 'away', link: stop, copies: true, at: ['connect', 'turn'],
   },
-  lookingForPlan: { says: () => work('Looking for your flight plan.'), values: 'own', filled: mine, link: carryOnMine, at: ['plan', 'work'] },
+  lookingForPlan: { says: (c) => work('Looking for your flight plan.', c.away.ifGone === 'files' && long(c) ? 'If it is gone, wayPoint files it again.' : undefined), values: 'own', filled: mine, link: carryOnMine, at: ['plan', 'work'] },
   planUnread: { says: () => caution('unknown', "wayPoint doesn't know if your flight plan is attached.", say('No connection to {network}. wayPoint keeps looking.')), values: 'own', filled: mine, link: carryOn, at: ['plan', 'unknown'] },
   planWaits: { says: () => caution('pending', 'Your flight plan is filed, not attached yet.', 'wayPoint keeps looking.'), values: 'own', filled: mine, link: carryOn, at: ['plan', 'work'] },
   planChanged: {
@@ -187,7 +193,7 @@ function rowOf(a: AwayView | null | undefined): Row | null {
 /** Every step up to where it stands is behind it. The plan is only checked once the core says that the pilot is back with it. */
 function stepsOf({ away: a }: Case, { at }: Row): SmallStep[] {
   if (!at) return [];
-  const [name, state] = at, list = LEAVE.includes(name) ? LEAVE : name === 'file' || a.filed ? FILES : BACK, here = list.indexOf(name);
+  const first = a.step === 'filingFirst' || a.step === 'planNotFiled', [name, state] = first && a.filed ? (['connect', 'turn'] as const) : at, list = LEAVE.includes(name) ? LEAVE : first ? FIRST : name === 'file' || a.filed ? FILES : BACK, here = list.indexOf(name);
   if (a.step === 'back' && !a.attached) return [];
   const asks = a.step === 'filing' && !!a.button;
   return list.map((n, i) => ({ name: say(names[n]), state: i < here ? 'done' : i > here ? 'toCome' : asks ? 'turn' : state }));
@@ -282,7 +288,7 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
     sentence: { ...said, icon }, atc: !!r.atc && !(r.call && a.here), values: (own) => valuesOf(c, page, r, own, here),
     buttons: { filled: named(r.filled?.(c)), quiet: named(r.quiet?.(c)), link: named(r.link?.(c)) },
     rows: [
-      ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'No ATC online' : online.map((x) => `${nameOf(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
+      ...(a.step === 'back' ? [row('away.step', 'Online here', !online ? 'not known' : online.length === 0 ? 'No ATC online' : online.map((x) => `${stationNamed(s, x.callsign)} ${x.frequency}`).join(', '))] : []),
       ...needRows(s, page), ...(a.step === 'away' && !a.quiet && unknownAhead(s).descent ? [row('air.tod', 'Top of descent', both('distance not known.', live.notPlaced(s)))] : []), ...(off ? [row('away.gone', say('Off {network}'), a.sinceUnknown ? "wayPoint doesn't know since when. It was not watching." : `since ${formatTime(a.since)}`)] : []),
       ...(air ? [row('away.step', 'Your airline', say('It may not count time off {network}.'))] : []),
     ],
@@ -293,8 +299,8 @@ export function awayOf(s: Snapshot, page: Page, here: number): OverStage | null 
   };
 }
 
-/** Where on the line the pilot has to be back. Already needed, not known, or off by the pilot's own choice: no mark. */
+/** Where on the line the pilot has to be back. Already needed, not known, a connection that ended, or off by the pilot's own choice: no mark. */
 export function awayMark(s: Snapshot, page: Page, here: number): LineAway | null {
   const back = live.awayBackBy(s), by = need(s, page), place = milesAhead(s, here);
-  return back && by && place && !by.already && live.awayStep(s) && !live.away(s)?.quiet ? { at: place(back.nm), label: 'be back here', soon: by.minutes < SOON } : null;
+  return back && by && place && !by.already && live.awayStep(s) && !live.away(s)?.quiet && !live.away(s)?.unasked ? { at: place(back.nm), label: 'be back here', soon: by.minutes < SOON } : null;
 }

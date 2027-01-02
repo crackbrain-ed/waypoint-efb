@@ -65,6 +65,38 @@ public sealed partial class PlanSessionTests
         Assert.Null(DescentAlert);
     }
 
+    /// <summary>Level for two minutes past the planned top of descent, then down. It took off at the 300 kt of the replay.</summary>
+    [Fact]
+    public void The_landing_time_stands_when_the_descent_is_told_and_after_a_restart_in_the_air()
+    {
+        OnTheProgramsFile();
+        CruiseOffline();
+        static SimSample Fast(SimSample s) => s with { GroundSpeedKt = 420 };
+        DateTimeOffset Lands() => Assert.IsType<RoutePlace>(Flight(_t).Place).LandingAbout!.Value;
+        while (Flight(_t).Place is RoutePlace { TodNm: not null }) Go(10, t => Fast(Air(25000, t)));
+        Go(120, t => Fast(Air(25000, t)));
+        var from = _t;
+        var before = Lands();
+        while (At_(_t).Stage.Id == FlightStage.Cruise)
+        {
+            before = Lands();
+            Go(1, t => Fast(Air(25000 - (t - from) * 30, t)));
+        }
+        Assert.Equal(FlightStage.Descent, At_(_t).Stage.Id);
+        Assert.InRange((Lands() - before).Duration(), TimeSpan.Zero, TimeSpan.FromSeconds(20));
+        var place = Assert.IsType<RoutePlace>(Flight(_t).Place);
+        Assert.Equal(place.ToGoNm / 360 * 60, place.ToGoMinutes!.Value, 1);
+
+        var id = _session.FlightId!;
+        before = Lands();
+        _session.Shutdown(At(_t));
+        Reopen();
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Connect(_t);
+        Go(5, t => Fast(Air(25000 - (t - from) * 30, t)));
+        Assert.InRange((Lands() - before).Duration(), TimeSpan.Zero, TimeSpan.FromSeconds(20));
+    }
+
     /// <summary>The plan is 141 minutes in the air. In one replay the flight turns back low in the climb, in the other it goes on.</summary>
     [Theory]
     [InlineData("returned-flight", true)]
@@ -83,7 +115,7 @@ public sealed partial class PlanSessionTests
         _session.PlanArrived(ticket, read with { Plan = read.Plan with
         {
             Origin = new("XEXA", -35, -25), Destination = new("XEXB", -35, -7.226), Times = read.Plan.Times with { EstOff = from.AddMinutes(10), EstOn = from.AddMinutes(151) },
-            Fixes = [new("XAAAA", -35, -24.9, 1500, 40, null), new("TOC", -35, -22.5, 35000, 1200, null), new("XAAAB", -35, -16, 35000, 4000, null), new("TOD", -35, -10, 35000, 6900, null), new("XAAAC", -35, -7.5, 3000, 8100, null)],
+            Fixes = [new("XAAAA", -35, -24.9, 1500, 40, null), new("TOC", -35, -22.5, 35000, 1200, null), new("XAAAB", -35, -16, 35000, 4000, null), new("TOD", -35, -10, 35000, 6600, null), new("XAAAC", -35, -7.5, 3000, 8100, null)],
         } }, At(1));
         HashSet<string> seen = [];
         foreach (var signal in signals.OfType<SimSampled>())

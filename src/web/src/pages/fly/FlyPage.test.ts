@@ -44,11 +44,11 @@ test('the lists of cruise: each value of today that has no place on the screen i
   const stage = readable(page, 'air.togo');
   assert.equal(panel()!.querySelector('h2')!.textContent, 'Cruise');
   assert.match(stage['To go'], /^in about \d+ (h|min)/);
-  assert.match(stage.Autopilot, /^(On|Off|Not seen on yet in this flight\.|This aircraft doesn't report its autopilot\.)$/);
+  assert.match(stage.Autopilot, /^(On|Off|Not seen on yet in this flight\. It is off, or this aircraft doesn't report it\.|This aircraft doesn't report its autopilot\.)$/);
   assert.match(stage['Track, true'], /^\d{3}°$/);
   assert.match(stage['In the air'], /\d/);
   assert.match(stage['OAT'], /\d+ °C/);
-  assert.match(stage['How it is measured'], /^Along the planned route, from where you are\.$/);
+  assert.deepEqual(Object.keys(stage).filter((label) => /^How /.test(label)), []);
   assert.equal(stage['Read from'], undefined);
   page.click(document.querySelector<HTMLElement>('.wl-scrim')!);
   assert.match(readable(page, 'air.fuel')['Landing fuel'], /^[\d,]+ kg plan$/);
@@ -423,7 +423,7 @@ test('a call: rings leave the aircraft, not in still mode, and Clear sends once 
 
 test('risk 4: the lost connection stands in the sentence and beside the callsign, and Reconnect asks the core once', async () => {
   const { page, sent, end } = await openLine(stageViews.atc.dropped()[0]);
-  assert.deepEqual([page.find('.wl-sentence').dataset.tone, said(page)], ['caution', 'VATSIM connection lost.']);
+  assert.deepEqual([page.find('.wl-sentence').dataset.tone, said(page)], ['caution', 'You are off VATSIM.']);
   assert.match(page.find('.wl-net-state').outerHTML, /data-state="lost"/);
   page.click(page.button('Reconnect'));
   await tick();

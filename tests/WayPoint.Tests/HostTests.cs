@@ -109,6 +109,7 @@ internal sealed class Host : IAsyncDisposable
         services.Pages.MayShow = () => Lock.AnyUnlocked;
         _hub = hub;
         _worker.ScreenSeen = () => (hub.Watched && Lock.AnyUnlocked) || hub.DeviceWatched;
+        _worker.Locked = () => !Lock.AnyUnlocked;
         var realStore = new WorkerRealStore(_worker, TimeProvider.System);
         Keys = new MemoryKeys(null);
         var calls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, Keys, realStore, () => setup.Loaded ? setup.Settings.CreditCeiling : null, TimeProvider.System, Note);
@@ -295,7 +296,7 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>The airline's list as after a reading that found no booking.</summary>
     internal static void JustRead(WayPoint.Core.Booking.Lists.AirlineListWindow lists, DateTimeOffset at)
     {
-        foreach (var (field, value) in new (string, object)[] { ("_at", WayPoint.Core.Booking.Lists.ListsAt.Ready), ("_readAt", at), ("_readShown", at), ("_readBegan", at) })
+        foreach (var (field, value) in new (string, object)[] { ("_past", false), ("_at", WayPoint.Core.Booking.Lists.ListsAt.Ready), ("_readAt", at), ("_readShown", at), ("_readBegan", at) })
             typeof(WayPoint.Core.Booking.Lists.AirlineListWindow).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(lists, value);
     }
 

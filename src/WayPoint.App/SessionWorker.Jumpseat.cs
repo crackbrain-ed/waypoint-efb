@@ -31,12 +31,19 @@ public sealed partial class SessionWorker
 
     private void WireJumpseat()
     {
-        _pressed = _plans!.JumpseatPress?.Load();
+        // An empty piece of work: what waits for that window is looked at after each.
+        if (_plans!.Jumpseat is { } window) window.Gone = () => _work.Writer.TryWrite((_, _) => { });
+        _pressed = _plans.JumpseatPress?.Load();
         ForgetJumpseat(false);
         if (_pressed is { } press) Say(_session, new(JumpseatAt.Unknown, press.Icao));
     }
 
-    private void Say(FlightSession session, JumpseatView? view) => session.JumpseatSeen(_jumpseat = view);
+    private void Say(FlightSession session, JumpseatView? view, DateTimeOffset? pressed = null)
+    {
+        var before = session.LastMoved;
+        session.JumpseatSeen(_jumpseat = view, pressed ?? _pressed?.At);
+        if (session.LastMoved != before && session.AirlineAirport is { } airport && SiteOf(PilotsAirline) is { } airline) _plans!.AirlineAirport?.Save(airline, airport, session.LastMoved);
+    }
 
     /// <summary>The result is known, or the airline is another one.</summary>
     private void DropPress()
@@ -175,13 +182,14 @@ public sealed partial class SessionWorker
     {
         // First: the reading that follows is refused while it counts as busy.
         _plans?.Jumpseat?.Took(ask);
+        Visit();
         var icao = ask.Icao;
         if (!over.Pressed)
         {
             if (over.At == JumpseatAt.NotPressed) GiveJumpseatTurnBack();
             // The script said itself that it did not click, or never got the press.
             if (_pressed?.Icao == icao) DropPress();
-            Say(session, over.At == JumpseatAt.Working ? null : new(over.At, icao)
+            Say(session, over.At == JumpseatAt.Working ? null : over.At == JumpseatAt.Limited && MayRead(session, out var its) == ListsResult.Ok && _plans?.Jumpseat?.Until(its) is { } held ? Limited(icao, held) : new(over.At, icao)
             {
                 Says = over.Found is { } found ? $"{AirlineName} has you at {found}, not {ask.From}, so wayPoint pressed nothing." : null,
             });
@@ -215,7 +223,7 @@ public sealed partial class SessionWorker
             return;
         }
         if (!string.Equals(SiteOf(PilotsAirline)?.Host, press.Host, StringComparison.OrdinalIgnoreCase)) return;
-        if (view.At == ListsAt.Ready && _plans!.Lists!.Began != _readBefore) Say(session, Result(session, press, view.From));
+        if (view.At == ListsAt.Ready && _plans!.Lists!.Began != _readBefore) Say(session, Result(session, press, view.From), press.At);
         else if (view.At == ListsAt.Reading) Say(session, _jumpseat is { At: JumpseatAt.NoAnswer } said ? said : new(JumpseatAt.Reading, press.Icao));
         else Say(session, new(view.At switch
         {

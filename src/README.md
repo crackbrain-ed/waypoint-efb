@@ -496,11 +496,11 @@ Every request and every page wayPoint opens by itself goes through `OutsideCalls
 
 With **Book for me in vAMSYS** on (the vAMSYS sheet in **Flows**, on from the start), `AirlinePages.Automatic` in `src/WayPoint.Core/Booking` lets wayPoint read and book. vAMSYS's Acceptable Use Policy, section 8 (https://vamsys.co.uk/legal/acceptable-use), forbids automated access without their agreement, and wayPoint has none yet: the switch says that your account could be affected. Off, wayPoint reads your airline only when you press **Dispatch**, to see whether you have a booking open, and books nothing. Without one Fly shows **Pick your flight in vAMSYS** with **Open vAMSYS**, and From is the airport the page last showed, with its time.
 
-The lists are read when Fly is open in front of you with vAMSYS chosen (a reading of the last 10 minutes serves again) or when you press **Read again**, and the aircraft when you pick a flight; never behind another window, on a timer or after a sleep.
+The lists are read when Fly is open in front of you with vAMSYS chosen (a reading of the last 10 minutes serves again) or when you press **Check again**, and the aircraft when you pick a flight; never behind another window, on a timer or after a sleep.
 
-Fly reads your airline's route list, and the aircraft list of the flight you pick, in wayPoint's own vAMSYS window. It reads only: it presses a page size, the next page, the flight's **Dispatch** link and the aircraft field, types nothing and books nothing. A list is kept in memory with the time it was read, for 10 minutes, never in a file or a log; **Read again** reads it anew. While you are signed out, choosing an airline or at a robot check, the card says so and its button shows the window. Booking and Dispatch end a reading.
+Fly reads your airline's route list, and the aircraft list of the flight you pick, in wayPoint's own vAMSYS window. It reads only: it presses a page size, the next page, the flight's **Dispatch** link and the aircraft field, types nothing and books nothing. A list is kept in memory with the time it was read, for 10 minutes, never in a file or a log; **Check again** reads it anew. While you are signed out, choosing an airline or at a robot check, the card says so and its button shows the window. Booking and Dispatch end a reading.
 
-Flights that fly today come first, by time, then those of which wayPoint doesn't know the days, then the rest. The departure offered is the scheduled time while it is still ahead, else a few minutes from now; you can change it under **Change**. When the list has no From column, the aircraft read brings it, and Dispatch waits for it.
+Flights that fly today come first, by time, then those of which wayPoint doesn't know the days, then the rest. A flight is booked for now: Off blocks is set to "company time", and the booking keeps the time vAMSYS's form fills in, about ten minutes ahead. To leave in half an hour, at the hour the airline has for the flight ("scheduled", while it is still ahead) or at a time of your own, choose it there; only a time you chose is typed into the form. When the list has no From column, the aircraft read brings it, and Dispatch waits for it.
 
 A page that differs reads as unreadable, never as a wrong press.
 
@@ -527,7 +527,7 @@ Two clocks run apart. The Pegasus lines, the example plan and the flight count f
 
 ## Book for me (wayPoint's own vAMSYS window)
 
-With the switch off you book in the same window: wayPoint opens your airline's site, looks only at the page you have open, and after your booking reads the plan once. With it on, **Dispatch** loads your airline's route list in a window of wayPoint's own that stays hidden until you are needed, finds the one flight from From to To, opens its form, chooses your aircraft, sets the network and the departure time, checks what the form shows, and presses **Create Booking** at most once for that Dispatch. After the booking page with its number shows, the window closes and the plan is read once, about 20 s later.
+With the switch off you book in the same window: wayPoint opens your airline's site, looks only at the page you have open, and after your booking reads the plan once. With it on, **Dispatch** loads your airline's route list in a window of wayPoint's own that stays hidden until you are needed, finds the one flight from From to To, opens its form, chooses your aircraft, sets the network, and the departure time if you chose one, checks what the form shows, and presses **Create Booking** at most once for that Dispatch. After the booking page with its number shows, the window closes and the plan is read once, about 20 s later.
 
 Closing the window ends the step, and **Open vAMSYS again** starts it. The press is written to the flight file and to `booking-presses.json` in the data folder before the click: a restart does not press again, a dispatched flight that has not moved is kept over a restart (more than 12 hours after its departure wayPoint says so and does nothing for it until you press **Go on**; one that moves before that ends as incomplete), and without both saved there is no click. `booking-presses.json` holds one press for each airline site, with its From, To and time, and outlives the flight: it goes once the page did not click, the booking's number is seen, or the plan of that flight comes. Until then nothing is pressed at that site, for any airline there. When the file can't be opened or read, wayPoint books nowhere and says so. **No booking there** is your word that the press made none: it stands beside the button once a look has ended or where wayPoint can't look, ends that one press, and presses nothing itself. The next **Book it for me** looks first and may then press once more. A file that can't be read is kept as `booking-presses.unreadable.json` and a new one begins; one that can't be opened keeps its press, so nothing is pressed until it opens, and the flight can be cancelled or ended. A settings reset leaves it, **Erase everything** deletes it. When it stops, **Try again** looks at your airline first and presses only when no booking is there and none was pressed; with one there it reads the plan instead and presses nothing. A booking you have already is never taken without your word: Fly asks about it before anything is booked. The booking never cancels, changes or rebooks a booking, never jumpseats (that is the next section's own press), never files a report, and never answers a sign-in, a captcha, a consent or a cookie banner.
 
@@ -589,7 +589,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `very-long` | 21 pages: the list is cut and says so |
 | `no-flights` | No flights listed |
 | `no-booking` | The list as it stands with no booking open |
-| `list-changed` | **Read again** gives another list |
+| `list-changed` | **Check again** gives another list |
 | `no-from` | No From column: the aircraft read brings it |
 | `no-list-zone` | The times name no zone |
 | `fleet-booked` | An aircraft booked by another pilot |
@@ -846,7 +846,7 @@ No automated run does these: they act on the real PC.
 wayPoint knows some aircraft by itself: the names of their flap steps, and switches the sim's own values don't show. For another aircraft you can write a profile. It is one small file with data and nothing that runs.
 
 1. Settings, Plugins, Aircraft, **Open the folder** (on the PC). It is the folder `profiles` in wayPoint's data folder.
-2. Save the profile there as a `.json` file, then press **Read again**. It is listed with the badge **Yours**.
+2. Save the profile there as a `.json` file, then press **Check again**. It is listed with the badge **Yours**.
 3. Switch it on. Until then nothing of it counts, and after every change of the file it is off again.
 
 An invented aircraft with everything a profile can hold:

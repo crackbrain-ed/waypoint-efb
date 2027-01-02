@@ -35,7 +35,7 @@ Two things are fixed. The one greeting stands on the first screen: "Hi Captain, 
 | Moment | The pilot | wayPoint | Example |
 |---|---|---|---|
 | At the gate | has time, wants to see what is done and what is theirs | says each step once: what is at work, whose turn it is | "SimBrief generates the plan." |
-| Busy in the air | reads at a glance | shows values and says only what needs an act; from lining up to 10,000 ft, from 10,000 ft on the way down until the runway is left, and for 5 minutes after a rejected take-off or a go-around, it holds back what can wait and tells the newest of each kind afterwards. What can't wait comes at once: a controller's message, the top of descent, a wrong altimeter setting, a call back from a time away, a sign-in or a security check. Another runway or QNH at the destination on the way down comes at once too, on the page alone | "Top of descent in 2 min. Come back." |
+| Busy in the air | reads at a glance | shows values and says only what needs an act; from lining up to 10,000 ft, from 10,000 ft on the way down until the runway is left, and for 5 minutes after a rejected take-off or a go-around, it holds back what can wait and tells the newest of each kind afterwards, and of other pilots' messages the newest of each pilot with its time. What can't wait comes at once: a controller's message, the top of descent, a wrong altimeter setting, a call back from a time away, a sign-in or a security check. Another runway or QNH at the destination on the way down comes at once too, on the page alone | "Top of descent in 2 min. Come back." |
 | Emergency | has no hand free | shows the nearest airport with what is known of it, and nothing that asks, counts or acts; a controller who calls is told at once, the rest after it, then for 5 minutes only what can't wait. It calls no airport suitable and says how old a wind is | "Nothing is sent, closed or disconnected." |
 | Something wrong | wants to know what failed, what still holds, what to do | says these three, in this order, and nothing else | "Pegasus didn't start. Without Pegasus, no report will be sent." |
 | Done | wants the result | gives the value, never "Done" | "Report sent through Pegasus. Landing 180 ft/min, air time 1 h 05 min." |
@@ -44,7 +44,7 @@ The levels of an alert are those of the flight deck. Colour is never the only si
 
 | Level | Means | How it shows | Today |
 |---|---|---|---|
-| Warning | notice now, act now | amber with its sign on the page, and a notification; the card in the sim is red. The page keeps it until the cause is gone; the card of a lost connection goes after 60 s | wrong altimeter setting, connection lost in flight |
+| Warning | notice now, act now | amber with its sign on the page, and a notification; the card in the sim is red. The page keeps it until the cause is gone; the card of a lost connection goes after 60 s | wrong altimeter setting, off VATSIM in flight |
 | Caution | notice now, act later | amber with its sign, in the sentence; it stays until the cause is gone | severe turbulence ahead, the filed level differs from the plan |
 | Advisory | notice, perhaps act | a plain sentence or a quiet notification that goes by itself | ATC ahead, top of descent, ready at the stand |
 | Silence | all is as planned | nothing | no "all good", no "nothing to do" |
@@ -63,7 +63,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "Sent. wayPoint checks that it is filed." **Not:** "wayPoint pressed Send and waits for VATSIM to show your flight plan. Nothing to press."
 - **Waiting** `waiting`: `Waiting for {what}.` then `Then {what follows}.` or `If none comes, {what to do, or that wayPoint says so}.`
   - Must: the thing waited for, by its name; how long when that is known; the step for the case that it does not come. Never "Loading", "Processing", three dots.
-  - Good: "Waiting for SimBrief's plan. If none comes, wayPoint says so here." **Not:** "wayPoint may have pressed Generate Flight."
+  - Good: "Waiting for SimBrief's plan. If none comes, wayPoint says so here." · "Press Done on Fly first." (the pilot's own press ends the wait) **Not:** "wayPoint may have pressed Generate Flight."
 - **Success** `success`: `{thing} {its new state or value}.` then `{what is left to do}.`
   - Must: the value in place of "Done". No praise, no "successfully". Nothing at all where a tick or a value shows it.
   - Good: "Back on VATSIM, plan attached." **Not:** "Done" as the state of a step that has a value
@@ -102,7 +102,7 @@ Find the kind, then write to its pattern. "Good" and "Not" are texts of wayPoint
   - Good: "Off blocks" **Not:** "Departure" over a time
 - **Spoken** `spoken`: `{what it is}, {its state or value}`; a button that stands more than once: `{label}: {its object}`.
   - Must: every sign has its words. Short forms are spoken as pilots say them. No "button", no "icon".
-  - Good: "Read again: Where" · "Altimeter, not read now" **Not:** two buttons "Stop" on one screen that sound the same
+  - Good: "Check again: Where" · "Altimeter, not read now" **Not:** two buttons "Stop" on one screen that sound the same
 
 The limits, as the tests read them. "Sentences 0" means no full stop. Words are counted up to a full stop, a question mark or a colon, and what is filled in is one word. The table gives each kind's limit; 14 only where a text must say what wayPoint will not do, give a privacy or own-risk note, or tell how a figure is measured. The tests hold the limits of a button and of a notification's title and body, and for every text 14 words and no three dots. The reviewer holds the rest.
 
@@ -145,9 +145,9 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Send the report | Send it | Sending your report in Pegasus | Report sent |
 | Answer how a flight ended that did not go as planned. Each reason is one sentence: "You landed at XEXC, not at XEXB. Send the report?" | Send it in Pegasus · No report · End this flight · Later | Waiting for your Submit in Pegasus. | Sent |
 | Refresh: the tracker's list only | none, or "press refresh in Pegasus" | wayPoint refreshes Pegasus | the booking shows |
-| Read again: a source, anew | Read again | Reading your flights | Read 10:00Z |
+| Check again: a source is read anew | Check again; where its name is needed: Check vAMSYS again | Reading your flights | Read 10:00Z |
 | Try again: only the act named above it, once more | Try again | as the act | as the act |
-| Look for the booking: wayPoint looks by itself, and books nothing | Look for the booking | Looking for your booking | what it found |
+| Look for the booking: wayPoint looks by itself, and books nothing | Look for the booking; Check again while the site has a fault | Looking for your booking | what it found |
 | Look at {site}: its page opens for you | Look at vAMSYS | | the page |
 | Sign in · Sign out | Sign in to vAMSYS | Checking the sign-in | Signed out of vAMSYS. |
 | Choose | Choose | | the chosen value |
@@ -162,7 +162,7 @@ One verb for one act: on the button, while it runs and in the result. The result
 | Close the apps, which also disconnects | Close the apps · Keep them open | Closing your apps. | |
 | Exit: wayPoint ends, and its icon in the tray goes | Exit wayPoint · Keep wayPoint open | | |
 | Skip | Skip booking · Skip the plan · Skip filing | | Skipped |
-| Stop: a count before wayPoint acts | Stop | | Stopped. Connect in vPilot. |
+| Stop: a count before wayPoint acts. It begins with what happens | Stop | wayPoint disconnects you from VATSIM in 10 s. Press Stop to stay online. | Stopped. Connect in vPilot. |
 | Say that it is done | Done · I've booked it · I've generated it | | |
 | Say what became of a silent MSFS | Keep waiting · It crashed | | |
 
@@ -170,11 +170,12 @@ One verb for one act: on the button, while it runs and in the result. The result
 
 ## 5. One word for one thing
 
-A new word is added here first, then used everywhere. The tests hold this first table: no text has a phrase of "Never", but those the test names with their reason.
+A new word is added here first, then used everywhere. The tests hold this first table: no text has a phrase of "Never", but those the test names with their reason. A phrase with a capital is a button and is looked for as it is written.
 
 | Say | Never | When |
 |---|---|---|
 | No ATC online | can't see ATC, no ATC seen online, nobody is online | nobody is there |
+| Off VATSIM | VATSIM lost, connection lost, connection to VATSIM lost | the pilot's connection ended |
 | No connection to VATSIM | can't be read, could not be read, can't be reached | the network does not answer |
 | no reading | unavailable, no data | the sim or the ground handling gives no value |
 | not known | unclear | it can't be worked out |
@@ -193,8 +194,10 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | switch on, switch off | turn on, turn off, turn them on | a setting |
 | your flights file | flight file | the file of all flights |
 | Try again | retry | repeat an act that did not work |
+| Check again | Read again | the button for a source read anew. "Was read again" stays: it says what wayPoint did |
 | Your turn | needs you | the pilot must act |
-| Press I've booked it | come back and press | the pilot was in another product |
+| once you say it is booked | press I've booked it, then I've booked it, press it again, come back and press | the pilot was in another product: the button beside it is their own word |
+| the time, or nothing | in a moment | when something comes is not known |
 | wayPoint books nothing | only looks for the booking | beside the button "Look for the booking" |
 | Forecast | expected: | what a forecast says |
 | phase | stage, stages | a part of a flight, such as the climb. Never "leg" either: a leg is a flight from one airport to the next |
@@ -203,6 +206,8 @@ These depend on the meaning, so the reviewer holds them.
 
 | Say | Never | When |
 |---|---|---|
+| company time | as soon as possible | Off blocks of an airline's flight for which nobody chose a time: the booking keeps the one the airline's form fills in |
+| scheduled | the airline's time | the hour the airline's list has for a flight |
 | not read | error, failed | a source did not answer |
 | take-off rejected | aborted, failed, RTO | a take-off roll that ended on the runway: a fact with its time, never told as a fault |
 | turned back | returned, went back | a flight that goes back to its departure: the stop on the line with its time, and how the flight ended |

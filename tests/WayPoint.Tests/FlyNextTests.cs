@@ -229,7 +229,7 @@ public sealed class FlyNextTests
     public void Nothing_here_can_plan_book_or_ask_the_network()
     {
         // All it is given is the book, the places and where the sim stands, and all it gives is a view.
-        var asked = new[] { typeof(FlyNext), typeof(BeforeYouGo) }.SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
+        var asked = new[] { typeof(FlyNext), typeof(Suggestion), typeof(BeforeYouGo) }.SelectMany(t => t.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly))
             .SelectMany(m => m.GetParameters().Select(p => p.ParameterType).Append(m.ReturnType));
         Assert.All(asked, t => Assert.False(typeof(Delegate).IsAssignableFrom(t) || typeof(Task).IsAssignableFrom(t)
             || t.Namespace is "WayPoint.Core.Session" or "WayPoint.Core.Plans" or "WayPoint.Core.Plugins.Contracts" || t == typeof(void), t.Name));

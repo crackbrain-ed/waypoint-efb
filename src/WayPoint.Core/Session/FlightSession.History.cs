@@ -15,12 +15,14 @@ public sealed partial class FlightSession
     /// <param name="network">The name of the network they were read from, which is kept with them.</param>
     public (CommandResult Result, int Added) BringIn(string network, IReadOnlyList<HistorySession> sessions, DateTimeOffset now)
     {
+        _logbookVersion++;
         try { return (CommandResult.Ok, _recorder.Store.SaveImported(_source, network, sessions, now)); }
         catch (StoreException) { return (CommandResult.StoreUnavailable, 0); }
     }
 
     public (CommandResult Result, int Removed) RemoveImported()
     {
+        _logbookVersion++;
         try { return (CommandResult.Ok, _recorder.Store.RemoveImported(_source)); }
         catch (StoreException) { return (CommandResult.StoreUnavailable, 0); }
     }

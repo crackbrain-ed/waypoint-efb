@@ -512,7 +512,12 @@ public sealed class WebViewPageHost : IPageWindowHost
             if (behind)
             {
                 // TopMost would activate it.
-                if ((GetWindowLong(form.Handle, ExtendedStyle) & OnTopStyle) != 0 != top) SetWindowPos(form.Handle, top ? -1 : -2, 0, 0, 0, 0, SamePlace | NotActive);
+                if ((GetWindowLong(form.Handle, ExtendedStyle) & OnTopStyle) != 0 != top)
+                {
+                    // Windows now and then ignores "on top" for a window just shown, says it worked, and goes on ignoring it until "not on top" was asked.
+                    SetWindowPos(form.Handle, -2, 0, 0, 0, 0, SamePlace | NotActive);
+                    if (top) SetWindowPos(form.Handle, -1, 0, 0, 0, 0, SamePlace | NotActive);
+                }
             }
             else if (form.TopMost != top) form.TopMost = top;
             if (front || !shown)
@@ -600,6 +605,8 @@ public sealed class WebViewPageHost : IPageWindowHost
             var address = new Uri(core.Source);
             if (_navigating) return new(document, address, null);
             if (_check == document) return new(document, address, null) { Check = true };
+            // By the status alone: an error page may look like any page of the site.
+            if (_status is >= 500 and <= 599) return new(document, address, null) { Down = true };
             if (acts) _acted = _everActed = true;
             var json = await core.ExecuteScriptAsync($"({_request.Script})({command})");
             // An answer from a page that has gone says nothing about the new one.

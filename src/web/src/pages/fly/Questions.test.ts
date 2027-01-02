@@ -64,14 +64,14 @@ const connects: readonly string[] = ['alreadyConnected', 'taken', 'conn'];
 
 test('a step in every tone with a controller who wants to talk, and with a lost connection: both have their words, and each its own presses', async () => {
   for (const name of steps) for (const [with_, change, says] of [
-    ['a call', calling, /wants to talk to you/], ['a lost connection', (s: Snapshot) => { s.flight!.offSince = s.now; return s; }, /connection lost\. ?Look in vPilot and connect again/],
+    ['a call', calling, /wants to talk to you/], ['a lost connection', (s: Snapshot) => { s.flight!.offSince = s.now; return s; }, /You are off VATSIM\. ?Look in vPilot and connect again/],
   ] as const) {
     const of = `${name} with ${with_}`, alone = await openLine(dispatchViews[name]()[0]), before = online().one;
     alone.end();
     const { page, sent, end } = await openLine(change(dispatchViews[name]()[0])), now = online(), keys = Object.keys(now), step = keys.find((k) => k !== 'stage')!;
     if (with_ === 'a lost connection' && connects.includes(name)) {
       assert.deepEqual([keys, now.one.words, now.one.presses], [['one'], before.words, before.presses], of);
-      assert.match(document.querySelector('.wl-header')!.textContent!, name === 'conn' ? /Connecting/ : /VATSIM lost/, of);
+      assert.match(document.querySelector('.wl-header')!.textContent!, name === 'conn' ? /Connecting/ : /Off VATSIM/, of);
       end();
       continue;
     }

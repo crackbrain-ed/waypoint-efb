@@ -53,10 +53,10 @@ public sealed class PlacesFlown(AirportDirectory directory, KnownAirports airpor
         && Geo.DistanceNm(at.Lat, at.Lon, there.Lat, there.Lon) <= (InFile(a) && InFile(b) ? SameInFileNm : SameNm));
 
     /// <summary>The one airport a position is at. Null: none is near, or two are, which are not guessed between.</summary>
-    public string? At(double lat, double lon)
+    public string? At(double lat, double lon, IEnumerable<string>? scanned = null)
     {
         if (_at.TryGetValue((lat, lon), out var held)) return held;
-        var near = directory.Near(lat, lon, PlanFlow.AtOriginNm).Concat(airports.Near(lat, lon)).Distinct()
+        var near = (scanned ?? directory.Near(lat, lon, PlanFlow.AtOriginNm).Concat(airports.Near(lat, lon))).Distinct()
             .OrderByDescending(InFile).ThenBy(c => c, StringComparer.Ordinal).ToList();
         return _at[(lat, lon)] = near.Count > 0 && near.All(c => Same(near[0], c)) ? near[0] : null;
     }

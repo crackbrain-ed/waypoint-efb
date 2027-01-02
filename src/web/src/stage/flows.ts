@@ -2,6 +2,7 @@
 // they come; every switch shows what the setup said last. A step whose plugin is off is the pilot's, and what is saved for it stays.
 import { askQueue } from '../asks.ts';
 import { findHelp, findLink } from '../findHelp.ts';
+import { flightOpen } from '../flightEnd.ts';
 import { OPTIONS_EXAMPLE, SAME_HARDWARE } from '../oldNames.ts';
 import type { AppMoment, AppRow, FlowLine, PluginCatalogue, SessionState, SetupView, Snapshot } from '../state.ts';
 import { roleOf, SIM, type Role } from '../tools.ts';
@@ -128,7 +129,7 @@ export function openFlight(s: Snapshot): string | null {
 }
 
 /** What the rows of the apps say of newer versions goes by this: they are read again once it has changed. */
-export const versionsOut = (s: Snapshot) => JSON.stringify([live.appUpdates(s), !!live.flightId(s)]);
+export const versionsOut = (s: Snapshot) => JSON.stringify([live.appUpdates(s), flightOpen(s)]);
 
 const toAccount = (id: string, text: string): RowPress => ({ press: 'plg.toAccount', args: { plugin: id }, text, name: `${text}: ${nameOf(id)}` });
 const toPlugins = (id: string, text: string, name: string): RowPress => ({ press: 'plg.toPlugins', args: { plugin: id }, text, name: `${text}: ${name}` });
@@ -270,7 +271,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   };
   const locate = (id: string, name: string): SettingRow[] => (canChange ? [{ key: `app-${id}-locate`, label: running.missing, control: { kind: 'button', press: 'flows.add.open', args: {}, text: 'Locate', name: `Locate ${name}` } }] : []);
   // While a flight is open nothing is said of a newer one, also before the setup is read again.
-  const verdictOf = (a: AppRow | undefined) => (told.noVersions || live.flightId(s) ? undefined : a?.verdict);
+  const verdictOf = (a: AppRow | undefined) => (told.noVersions || flightOpen(s) ? undefined : a?.verdict);
   const outOfApp = (a: AppRow | undefined): Mark | undefined => (verdictOf(a) === 'newer' && a!.newest ? { text: `${a!.newest} is out` } : undefined);
   /** The installed version, and what there is to say of a newer one. Nothing of one whose file is gone. */
   const version = (a: AppRow | undefined, name: string): SettingRow[] => {
@@ -290,7 +291,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
         }),
       }];
     }
-    if (a.unmatched && !live.flightId(s)) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't compare this project's versions with the app's." }];
+    if (a.unmatched && !flightOpen(s)) return [{ ...row, state: installed ?? 'not read', note: "wayPoint can't compare this project's versions with the app's." }];
     if (verdict === 'cantTell' && a.unread) return [{ ...row, state: installed ?? 'not read', note: installed ? 'Not known if a newer version is out.' : undefined }];
     return installed ? [{ ...row, note: verdict === 'same' ? 'No newer version is out.' : undefined }] : [];
   };

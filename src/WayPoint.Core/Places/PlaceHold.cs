@@ -18,6 +18,9 @@ public sealed record PlaceHold
     /// <summary>Since the place shown was last read, nothing but taxiways was.</summary>
     private bool OnlyTaxiways { get; init; }
 
+    /// <summary>A place that needs no time to hold.</summary>
+    public static PlaceHold Of(DateTimeOffset at, Place place) => new() { Shown = place, Read = place, ReadAt = at, Since = at, ShownReadAt = at };
+
     /// <summary>From one taxiway to another the new one shows at its second reading, once the aircraft rolls along it.</summary>
     public PlaceHold Next(DateTimeOffset at, Place? place, IReadOnlyList<AirportMap> maps, SimSample sample)
     {

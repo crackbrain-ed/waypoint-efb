@@ -11,8 +11,8 @@ namespace WayPoint.Core.Lock;
 /// <summary>What waits for the pilot, and how much of it. What wayPoint is at itself, or waits for, is none.</summary>
 public static class OpenAsks
 {
-    /// <summary>How many ATC messages are on the flight page. All a locked screen is told of them.</summary>
-    public static int Messages(Snapshot s) => s.Flight?.Alerts?.Count(a => a.Kind == Notifications.ToastKind.AtcMessage) ?? 0;
+    /// <summary>How many messages controllers sent, and pilots while locked. All a locked screen is told of them.</summary>
+    public static int Messages(Snapshot s) => s.Flight?.Alerts?.Count(a => Notifications.ToastRules.Waits(a.Kind, a.Body)) ?? 0;
 
     public static string MessagesWaiting(int count) => count == 1 ? "1 message is waiting" : $"{count} messages are waiting";
 
@@ -31,7 +31,7 @@ public static class OpenAsks
     /// <summary>The steps of a time away from the network that end with the pilot's answer.</summary>
     private static readonly HashSet<string> AwayAsks = new(new[]
     {
-        AwayStep.AskLeave, AwayStep.LeaveByHand, AwayStep.Taken, AwayStep.ConnectedAs, AwayStep.Coordinate, AwayStep.Observer, AwayStep.CantTellAtc, AwayStep.ConnectByHand,
+        AwayStep.AskLeave, AwayStep.LeaveByHand, AwayStep.Taken, AwayStep.ConnectedAs, AwayStep.Coordinate, AwayStep.Observer, AwayStep.CantTellAtc, AwayStep.PlanNotFiled, AwayStep.ConnectByHand,
         AwayStep.PlanUnread, AwayStep.PlanWaits, AwayStep.PlanChanged, AwayStep.PlanGone, AwayStep.PlanByHand, AwayStep.FilingUnknown,
     }.Select(step => step.ToString()), StringComparer.OrdinalIgnoreCase);
 

@@ -18,7 +18,7 @@ public sealed partial class FlightSession
     private (string FlightId, DateTimeOffset At)? _goesOn;
     /// <summary>No reading has yet said whether its aircraft still stands there.</summary>
     private bool _standUnseen;
-    private bool _appsTaken;
+    private bool _appsTaken, _openTaken, _runsTaken;
     /// <summary>The network client was asked how it stands in this run.</summary>
     private bool _linkRead;
 
@@ -31,7 +31,7 @@ public sealed partial class FlightSession
     private bool HeldForReport => ReportOnly && (!EndGoesOn || OpenReport() is not null);
 
     /// <summary>When wayPoint started again, while a step of the end is still to come.</summary>
-    private DateTimeOffset? StartedAgainAt(StoredFlight flight) => EndGoesOn && flight.Id != _doneId && (OpenReport() is not null || flight.State.Ended?.Apps is { Is: AppsAt.Open }
+    private DateTimeOffset? StartedAgainAt(StoredFlight flight) => EndGoesOn && flight.Id != _doneId && !IsOver(flight) && (OpenReport() is not null || flight.State.Ended?.Apps is { Is: AppsAt.Open }
         || (flight.State.Ended?.StayedAt is null && ClientLeft(flight) && (!_linkRead || NetworkClient.ClientHandling.Ours(_link, Plan?.Picked?.Callsign)))) ? _goesOn!.Value.At : null;
 
     private void KeepOnStand()
@@ -63,10 +63,10 @@ public sealed partial class FlightSession
     /// <summary>What the round of closing says of the flight that ended before it.</summary>
     private void KeepApps(ClosingKept? said, DateTimeOffset now)
     {
-        if (said is null || _rowsUnread || _flight is not { } flight || !(RecordingOver(flight) || StaysOpen(flight))) return;
+        if (said is null || _rowsUnread || _flight is not { } flight || (PageOnly(flight) && !EndGoesOn) || !(RecordingOver(flight) || StaysOpen(flight))) return;
         var was = flight.State.Ended?.Apps;
-        if (said.Is == was?.Is && (was is null || was.Asked.SequenceEqual(said.Asked))) return;
-        flight.State.Ended = (flight.State.Ended ?? new(false)) with { Apps = said.Is is { } state ? new(state, was?.Is == state ? was.At : now, said.Asked) : null };
+        if (said.Is == was?.Is && (was is null || (was.Asked.SequenceEqual(said.Asked) && (was.Left ?? []).SequenceEqual(said.Left)))) return;
+        flight.State.Ended = (flight.State.Ended ?? new(false)) with { Apps = said.Is is { } state ? new(state, was?.Is == state ? was.At : now, said.Asked) { Left = said.Left.Count > 0 ? said.Left : null } : null };
         _recorder.Touch();
         _recorder.Flush(now, stamp: false);
     }
@@ -79,12 +79,41 @@ public sealed partial class FlightSession
         return _flight is { State.Ended: { } end } flight && (EndGoesOn || StaysOpen(flight)) && ClosingLeft(end, now) ? end.Apps!.Asked : null;
     }
 
+    /// <summary>Given once, after a start: what was still open of a flight that was put away.</summary>
+    public IReadOnlyList<LeftKept>? TakeAppsOpen(DateTimeOffset now)
+    {
+        if (_openTaken || _recorder.Store is ReopeningStore { IsOpen: false }) return null;
+        _openTaken = true;
+        return _flight is { State.Ended: { } end } && EndGoesOn && OpenLeft(end, now) ? end.Apps!.Left : null;
+    }
+
+    /// <summary>Given once, after a start: the apps to close once MSFS has closed. Who uses one looks first whether it still is that run.</summary>
+    public IReadOnlyList<RunKept> TakeRuns()
+    {
+        if (_runsTaken || _recorder.Store is ReopeningStore { IsOpen: false }) return [];
+        _runsTaken = true;
+        return EndGoesOn ? _flight?.State.Ended?.Runs ?? [] : [];
+    }
+
+    /// <summary>What is to be closed after this flight and still runs.</summary>
+    public void KeepRuns(IReadOnlyList<RunKept> runs, DateTimeOffset now)
+    {
+        // Those of the run before are read first.
+        if (!_runsTaken || _rowsUnread || _flight is not { } flight || (PageOnly(flight) && !EndGoesOn) || !RecordingOver(flight) || (flight.State.Ended?.Runs ?? []).SequenceEqual(runs)) return;
+        flight.State.Ended = (flight.State.Ended ?? new(false)) with { Runs = runs.Count > 0 ? runs : null };
+        _recorder.Touch();
+        _recorder.Flush(now, stamp: false);
+    }
+
+    private static bool OpenLeft(EndKept end, DateTimeOffset now) =>
+        end is { OnStand: false } or { OverAt: not null } && end.Apps is { Is: AppsAt.Closed, Left.Count: > 0 } apps && Within(now - apps.At, EndGoesOnFor);
+
     private static bool ClosingLeft(EndKept end, DateTimeOffset now) => end.Apps is { Is: AppsAt.Open } apps && Within(now - apps.At, ClosingGoesOnFor);
 
     /// <summary>Something of its end is still to be made or looked at.</summary>
-    private bool EndLeft(StoredFlight flight, bool report, DateTimeOffset now) => flight.State.Ended is { } end && (ClosingLeft(end, now)
-        || (end.OnStand && Within(now - (flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt), EndGoesOnFor)
-            && (report || ClientLeft(flight) || (end.Apps is null && Settings.CloseTools))));
+    private bool EndLeft(StoredFlight flight, DateTimeOffset now) => flight.State.Ended is { } end && (ClosingLeft(end, now) || OpenLeft(end, now)
+        || (end is { OnStand: false } or { OverAt: not null } && end.Runs is { Count: > 0 }) || (end.OnStand && Within(now - (flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt), EndGoesOnFor)
+            && (end.OverAt is null || (end.Apps is null && Settings.CloseTools))));
 
     private bool ClientLeft(StoredFlight flight) => Scenarios.Of(flight.Start) is { Online: true, Client: { } client }
         && Its(client).On(SettingUse.Connect) && flight.State.TakenOff?.Contains(client) != true
@@ -94,7 +123,7 @@ public sealed partial class FlightSession
     /// <summary>The first reading after the restart: another aircraft or another place is another flight's.</summary>
     private void SeeStand(StoredFlight flight, SimSample sample)
     {
-        if (!_standUnseen || !EndGoesOn) return;
+        if (!_standUnseen || !(EndGoesOn || PageOnly(flight))) return;
         _standUnseen = false;
         var there = flight.State.Detector is { Latitude: { } lat, Longitude: { } lon } && Geo.DistanceNm(lat, lon, sample.Latitude!.Value, sample.Longitude!.Value) <= SameStandNm
             && !(flight.State.SimStartedAt is { } was && _simStartedAt is { } its && was != its);

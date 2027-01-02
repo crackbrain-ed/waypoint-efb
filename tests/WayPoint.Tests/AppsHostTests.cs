@@ -826,6 +826,41 @@ public sealed class AppsHostTests
         Assert.Empty(pc.Pc.Asked);
     }
 
+    /// <summary>Once the flight is put away an update may restart wayPoint while MSFS still runs.</summary>
+    [Theory]
+    [InlineData(false, true), InlineData(true, true), InlineData(false, false), InlineData(true, false)]
+    public async Task What_wayPoint_started_is_closed_after_a_restart_too_and_another_program_with_its_number_is_not(bool another, bool done)
+    {
+        using var folder = new TempFolder();
+        var (pc, tools, source) = (new InventedPc(), new Tooling(), new PumpedSource());
+        await using (var host = await Host.Start(source, folder: folder, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts))
+        {
+            await host.SetUp();
+            await Scan(host);
+            await On(host, "volanta");
+            await Change(host, "volanta", new { close = true });
+            var id = (await host.Ok("/api/flights", Calls.Free)).GetProperty("flight").GetProperty("id").GetString();
+            await Turn(host, pc);
+            await Fly(host, source);
+            if (done) await host.Ok($"/api/flights/{id}/done");
+            for (var i = 0; i < 500 && !(done || host.Latest.Flight!.AllOver); i++) await Task.Delay(10);
+            await host.PollClosing();
+            // The sim still runs, and an update need not wait for it.
+            Assert.False(host.Latest.FlightOpen);
+        }
+        if (another)
+        {
+            pc.Pc.End(InventedPc.Volanta);
+            pc.Pc.Run(InventedPc.Volanta, number: 1001);
+        }
+        PumpedSource later = new();
+        later.Hand.Advance(source.Hand.GetUtcNow() - later.Hand.GetUtcNow());
+        await using var again = await Host.Start(later, folder: folder, apps: pc.Parts, starting: pc.Starting, closing: tools.Parts);
+        await ClosingHostTests.Gone(again, tools);
+        await ClosingHostTests.Countdown(again, tools);
+        Assert.Equal(another ? [] : [new AppRun(1001, 1001, InventedPc.Volanta)], pc.Pc.Asked);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

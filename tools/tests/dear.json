@@ -265,6 +265,7 @@
     "PlanGoneTests": "network",
     "PlanRaceTests": ["plan", "start"],
     "PlanSessionAwayTests": "network",
+    "PlanSessionPlanFirstTests": "network",
     "PlanSessionTests": ["network", "plan", "weather"],
     "PlanSessionUnaskedTests": "network",
     "Plugins.AddedPluginsTests": "plugins",
@@ -294,6 +295,7 @@
     "ReadAgainTests": "plan",
     "RealWorldHostTests": "weather",
     "RealWorldServiceTests": "weather",
+    "PutAwayByItselfTests": ["flight", "network"],
     "ReportKeptLaterTests": "pegasus",
     "ReportKeptRestartTests": "pegasus",
     "ReportKeptTests": "pegasus",
@@ -327,7 +329,9 @@
     "WallpaperTests": "start",
     "WebServerTests": "flight",
     "WindowPressTakenBackTests": ["network", "plan"],
-    "WindowsElevatedCloseTests": "start"
+    "WindowsElevatedCloseTests": "start",
+    "YoungListsTests": ["plan", "start"],
+    "KeptListsTests": ["plan", "start"]
   },
   "desktop": {
     "AirlineListsWholeWayTests": "plan",

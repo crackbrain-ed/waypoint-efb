@@ -225,6 +225,48 @@ public sealed class VPilotPipeTests : IDisposable
         Assert.Equal("hello 2\ndisconnected\nconnected WPT101 -\n", got);
     }
 
+    /// <summary>A wayPoint from before other pilots' messages drops the link at a line it doesn't know.</summary>
+    [Theory]
+    [InlineData("listen 2", false)]
+    [InlineData("listen 3", true)]
+    public async Task Another_pilot_s_message_goes_only_to_a_wayPoint_that_asked_for_it(string asks, bool passes)
+    {
+        using var server = new NamedPipeServerStream(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        var waiting = server.WaitForConnectionAsync();
+        var plugin = Plugin(owner: (SecurityIdentifier)server.GetAccessControl().GetOwner(typeof(SecurityIdentifier))!);
+        await waiting.WaitAsync(TimeSpan.FromSeconds(5));
+        var got = "";
+        while (!got.Contains("disconnected\n")) got += await Read(server);
+        await Write(server, asks + "\n");
+        while (!got.Contains("heard"))
+        {
+            plugin.Say(VPilotProtocol.Private("EDDF_APP", "heard"));
+            using var soon = new CancellationTokenSource(100);
+            try { got += Encoding.UTF8.GetString(await ReadSome(server, soon.Token)); } catch (OperationCanceledException) { }
+        }
+        plugin.Say(VPilotProtocol.Pilot("WPT102", "secretwords"), VPilotProtocol.Pilots);
+        plugin.Say(VPilotProtocol.Private("EDDF_APP", "last"));
+        while (!got.Contains("last\n")) got += await Read(server);
+        Assert.StartsWith("hello 2\n", got);
+        Assert.Equal(passes, got.Contains("pilot WPT102 secretwords\n"));
+    }
+
+    [Fact]
+    public async Task A_plugin_from_before_other_pilots_messages_goes_on_with_a_controller_s()
+    {
+        var said = new ConcurrentQueue<AtcSaid>();
+        _pipe.Said = said.Enqueue;
+        _pipe.Listen(true);
+        var client = await Client();
+        await Write(client, "hello 2\ndisconnected\n");
+        // It takes 2 and every number above.
+        Assert.Equal("listen 3\n", await Read(client));
+        await Write(client, "pm EDDF_APP hello\n");
+        await Until(() => !said.IsEmpty);
+        Assert.Equal((MessageKind.Private, "EDDF_APP"), (said.First().Kind, said.First().From));
+        Assert.Equal(2, _pipe.Speaks);
+    }
+
     [Fact]
     public async Task A_wayPoint_that_does_not_read_holds_no_message_back_and_the_oldest_go()
     {

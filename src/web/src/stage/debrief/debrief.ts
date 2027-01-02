@@ -6,7 +6,7 @@ import type { Debrief, Snapshot } from '../../state.ts';
 import { storedFlight } from '../../storedFlight.ts';
 import { isOnline } from '../../viewModel.ts';
 import { formatNumber, formatTime } from '../../wire/format.ts';
-import { READ_AGAIN } from '../../phrases.ts';
+import { CHECK_AGAIN } from '../../phrases.ts';
 import { say } from '../../wire/names.ts';
 import { live } from '../../wire/select.ts';
 import type { ActivityId } from '../../wire/rows.ts';
@@ -19,7 +19,7 @@ import { headOf } from '../head.ts';
 import { touchOf } from '../insights/touch.ts';
 import { drawnAt, neverFlew } from '../fork.ts';
 import { gateAt, type LineModel, type LineStretch } from '../linePlace.ts';
-import { measured, planRow, planWeight, row, type StageList, type StageRow } from '../more.ts';
+import { planRow, planWeight, row, type StageList, type StageRow } from '../more.ts';
 import { netOf, type StageNet } from '../net.ts';
 import { pictureOf, type StagePicture } from '../picture.ts';
 import { planSource } from '../planPart.ts';
@@ -95,7 +95,7 @@ function landing(s: Snapshot, d: Debrief | null): StageValue | null {
 function stable(d: Debrief | null): StageValue | null {
   const at = d && answers(d)[1];
   if (!at?.value) return null;
-  return { wire: 'deb.stable', label: /^\d/.test(at.value) ? 'Stable at' : 'Stable', figure: at.value, state: 'ok', more: { title: 'Stable', rows: [...(at.flag ? [row('deb.stable', 'Gates', at.flag)] : []), measured('Speed, sink rate, flaps, gear and path at 1,000 and at 500 ft. The approach below has each of them.')] } };
+  return { wire: 'deb.stable', label: /^\d/.test(at.value) ? 'Stable at' : 'Stable', figure: at.value, state: 'ok', more: { title: 'Stable', rows: at.flag ? [row('deb.stable', 'Gates', at.flag)] : [] } };
 }
 
 /** The page's one finding, from the notes of the core: what went well, then the one thing to try. */
@@ -140,7 +140,7 @@ export function debriefTop(s: Snapshot, d: Debrief | null, own: boolean, { lost,
   const trackers = !asking && !counts && (report?.state === 'turn' || report?.state === 'stopped' || report?.state === 'failed');
   // While something is left for the pilot, Done is not the button that stands out.
   const waits = left.find((x) => !x.stop && x.state !== 'done' && x.sentence && !(asking && x === report)), yours = !!waits && waits.state !== 'work';
-  const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief was not read.", second: unread } : null, again = press('deb.again', READ_AGAIN, 'refresh');
+  const read: StageSentence | null = unread && !d ? { tone: 'failed', icon: 'failed', text: "The debrief was not read.", second: unread } : null, again = press('deb.again', CHECK_AGAIN, 'refresh');
   const notOff = (b: StageButton | null) => (warns && b?.press === 'end.disconnect' ? null : b);
   // Alone, the warning has the place of the question at the end: its time is short, and nothing else may be pressed in its stead.
   const ending: EndNote | null = end ? { ...end, quiet: notOff(end.quiet), ways: [...end.ways.filter(notOff), ...(end.folded ? [on] : [])] }

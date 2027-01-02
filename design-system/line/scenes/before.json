@@ -149,7 +149,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -202,41 +202,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -328,7 +324,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -373,7 +369,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -623,7 +618,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -676,41 +671,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -802,7 +793,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -847,7 +838,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -1097,7 +1087,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -1150,41 +1140,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -1276,7 +1262,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -1321,7 +1307,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -1577,7 +1562,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -1630,41 +1615,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -1756,7 +1737,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -1801,7 +1782,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2041,9 +2021,9 @@
      "empty": "Sample Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -2067,34 +2047,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -2204,7 +2181,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -2249,7 +2226,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2480,9 +2456,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -2534,41 +2510,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -2702,7 +2674,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -2747,7 +2719,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2992,9 +2963,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -3046,41 +3017,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -3213,7 +3180,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -3258,7 +3225,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3558,7 +3524,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -3567,25 +3532,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -3639,9 +3602,9 @@
      "explain": "Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.",
      "again": {
       "text": "Read 09:49Z.",
-      "link": "Read again",
+      "link": "Check again",
       "press": "fly.profiles.read",
-      "name": "Read again: SimBrief profile"
+      "name": "Check again: SimBrief profile"
      }
     }
    ],
@@ -3836,7 +3799,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4051,9 +4013,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -4078,34 +4040,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -4248,7 +4207,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -4293,7 +4252,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4522,7 +4480,7 @@
      "links": [
       {
        "press": "fly.lists.read",
-       "text": "Read again"
+       "text": "Check again"
       },
       {
        "press": "fly.airline.open",
@@ -4596,7 +4554,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -4641,7 +4599,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4883,7 +4840,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -5103,9 +5059,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -5130,34 +5086,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -5262,7 +5215,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -5307,7 +5260,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -5586,7 +5538,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -5631,7 +5583,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -5840,7 +5791,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -5865,34 +5816,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -6058,7 +6006,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -6103,7 +6051,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -6306,9 +6253,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -6333,34 +6280,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -6465,7 +6409,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -6510,7 +6454,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -6785,7 +6728,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -7065,7 +7007,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -7408,7 +7349,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -7782,7 +7722,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -8148,7 +8087,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -8512,7 +8450,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -8846,7 +8783,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -9067,9 +9003,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -9121,41 +9057,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -9273,7 +9205,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -9318,7 +9250,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -9566,9 +9497,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -9620,41 +9551,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -9782,7 +9709,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -9827,7 +9754,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10044,7 +9970,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read again"
+     "text": "Check again"
     },
     {
      "press": "fly.airline.open",
@@ -10120,7 +10046,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -10165,7 +10091,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10368,7 +10293,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -10413,7 +10338,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10651,7 +10575,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10894,7 +10817,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -11101,7 +11023,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -11110,25 +11031,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -11182,9 +11101,9 @@
      "explain": "Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.",
      "again": {
       "text": "Read 09:49Z.",
-      "link": "Read again",
+      "link": "Check again",
       "press": "fly.profiles.read",
-      "name": "Read again: SimBrief profile"
+      "name": "Check again: SimBrief profile"
      }
     }
    ],
@@ -11353,7 +11272,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -11569,7 +11487,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -11595,34 +11513,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -11647,7 +11562,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read vAMSYS again"
+     "text": "Check vAMSYS again"
     }
    ],
    "set": null,
@@ -11727,7 +11642,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -11772,7 +11687,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -11910,7 +11824,7 @@
    "sentence": {
     "tone": "failed",
     "icon": "failed",
-    "text": "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Read vAMSYS again."
+    "text": "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Check vAMSYS again."
    },
    "boxes": [
     {
@@ -11971,7 +11885,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -11997,34 +11911,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -12049,7 +11960,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read vAMSYS again"
+     "text": "Check vAMSYS again"
     }
    ],
    "set": null,
@@ -12129,7 +12040,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -12174,7 +12085,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -12312,7 +12222,7 @@
    "sentence": {
     "tone": "caution",
     "icon": "needs-you",
-    "text": "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again."
+    "text": "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Check vAMSYS again."
    },
    "boxes": [
     {
@@ -12373,7 +12283,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -12399,34 +12309,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -12451,7 +12358,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read vAMSYS again"
+     "text": "Check vAMSYS again"
     }
    ],
    "set": null,
@@ -12531,7 +12438,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -12576,7 +12483,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -12714,7 +12620,7 @@
    "sentence": {
     "tone": "caution",
     "icon": "needs-you",
-    "text": "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again."
+    "text": "wayPoint can't open its own window on this PC. Jumpseat on vAMSYS in your browser, then press Check vAMSYS again."
    },
    "boxes": [
     {
@@ -12775,7 +12681,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -12801,34 +12707,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -12853,7 +12756,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read vAMSYS again",
+     "text": "Check vAMSYS again",
      "disabled": true
     }
    ],
@@ -12941,7 +12844,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -12986,7 +12889,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -13167,9 +13069,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -13193,34 +13095,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -13315,7 +13214,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -13360,7 +13259,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -13551,9 +13449,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -13577,34 +13475,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -13712,7 +13607,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -13757,7 +13652,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -13955,7 +13849,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -13981,34 +13875,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -14033,7 +13924,7 @@
    "more": [
     {
      "press": "fly.lists.read",
-     "text": "Read Exampletonianairline Crew Booking Centre again"
+     "text": "Check Exampletonianairline Crew Booking Centre again"
     }
    ],
    "set": null,
@@ -14113,7 +14004,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -14158,7 +14049,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -14347,7 +14237,7 @@
      "empty": "They come once you are signed in.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again"
+      "name": "Check the flights again"
      },
      "reading": {
       "at": null,
@@ -14371,34 +14261,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -14490,7 +14377,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -14535,7 +14422,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -14660,7 +14546,7 @@
      "empty": "They come after your answer in vAMSYS.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again"
+      "name": "Check the flights again"
      },
      "reading": {
       "at": null,
@@ -14684,34 +14570,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": null,
@@ -14803,7 +14686,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -14848,7 +14731,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -15005,7 +14887,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -15058,41 +14940,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -15216,7 +15094,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -15261,7 +15139,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -15512,7 +15389,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -15537,41 +15414,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -15663,7 +15536,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -15708,7 +15581,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -15948,7 +15820,7 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z."
      },
      "reading": {
@@ -15974,41 +15846,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": "craft",
@@ -16118,7 +15986,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -16163,7 +16031,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -16362,7 +16229,7 @@
      "empty": "Not read yet.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again"
+      "name": "Check the flights again"
      },
      "reading": {
       "at": null,
@@ -16386,34 +16253,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -16517,7 +16381,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -16562,7 +16426,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -16719,9 +16582,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -16773,41 +16636,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -16955,7 +16814,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -17000,7 +16859,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -17234,9 +17092,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -17260,34 +17118,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -17391,7 +17246,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -17436,7 +17291,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -17656,9 +17510,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -17710,41 +17564,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -17862,7 +17712,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -17907,7 +17757,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -18147,9 +17996,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -18209,41 +18058,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -18361,7 +18206,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -18406,7 +18251,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -18681,9 +18525,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -18707,34 +18551,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -18838,7 +18679,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -18883,7 +18724,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -19121,9 +18961,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -19147,34 +18987,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -19278,7 +19115,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -19323,7 +19160,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -19543,9 +19379,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -19597,41 +19433,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -19749,7 +19581,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -19794,7 +19626,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -20028,9 +19859,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -20055,34 +19886,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -20189,7 +20017,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -20234,7 +20062,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -20503,7 +20330,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -20512,25 +20338,23 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
        "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
        "find": "1000"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -20584,9 +20408,9 @@
      "explain": "Weights and fuel figures of one add-on aircraft. Remembered for this aircraft.",
      "again": {
       "text": "Read 09:49Z.",
-      "link": "Read again",
+      "link": "Check again",
       "press": "fly.profiles.read",
-      "name": "Read again: SimBrief profile"
+      "name": "Check again: SimBrief profile"
      }
     }
    ],
@@ -20765,7 +20589,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -21001,7 +20824,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:15",
@@ -21199,7 +21021,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -21540,7 +21361,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -21783,9 +21603,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -21837,41 +21657,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -22002,7 +21818,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -22047,7 +21863,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -22332,9 +22147,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -22386,41 +22201,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -22561,7 +22372,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -22606,7 +22417,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -22872,7 +22682,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -22917,7 +22727,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -23157,9 +22966,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -23211,41 +23020,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -23367,7 +23172,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -23412,7 +23217,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -23646,9 +23450,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -23672,34 +23476,31 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:00",
+      "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in 10 min",
       "keep": true
      },
-     "options": [
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
-      }
-     ],
      "search": "Your own time, UTC",
      "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
     }
    ],
    "missing": "flight",
@@ -23803,7 +23604,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:00Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -23848,7 +23649,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -24084,9 +23884,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -24138,41 +23938,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -24290,7 +24086,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -24335,7 +24131,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -24591,9 +24386,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -24645,41 +24440,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -24797,7 +24588,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -24842,7 +24633,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -25094,9 +24884,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -25148,41 +24938,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -25300,7 +25086,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -25345,7 +25131,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -25597,9 +25382,9 @@
      "empty": "Example Air lists no flight from here.",
      "again": {
       "press": "fly.lists.read",
-      "name": "Read the flights again",
+      "name": "Check the flights again",
       "text": "Read 09:48Z.",
-      "link": "Read again"
+      "link": "Check again"
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
@@ -25651,41 +25436,37 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
-      "id": "10:03",
-      "text": "10:03",
+      "id": "soonest",
+      "text": "10:00",
       "unit": "Z",
-      "second": "in 13 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
       {
        "id": "10:03",
        "text": "10:03 Z",
-       "second": "the airline's time",
-       "note": "in 13 min",
+       "second": "scheduled",
        "find": "1003"
-      },
-      {
-       "id": "10:00",
-       "text": "10:00 Z",
-       "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
-      },
-      {
-       "id": "10:30",
-       "text": "10:30 Z",
-       "second": "more time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "explain": "When you leave the stand, in UTC."
+     ]
     }
    ],
    "missing": null,
@@ -25803,7 +25584,7 @@
      "at": 0,
      "icon": "off-blocks",
      "label": "Off blocks",
-     "note": "10:03Z",
+     "note": "about 10:00Z",
      "time": null,
      "state": "ahead",
      "above": false
@@ -25848,7 +25629,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },

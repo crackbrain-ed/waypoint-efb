@@ -58,7 +58,7 @@ public sealed partial class FlightSession
             : !seen.SamePilot ? seen.PilotUnread ? ListsAt.Unreadable : ListsAt.None
             : seen.Open is null ? seen.Whole ? ListsAt.Ready : ListsAt.Unreadable
             : its == false || old ? ListsAt.Ready
-            : seen.NoTurn ? ListsAt.Limited
+            : seen.NoTurn ? seen.RouteUnread
             : its is null || seen.Number is null ? ListsAt.Unreadable
             // This flight's airports, and nobody can tell whether it was open before.
             : null;

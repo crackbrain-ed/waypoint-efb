@@ -47,6 +47,7 @@ internal static class Rule7
             foreach (var ask in flight.Asks.Where(a => a.State is "current" or "waiting" && Trackers.Contains(a.Id))) yield return Differ("status", $"the flight is completed, and ask {ask.Id} is open");
             if (flight.Report is { MayBeSent: true }) yield return Differ("status", "the flight is completed, and whether its report was sent is not known");
         }
+        if (flight is { AllOver: true } and not { Status: FlightStatus.Completed, EndOpen: false, Report: null, EndQuestion: null }) yield return Differ("put away", "the flight is put away, and something of it is open");
         if (s.UnsentReportFlight == flight.Id && flight.Report is null) yield return Differ("report", "its report is said to be not sent, and the flight itself says nothing of it");
         if (s.UnsentReportFlight != flight.Id && flight is { Closed: true, Report: not null }) yield return Differ("report", "the flight says that its report was not seen as sent, and nothing beside it does");
     }
@@ -82,12 +83,12 @@ internal static class Rule7
         if (s.Flight is not { } flight) return false;
         return kind switch
         {
-            ToastKind.NeedsYou => (flight.EndQuestion is { SendItAt: null, Later: false } && tag == $"needs-{flight.Id}-end") || flight.Asks.Any(a => tag == $"needs-{flight.Id}-{a.Id}-{a.RaisedAt.ToUnixTimeSeconds()}"
+            ToastKind.NeedsYou => flight.Alerts?.Any(a => a.Kind == kind && tag == $"alert-{flight.Id}-{a.Id}") == true || (flight.EndQuestion is { SendItAt: null, Later: false } && tag == $"needs-{flight.Id}-end") || flight.Asks.Any(a => tag == $"needs-{flight.Id}-{a.Id}-{a.RaisedAt.ToUnixTimeSeconds()}"
                 && (Waits.Questions(s).Any(q => q.At == $"ask {a.Id}") || Waits.All(s).Any(w => w.Pilot && w.At == $"ask {a.Id}"))),
             ToastKind.Countdown => flight.Asks.Any(a => a.Countdown is { } count && tag == $"countdown-{flight.Id}-{a.Id}-{count.Round}"),
             ToastKind.FlightDone => tag == $"done-{flight.Id}" && flight is { Report: null, ReportValue: { Open: false, Is: ReportIs.Sent or ReportIs.MayBeSent } } && s.UnsentReportFlight != flight.Id && flight.Asks.Any(a => a.Id == AskIds.Shown(AskId.TrackerComplete) && a.State == "seen"),
             null => false,
-            _ => (kind == ToastKind.AtcMessage && tag == ToastRules.LockedMessages && flight.Alerts?.Any(a => a.Kind == kind) == true) || flight.Alerts?.Any(a => a.Kind == kind && tag == $"alert-{flight.Id}-{a.Id}") == true,
+            _ => (ToastRules.IsMessage(kind.Value) && tag == ToastRules.LockedMessages && flight.Alerts?.Any(a => a.Kind == kind) == true) || flight.Alerts?.Any(a => a.Kind == kind && tag == $"alert-{flight.Id}-{a.Id}") == true,
         };
     }
 }

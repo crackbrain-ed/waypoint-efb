@@ -1,4 +1,5 @@
 using WayPoint.Core.Network;
+using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
@@ -51,7 +52,7 @@ public sealed partial class FlightSession
     /// <param name="onPress">The pilot's own disconnect, which a flight held for its report alone has too.</param>
     private ClientHandling? Connecting(bool onPress = false)
     {
-        if (ActsHeld || _rowsUnread || (HeldForReport && !onPress) || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (ActsHeld || _rowsUnread || (HeldForReport && !onPress) || !ConnectsForMe || _flight is not { } flight || PageOnly(flight) || Plan is not { } plan || plan.FlightId != flight.Id
             || !On.Online || OnNetwork.Roles is null) return null;
         // Off the network, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
@@ -124,6 +125,7 @@ public sealed partial class FlightSession
         FollowAtc(link, now);
         if ((ClientTakenOff || EmergencyOn) && _away.Send is not null) AwayByHand();
         var command = AwayTurn(link, now);
+        if (_away is not { Held: true, Ready: false }) Alerts.DropAll(ToastKind.NeedsYou);
         NoteStretch(link, now);
         if (command is { } asked) return (_flight!.Id, asked);
         return HandlingTurn(now, at, screenSeen, link) ?? ParkedTurn(now, at, link);

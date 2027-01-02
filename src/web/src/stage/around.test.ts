@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { appsOut, asksWindows, refused, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
+import { debriefViews } from '../testing/debriefViews.ts';
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
 import { load } from '../testing/snapshots.ts';
@@ -10,7 +11,7 @@ import { learn } from '../tools.ts';
 import { closingBanner } from '../viewModel.ts';
 import { close } from '../testing/dom.ts';
 import { after } from 'node:test';
-import { moreOf } from './dialogs.ts';
+import { countdownOf, moreOf } from './dialogs.ts';
 import { lineText, linesOf, type AroundPage, type LinePress } from './around.ts';
 
 after(close);
@@ -30,6 +31,15 @@ test('the countdown is first, what needs an answer is next, and the news come la
   assert.deepEqual(ids(all, { page: 'flight' }), ['app', 'closing']);
   assert.deepEqual(ids(all, { page: 'firstRun' }), []);
   assert.deepEqual(ids({}), []);
+});
+
+test('the disconnect that counts says what happens and which press keeps the pilot online, in the top line and in a dialog', () => {
+  const s = debriefViews.disconnecting().told, [line] = linesOf(s, { ...pc, page: 'settings' }), count = countdownOf(s, false)!;
+  assert.deepEqual([line.title, line.count, line.body, line.actions.map((a) => [a.label, a.press])], ['wayPoint disconnects you from VATSIM', ' in 8 s', 'Press Stop to stay online.', [['Stop', 'dis.stop']]]);
+  assert.deepEqual([count.text, count.second, count.label], ['wayPoint disconnects you from VATSIM in 8 s', 'Press Stop to stay online.', 'Stop']);
+  // The other countdown with a Stop keeps its own words.
+  Object.assign(s.flight!.asks!.find((a) => a.countdown)!, { id: 'connect', title: 'Connecting as XAMPLE1' });
+  assert.deepEqual([countdownOf(s, false)!.text, countdownOf(s, false)!.second], ['Connecting as XAMPLE1 in 8 s', undefined]);
 });
 
 test('a lost core: only that is said, and at a flight its own sentence says it', () => {
@@ -84,6 +94,14 @@ test('the update: newer, by hand, not gone through, on its way and ready', () =>
   assert.match(told(byHand)[0].actions[0].href!, /^https:\/\/github\.com\/.*\/releases\/latest$/);
 });
 
+test('the same version built again is named with its build, on Start and in the line of the other pages', () => {
+  const again = (u: Partial<Snapshot>): Partial<Snapshot> => ({ update: { ...u.update!, version: '1.0.22', build: 4, newBuild: true } });
+  assert.match(lineText(told(again(installing))[0]), /^Getting wayPoint 1\.0\.22 build 4/);
+  for (const at of [{}, { page: 'settings' }] as const) assert.match(lineText(told(again(ready), at)[0]), /^Version 1\.0\.22 build 4 is ready/);
+  assert.deepEqual(presses(again(newer)), [['update.press', { press: 'install' }], ['update.press', { press: 'later' }]]);
+  assert.doesNotMatch([installing, ready].map((u) => lineText(told(u)[0])).join(' '), /build/);
+});
+
 const flown = { scenario: 'justFly' } as const;
 test('P1-R1: the line about the apps never stands beside or behind one about a newer wayPoint, and the tablet has it all the same', () => {
   for (const place of ['pc', 'device'] as const) {
@@ -97,6 +115,10 @@ test('P1-R1: the line about the apps never stands beside or behind one about a n
     assert.ok(lines >= (place === 'pc' ? 5 : 2), `${place}: ${lines} lines about a newer wayPoint`);
     for (const update of [newer, installing, ready, notThrough, byHand]) assert.deepEqual(ids({ ...appsOut(2), ...update }, { ...flown, place, tablet: true }), ['apps']);
   }
+  // Both wait for the end of a flight, and one that was put away holds neither back.
+  const over = { ...load('on-stand').flight!, allOver: false }, at = (closed: boolean, out: Partial<Snapshot>, more = {}) => ids({ ...out, flight: { ...over, closed } }, { ...flown, ...more });
+  for (const out of [appsOut(1), newer]) assert.deepEqual([at(false, out), at(true, out)], [[], ids(out, flown)]);
+  assert.deepEqual([at(false, newer, { page: 'logbook' }), at(true, newer, { page: 'logbook' })], [[], ['update']]);
   // "Later" was pressed: that line is gone, so this one may come.
   assert.deepEqual(ids({ ...appsOut(1), update: { ...newer.update!, prompt: false } }, flown), ['apps']);
   for (const page of ['flows', 'logbook', 'settings'] as const) assert.deepEqual(ids(newer, { page, tablet: true }), []);

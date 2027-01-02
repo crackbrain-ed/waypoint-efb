@@ -1,4 +1,5 @@
 using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Session;
 
 namespace WayPoint.App;
@@ -33,11 +34,12 @@ public sealed partial class SessionWorker
             if (now - look.Since < StandingLimit) return;
             told = ListsAt.NoAnswer;
         }
+        if (told == ListsAt.Limited && lists.Held is { Why: OutsideWhy.Down }) told = ListsAt.SiteDown;
         // Nobody is asked to sign in, to choose or to read in the middle of a start.
         if (busy) lists.Stop();
         EndStanding(s, lists, told != ListsAt.Ready || lists.View is not { } view ? new(told) : new(told, view is { Cut: false, From: not null },
             lists.Pilot is { } pilot && string.Equals(pilot, _standingPilot?.Pilot, StringComparison.OrdinalIgnoreCase), view.Open, lists.Mark?.Number)
-            { NoTurn = lists.NoTurn, PilotUnread = lists.Pilot is null, Made = _standingPilot?.Bookings.MadeSince(lists.Mark?.Number) }, now);
+            { NoTurn = lists.NoTurn, Down = lists.BookingDown, PilotUnread = lists.Pilot is null, Made = _standingPilot?.Bookings.MadeSince(lists.Mark?.Number) }, now);
     }
 
     private void BeginStanding(FlightSession s, AirlineListWindow lists, DateTimeOffset now)
@@ -47,7 +49,8 @@ public sealed partial class SessionWorker
         _standing = (id, now);
         if (!s.StandingBegins(due, now)) EndStanding(s, lists, new(ListsAt.None), now);
         // The turns kept for a booking stay the booking's.
-        else if (lists.Read(site, again: true, TakeAirlineWindow, quiet: true) is not null) EndStanding(s, lists, new(due == StandingLook.Back ? ListsAt.None : ListsAt.Limited), now);
+        else if (lists.Read(site, again: true, TakeAirlineWindow, quiet: true) is { } held)
+            EndStanding(s, lists, new(held.Why == OutsideWhy.Down ? ListsAt.SiteDown : due == StandingLook.Back ? ListsAt.None : ListsAt.Limited), now);
     }
 
     private void EndStanding(FlightSession s, AirlineListWindow lists, StandingSeen seen, DateTimeOffset now)
@@ -58,7 +61,8 @@ public sealed partial class SessionWorker
         else if (s.BackRead(id, seen, now)) ReadAfterBooking(id);
         _standing = null;
         // It was not read to pick a flight: no events follow it, and the next Dispatch reads for itself.
-        (_flightsRead, _listBefore) = (lists.Began, lists.ReadAt);
+        _flightsRead = lists.Began;
+        lists.Happened();
         if (!flies || !Acts) return;
         SeeAirline(s);
         if (s.LetGoForBooking(id, now) is { } scenario) Begin(s, scenario, now, () => s.StartFound(scenario, now));

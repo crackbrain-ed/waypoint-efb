@@ -31,6 +31,8 @@ public sealed record StartRequest(string? Scenario, string? From, string? To)
     public StartRow? Row { get; init; }
     /// <summary>The departure as an instant; it wins over <see cref="DepartureTime"/>.</summary>
     public string? DepartureAt { get; init; }
+    /// <summary>The airline's flight leaves as soon as possible: no time was chosen, and none of the page's counts.</summary>
+    public bool Soon { get; init; }
     /// <summary>The id of one of the planner's profiles, public or the pilot's own.</summary>
     public string? Airframe { get; init; }
     /// <summary>The profiles were there to choose from: what was sent, the default too, is remembered for the aircraft.</summary>
@@ -234,6 +236,7 @@ public sealed partial class FlightSession
     {
         (_recentDue, _lastFlownDue, _arrivalDue, _airportsDue, _bookListed) = (true, true, true, true, false);
         _readAtStart = null;
+        _logbookVersion++;
         ForgetFlown();
         _airportIds.AddRange(finished);
     }
@@ -261,7 +264,7 @@ public sealed partial class FlightSession
         {
             _lastFlownDue = false;
             try { _lastFlown = LastFlownInLogbook(); }
-            catch (StoreException) { _lastFlown = null; }
+            catch (StoreException) { (_lastFlown, _ownFlights) = (null, (OwnFlightsAt, OwnUnread, null)); }
         }
         // Its plan could not be read, and the planner may be asked again.
         if (_arrivalUnread && !_keptPlans.RestingFor(_arrivalReader) && _keptPlans.Reading is null) _arrivalDue = true;
@@ -371,11 +374,16 @@ public sealed partial class FlightSession
     public bool CanStart => !(_flight is { Status: FlightStatus.Interrupted }
         || (_flight is { Status: FlightStatus.Open } open && (open.Start is not null || open.Active)));
 
-    /// <summary>
-    /// The end of wayPoint would cut something of a flight: one is open or interrupted, or completed and not done yet, or the client is
-    /// still being disconnected for the last one. An old report on Start is none of these: it is kept over a restart.
-    /// </summary>
-    public bool FlightUnderWay => !CanStart || (_flight is { } flight && OnStand(flight)) || _flownOff is not null;
+    /// <summary>The end of wayPoint would cut something of a flight: one is not put away yet, or the client is still being disconnected for the last one.
+    /// An old report on Start is none of these: it is kept over a restart.</summary>
+    public bool FlightUnderWay => HoldsOpen || _flownOff is not null;
+
+    private bool HoldsOpen => !CanStart || (_flight is { } flight && OnStand(flight) && !IsOver(flight));
+
+    private bool _endAtWork;
+
+    /// <summary>Whether the program still closes, sends or disconnects something.</summary>
+    public void EndAtWork(bool works) => _endAtWork = works;
 
     public CommandResult Start(StartRequest request, DateTimeOffset now) => Start(request, now, null);
 
@@ -414,14 +422,15 @@ public sealed partial class FlightSession
             // The airline gives the callsign: one typed here is ignored.
             if (!airline && FlightPick.ParseCallsign(request.Callsign) is null) return CommandResult.BadCallsign;
             var callsign = airline ? "" : FlightPick.ParseCallsign(request.Callsign)!;
-            var departure = request.DepartureAt is not null
+            var soon = airline && request.Soon;
+            var departure = soon ? FlightPick.Soonest(now) : request.DepartureAt is not null
                 ? FlightPick.ParseInstant(request.DepartureAt, now) : FlightPick.ParseDeparture(request.DepartureTime, now);
             if (departure is not { } time) return CommandResult.BadDeparture;
             var row = airline && request.Row is { } chosen ? new Booking.Lists.RowKey(to!, chosen.Callsign, chosen.Departs) : null;
             string? planId = null;
             if (!airline && !string.IsNullOrEmpty(request.PlanId) && (planId = FlightPick.ParsePlan(request.PlanId)) is null)
                 return CommandResult.BadCode;
-            pick = new FlightPick(registration, type, callsign.Length == 0 ? null : callsign, time, row, airframe, planId, airframe is null ? null : request.ProfileName);
+            pick = new FlightPick(registration, type, callsign.Length == 0 ? null : callsign, time, row, airframe, planId, airframe is null ? null : request.ProfileName) { Soon = soon };
         }
         var livery = pick is null ? null : _installed.Liveries.FirstOrDefault(l => l.Registration == pick.Registration);
         if (!CanStart) return EndAsked() is null ? CommandResult.FlightOpen : CommandResult.EndAsked;
@@ -494,7 +503,7 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The set of a flight; one that has none stored reads as the typed airports alone.</summary>
-    private FlightValues ValuesOf(StoredFlight flight) => flight.State.Values ?? FlightValues.Resolve(flight.Start, null, null, flight.State.Pick, Scenarios.Of(flight.Start));
+    private FlightValues ValuesOf(StoredFlight flight) => flight.State.Values ?? FlightValues.Resolve(flight.Start, null, null, flight.State.Pick, Scenarios.Of(flight.Start), flight.State.Booking is { PressedAt: not null });
 
     /// <summary>
     /// The one rule for the set: an interrupted, completed or incomplete flight never changes; one that has not moved is
@@ -503,7 +512,7 @@ public sealed partial class FlightSession
     private bool SyncValues()
     {
         if (_flight is not { Status: FlightStatus.Open } flight) return false;
-        var next = FlightValues.Resolve(flight.Start, _aircraft, Plan?.Picked, flight.State.Pick, On);
+        var next = FlightValues.Resolve(flight.Start, _aircraft, Plan?.Picked, flight.State.Pick, On, flight.State.Booking is { PressedAt: not null });
         var current = ValuesOf(flight);
         var set = flight.Active ? current.Fill(next) : next;
         if (set == current) return false;
@@ -1343,6 +1352,7 @@ public sealed partial class FlightSession
         LookAtArrival(now);
         LookAtStand(now);
         KeepBriefing(now);
+        SeeOver(now);
         KeepReport();
         // A flight that has landed needs no sim to be finished.
         if (_pickingUp && (_sample is not null || _flight!.State.Stopped)
@@ -1799,7 +1809,8 @@ public sealed partial class FlightSession
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = unsent?.Callsign, UnsentReportFlight = unsent?.FlightId, UnsentReportTracker = UnsentTracker(unsent)?.Id, UnsentReportElsewhere = unsent?.Elsewhere == true,
             UnsentReportCount = _unsent.Count > 1 ? _unsent.Count : null, UnsentReportAt = _unsent.Count > 1 ? unsent?.At : null, StillConnected = _stillConnected,
             ParkedDisconnect = ParkedDisconnectNow(), DisconnectComes = ParkedCounts, DisconnectGoes = ParkedGoes(now),
-            Steps = StepsNow(state, now), Found = FoundNow(now), Hand = _hand,
+            Finishing = !HoldsOpen && (_endAtWork || _flownOff is not null || ParkedCounts || ParkedGoes(now)),
+            Steps = StepsNow(state, now), Found = FoundNow(now), Suggestion = SuggestionNow(now), Hand = _hand,
         };
     }
 
@@ -1937,8 +1948,9 @@ public sealed partial class FlightSession
         var emergency = EmergencyOf(flight, now);
         var quiet = emergency is not null || flight is { Status: FlightStatus.Open, Active: true } && RaisesNothing(now);
         var view = new FlightView(flight.Id, flight.Status, flight.StartedAt, flight.EndedAt, entries, interruption,
-            Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
+            Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId && !IsOver(flight))
         {
+            AllOver = IsOver(flight),
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],
             BookingStanding = StandingNow(flight, now), PlanGone = PlanGoneNow(flight), CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),
@@ -1950,7 +1962,7 @@ public sealed partial class FlightSession
             Messages = _messages.View(),
             OffSince = _off.View(quiet),
             Altimeter = _altimeter,
-            Ground = GroundOf(flight, now)?.Now is { } part ? part with { Way = part.Part == GroundPart.TaxiOut ? flight.State.Way?.Shown : null } : null, Rejected = GroundOf(flight, now)?.Rejected,
+            Ground = GroundOf(flight, now)?.Now is { } part ? part with { Way = part.Part == GroundPart.TaxiOut ? flight.State.Way?.Shown : null, Runway = _runwayAhead.Shown?.Name } : null, Rejected = GroundOf(flight, now)?.Rejected,
             Rejections = RejectionsOf(flight), GoArounds = GoArounds(flight),
             AirportPlace = PlaceView(flight, now), KeptPlaces = KeptPlaces(flight),
             Atc = AtcView(now),

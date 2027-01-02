@@ -14,7 +14,10 @@ export function updateWords(u: UpdateView): { title: string; body: string } {
   };
 }
 
+/** The newer one's version, with its build where the version is this one's. */
+export const newerName = (u: UpdateView): string => (u.newBuild ? `${u.version} build ${u.build}` : `${u.version}`);
+
 /** What the header's place line adds; null when there is nothing to say or Later was pressed. */
 export const updateLine = (u: UpdateView | undefined) =>
-  u?.state === 'ready' ? `Version ${u.version} is ready`
+  u?.state === 'ready' ? `Version ${newerName(u)} is ready`
     : u?.state === 'newer' && u.prompt ? u.newBuild ? `Build ${u.build} is out` : `wayPoint ${u.version} is out` : null;

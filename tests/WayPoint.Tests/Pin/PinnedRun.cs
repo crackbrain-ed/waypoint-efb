@@ -165,7 +165,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Plugins = plugins, Log = Note,
             Report = new("0.0.0", true, new([], false), () => string.Join('\n', Log.Select(line => $"2026-01-10T10:00:00Z {line}"))),
             Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
-            Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
+            Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.WaitsFor(ResetService.FlightOpenReason), () => { }, Note),
             Tablet = _tablet, Opening = new(services.Opener, Note, Clock),
         });
     }

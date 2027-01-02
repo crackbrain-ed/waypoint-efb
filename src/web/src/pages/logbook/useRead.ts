@@ -1,4 +1,4 @@
-// Something a page of the Logbook reads for itself: when it opens, after a flight ends, and by "Read again".
+// Something a page of the Logbook reads for itself: when it opens, after a flight ends, and by "Check again".
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FILE_UNREAD } from '../../phrases.ts';
 

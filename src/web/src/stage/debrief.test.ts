@@ -10,6 +10,7 @@ import { live } from '../wire/select.ts';
 import { askRows } from './asks.ts';
 import { belowOf } from './debrief/below.ts';
 import { debriefTop, type Asked } from './debrief/debrief.ts';
+import { doneIsThere } from './debrief/flight.ts';
 import { realOf } from './insights/flight.ts';
 import { trouble } from './trouble.ts';
 import type { LineStretch } from './linePlace.ts';
@@ -39,6 +40,18 @@ test('risk 1: every state of the report has its own words and steps', () => {
   assert.ok(steps(top(with_('pegasus-send', (s) => { s.flight!.steps = []; s.steps = []; })))!.every((x) => x.endsWith(': toCome')));
   assert.equal(top('pegasus-cant-tell').sentence!.text, asks(load('pegasus-cant-tell'), 'completePegasus').line, 'why it stopped is the word of the core');
   assert.match(top('pegasus-submit-countdown').questions![0].sentence.text, /^Sending your report in Pegasus in \d+ s\.$/);
+});
+
+test('a row elsewhere sends the pilot to "Done" exactly where the debrief has it', () => {
+  let there = 0, not = 0;
+  for (const [name, make] of Object.entries(debriefViews)) {
+    const { told, debrief, own } = make() as ReturnType<typeof debriefViews.done>;
+    if (!own) continue;
+    const has = Object.values(debriefTop(told, debrief, own, quiet)!.buttons).some((b) => b?.label === 'Done');
+    assert.equal(doneIsThere(told), has, name);
+    if (has) there++; else not++;
+  }
+  assert.ok(there && not);
 });
 
 test('after a restart in the middle of the end the plain line says so, and every step still comes before it', () => {
@@ -127,7 +140,7 @@ test('risk 5: the report and the disconnect that count at once have a press each
   const t = top(debriefViews.both().told);
   assert.deepEqual(asked(t), [['report', 'quiet deb.leave'], ['disconnect', 'quiet dis.stop']]);
   assert.deepEqual(t.questions!.map((q) => (q.presses[0].args as { round: number }).round), [live.trackerCountdown(debriefViews.both().told)!.round, 3]);
-  assert.match(t.questions!.map((q) => q.sentence.text).join(' '), /^Sending your report in Pegasus in \d+ s\. Disconnecting XAMPLE1 in 24 s\.$/);
+  assert.match(t.questions!.map((q) => q.sentence.text).join(' '), /^Sending your report in Pegasus in \d+ s\. wayPoint disconnects you from VATSIM in 24 s\.$/);
   assert.deepEqual(presses(t), ['deb.done', 'deb.flyOn']);
   assert.deepEqual(asked(top(debriefViews.both().told, { asked: true }))!.map(([key]) => key), ['report', 'disconnect', 'question']);
 });
@@ -179,7 +192,12 @@ test('without a recorded landing the list with the flight has its way in on the 
 
 test('the disconnect counts with Stop, and says so when it is done', () => {
   const counts = debriefViews.disconnecting(), t = top(counts.told), at = t.questions![0], stop = at.presses[0];
-  assert.match(at.sentence.text, /^Disconnecting XAMPLE1 in 8 s\.$/);
+  const words = ['wayPoint disconnects you from VATSIM in 8 s.', 'Press Stop to stay online.'];
+  assert.deepEqual([at.sentence.text, at.sentence.second, stop.label], [...words, 'Stop']);
+  // Once it is stopped nothing says so any more.
+  const stopped = debriefViews.disconnecting().told;
+  Object.assign(asks(stopped, 'disconnect'), { countdown: undefined, activity: undefined, window: undefined, stoppedByPilot: true, said: true, line: 'Stopped. Disconnect in vPilot when you like.' });
+  assert.doesNotMatch(JSON.stringify([top(stopped).sentence, top(stopped).questions]), /disconnects you|Press Stop/);
   assert.deepEqual([t.act, t.questions!.length, stop.press, stop.name, (stop.args as { round: number }).round, t.buttons.link], ['act.disconnect', 1, 'dis.stop', 'Stop: disconnecting', 3, null]);
   // Before the debrief is there the ask stands by itself.
   const alone = askRows.disconnect.presses({ s: counts.told, ask: asks(counts.told, 'disconnect'), flight: 'f', lost: false, works: true }).ways[0];

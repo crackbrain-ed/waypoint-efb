@@ -17,12 +17,12 @@ const offBlocks = (after: number) => {
 test('after the plan\'s time the value says that the aircraft is not off blocks yet, from the first minute, and its stop has no time', () => {
   const early = offBlocks(-12), last = offBlocks(0.5);
   assert.deepEqual([early.said, early.stop], [['Off blocks in', '12', 'min', undefined, undefined], early.plan]);
-  assert.match(early.how, /^Counts down /);
+  assert.match(early.how, /not a slot: nothing happens by itself at zero\.$/);
   assert.deepEqual(last.said, ['Off blocks in', 'under 1', 'min', undefined, undefined]);
   for (const after of [1, 3, 59]) {
     const { said, stop, how, plan } = offBlocks(after);
     assert.deepEqual([said, stop], [['Not off blocks yet', String(after), 'min', undefined, `after the plan, ${plan}`], null]);
-    assert.equal(how, "Minutes after the plan's off blocks. A plan time, not a slot.");
+    assert.equal(how, 'A plan time, not a slot.');
   }
 });
 

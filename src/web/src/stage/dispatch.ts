@@ -86,7 +86,7 @@ function valuesOf(s: Snapshot, page: Page, stop: StopId): StageValue[] {
   const value = (wire: string, label: string, figure: string, rows: StageRow[], more: Partial<StageValue> = {}): StageValue => ({ wire, label, figure, ...good, more: { title: label, rows }, ...more } as StageValue);
   return [
     value('dis.step', 'Step', words[stop], [], { word: true }),
-    ...(apps ? [apps] : []), ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, off.plan ? [...ofPlan(s), ...(off.given ? [row('dis.dep', 'Before the plan', [off.given, sourceOf(live.departureTime(s))].filter(Boolean).join(', '))] : [])] : passedOn(sourceOf(live.departureTime(s))), { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
+    ...(apps ? [apps] : []), ...(off ? [value('dis.dep', 'Off blocks', z ? z[1] : off.at, off.plan ? [...ofPlan(s), ...(off.given ? [row('dis.dep', 'Before the plan', [off.given, sourceOf(live.departureTime(s))].filter(Boolean).join(', '))] : [])] : live.departureTime(s)?.source === 'soonest' ? [row('dis.dep', 'Off blocks', sourceOf(live.departureTime(s))!)] : passedOn(sourceOf(live.departureTime(s))), { ...(z && { unit: 'Z' }), ...(off.plan && { tag }) })] : []),
     ...(type || reg ? [value('dis.type', 'Aircraft', String(type ?? reg), [...(type && reg ? [row('more.registration', 'Registration', String(reg))] : []), ...passedOn(sourceOf(live.aircraftType(s)?.value ? live.aircraftType(s) : type ? null : live.registration(s)))], { code: true })] : []),
     ...(apps ? [] : [value('dis.net', 'Network', on ? name[0].toUpperCase() + name.slice(1) : 'Offline', [row('dis.facts', 'Flight plan', files(s, on)), ...passedOn(sourceOf(live.flownOn(s)) ?? 'your choice on Fly')], { code: true })]),
   ];

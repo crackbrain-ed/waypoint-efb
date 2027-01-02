@@ -85,6 +85,7 @@ public sealed class NotificationSettingsTests : IDisposable
     [InlineData("topOfDescent")]
     [InlineData("arrivalChanged")]
     [InlineData("standReady")]
+    [InlineData("pilotMessages")]
     public async Task Each_switch_of_1_0_16_is_saved_off_through_the_route_and_leaves_the_others(string name)
     {
         await using var host = await Host.Start(new QuietSource());

@@ -155,7 +155,7 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
     /// else declares, stays and is told.
     /// </summary>
     private IReadOnlyList<string> LeftOfUnread() => Unread.Count == 0 ? []
-        : [.. Ending(Aircraft.ProfileShelf.FileEnd, Aircraft.SavedAirframesFile.FileEnd, Booking.AirlineAirportFile.FileEnd, SecretSlots.FileEnd).Where(ManifestCheck.MayBeAPluginsFile).Except(SettingsParts, StringComparer.OrdinalIgnoreCase)];
+        : [.. Ending(Aircraft.ProfileShelf.FileEnd, Aircraft.SavedAirframesFile.FileEnd, Booking.AirlineAirportFile.FileEnd, Booking.Lists.AirlineListsFile.FileEnd, SecretSlots.FileEnd).Where(ManifestCheck.MayBeAPluginsFile).Except(SettingsParts, StringComparer.OrdinalIgnoreCase)];
 
     public ResetDone Run(ResetKind kind)
     {

@@ -9,7 +9,8 @@ public interface IResetCopyPlace
 }
 
 /// <summary>Settings › General › Reset wayPoint: the confirm sheet's lists, the copy, and the restart into the first run.</summary>
-public sealed class ResetService(IDataReset reset, IResetCopyPlace place, Func<bool> flightOpen, Action restart, Action<string> log)
+/// <param name="waits">Why it waits for a flight; null: it need not.</param>
+public sealed class ResetService(IDataReset reset, IResetCopyPlace place, Func<string?> waits, Action restart, Action<string> log)
 {
     public const string EraseWord = "erase";
     public const string FlightOpenReason = "Reset is off during a flight. Finish it, or end it on Fly, under More.";
@@ -20,12 +21,17 @@ public sealed class ResetService(IDataReset reset, IResetCopyPlace place, Func<b
 
     private int _busy;
 
-    public View Now() => new(!flightOpen(), flightOpen() ? FlightOpenReason : null,
-        reset.Outline(ResetKind.Settings), reset.Outline(ResetKind.Everything), EraseWord);
+    public string Reason => waits() ?? FlightOpenReason;
+
+    public View Now()
+    {
+        var why = waits();
+        return new(why is null, why, reset.Outline(ResetKind.Settings), reset.Outline(ResetKind.Everything), EraseWord);
+    }
 
     public async Task<(Result Result, string? Copy)> ResetAsync(ResetKind kind, string? word, bool copy)
     {
-        if (flightOpen()) return (Result.FlightOpen, null);
+        if (waits() is not null) return (Result.FlightOpen, null);
         if (kind == ResetKind.Everything && !string.Equals(word?.Trim(), EraseWord, StringComparison.OrdinalIgnoreCase))
             return (Result.WordMissing, null);
         // One reset at a time: a second press while the copy is being picked does nothing.
@@ -46,7 +52,7 @@ public sealed class ResetService(IDataReset reset, IResetCopyPlace place, Func<b
                 log("Reset: a copy of the data folder was saved.");
             }
             // Checked again: a flight may have started while the copy was being made.
-            if (flightOpen()) return (Result.FlightOpen, null);
+            if (waits() is not null) return (Result.FlightOpen, null);
             reset.Ask(kind);
             log($"Reset: {kind} asked; wayPoint restarts into the first run.");
             restart();

@@ -131,7 +131,7 @@ internal sealed class LiveCore : IAsyncDisposable
         var planning = new PlanWindow(gated, byHand, job => own.Planning(job.On, job.Address), Note, airframes.Seen);
         var booking = new BookingWindow(gated, byHand, At, Note, clock.GetUtcNow, Told);
         var filing = new FilingWindow(gated, byHand, job => own.Filing(job.On, job.Address), Note, Told);
-        var lists = new AirlineListWindow(gated, byHand, At, Note, clock.GetUtcNow, Airlines) { Airports = airports };
+        var lists = new AirlineListWindow(gated, byHand, At, Note, clock.GetUtcNow, Airlines) { Airports = airports, File = new(folder, pilots.Airline!, Note) };
         var jumpseat = new JumpseatWindow(gated, byHand, At, Note, Airlines);
         var events = new AirlineEventsWindow(gated, byHand, At, Note, clock.GetUtcNow, Airlines, () => plugins.Find(pilots.Network!) is { } net && plugins.FactsOf(net) is { } facts ? facts.Names : []);
         var sites = BuiltIn.All.Select(p => p().Manifest.SignIn?.Site).OfType<string>().Distinct().ToList();
@@ -156,6 +156,7 @@ internal sealed class LiveCore : IAsyncDisposable
         var pin = new PinLock(world.Pc.Pins, clock, () => OpenAsks.Count(_hub.Latest), messages: () => OpenAsks.Messages(_hub.Latest));
         // Somebody has the page open, and it is locked or not.
         _worker.ScreenSeen = () => pin.AnyUnlocked;
+        _worker.Locked = () => !pin.AnyUnlocked;
         var copies = new StoreBackup(db, clock, _ => null, Note, rules: kept);
         _worker.Backups = _backups = new(new BackupService(copies, _worker, _hub, _setup, _ => { }, Note), () => _file?.StartedBeside);
         _updater = new(seat.Pc, null, new(version, 0), () => _hub.Latest.Flight is not null, clock, Note);

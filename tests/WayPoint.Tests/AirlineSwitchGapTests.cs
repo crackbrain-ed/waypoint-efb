@@ -19,10 +19,11 @@ public sealed class AirlineSwitchGapTests
         public PageRequest Request => request;
         public Action<PageEnd> Ended => ended;
         /// <summary>Nothing comes of the press.</summary>
-        public bool Silent;
+        public bool Silent, Down;
 
         public async Task<PageAnswer?> AskAsync(string command, bool acts, int? document = null)
         {
+            if (Down && Inner.Acts.Contains("pick")) return new(2, Inner.Address, null) { Down = true };
             var answer = await Inner.AskAsync(command, acts, document);
             if (!acts || Inner.Acts[^1] != "pick" || answer is null) return answer;
             if (!Silent)
@@ -103,7 +104,7 @@ public sealed class AirlineSwitchGapTests
         }
 
         /// <summary>The flights are read, then a switch to the other airline is made up to its end.</summary>
-        public async Task<Reading> Switched(AirlineSwitchAt at = AirlineSwitchAt.Done, Action? inTheGap = null)
+        public async Task<Reading> Switched(AirlineSwitchAt at = AirlineSwitchAt.Done, Action? inTheGap = null, bool down = false)
         {
             Assert.Null(Lists.Read(Site, again: false));
             await Look(8);
@@ -119,7 +120,7 @@ public sealed class AirlineSwitchGapTests
                 if (at != AirlineSwitchAt.BookingOpen) Pilot = "EXB0001";
             });
             var window = Window;
-            (window.Silent, window.Inner.Open) = (at == AirlineSwitchAt.NotConfirmed, at == AirlineSwitchAt.BookingOpen);
+            (window.Silent, window.Down, window.Inner.Open) = (at == AirlineSwitchAt.NotConfirmed && !down, down, at == AirlineSwitchAt.BookingOpen);
             for (var i = 0; i < 20 && Told.Count == 0; i++)
             {
                 await Look(1);
@@ -153,15 +154,17 @@ public sealed class AirlineSwitchGapTests
     [InlineData(AirlineSwitchAt.Done)]
     [InlineData(AirlineSwitchAt.Already)]
     [InlineData(AirlineSwitchAt.NotConfirmed)]
-    public async Task From_a_switch_to_the_reading_after_it_the_window_is_busy_all_the_time(AirlineSwitchAt at)
+    [InlineData(AirlineSwitchAt.NotConfirmed, true)]
+    public async Task From_a_switch_to_the_reading_after_it_the_window_is_busy_all_the_time(AirlineSwitchAt at, bool down = false)
     {
-        var r = await new Reading().Switched(at);
+        var r = await new Reading().Switched(at, down: down);
         Assert.Equal((true, true), (r.BusyWhenTold, r.BusyInTheGap));
         // The switch's window was the last one then; now the reading's is open.
         Assert.Equal((2, 3, true), (r.OpenedInTheGap, r.Opened.Count, r.Lists.Busy));
         await r.Look(8);
         Assert.Equal((ListsAt.Ready, false, "Sample Air", at), (r.Lists.View.At, r.Lists.Busy, r.Lists.View.Airline.Name, r.Lists.View.Airline.Switch!.At));
         Assert.Equal([at], r.Told);
+        Assert.Equal(at == AirlineSwitchAt.Already ? 0 : 1, r.Opened.Sum(p => p.Inner.Acts.Count(a => a == "pick")));
         await r.ReadsAgain();
     }
 

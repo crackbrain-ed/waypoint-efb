@@ -1,5 +1,5 @@
 // Where the notifications appear, and which there are. Each is on until the pilot switches it off: one the core does not name yet is on too.
-import { READ_AGAIN, UNREAD_STATE } from '../phrases.ts';
+import { CHECK_AGAIN, UNREAD_STATE } from '../phrases.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { flightNotes, noteFoot, noteSettings } from '../tips.ts';
 import { say } from '../wire/names.ts';
@@ -19,6 +19,7 @@ const inFlight: Partial<Record<Kind, [label: string, note: string]>> = {
   atcAhead: ['ATC ahead', 'About 10 minutes before a sector with ATC online, and when you leave one.'],
   atcOnline: ['ATC online or offline', 'At your airports and on the rest of your route.'],
   atcMessages: ['ATC messages me', 'A controller writes to you, names your callsign or sends a SELCAL.'],
+  pilotMessages: ['A pilot messages me', 'Another pilot sends you a private message.'],
   away: ["While I'm away", 'After Step away: before top of descent and before ATC.'],
   landing: ['Your landing', 'The landing rate and G, once you taxi in.'],
   topOfDescent: ['Top of descent', "5 minutes before it, by your plan and your speed."],
@@ -26,7 +27,7 @@ const inFlight: Partial<Record<Kind, [label: string, note: string]>> = {
   standReady: ['Ready at the stand', 'Boarding and fuelling are done.'],
 };
 /** The one whose key has a product's name in it: it is the kind that has no words above. */
-const lost: [label: string, note: string] = ['Connection to {network} lost', 'The connection ended during a flight and wayPoint did not end it.'];
+const lost: [label: string, note: string] = ['You are off {network}', 'The connection ended during a flight and wayPoint did not end it.'];
 
 const row = (view: SetupView, which: Kind, [label, note]: [string, string]): SettingRow => switchRow({
   key: `notify-${which}`, label: say(label), note: say(note), on: setup.notifications(view)?.[which] ?? true, press: 'set.notify', args: { which },
@@ -63,7 +64,7 @@ function whereRow(s: Snapshot, view: SetupView, where: Where, { sim, why }: Plac
   const now = sim && notify.sim(sim), said = why !== null ? SIM.cantTell : now ? SIM[now] : undefined;
   return {
     ...WHERE, wide: true, note: said && why === null && sim && notify.windowsOff(sim) ? `${said.replace(/\.$/, '')}. ${WINDOWS_OFF}` : said,
-    ...(why !== null ? { links: [{ press: 'set.notify.read', args: {}, text: READ_AGAIN, name: `Read again: ${WHERE.label}` }] } : now === 'add' ? { links: [{ press: 'set.tablet.add', args: {}, text: 'Add to the tablet' }] } : {}),
+    ...(why !== null ? { links: [{ press: 'set.notify.read', args: {}, text: CHECK_AGAIN, name: `Check again: ${WHERE.label}` }] } : now === 'add' ? { links: [{ press: 'set.tablet.add', args: {}, text: 'Add to the tablet' }] } : {}),
     ...(unread ? { state: UNREAD_STATE } : { control: {
       kind: 'box', press: 'set.notify.where', args: {}, value, hint: 'Choose', explain: 'Automatic: in MSFS while MSFS is in front, else in Windows. Windows also shows what MSFS can\'t.',
       options: PLACES.map(([id, text]) => ({ id, text })), close: 'Close', none: 'Nothing matches.',

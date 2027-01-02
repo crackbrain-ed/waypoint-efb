@@ -12,7 +12,7 @@ namespace WayPoint.Tests;
 /// <summary>Updates through fakes: nothing reaches GitHub, nothing is installed.</summary>
 public sealed class UpdaterTests
 {
-    private sealed class FakeSource : IUpdateSource
+    internal sealed class FakeSource : IUpdateSource
     {
         public bool Installed { get; init; } = true;
         public string? Newer = "1.0.7";
@@ -49,10 +49,10 @@ public sealed class UpdaterTests
         public bool Flight;
         public int Exits;
 
-        public Rig(bool installed = true)
+        public Rig(bool installed = true, ProgramBuild? own = null)
         {
             Source = new() { Installed = installed };
-            Updater = new(Source, Latest, Own, () => Flight, Clock, Log.Add);
+            Updater = new(Source, Latest, own ?? Own, () => Flight, Clock, Log.Add);
         }
 
         public async Task<UpdateView> Look(ProgramBuild? published, bool asked = false)
@@ -86,17 +86,65 @@ public sealed class UpdaterTests
     }
 
     [Fact]
-    public async Task The_same_version_built_again_goes_by_the_download_page_and_never_by_the_updater()
+    public async Task The_same_version_built_again_goes_in_by_the_press_and_from_a_zip_by_the_download_page()
     {
         await using var rig = new Rig();
         var view = await rig.Look(Build("1.0.6", 3));
-        Assert.Equal((UpdateState.Newer, "1.0.6", 3, true, false, true), (view.State, view.Version, view.Build, view.NewBuild, view.InApp, view.Prompt));
-        Assert.Equal(Updater.Result.NothingReady, rig.Install());
-        Assert.Equal((0, 0), (rig.Source.Finds, rig.Exits));
-        // A zip or a dev build is told too, and gets a newer version from the same page.
+        Assert.Equal((UpdateState.Newer, "1.0.6", 3, true, true, true), (view.State, view.Version, view.Build, view.NewBuild, view.InApp, view.Prompt));
+        Assert.Equal(Updater.Result.Started, rig.Install());
+        await Until(() => rig.Exits == 1);
+        Assert.Equal((1, 1), (rig.Source.Downloads, rig.Source.Applied));
+        // A zip or a dev build is told too, and gets a newer build or version from the page.
         await using var zip = new Rig(installed: false);
-        view = await zip.Look(Build("1.0.7", 1));
-        Assert.Equal((UpdateState.Newer, false, false), (view.State, view.NewBuild, view.InApp));
+        foreach (var published in new[] { Build("1.0.6", 3), Build("1.0.7", 1) })
+        {
+            view = await zip.Look(published);
+            Assert.Equal((UpdateState.Newer, published.Number == Own.Number, false), (view.State, view.NewBuild, view.InApp));
+            Assert.Equal(Updater.Result.NothingReady, zip.Install());
+        }
+        Assert.Equal((0, 0), (zip.Source.Finds, zip.Exits));
+    }
+
+    [Theory]
+    [InlineData("""{"version":"1.0.2203"}""", UpdateState.Latest, null, null, false)]
+    [InlineData("""{"version":"1.0.22","build":2}""", UpdateState.Ahead, null, null, false)]
+    [InlineData("""{"version":"1.0.2204"}""", UpdateState.Newer, "1.0.22", 4, true)]
+    [InlineData("""{"version":"1.0.23","build":1}""", UpdateState.Newer, "1.0.23", 1, false)]
+    public async Task A_package_number_is_read_as_the_version_and_the_build_it_stands_for(string published, UpdateState state, string? version, int? build, bool newBuild)
+    {
+        await using var rig = new Rig(own: Build("1.0.22", 3));
+        var view = await rig.Look(LatestFile.Parse(System.Text.Encoding.UTF8.GetBytes(published)));
+        var newer = state == UpdateState.Newer;
+        Assert.Equal((state, version, build, newBuild, newer, newer), (view.State, view.Version, view.Build, view.NewBuild, view.InApp, view.Prompt));
+    }
+
+    /// <summary>The package is looked for at the press, and may be another than the one that was read before.</summary>
+    [Theory]
+    [InlineData("1.0.2204", "1.0.22", 4, true)]
+    [InlineData("1.0.2205", "1.0.22", 5, true)]
+    [InlineData("1.0.2301", "1.0.23", 1, false)]
+    [InlineData("1.1.1", "1.1.0", 1, false)]
+    [InlineData("1.1.2", "1.1.0", 2, false)]
+    [InlineData("1.0.2300", "1.0.22", 4, true)]
+    [InlineData("1.0.2205-beta", "1.0.22", 4, true)]
+    public async Task What_is_named_is_what_is_put_in_and_never_by_the_package_number(string package, string version, int build, bool newBuild)
+    {
+        await using var rig = new Rig(own: Build("1.0.22", 3));
+        var told = new List<UpdateView>();
+        await rig.Look(Build("1.0.22", 4));
+        (rig.Source.Newer, rig.Source.Held) = (package, new());
+        rig.Install();
+        await Until(() => rig.Source.Downloads == 1);
+        told.Add(rig.Updater.View);
+        rig.Updater.Changed += told.Add;
+        // A flight is opened meanwhile, so the view of the fetched one is told too.
+        rig.Flight = true;
+        rig.Source.Held.SetResult();
+        await Until(() => rig.Updater.View.State == UpdateState.Ready);
+        Assert.Equal([UpdateState.Installing, UpdateState.Ready], told.Select(v => v.State));
+        Assert.All(told, v => Assert.Equal((version, build, newBuild), (v.Version, v.Build, v.NewBuild)));
+        Assert.Contains($"Updates: fetching version {version} build {build}.", rig.Log);
+        if (package != version) Assert.DoesNotContain(rig.Log, l => l.Contains(package));
     }
 
     [Fact]
@@ -298,6 +346,14 @@ public sealed class UpdaterTests
         Assert.Equal("wayPoint 1.0.6 build 3 is out", Assert.Single(ToastRules.Wanted(Empty() with { Update = new(UpdateState.Newer, "1.0.6", 3, NewBuild: true, Prompt: true) })).Title);
         Assert.Empty(ToastRules.Wanted(Empty() with { Update = Out with { Prompt = false } }));
         Assert.Empty(ToastRules.Wanted(Empty() with { Update = new(UpdateState.Latest) }));
+        // A flight is open until it is put away, and then until its end has run.
+        var flown = Read("on-stand.json");
+        Assert.False(flown.Flight!.Closed);
+        Snapshot At(bool closed, bool finishing) => flown with { Update = Out, Finishing = finishing, Flight = flown.Flight with { Closed = closed, AllOver = false } };
+        Assert.Equal([true, true, false], new[] { At(false, false), At(true, true), At(true, false) }.Select(s => s.FlightOpen));
+        Assert.Equal([false, false, true], new[] { At(false, false), At(true, true), At(true, false) }.Select(s => ToastRules.Wanted(s).Any(t => t.Kind == ToastKind.Update)));
+
+        Assert.Equal([false, true], new[] { false, true }.Select(f => (At(false, f) with { Flight = flown.Flight with { AllOver = true } }).FlightOpen));
 
         var rules = new ToastRules();
         Assert.Empty(rules.Look(Empty(), new(), false));
@@ -329,7 +385,7 @@ public sealed class UpdaterTests
         var page = File.ReadAllText(Path.Combine(root.FullName, "src", "web", "src", "version.ts"));
         Assert.Equal(props, Regex.Match(page, "VERSION = '([^']+)'").Groups[1].Value);
         Assert.Equal(build, Regex.Match(page, "BUILD = ([0-9]+);").Groups[1].Value);
-        Assert.InRange(int.Parse(build), 1, 9999);
+        Assert.InRange(int.Parse(build), 1, 99);
         // The program file tells two builds of one version apart; the other parts keep the plain version.
         static string? FileVersion(string name) => FileVersionInfo.GetVersionInfo(Path.Combine(AppContext.BaseDirectory, name)).FileVersion;
         Assert.Equal($"{props}.{build}", FileVersion("WayPoint.App.exe"));
@@ -341,6 +397,38 @@ public sealed class UpdaterTests
 
     private static Snapshot Read(string name) => System.Text.Json.JsonSerializer.Deserialize<Snapshot>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "snapshots", name)), Snapshot.Json)!;
+
+    /// <summary>What waits for the end of a flight asks whether one is open; a flight that is put away is still there.</summary>
+    [Fact]
+    public void Nothing_waits_only_because_a_flight_is_there()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!Directory.Exists(Path.Combine(root, "src", "WayPoint.App"))) root = Path.GetDirectoryName(root)!;
+        Assert.Contains("hub.Latest.WaitsFor(ResetService.FlightOpenReason)", File.ReadAllText(Path.Combine(root, "src", "WayPoint.App", "Program.cs")));
+        foreach (var file in new[] { "Program.cs", "AppUpdatesService.cs", "SnapshotHub.cs" })
+        {
+            var text = File.ReadAllText(Path.Combine(root, "src", "WayPoint.App", file));
+            Assert.Contains(".FlightOpen", text);
+            Assert.DoesNotMatch(@"(Latest|snapshot)\.Flight\b", text);
+        }
+    }
+
+    [Fact]
+    public void Why_it_waits_is_said_as_the_end_stands()
+    {
+        const string There = "Press Done on Fly first.", InFlight = "In flight.";
+        var read = Read("on-stand.json");
+        var flown = read with { Flight = read.Flight! with { AllOver = false } };
+        Snapshot With(FlightView flight) => flown with { Flight = flight };
+        Assert.Equal((InFlight, There, null), (Read("vatsim-cruise.json").WaitsFor(InFlight), flown.WaitsFor(InFlight), Empty().WaitsFor(InFlight)));
+        var (away, open) = (With(flown.Flight! with { Closed = true }), flown.Flight!);
+        Assert.Equal((null, "wayPoint is still finishing your flight. Try again when it has."), (away.WaitsFor(InFlight), (away with { Finishing = true }).WaitsFor(InFlight)));
+        // A question of the end, a report after a restart and the warning of the disconnect stand in place of "Done".
+        var asks = Read("vatsim-disconnect.json") with { ParkedDisconnect = new("x", "vPilot", "XAMPLE1") { At = DateTimeOffset.UnixEpoch } };
+        foreach (var other in new[] { With(open with { EndQuestion = (EndQuestionView)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(EndQuestionView)) }),
+            With(open with { Report = new ReportView(false, false, AfterRestart: true, null!) }), asks })
+            Assert.Equal(InFlight, other.WaitsFor(InFlight));
+    }
 
     /// <summary>The Start page with no flight open.</summary>
     private static Snapshot Empty() => Read("sim-off.json");

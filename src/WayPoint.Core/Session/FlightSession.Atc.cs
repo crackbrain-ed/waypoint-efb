@@ -18,11 +18,13 @@ namespace WayPoint.Core.Session;
 public sealed partial class FlightSession
 {
     private readonly AtcMessages _messages = new();
+    private readonly PilotMessages _pilots = new();
     private OffNetwork _off = new();
     private string? _offAlert;
 
     /// <summary>What the last feed with the pilot under the flight's callsign showed, and the type the client connected with.</summary>
-    private (AwayPlan? Plan, string? Squawk, bool Differed)? _lastOnline;
+    /// <remarks>Bare: the first of the lists in a row without a plan. Gone: a later one had none either.</remarks>
+    private (AwayPlan? Plan, string? Squawk, bool Differed, DateTimeOffset? Bare, bool Gone)? _lastOnline;
     private string? _lastType;
     private OwnLogon _logon = new();
     /// <summary>The flight taken up from the file or resumed, until its connection was looked at once.</summary>
@@ -37,6 +39,7 @@ public sealed partial class FlightSession
         Alerts.Clear();
         ForgetAltimeter();
         _messages.Clear();
+        _pilots.Clear();
         (_off, _offAlert, _lastOnline, _lastType, _logon) = (new(), null, null, null, new());
         (_atc, _atcWatch, _atcLookedAt, _descentWatch) = (null, null, null, null);
         (_arrivalWatch, _atisStations, _standWatch) = (null, [], null);
@@ -65,7 +68,7 @@ public sealed partial class FlightSession
         var sample = LoadedSample(now);
         var times = FlightFigures.Times(flight.Stages);
         var ahead = new AtcAhead(network.Atc, PlanFlown,
-            sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null, network.Areas, AirportAt, sample?.SimRate, GoesDown);
+            sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null, network.Areas, AirportAt, sample?.SimRate, _figures?.TakeOffKt);
         // Without places the ATC ahead can't be told: the line says so, or is not there when the network never gives them.
         (_atc, _atcAt) = (network.Places == PlacesTold.Known ? ahead.View : null, now);
         if (network.Places == PlacesTold.CantTell) return;
@@ -106,6 +109,12 @@ public sealed partial class FlightSession
     /// <summary>False when there is no flight on the network to show it on, or no controller sent it. A SELCAL has no kind of sender.</summary>
     public bool MessageArrived(AtcSaid said, DateTimeOffset now)
     {
+        if (said.Kind == MessageKind.Pilot)
+        {
+            if (FlownOnNetwork is null || !TellsPilots || !_pilots.Add(said, now)) return false;
+            TellPilots(now);
+            return true;
+        }
         if (FlownOnNetwork is null || (said.Kind != MessageKind.Selcal && !OnNetwork.Calls(said.From))) return false;
         var message = _messages.Add(said, now);
         var (title, body) = AtcMessages.Told(message);
@@ -114,12 +123,34 @@ public sealed partial class FlightSession
         return true;
     }
 
+    /// <summary>A PIN is set and no screen is unlocked.</summary>
+    public Func<bool> Locked { get; set; } = () => false;
+
+    private bool TellsPilots => (Settings.Notifications ?? new()).PilotMessages;
+
+    /// <summary>In a critical phase and an emergency none is raised: it stays among those that wait, and is told after it.</summary>
+    private void TellPilots(DateTimeOffset now)
+    {
+        if (!TellsPilots)
+        {
+            _pilots.Clear();
+            Alerts.DropAll(ToastKind.PilotMessage);
+            return;
+        }
+        var locked = Locked();
+        foreach (var id in _pilots.Prune(now, locked)) Alerts.Drop(id);
+        if (RaisesNothing(now) || _pilots.Next(now, locked) is not { } next) return;
+        if (next.Before is { } before) Alerts.Drop(before);
+        Alerts.Raise(new(next.Id, ToastKind.PilotMessage, next.Title, next.Body, next.At));
+    }
+
     /// <summary>"Clear", on every device.</summary>
     public CommandResult ClearMessages(string id)
     {
         if (_flight?.Id != id) return CommandResult.NoFlight;
         _messages.Clear();
         Alerts.DropAll(ToastKind.AtcMessage);
+        Alerts.DropAll(ToastKind.PilotMessage);
         return CommandResult.Ok;
     }
 
@@ -134,6 +165,7 @@ public sealed partial class FlightSession
     private void FollowAtc(ClientState link, DateTimeOffset now)
     {
         PruneMessages(now);
+        TellPilots(now);
         if (FlownOnNetwork is not { } flight) (_off, _logon) = (new(), new());
         else
         {
@@ -168,7 +200,8 @@ public sealed partial class FlightSession
         var ours = online && Plan?.Picked is { Callsign: { } callsign } && callsign.Equals(Network!.NetworkCallsign, StringComparison.OrdinalIgnoreCase);
         if (ours)
         {
-            _lastOnline = (AwayPlan.Of(Network!.OwnPlan), Network.AssignedSquawk, Differs(Network.OwnPlan));
+            var bare = Network!.OwnPlan is null ? _lastOnline?.Bare ?? readAt : (DateTimeOffset?)null;
+            _lastOnline = (AwayPlan.Of(Network.OwnPlan), Network.AssignedSquawk, Differs(Network.OwnPlan), bare, readAt > bare);
             _logon.Read(Network.OwnSince, readAt);
         }
         if (OffNetwork.Knows(_link)) return;
