@@ -210,7 +210,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -683,7 +682,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -1156,7 +1154,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -1635,7 +1632,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -2072,7 +2068,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -2540,7 +2535,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -3052,7 +3046,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -3566,24 +3559,21 @@
      },
      "search": "Your own time, UTC",
      "free": "time",
-     "notes": "pre.dep.options",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "find": "1030",
-       "note": "in 40 min"
+       "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "find": "1000",
-       "note": "in 10 min"
+       "find": "1000"
       }
-     ],
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -4084,7 +4074,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -5137,7 +5126,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -5873,7 +5861,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -6342,7 +6329,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -9131,7 +9117,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -9630,7 +9615,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -11113,24 +11097,21 @@
      },
      "search": "Your own time, UTC",
      "free": "time",
-     "notes": "pre.dep.options",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "find": "1030",
-       "note": "in 40 min"
+       "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "find": "1000",
-       "note": "in 10 min"
+       "find": "1000"
       }
-     ],
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -11605,7 +11586,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -12008,7 +11988,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -12411,7 +12390,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -12813,7 +12791,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -13206,7 +13183,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -13591,7 +13567,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -13996,7 +13971,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -14386,7 +14360,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -14699,7 +14672,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -15073,7 +15045,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -15552,7 +15523,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -15988,7 +15958,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -16399,7 +16368,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -16787,7 +16755,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -17274,7 +17241,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -17725,7 +17691,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -18224,7 +18189,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -18722,7 +18686,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -19163,7 +19126,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -19614,7 +19576,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -20072,7 +20033,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -20523,24 +20483,21 @@
      },
      "search": "Your own time, UTC",
      "free": "time",
-     "notes": "pre.dep.options",
+     "short": true,
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "find": "1030",
-       "note": "in 40 min"
+       "find": "1030"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "find": "1000",
-       "note": "in 10 min"
+       "find": "1000"
       }
-     ],
-     "explain": "When you leave the stand, in UTC."
+     ]
     },
     {
      "id": "call",
@@ -21854,7 +21811,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -22403,7 +22359,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -23228,7 +23183,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -23689,7 +23643,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -24156,7 +24109,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -24663,7 +24615,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -25166,7 +25117,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",
@@ -25669,7 +25619,6 @@
       "id": "soonest",
       "text": "10:00",
       "unit": "Z",
-      "second": "in about 10 min",
       "keep": true
      },
      "search": "Your own time, UTC",

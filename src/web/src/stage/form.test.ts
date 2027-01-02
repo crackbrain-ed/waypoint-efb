@@ -88,7 +88,7 @@ test('while the airline is being switched its sentence is a wait beside the ring
   const said = (at: string) => formOf({
     s: told(), lost: false, name: null, asked: null, typed: '', unknown: null, place: () => ({ line: null, town: null, find: '' }), far: () => null, jumpseat: { opened: false, to: '' }, act: {},
     fly: {
-      ...(fly as object), accounts: { airline: true, planner: true, inBrowser: false, generates: false }, lists: { view: null }, waits: {}, profiles: { view: null }, fields: {}, served: new Set(), badgesOf: () => [], simElsewhere: () => null,
+      ...(fly as object), accounts: { airline: true, planner: true, inBrowser: false, generates: false }, lists: { view: null }, waits: {}, profiles: { view: null }, fields: {}, typed: { departure: null }, served: new Set(), badgesOf: () => [], simElsewhere: () => null,
       from: 'XEXA', to: 'XEXB', departureAt: '', registration: '', identity: { name: 'Example Air', from: 'select', choices: 2, list, switch: { at, name: 'Sample Wings' } },
     },
   } as unknown as FormTold).sentence;

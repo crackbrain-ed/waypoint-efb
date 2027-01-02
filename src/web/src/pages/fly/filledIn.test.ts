@@ -35,7 +35,7 @@ const more = (b: Open) => b.asked().filter((u) => !['/api/sessions/check', '/api
 
 test('the way back stands there with its flight and the same aircraft, nothing is sent for it, and Dispatch sends what is shown', async () => {
   const b = await openBefore(back());
-  assert.deepEqual([...shown(b), b.value('fly.pick.time')], ['XAMPLE1', 'XX-AAA', '10:00Z in about 10 min']);
+  assert.deepEqual([...shown(b), b.value('fly.pick.time')], ['XAMPLE1', 'XX-AAA', '10:00Z']);
   assert.deepEqual(more(b), []);
   await press(b);
   assert.deepEqual(b.starts(), [{ scenario: 'vamsysVatsim', from: 'XEXA', to: 'XEXB', asks: true, registration: 'XX-AAA', row: { callsign: 'XAMPLE1', departs: '10:03' }, soon: true }]);
