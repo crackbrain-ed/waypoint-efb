@@ -36,10 +36,10 @@ test('a question with three buttons or more has them under its words in a narrow
   assert.match(styles('__ask')['grid-template-columns'], /^minmax\(calc\(var\(--wl-size-hit\) \* 7\), 1fr\) auto$/);
 });
 
-test('the press of a row stands right after its words, and under them in a narrow window', () => {
+test('the press of a row stands right after its words, on a tablet too', () => {
   const { place } = draw(h(AppShell, { ...frame, stage: { line: 'line', asks: [{ key: 'counts', name: 'counts', sentence: 'words', presses: [h('button', { key: 'x' }, 'x')] }, { key: 'none', name: 'none', sentence: 'words', presses: [] }] } }));
   assert.deepEqual([...place.querySelectorAll('.wl-app-shell__ask')].map((e) => e.querySelectorAll('.wl-app-shell__presses button').length), [1, 0]);
-  assert.equal(styles('__ask[data-one="true"]', 'not (max-width: 900px)')['grid-template-columns'], 'auto minmax(min-content, 1fr)');
+  assert.equal(styles('__ask[data-one="true"]', 'not (max-width: 700px)')['grid-template-columns'], 'auto minmax(min-content, 1fr)');
   // The first row stands where a page with one sentence has it.
   assert.equal(styles('__ask:first-child')['padding-top'], '0');
   assert.deepEqual([...place.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].map((e) => e.dataset.one), ['true', undefined]);

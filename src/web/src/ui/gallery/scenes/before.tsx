@@ -151,8 +151,8 @@ export function check(): string[] {
   const [field, side] = ['.wl-where-to__route', '.wl-app-shell__side'].map((s) => document.querySelector(s)?.getBoundingClientRect());
   if (field && side && field.right > side.left && field.bottom > side.top && field.top < side.bottom) wrong.push('a press lies over the field for where to');
   const [stage, below, word] = ['.wl-app-shell__stage', '.wl-app-shell__below', '.wl-lead-value__word, .wl-lead-value__figure'].map((s) => document.querySelector(s)), starts = below ? below.getBoundingClientRect().top + stage!.scrollTop - stage!.getBoundingClientRect().top : stage!.clientHeight;
-  // Without flights under it a page in a window of a PC or a tablet has nothing to scroll to.
-  if (!below && innerWidth >= 1000 && innerHeight >= 760 && stage!.scrollHeight > stage!.clientHeight) wrong.push(`the page scrolls by ${stage!.scrollHeight - stage!.clientHeight} px with nothing under it`);
+  // Without flights under it a page in a window of a PC or a tablet has nothing to scroll to. A sentence over the form with its presses takes its own room.
+  if (!below && !document.querySelector('.wl-step-note__under') && innerWidth >= 1000 && innerHeight >= 760 && stage!.scrollHeight > stage!.clientHeight) wrong.push(`the page scrolls by ${stage!.scrollHeight - stage!.clientHeight} px with nothing under it`);
   if (starts < stage!.clientHeight - 0.5 || (!phone && starts > stage!.clientHeight + 0.5)) wrong.push(`the last flights begin at ${starts}, and the first screen ends at ${stage!.clientHeight}`);
   if (word && word.scrollWidth > word.clientWidth + 1) wrong.push('the route is cut');
   const room = document.querySelector('.wl-line')?.getBoundingClientRect();

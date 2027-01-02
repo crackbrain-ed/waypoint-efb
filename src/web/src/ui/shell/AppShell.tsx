@@ -18,6 +18,8 @@ export interface Stage {
   next?: ReactNode;
   /** The buttons. */
   actions?: ReactNode;
+  /** The sentence is a question with a row of answers under it. */
+  answers?: boolean;
   /** The form before a flight: its boxes, and what stands under them. Both stand in one grid, so that a note can begin under its box. */
   boxes?: ReactNode;
   set?: ReactNode;
@@ -66,7 +68,7 @@ export type AppShellProps = {
 /** Three buttons leave the words beside them no room in a narrow window: there they stand under them. */
 const many = (presses: ReactNode[]) => Children.toArray(presses).filter((p) => !(isValidElement<{ kind?: string }>(p) && p.props.kind === 'link')).length > 2;
 
-function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, moment, flying, network, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
+function Bands({ title, stage: { values, sentence, asks = [], answers, atc, next, actions, boxes, set, line, moment, flying, network, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures), phone = usePhone(), short = useShort();
   // A phone has no height for it beside small steps, nor beside more than one press.
   const fly = flying && !short && !(phone && (tight || Children.count(actions) > 1 || (actions && !atc && !network))), call = atc || (fly && network);
@@ -77,7 +79,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
     </div>
   );
   return (
-    <main className="wl-app-shell__stage" data-before={before || undefined} data-long={long || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
+    <main className="wl-app-shell__stage" data-before={before || undefined} data-long={long || undefined} data-answers={answers || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
       <div className="wl-app-shell__top">
         {title}

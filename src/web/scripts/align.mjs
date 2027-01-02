@@ -35,8 +35,8 @@ async function moving(page, address, views, sizes, errors, css = '') {
       const { at, down } = await page.evaluate(placesNow);
       if (down > 0) moves.push([`in flight the page scrolls by ${down} px`, `${view} ${width}x${height}`]);
       for (const [name, place] of Object.entries(at)) {
-        // The answers have a row of their own under the question: what is below makes room for it.
-        if (scene === 'going' && name !== 'the sentence') continue;
+        // The answers have a row of their own under the question: the line and the frequency make room for it, on a phone the press too.
+        if (scene === 'going' && name !== 'the sentence' && (name !== 'the press' || width <= 700)) continue;
         const key = `${name} ${width}x${height}`, held = first.get(key) ?? first.set(key, { place, view }).get(key);
         if (held.place !== place) moves.push([`${name} moves in flight`, `${view} ${width}x${height}: ${place}, in ${held.view} ${held.place}`]);
       }
