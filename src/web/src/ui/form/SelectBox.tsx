@@ -26,6 +26,8 @@ export interface SelectOption extends Sign {
   group?: string;
   /** Other words it is found by, which are not drawn: a name in its true spelling. */
   find?: string;
+  /** Its text typed in full is an answer of its own, and not this row. */
+  byPress?: true;
 }
 
 export interface SelectBoxProps extends Sign {
@@ -70,6 +72,8 @@ export interface SelectBoxProps extends Sign {
   /** The list opens or closes. */
   onOpen?: (open: boolean) => void;
   disabled?: boolean;
+  /** One line a row, in a narrow list. */
+  short?: boolean;
   /** `sheet`: from the lower edge at every width. */
   place?: 'auto' | 'sheet';
 }
@@ -113,11 +117,11 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
   const near = answered || (found.of !== '' && typed.startsWith(found.of));
   const all = !typed ? options : asks ? (near && found.rows) || [] : options.filter((o) => fits(o, typed));
   // The choice itself, when it is not among the rows.
-  const now = !typed && !p.loading && !p.failed && value && !options.slice(0, MOST).some((o) => o.id === value.id) ? { id: 'now', text: value.text, second: value.second } : undefined;
+  const now = !typed && !p.loading && !p.failed && value && !options.slice(0, MOST).some((o) => o.id === value.id) ? { id: 'now', text: value.text, second: p.short ? undefined : value.second } : undefined;
   const rows = all.slice(0, MOST), waits = p.loading || (!answered && !rows.length);
   const open = all.filter((o) => o.disabled === undefined);
   // What Enter takes: what is written in full, else the first row; never a row of an older text, and nothing before a letter is typed.
-  const whole = typed && answered ? open.find((o) => plain(o.text) === typed || plain(o.id) === typed) : undefined;
+  const whole = typed && answered ? open.find((o) => !o.byPress && (plain(o.text) === typed || plain(o.id) === typed)) : undefined;
   const aim = whole ?? (typed && answered && !free ? open[0] : undefined);
 
   useEffect(() => {
@@ -204,8 +208,8 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
   const say = p.failed?.text ?? (missed ? search!.failed : undefined);
   const none = !say && !waits && !rows.length && !now ? (typed ? words.none : p.empty ?? words.none) : undefined;
   return (
-    <Popover anchor={box} open onClose={onClose} title={p.label} close={words.close} list sheet={p.place === 'sheet'} first={first}>
-      <div className="wl-select-box__panel" onKeyDown={keys}>
+    <Popover anchor={box} open onClose={onClose} title={p.label} close={words.close} narrow={p.short} list sheet={p.place === 'sheet'} first={first}>
+      <div className={`wl-select-box__panel${p.short ? ' wl-select-box__panel--short' : ''}`} onKeyDown={keys}>
         {p.explain && <p className="wl-select-box__explain" id={`${id}explain`}>{p.explain}</p>}
         {search && (
           <div className="wl-select-box__search">
