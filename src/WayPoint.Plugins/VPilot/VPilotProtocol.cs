@@ -42,7 +42,7 @@ namespace WayPoint.Plugins.VPilot
     /// <summary>
     /// UTF-8 lines of at most 200 characters, a message's of at most <see cref="LongestMessage"/>. Anything else is malformed.
     /// vPilot loads its plugins only as it starts, so wayPoint must go on speaking with a plugin of version 1: its lines never
-    /// change, and the plugin sends the new ones only after "listen 2", and another pilot's only after "listen 3".
+    /// change, and the plugin sends the new ones only after "listen 2".
     /// </summary>
     public static class VPilotProtocol
     {

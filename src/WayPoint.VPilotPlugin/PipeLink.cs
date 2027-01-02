@@ -56,7 +56,6 @@ namespace WayPoint.VPilotPlugin
         /// A message line, for the wayPoint attached now and only if it asked. Written by a thread of its own: vPilot's never
         /// waits for a wayPoint that does not read. Where too many wait, the oldest goes.
         /// </summary>
-        /// <param name="from">The listen that asks for such a line.</param>
         public void Say(string? line, int from = 2)
         {
             if (line == null || _listens < from) return;

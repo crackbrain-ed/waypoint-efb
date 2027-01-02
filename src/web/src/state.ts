@@ -709,7 +709,7 @@ export interface SetupView extends SetupBrief {
     /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean;
     /** Absent from a core before 1.0.14: on. */ wrongAltimeter?: boolean; /** Windows' sound with them. Absent from a core before 1.0.15: on. */ sound?: boolean;
     /** Absent from a core before 1.0.16: on. */ landing?: boolean; topOfDescent?: boolean; arrivalChanged?: boolean; standReady?: boolean;
-    /** Absent from an older core: on. */ pilotMessages?: boolean;
+    pilotMessages?: boolean; /** Absent from an older core: on. */
     /** Where they appear. Absent from a core before 1.0.16: 'automatic'. */ where?: NotifyWhere };
   /** Which settings these are: every setup post sends it back. */
   version: string;

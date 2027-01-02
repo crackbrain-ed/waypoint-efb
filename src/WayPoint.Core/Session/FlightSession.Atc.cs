@@ -11,7 +11,7 @@ using WayPoint.Core.Plugins.Contracts;
 namespace WayPoint.Core.Session;
 
 /// <summary>
-/// What controllers and other pilots send the pilot, the ATC online on the route, and a connection to the network that ended without wayPoint's
+/// What controllers send the pilot, the ATC online on the route, and a connection to the network that ended without wayPoint's
 /// doing. In memory only, but for the record of that end, a time away nobody asked for (FlightSession.Away.cs), and the ATC along
 /// the way (FlightSession.AtcAlong.cs).
 /// </summary>

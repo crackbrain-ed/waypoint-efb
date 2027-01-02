@@ -4,10 +4,8 @@ using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.NetworkClient;
 
-/// <summary>
-/// What other pilots wrote and was not told yet, the newest text of each, and how often one may be told: a chat or a flood must
-/// not fill the sim. In memory only, and gone with the flight.
-/// </summary>
+/// <summary>What other pilots wrote and was not told yet, the newest text of each, and how often one may be told: a flood must not
+/// fill the sim. In memory only, and gone with the flight.</summary>
 public sealed class PilotMessages
 {
     /// <summary>Told in <see cref="AtcMessages.KeptFor"/>, of all pilots; as many wait, and beyond them the oldest goes.</summary>

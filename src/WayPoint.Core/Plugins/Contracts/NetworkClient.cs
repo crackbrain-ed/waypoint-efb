@@ -23,8 +23,8 @@ public enum MessageKind
     Pilot,
 }
 
-/// <summary>What a station or another pilot sent the pilot. In memory only: its sender and text are in no log, file or exception.</summary>
-/// <param name="From">The sender's name as it came. What kind of station it is, the flying network knows.</param>
+/// <summary>What a station sent the pilot. In memory only: its sender and text are in no log, file or exception.</summary>
+/// <param name="From">The station's name as it came. What kind of station it is, the flying network knows.</param>
 /// <param name="Frequency">The part behind the 1, in kilohertz: 20805 for 120.805.</param>
 /// <param name="Text">Null for a SELCAL.</param>
 public sealed record AtcSaid(MessageKind Kind, string From, int? Frequency = null, string? Text = null)
