@@ -41,6 +41,8 @@ export interface FormFly {
   events: EventsView | null; served: Set<string>; badgesOf: (row: FlightRow) => RowBadge[];
   /** Only the airline's flights to and from this airport are listed: it was pressed on the page of the events. */
   eventAirport?: string | null;
+  /** The way that would be filled in, while the airline's list has no flight to take for it. Nothing of it is sent. */
+  way?: { from: string; to: string } | null;
   /** Which of the airline's flights can come first, by their events, and which do. None is hidden by it. */
   chips?: readonly (readonly [EventFilter, string])[]; eventFilter?: EventFilter | null;
 }
@@ -470,11 +472,13 @@ const lineOf = (c: BeforeCase): FormLine => ({ key: c.id, text: [c.sentence.text
 
 /** Four letters that are no airport wayPoint knows, or that nobody looked up. */
 export const notFound = (code: string, none: boolean): StageSentence => ({ tone: 'caution', icon: 'needs-you', text: none ? `wayPoint knows no airport ${code}.` : `wayPoint could not look up ${code}.`, second: 'Type its four letters again, or choose it from a list.' });
+/** The pilot answers the airline first, and its flights come after that. */
+const UNREAD: readonly CaseId[] = ['signedOut', 'asks', 'notices'];
 export function formOf(told: FormTold): Form {
   const { s, fly: f, lost, asked, unknown, name } = told, off = wayOff(s, f.kind), net = f.online && netOff(s, f.kind), turn = switchOf(f), bad = turn?.tone === 'failed' || turn?.tone === 'caution';
   const needs = off ? { text: say(f.airline ? 'This flight needs {airline}, which is off.' : 'This flight needs {planner}, which is off.'), plugin: withRole(f.airline ? 'airline' : 'planner') }
     : net ? { text: say('This flight needs {network}, which is off.'), plugin: withRole('network') } : null;
-  const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), noneTo = !!asked && f.airline && !f.row && tellsNone(f) && flightsTo(f, asked).length === 0;
+  const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), noneTo = !!asked && asked !== f.way?.to && f.airline && !f.row && tellsNone(f) && flightsTo(f, asked).length === 0;
   // The list was read and is empty: there is nothing to pick, wherever to.
   const empty = f.airline && f.listed && !f.row && listRead(f) && f.lists.view!.flights.length === 0;
   // Where the pilot picks the flight alone nothing of it is chosen here, also while another case is in front: Dispatch is there.
@@ -518,7 +522,7 @@ export function formOf(told: FormTold): Form {
   if (greets && !asked) for (const b of boxes) delete b.need;
   const network = say('{network}'), ways = f.airline ? [...new Set(ordered(f.lists.view?.flights ?? []).map((r) => r.to))] : [...new Set((live.offerFlown(s) ?? []).filter((r) => r.from === f.from).map((r) => r.to))];
   const waits = unknown?.why === 'looking' || unknown?.why === 'short', ready = !missing && !needs && !none && !unknown && !f.disabled && (!f.airline || !f.listed || f.from.length === 4);
-  const route = lead?.route ?? booked?.route ?? { from: f.from || null, to: f.to || null }, far = jumpseatStep(s, f, told.act), steps = far && (lead?.id === 'jumpseat' || (far.look === 'done' && f.at === 'reading')) ? far : null;
+  const route = lead?.route ?? booked?.route ?? { from: f.from || null, to: f.to || (lead && UNREAD.includes(lead.id) && f.way?.to) || null }, far = jumpseatStep(s, f, told.act), steps = far && (lead?.id === 'jumpseat' || (far.look === 'done' && f.at === 'reading')) ? far : null;
   // The way to another airport is there also where wayPoint can't tell where the aircraft stands.
   const row = f.airline && !needs && !lead?.holds ? jumpseatRow(s, f, told.jumpseat.opened) : null, away: FormLine[] = row?.opener && !row.offer && !row.field ? [{ key: 'jumpseat-other', text: row.landed ? `You landed last at ${row.landed}.` : '', links: [{ press: 'fly.jumpseat.other', text: 'Jumpseat to another airport' }] }] : [];
   const shows = !!lead?.links.some((l) => l.press === 'fly.lists.show');
