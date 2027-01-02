@@ -13,7 +13,7 @@ public sealed partial class FlightSession
     private ((int Book, int Logbook, int Airports) At, OwnFlights Own, string? Booking)? _ownFlights;
     private (OwnFlights Own, PlacesFlown Places, (double, double)? Sim, FlyNextView View)? _flyNext;
 
-    /// <summary>Null while a flight is open or its debrief still stands.</summary>
+    /// <summary>Null while a flight is open or not put away yet.</summary>
     private SuggestionView? SuggestionNow(DateTimeOffset now)
     {
         if (!CanStart || OpenToChange is not null) return null;

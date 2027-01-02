@@ -295,6 +295,7 @@
     "ReadAgainTests": "plan",
     "RealWorldHostTests": "weather",
     "RealWorldServiceTests": "weather",
+    "PutAwayByItselfTests": ["flight", "network"],
     "ReportKeptLaterTests": "pegasus",
     "ReportKeptRestartTests": "pegasus",
     "ReportKeptTests": "pegasus",
