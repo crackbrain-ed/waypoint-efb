@@ -19,7 +19,8 @@ public interface ISettingsStore
 
 /// <summary>settings.json in the data folder, replaced whole.</summary>
 /// <param name="fits">Whether a saved value, by its name, has the form its plugin declares. Without it every form counts.</param>
-public sealed partial class JsonSettingsStore(string folder, Action<string> log, Func<string, string, bool>? fits = null) : ISettingsStore
+/// <param name="careful">The plugins that are off while it isn't known which the pilot switched off.</param>
+public sealed partial class JsonSettingsStore(string folder, Action<string> log, Func<string, string, bool>? fits = null, Func<IEnumerable<string>>? careful = null) : ISettingsStore
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -39,17 +40,21 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
     /// <summary>The file set aside as unreadable. Nothing reads it again but <see cref="SaveWithout"/>.</summary>
     private string Aside => Path.Combine(folder, "settings.unreadable.json");
 
+    /// <summary>A damaged file that is nowhere but in settings.json yet.</summary>
+    private string? _unkept;
+
     public SetupSettings? Load()
     {
         // The switches this file says are off stay off, also when the rest of it can't be read and setup starts over.
         IReadOnlyList<string> whenAside = [];
         var tellsVersions = true;
+        var text = "";
         try
         {
             // Not File.Exists: it answers "no" for a file it may not look at.
-            string text;
             try { text = File.ReadAllText(File_); }
             catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return SetupSettings.Empty; }
+            _unkept = null;
             var (mended, off, versions, lost) = Mended(text);
             (whenAside, tellsVersions) = (off, versions);
             var read = JsonSerializer.Deserialize<SetupSettings>(mended, Json);
@@ -76,13 +81,13 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
                     lost.Add(OldNames.Network);
                     read = read with { Member = null };
                 }
-                if (lost.Count > 0) KeepBeside(lost);
+                if (lost.Count > 0) KeepBeside(text, lost);
                 return read;
             }
-            SetAside("it is incomplete");
+            SetAside(text, "it is incomplete");
         }
         // Half a character is no JsonException.
-        catch (Exception e) when (e is JsonException or InvalidOperationException) { SetAside(e.GetType().Name); }
+        catch (Exception e) when (e is JsonException or InvalidOperationException) { SetAside(text, e.GetType().Name); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             log($"The settings file can't be read: {e.GetType().Name}");
@@ -96,7 +101,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
     /// switch that is there and is no yes or no is off. One that is not there is as it always was: a file from before it had none. Then the switches that are off,
     /// whether newer versions of the apps are told of, and the names of what was lost.
     /// </summary>
-    private static (byte[] Text, IReadOnlyList<string> Off, bool Versions, List<string> Lost) Mended(string text)
+    private (byte[] Text, IReadOnlyList<string> Off, bool Versions, List<string> Lost) Mended(string text)
     {
         using var file = JsonDocument.Parse(text);
         if (file.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException();
@@ -130,12 +135,16 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
         // What the pilot keeps wayPoint from can stand in a value that was lost: then none of it is done.
         bool Lost(params string[] properties) => lost.Contains(NoName) || properties.Any(p => lost.Contains(Named(p)));
         void Close(string property) => texts[Named(property)] = "false";
-        if (Lost(nameof(SetupSettings.KeepOpen))) Close(nameof(SetupSettings.CloseTools));
+        if (Lost(nameof(SetupSettings.KeepOpen), nameof(SetupSettings.CloseTools))) Close(nameof(SetupSettings.CloseTools));
         if (Lost(nameof(SetupSettings.DontStart), nameof(SetupSettings.StartTools))) Close(nameof(SetupSettings.StartTools));
         if (Lost(nameof(SetupSettings.AppVersions))) Close(nameof(SetupSettings.AppVersions));
         var closed = Lost(nameof(SetupSettings.PluginsOff)) || (Lost(nameof(SetupSettings.Tools)) && !texts.ContainsKey(Named(nameof(SetupSettings.Tools))));
         // Else the defaults of a later wayPoint would switch them on again.
-        if (closed) keepsCount = false;
+        if (closed || lost.Any(switches.Contains) || Lost(nameof(SetupSettings.KeepOpen), nameof(SetupSettings.CloseTools), nameof(SetupSettings.DontStart), nameof(SetupSettings.StartTools)))
+            keepsCount = false;
+        if (Lost(nameof(SetupSettings.PluginsOff)))
+            texts[Named(nameof(SetupSettings.PluginsOff))] = JsonSerializer.Serialize((JsonSerializer.Deserialize<List<string?>>(
+                texts.GetValueOrDefault(Named(nameof(SetupSettings.PluginsOff)), "[]")) ?? []).OfType<string>().Union(careful?.Invoke() ?? []));
         foreach (var (own, empty) in needed.Where(v => lost.Contains(v.Key))) texts.TryAdd(own, empty);
         // When the client is disconnected can stand there.
         var stays = Lost(nameof(SetupSettings.OfPlugins)) ? Named(nameof(SetupSettings.ConnectForMe)) : null;
@@ -159,7 +168,6 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
         return (into.ToArray(), off, !Lost() && Of(Named(nameof(SetupSettings.AppVersions))) is not { ValueKind: not JsonValueKind.True }, lost);
     }
 
-    /// <summary>Groups of values that each stand by themselves.</summary>
     private static readonly Type[] Groups = [typeof(NotificationSettings), typeof(WallpaperSettings), typeof(IReadOnlyDictionary<string, JsonElement>)];
 
     /// <summary>As much of a value as can be read, as the file has it: of a list and of a group each part by itself. Null for none of it.</summary>
@@ -204,27 +212,36 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
     }
 
     /// <summary>The names are wayPoint's own; what stood there is not said. A plugin's switch is just off.</summary>
-    private void KeepBeside(IEnumerable<string> lost)
+    private void KeepBeside(string text, IEnumerable<string> lost)
     {
         if (lost.Except(PluginNames.Switches).ToList() is { Count: > 0 } named)
             log($"The settings file holds what can't be read ({string.Join(", ", named)}). The rest stands; the file as it was is settings.unreadable.json.");
-        try { File.Copy(File_, Aside, true); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log($"The settings file can't be copied: {e.GetType().Name}"); }
+        Keep(text);
+    }
+
+    private bool Keep(string text)
+    {
+        _unkept = text;
+        try { File.WriteAllText(Aside, text); _unkept = null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log($"The damaged settings file can't be kept: {e.GetType().Name}"); }
+        return _unkept is null;
     }
 
     /// <summary>The reason never quotes the file: it may hold the identifier.</summary>
-    private void SetAside(string why)
+    private void SetAside(string text, string why)
     {
         log($"The settings file is unreadable ({why}); it was renamed and setup starts over.");
         try { File.Move(File_, Aside, true); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             log($"The settings file can't be renamed: {e.GetType().Name}");
+            Keep(text);
         }
     }
 
     public bool Save(SetupSettings settings)
     {
+        if (_unkept is { } text && !Keep(text)) return false;
         var temp = File_ + ".tmp";
         try
         {
@@ -254,6 +271,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             log($"The settings file set aside can't be looked at or deleted: {e.GetType().Name}");
             return false;
         }
+        if (_unkept is { } text && forgotten.Any(new Text(text).Holds)) _unkept = null;
         return Save(settings);
     }
 

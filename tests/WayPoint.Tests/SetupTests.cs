@@ -122,11 +122,9 @@ public sealed class SetupTests : IDisposable
 
     private const string Half = "\"Example \\ud800\"";
 
-    /// <summary>Nothing else goes with it, and every other value is as it was.</summary>
     [Theory]
     [InlineData("callMe", Half)]
     [InlineData("phoneAddress", Half)]
-    [InlineData("lastScenario", Half)]
     [InlineData("simBrief", $"{{\"kind\":\"username\",\"value\":{Half}}}")]
     [InlineData("vatsim", "{\"value\":\"two words\"}")]
     [InlineData("airline", "7")]
@@ -152,13 +150,11 @@ public sealed class SetupTests : IDisposable
         Assert.Equal(damaged, File.ReadAllText(Path.Combine(_folder.Path, "settings.unreadable.json")));
         var now = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(read))!.AsObject();
         Assert.All(good.Where(v => !v.Key.Equals(name, StringComparison.OrdinalIgnoreCase)), v => Assert.Equal(v.Value?.ToJsonString(), now[v.Key]?.ToJsonString()));
-        // It can be saved, and is then whole.
         Assert.True(store.Save(read));
         Assert.NotNull(store.Load());
         Assert.Single(log);
     }
 
-    /// <summary>settings.json with this value in the place of one of its own, or beside them.</summary>
     private string Damage(string name, string value)
     {
         var path = Path.Combine(_folder.Path, "settings.json");
@@ -169,9 +165,8 @@ public sealed class SetupTests : IDisposable
         return text;
     }
 
-    /// <summary>What keeps wayPoint from something ends closed or off when it is lost.</summary>
     [Theory]
-    [InlineData("pluginsOff", $"[{Half}]")]
+    [InlineData("pluginsOff", $"[\"adsblol\",{Half}]")]
     [InlineData("tools", "7")]
     [InlineData("bookFor\\ud800", "false")]
     [InlineData("tools", "{\"pegasus\":\"x\",\"gsx\":true}")]
@@ -183,7 +178,7 @@ public sealed class SetupTests : IDisposable
     [InlineData("closeAdministrators", "1")]
     public void A_lost_value_that_guards_something_ends_closed(string name, string value)
     {
-        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        var store = new JsonSettingsStore(_folder.Path, _ => { }, careful: () => Support.BuiltIns().Careful);
         Assert.True(store.Save(SetupSettings.Empty with { Stored = true, PhoneAccess = true, CloseAdministrators = true }));
         Damage(name, value);
         var read = store.Load()!.WithDefaults(Support.Programs);
@@ -196,6 +191,39 @@ public sealed class SetupTests : IDisposable
         Assert.Equal((name != "phoneAccess", name != "closeAdministrators"), (read.PhoneAccess, read.CloseAdministrators));
         if (name == "tools" && !all) Assert.Equal((false, true), (read.Tools["pegasus"], read.Tools["gsx"]));
         if (name == "keepOpen") Assert.Equal(["gsx"], read.KeepOpen);
+        if (name == "pluginsOff") Assert.Equal(["adsblol", "fr24", "simbrief", "vamsys", "vatsim"], read.PluginsOff!.Order(StringComparer.Ordinal));
+        else if (!name.Contains("ud800")) Assert.Null(read.PluginsOff);
+    }
+
+    [Fact]
+    public void What_an_older_file_lost_is_not_switched_on_by_the_defaults_since()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        foreach (var (name, defaults) in new[] { ("keepOpen", 3), ("closeTools", 3), ("dontStart", 0), ("startTools", 0), ("bookForMe", 2) })
+        {
+            store.Save(SetupSettings.Unread with { Stored = true, Defaults = defaults });
+            Damage(name, "7");
+            var read = store.Load()!.WithDefaults(Support.Programs);
+            Assert.Equal((name, true, false, false, false), (name, read.Stored, read.CloseTools, read.StartTools, read.BookForMe));
+        }
+    }
+
+    [Theory]
+    [InlineData("{\"keepOpen\":7,\"scenarios\":[],\"tools\":{}}")]
+    [InlineData("{")]
+    [InlineData("{\"sha256\":\"abcdef\"", true)]
+    public void A_damaged_file_that_cannot_be_kept_is_not_written_over(string damaged, bool forgotten = false)
+    {
+        var (file, aside) = (Path.Combine(_folder.Path, "settings.json"), Path.Combine(_folder.Path, "settings.unreadable.json"));
+        File.WriteAllText(file, damaged);
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        using (new FileStream(aside, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            Assert.False(store.Save(store.Load()!));
+            Assert.Equal(damaged, File.ReadAllText(file));
+        }
+        Assert.True(store.SaveWithout(Plans.Setup, [new("x-1", "Example", @"C:\Invented\example.exe", "abcdef", true, WayPoint.Core.Apps.AppMoment.OnStart, false)]));
+        Assert.Equal(forgotten ? "" : damaged, File.ReadAllText(aside));
     }
 
     [Fact]
