@@ -200,6 +200,7 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | the time, or nothing | in a moment | when something comes is not known |
 | wayPoint books nothing | only looks for the booking | beside the button "Look for the booking" |
 | Forecast | expected: | what a forecast says |
+| way back | the way you came, return flight, round trip | the flight to where the last one came from. Never "return" for it either |
 | phase | stage, stages | a part of a flight, such as the climb. Never "leg" either: a leg is a flight from one airport to the next |
 
 These depend on the meaning, so the reviewer holds them.

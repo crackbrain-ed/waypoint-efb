@@ -99,7 +99,7 @@ It is a tray program with its own window: when you close the window, wayPoint ke
 
 - **Behind a number.** Press an underlined number to see the flights it counts, and open any of them. On a flight's page you can put another one beside it: the same type on the same route or to the same airport.
 - **For the next flight.** After 10 flights on a type, or 20 in all, wayPoint names one thing to try. Make it your goal, or choose another. With a flight planned you see your last landing at that airport, if you have landed there. Without one you get up to three ideas from where you are parked.
-- **Fly on from here.** In the debrief: opens the next leg from where you are parked, or with vAMSYS from where your airline has you. It picks the same aircraft where it fits.
+- **Fly on from here.** In the debrief: opens the next leg from where you are parked and fills in the way back, with your airline's flight and the same aircraft where it fits. If your airline lists no flight back, wayPoint says so and offers a jumpseat. Nothing is booked before you press Dispatch.
 
 </details>
 

@@ -3,6 +3,8 @@
 import { useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { PlacesContext } from '../../places.ts';
 import type { AskPress } from '../../stage/asks.ts';
+import { counting } from '../../stage/debrief/held.ts';
+import { ownRow } from '../../ui/lib/inPlace.ts';
 import type { StageButton } from '../../stage/buttons.ts';
 import type { StageDrawing } from '../../stage/model.ts';
 import type { StageList } from '../../stage/more.ts';
@@ -11,7 +13,7 @@ import { Button } from '../../ui/base/Button.tsx';
 import { MoreList } from '../../ui/base/MoreList.tsx';
 import type { LineProps } from '../../ui/line/Line.tsx';
 import { useLowPhone, usePhone, useSmallPc } from '../../ui/lib/phone.ts';
-import { hasPresses, StepNote, type StepNoteProps, type StepPress } from '../../ui/base/StepNote.tsx';
+import { hasPresses, StepNote, useAskRow, type Note, type StepPress } from '../../ui/base/StepNote.tsx';
 import { Menu, type MenuItem } from '../../ui/overlay/Menu.tsx';
 import { Popover } from '../../ui/overlay/Popover.tsx';
 import { ReportContext } from '../../useReport.ts';
@@ -21,11 +23,12 @@ import type { PressId } from '../../wire/presses/index.ts';
 import type { Stage as Bands } from '../../ui/shell/AppShell.tsx';
 import { OfpLink, OutLink, useOutside } from '../outside.tsx';
 import type { PageProps } from '../registry.ts';
-import { sentenceProps, useEarly } from '../stageParts.tsx';
+import { drawSentence, sentenceProps, useEarly } from '../stageParts.tsx';
+import { useInPlace, useRowIds, useSlots } from '../useSlots.ts';
 import { useChain } from './chain.ts';
 import { useOneReport } from './oneReport.ts';
 import { useAsked } from './useAsked.ts';
-import { askedOf, haltOf, NOT_ON_A_PHONE, notesOf, ONE, underStop, VALUES, wordsOf } from './steps.ts';
+import { askedOf, awayOf, haltOf, NOT_ON_A_PHONE, notesOf, ONE, underStop, VALUES, wordsOf } from './steps.ts';
 
 /** What is open, and for which question. */
 interface Open { panel: 'values' | 'steps'; of: string }
@@ -36,9 +39,9 @@ export interface Asks {
   /** Small steps hang from the line, or several questions stand at once. */
   tight: boolean;
   buttons: ReactNode[];
-  /** The presses of the one that is asked: its links stand with its sentence. */
-  note: Pick<StepNoteProps, 'filled' | 'quiet' | 'answers' | 'outs'>;
-  /** Several that stand at once, each with its sentence and its presses. */
+  /** The presses of the one that is asked, which stand with its sentence. Null while it is one of the `questions`. */
+  note: Note | null;
+  /** Several that stand at once, each with its sentence and its presses, or the one that counts down. */
   questions: Bands['asks'];
   press: (kind: 'quiet', button: StageButton) => ReactNode;
   steps: LineProps['steps'];
@@ -87,18 +90,27 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   };
   // Nothing is sent before its question is answered.
   const ends = haltOf(stop), halt: StepPress[] = ends && here(ends) ? [{ press: ends.press, label: ends.label, icon: ends.icon, onPress: () => onEnding(stop!) }] : [];
+  // One that stands alone keeps its name here, so that it stays in its row when what stood beside it ends.
+  const rows = useInPlace(asked.flatMap(({ key: of, quiet, filled, answers: equal, below }, i) => { const said = step?.questions ? step.questions[i].sentence : sentence; return said ? [{ key: many ? of : step?.key ?? 'stage', presses: [quiet, ...(below ? [filled, ...equal] : [])].filter((b) => b !== null), i, said }] : []; }));
+  // A countdown beside one question leaves all its presses where they stand.
+  const base = rows.filter((q) => !(many && ownRow(q.key, counting(q)))), several = base.length > 1, lone = base[0]?.i ?? 0, end = base.at(-1)?.i ?? 0;
   // With several questions it has a row of its own under them all, away from the press that clears one. A low phone has no room for that row: there it is the last way out of the last one.
-  const apart = many && !low;
-  const notes = notesOf(asked, lost).map(({ filled, quiet, answers: equal, outs }, i): Asks['note'] => {
+  const apart = several && !low;
+  const notes = notesOf(asked, lost).map(({ filled, quiet, answers: equal, outs }, i): Note => {
     const of = asked[i].key, all = (list: StageButton[]) => list.map((b) => own(b, of));
-    return { filled: filled && own(filled, of), quiet: quiet && own(quiet, of), answers: all(equal), outs: { on: all(outs.on.filter((b) => !phone || !NOT_ON_A_PHONE.includes(b.press))), without: all(outs.without), stop: [...all(outs.stop), ...(!apart && i === asked.length - 1 ? halt : [])] } };
+    return { filled: filled && own(filled, of), quiet: quiet && own(quiet, of), answers: all(equal), below: asked[i].below, outs: { on: all(outs.on.filter((b) => !phone || !NOT_ON_A_PHONE.includes(b.press))), without: all(outs.without), stop: [...all(outs.stop), ...(!apart && i === end ? halt : [])] } };
   });
-  const questions = step?.questions?.map((q, i) => ({ key: q.key, name: q.sentence.text, sentence: <StepNote {...sentenceProps(q.sentence, lost, phone)} {...notes[i]} /> }));
+  const slots = useSlots(rows), inRows = (!!slots || (!!step && rows.length > 0)) && !going, stand = slots ?? rows.map((q) => ({ key: q.key, q, gone: null })), ids = useRowIds(stand.map((x) => x.key)), row = useAskRow();
+  const questions = inRows ? stand.map(({ key, q, gone }, n) => row({
+    key, id: ids[n], alone: stand.length === 1, said: q && sentenceProps(q.said, lost, phone && (many || !!atc)), note: q ? notes[q.i] : {}, whole: !!q && (several || !!notes[q.i].below), counts: !!q && counting(q), late: stand.length > 1 && ownRow(gone?.q.key ?? key, !!gone || (!!q && counting(q))),
+    gone: gone && { said: drawSentence(gone.q.said, true), press: own(gone.q.presses[0], key) },
+  })) : undefined;
   const links = (all: StepPress[]) => all.map(({ press: id, label, icon, ...p }) => <Button key={id} kind="link" start icon={icon ?? undefined} press={id} {...p}>{label}</Button>);
   // Without a sentence there are no words for the links to stand under.
-  const bare = !sentence && !phone ? links([...notes[0].outs!.on!, ...notes[0].outs!.without!, ...notes[0].outs!.stop!]) : [];
-  const drawn = many ? [...(here(buttons.quiet) ? [press('quiet', buttons.quiet)] : []), ...links([...(here(buttons.link) ? [own(buttons.link, ONE)] : []), ...(apart ? halt : [])])]
-    : [...(hasPresses(notes[0], phone) ? [<StepNote key="presses" {...notes[0]} part="presses" />] : []), ...bare];
+  const bare = !sentence && !phone ? links([...notes[lone].outs!.on!, ...notes[lone].outs!.without!, ...notes[lone].outs!.stop!]) : [];
+  const away = awayOf(asked), held = inRows && rows.some((q) => q.i === lone && counting(q)), edge: Note = { ...(!several && !notes[lone].below && { ...notes[lone], ...(held && { quiet: null }) }), ...(away && { quiet: own(away, ONE) }) }, atEdge = hasPresses(edge, phone) ? [<StepNote key="presses" {...edge} part="presses" />] : [];
+  const beside = many ? [...(here(buttons.quiet) ? [press('quiet', buttons.quiet)] : []), ...links(here(buttons.link) ? [own(buttons.link, ONE)] : [])] : [];
+  const drawn = several ? [...atEdge, ...beside, ...links(apart ? halt : [])] : [...beside, ...atEdge, ...bare];
   const copy = async (name: string, text: string) => {
     // A clipboard that refuses, as on a phone in the home network, says nothing: "Copied" would be untrue.
     try { await navigator.clipboard.writeText(text); } catch { return; }
@@ -123,7 +135,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   const titled = many && of ? { title: of.text, heading: true } : { title: VALUES.label };
   const charts = outs.find((w) => w.press === 'out.charts');
   return {
-    tight: !!under || many || (phone && !!step && !!atc), full: phone && !!step && (many || !!atc), buttons: drawn, note: many ? {} : notes[0], questions, press, steps, waits: !!step && !step.work && asked.some((q) => q.filled), activity: step?.moves ? { ...step.moves, work: step.work } : null,
+    tight: !!under || many || (phone && !!step && !!atc), full: phone && !!step && (many || !!atc), buttons: drawn, note: inRows ? null : notes[lone], questions, press, steps, waits: !!step && !step.work && asked.some((q) => q.filled), activity: step?.moves ? { ...step.moves, work: step.work } : null,
     underList: ({ presses = [], charts: led, ofp }) => {
       const its = presses.filter(here);
       return its.length > 0 || (led && charts) || ofp ? (

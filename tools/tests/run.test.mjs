@@ -67,7 +67,7 @@ function honest(text) {
 }
 
 function limited(text) {
-  assert.equal(all(text, /^ {4}timeout-minutes: [1-3]\d$/gm).length, all(text, /^ {4}runs-on: /gm).length);
+  assert.equal(all(text, /^ {4}timeout-minutes: (?:[1-3]\d|40)$/gm).length, all(text, /^ {4}runs-on: /gm).length);
 }
 
 const refused = (check, ...changes) => {

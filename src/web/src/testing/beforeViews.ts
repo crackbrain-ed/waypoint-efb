@@ -94,6 +94,8 @@ export const withApps = (view: BeforeView, updates: Partial<Snapshot>): BeforeVi
 const inSim = (view: BeforeView): BeforeView => told(view, { sim: { ...view.snapshot.sim, state: 'running', flightLoaded: true, mainMenu: false } });
 /** The airline has the pilot at XEXD, and the aircraft stands at XEXA. */
 export const away = (lists: Partial<AirlineLists> = {}): BeforeView => ({ ...inSim(before('vamsysVatsim')), lists: airlineLists({ from: 'XEXD', flights: [flight('XEXC', 'XAMPLE4', '10:40', '0:50', { from: 'XEXD' })], fleet: null, ...lists }) });
+/** The pilot came from XEXB, and the aircraft stands at XEXA. */
+const wayBack = (lists: Partial<AirlineLists> = {}): BeforeView => ({ ...told(inSim(before('vamsysVatsim', null, { lastFlown: 'XX-AAA' })), { suggestion: { kind: 'wayBack', from: 'XEXA', to: 'XEXB', why: null, bookings: 'notOpen', scenario: 'vamsysVatsim', airline: 'XEA', registration: 'XX-AAA', aircraftType: 'XTWN' } }), lists: airlineLists(lists) });
 const signedOut = (view: BeforeView): BeforeView => told(view, { sessions: { ...view.snapshot.sessions, vamsys: 'signedOut' } as Snapshot['sessions'] });
 const one = (id: string, status: 'completed' | 'incomplete', from: string | null, to: string | null, startedAt: string) => ({ id, status, from, to, aircraft: 'XTWN', startedAt, onBlocksAt: null, endedAt: null, lastStage: null, ...(from && { scenario: 'vamsysVatsim' }) });
 export const recent = [one('r1', 'completed', 'XEXB', 'XEXA', '2026-06-09T18:20:00Z'), one('r2', 'incomplete', 'XEXC', 'XEXB', '2026-06-07T16:05:00Z'), one('r3', 'completed', null, null, '2026-06-02T19:40:00Z'), one('r4', 'completed', 'XEXD', 'XEXC', '2026-05-30T19:40:00Z')] as unknown as NonNullable<Snapshot['recent']>;
@@ -155,6 +157,11 @@ export const caseViews = {
   unsentAway: () => told(away(), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus', stillConnected: 'XAMPLE1' }),
   unsentByHand: () => ({ ...told(before('vamsysVatsim'), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }), lists: airlineLists({ at: 'unreadable', readAt: null, flights: [], fleet: null, from: null }) }),
   otherPlan: () => { const v = before('simbriefVatsim', { ...own, planId: 'p1' }, { plan: { id: 'p2', from: 'XEXA', to: 'XEXC', madeAt: '2026-06-10T09:40:00Z', callsign: 'XAMPLE3', aircraftIcao: 'XTWN', registration: 'XX-AAA', departs: '2026-06-10T11:20:00Z', blockMinutes: 48 }, planLook: { state: 'found', message: null, readAt: '2026-06-10T09:49:00Z' } }); return v; },
+  back: () => wayBack(),
+  backNone: () => wayBack({ flights: airlineLists().flights.slice(1), fleet: null }),
+  backReading: () => wayBack({ ...none, at: 'reading' }),
+  backUnsent: () => told(wayBack(), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }),
+  backJump: () => ({ ...wayBack({ flights: airlineLists().flights.slice(1), fleet: null }), press: 'fly.jumpseat.other' }),
   jump: () => away(),
   jumpTo: () => ({ ...away(), press: 'fly.jumpseat.other' }),
   jumping: () => jumpsTo('working'),

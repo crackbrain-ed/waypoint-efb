@@ -2,7 +2,7 @@
 import type { BeforeYouGo, FlyNext } from '../state.ts';
 
 const offer = (to: string, more: Partial<FlyNext['offers'][number]>): FlyNext['offers'][number] => ({ kind: 'place', from: 'XEXA', to, on: '2025-03-17', airMinutes: null, landings: 0, type: null, routeOn: null, of: 0, asLong: 0, unknown: 0, unreadable: 0, leftOut: false, bySession: false, words: '', ...more });
-const WAY = offer('XEXB', { kind: 'way', on: '2026-01-10', airMinutes: 101, words: 'The way you came, 1:41 h in the air.' });
+const WAY = offer('XEXB', { kind: 'way', on: '2026-01-10', airMinutes: 101, words: 'The way back, 1:41 h in the air.' });
 export const ideas = (more: Partial<FlyNext> = {}): FlyNext => ({
   stand: { code: 'XEXA', fromSim: false, reason: null, on: '2026-01-10', words: 'From XEXA, where your last flight with wayPoint ended. The sim is not read now.' },
   offers: [WAY,

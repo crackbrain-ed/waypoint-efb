@@ -162,11 +162,13 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -1252,6 +1254,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.startRest",
     "label": "Start it again",
@@ -1282,7 +1285,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -2409,11 +2413,13 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -3485,11 +3491,13 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -3956,11 +3964,13 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -5183,6 +5193,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.startRest",
     "label": "Start it again",
@@ -5213,7 +5224,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -6473,11 +6485,13 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -7674,6 +7688,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.startRest",
     "label": "Start the rest",
@@ -7704,7 +7719,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -8119,6 +8135,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.startRest",
     "label": "Start the rest",
@@ -8155,7 +8172,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -8612,6 +8630,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.done",
     "label": "It runs already",
@@ -8636,7 +8655,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -9724,6 +9744,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.startRest",
     "label": "Start them",
@@ -9766,7 +9787,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -10860,6 +10882,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.startRest",
     "label": "Start it",
@@ -10884,7 +10907,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -11945,6 +11969,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.startAnyway",
     "label": "Start the apps anyway",
@@ -11955,7 +11980,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -12454,11 +12480,13 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -12803,6 +12831,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.filingOpen",
     "label": "File it myself",
@@ -12827,7 +12856,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -13765,6 +13795,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [],
@@ -14787,6 +14818,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -14798,7 +14830,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -15335,6 +15368,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [
@@ -15358,6 +15392,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [],
@@ -15925,6 +15960,7 @@
      "work": false
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [],
       "without": [],
@@ -15943,6 +15979,7 @@
      "work": false
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [],

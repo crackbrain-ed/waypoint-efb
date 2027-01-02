@@ -163,6 +163,9 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   /** The way that would be filled in, while the airline's list has no flight to take for it. */
   const noFlight = airline && (cantList || match?.at === 'unread' || match?.at === 'otherDay');
   const way = gone ? { from, to: gone.to } : wanted && !row && noFlight && !openBooking && (cantList ? listFrom ?? wanted.from : from) === wanted.from ? { from: wanted.from, to: wanted.to } : null;
+  /** What can be said of the flight that is filled in, or that the airline's whole list of today lacks it. unbooked: that no booking is open was read. */
+  const fills = !!wanted && !typing.to && !openBooking, onward = snapshot.suggestion?.kind === 'plannedAirport', shown = airline ? !!row : draft !== given && !plan;
+  const back = fills && (shown || way || match?.at === 'notListed') ? { onward, at: shown ? 'filled' as const : match?.at === 'notListed' ? 'notListed' as const : 'route' as const, to: wanted!.to, airline: shown ? filled.current?.airline ?? null : whose, unbooked: snapshot.suggestion!.bookings === 'notOpen' } : null;
   const to = airline ? row?.to ?? '' : plan ? plan.to : typing.to ? typing.to.code ?? '' : route.to;
   const registration = airline ? fleetEntry?.registration ?? '' : kind === 'free' ? '' : byPlan ? planRegistration : fields.registration;
   const type = byPlan ? planType : typedType;
@@ -450,7 +453,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
         else setRefusal(e.message);
       });
     },
-    setAirline, setPlanned, setTyped, typeFrom, typeTo, standsAgain, swap, usePlan, pickScenario, pickAirline, dropAirline, pickFlown, openAircraft, openCraft, hold, way,
+    setAirline, setPlanned, setTyped, typeFrom, typeTo, standsAgain, swap, usePlan, pickScenario, pickAirline, dropAirline, pickFlown, openAircraft, openCraft, hold, way, back,
     events, eventFilter, setEventFilter, eventAirport, setEventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
     eventsFailed: reading.failed, eventsRetrying: reading.retrying, eventsAgain: reading.again, eventsRefused: reading.refused, networkReading: reading.networkReading, readNetworkEvents: reading.readNetwork, openEvents, pressEvents, pickEventAirport, vamsysIn, reads, airlineSaved,
     eventsOn: onNow(events, served), flyToEvent, unread, served, badgesOf, chips, flights,

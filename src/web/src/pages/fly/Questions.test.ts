@@ -44,12 +44,14 @@ const before = (id: PlanAsk['id'], client: boolean) => ({ presses: client ? ['St
 /** What the line offers, by the question whose words stand beside it. */
 function online() {
   const groups = all(document, '.wl-app-shell__ask'), seen: Record<string, { words: string; presses: string[]; copies: boolean }> = {};
-  const hosts: [string, HTMLElement, HTMLElement | null][] = groups.length
+  // Beside a countdown of its own row one question has its button at the edge, as alone.
+  const edge = document.querySelector<HTMLElement>('.wl-app-shell__side'), lone = groups.filter((g) => g.dataset.ask !== 'tracker' || !g.querySelector('[data-press="deb.leave"]'));
+  const hosts: [string, HTMLElement, HTMLElement | null][] = groups.length > 1
     ? groups.map((g) => [g.dataset.ask!, g, g]) : [['one', document.querySelector<HTMLElement>('.wl-app-shell__said')!, document.querySelector<HTMLElement>('.wl-app-shell__side')]];
   for (const [key, said, host] of hosts) {
-    const sentence = said.querySelector('.wl-sentence')!, links = all(sentence, '.wl-step-note__outs'), words = plain(links.reduce((text, l) => text.replace(l.textContent!, ''), sentence.textContent!));
-    const presses = [...new Set([...(host ? all(host, 'button') : []), ...links.flatMap((l) => all(l, 'button'))])].filter((x) => !x.matches('[data-press="dis.values"], [data-press="report.open"], [data-press^="more."]') && (groups.length > 0 || !x.dataset.press?.startsWith('atc.'))).map(label);
-    seen[key] = { words, presses: sorted(presses), copies: [host, said].some((x) => x?.querySelector('[data-press="dis.values"]')) };
+    const sentence = said.querySelector('.wl-sentence')!, links = all(sentence, '.wl-step-note__outs, .wl-score-parts'), words = plain(links.reduce((text, l) => text.replace(l.textContent!, ''), sentence.textContent!));
+    const presses = [...new Set([...(host ? all(host, 'button') : []), ...links.flatMap((l) => all(l, 'button')), ...(groups.length === 1 ? all(groups[0], 'button') : []), ...(groups.length > 1 && lone.length === 1 && lone[0] === said && edge ? all(edge, 'button') : [])])].filter((x) => !x.matches('[data-press="dis.values"], [data-press="report.open"], [data-press^="more."]') && !(x.dataset.press?.startsWith('atc.') && (groups.length <= 1 || edge?.contains(x)))).map(label);
+    seen[key] = { words, presses: sorted(presses), copies: [host, said, ...(lone.length === 1 && lone[0] === said ? [edge] : [])].some((x) => x?.querySelector('[data-press="dis.values"]')) };
   }
   return seen;
 }
@@ -121,8 +123,8 @@ test('every ask with every countdown and every difference: each has its words, i
       if (differs !== 'none') { assert.match(now.differs.words, /Plan goes to|Filed FL240|148 NM/); assert.deepEqual(now.differs.presses, sorted([...offered.differs[differs], ...(differs === 'tonights' ? [id === 'jumpseat' ? 'Open vAMSYS' : 'Open SimBrief'] : [])]), `${of}: the difference`); }
       if (own.length > 1) {
         together++;
-        // No press of the step stands outside a question.
-        assert.deepEqual(all(document, '.wl-app-shell__side [data-press^="dis."], .wl-app-shell__side [data-press="deb.leave"]').map(label), [], of);
+        // With more than one question no press of a step stands outside its own.
+        if (own.length - (tracker ? 1 : 0) > 1) assert.deepEqual(all(document, '.wl-app-shell__side [data-press^="dis."], .wl-app-shell__side [data-press="deb.leave"]').map(label), [], of);
         assert.ok(all(document, '.wl-app-shell__ask .wl-button:not(.wl-button--quiet, .wl-button--link)').length <= 1, `${of}: more than one filled`);
       }
       assert.equal(sent.length, 0, of);

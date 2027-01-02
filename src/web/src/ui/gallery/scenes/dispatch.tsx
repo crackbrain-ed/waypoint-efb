@@ -23,7 +23,7 @@ export function check(view = 'book'): string[] {
   // Only these may scroll: a page with one question on a PC or a phone stands there whole.
   // longAtis: a report shown as it was sent is as long as the airport makes it, so its page scrolls at 390x844, 1024x768, 1280x800 and 1392x814 too.
   const scrolls = innerHeight <= 700 || document.querySelectorAll('.wl-app-shell__ask').length > 1 || (view === 'longAtis' && innerHeight < 900);
-  const tight = innerHeight <= 700 && document.querySelector('.wl-steps-under, .wl-app-shell__ask');
+  const tight = innerHeight <= 700 && document.querySelector('.wl-steps-under, .wl-app-shell__ask[data-ask]');
   if (tight && document.querySelector('.wl-app-shell__pictures')?.checkVisibility()) wrong.push('the drawn weather lies behind the words in a low window');
   return scrolls ? wrong.filter((w) => !/^\d+ px are cut off$/.test(w)) : wrong;
 }

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { activities } from '../../wire/activities.ts';
-import { askedOf, haltOf, notesOf, underStop, VALUES } from './steps.ts';
+import { counting } from '../../stage/debrief/held.ts';
+import { askedOf, awayOf, haltOf, notesOf, underStop, VALUES } from './steps.ts';
 import type { StageSentence } from '../../stage/sentence.ts';
 import { isFlying } from '../../flightScreen.ts';
 import type { Snapshot } from '../../state.ts';
@@ -42,7 +43,7 @@ function dataOf(scene: string, [told, lost, modes = {}]: [Snapshot, boolean, Mod
   const drawn = (kind: string, b: Pressed | null | undefined) => (b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []);
   const { sentence, buttons, net: { state, text, short, stale }, picture, atc, calls, clear, ways } = m;
   const one = ({ press, label, name, icon, disabled, busy }: Pressed) => ({ press, label, name, icon: icon ?? undefined, disabled, busy, ...(press === VALUES.press && { opens: false }) });
-  const asked = askedOf(m, () => true), notesDrawn = notesOf(asked, lost).map(({ filled, quiet, answers, outs }) => ({ filled: filled ? one(filled) : undefined, quiet: quiet ? one(quiet) : undefined, ...(answers.length > 0 && { answers: answers.map(one) }), outs: { on: outs.on.map(one), without: outs.without.map(one), stop: outs.stop.map(one) } })), halt = haltOf(m.stop);
+  const asked = askedOf(m, () => true), notesDrawn = notesOf(asked, lost).map(({ filled, quiet, answers, outs, below }) => ({ below, ...(quiet && counting({ key: '', presses: [quiet] }) && { counts: true }), filled: filled ? one(filled) : undefined, quiet: quiet ? one(quiet) : undefined, ...(answers.length > 0 && { answers: answers.map(one) }), outs: { on: outs.on.map(one), without: outs.without.map(one), stop: outs.stop.map(one) } })), halt = haltOf(m.stop);
   const under = (room: boolean | 'small') => { const u = underStop(m.step, room, m.sentence?.text, m.sentence?.second); return u && { ...u, steps: u.steps.map(({ app, ...x }) => x), all: m.step!.steps.length > 1 }; };
   // The address itself stays out of the design system, also that of the printed plan.
   const goes = ({ text, press, href, icon, opens }: (typeof ways.menu)[number]) => ({ text, press, href: href ? '#' : undefined, icon, outside: opens ?? undefined });
@@ -52,10 +53,10 @@ function dataOf(scene: string, [told, lost, modes = {}]: [Snapshot, boolean, Mod
     ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), ...(JSON.stringify(under('small')) !== JSON.stringify(under(false)) && { small: under('small') }), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
     ...(m.apps && { apps: m.apps }), title: m.list.title, ...(isFlying(m.stage) && !m.step && !m.bare && { flying: true }), places, header: { callsign: callsign ?? undefined, from, to, free: free ?? undefined, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     ...(sign && { sign: { icon: sign.icon, text: sign.text, tone: sign.tone } }), sentence: sentence && said(sentence), ...(m.going && { going: { words: m.going.words, presses: m.going.presses.map(({ press, label }) => ({ press, label })), ...(m.going.where && { where: { ...m.going.where, args: undefined }, typed: 'XQQQ', unknown: said(unknownHere('XQQQ', true)) }) } }),
-    ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: notesDrawn[0] }),
+    ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: { ...notesDrawn[0], ...(m.step && sentence && !m.going && { asked: true }) } }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     buttons: m.step?.questions ? (['quiet', 'link'] as const).flatMap((kind) => drawn(kind, buttons[kind])) : [],
-    ...(halt && { stop: one(halt) }),
+    ...(halt && { stop: one(halt) }), ...(awayOf(asked) && { edge: one(awayOf(asked)!) }),
     atc: atc && { ...valueProps(atc.value, s.now, lost), more: { press: 'more.value', open: false } }, next: atc?.next ?? null, waits: moreOf(s, lost).count ?? undefined, calls, clear: clear && { label: clear.label, press: clear.press, disabled: clear.disabled },
     outs: ways.outs.map(goes), menu: ways.menu.map(goes),
     lists: Object.fromEntries([...m.values, ...(atc ? [atc.value] : [])].map((v) => [v.wire, parted(v.more)])), stops: Object.fromEntries(Object.entries(m.stops).map(([id, list]) => [id, parted(list)])), line: picture.model, label: picture.label, list: [...picture.list, ...(light.mark ? [light.mark.time] : [])],

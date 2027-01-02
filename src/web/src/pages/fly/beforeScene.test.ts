@@ -39,7 +39,7 @@ async function dataOf(view: BeforeView) {
   for (let i = 0; i < 6; i++) await tick();
   if (view.where) { act(() => { held.where(view.where!); }); for (let i = 0; i < 4; i++) await tick(); }
   if (view.first) { act(() => held.first(view.first!)); await tick(); }
-  if (view.press) { act(() => held.press({ press: view.press!, text: '' })); await tick(); }
+  if (view.press) { act(() => held.press(held.form.beside?.press === view.press ? held.form.beside! : { press: view.press!, text: '' })); await tick(); }
   const { form, fly, apps, names } = held, at = (code: string | null) => (code ? PLACES[code] as never : null), around = aroundForm({ s, fly, form, apps, ends: endsOf(s, at(form.from), at(form.to)), town: (code) => names(code).town });
   const small = (phone: boolean) => { const { steps, ...step } = underStop(around.steps, phone, form.sentence?.text)!; return { ...step, steps: steps.map(({ name, state }) => ({ name, state })), words: stepWords }; };
   const { callsign, from, to, free, meta, clock } = { ...headOf(s), ...around.head };

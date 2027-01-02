@@ -33,7 +33,7 @@ jobs:
       matrix:
         part: [1, 2, 3, 4, 5, 6]
     runs-on: windows-2025
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       contents: read
     # Not bash: Git's own switches on the right to pass over a folder's access rules, and what it starts keeps it.

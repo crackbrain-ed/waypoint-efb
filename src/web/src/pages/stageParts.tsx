@@ -11,7 +11,7 @@ import type { StageWay, StageWays } from '../stage/ways.ts';
 import { Button } from '../ui/base/Button.tsx';
 import { MoreList, type MoreRow } from '../ui/base/MoreList.tsx';
 import { Sentence, type SentenceProps } from '../ui/base/Sentence.tsx';
-import { StepNote, type StepNoteProps } from '../ui/base/StepNote.tsx';
+import { hasPresses, StepNote, type Note } from '../ui/base/StepNote.tsx';
 import type { ValueProps } from '../ui/base/Value.tsx';
 import type { LineStop } from '../ui/line/geometry.ts';
 import { Menu, type MenuItem } from '../ui/overlay/Menu.tsx';
@@ -100,15 +100,15 @@ const OF_THE_HEAD: readonly SentId[] = ['net.track', 'out.charts', 'atc.clear', 
 /** A sentence of the model as it is drawn. */
 export const sentenceProps = ({ text, second, ends, ...s }: StageSentence, lost: boolean, little = false): SentenceProps => ({ ...s, second: little && ends ? undefined : second, work: !lost, children: text });
 export const drawSentence = (said: StageSentence, lost: boolean, little = false): ReactNode => <Sentence {...sentenceProps(said, lost, little)} />;
-/** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. `listed`: the list that is open. `note`: the presses that stand with it. */
-export function useSaid({ sentence, buttons, step, going }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step' | 'going'>, lost: boolean, actions: Actions, little = false, listed: StageList | null = null, note: Pick<StepNoteProps, 'filled' | 'quiet' | 'answers' | 'outs'> = {}): { drawn: ReactNode; refused: boolean } {
+/** The sentence, or null so that the page keeps no room for one. What the core did not do, and why, is more urgent than anything the stage says. `listed`: the list that is open. `note`: the presses that stand with it; null where they stand together in rows. */
+export function useSaid({ sentence, buttons, step, going }: Pick<StageDrawing, 'sentence' | 'buttons' | 'step' | 'going'>, lost: boolean, actions: Actions, little = false, listed: StageList | null = null, note: Note | null = {}): { drawn: ReactNode; refused: boolean } {
   const ids = [...new Set([...Object.values(buttons).flatMap((b) => (b ? [b.press as SentId] : [])), ...[step, ...(step?.questions ?? [])].flatMap((q) => [...(q?.answers ?? []), ...(q?.ways ?? [])]).map((w) => w.press as SentId), ...(step?.questions ?? []).flatMap((q) => [q.filled, q.quiet]).flatMap((b) => (b ? [b.press as SentId] : [])), ...OF_THE_HEAD])];
   // One that came too early is over by itself. While the open list has its press, the words stand there.
   const held = useEarly(actions, 'dis.read'), there = !!listed?.presses?.some((p) => p.press === 'dis.read');
   const refused = useSyncExternalStore(actions.subscribe, () => ids.filter((id) => id !== 'dis.read' || (held !== null && !there) || actions.refusal(id)?.code !== 'too-early').map(actions.refusal).find((r) => r !== null) ?? null);
   // Questions that stand together are drawn with their presses, so here is only what is said over them.
-  const own = sentence && !step?.questions ? <StepNote {...sentenceProps(sentence, lost, little)} {...note} part="words" /> : null;
+  const own = sentence && note ? <StepNote {...sentenceProps(sentence, lost, little)} {...note} part={note.below ? undefined : 'words'} /> : null;
   // The presses of a step stay, and so do the words they answer.
-  if (refused && !lost) return { refused: true, drawn: <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{(step || going || note.outs?.on?.length || note.outs?.stop?.length) && own}</> };
+  if (refused && !lost) return { refused: true, drawn: <><Sentence tone="failed" icon="failed" second={refused.fix ?? undefined}>{refused.says}</Sentence>{(step || going || (note && hasPresses(note, true))) && own}</> };
   return { refused: false, drawn: own };
 }
