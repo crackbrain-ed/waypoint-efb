@@ -18,6 +18,10 @@ public interface ITrackerWindow
     /// <param name="seen">The look it was decided on.</param>
     /// <param name="goesOut">Asked once and last, right before the press: false when it was taken back or may not be made now, and then it is not. Safe on any thread.</param>
     Task<PressAnswer> PressAsync(TrackerStep step, TrackerLook seen, FlightRoles? flight, TrackedFlight? expected, Func<bool> goesOut, CancellationToken ct);
+
+    /// <summary>Brings the tracker's hidden window back behind what is in front, for this step's press. Only the next look says what came of it.</summary>
+    /// <param name="may">Asked last, right before it.</param>
+    Task<bool> ShowAsync(TrackerStep step, FlightRoles? flight, Func<bool> may, CancellationToken ct) => Task.FromResult(false);
 }
 
 /// <summary>
@@ -106,11 +110,13 @@ public sealed class PluginTrackerWindow : ITrackerWindow
     private readonly WindowPresses _presses;
     private readonly TimeSpan _limit;
     private readonly PluginActions _actions;
+    private readonly Func<string, Func<bool>, CancellationToken, Task<bool>>? _show;
     private int _number;
 
     /// <param name="limit">A test's own.</param>
-    public PluginTrackerWindow(WindowPresses presses, TimeSpan? limit = null) =>
-        (_presses, _limit, _actions) = (presses, limit ?? PressLimit, new(action => Allowed(action)));
+    /// <param name="show">Brings back the window of this plugin's program. Without it none is.</param>
+    public PluginTrackerWindow(WindowPresses presses, TimeSpan? limit = null, Func<string, Func<bool>, CancellationToken, Task<bool>>? show = null) =>
+        (_presses, _limit, _actions, _show) = (presses, limit ?? PressLimit, new(action => Allowed(action)), show);
 
     /// <summary>Nothing is, until the worker says how the switches stand.</summary>
     public Func<string, bool> Allowed { get; set; } = _ => false;
@@ -121,6 +127,10 @@ public sealed class PluginTrackerWindow : ITrackerWindow
         var said = await tracker.AskAsync((t, stop) => t.LookAsync(expected, stop), ct);
         return said.Is(out var look) && InOrder(look) ? look : new(WindowReach.CantRead);
     }
+
+    public Task<bool> ShowAsync(TrackerStep step, FlightRoles? flight, Func<bool> may, CancellationToken ct) =>
+        _show is not null && flight?.Of<IFlightTracker>() is { Plugin: var plugin } && Allowed(PluginActions.Of(step).Action)
+            ? _show(plugin.Id, may, ct) : Task.FromResult(false);
 
     /// <summary>A look that holds something there is not says nothing at all.</summary>
     private static bool InOrder(TrackerLook look) => Enum.IsDefined(look.Reach) && Enum.IsDefined(look.Page) && Enum.IsDefined(look.Line) && Enum.IsDefined(look.Booking)

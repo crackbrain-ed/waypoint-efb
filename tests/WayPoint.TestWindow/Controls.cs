@@ -71,8 +71,10 @@ internal sealed class Controls : Form
             case "type": _page.Controls.OfType<TextBox>().First().Text = order[1]; break;
             // Not waited for, or the order would not return while the box is open.
             case "dialog": BeginInvoke(() => new Form { StartPosition = FormStartPosition.Manual, Location = Location, ShowInTaskbar = false }.ShowDialog(this)); break;
+            // As under a question whose own window is not listed.
+            case "block": Enabled = false; break;
             case "hide": Hide(); break;
-            case "empty" or "question": Planted.Show(order[0]); break;
+            case "empty" or "question" or "minimised": Planted.Show(order[0]); break;
             case "minimise": WindowState = FormWindowState.Minimized; break;
             case "state":
                 Say($"state {Visible} {Location.X} {Location.Y} {_page.Controls.OfType<TextBox>().FirstOrDefault()?.Text.Length} {_activated}");
