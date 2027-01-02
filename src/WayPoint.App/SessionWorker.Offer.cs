@@ -26,7 +26,7 @@ public sealed partial class SessionWorker
 
     /// <summary>What a press that reads again must not come between: a booking, a filing or a jumpseat at work.</summary>
     private CommandResult AtWork(FlightSession session) => Jumpseating ? CommandResult.Jumpseating
-        : !session.CanStart && _plans?.Booking?.Busy == true ? CommandResult.BookingBusy
+        : !session.CanStart && _plans?.Booking is { Busy: true, WaitsForSite: false } ? CommandResult.BookingBusy
         : _plans?.Filing?.Busy == true ? CommandResult.FilingBusy : CommandResult.Ok;
 
     public Task<CommandResult> AtWorkAsync() => Command<CommandResult>((s, _) => AtWork(s));

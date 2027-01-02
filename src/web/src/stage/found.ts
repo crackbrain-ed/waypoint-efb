@@ -99,14 +99,15 @@ export function foundCase(s: Snapshot, f: FormFly): BeforeCase | null {
       ? { tone: 'turn', icon: 'hand', tag: 'Your turn', text: say(ask), second: 'Answer it there. wayPoint goes on by itself.' } : { tone: 'working', icon: 'hourglass', text: 'wayPoint looks at what you have.', second: '90 seconds at most. Nothing is booked meanwhile.' };
     return { ...all, holds: true, title: 'Looking', route: { from: f.leaves, to: null }, sentence, press: ask ? { ...pressOf('signIn'), ...(why !== 'signedOut' && { text: 'Open the window' }) } : null, links: ask ? [...(found.goesOn ? [pressOf('goOn')] : []), pressOf('withoutAirline')] : [], found: shown };
   }
-  const [row] = found.rows;
+  const [row] = found.rows, places = (why: ListsAt) => found.places.some((p) => p.place === 'airline' && p.why === why);
   if (!row) return null;
   const ids = [row.main, ...row.links], its = found.rows.find((r) => BOOKED.includes(r.case) && r.from && r.to);
   // Without a Dispatch that waits there is nothing to go on with, and the form is the way on: a Dispatch looks first.
-  const free = row.case === 'unread' && !ids.includes('goOn'), notices = row.case === 'unread' && found.places.some((p) => p.place === 'airline' && p.why === 'noticesFirst');
+  const free = row.case === 'unread' && !ids.includes('goOn'), notices = row.case === 'unread' && places('noticesFirst');
   // The form says them by itself where it lists the flights.
   if (free && (!f.airline || (notices && f.listed))) return null;
-  const [text, second] = says(row, f, now).map((x) => x && say(x)), again = ids.includes('lookAgain') && row.again && row.again > now && `wayPoint can look again at ${formatTime(row.again)}.`, more = joined(second, again);
+  const [text, second] = says(row, f, now).map((x) => x && say(x)), again = ids.includes('lookAgain') && row.again && row.again > now && `wayPoint can look again at ${formatTime(row.again)}.`;
+  const limit = places('limited') && f.lists.view?.limit, more = joined(second, again && (limit || again));
   const count = f.lists.view?.notices;
   return {
     id: 'found', wire: all.wire, holds: !free, ...(!free && { bare: true as const, route: its ? { from: its.from!, to: its.to! } : { from: f.leaves, to: null } }), press: row.main && pressOf(row.main, row), links: row.links.map((id) => pressOf(id, row)),
