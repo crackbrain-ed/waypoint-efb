@@ -75,6 +75,21 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
         Assert.Equal((first ? "filingFirst" : "connecting", first ? 1 : 0, first ? 0 : 1), (Step, _jobs.Count, _asked.Count));
     }
 
+    [Fact]
+    public void A_plan_known_from_its_filing_alone_is_filed_first_after_a_long_time_too()
+    {
+        OnTheProgramsFile();
+        Cruise();
+        Filings(Filed);
+        RestartNow();
+        _plugin = Connected;
+        Second(3);
+        GoOff(false);
+        Assert.Equal((true, false), (Record!.SeenFiled, Record.SinceUnknown));
+        Back();
+        Assert.Equal(("filingFirst", 1, 0), (Step, _jobs.Count, _asked.Count));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
