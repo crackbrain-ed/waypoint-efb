@@ -228,7 +228,7 @@ public sealed class YoungListsTests
     }
 
     [Theory]
-    [InlineData("sign-in", "young")]
+    [InlineData("sign-in", "none yet"), InlineData("sign-in", "young")]
     [InlineData("sign-in", "61 minutes")]
     [InlineData("sign-in", "a flight ended")]
     [InlineData("jumpseat", "young")]
@@ -236,7 +236,7 @@ public sealed class YoungListsTests
     [InlineData("jumpseat", "a flight ended")]
     public async Task Fly_never_closes_a_window_of_the_pilot_and_once_it_is_closed_the_flights_are_read_once(string window, string list)
     {
-        await using var a = await JumpseatRoutesTests.Airline.Open();
+        await using var a = await JumpseatRoutesTests.Airline.Open(read: list != "none yet", setUp: true);
         if (list == "a flight ended")
         {
             await a.Host.Ok("/api/flights", new { scenario = "justFly", from = "XEXA", to = "XEXB" });
@@ -260,7 +260,7 @@ public sealed class YoungListsTests
         var before = Readings();
         for (var fly = 0; fly < 2; fly++) Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/read", new { again = false })).Item1);
         await a.Host.Round();
-        Assert.Equal((false, before), (theirs.Closed, Readings()));
+        Assert.Equal((false, before, list == "none yet" ? "none" : "ready"), (theirs.Closed, Readings(), (await a.Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString()));
         a.SignedOut = false;
         theirs.Request.Hidden!();
         await a.For(() => Task.FromResult<string?>($"{Readings() - before}"), "1");

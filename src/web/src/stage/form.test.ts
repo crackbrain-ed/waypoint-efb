@@ -111,6 +111,7 @@ test('flights kept from before are offered, and no sentence says that a flight o
   const view = (kept?: true) => ({ view: { at: 'none', readAt: '2026-06-10T09:00:00Z', from: 'XEXA', cut: false, flights: [row('XAMPLE1', '10:03')], kept } });
   const flight = (kept?: true, more = {}) => boxOf('flight', { at: 'none', lists: view(kept), ...more });
   assert.deepEqual([flight(true).options.length, flight(true).again?.text], [1, 'Read 09:00Z.']);
+  assert.deepEqual(boxOf('flight', { at: 'none', flights: [], lists: { view: { ...view().view, readAt: null, from: null, flights: [] } } }).failed, { text: 'Not read yet.', again: 'Check again', press: 'fly.lists.read' });
   assert.deepEqual([flight(true, { eventAirport: 'XEXD' }).empty, flight(undefined, { eventAirport: 'XEXD' }).empty], ['Not read yet.', 'Example Air has no flight between XEXA and XEXD.']);
   const said = (kept?: true) => { boxOf('flight', { at: 'none', lists: view(kept), row: null, to: '', asked: 'XEXC' }); return last.sentence?.text; };
   assert.equal(said(), 'Example Air has no flight from XEXA to XEXC.');

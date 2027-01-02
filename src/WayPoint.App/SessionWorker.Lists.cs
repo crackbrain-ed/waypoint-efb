@@ -164,7 +164,7 @@ public sealed partial class SessionWorker
         var result = MayRead(s, out var site);
         _flyAsked |= !again && result == ListsResult.Ok;
         // A reading would close their window, and only the pilot's press may do that.
-        if (result == ListsResult.Ok && !again && PilotThere && _plans!.Lists!.ReadAt is not null)
+        if (result == ListsResult.Ok && !again && PilotThere)
         {
             _readDue = true;
             return (result, null);

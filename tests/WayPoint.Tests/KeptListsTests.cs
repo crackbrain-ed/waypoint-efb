@@ -148,7 +148,6 @@ public sealed class KeptListsTests : IDisposable
         };
         if (switched) await e.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
         else await e.Host.Post("/api/airline/read", new { again = true });
-        // Only the flights of the page read last stay.
         Assert.True(await e.Pages.Clock.Until(() => Task.FromResult(File.Exists(Kept) && Airports() is ["XEXC"]), 60), string.Join('\n', e.Host.Log));
     }
 
@@ -230,7 +229,6 @@ public sealed class KeptListsTests : IDisposable
         KeptList Of(int i) => new($"XEX{(char)('A' + i)}", Support.At(i), false, [new("XEXZ", $"XEX{(char)('A' + i)}", null, null, null, null, null, null, null, [])]);
         for (var i = 0; i < 9; i++) file.Keep("airline.example", "Example Air", Of(i));
         Assert.Equal([null, "XEXB", "XEXI"], Held("XEXA", "XEXB", "XEXI"));
-        // Read again, it has no flight any more.
         file.Keep("airline.example", "Example Air", Of(8) with { Rows = [] });
         Assert.Equal(["XEXB", null], Held("XEXB", "XEXI"));
         file.Keep("airline.example", "Sample Air", Of(0));
