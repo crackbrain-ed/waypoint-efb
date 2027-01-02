@@ -330,7 +330,7 @@ public sealed class WebViewPageHostTests : IDisposable
         public Uri Address(string path) => new(signIn.Origin, path);
 
         // Waits until the page stands. Its answer was judged by then: an ask is answered only once it has loaded.
-        public Task At(string path) => Until(() => Window.AskAsync("""{"js":"1"}""", acts: false).Result is { } a && (a.Json is not null || a.Check)
+        public Task At(string path) => Until(() => Window.AskAsync("""{"js":"1"}""", acts: false).Result is { } a && (a.Json is not null || a.Check || a.Down)
             && a.Address.AbsolutePath == path);
 
         // Waits until the start was loaded so often, and stands.
@@ -453,7 +453,7 @@ public sealed class WebViewPageHostTests : IDisposable
     // An answer with no page leaves the one before it standing, good or bad.
     [RuntimeTheory]
     [InlineData("/200", 0)]
-    [InlineData("/500", 1)]
+    [InlineData("/404", 1)]
     public async Task A_move_that_brings_no_page_changes_nothing(string stands, int turns)
     {
         await using var w = await SigningIn.Open(this);
@@ -468,11 +468,29 @@ public sealed class WebViewPageHostTests : IDisposable
         Assert.Equal(turns, w.Turns);
     }
 
+    [RuntimeTheory]
+    [InlineData("/500", true)]
+    [InlineData("/599", true)]
+    [InlineData("/404", false)]
+    public async Task A_page_is_down_by_its_own_status_and_never_by_that_of_a_picture_or_a_script(string path, bool down)
+    {
+        await using var w = await SigningIn.Open(this, form: other => $"<!doctype html><img src='{other}500'><script src='{other}503'></script><iframe src='{other}500'></iframe><p>form</p>");
+        await w.Started(1);
+        Assert.False((await Js(w.Window, "1")).Down);
+        await w.Send(path);
+        PageAnswer? stands = null;
+        await Until(() => (stands = w.Window.AskAsync("""{"js":"1"}""", acts: false).Result) is { } a && a.Address.AbsolutePath == path && (a.Down || a.Json is not null));
+        Assert.Equal((down, down), (stands!.Down, stands.Json is null));
+        w.Window.Again();
+        await w.Started(2);
+        Assert.False((await Js(w.Window, "1")).Down);
+    }
+
     [RuntimeFact]
     public async Task The_programs_own_notice_is_no_error()
     {
         await using var w = await SigningIn.Open(this);
-        await w.Go("/500");
+        await w.Go("/404");
         await Js(w.Window, "location.href = 'https://accounts.google.com/o/oauth2/v2/auth?client_id=example'; 1");
         await Until(() => w.Window.AskAsync("""{"js":"document.body.innerText"}""", acts: false).Result?.Json?.Contains("doesn't allow") == true);
         w.Window.Again();

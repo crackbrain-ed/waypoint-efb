@@ -171,6 +171,7 @@ public sealed partial class PlanFlow
             BookingAt.ChooseAirline => AirlineWords,
             BookingAt.NoticesFirst => Core.Words.OpenNotices,
             BookingAt.Yours => BookThereWords,
+            BookingAt.Limited when step.Again is not null => "Check again",
             BookingAt.Closed or BookingAt.Limited => BookingAgainWords,
             BookingAt.NoFlight or BookingAt.SeveralFlights or BookingAt.ListUnread => FlightWords,
             BookingAt.NoAircraft or BookingAt.SeveralAircraft => AircraftWords,
@@ -266,6 +267,8 @@ public sealed partial class PlanFlow
             BookingAt.Closed => $"{_site.Name}'s page is closed.",
             BookingAt.NoRuntime when step.NoPart => $"wayPoint can't book in {_site.Name} now. {BookInBrowser}",
             BookingAt.NoRuntime => $"{Core.Words.NoWindow} {BookInBrowser}",
+            BookingAt.Limited when step.Again is not null => step.Shown!,
+            BookingAt.Limited when step.GaveUp => $"{step.Shown} Press {BookingAgainWords}, or book in your browser.",
             BookingAt.Limited => $"{step.Shown} {BookingAgainWords} then, or book in your browser.",
             BookingAt.NotRecorded => $"wayPoint can't save the flight, so it did not press.{again}",
             BookingAt.Moved => "An engine ran or the aircraft moved, so wayPoint does not book this flight.",
@@ -285,7 +288,7 @@ public sealed partial class PlanFlow
     {
         if (Booking is { } step)
         {
-            if (step.Works || step.Waits || step.At is BookingAt.AlreadyBooked or BookingAt.ListUnread or BookingAt.PageChanged or BookingAt.NoAnswer or BookingAt.OtherAirline)
+            if (step.Works || step.Waits || step.Again is not null || step.At is BookingAt.AlreadyBooked or BookingAt.ListUnread or BookingAt.PageChanged or BookingAt.NoAnswer or BookingAt.OtherAirline)
                 return LookWords(step);
             if (step.At == BookingAt.Limited) return Check($"{step.Shown} {(NoWindow(step) ? "" : $"{BookingLookWords} then: ")}{BooksNothing}");
             if (SaidButNone) return Check($"{_site.Name} shows no booking. Once you press, wayPoint looks again and books once, if none is there.");
@@ -365,6 +368,7 @@ public sealed partial class PlanFlow
             BookingAt.NoticesFirst => Core.Words.NoticesFirst(_site.Name, step.Notices, Then),
             BookingAt.NoAnswer => $"{_site.Name} didn't answer.{(OnlyLooked && EarlierPress is null ? $" wayPoint pressed {BookButton} once and does not press again." : "")}{none}",
             BookingAt.OtherAirline => $"{_site.Name} is at another airline, so wayPoint can't look and books nothing. Switch to this flight's airline there.{none}",
+            _ when step.Again is not null => $"{step.Shown} {(OnlyLooked && EarlierPress is null ? $"wayPoint pressed {BookButton} once and does not press again." : BooksNothing)}",
             _ => CantTellWords(step),
         });
     }

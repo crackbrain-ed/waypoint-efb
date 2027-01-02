@@ -173,6 +173,19 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <summary>With Limited: why the flights could not be read.</summary>
     public OutsideHold? Held { get { lock (_gate) return _at == ListsAt.Limited ? _limit : null; } }
 
+    /// <summary>A fault of the site kept the flights, or one flight's aircraft, from being read, and its wait is over. No flight: the flights.</summary>
+    public bool FaultOver(out RowKey? flight)
+    {
+        lock (_gate)
+        {
+            flight = _at == ListsAt.Limited ? null : _fleet?.Flight;
+            return _running is null && _limit is { Why: OutsideWhy.Down } fault && clock.GetUtcNow() >= fault.At && (_at == ListsAt.Limited || _fleet?.At == ListsAt.Limited);
+        }
+    }
+
+    /// <summary>As the host says it, and after a fault of the site that the lists are read again by themselves.</summary>
+    private OutsideHold? Until(AirlineSource from, Uri page) => host.Until(page) is { Why: OutsideWhy.Down } down ? OutsideHold.Tries(from.Name, down.At, clock.GetUtcNow()) : host.Until(page);
+
     private void Bump() => _version++;
 
     /// <summary>Reads the flights. Without <paramref name="again"/> a held reading serves, as does one under way.</summary>
@@ -189,7 +202,19 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (!again && _readAt is { } at && clock.GetUtcNow() - at < Kept) return null;
             needed |= _readAt is null && !quiet;
         }
-        if (!needed && source(airline)?.Place is { } to && host.Until(to.Flights, Events.AirlineEventsWindow.KeptForBooking) is { } limited) return limited;
+        if (!needed && source(airline)?.Place is { } to && host.Until(to.Flights, Events.AirlineEventsWindow.KeptForBooking) is { } limited)
+        {
+            lock (_gate)
+            {
+                // No longer the time that was said before: another window of the page may have moved it.
+                var next = limited.Why == OutsideWhy.Down ? OutsideHold.Tries(source(airline)!.Name, limited.At, clock.GetUtcNow()) : limited;
+                if (_at != ListsAt.Limited || (next.Why, next.At) == (_limit?.Why, _limit?.At)) return limited;
+                _limit = next;
+                Bump();
+            }
+            Changed();
+            return limited;
+        }
         Open(airline, null, null, opening, quiet: quiet);
         return null;
     }
@@ -353,7 +378,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             Changed();
             return;
         }
-        if (to.Place is { } place && host.Until(place.Flights) is { } limited)
+        if (to.Place is { } place && Until(to, place.Flights) is { } limited)
         {
             lock (_gate)
             {
@@ -527,7 +552,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running != running) return;
             _running = null;
             _ = running.Stop.CancelAsync();
-            if (end == PageEnd.Limited) _limit = host.Until(running.To.Flights);
+            if (end == PageEnd.Limited) _limit = Until(running.Source, running.To.Flights);
             _ended = end switch { PageEnd.NotAvailable => ListsAt.NoWindow, PageEnd.Limited => ListsAt.Limited, _ => ListsAt.NoAnswer };
             Settle(running, _ended);
         }
@@ -568,6 +593,13 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             // The form is asked for its aircraft; every other page for the list.
             var first = await window.AskAsync(AirlineCommand.List, acts: false);
             var now = clock.GetUtcNow();
+            if (first is { Down: true } down)
+            {
+                if (running.Switching is not null) SwitchOver(running, null);
+                else if (running.Steps.Listed) Finish(running);
+                else if (NotOpened(running, ListsAt.Limited, OutsideHold.Tries(running.Source.Name, down.Again, now))) Changed();
+                return;
+            }
             var look = await running.Source.ReadAsync(first);
             if (running.Flight is not null && look?.Page == AirlinePage.Aircraft)
             {
@@ -765,7 +797,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private void OpenNext(Running next)
     {
         if (!Current(next)) return;
-        if (host.Until(next.To.Flights) is not { } limited) OpenWindow(next);
+        if (Until(next.Source, next.To.Flights) is not { } limited) OpenWindow(next);
         else if (NotOpened(next, ListsAt.Limited, limited)) Changed();
     }
 
