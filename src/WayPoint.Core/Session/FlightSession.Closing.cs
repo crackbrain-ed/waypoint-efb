@@ -26,8 +26,12 @@ public sealed partial class FlightSession
 
     public Booking.AirlineAirport? AirlineAirport => _airlineAirport;
 
-    /// <summary>Where the airline has the pilot, as its page said it last.</summary>
-    public void AirlineAirportSeen(Booking.AirlineAirport? airport) => _airlineAirport = airport;
+    /// <summary>Where the airline has the pilot, as its page said it last. A settled jumpseat gives way to a later word, and to another airline (null).</summary>
+    public void AirlineAirportSeen(Booking.AirlineAirport? airport)
+    {
+        _airlineAirport = airport;
+        if (airport is null || (_moving is null && _moved is { } moved && airport.At > moved.At && airport.Icao != moved.To)) _moved = null;
+    }
 
     private Booking.JumpseatView? _jumpseat;
 
@@ -43,8 +47,10 @@ public sealed partial class FlightSession
         else if (jumpseat.At is not (JumpseatAt.NotDone or JumpseatAt.Refused)) _moving = at;
     }
 
-    /// <summary>The last jumpseat that is settled, and the press of one that is not. Neither is kept over a restart by the session.</summary>
+    /// <summary>The last jumpseat that is settled, and the press of one that is not. The worker keeps the first over a restart.</summary>
     private Insights.Moved? _moved;
+    public Insights.Moved? LastMoved => _moved;
+    public void MovedBefore(Insights.Moved? moved) => _moved = moved;
     private DateTimeOffset? _moving;
 
     /// <summary>The open notices of the pilot's apps. They are no part of a flight.</summary>

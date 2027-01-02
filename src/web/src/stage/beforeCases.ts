@@ -69,7 +69,7 @@ export const offers = (cases: readonly (BeforeCase | null)[], press: string): bo
 const icons: Partial<Record<string, string>> = { 'fly.lists.show': 'external', 'fly.jumpseat': 'swap', 'fly.lists.read': 'refresh' };
 
 /** Where the airline has the pilot, as read last. After a jumpseat the core has read it before the list is read again. */
-const hereOf = (s: Snapshot, f: FormFly): string | null => (f.at !== 'ready' && ['done', 'alreadyThere'].includes(live.jumpseatAt(s) ?? '') ? live.jumpseat(s)!.icao : null) ?? f.lists.view?.from ?? (f.airline ? live.airlineAirport(s)?.icao : null) ?? null;
+const hereOf = (s: Snapshot, f: FormFly): string | null => (f.at !== 'ready' && ['done', 'alreadyThere'].includes(live.jumpseatAt(s) ?? '') ? live.jumpseat(s)!.icao : null) ?? (f.lists.view?.kept ? null : f.lists.view?.from) ?? (f.airline ? live.airlineAirport(s)?.icao : null) ?? null;
 /** What is offered of the jumpseat: never beside an open booking, and only from the airport of a list that was read. */
 export function jumpseatRow(s: Snapshot, f: FormFly, opened: boolean): HereRow & { here: string | null; ready: boolean; leaves: boolean } {
   const view = live.jumpseat(s), over = jumpseatOver(view), listFrom = f.lists.view?.from ?? null, here = hereOf(s, f), on = f.airline && f.listed && !f.airlineOut;
