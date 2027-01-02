@@ -49,7 +49,7 @@ test('risk 3: a plan says its time and that it is the plan\'s, never how long un
   }
 });
 
-test('risk 3: a flight of the airline counts to its own day, also with midnight between, and nothing past 12 hours', async () => {
+test('risk 3: a flight of the airline counts to its own day, also with midnight between and past 12 hours', async () => {
   const at = async (now: string, scheduledAt: string) => {
     const departs = scheduledAt.slice(11, 16), booked = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs } }, view = before('vamsysVatsim', booked), lists = airlineLists();
     view.snapshot.now = now;
@@ -60,7 +60,7 @@ test('risk 3: a flight of the airline counts to its own day, also with midnight 
     return said;
   };
   assert.equal(await at('2026-06-10T09:50:00Z', '2026-06-10T10:15:00Z'), '10:15Z in 25 min');
-  assert.equal(await at('2026-06-10T09:50:00Z', '2026-06-11T10:15:00Z'), '10:15Z');
+  assert.equal(await at('2026-06-10T09:50:00Z', '2026-06-11T10:15:00Z'), '10:15Z in 24 h 25 min');
   assert.equal(await at('2026-06-10T23:50:00Z', '2026-06-11T00:15:00Z'), '00:15Z in 25 min');
 });
 

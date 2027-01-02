@@ -230,6 +230,8 @@ export function soonest(now: string): string {
   return new Date(Math.ceil((Date.parse(now) + 10 * 60_000) / five) * five).toISOString();
 }
 
+export const HOUR = 3_600_000;
+
 /** The nearest moment it is that time of day, up to half a day off either way. */
 export function nearest(nowIso: string, hhmm: string): string {
   const now = Date.parse(nowIso), day = 86_400_000, [h, m] = hhmm.split(':').map(Number), at = Math.floor(now / day) * day + (h * 60 + m) * 60_000;

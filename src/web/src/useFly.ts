@@ -11,7 +11,7 @@ import { airportSays, callsignAirline, isOf, simAirport, simTells } from './flyM
 import { SITE } from './oldNames.ts';
 import type { FlightRow, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
-  callsignOk, cleanCallsign, cleanRegistration, clock, fieldsOf, fieldsPost, networkOn, normaliseDeparture,
+  callsignOk, cleanCallsign, cleanRegistration, clock, fieldsOf, fieldsPost, HOUR, networkOn, normaliseDeparture,
   registrationOk, scenarioOf, soonest, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type PlannedDraft, type StartDraft, type Typed, type TypedEnd,
 } from './startFields.ts';
 import { useEventsReads } from './useEventsReads.ts';
@@ -145,7 +145,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const otherAirline = picked && misfit(picked) ? `This livery is ${picked.airlineCode}’s. Your callsign is ${callsignOf}’s.` : null;
   const callsign = airline ? row?.callsign ?? '' : kind === 'free' ? '' : plan ? cleanCallsign(plan.callsign ?? '') : fields.callsign;
   // The time the pilot chose for a flight of the airline. Without one, or once it is an hour gone, it leaves as soon as possible, which moves on with the clock.
-  const kept = airline ? draft.airline.departure : null, time = kept && Date.parse(snapshot.now) - Date.parse(kept.at) <= 3_600_000 ? kept : null, departureAt = time?.at ?? soonest(snapshot.now);
+  const kept = airline ? draft.airline.departure : null, time = kept && Date.parse(snapshot.now) - Date.parse(kept.at) <= HOUR ? kept : null, departureAt = time?.at ?? soonest(snapshot.now);
   const departure = airline ? clock(departureAt) : plan?.departs ? clock(plan.departs) : fields.departure;
   const hhmm = normaliseDeparture(departure);
   // Where From and To come from, in words: each value says it on the pass.

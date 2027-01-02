@@ -384,7 +384,7 @@ test('the airline\'s time that was chosen is sent with its day, after hours, ano
     ['2026-06-10T06:00:00Z', '2026-06-10T10:00:00Z', '2026-06-10T09:55:00Z', '10:00Z in 5 min'],
     ['2026-06-10T23:50:00Z', '2026-06-11T00:30:00Z', '2026-06-11T00:10:00Z', '00:30Z in 20 min'],
     // Tomorrow's, at a time of day that is near today too.
-    ['2026-06-10T09:50:00Z', '2026-06-11T09:40:00Z', '2026-06-10T09:55:00Z', '09:40Z'],
+    ['2026-06-10T09:50:00Z', '2026-06-11T09:40:00Z', '2026-06-10T09:55:00Z', '09:40Z in 23 h 45 min'],
     // It has gone by when Dispatch is pressed: it is said so, and it stays the time that was chosen.
     ['2026-06-10T09:50:00Z', '2026-06-10T10:20:00Z', '2026-06-10T10:25:00Z', '10:20Z 5 min ago'],
   ]) {
@@ -404,6 +404,20 @@ test('a time that is typed is chosen, also the one that stands there', async () 
     await later(b, view, '2026-06-10T06:08:00Z');
     assert.equal(b.value(TIME), '06:10Z in 2 min', text);
     assert.deepEqual(await sentTime(b), chosenAt('2026-06-10T06:10:00.000Z'), text);
+    b.end();
+  }
+});
+
+test('a typed time that is over an hour gone is tomorrow\'s, and says how long that is', async () => {
+  for (const [now, text, says, sent] of [
+    ['2026-06-10T06:00:00Z', '0300', '03:00Z in 21 h', '2026-06-11T03:00:00.000Z'], ['2026-06-10T06:00:00Z', '0530', '05:30Z 30 min ago', '2026-06-10T05:30:00.000Z'],
+    // The nearest one is of the day before.
+    ['2026-06-10T00:10:00Z', '1300', '13:00Z in 12 h 50 min', '2026-06-10T13:00:00.000Z'], ['2026-06-10T00:10:00Z', '2350', '23:50Z 20 min ago', '2026-06-09T23:50:00.000Z'],
+  ]) {
+    const b = await openBefore(listedAt(now, '2026-06-10T10:00:00Z'));
+    await b.typed(TIME, text);
+    assert.equal(b.value(TIME), says);
+    assert.deepEqual(await sentTime(b), chosenAt(sent));
     b.end();
   }
 });

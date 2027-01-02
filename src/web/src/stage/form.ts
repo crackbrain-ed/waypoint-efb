@@ -6,7 +6,7 @@ import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, t
 import type { PcPage } from '../onThePc.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
 import {
-  callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, inWords, minutesFrom, nearest, normaliseDeparture, registrationOk, soonest, typeOk,
+  callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, HOUR, inWords, minutesFrom, nearest, normaliseDeparture, registrationOk, soonest, typeOk,
   type AirlineDraft, type Fields,
 } from '../startFields.ts';
 import { noticesCount, CHECK_AGAIN, SITE_UNREAD, UNANSWERED } from '../phrases.ts';
@@ -291,13 +291,17 @@ const aheadOf = (row: FlightRow | null, now: string) => (row?.scheduledAt && Dat
 /** What a row or a typed time means for a flight of the airline, with its day. */
 export function airlineTime(row: FlightRow | null, now: string, id: string): AirlineDraft['departure'] {
   const listed = aheadOf(row, now);
-  return id === SOONEST ? null : listed && clock(listed) === id ? { at: listed, listed: true } : { at: nearest(now, id), listed: false };
+  if (id === SOONEST) return null;
+  if (listed && clock(listed) === id) return { at: listed, listed: true };
+  // One that is over an hour gone is the next day's.
+  const at = Date.parse(nearest(now, id)), next = Date.parse(now) - at > HOUR;
+  return { at: new Date(next ? at + 24 * HOUR : at).toISOString(), listed: false };
 }
 function depBox({ s, fly: f }: FormTold): FormBox {
   const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', notes: 'pre.dep.options', placeholder: 'Choose' } as const, own = presetTime(f), listed = aheadOf(f.row, now);
   if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan', keep: true }, options: [], disabled: true };
   // The airline's time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
-  const until = (hhmm: string, at?: string | null) => { const m = at ? Math.round((Date.parse(at) - Date.parse(now)) / 60_000) : minutesFrom(now, hhmm); return m > 720 ? undefined : inWords(m); };
+  const until = (hhmm: string, at?: string | null) => { const m = at ? Math.round((Date.parse(at) - Date.parse(now)) / 60_000) : minutesFrom(now, hhmm); return inWords(m); };
   const soon = later(now, SOON), more = { hhmm: later(now, MORE), second: 'more time to prepare' };
   const all: { hhmm: string | null; second: string; at?: string | null; preset?: true }[] = f.airline ? [{ hhmm: soon, second: 'as soon as possible', preset: true }, { hhmm: listed && clock(listed), second: "the airline's time", at: listed }, more]
     : [{ hhmm: own, second: 'time to prepare' }, { hhmm: soon, second: 'as soon as possible' }, more];
