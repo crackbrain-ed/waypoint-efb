@@ -19,7 +19,7 @@ import { headOf } from '../head.ts';
 import { touchOf } from '../insights/touch.ts';
 import { drawnAt, neverFlew } from '../fork.ts';
 import { gateAt, type LineModel, type LineStretch } from '../linePlace.ts';
-import { measured, planRow, planWeight, row, type StageList, type StageRow } from '../more.ts';
+import { planRow, planWeight, row, type StageList, type StageRow } from '../more.ts';
 import { netOf, type StageNet } from '../net.ts';
 import { pictureOf, type StagePicture } from '../picture.ts';
 import { planSource } from '../planPart.ts';
@@ -95,7 +95,7 @@ function landing(s: Snapshot, d: Debrief | null): StageValue | null {
 function stable(d: Debrief | null): StageValue | null {
   const at = d && answers(d)[1];
   if (!at?.value) return null;
-  return { wire: 'deb.stable', label: /^\d/.test(at.value) ? 'Stable at' : 'Stable', figure: at.value, state: 'ok', more: { title: 'Stable', rows: [...(at.flag ? [row('deb.stable', 'Gates', at.flag)] : []), measured('Speed, sink rate, flaps, gear and path at 1,000 and at 500 ft. The approach below has each of them.')] } };
+  return { wire: 'deb.stable', label: /^\d/.test(at.value) ? 'Stable at' : 'Stable', figure: at.value, state: 'ok', more: { title: 'Stable', rows: at.flag ? [row('deb.stable', 'Gates', at.flag)] : [] } };
 }
 
 /** The page's one finding, from the notes of the core: what went well, then the one thing to try. */

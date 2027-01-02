@@ -9,7 +9,7 @@ import type { StageButton } from './buttons.ts';
 import { MAY_BE_SENT, NOT_SENT, reportWord } from './debrief/report.ts';
 import type { StageQuestion } from './dispatch.ts';
 import type { StageDrawing } from './model.ts';
-import { measured, planRow, row } from './more.ts';
+import { planRow, row } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import { TURN } from './stepNote.ts';
 import type { Page, StageValue } from './values.ts';
@@ -68,17 +68,17 @@ const lasts = (from: string | null | undefined, to: string | null | undefined) =
 const clock = (minutes: number) => `${Math.floor(minutes / 60)}:${`${minutes % 60}`.padStart(2, '0')}`;
 /** How long it took against the plan. Under the time, as a line of its own. */
 const beside = (took: number, planned: number | null) => (planned === null ? null : took === planned ? 'as planned' : `${Math.abs(took - planned)} min ${took > planned ? 'over' : 'under'} plan`);
-function lasted(wire: 'deb.air' | 'deb.block', label: string, took: number | null, planned: number | null, method: string): StageValue | null {
+function lasted(wire: 'deb.air' | 'deb.block', label: string, took: number | null, planned: number | null): StageValue | null {
   if (took === null) return null;
   const text = beside(took, planned);
-  return { wire, label, figure: clock(took), unit: 'h', state: 'ok', ...(text && { under: { wire, text } }), more: { title: label, rows: [...planRow('more.airTime', label, planned !== null && durationText(planned * 60000)), measured(method)] } };
+  return { wire, label, figure: clock(took), unit: 'h', state: 'ok', ...(text && { under: { wire, text } }), more: { title: label, rows: planRow('more.airTime', label, planned !== null && durationText(planned * 60000)) } };
 }
 /** Air time and block time of a flight that is parked. */
 export function timesFlown(s: Snapshot): (StageValue | null)[] {
   const f = live.figures(s), plan = live.plan(s)?.times;
   return [
-    lasted('deb.air', 'Air time', lasts(f?.takeOffAt, f?.landedAt), lasts(plan?.takeOff, plan?.landing), 'From the take-off to the landing, as wayPoint saw them.'),
-    lasted('deb.block', 'Block time', lasts(f?.offBlocksAt, f?.onBlocksAt), lasts(plan?.offBlocks, plan?.onBlocks), 'From the first movement to the stop at the stand, as wayPoint saw them.'),
+    lasted('deb.air', 'Air time', lasts(f?.takeOffAt, f?.landedAt), lasts(plan?.takeOff, plan?.landing)),
+    lasted('deb.block', 'Block time', lasts(f?.offBlocksAt, f?.onBlocksAt), lasts(plan?.offBlocks, plan?.onBlocks)),
   ];
 }
 
