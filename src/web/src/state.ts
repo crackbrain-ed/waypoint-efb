@@ -951,7 +951,7 @@ export interface Starting {
 /** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
 export interface FlightAlert {
   id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'
-    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady'; title: string; body: string; at: string;
+    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady' | 'needsYou'; title: string; body: string; at: string;
 }
 
 /** The altimeter setting and what is to be set instead (WayPoint.Core/Sim/AltimeterRule.cs). */

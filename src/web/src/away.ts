@@ -127,7 +127,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     case 'cantTellAtc': return {
       title: "wayPoint doesn't know who is online here", line: "Look at vPilot's controller list before you connect.", main: connectNow, others: stayAway,
     };
-    case 'filingFirst': return { title: 'Filing your flight plan again', line: `wayPoint connects you to ${net} once it is filed.`, others: stayAway, waits: true };
+    case 'filingFirst': return { title: 'Filing your flight plan again', line: away.line ?? `wayPoint connects you to ${net} once it is filed.`, others: stayAway, waits: true };
     case 'planNotFiled': {
       const way = away.filed || !away.button ? undefined : away.button === MYSELF ? myself : { ...look, words: away.button };
       return { title: `You are still off ${net}`, line: away.line ?? '', main: way ?? press(away.filed ? 'Connect now' : 'Connect anyway', 'connect'), others: [...(way ? [press('Connect anyway', 'connect')] : []), ...stayAway] };

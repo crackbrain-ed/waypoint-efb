@@ -141,7 +141,7 @@ export const awayRows: Record<AwayStep, Row> = {
     says: () => caution('unknown', "wayPoint doesn't know who is online here.", say("Look at {client}'s controller list before you connect.")), values: 'away',
     filled: connect, link: stop, at: ['look', 'unknown'],
   },
-  filingFirst: { says: () => work(say('wayPoint files your flight plan again, then connects you to {network}.')), values: 'own', link: stop, at: ['file', 'work'] },
+  filingFirst: { says: ({ away: a }) => (a.line ? work('Filing your flight plan again.', a.line) : work(say('wayPoint files your flight plan again, then connects you to {network}.'))), values: 'own', link: stop, at: ['file', 'work'] },
   planNotFiled: {
     says: ({ away: a }) => turn('hand', say('You are still off {network}.'), a.line ?? undefined), values: 'away', filled: connectFiled, quiet: anywayToo, link: stop, at: ['file', 'turn'],
   },

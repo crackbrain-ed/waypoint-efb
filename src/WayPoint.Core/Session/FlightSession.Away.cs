@@ -205,9 +205,9 @@ public sealed partial class FlightSession
             case AwayPress.Connect when step == AwayStep.ConnectedAs:
                 (_away.EndsOther, _away.Stop) = (true, AwayStep.Checking);
                 return CommandResult.Ok;
-            // Who is online where the aircraft is may have changed meanwhile: that is looked at anew.
+            // One press connects: what the last list shows still asks, and a list that is not there does not.
             case AwayPress.Connect when step == AwayStep.PlanNotFiled:
-                (_away.Ready, _away.PressedAt, _away.Stop) = (true, now, AwayStep.Checking);
+                (_away.Ready, _away.Stop) = (true, AwayStep.Checking);
                 return CommandResult.Ok;
             case AwayPress.Connect when step is AwayStep.Coordinate or AwayStep.Observer or AwayStep.CantTellAtc:
                 return Connect(flight, away!, now) ? CommandResult.Ok : CommandResult.StoreUnavailable;
@@ -273,11 +273,11 @@ public sealed partial class FlightSession
     private AwayRecord UnaskedSince(DateTimeOffset at, bool sinceUnknown)
     {
         var picked = Plan!.Picked!;
-        var (seen, squawk, differed) = _lastOnline ?? default;
+        var (seen, squawk, differed, _, gone) = _lastOnline ?? default;
         var filed = seen is null ? Network?.FiledFor(picked) : null;
         return NewAway(at, _lastType, seen ?? AwayPlan.Of(filed), squawk, differed || Differs(filed)) with
         {
-            GoneAt = at, Unasked = true, SinceUnknown = sinceUnknown, SeenFiled = filed is not null, PlanId = picked.RequestId,
+            GoneAt = at, Unasked = true, SinceUnknown = sinceUnknown, SeenFiled = filed is not null, PlanId = picked.RequestId, PlanGone = gone,
         };
     }
 
@@ -428,7 +428,9 @@ public sealed partial class FlightSession
         var atc = AtcView(now);
         // On the stand no controller is asked, as before the first connect of the flight.
         var cover = away.Unasked && BeforeOffBlocks(flight) ? AwayCover.None : AwayRule.Cover(atc);
-        var stop = AwayRule.BeforeConnect(Network?.ReadSince(pressed, now) == true, now - pressed,
+        var told = _away is { Held: true, Ready: true };
+        if (told && cover == AwayCover.CantTell) cover = AwayCover.None;
+        var stop = AwayRule.BeforeConnect(told || Network?.ReadSince(pressed, now) == true, now - pressed,
             Network?.Use(away.Callsign, now) ?? CallsignUse.CantTell, _away.Anyway,
             link is ClientState.Connected { Type: not null } && !_away.EndsOther, link is ClientState.Connected { Type: null }, cover);
         (_away.StopHere, _away.StopAs) = (FirstHere(atc), (link as ClientState.Connected)?.Callsign);
@@ -452,6 +454,7 @@ public sealed partial class FlightSession
         {
             if (_away.Stop != AwayStep.Checking || !read || !FilesFirst(away, pressed) || Network!.Use(away.Callsign, now) == CallsignUse.Taken && !_away.Anyway) return false;
             (_away.First, _filing) = (now, null);
+            if (away.FiledAt is not null) Say(flight.Id, new(FilingAt.Pressed));
         }
         _away.Listed = read && Plan?.Picked is { } picked && Network!.Holds(picked, away.Callsign);
         if (_away.Listed && !_away.Held)
@@ -465,14 +468,15 @@ public sealed partial class FlightSession
             if (!stopped) Say(flight.Id, new(away.FiledAt is null ? FilingAt.NoAnswer : FilingAt.CantTell));
             _away.Held = true;
             NoteAway(flight, away with { NotFiled = true });
+            if (NotFiledLine(away) is { } why) Alerts.Raise(new($"notfiled:{now.ToUnixTimeMilliseconds()}", ToastKind.NeedsYou, $"You are still off {OnNetwork.Names.Network}", why, now));
         }
         _away.Stop = _away.Held ? AwayStep.PlanNotFiled : AwayStep.FilingFirst;
         return true;
     }
 
-    /// <summary>Only the plan as it was read on the pilot's own connection, unchanged: one that somebody changed, or that nobody read there, is looked for first.</summary>
+    /// <summary>Not one that somebody changed, or that the pilot files: those are looked for first.</summary>
     private bool FilesFirst(AwayRecord away, DateTimeOffset at) => AwayRule.PlanFirst(away.SinceUnknown ? null : at - away.GoneAt, away.PlanGone)
-        && away is { Seen: not null, SeenFiled: false, SeenDiffered: false, ByHand: false } && !NeverFiled(away) && !ActsHeld && CanFileAgain
+        && away is { SeenDiffered: false, ByHand: false } && !NeverFiled(away) && !ActsHeld && CanFileAgain
         // Filed under this callsign, or not at all.
         && away.Callsign.Equals(Plan?.Picked?.Callsign, StringComparison.OrdinalIgnoreCase)
         && _link is not ClientState.Connected { Type: not null }
@@ -720,7 +724,7 @@ public sealed partial class FlightSession
             Here = step is AwayStep.Coordinate or AwayStep.Observer ? _away.StopHere : here, Mine = mine, Theirs = theirs, NotSaved = _away.NotSaved,
             Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? FlightNetwork.IsCallsign(_away.StopAs) ? _away.StopAs : null
                 : step is >= AwayStep.Away and < AwayStep.Connecting && away.Unasked ? OtherCallsign(away, now) : null,
-            SeenFiled = away.SeenFiled, IfGone = away.Unasked && step == AwayStep.Away ? FilesFirst(away, now) ? "first" : IfGone(away) : step == AwayStep.LookingForPlan && !AskedFirst(away) && IfGone(away) == "files" ? "files" : null,
+            SeenFiled = away.SeenFiled, IfGone = away.Unasked && step == AwayStep.Away ? away.FiledAt is null && FilesFirst(away, now) ? "first" : IfGone(away) : step == AwayStep.LookingForPlan && !AskedFirst(away) && IfGone(away) == "files" ? "files" : null,
             Unasked = away.Unasked, Quiet = away is { Unasked: true, Stayed: true } && step == AwayStep.Away, SinceUnknown = away.SinceUnknown,
             NoPlugin = away.Unasked && !OffNetwork.Knows(_link),
             Why = !away.Unasked ? null : _link is ClientState.None ? $"wayPoint's plugin is not attached to {OnNetwork.Names.Client}." : OnNetwork.Names.LinkLine(_link),
@@ -729,6 +733,7 @@ public sealed partial class FlightSession
                 AwayStep.ConnectByHand => _away.Reason,
                 AwayStep.PlanNotFiled => NotFiledLine(away),
                 AwayStep.Filing => Plan?.FilingSays,
+                AwayStep.FilingFirst when away.FiledAt is not null => Plan?.FilingSays,
                 _ => null,
             },
             Button = step is AwayStep.Filing || step is AwayStep.PlanNotFiled && !_away.Listed ? Plan?.FilingButton : null,

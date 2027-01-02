@@ -164,6 +164,7 @@ test('risk 4: that the plan is filed is said only after a long time away, and wh
 test('risk 3: a plan that goes first is said in one sentence, and a filing that stops says why and leaves the connect to one press', () => {
   const said = (s: Snapshot) => { const { sentence, buttons } = built(s); return [sentence!.text, sentence!.second, ...[buttons.filled, buttons.quiet, buttons.link].map((b) => b?.label)]; };
   assert.deepEqual(said(awayOthers.filingFirst()[0]), ['wayPoint files your flight plan again, then connects you to VATSIM.', undefined, undefined, undefined, 'Stay away']);
+  assert.deepEqual(said(at('filingFirst', { line: 'Sent.' })).slice(0, 2), ['Filing your flight plan again.', 'Sent.']);
   const why = "wayPoint did not file: myVATSIM didn't answer. File it on the form.";
   assert.deepEqual(said(awayOthers.planNotFiled()[0]), ['You are still off VATSIM.', why, 'Look at the form', 'Connect anyway', 'Stay away']);
   assert.deepEqual(said(awayOthers.planFiledLate()[0]), ['You are still off VATSIM.', 'Your flight plan is filed now.', 'Connect now', undefined, 'Stay away']);

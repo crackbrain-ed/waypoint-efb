@@ -1,4 +1,5 @@
 using WayPoint.Core.Network;
+using WayPoint.Core.Notifications;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.NetworkClient;
@@ -46,6 +47,7 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
     }
 
     private Filing New(string? route = null) => Filed with { FiledAt = At(_t), Route = route ?? Filed.Route };
+    private FlightAlert? Told => Flight(_t).Alerts?.SingleOrDefault(a => a.Kind == ToastKind.NeedsYou);
     private bool File() => _session.MayFile(Id, _jobs[^1].PlanId, At(_t));
 
     private void LongReturn(bool byChoice = false)
@@ -120,14 +122,12 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
     [InlineData("changed")]
     [InlineData("files off")]
     [InlineData("by hand")]
-    [InlineData("never read")]
     [InlineData("another network")]
     public void Where_it_has_to_ask_or_can_not_file_it_connects_first(string what)
     {
         if (what == "another network") _session = New(_store, plugins: TestPlugin.Started([new WayPoint.Plugins.VPilot.VPilotPlugin(), new ExampleNet("vatsim")]).Registry);
         Cruise(files: what != "files off");
         if (what == "changed") Feeds(Pilot(OtherRoute with { FiledAt = null }), 1);
-        if (what == "never read") Feeds(NoPlan, 1);
         Drop();
         if (what == "by hand")
         {
@@ -157,6 +157,8 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
     public void A_filing_that_stops_is_told_and_only_a_press_connects(FilingAt? at, bool pressed, string line)
     {
         LongReturn();
+        // The three minutes are counted from the press.
+        if (pressed) Lists(null, 8);
         if (pressed) Assert.True(File());
         if (at is { } stop) _session.FilingStepped(Id, new(stop));
         else
@@ -167,16 +169,20 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
         Lists(null, 1);
         Assert.Equal(("planNotFiled", line), (Step, Away!.Line));
         Assert.NotNull(Away.Button);
+        var told = Told!;
+        Assert.Equal(("You are still off VATSIM", line), (told.Title, told.Body));
         Lists(null, 2);
         // It shows late: said, and still the pilot's press.
         if (at == FilingAt.SignedOut) Assert.True(File());
         Lists(New(), 2);
         Assert.Equal(("planNotFiled", "Your flight plan is filed now.", true), (Step, Away!.Line, Away.Filed));
         Lists(null, 1);
-        Assert.Empty(_asked);
+        Assert.Equal((0, told.Id), (_asked.Count, Told?.Id));
+        // Without a list too, the one press connects.
+        if (at == FilingAt.NoAnswer) Second(300);
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Connect));
-        Lists(null, 1);
-        Assert.Equal(Asks, Assert.Single(_asked));
+        Second();
+        Assert.Equal((Asks, null), (Assert.Single(_asked), Told));
         _plugin = Connected;
         Second();
         Feeds(NoPlan, 14);
@@ -200,6 +206,7 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
         Assert.Equal(("away", !byChoice, false), (Step, Away!.Quiet, _session.FilingHeld(Id)));
         Assert.False(File());
         Lists(New(), 15);
+        Assert.Null(Told);
         Assert.Equal(("away", 0, 1), (Step, _asked.Count, _jobs.Count));
         Assert.Equal(when == "waits", Record!.FiledAt is not null);
     }
@@ -236,8 +243,10 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
         Lists(null, 2);
         Assert.Equal((when == "after the connect" ? "connectByHand" : "away", 0, 0), (Step, _jobs.Count, _asked.Count));
         if (when == "after the connect") return;
+        var files = when == "while it files";
+        Assert.Equal(files ? "first" : "filed", Away!.IfGone);
         Back();
-        Assert.Equal(("filingFirst", when == "while it files" ? 1 : 0), (Step, _jobs.Count));
+        Assert.Equal(("filingFirst", files ? 1 : 0, files ? null : "Sent. If your plan doesn't show, wayPoint says so here."), (Step, _jobs.Count, Away!.Line));
         if (when == "while it files") Assert.True(File());
         Assert.Equal(0, _asked.Count);
         Lists(New(), 1);
@@ -268,6 +277,34 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
         GoOff(false);
         Back();
         Assert.Equal(("filingFirst", 1, true), (Step, _jobs.Count, File()));
+    }
+
+    /// <param name="lists">How many in a row showed the pilot online without a plan.</param>
+    [Theory]
+    [InlineData(1, 20, "connecting")]
+    [InlineData(2, 20, "filingFirst")]
+    [InlineData(1, Long, "filingFirst")]
+    public void A_plan_that_was_missing_goes_first_at_once_and_one_not_read_after_a_long_time(int lists, int seconds, string step)
+    {
+        Cruise();
+        Feeds(NoPlan, lists);
+        GoOff(false, seconds);
+        Back();
+        Assert.Equal((step, step == "connecting" ? 0 : 1), (Step, _jobs.Count));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void What_came_while_it_files_is_judged_again_before_the_press(bool plan)
+    {
+        LongReturn();
+        if (plan) List(OtherRoute with { FiledAt = At(_t) });
+        else _plugin = new ClientState.Connected("XAMPLE9", "XTWN");
+        if (!plan) Second();
+        Assert.False(File());
+        Second();
+        Assert.Equal(("planNotFiled", 0, null), (Step, _asked.Count, Record!.FiledAt));
     }
 
     /// <summary>Two lists showed the pilot online without a plan before the connection ended.</summary>
@@ -319,7 +356,9 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
         }
         ConnectTakenBackTests.ReplacePlan(_session, "XAMPLE7");
         if (!meanwhile) Back();
-        else Assert.False(File());
+        // The list has the new plan, and the connect would go out as the flight before.
+        else Lists(New() with { Callsign = "XAMPLE7" }, 1);
+        Assert.False(meanwhile && File());
         Lists(New(), 2);
         Assert.Equal(meanwhile ? ("planNotFiled", 1, 0) : ("connectByHand", 0, 1), (Step, _jobs.Count, _asked.Count));
         Assert.Null(Record!.FiledAt);
