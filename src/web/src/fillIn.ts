@@ -42,8 +42,10 @@ export const leavesOf = (view: AirlineLists | null): string | null => view?.open
 /** What became of the flight in the box, once another list came. One of another airport with the same callsign and time is not it. */
 export function stillOf(key: Key | null, seen: Seen | null | undefined, view: AirlineLists | null, airline: string | null): Still {
   if (!key || !view) return { at: 'unread', row: null };
-  const had = seen && sameRow(seen.row, key) && (!seen.airline || !airline || seen.airline === airline) ? seen.row : null, leaves = leavesOf(view), from = (r: FlightRow) => r.from ?? leaves;
+  const its = seen && sameRow(seen.row, key) ? seen : null, had = its && (!airline || its.airline === airline) ? its.row : null, leaves = leavesOf(view), from = (r: FlightRow) => r.from ?? leaves;
   const row = view.flights.find((r) => sameRow(r, key) && (!had?.from || !from(r) || from(r) === had.from));
+  // Another airline's own flight, even with the same callsign.
+  if (its?.airline && !had) return { at: 'unread', row: null };
   if (row) return { at: 'listed', row };
   if (!had || view.open || (!view.flights.length && view.at !== 'ready')) return { at: 'unread', row: null };
   const ofHere = !had.from || leaves === had.from || view.flights.some((r) => from(r) === had.from);

@@ -121,8 +121,8 @@ test('flights kept from before are offered, and no sentence says that a flight o
   assert.deepEqual([flight(true).explain, flight().explain], [undefined, 'The flights Example Air lists from XEXA.'], 'not as if it was read now');
   const pressed = { chips: [['focus', 'Focus']], eventFilter: 'focus' };
   assert.deepEqual([flight(true, pressed).options[0].group, flight(undefined, pressed).options[0].group], [undefined, 'None fits, so all flights']);
-  const open = boxOf('flight', { flights: [row('XAMPLE1', '10:03'), row('XAMPLE2', '10:45')] });
-  assert.doesNotMatch(JSON.stringify(keptOpen(open, flight(true))), /no longer listed/);
+  const note = (kept?: true) => { flight(kept); return last.boxes.find((b) => b.id === 'way')!.options.find((o) => o.id === 'airline')!.note; };
+  assert.deepEqual([note(true), note()], [undefined, '1 flight from XEXA'], 'nor how many');
   assert.deepEqual(boxOf('flight', { at: 'none', flights: [], lists: { view: { ...view().view, readAt: null, from: null, flights: [] } } }).failed, { text: 'Not read yet.', again: 'Check again', press: 'fly.lists.read' });
   assert.deepEqual([flight(true, { eventAirport: 'XEXD' }).empty, flight(undefined, { eventAirport: 'XEXD' }).empty], ['Not read yet.', 'Example Air has no flight between XEXA and XEXD.']);
   const said = (kept?: true) => { boxOf('flight', { at: 'none', lists: view(kept), row: null, to: '', asked: 'XEXC' }); return last.sentence?.text; };
@@ -188,6 +188,30 @@ test('risk 3: while a list is open no row moves or changes its words, over the h
   assert.ok(keptOpen(null, hour) === hour);
   const sorted = { ...read, first: { label: 'First', ways: [{ id: 'now', text: 'Events now', on: true, press: 'x' }] } };
   assert.ok(keptOpen(open, sorted) === sorted);
+});
+
+test('risk 3: an open list goes to that of another airport at once, and only a whole list of its own airport says that a flight is gone', () => {
+  const list = (from: string, calls: string[], more = {}) => { const flights = calls.map((c) => row(c, '11:20', { from })), at = 'kept' in more ? 'none' : 'ready'; return boxOf('flight', { at, leaves: from, lists: { view: { at, readAt: '2026-06-10T09:00:00Z', from, cut: false, flights, ...more } } }); };
+  const rows = (box: FormBox) => box.options.map((o) => [o.text, o.disabled]), kept = list('XEXA', ['XAMPLE1', 'XAMPLE2'], { kept: true });
+  const other = keptOpen(kept, list('XEXD', ['XAMPLE4']));
+  assert.deepEqual([rows(other), other.explain], [[['XAMPLE4', undefined]], 'The flights Example Air lists from XEXD.']);
+  assert.deepEqual(rows(keptOpen(kept, list('XEXA', ['XAMPLE2']))), [['XAMPLE1', 'no longer listed'], ['XAMPLE2', undefined]]);
+  assert.deepEqual(rows(keptOpen(kept, list('XEXA', ['XAMPLE2'], { cut: true }))), [['XAMPLE1', undefined], ['XAMPLE2', undefined]], 'the list is longer');
+  // Another kept list under the hand: the rows stay, each can be taken, and their own time with them.
+  const under = keptOpen(kept, list('XEXD', ['XAMPLE4'], { kept: true, readAt: '2026-06-09T08:00:00Z' }));
+  assert.deepEqual([rows(under), under.again?.text], [[['XAMPLE1', undefined], ['XAMPLE2', undefined]], 'Read 09:00Z.']);
+  assert.deepEqual(rows(keptOpen(under, list('XEXD', ['XAMPLE4']))), [['XAMPLE4', undefined]]);
+  const two = list('XEXA', ['XAMPLE9'], { kept: true, keptAirline: 'Example Two' });
+  assert.ok(keptOpen(kept, { ...two, reading: { ...two.reading!, airline: 'Example Two' } }).options[0].text === 'XAMPLE9', 'of another airline none stays');
+});
+
+test('the aircraft of a flight that the list there does not have: when they come, and a press that helps', () => {
+  const box = (more = {}, jump?: object) => { const s = told(); return formOf({ s: Object.assign(s, { jumpseat: jump }), lost: false, name: null, asked: null, typed: '', unknown: null, place: () => ({ line: null, town: null, find: '' }), far: () => null, jumpseat: { opened: false, to: '' }, act: { steps: [], done: ['done', 'alreadyThere'], yours: [], failed: [], stopped: [], moves: 'nothing' }, fly: offFly(more) } as unknown as FormTold).boxes.find((b) => b.id === 'craft')!; };
+  const offFly = (more: object) => ({ ...(fly as object), kind: 'airline', airline: true, scenario: 'vamsysOffline', accounts: { airline: true, planner: true }, waits: {}, profiles: { view: null }, fields: {}, served: new Set(), badgesOf: () => [], simElsewhere: () => null, from: 'XEXA', to: 'XEXB', leaves: 'XEXD', listed: true, at: 'ready', departureAt: '', registration: '', row: row('XAMPLE1', '10:03'), offList: true, fleet: null, lists: { view: { at: 'ready', readAt: null, from: 'XEXD', cut: false, flights: [row('XAMPLE4', '10:40', { from: 'XEXD' })] } }, ...more });
+  const text = 'They come once the flights from XEXA are read.', choose = { text, again: 'Choose another flight', leaves: true, press: 'fly.lists.aircraft' };
+  assert.deepEqual(box().failed, { text, again: 'Check again', press: 'fly.lists.read' });
+  assert.deepEqual(box({ waits: { flights: 'Ask again at 10:05Z.' } }).failed, choose, 'it may not be read now');
+  for (const at of ['done', 'alreadyThere']) assert.deepEqual(box({}, { at, icao: 'XEXD' }).failed, choose, 'the pilot went there');
 });
 
 test('risk 4: "Not in your sim" is said only where the name of the type has a code of the sim, and nothing of the sim while it is not read', () => {

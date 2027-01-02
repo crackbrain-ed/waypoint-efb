@@ -36,6 +36,8 @@ public sealed class KeptListsTests : IDisposable
         var (lists, now) = (await e.Lists(), e.Source.Hand.GetUtcNow());
         // The two clocks of the test are some looks apart.
         Assert.InRange(now - lists.GetProperty("readAt").GetDateTimeOffset(), TimeSpan.FromMinutes(minutes - 1), TimeSpan.FromMinutes(minutes));
+        // Whose they are is told, and not that the pilot has that airline now.
+        Assert.Equal(("Example Air", null), (lists.GetProperty("keptAirline").GetString(), lists.GetProperty("airline").GetProperty("name").GetString()));
         Assert.Equal(now.Date, lists.GetProperty("flights")[0].GetProperty("scheduledAt").GetDateTimeOffset().Date);
         await e.Fly();
         await e.Fly();

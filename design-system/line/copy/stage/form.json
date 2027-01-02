@@ -166,6 +166,8 @@
   "{airlinename} has you at {airport}.",
   "{airlinename} no longer lists {callsign}.",
   "your flight",
+  "They come once the flights from {from} are read.",
+  "Choose another flight",
   "Choose another flight.",
   "{airlinename} has no flight between {airport} and {airport}.",
   "{airlinename} has no flight to or from {airport}.",

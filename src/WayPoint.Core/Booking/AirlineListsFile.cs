@@ -5,7 +5,12 @@ using WayPoint.Core.Plugins.Contracts;
 namespace WayPoint.Core.Booking.Lists;
 
 /// <param name="ReadAt">By the PC's clock.</param>
-public sealed record KeptList(string Icao, DateTimeOffset ReadAt, bool Cut, IReadOnlyList<AirlineRow> Rows);
+public sealed record KeptList(string Icao, DateTimeOffset ReadAt, bool Cut, IReadOnlyList<AirlineRow> Rows)
+{
+    /// <summary>Whose flights they are; null: the site did not say. The file has it once, for all its airports.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? Airline { get; init; }
+}
 
 /// <summary>The flights read last, by airport, from one start to the next. Never who the pilot is, a booking, their airlines, an aircraft, an event or a notice.</summary>
 public sealed class AirlineListsFile(string folder, string airline, Action<string> log)
@@ -17,7 +22,7 @@ public sealed class AirlineListsFile(string folder, string airline, Action<strin
     private sealed record Stored(int Version, string Host, string? Airline, IReadOnlyList<KeptList> Airports);
     private string Path_ => Path.Combine(folder, airline + FileEnd);
 
-    public KeptList? Load(string host, string icao) => Read(host)?.Airports.FirstOrDefault(a => a.Icao == icao);
+    public KeptList? Load(string host, string icao) => Read(host) is { } held && held.Airports.FirstOrDefault(a => a.Icao == icao) is { } list ? list with { Airline = held.Airline } : null;
 
     public void Keep(string host, string? name, KeptList? list)
     {

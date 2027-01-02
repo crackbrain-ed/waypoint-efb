@@ -71,6 +71,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private bool _past;
     /// <summary>The list held comes from the file: it only offers. It is never Ready, always past, and says nothing of a booking or of where the pilot is.</summary>
     private bool _kept;
+    private string? _keptAirline;
     /// <summary>With it: nothing is known to have happened since it was read, so while it is young Fly needs no reading.</summary>
     private bool _serves;
     private string? _seenPilot;
@@ -216,7 +217,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (list is null || list.ReadAt > now) return DropKept();
             var day = today?.Invoke() ?? now;
             (_rows, _called, _cut, _open, _mark, _noTurn, _pilot, _fleet) = (list.Rows, null, false, null, null, null, null, null);
-            (_kept, _past, _serves, _from, _readBegan, _readAt, _readShown, _dated) = (true, true, nothingSince, list.Icao, null, list.ReadAt, day - (now - list.ReadAt), day);
+            (_kept, _keptAirline, _past, _serves, _from, _readBegan, _readAt, _readShown, _dated) = (true, list.Airline, true, nothingSince, list.Icao, null, list.ReadAt, day - (now - list.ReadAt), day);
             _flights = On(day);
             if (_at == ListsAt.Ready) _at = ListsAt.None;
             Bump();
@@ -260,7 +261,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 Date();
                 var limit = _at == ListsAt.Limited || _fleet?.At == ListsAt.Limited ? _limit : null;
                 return new($"{_process}-{_version}", _at, _readShown, _from, _cut, _flights, _fleet)
-                    { Airline = _airline, Kept = _kept, Open = _open, Notices = _at == ListsAt.NoticesFirst || _fleet?.At == ListsAt.NoticesFirst ? _notices : null, Limit = limit?.Words, LimitSeconds = limit?.Seconds(clock.GetUtcNow()) };
+                    { Airline = _airline, Kept = _kept, KeptAirline = _kept ? _keptAirline : null, Open = _open, Notices = _at == ListsAt.NoticesFirst || _fleet?.At == ListsAt.NoticesFirst ? _notices : null, Limit = limit?.Words, LimitSeconds = limit?.Seconds(clock.GetUtcNow()) };
             }
         }
     }

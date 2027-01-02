@@ -64,13 +64,15 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const [eventAirport, setEventAirport] = useState<string | null>(null);
   // What wayPoint fills in is only shown: it follows what the core says until the pilot changes something or presses Dispatch. Then the form holds it.
   const suggested = wantedOf(snapshot.suggestion), wanted = blank(given) && !eventAirport ? suggested : null, filled = useRef<{ route: string; airline: string | null; row: Key } | null>(null);
-  const wantedRoute = wanted && `${wanted.from} ${wanted.to}`, was = filled.current, stays = was?.route === wantedRoute && (!was?.airline || !identity?.name || was.airline === identity.name);
+  const wantedRoute = wanted && `${wanted.from} ${wanted.to}`, was = filled.current;
+  /** Whose the flights listed are. */
+  const whose = identity?.name ?? lists.view?.keptAirline ?? null, stays = was?.route === wantedRoute && (!whose || was?.airline === whose);
   const match = wanted && airline && listed ? matchOf(wanted, lists.view, snapshot.now, stays ? was!.row : null) : null;
-  if (match?.row) filled.current = { route: wantedRoute!, airline: identity?.name ?? (stays ? was!.airline : null), row: match.row };
+  if (match?.row) filled.current = { route: wantedRoute!, airline: whose ?? (stays ? was!.airline : null), row: match.row };
   // The flight in the box, the pilot's or the one filled in, whatever list comes behind it.
   const seen = useRef<Seen | null>(null), key: Key | null = !airline ? null : given.airline.row ?? match?.row ?? (match && stays ? was!.row : null);
-  const still = stillOf(key, match?.row ? null : [seen.current, given.airline.seen].find((s) => sameRow(s?.row, key)), lists.view, identity?.name ?? null);
-  if (still.at === 'listed') seen.current = { row: { ...still.row, from: still.row.from ?? leavesOf(lists.view) }, airline: identity?.name ?? null };
+  const had = match?.row ? null : [seen.current, given.airline.seen].find((s) => sameRow(s?.row, key)), still = stillOf(key, had, lists.view, whose);
+  if (still.at === 'listed') seen.current = { row: { ...still.row, from: still.row.from ?? leavesOf(lists.view) }, airline: whose ?? had?.airline ?? null };
   const draft = wanted ? fillIn(given, kind, wanted, still.row, offered?.icao ?? null) : given;
   /** The plugins a flight of this kind needs that are switched off: what they are for is the pilot's part. */
   const out = snapshot.needs?.[scenario] ?? [];
@@ -320,11 +322,11 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     }
   };
   const pickAirline = (f: FlightRow) => {
-    setAirline({ row: { to: f.to, callsign: f.callsign, departs: f.departs }, seen: { row: { ...f, from: f.from ?? leaves }, airline: identity?.name ?? null }, fleet: null, ...(time?.listed && { departure: null }) });
+    setAirline({ row: { to: f.to, callsign: f.callsign, departs: f.departs }, seen: { row: { ...f, from: f.from ?? leaves }, airline: whose }, fleet: null, ...(time?.listed && { departure: null }) });
     typedAway();
     setRefusal(null);
     // The aircraft stand on the form of an additional booking: not opened.
-    if (!openBooking) lists.aircraft(f);
+    if (!openBooking && lists.view?.flights.some((r) => sameRow(r, f))) lists.aircraft(f);
   };
   const dropAirline = () => {
     setAirline({ row: null, fleet: null });

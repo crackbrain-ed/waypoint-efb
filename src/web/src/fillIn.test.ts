@@ -53,7 +53,10 @@ test('a flight in the box is gone only where a whole list of its own airport lac
   const other = [row('XAMPLE4', '10:40', { from: 'XEXD' })];
   assert.deepEqual(still(list(other, { from: 'XEXD' })), ['stays', 'XEXA']);
   assert.deepEqual(still(list([{ ...was, from: null }, ...other], { from: 'XEXD' })), ['stays', 'XEXA'], 'the same callsign and time from another airport is another flight');
-  assert.deepEqual(still(list([next]), 'Example Two'), ['unread', null], 'another airline never had it');
+  const two = list(other, { from: 'XEXD' });
+  for (const view of [list([next]), two, list([was])]) assert.deepEqual(still(view, 'Example Two'), ['unread', null], 'another airline never had it');
+  assert.deepEqual(still(two, 'Example Two', { row: was, airline: null as never }), ['unread', null], 'nobody knew whose it was');
+  assert.deepEqual(still(two, null), ['stays', 'XEXA']);
   assert.deepEqual(still(list([next], { open: { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' } })), ['unread', null]);
   assert.deepEqual([still(null), still(list([], { at: 'signedOut' })), still(list([next]), 'Example Air', null)], [['unread', null], ['unread', null], ['unread', null]]);
 });
