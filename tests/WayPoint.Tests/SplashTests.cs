@@ -520,8 +520,20 @@ public sealed class SplashTests : IDisposable
         var program = File.ReadAllText(Path.Combine(Root(), "src", "WayPoint.App", "Program.cs"));
         Assert.Contains("StartFailure.Tell(code, message, log is null ? null : log.Write, _splash, text =>", program);
         Assert.Contains("using var splash = _splash = Splash.Begin(", program);
+        Assert.Contains("catch (Exception e) when (StartFailure.OfPort(e, options.Port) is { } why)", program);
         // No message of the start's own beside it.
         Assert.Single(program.Split("MessageBox.Show(").Skip(1));
+    }
+
+    [Theory]
+    [InlineData(System.Net.Sockets.SocketError.AddressAlreadyInUse, "wayPoint can't start: another program uses port 9317. Close that program or restart the PC, then start wayPoint again.")]
+    [InlineData(System.Net.Sockets.SocketError.AccessDenied, "wayPoint can't start: Windows doesn't let it use port 9317. Restart the PC, then start wayPoint again.")]
+    public void A_port_that_is_not_to_be_had_is_one_sentence_however_the_server_throws_it(System.Net.Sockets.SocketError error, string says)
+    {
+        var socket = new System.Net.Sockets.SocketException((int)error);
+        foreach (var thrown in new Exception[] { socket, new IOException("x", new InvalidOperationException("x", socket)), new IOException("x", new AggregateException(new InvalidOperationException(), socket)) })
+            Assert.Equal(says, StartFailure.OfPort(thrown, 9317));
+        Assert.Null(StartFailure.OfPort(new IOException("x", new InvalidOperationException()), 9317));
     }
 
     [Fact]

@@ -24,7 +24,8 @@ public sealed class UpdaterTests
             Interlocked.Increment(ref Finds);
             return FailFind ? Task.FromException<string?>(new HttpRequestException("offline")) : Task.FromResult(Newer);
         }
-        public Task DownloadAsync(CancellationToken ct) { Downloads++; return Held?.Task.WaitAsync(ct) ?? Task.CompletedTask; }
+        public Action<bool>? Moved;
+        public Task DownloadAsync(Action<bool> moved, CancellationToken ct) { Moved = moved; Downloads++; return Held?.Task.WaitAsync(ct) ?? Task.CompletedTask; }
         public void Apply() => Applied++;
     }
 
@@ -252,6 +253,57 @@ public sealed class UpdaterTests
     }
 
     [Fact]
+    public async Task A_download_ends_after_60_s_without_a_part_never_while_parts_come_and_the_next_look_offers_it_again()
+    {
+        await using var rig = new Rig();
+        await rig.Look(Build("1.0.7", 1));
+        rig.Source.Held = new();
+        rig.Install();
+        await Until(() => rig.Source.Downloads == 1);
+        await Until(() => rig.Clock.TimersCreated == 1);
+        // The wait that is due runs out, and is set again or is over.
+        async Task Due(int seconds)
+        {
+            var waits = rig.Clock.TimersCreated;
+            rig.Clock.Advance(TimeSpan.FromSeconds(seconds));
+            await Until(() => rig.Clock.TimersCreated > waits || rig.Updater.View.Failed);
+        }
+        // A part every 50 s, for a quarter of an hour.
+        for (var (i, due) = (0, 60); i < 18; i++, due = 50)
+        {
+            rig.Clock.Advance(TimeSpan.FromSeconds(due - 10));
+            rig.Source.Moved!(true);
+            await Due(10);
+        }
+        // All of it came: what the PC makes of it has no limit.
+        rig.Source.Moved!(false);
+        await Due(50);
+        await Due(60);
+        await Due(60);
+        Assert.Equal(UpdateState.Installing, rig.Updater.View.State);
+        rig.Source.Moved!(true);
+        await Due(60);
+        Assert.Equal((UpdateState.Newer, true, 0, 0), (rig.Updater.View.State, rig.Updater.View.Failed, rig.Source.Applied, rig.Exits));
+        rig.Source.Held = null;
+        Assert.True((await rig.Look(Build("1.0.7", 1))) is { InApp: true, Prompt: true, Failed: false });
+        Assert.Equal(1, rig.Source.Downloads);
+        Assert.Equal(Updater.Result.Started, rig.Install());
+        await Until(() => rig.Exits == 1);
+    }
+
+    [Fact]
+    public async Task Each_part_of_a_file_that_is_written_is_told()
+    {
+        using var file = new MemoryStream();
+        var told = 0;
+        var parts = new VelopackUpdates.Told(file, () => told++);
+        await new MemoryStream([1, 2]).CopyToAsync(parts);
+        await parts.WriteAsync(new byte[] { 3, 4 }, 1, 1);
+        Assert.Equal([1, 2, 4], file.ToArray());
+        Assert.Equal(2, told);
+    }
+
+    [Fact]
     public async Task While_it_is_fetched_nothing_is_looked_at_and_a_flight_opened_meanwhile_holds_it()
     {
         await using var rig = new Rig();
@@ -259,6 +311,7 @@ public sealed class UpdaterTests
         rig.Source.Held = new();
         rig.Install();
         await Until(() => rig.Source.Downloads == 1);
+        rig.Source.Moved!(false);
         Assert.Equal((UpdateState.Installing, 1), ((await rig.Look(Build("1.0.8", 1), asked: true)).State, rig.Latest.Reads));
         rig.Flight = true;
         rig.Source.Held.SetResult();

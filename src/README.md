@@ -192,7 +192,7 @@ The program opens its window at start. The tray icon "wayPoint" has **Open** (al
 
 `--bind` and `--port` can also be set in `appsettings.json` beside the program.
 
-Exit codes: 2 for a bad option or fixture, 3 when the port is in use.
+Exit codes: 2 for a bad option or fixture, 3 when the port is in use or Windows keeps it back. Another port is for a trial: the sim's tablet and toolbar know 9317 alone.
 
 ## The window
 
@@ -966,6 +966,7 @@ A network plugin may have `outside.http`, `page.window`, `secret` and actions on
 - Logs: `logs\waypoint.log` beside each database.
 - What was remembered of the aircraft: `aircraft.json` beside `pin.dat` (in `replay` for the fake source).
 - The window's place: `window.json` beside `settings.json`. Its browser profile: the folder `app-profile` there.
+- A value of `settings.json` that can't be read loses only itself, and the file as it was is kept as `settings.unreadable.json`. A switch for booking, filing, sending, connecting, starting or closing that can't be read is off.
 - The PIN: `pin.dat` beside `settings.json`. It is protected for your Windows account and holds a salted hash, never the PIN.
 - Your own wallpapers: the folder `wallpapers` in the data folder, two files per picture.
 - Your own aircraft profiles: the folder `profiles` in the data folder. **Reset settings** leaves the files and switches them off; **Erase everything** removes them. "Save a copy" holds them, but nothing behind a link there; a backup of the flights does not.
