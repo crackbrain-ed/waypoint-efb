@@ -404,7 +404,7 @@ internal static class CommandAnswers
         CommandResult.BadDeparture => Failure(400, "bad-departure", "Type the off-blocks time as hours and minutes, like 10:40."),
         CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
         CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
-        CommandResult.OpenedJustNow => Failure(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Wait a moment, then press again."),
+        CommandResult.OpenedJustNow => Failure(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Try again in a few seconds."),
         CommandResult.OtherHasHand => Failure(409, "other-has-hand", "Another wayPoint is at work on this PC. Take over here first."),
         CommandResult.HeldByEmergency => Failure(409, "held-by-emergency", "The emergency is still on. End it first, under More."),
         CommandResult.NoEmergency => Failure(409, "no-emergency", "The aircraft is not under way. Nothing was changed."),

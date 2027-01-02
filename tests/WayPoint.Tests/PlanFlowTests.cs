@@ -74,7 +74,7 @@ public sealed partial class PlanFlowTests
         string[] ofPress = ["wayPoint does not generate", "only if it is missing", $"look in {planner} first"];
         var before = Ask(flow, "makePlan");
         Assert.Equal(title, before.Title);
-        Assert.Matches("(press I've (generated|booked) it|[Pp]ress Use this plan)", before.Line);
+        Assert.DoesNotMatch("[Pp]ress (I've|Use)", before.Line);
         Assert.All(ofPress, words => Assert.DoesNotContain(words, before.Line));
         flow.Press(At(700));
         var after = Ask(flow, "makePlan");
@@ -110,7 +110,7 @@ public sealed partial class PlanFlowTests
     {
         var flow = new PlanFlow(Id, Typed with { At = At(600) }, All, cancelled: stops.Select(at => new CancelledFlight(At(at), "wp-gone", false, [])).ToList(), plugins: BuiltIns());
         flow.Read(Plans.Read("matching.json", "wp-gone"), At(610));
-        Assert.Equal($"XEXA to XEXB, made 10:00Z, before you {says}. If it is this flight's, press Use this plan.", Ask(flow, "makePlan").Line);
+        Assert.Equal($"XEXA to XEXB, made 10:00Z, before you {says}. Is it this flight's?", Ask(flow, "makePlan").Line);
     }
 
     [Fact]

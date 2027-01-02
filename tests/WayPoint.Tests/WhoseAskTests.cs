@@ -75,7 +75,7 @@ public sealed class WhoseAskTests
         foreach (var at in new[] { BookingAt.Booked, BookingAt.NoPlanYet })
         {
             booked.Booking = new(at);
-            Assert.EndsWith("Press I've booked it to go on.", The(booked, AskId.MakePlan).Line);
+            Assert.EndsWith("wayPoint goes on once you say it is booked.", The(booked, AskId.MakePlan).Line);
             Tells(true, airline.Snapshot, The(booked, AskId.MakePlan), $"planner off, {at}");
         }
         var made = new PlanFlow(Id, new(Tools.SimBriefOffline, "XEXA", "XEXB", T0), [], plugins: Support.BuiltIns()) { PlannerOff = true };
