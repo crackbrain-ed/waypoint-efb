@@ -344,6 +344,8 @@ public sealed class SplashTests : IDisposable
             handle = _rig.Handle(window);
             await Draws(window);
             await Gone();
+            // A fault in a step ends the picture early: it is no fade given up.
+            lock (_log) Assert.Empty(_log);
             lock (looks) Assert.All(looks, look => Assert.Equal((true, true, false), look));
             await DesktopRig.Until(() => Win.Of(handle).Topmost, "the window on top");
             End();

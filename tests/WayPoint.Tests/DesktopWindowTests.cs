@@ -226,6 +226,21 @@ public sealed class DesktopWindowTests : IDisposable
         static IEnumerable<Button> Buttons(Control c) => All(c).OfType<Button>();
     }
 
+    [RuntimeFact]
+    public async Task The_question_before_an_exit_is_on_top_though_Windows_ignored_it_at_first()
+    {
+        var form = _rig.On(() =>
+        {
+            var question = new ExitWindow(["What came after is lost."], dark: true);
+            question.VisibleChanged += (_, _) => { if (question.Visible) DesktopRig.Place(question.Handle, onTop: false); };
+            question.Show();
+            return question;
+        });
+        var handle = _rig.On(() => form.Handle);
+        await DesktopRig.Until(() => DesktopRig.Topmost(handle), "the question on top");
+        _rig.On(form.Dispose);
+    }
+
     /// <summary>C2.4: a notification pressed while the first window is still loading, as after a start in the tray, opens what it is about.</summary>
     [RuntimeFact]
     public async Task What_the_page_is_told_waits_until_it_is_drawn()
