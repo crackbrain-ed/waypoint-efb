@@ -30,7 +30,7 @@ function atItsEnd(s: Snapshot): string {
   const report = live.report(s), question = live.endQuestion(s);
   if (!question && report && report.sends !== 'works') return 'Your flight report is still open. Answer it on Fly first.';
   if (question || live.asks(s)?.some((a) => a.state === 'current' && !a.countdown && a.window !== 'working')) return 'Your last flight still asks you something. Answer it on Fly first.';
-  return s.recorder.state === 'failed' ? "wayPoint can't save your last flight. Press Fly on from here on Fly first." : FINISHING;
+  return live.recorder(s) === 'failed' ? "wayPoint can't save your last flight. Press Fly on from here on Fly first." : FINISHING;
 }
 
 /** During a flight an update waits: the row tells of it and has no press that puts it in. */
