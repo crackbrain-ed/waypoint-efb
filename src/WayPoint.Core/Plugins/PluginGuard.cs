@@ -117,10 +117,7 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         return answers;
     }
 
-    /// <summary>
-    /// A call that reads the PC or the network, or an action. It is never made a second time by itself. Its limit counts from when it
-    /// began; one that found no thread in that time is taken back, and is no failure of the plugin.
-    /// </summary>
+    /// <summary>A call that reads the PC or the network, or an action. It is never made a second time by itself.</summary>
     /// <param name="within">What the contract allows, where that is less than the usual.</param>
     /// <param name="outsideCalls">How many answers from outside the contract lets it wait for, one after another. Each has its own limit, which comes on top.</param>
     /// <param name="kept">Made also while the plugin is switched off: it only reads what wayPoint already holds.</param>
@@ -156,6 +153,7 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
                 {
                     if (Drop(running))
                     {
+                        // It found no thread in that time, which is no failure of the plugin.
                         Stop(stop);
                         return TooBusy<T>();
                     }

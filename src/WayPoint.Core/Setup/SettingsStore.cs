@@ -19,7 +19,6 @@ public interface ISettingsStore
 
 /// <summary>settings.json in the data folder, replaced whole.</summary>
 /// <param name="fits">Whether a saved value, by its name, has the form its plugin declares. Without it every form counts.</param>
-/// <param name="careful">The plugins that are off while it isn't known which the pilot switched off.</param>
 public sealed partial class JsonSettingsStore(string folder, Action<string> log, Func<string, string, bool>? fits = null, Func<IEnumerable<string>>? careful = null) : ISettingsStore
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -96,11 +95,8 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
         return whenAside.Aggregate(SetupSettings.Empty with { AppVersions = tellsVersions }, (s, name) => PluginNames.With(s, name, false)!);
     }
 
-    /// <summary>
-    /// The file's text without what can't be read, so that it takes nothing else down and turns nothing on: a plugin's
-    /// switch that is there and is no yes or no is off. One that is not there is as it always was: a file from before it had none. Then the switches that are off,
-    /// whether newer versions of the apps are told of, and the names of what was lost.
-    /// </summary>
+    /// <summary>The file's text without what can't be read, which turns nothing on. A switch that is not there stays so: a file from before it had none.
+    /// Then the switches that are off, whether newer versions of the apps are told of, and the names of what was lost.</summary>
     private (byte[] Text, IReadOnlyList<string> Off, bool Versions, List<string> Lost) Mended(string text)
     {
         using var file = JsonDocument.Parse(text);
@@ -142,6 +138,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
         // Else the defaults of a later wayPoint would switch them on again.
         if (closed || lost.Any(switches.Contains) || Lost(nameof(SetupSettings.KeepOpen), nameof(SetupSettings.CloseTools), nameof(SetupSettings.DontStart), nameof(SetupSettings.StartTools)))
             keepsCount = false;
+        // Which the pilot switched off is not known for all.
         if (Lost(nameof(SetupSettings.PluginsOff)))
             texts[Named(nameof(SetupSettings.PluginsOff))] = JsonSerializer.Serialize((JsonSerializer.Deserialize<List<string?>>(
                 texts.GetValueOrDefault(Named(nameof(SetupSettings.PluginsOff)), "[]")) ?? []).OfType<string>().Union(careful?.Invoke() ?? []));
