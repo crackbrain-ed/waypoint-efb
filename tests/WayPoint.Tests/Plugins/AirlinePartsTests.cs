@@ -29,7 +29,7 @@ public sealed class AirlinePartsTests
         var flow = new PlanFlow(Id, Start, [], Pick, plugins: Example);
         var ask = flow.Asks().Single(a => a.Id == "makePlan");
         Assert.Equal(("current", "Book your flight with Example Air",
-            "Book it on your airline's site and generate its plan in SimBrief. Press I've booked it here after that: wayPoint then reads the plan."), (ask.State, ask.Title, ask.Line));
+            "Book it on your airline's site and generate its plan in SimBrief. wayPoint reads the plan once you say it is booked."), (ask.State, ask.Title, ask.Line));
         Assert.DoesNotContain("vAMSYS", string.Join(' ', flow.Asks().Select(a => $"{a.Title} {a.Line}")));
         // The pilot's own plan carries no tag of the airline's.
         flow.Read(AirlinePlanTestsPlan("wp-anything"), Support.At(40));
@@ -92,7 +92,7 @@ public sealed class AirlinePartsTests
         Assert.DoesNotContain("generate its plan", flow.Asks().Single(a => a.Id == "makePlan").Line);
         var ask = flow.Asks().Single(a => a.Id == "makePlan");
         Assert.Equal((null, "Is this your booking's plan?",
-            "SimBrief's latest is XEXA to XEXB. Press Use this plan if it is right."), (flow.Plan, ask.Title, ask.Line));
+            "SimBrief's latest is XEXA to XEXB."), (flow.Plan, ask.Title, ask.Line));
         var offer = ask.Offers!;
         Assert.Equal(("XEXA", "XEXB"), (offer.From, offer.To));
         flow.UseOffered(offer.RequestId, Support.At(43));
@@ -227,7 +227,7 @@ public sealed class AirlinePartsTests
             var flow = new PlanFlow(Id, Start, [], Pick, plugins: SimBriefPlugged.Quiet) { Booking = step, BooksInWindow = window, BookPressed = used };
             return flow.Asks().Single(a => a.Id == "makePlan").Line!;
         }
-        Assert.Equal("wayPoint can't book in vAMSYS now. It opened vAMSYS in your browser. Press Create Booking there, then I've booked it here.",
+        Assert.Equal("wayPoint can't book in vAMSYS now. It opened vAMSYS in your browser. Press Create Booking there.",
             Said(new(BookingAt.NoRuntime) { NoPart = true }));
         Assert.Equal("wayPoint did not press Create Booking. Press it on the form, or press Try again.", Said(new(BookingAt.NotPressed) { NoPart = true }));
         // A press may have booked: nothing invites another.

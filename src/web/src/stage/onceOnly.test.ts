@@ -1,5 +1,6 @@
 // The check of every scene of the dispatch stage, the flight, a time away and the debrief: one way to press, one time to say.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { PlanAsk, Snapshot } from '../state.ts';
 import { awayOthers } from '../testing/awayViews.ts';
@@ -63,10 +64,30 @@ test('the check finds each of them', () => {
   assert.match(of({ presses: [b('dis.done', 'Done', { ask: 'connect' })] })[0], /not open/);
 });
 
+/** Every ask of the booking and the plan, as the core sends it (PinnedAskPressesTests). */
+const asked = (JSON.parse(readFileSync(new URL('../../../../tests/fixtures/pin/ask-presses.json', import.meta.url), 'utf8')) as { asks: { airline: boolean; plannerOff: boolean; read: string; message: string | null; at: string | null; ask: Partial<PlanAsk> }[] }).asks;
+test('in every state of the booking and the plan a sentence names only buttons that are there, and not the filled one', () => {
+  const wrong = new Set<string>();
+  for (const { airline, plannerOff, read, message, at, ask } of asked) {
+    const s = load(airline ? 'vamsys-window-stopped' : 'plan-window-working'), f = s.flight!, its = f.asks!.find((a) => a.state === 'current')!;
+    f.asks = [{ id: 'makePlan', state: 'current', raisedAt: its.raisedAt, kind: 'seen', ...(at && { activity: { at, since: s.now } }), ...ask } as PlanAsk];
+    delete f.steps;
+    f.planRead = { ...f.planRead!, state: read, message } as typeof f.planRead;
+    if (plannerOff) s.plugins = s.plugins!.map((p) => (p.id === withRole('planner') ? { ...p, on: false } : p));
+    const m = model(s) as Built, seen = seenOf(m), said = seen.said.filter(Boolean).join(' '), filled = m.buttons.filled ?? m.step?.questions?.find((q) => q.filled)?.filled;
+    for (const fault of faults(s, { ...seen, copies: [] })) wrong.add(`${fault} | ${said}`);
+    if (filled && new RegExp(`\\b[Pp]ress ${filled.label}\\b`).test(said)) wrong.add(`names its filled button: ${said} [${filled.label}]`);
+  }
+  assert.ok(asked.length > 100, `${asked.length} asks`);
+  assert.deepEqual([...wrong], []);
+});
+
 test('a sentence that tells what a press does names the button that does it', () => {
   const wrong: string[] = [];
   let told = 0;
-  for (const [name, s, lost] of scenes) {
+  const [telling] = stageViews.dispatch.notPressed();
+  telling.flight!.asks!.find((a) => a.state === 'current')!.line = 'The page changed, so wayPoint did not press. Press Try again: wayPoint looks for a booking first.';
+  for (const [name, s, lost] of [...scenes, ['telling', telling, false] as const]) {
     const m = model(s, lost);
     if (!m.built) continue;
     const seen = seenOf(m), all = [...seen.said, ...seen.steps.map((x) => x.words)].filter((t) => !!t).join(' ');
@@ -152,7 +173,7 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, another look or th
     ['closed', 'You said it is booked. wayPoint books nothing.', LOOK],
     ['cantTell', 'vAMSYS shows no booking. Once you press, wayPoint looks again and books once, if none is there.', 'Book it for me'],
     ['cantTell', 'vAMSYS shows no booking yet, so wayPoint books nothing. Look again in a few minutes.', LOOK],
-    ['limited', 'wayPoint opens vAMSYS again at 10:20. Look at vAMSYS then: wayPoint books nothing.', LOOK],
+    ['limited', 'wayPoint opens vAMSYS again at 10:20. wayPoint books nothing.', LOOK],
     ['signedOut', "You're signed out of vAMSYS. Once you are signed in, wayPoint looks for the booking.", 'Sign in to vAMSYS'],
     ['chooseAirline', 'vAMSYS asks which airline. Once it is chosen, wayPoint looks for the booking.', 'Choose the airline'],
     ['robotCheck', 'vAMSYS asks for a security check. Once it is done, wayPoint looks for the booking.', 'Do the security check'],
@@ -174,7 +195,7 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, another look or th
   }
   // Asked for once more, or the only way on: it stays.
   const [without] = stageViews.dispatch.bookedSaid(), its = without.flight!.asks!.find((a) => a.state === 'current')!;
-  Object.assign(its, { line: `You said it is booked. Press ${BOOKED} again to go on.` }); delete its.open;
+  Object.assign(its, { line: 'You said it is booked. wayPoint goes on once you say it again.' }); delete its.open;
   assert.equal(all(without).filled?.label, BOOKED);
   assert.equal(all(stageViews.dispatch.bookedNotThere()[0]).filled?.label, BOOKED);
   // With the planner off nothing is read, and the pilot's own word goes on without the plan.

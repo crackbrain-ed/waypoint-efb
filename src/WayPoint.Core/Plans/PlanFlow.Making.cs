@@ -103,15 +103,15 @@ public sealed partial class PlanFlow
             MakingAt.PageChanged => $"wayPoint doesn't know the page {planner} shows. {generate}, then press I've generated it.",
             // The plan is being read, or it was not there: that is said, not where to make it.
             MakingAt.NoRuntime when _read == "checking" || NotThere => line,
-            MakingAt.NoRuntime => $"{Core.Words.NoWindow} {planner} is open in your browser, filled in. Press {button} there, then press I've generated it.",
+            MakingAt.NoRuntime => $"{Core.Words.NoWindow} {planner} is open in your browser, filled in. Press {button} there.",
             MakingAt.NoAnswer => $"{planner} didn't answer. If the plan is missing there, generate it, then press I've generated it.",
             MakingAt.Closed => $"{planner}'s page is closed.",
             MakingAt.Limited when PressMade => $"{step.Shown} {MayBeThere} Generate it only if it is missing.",
-            MakingAt.Limited => $"{step.Shown} {MakingAgainWords} then, or generate the plan in your browser.",
+            MakingAt.Limited => $"{step.Shown} Until then you can generate the plan in your browser.",
             MakingAt.NotRecorded => $"wayPoint can't save the flight, so it did not press {button}. Press it there.",
             MakingAt.Reading => $"{planner} has generated it.",
             MakingAt.Changed => $"Your flight or {planner} ID changed, so wayPoint did not press {button}. {planner}'s form needs filling in again.",
-            MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet. Press I've generated it.",
+            MakingAt.NotFound => $"{planner} showed a plan, but wayPoint can't find it yet.",
             _ => line,
         };
         if (PressMade && step.At is not (MakingAt.Working or MakingAt.Yours or MakingAt.Pressed or MakingAt.Reading or MakingAt.NotRecorded))

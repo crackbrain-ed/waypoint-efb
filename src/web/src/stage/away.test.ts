@@ -155,7 +155,7 @@ test('risk 1: who is off without having chosen it reads what is so and who is on
 
 test('risk 4: that the plan is filed is said only after a long time away, and where the core files without asking', () => {
   const second = (change: Partial<AwayView>, gone: number) => built(at('lookingForPlan', change, { gone })).sentence!.second;
-  const files = 'If it is gone, wayPoint files it again in a moment.';
+  const files = 'If it is gone, wayPoint files it again.';
   assert.deepEqual([second({ ifGone: 'files' }, 15), second({ ifGone: 'files', unasked: true }, 93)], [files, files]);
   assert.equal(second({ ifGone: 'files' }, 14), undefined);
   for (const ifGone of ['asks', 'filed', 'byHand', null, undefined] as const) assert.equal(second({ ifGone }, 93), undefined, `${ifGone}`);

@@ -195,7 +195,8 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | Try again | retry | repeat an act that did not work |
 | Check again | Read again | the button for a source read anew. "Was read again" stays: it says what wayPoint did |
 | Your turn | needs you | the pilot must act |
-| Press I've booked it | come back and press | the pilot was in another product |
+| once you say it is booked | press I've booked it, then I've booked it, press it again, come back and press | the pilot was in another product: the button beside it is their own word |
+| the time, or nothing | in a moment | when something comes is not known |
 | wayPoint books nothing | only looks for the booking | beside the button "Look for the booking" |
 | Forecast | expected: | what a forecast says |
 | phase | stage, stages | a part of a flight, such as the climb. Never "leg" either: a leg is a flight from one airport to the next |

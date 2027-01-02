@@ -396,7 +396,7 @@ public sealed class PlanningPluginTests
         await pages.ForgetChecks(host);
         var flight = (await host.Ok("/api/flights", VatsimRouteTests.OnVatsim)).GetProperty("flight");
         var ask = flight.GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
-        Assert.Equal(("current", "Generate the plan", "Example Planner takes no flight from wayPoint. Generate the plan there, then press I've generated it."),
+        Assert.Equal(("current", "Generate the plan", "Example Planner takes no flight from wayPoint. Generate the plan there."),
             (ask.GetProperty("state").GetString(), ask.GetProperty("title").GetString(), ask.GetProperty("line").GetString()));
         await host.Post($"/api/flights/{flight.GetProperty("id").GetString()}/plan/open");
         Assert.Empty(pages.Windows);
