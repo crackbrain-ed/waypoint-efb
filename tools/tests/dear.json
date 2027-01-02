@@ -328,7 +328,8 @@
     "WallpaperTests": "start",
     "WebServerTests": "flight",
     "WindowPressTakenBackTests": ["network", "plan"],
-    "WindowsElevatedCloseTests": "start"
+    "WindowsElevatedCloseTests": "start",
+    "YoungListsTests": ["plan", "start"]
   },
   "desktop": {
     "AirlineListsWholeWayTests": "plan",
@@ -364,8 +365,7 @@
     "WindowWatchingTests": "start",
     "WindowsPegasusWindowTests": "pegasus",
     "WindowsToolCloserTests": "start",
-    "WindowsToolStarterTests": "start",
-    "YoungListsTests": ["plan", "start"]
+    "WindowsToolStarterTests": "start"
   },
   "page": {
     "../../tools/example-services/markup.test.mjs": ["plugins", "page-shared"],
