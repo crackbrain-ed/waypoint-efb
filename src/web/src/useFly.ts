@@ -163,9 +163,9 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   /** The way that would be filled in, while the airline's list has no flight to take for it. */
   const noFlight = airline && (cantList || match?.at === 'unread' || match?.at === 'otherDay');
   const way = gone ? { from, to: gone.to } : wanted && !row && noFlight && !openBooking && (cantList ? listFrom ?? wanted.from : from) === wanted.from ? { from: wanted.from, to: wanted.to } : null;
-  /** What can be said of the way back: it stands in the form, or the airline's whole list of today lacks it. unbooked: that no booking is open was read. */
-  const isBack = !!wanted && snapshot.suggestion?.kind === 'wayBack' && !typing.to && !openBooking, shown = airline ? !!row : draft !== given && !plan;
-  const back = isBack && (shown || match?.at === 'notListed') ? { at: shown ? 'filled' as const : 'notListed' as const, to: wanted!.to, airline: shown ? filled.current?.airline ?? null : whose, unbooked: snapshot.suggestion!.bookings === 'notOpen' } : null;
+  /** What can be said of the flight that is filled in, or that the airline's whole list of today lacks the way back. unbooked: that no booking is open was read. */
+  const fills = !!wanted && !typing.to && !openBooking, onward = snapshot.suggestion?.kind === 'plannedAirport', shown = airline ? !!row : draft !== given && !plan;
+  const back = fills && (onward ? airline && shown : shown || match?.at === 'notListed') ? { at: onward ? 'onward' as const : shown ? 'filled' as const : 'notListed' as const, to: wanted!.to, airline: shown ? filled.current?.airline ?? null : whose, unbooked: snapshot.suggestion!.bookings === 'notOpen' } : null;
   const to = airline ? row?.to ?? '' : plan ? plan.to : typing.to ? typing.to.code ?? '' : route.to;
   const registration = airline ? fleetEntry?.registration ?? '' : kind === 'free' ? '' : byPlan ? planRegistration : fields.registration;
   const type = byPlan ? planType : typedType;

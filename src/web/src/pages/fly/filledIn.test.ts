@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, test } from 'node:test';
 import type { AirlineLists, Suggestion } from '../../state.ts';
-import { airlineLists, before, foundViews, type BeforeView } from '../../testing/beforeViews.ts';
+import { airlineLists, before, foundViews, switchedOff, type BeforeView } from '../../testing/beforeViews.ts';
 import { act, close, document, window } from '../../testing/dom.ts';
 import { tick } from '../../testing/line.ts';
 import { openBefore as opened, write } from '../../testing/openBefore.ts';
@@ -411,13 +411,13 @@ test("after the pilot's own jumpseat the aircraft's box leads to the flights fro
 });
 
 const noWay = (lists: Partial<AirlineLists> = {}, suggestion = way) => back({ flights: airlineLists().flights.slice(1), fleet: null, ...lists }, 'vamsysVatsim', suggestion);
-const JUMP = 'fly.jumpseat.other', links = (b: Open) => b.page.all<HTMLElement>(`[data-press="${JUMP}"]`).map((e) => e.textContent), NONE_BACK = 'Example Air lists no flight back to XEXB.', PICKED = "The way back, picked from Example Air's flights.";
+const JUMP = 'fly.jumpseat.other', links = (b: Open) => b.page.all<HTMLElement>(`[data-press="${JUMP}"]`).map((e) => e.textContent), NONE_BACK = 'Example Air lists no flight back to XEXB.', PICKED = "The way back, from Example Air's flights.";
 
 test('who picked the flight is said once, by the name of the airline whose list has it, and no more once the pilot chose', async () => {
   const view = back(), b = await openBefore(view);
   assert.equal(times(b, PICKED), 1);
   await tells(b, view, 'v2', { lists: airlineLists({ airline: { name: 'Example Two', from: 'select', choices: 2 } }) });
-  assert.deepEqual([times(b, PICKED), times(b, "The way back, picked from Example Two's flights.")], [0, 1]);
+  assert.deepEqual([times(b, PICKED), times(b, "The way back, from Example Two's flights.")], [0, 1]);
   await b.take(FLIGHT, 'XAMPLE3');
   assert.equal(times(b, 'The way back'), 0);
   b.end();
@@ -429,6 +429,9 @@ test('who picked the flight is said once, by the name of the airline whose list 
 });
 
 test('on to the planned airport, or with a booking, nothing is called the way back', async () => {
+  const on = await openBefore(back({}, 'vamsysVatsim', { ...way, kind: 'plannedAirport' }));
+  assert.equal(times(on, "On to XEXB, from Example Air's flights."), 1);
+  on.end();
   for (const view of [back({}, 'vamsysVatsim', { ...way, kind: 'plannedAirport' }), noWay({}, { ...way, kind: 'plannedAirport' }), suggests(foundViews.noPlan(), { ...way, kind: 'booking', bookings: 'one' })]) {
     const b = await openBefore(view);
     assert.doesNotMatch(stage(b), /way back|flight back/i);
@@ -473,6 +476,47 @@ test('risk 8: no jumpseat is offered for the way back with a booking open or not
     assert.deepEqual(links(b), [], what);
     b.end();
   }
+});
+
+test('risk 8: no second way to a jumpseat stands beside that of the aircraft elsewhere, and none while the last one did not go', async () => {
+  const elsewhere = inSim(noWay()), failed = inSim(noWay());
+  elsewhere.snapshot.offer!.from = { icao: 'XEXD', source: 'sim' };
+  failed.snapshot.jumpseat = { at: 'notPressed', icao: 'XEXB' };
+  for (const [view, there] of [[elsewhere, ['Another airport']], [failed, []]] as const) {
+    const b = await openBefore(view);
+    assert.deepEqual([times(b, NONE_BACK), links(b)], [1, there]);
+    b.end();
+  }
+});
+
+test('an empty list keeps its words and has the jumpseat beside them, under the same rules; with the planner off the link stands under the boxes', async () => {
+  const none = { flights: [], fleet: null }, off = switchedOff(inSim(noWay()), ['simbrief']);
+  for (const [view, says, at, there] of [
+    [inSim(noWay(none)), 'Example Air has no flight from XEXA.', '.wl-page-before__ask', 1], [inSim(noWay(none, { ...way, bookings: 'notKnown' })), 'Example Air has no flight from XEXA.', '.wl-page-before__ask', 0],
+    [landed(noWay(none, { ...way, bookings: 'notKnown' })), 'Example Air has no flight from XEXA.', '.wl-page-before__under', 0], [off, NONE_BACK, '.wl-page-before__under', 1],
+  ] as const) {
+    const b = await openBefore(view);
+    assert.deepEqual([times(b, says), links(b).length, b.page.all(`${at} [data-press="${JUMP}"]`).length], [1, there, there], says);
+    b.end();
+  }
+});
+
+test('once the airport is typed, that there is no flight to it is said once', async () => {
+  const b = await openBefore(inSim(noWay()));
+  write(b.of('fly.pick.where') as HTMLInputElement, 'XEXB');
+  for (let i = 0; i < 6; i++) await tick();
+  assert.deepEqual([times(b, 'no flight'), times(b, 'Example Air has no flight from XEXA to XEXB.')], [1, 1]);
+  b.end();
+});
+
+test('risk 6: with another case in front the unsent report still stands above the way back', async () => {
+  const view = back();
+  Object.assign(view.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' });
+  view.snapshot.sessions = { ...view.snapshot.sessions, vamsys: 'signedOut' };
+  const b = await openBefore(view), lines = b.page.all('.wl-page-before__line').map((e) => e.textContent!), at = (says: string) => lines.findIndex((l) => l.includes(says));
+  assert.match(b.said(), /signed out/);
+  assert.ok(at('XAMPLE9 was not seen as sent') >= 0 && at('XAMPLE9 was not seen as sent') < at(PICKED), lines.join(' | '));
+  b.end();
 });
 
 test('a list that is cut, kept, not read or of another day never says that there is no flight back, and offers no jumpseat for it', async () => {

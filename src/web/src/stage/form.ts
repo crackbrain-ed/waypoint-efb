@@ -43,8 +43,8 @@ export interface FormFly {
   eventAirport?: string | null;
   /** The way that would be filled in, while the airline's list has no flight to take for it. Nothing of it is sent. */
   way?: { from: string; to: string } | null;
-  /** The way back, as far as wayPoint may speak of it. unbooked: it is known that no booking is open. */
-  back?: { at: 'filled' | 'notListed'; to: string; airline: string | null; unbooked: boolean } | null;
+  /** The way back, or on to the planned airport, as far as wayPoint may speak of it. unbooked: it is known that no booking is open. */
+  back?: { at: 'filled' | 'onward' | 'notListed'; to: string; airline: string | null; unbooked: boolean } | null;
   /** Which of the airline's flights can come first, by their events, and which do. None is hidden by it. */
   chips?: readonly (readonly [EventFilter, string])[]; eventFilter?: EventFilter | null;
 }
@@ -486,9 +486,9 @@ const JUMPSEAT: FormLink = { press: 'fly.jumpseat.other', text: 'Jumpseat to ano
 /** Who chose the flight that is filled in, for the pilot did not; or that the airline has none for the way back. */
 function backOf(f: FormFly): StageSentence | null {
   if (!f.back || f.busy) return null;
-  const { at, to, airline } = f.back;
+  const { at, to, airline } = f.back, whose = airline ?? airlineName(null);
   if (at === 'notListed') return { tone: 'plain', icon: null, text: `${airline ?? 'Your airline'} lists no flight back to ${to}.` };
-  return { tone: 'plain', icon: icons.planned, text: f.airline ? `The way back, picked from ${airline ?? airlineName(null)}'s flights.` : 'The way back.' };
+  return { tone: 'plain', icon: icons.planned, text: at === 'onward' ? `On to ${to}, from ${whose}'s flights.` : f.airline ? `The way back, from ${whose}'s flights.` : 'The way back.' };
 }
 /** The aircraft of that flight still come by themselves: asked for only now, the sentence would be read aloud twice. */
 const craftComes = (s: Snapshot, f: FormFly): boolean => f.fleetReads || (!f.fleet && !f.fleetRefused && f.at === 'ready' && readable(s, f));
@@ -513,7 +513,8 @@ export function formOf(told: FormTold): Form {
   const lead = !next || needs || (next.holds ? f.busy : noneTo || unknown || f.same || (empty && next.id === 'stillConnected')) ? null : next, none = noneTo || (empty && !lead), rest = cases.filter((c) => c !== lead && !(c.holds && f.busy)), alone = !!lead && (lead.holds || !!lead.bare || cases.some((c) => c.id === 'byHand'));
   const missing = off || alone ? (lead?.id === 'unknownWay' ? 'way' : null) : empty ? null : missingOf(f), first = !f.to && !alone;
   const goneSaid: StageSentence | null = f.gone && !empty ? { tone: 'caution', icon: 'needs-you', text: `${airlineOf(f)} no longer lists ${f.gone.callsign ?? 'your flight'}.`, second: 'Choose another flight.' } : null;
-  const back = empty ? null : backOf(f), noneBack = !!back && f.back!.at === 'notListed';
+  // An airport that was typed, and an empty list, have their own words for it.
+  const back = empty || noneTo ? null : backOf(f), noneBack = !noneTo && !f.busy && f.back?.at === 'notListed';
   const greets = first && !goneSaid && !back && !lead && !f.busy && !lost && !f.wrong && !needs && !none && !unknown && !bad && !f.same && (missing === null || missing === 'flight' || missing === 'to');
   const own = !wayOff(s, 'planned') && f.accounts.planner, noneFrom = `${airlineOf(f)} has no flight${f.leaves ? ` from ${f.leaves}` : ''}${noneTo ? ` to ${asked}` : ''}.`;
   // An airport of an event that was pressed goes with it.
@@ -556,21 +557,24 @@ export function formOf(told: FormTold): Form {
   // The way to another airport is there also where wayPoint can't tell where the aircraft stands.
   const row = f.airline && !needs && !lead?.holds ? jumpseatRow(s, f, told.jumpseat.opened) : null, away: FormLine[] = row?.opener && !noneBack && !row.offer && !row.field ? [{ key: 'jumpseat-other', text: [row.landed && !f.lists.view?.kept && f.leaves && f.from !== f.leaves && `${airlineOf(f)} has you at ${f.leaves}.`, row.landed && `You landed last at ${row.landed}.`].filter(Boolean).join(' '), links: [JUMPSEAT] }] : [];
   // With the airport the flight came from. Only the press of its box moves the pilot.
-  const jump = noneBack && f.back!.unbooked && row?.ready && !row.offer ? { ...JUMPSEAT, args: { icao: f.back!.to } } : null, backSaid = !!back && [sentence?.text, sentence?.second].some((t) => t?.includes(back.text));
+  const jump = noneBack && f.back!.unbooked && row?.ready && !row.offer ? { ...JUMPSEAT, args: { icao: f.back!.to } } : null, says = (text: string) => [sentence?.text, sentence?.second].some((t) => t?.includes(text)), backSaid = !!back && says(back.text), noneLine = empty && !!lead && !lead.holds;
+  const way: Form['way'] = lead?.holds || (lead?.id === 'unsent' && lead.press) || f.busy ? null : needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: needs.plugin } } : none && own ? ownRoute : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: other[0] } } : null;
+  // "Go to Plugins" has the place beside the sentence. Then the link stands under the boxes, as it does with the words that are there.
+  const inLine = (!!back && !backSaid) || noneLine, beside = jump && !inLine && way?.press !== 'plg.toPlugins' && (backSaid || says(noneFrom)) ? jump : null, jumps = jump && !beside ? [jump] : [];
   const shows = !!lead?.links.some((l) => l.press === 'fly.lists.show');
   return {
-    first, ...route, title: lead?.title ? lead.title : route.from && route.to ? `${route.from} to ${route.to}` : route.to ? `to ${route.to}` : route.from, case: lead && { id: lead.id, ...(lead.wire && { wire: lead.wire }), press: f.busy ? null : lead.press, ...(lead.found && { found: { ...lead.found, links: f.busy ? [] : lead.links } }) }, steps, greets, typed: told.typed, sentence, ...(backSaid && jump && { beside: jump }), boxes, missing,
+    first, ...route, title: lead?.title ? lead.title : route.from && route.to ? `${route.from} to ${route.to}` : route.to ? `to ${route.to}` : route.from, case: lead && { id: lead.id, ...(lead.wire && { wire: lead.wire }), press: f.busy ? null : lead.press, ...(lead.found && { found: { ...lead.found, links: f.busy ? [] : lead.links } }) }, steps, greets, typed: told.typed, sentence, ...(beside && { beside }), boxes, missing,
     act: f.busy ? 'act.book' : turn?.tone === 'working' ? 'act.switch' : steps ? 'act.jumpseat' : f.airline && !f.silent && (f.at === 'reading' || f.fleetReads) ? 'act.lists' : null,
     nets: f.kind === 'free' || off || (booked && !lead?.found?.booked) || (lead?.bare && !['found', 'byHand', 'account', 'jumpseat'].includes(lead.id)) ? null : {
       options: [{ id: 'online', text: [...network].length > 12 ? 'Online' : network, icon: 'globe', ...(netOff(s, f.kind) && { disabled: true as const }) }, { id: 'offline', text: 'Offline', icon: 'power' }], value: f.online ? 'online' : 'offline', ...(f.busy && { disabled: true as const }),
     },
     dispatch: needs || none || empty || lead?.holds || (unknown && !waits) || (first && missing) ? null : { opens: missing, busy: f.busy, disabled: !missing && !ready, ...(lead?.press && !f.busy && { quiet: true as const }) },
     // Which app is off is said once the reminder is answered. Until then a way to it would stand there with no word about it.
-    way: lead?.holds || (lead?.id === 'unsent' && lead.press) || f.busy ? null : needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: needs.plugin } } : none && own ? ownRoute : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: other[0] } } : null,
+    way,
     more: leads && turn!.window && !f.busy ? [window] : lead && !f.busy && !lead.found ? lead.links : [],
     set: alone || off ? null : setOf(f), nothingSet: f.kind === 'free' && !alone ? 'Nothing is booked, planned or filed.' : null,
     ideas: first && !off && !f.busy && f.from && ways.length && !(f.airline && f.leaves && f.leaves !== f.from) ? { label: f.airline ? `${airlineOf(f)} flies from here to` : 'Flown before', codes: ways.slice(0, 3), towns: ways.slice(0, 3).map((c) => told.place(c).town) } : null,
     // What is said stays while a Dispatch runs, but nothing of it can be pressed: all it sends would come beside the start.
-    lines: [...apart, ...(alone || off || empty ? [] : withLine(s, f)), ...(empty && lead && !lead.holds ? [{ key: 'none', text: noneFrom, links: own ? [ownRoute] : [] }] : []), ...(goneSaid && lead && boxed ? [{ key: 'gone', text: [goneSaid.text, goneSaid.second].join(' '), tone: 'caution' as const, links: [] }] : []), ...(back && !backSaid && boxed ? [{ key: 'back', text: back.text, links: jump ? [jump] : [] }] : []), ...rest.map(lineOf), ...(off || booked || lead?.id === 'unknownWay' ? [] : linesOf(told, lead, boxed, read).filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
+    lines: [...apart, ...(alone || off || empty ? [] : withLine(s, f)), ...(noneLine ? [{ key: 'none', text: noneFrom, links: [...(own ? [ownRoute] : []), ...jumps] }] : []), ...(goneSaid && lead && boxed ? [{ key: 'gone', text: [goneSaid.text, goneSaid.second].join(' '), tone: 'caution' as const, links: [] }] : []), ...rest.map(lineOf), ...(back && !backSaid && boxed ? [{ key: 'back', text: back.text, links: jumps }] : !inLine && jumps.length ? [{ key: 'back', text: '', links: jumps }] : []), ...(off || booked || lead?.id === 'unknownWay' ? [] : linesOf(told, lead, boxed, read).filter((l) => !(shows && l.key === 'reading') && !(lead?.bare && l.key === 'ends'))), ...away, ...(alone || off ? [] : eventLines(told))].map((l) => (f.busy ? { ...l, links: l.links.map((x) => ({ ...x, disabled: true as const })) } : l)), minutes: f.airline ? minutesOf(f.row?.duration) : (f.plan ?? f.offer?.flown?.find((r) => r.from === f.from && r.to === f.to))?.blockMinutes ?? null,
   };
 }

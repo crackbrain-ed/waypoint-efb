@@ -154,7 +154,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -210,6 +213,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -230,10 +236,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -624,7 +627,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -680,6 +685,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -700,10 +708,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -1094,7 +1099,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -1150,6 +1157,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -1170,10 +1180,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -1570,7 +1577,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -1626,6 +1635,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -1646,10 +1658,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -2031,7 +2040,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Sample Air"
      }
     },
     {
@@ -2059,6 +2071,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -2073,10 +2088,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -2467,7 +2479,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -2523,6 +2538,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -2543,10 +2561,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -2975,7 +2990,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -3031,6 +3049,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -3051,10 +3072,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -3531,7 +3549,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -3540,24 +3557,25 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "notes": "pre.dep.options",
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
+       "find": "1030",
+       "note": "in 40 min"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
+       "find": "1000",
+       "note": "in 10 min"
       }
      ],
-     "search": "Your own time, UTC",
-     "free": "time",
      "explain": "When you leave the stand, in UTC."
     },
     {
@@ -4029,7 +4047,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -4058,6 +4079,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -4072,10 +4096,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -4951,6 +4972,1747 @@
    }
   ]
  },
+ "back": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example Air",
+   "clock": "09:50Z"
+  },
+  "net": {
+   "state": "notYet",
+   "text": "Not online yet",
+   "short": "Not online"
+  },
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": "XEXB",
+   "title": "XEXA to XEXB",
+   "case": null,
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": "route-plane",
+    "text": "The way back, from Example Air's flights."
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "4 flights from XEXA"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    },
+    {
+     "id": "flight",
+     "label": "Flight",
+     "press": "fly.lists.aircraft",
+     "wire": "pre.flight",
+     "notes": "pre.flight.dist",
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
+       "text": "XAMPLE1",
+       "group": "Within an hour",
+       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
+       "second": "XEXA to XEXB, Sampleville, XTWN",
+       "note": "10:03Z, in 13 min, 190 NM"
+      },
+      {
+       "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
+       "text": "XAMPLE3",
+       "group": "Today",
+       "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
+       "second": "XEXA to XEXC, Lakowo, XTWN",
+       "note": "11:20Z, 240 NM, 0:48 h"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
+       "text": "XAMPLE5",
+       "group": "Today",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN",
+       "note": "12:05Z, 310 NM, 0:57 h"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
+       "text": "XAMPLE7",
+       "group": "Other days",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
+       "note": "18:30Z, 310 NM, 0:57 h"
+      }
+     ],
+     "search": "Airport or callsign",
+     "value": {
+      "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
+      "text": "XAMPLE1"
+     },
+     "explain": "The flights Example Air lists from XEXA.",
+     "empty": "Example Air lists no flight from here.",
+     "again": {
+      "press": "fly.lists.read",
+      "name": "Check the flights again",
+      "text": "Read 09:48Z.",
+      "link": "Check again"
+     },
+     "reading": {
+      "at": "2026-06-10T09:48:00Z",
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
+     }
+    },
+    {
+     "id": "craft",
+     "label": "Aircraft",
+     "wire": "pre.craft",
+     "notes": "pre.craft.note",
+     "placeholder": "Choose",
+     "search": "Registration or type",
+     "press": "fly.pick.craft",
+     "value": {
+      "id": "XX-AAA",
+      "text": "XX-AAA",
+      "second": "XTWN"
+     },
+     "options": [
+      {
+       "id": "XX-AAA",
+       "text": "XX-AAA",
+       "second": "XTWN",
+       "note": "flown last",
+       "find": "XXAAA",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAC",
+       "text": "XX-AAC",
+       "second": "XTRI",
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
+      }
+     ],
+     "explain": "The aircraft Example Air allows on XAMPLE1.",
+     "empty": "The list holds no aircraft."
+    },
+    {
+     "id": "dep",
+     "label": "Off blocks",
+     "press": "fly.pick.time",
+     "wire": "pre.dep",
+     "placeholder": "Choose",
+     "value": {
+      "id": "soonest",
+      "text": "10:00",
+      "unit": "Z",
+      "second": "in about 10 min",
+      "keep": true
+     },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
+      {
+       "id": "10:03",
+       "text": "10:03 Z",
+       "second": "scheduled",
+       "find": "1003"
+      }
+     ]
+    }
+   ],
+   "missing": null,
+   "act": null,
+   "nets": {
+    "options": [
+     {
+      "id": "online",
+      "text": "VATSIM",
+      "icon": "globe"
+     },
+     {
+      "id": "offline",
+      "text": "Offline",
+      "icon": "power"
+     }
+    ],
+    "value": "online"
+   },
+   "dispatch": {
+    "opens": null,
+    "busy": false,
+    "disabled": false
+   },
+   "way": null,
+   "more": [],
+   "set": {
+    "by": "Set by Example Air:",
+    "facts": [
+     {
+      "value": "142 passengers"
+     },
+     {
+      "value": "FL250"
+     },
+     {
+      "word": "alternate",
+      "value": "XEXC"
+     }
+    ]
+   },
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [
+    {
+     "key": "event-0",
+     "atc": true,
+     "wire": "pre.events",
+     "links": [],
+     "text": "ATC online: XEXA TWR, APP, XEXB TWR"
+    }
+   ],
+   "minutes": 40
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Launch",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": "about 10:00Z",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": {
+   "nm": "190 NM",
+   "time": "about 0:40 h"
+  },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   },
+   {
+    "end": "to",
+    "icao": "XEXB",
+    "word": "Sampleville",
+    "icon": null,
+    "age": null,
+    "none": null,
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": false,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "backNone": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "meta": "Example Air",
+   "clock": "09:50Z"
+  },
+  "net": {
+   "state": "notYet",
+   "text": "Not online yet",
+   "short": "Not online"
+  },
+  "form": {
+   "first": true,
+   "from": "XEXA",
+   "to": null,
+   "title": "XEXA",
+   "case": null,
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": null,
+    "text": "Example Air lists no flight back to XEXB."
+   },
+   "beside": {
+    "press": "fly.jumpseat.other",
+    "text": "Jumpseat to another airport",
+    "args": {
+     "icao": "XEXB"
+    }
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "3 flights from XEXA"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    },
+    {
+     "id": "flight",
+     "label": "Flight",
+     "press": "fly.lists.aircraft",
+     "wire": "pre.flight",
+     "notes": "pre.flight.dist",
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
+       "text": "XAMPLE3",
+       "group": "Today",
+       "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
+       "second": "XEXA to XEXC, Lakowo, XTWN",
+       "note": "11:20Z, 240 NM, 0:48 h"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
+       "text": "XAMPLE5",
+       "group": "Today",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN",
+       "note": "12:05Z, 310 NM, 0:57 h"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
+       "text": "XAMPLE7",
+       "group": "Other days",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
+       "note": "18:30Z, 310 NM, 0:57 h"
+      }
+     ],
+     "search": "Airport or callsign",
+     "explain": "The flights Example Air lists from XEXA.",
+     "empty": "Example Air lists no flight from here.",
+     "again": {
+      "press": "fly.lists.read",
+      "name": "Check the flights again",
+      "text": "Read 09:48Z.",
+      "link": "Check again"
+     },
+     "reading": {
+      "at": "2026-06-10T09:48:00Z",
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
+     }
+    },
+    {
+     "id": "craft",
+     "label": "Aircraft",
+     "wire": "pre.craft",
+     "notes": "pre.craft.note",
+     "placeholder": "Choose",
+     "search": "Registration or type",
+     "press": "fly.pick.craft",
+     "options": [],
+     "explain": "They come with the flight.",
+     "empty": "Choose the flight first."
+    },
+    {
+     "id": "dep",
+     "label": "Off blocks",
+     "press": "fly.pick.time",
+     "wire": "pre.dep",
+     "placeholder": "Choose",
+     "value": {
+      "id": "soonest",
+      "text": "10:00",
+      "unit": "Z",
+      "second": "in about 10 min",
+      "keep": true
+     },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      }
+     ]
+    }
+   ],
+   "missing": "flight",
+   "act": null,
+   "nets": {
+    "options": [
+     {
+      "id": "online",
+      "text": "VATSIM",
+      "icon": "globe"
+     },
+     {
+      "id": "offline",
+      "text": "Offline",
+      "icon": "power"
+     }
+    ],
+    "value": "online"
+   },
+   "dispatch": null,
+   "way": null,
+   "more": [],
+   "set": null,
+   "nothingSet": null,
+   "ideas": {
+    "label": "Example Air flies from here to",
+    "codes": [
+     "XEXC",
+     "XEXD"
+    ],
+    "towns": [
+     "Lakowo",
+     "Demo Bay"
+    ]
+   },
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Launch",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": "about 10:00Z",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "backUnsent": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "callsign": "XAMPLE1",
+   "from": "XEXA",
+   "to": "XEXB",
+   "meta": "Example Air",
+   "clock": "09:50Z"
+  },
+  "net": {
+   "state": "notYet",
+   "text": "Not online yet",
+   "short": "Not online"
+  },
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": "XEXB",
+   "title": "XEXA to XEXB",
+   "case": {
+    "id": "unsent",
+    "wire": "pre.case.unsent",
+    "press": {
+     "press": "fly.openTracker",
+     "text": "Open Pegasus",
+     "args": {
+      "flight": "example-9"
+     }
+    }
+   },
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "caution",
+    "icon": "needs-you",
+    "text": "The report for XAMPLE9 was not seen as sent.",
+    "second": "Look in Pegasus before you fly."
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "4 flights from XEXA"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    },
+    {
+     "id": "flight",
+     "label": "Flight",
+     "press": "fly.lists.aircraft",
+     "wire": "pre.flight",
+     "notes": "pre.flight.dist",
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
+       "text": "XAMPLE1",
+       "group": "Within an hour",
+       "find": "Sampleville Airport Sampleville Exampleland Sampleville Airport sampleville sampleville airport",
+       "second": "XEXA to XEXB, Sampleville, XTWN",
+       "note": "10:03Z, in 13 min, 190 NM"
+      },
+      {
+       "id": "[\"XEXC\",\"XAMPLE3\",\"11:20\"]",
+       "text": "XAMPLE3",
+       "group": "Today",
+       "find": "Łąkowo Airport Łąkowo Exampleland Lakowo Airport lakowo lakowo airport",
+       "second": "XEXA to XEXC, Lakowo, XTWN",
+       "note": "11:20Z, 240 NM, 0:48 h"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE5\",\"12:05\"]",
+       "text": "XAMPLE5",
+       "group": "Today",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN",
+       "note": "12:05Z, 310 NM, 0:57 h"
+      },
+      {
+       "id": "[\"XEXD\",\"XAMPLE7\",\"18:30\"]",
+       "text": "XAMPLE7",
+       "group": "Other days",
+       "find": "Demo Bay Airport Demo Bay Exampleland Demo Bay Airport demo bay demo bay airport",
+       "second": "XEXA to XEXD, Demo Bay, XTWN, Mo Fr",
+       "note": "18:30Z, 310 NM, 0:57 h"
+      }
+     ],
+     "search": "Airport or callsign",
+     "value": {
+      "id": "[\"XEXB\",\"XAMPLE1\",\"10:03\"]",
+      "text": "XAMPLE1"
+     },
+     "explain": "The flights Example Air lists from XEXA.",
+     "empty": "Example Air lists no flight from here.",
+     "again": {
+      "press": "fly.lists.read",
+      "name": "Check the flights again",
+      "text": "Read 09:48Z.",
+      "link": "Check again"
+     },
+     "reading": {
+      "at": "2026-06-10T09:48:00Z",
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
+     }
+    },
+    {
+     "id": "craft",
+     "label": "Aircraft",
+     "wire": "pre.craft",
+     "notes": "pre.craft.note",
+     "placeholder": "Choose",
+     "search": "Registration or type",
+     "press": "fly.pick.craft",
+     "value": {
+      "id": "XX-AAA",
+      "text": "XX-AAA",
+      "second": "XTWN"
+     },
+     "options": [
+      {
+       "id": "XX-AAA",
+       "text": "XX-AAA",
+       "second": "XTWN",
+       "note": "flown last",
+       "find": "XXAAA",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAC",
+       "text": "XX-AAC",
+       "second": "XTRI",
+       "find": "XXAAC",
+       "group": "In your sim"
+      },
+      {
+       "id": "XX-AAB",
+       "text": "XX-AAB",
+       "second": "XTWN",
+       "disabled": "booked by another pilot",
+       "find": "XXAAB",
+       "group": "Booked by another pilot"
+      }
+     ],
+     "explain": "The aircraft Example Air allows on XAMPLE1.",
+     "empty": "The list holds no aircraft."
+    },
+    {
+     "id": "dep",
+     "label": "Off blocks",
+     "press": "fly.pick.time",
+     "wire": "pre.dep",
+     "placeholder": "Choose",
+     "value": {
+      "id": "soonest",
+      "text": "10:00",
+      "unit": "Z",
+      "second": "in about 10 min",
+      "keep": true
+     },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
+     "options": [
+      {
+       "id": "soonest",
+       "text": "10:00 Z",
+       "second": "company time",
+       "find": "1000",
+       "byPress": true
+      },
+      {
+       "id": "10:20",
+       "text": "10:20 Z",
+       "second": "in 30 min",
+       "find": "1020"
+      },
+      {
+       "id": "10:03",
+       "text": "10:03 Z",
+       "second": "scheduled",
+       "find": "1003"
+      }
+     ]
+    }
+   ],
+   "missing": null,
+   "act": null,
+   "nets": {
+    "options": [
+     {
+      "id": "online",
+      "text": "VATSIM",
+      "icon": "globe"
+     },
+     {
+      "id": "offline",
+      "text": "Offline",
+      "icon": "power"
+     }
+    ],
+    "value": "online"
+   },
+   "dispatch": {
+    "opens": null,
+    "busy": false,
+    "disabled": false,
+    "quiet": true
+   },
+   "way": null,
+   "more": [
+    {
+     "press": "fly.reportSent",
+     "text": "It's sent",
+     "args": {
+      "flight": "example-9"
+     }
+    },
+    {
+     "press": "fly.withoutReport",
+     "text": "Finish without it",
+     "args": {
+      "flight": "example-9"
+     }
+    }
+   ],
+   "set": {
+    "by": "Set by Example Air:",
+    "facts": [
+     {
+      "value": "142 passengers"
+     },
+     {
+      "value": "FL250"
+     },
+     {
+      "word": "alternate",
+      "value": "XEXC"
+     }
+    ]
+   },
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [
+    {
+     "key": "back",
+     "text": "The way back, from Example Air's flights.",
+     "links": []
+    },
+    {
+     "key": "event-0",
+     "atc": true,
+     "wire": "pre.events",
+     "links": [],
+     "text": "ATC online: XEXA TWR, APP, XEXB TWR"
+    }
+   ],
+   "minutes": 40
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Launch",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": "about 10:00Z",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": "XTWN",
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight from XEXA to XEXB as one line",
+  "list": [],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": {
+   "nm": "190 NM",
+   "time": "about 0:40 h"
+  },
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   },
+   {
+    "end": "to",
+    "icao": "XEXB",
+    "word": "Sampleville",
+    "icon": null,
+    "age": null,
+    "none": null,
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": false,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
+ "backJump": {
+  "places": [
+   {
+    "id": "fly",
+    "name": "Fly",
+    "icon": "flight"
+   },
+   {
+    "id": "flows",
+    "name": "Flows",
+    "icon": "flows"
+   },
+   {
+    "id": "logbook",
+    "name": "Logbook",
+    "icon": "logbook"
+   },
+   {
+    "id": "settings",
+    "name": "Settings",
+    "icon": "settings"
+   }
+  ],
+  "place": "pc",
+  "open": null,
+  "header": {
+   "meta": "Example Air",
+   "clock": "09:50Z"
+  },
+  "net": null,
+  "form": {
+   "first": false,
+   "from": "XEXA",
+   "to": null,
+   "title": "XEXA",
+   "case": {
+    "id": "jump",
+    "wire": "pre.case.jump",
+    "press": {
+     "press": "fly.jumpseat",
+     "text": "Jumpseat to XEXB",
+     "icon": "swap",
+     "args": {
+      "icao": "XEXB"
+     }
+    }
+   },
+   "steps": null,
+   "greets": false,
+   "typed": "",
+   "sentence": {
+    "tone": "plain",
+    "icon": null,
+    "text": "Example Air has you at XEXA."
+   },
+   "boxes": [
+    {
+     "id": "way",
+     "label": "Fly with",
+     "press": "fly.pick.way",
+     "wire": "pre.how",
+     "notes": "pre.how.note",
+     "icon": "ticket",
+     "value": {
+      "id": "airline",
+      "text": "Example Air",
+      "second": "vAMSYS"
+     },
+     "placeholder": "Choose",
+     "options": [
+      {
+       "id": "airline",
+       "text": "Example Air",
+       "second": "vAMSYS",
+       "icon": "ticket",
+       "note": "3 flights from XEXA"
+      },
+      {
+       "id": "planned",
+       "text": "My own route",
+       "second": "SimBrief",
+       "icon": "route-plane",
+       "note": "planned, not booked"
+      },
+      {
+       "id": "free",
+       "text": "Free flight",
+       "icon": "flight",
+       "note": "nothing booked or planned"
+      }
+     ],
+     "explain": "Decides who books and where the plan comes from."
+    },
+    {
+     "id": "jump",
+     "label": "Jumpseat to",
+     "press": "fly.pick.jumpseat",
+     "wire": "pre.case.jump",
+     "placeholder": "Choose",
+     "search": "Airport",
+     "airports": true,
+     "empty": "Type the airport.",
+     "value": {
+      "id": "XEXB",
+      "text": "XEXB"
+     },
+     "options": [],
+     "explain": "vAMSYS moves you there. Your aircraft stays where it is."
+    }
+   ],
+   "missing": null,
+   "act": null,
+   "nets": null,
+   "dispatch": null,
+   "way": null,
+   "more": [
+    {
+     "press": "fly.jumpseat.other",
+     "text": "Not now"
+    }
+   ],
+   "set": null,
+   "nothingSet": null,
+   "ideas": null,
+   "lines": [],
+   "minutes": null
+  },
+  "recent": {
+   "says": "No flights yet.",
+   "rows": []
+  },
+  "activity": null,
+  "steps": null,
+  "line": {
+   "nodes": [
+    {
+     "id": "book",
+     "at": -10,
+     "icon": "ticket",
+     "label": "Book",
+     "note": "vAMSYS",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "plan",
+     "at": -8,
+     "icon": "route-plane",
+     "label": "Plan",
+     "note": "SimBrief",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "file",
+     "at": -6,
+     "icon": "globe",
+     "label": "File",
+     "note": "VATSIM",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "start",
+     "at": -4,
+     "icon": "power",
+     "label": "Launch",
+     "note": "2 apps",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "connect",
+     "at": -2,
+     "icon": "headset",
+     "label": "Connect",
+     "note": "vPilot",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    },
+    {
+     "id": "off",
+     "at": 0,
+     "icon": "off-blocks",
+     "label": "Off blocks",
+     "note": "about 10:00Z",
+     "time": null,
+     "state": "ahead",
+     "above": false
+    }
+   ],
+   "start": -11.4,
+   "heights": [],
+   "stretches": [
+    {
+     "from": -11.4,
+     "to": 0,
+     "kind": "aheadUnknown",
+     "label": null
+    }
+   ],
+   "marks": [],
+   "away": null,
+   "own": null,
+   "winds": [],
+   "aircraft": {
+    "at": -11.4,
+    "placed": true,
+    "pitch": 0,
+    "type": null,
+    "gear": true,
+    "dim": false
+   },
+   "camera": {
+    "from": -11.75,
+    "to": 1.4,
+    "rise": 0.5
+   },
+   "words": {
+    "states": {
+     "ahead": "to come",
+     "at": "here",
+     "done": "done",
+     "working": "at work",
+     "turn": "your turn",
+     "failed": "failed",
+     "skipped": "skipped"
+    },
+    "stretches": {
+     "flownOffline": "offline",
+     "turbulence": "turbulence",
+     "storms": "thunderstorms"
+    },
+    "likely": "likely"
+   }
+  },
+  "label": "The flight as one line",
+  "list": [],
+  "sky": {
+   "dark": {
+    "left": [
+     31,
+     51,
+     69
+    ],
+    "middle": [
+     31,
+     51,
+     69
+    ],
+    "right": [
+     31,
+     51,
+     69
+    ],
+    "tone": [
+     16,
+     28,
+     40
+    ]
+   },
+   "light": {
+    "left": [
+     211,
+     227,
+     241
+    ],
+    "middle": [
+     211,
+     227,
+     241
+    ],
+    "right": [
+     211,
+     227,
+     241
+    ],
+    "tone": [
+     243,
+     246,
+     249
+    ]
+   }
+  },
+  "between": null,
+  "link": "Events",
+  "events": {
+   "from": null,
+   "to": null
+  },
+  "airports": [
+   {
+    "end": "from",
+    "icao": "XEXA",
+    "word": "Exampleton",
+    "icon": null,
+    "age": null,
+    "none": "Weather comes after Dispatch",
+    "sent": null,
+    "sentAs": "METAR",
+    "differs": null,
+    "cells": [],
+    "picture": {},
+    "first": true,
+    "city": "dim",
+    "onLine": null,
+    "drawing": "airfield"
+   }
+  ]
+ },
  "jump": {
   "places": [
    {
@@ -5076,7 +6838,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -5105,6 +6870,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -5119,10 +6887,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -5808,7 +7573,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      }
     },
     {
@@ -5836,6 +7604,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -5850,10 +7621,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -6272,7 +8040,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -6301,6 +8072,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -6315,10 +8089,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -9023,7 +10794,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -9079,6 +10853,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -9099,10 +10876,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -9518,7 +11292,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -9574,6 +11351,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -9594,10 +11374,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -11039,7 +12816,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -11048,24 +12824,25 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "notes": "pre.dep.options",
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
+       "find": "1030",
+       "note": "in 40 min"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
+       "find": "1000",
+       "note": "in 10 min"
       }
      ],
-     "search": "Your own time, UTC",
-     "free": "time",
      "explain": "When you leave the stand, in UTC."
     },
     {
@@ -11511,7 +13288,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -11540,6 +13320,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -11554,10 +13337,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -11910,7 +13690,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -11939,6 +13722,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -11953,10 +13739,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -12309,7 +14092,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -12338,6 +14124,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -12352,10 +14141,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -12708,7 +14494,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -12737,6 +14525,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -12751,10 +14542,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -13098,7 +14886,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -13126,6 +14917,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -13140,10 +14934,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -13479,7 +15270,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      }
     },
     {
@@ -13507,6 +15301,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -13521,10 +15318,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -13879,7 +15673,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXD",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -13908,6 +15705,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -13922,10 +15722,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -14267,7 +16064,9 @@
      },
      "reading": {
       "at": null,
-      "runs": false
+      "runs": false,
+      "from": null,
+      "airline": "Example Air"
      }
     },
     {
@@ -14295,6 +16094,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -14309,10 +16111,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -14577,7 +16376,9 @@
      },
      "reading": {
       "at": null,
-      "runs": false
+      "runs": false,
+      "from": null,
+      "airline": "Example Air"
      }
     },
     {
@@ -14605,6 +16406,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -14619,10 +16423,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -14920,7 +16721,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -14976,6 +16779,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -14996,10 +16802,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -15423,7 +17226,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -15451,6 +17257,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -15471,10 +17280,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -15855,7 +17661,9 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -15884,6 +17692,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -15904,10 +17715,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "craft",
@@ -16264,7 +18072,9 @@
      },
      "reading": {
       "at": null,
-      "runs": true
+      "runs": true,
+      "from": null,
+      "airline": "Example Air"
      }
     },
     {
@@ -16292,6 +18102,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -16306,10 +18119,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -16620,7 +18430,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -16676,6 +18489,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -16696,10 +18512,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -17131,7 +18944,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -17159,6 +18975,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -17173,10 +18992,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -17550,7 +19366,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -17606,6 +19425,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -17626,10 +19448,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -18037,7 +19856,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -18101,6 +19923,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -18121,10 +19946,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -18567,7 +20389,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -18595,6 +20420,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -18609,10 +20437,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -19004,7 +20829,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -19032,6 +20860,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -19046,10 +20877,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -19423,7 +21251,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -19479,6 +21310,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -19499,10 +21333,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -19904,7 +21735,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      },
      "need": true
     },
@@ -19933,6 +21767,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -19947,10 +21784,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -20370,7 +22204,6 @@
      "label": "Off blocks",
      "press": "fly.pick.time",
      "wire": "pre.dep",
-     "notes": "pre.dep.options",
      "placeholder": "Choose",
      "value": {
       "id": "10:30",
@@ -20379,24 +22212,25 @@
       "second": "in 40 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "notes": "pre.dep.options",
      "options": [
       {
        "id": "10:30",
        "text": "10:30 Z",
        "second": "time to prepare",
-       "note": "in 40 min",
-       "find": "1030"
+       "find": "1030",
+       "note": "in 40 min"
       },
       {
        "id": "10:00",
        "text": "10:00 Z",
        "second": "as soon as possible",
-       "note": "in 10 min",
-       "find": "1000"
+       "find": "1000",
+       "note": "in 10 min"
       }
      ],
-     "search": "Your own time, UTC",
-     "free": "time",
      "explain": "When you leave the stand, in UTC."
     },
     {
@@ -21652,7 +23486,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -21708,6 +23545,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -21728,10 +23568,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -22197,7 +24034,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -22253,6 +24093,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -22273,10 +24116,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -23017,7 +24857,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -23073,6 +24916,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -23093,10 +24939,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -23502,7 +25345,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -23530,6 +25376,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -23544,10 +25393,7 @@
        "second": "in 30 min",
        "find": "1020"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": "flight",
@@ -23937,7 +25783,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -23993,6 +25842,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -24013,10 +25865,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -24440,7 +26289,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -24496,6 +26348,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -24516,10 +26371,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -24939,7 +26791,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -24995,6 +26850,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -25015,10 +26873,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
@@ -25438,7 +27293,10 @@
      },
      "reading": {
       "at": "2026-06-10T09:48:00Z",
-      "runs": false
+      "runs": false,
+      "whole": true,
+      "from": "XEXA",
+      "airline": "Example Air"
      }
     },
     {
@@ -25494,6 +27352,9 @@
       "second": "in about 10 min",
       "keep": true
      },
+     "search": "Your own time, UTC",
+     "free": "time",
+     "short": true,
      "options": [
       {
        "id": "soonest",
@@ -25514,10 +27375,7 @@
        "second": "scheduled",
        "find": "1003"
       }
-     ],
-     "search": "Your own time, UTC",
-     "free": "time",
-     "short": true
+     ]
     }
    ],
    "missing": null,
