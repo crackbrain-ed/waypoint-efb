@@ -35,7 +35,7 @@ export function slotsOf<Q extends Counts>(was: readonly Slot<Q>[] | null, now: r
     if (over && (countOf(slot.q) || !under)) slot.gone = null;
     else if (over && slot.q?.presses.length) {
       back.unshift({ key: slot.key, q: slot.q, gone: null });
-      Object.assign(slot, { key: `${slot.key} ended`, q: null });
+      Object.assign(slot, { key: `${slot.key}:ended`, q: null });
     }
     if (slot.q || slot.gone) kept.unshift(slot);
   }
