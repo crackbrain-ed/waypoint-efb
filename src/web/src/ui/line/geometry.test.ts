@@ -222,6 +222,12 @@ test('the word "offline" stands at its own part, and no word of a stretch touche
   }
 });
 
+test('a stretch that was given words has them, whatever its look', () => {
+  const p = STAGES.cruise.model, said = (label: string | null) => p.stretches.flatMap((s, i) => (s.kind === 'aheadNoAtc' || s.kind === 'aheadUnknown' ? [[...laid({ ...p, stretches: p.stretches.map((x, k) => (k === i ? { ...x, label } : x)) }, ROOMS[4]).all.stretches.values()].some((w) => w.text === 'not recorded')] : []));
+  assert.ok(said('not recorded').length > 0 && said('not recorded').includes(true), 'such as a part without a track');
+  assert.ok(!said(null).includes(true));
+});
+
 test('the words of a warning and of time offline stand; only over the steps on a phone a warning may be its wave alone', () => {
   for (const size of ROOMS) for (const name of ['cruise', 'away', 'offline', 'back']) {
     const p = STAGES[name].model, texts = [...laid(p, size, hanging(STAGES[name].steps)).all.stretches.values()].map((w) => w.text);

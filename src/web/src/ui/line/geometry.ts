@@ -681,7 +681,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   p.left?.nodes.forEach((n) => place({ n, r: 0, faint: true }));
   const plan = !!p.left && (!p.left.fades || stops.some((s) => s.faint)) && p.left.nodes.every((n) => n.id !== 'left-ld' || n.at > p.camera.to || stops.some((s) => s.stop.id === n.id));
   placeSigns();
-  for (const kind of ['flownOffline', 'untold']) p.stretches.forEach((s, i) => { if (s.kind === kind) say(i); });
+  for (const kind of ['aheadNoAtc', 'aheadAtc', 'aheadUnknown', 'flown', 'flownOffline', 'untold']) p.stretches.forEach((s, i) => { if (s.kind === kind) say(i); });
 
   const sectors: PlacedSector[] = [];
   for (const mark of p.marks.filter((m) => m.kind === 'sector' && m.at > now.at).sort((a, b) => a.at - b.at)) {
