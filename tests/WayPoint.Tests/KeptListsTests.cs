@@ -236,7 +236,7 @@ public sealed class KeptListsTests : IDisposable
             await first.Begin();
             await (settled ? first.Until("done") : first.For(() => Task.FromResult(first.Submits == 1 ? "pressed" : null), "pressed"));
         }
-        await using var a = await JumpseatRoutesTests.Airline.Open(_folder, read: false);
+        await using var a = await JumpseatRoutesTests.Airline.Open(_folder, read: false, later: 5);
         Assert.Equal(settled ? ("noWayBack", "XEXA") : ("placeUnknown", null), await a.NextFrom());
         Assert.Equal((settled ? "XEXA" : null, 0), (a.Host.Lists.View.From, a.Pages.Windows.Count));
         await a.Host.Setup("airline", new { value = "another.example" });
@@ -247,8 +247,7 @@ public sealed class KeptListsTests : IDisposable
     public void The_airports_file_of_the_version_before_is_read_and_ours_is_read_there()
     {
         AirlineAirportFile file = new(_folder.Path, "vamsys", _ => { });
-        var path = Path.Combine(_folder.Path, "vamsys-airport.json");
-        var site = WayPoint.Core.Setup.AirlineSite.Parse("airline.example")!;
+        var (path, site) = (Path.Combine(_folder.Path, "vamsys-airport.json"), WayPoint.Core.Setup.AirlineSite.Parse("airline.example")!);
         File.WriteAllText(path, """{"host":"airline.example","icao":"XEXA","at":"2026-06-10T10:00:00+00:00"}""");
         Assert.Equal(("XEXA", null), (file.Load(site)!.Value.Airport.Icao, file.Load(site)!.Value.Moved));
         file.Save(site, new("XEXB", Support.T0), new("XEXC", Support.T0));

@@ -33,9 +33,10 @@ public sealed class JumpseatRoutesTests
         public volatile int Unread;
         public Action Pressing = () => { };
 
-        public static async Task<Airline> Open(TempFolder? folder = null, bool read = true, OutsideCalls? outside = null, string? pin = null, bool setUp = false)
+        public static async Task<Airline> Open(TempFolder? folder = null, bool read = true, OutsideCalls? outside = null, string? pin = null, bool setUp = false, double later = 0)
         {
             var a = new Airline();
+            a.Pages.Clock.Advance(TimeSpan.FromMinutes(later));
             a.Pages.Says = a.Page;
             a.Host = await Host.Start(new PumpedSource(), folder: folder, pages: a.Pages, booksForMe: true, outside: outside, pin: pin, windows: a.Pages.Clock);
             if (pin is not null) a.Host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", await LockHostTests.Unlock(a.Host, pin));
