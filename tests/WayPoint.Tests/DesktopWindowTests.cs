@@ -92,6 +92,17 @@ internal sealed class DesktopRig : IDisposable
 
     public static bool Topmost(IntPtr window) => (GetWindowLong(window, -20).ToInt64() & 8) != 0;
 
+    /// <summary>As when Windows does it by itself: the program is not told.</summary>
+    public static void Place(IntPtr window, bool onTop)
+    {
+        // Windows may ignore "on top" alone.
+        SetWindowPos(window, -2, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+        if (onTop) SetWindowPos(window, -1, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint how);
+
     /// <summary>As the X or Alt+F4.</summary>
     public async Task PressClose(DesktopWindow window)
     {
@@ -619,7 +630,7 @@ public sealed class DesktopWindowTests : IDisposable
             front.Show();
             front.Activate();
             form.Activated += (_, _) => activated++;
-            SetWindowPos(form.Handle, -2, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+            DesktopRig.Place(form.Handle, onTop: false);
             return front;
         });
         Assert.False(DesktopRig.Topmost(form.Handle));
@@ -631,9 +642,6 @@ public sealed class DesktopWindowTests : IDisposable
         Assert.Equal(0, _rig.On(() => activated));
         _rig.On(other.Dispose);
     }
-
-    [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint how);
 
     /// <summary>The tests without the real browser: they run beside all others.</summary>
     public sealed class WithoutBrowser

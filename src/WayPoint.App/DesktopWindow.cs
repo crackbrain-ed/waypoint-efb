@@ -159,7 +159,7 @@ public sealed class DesktopWindow : IDisposable
     /// <summary>Not before the splash has gone: a window on top would come over it.</summary>
     private void KeepOnTop(AppForm form)
     {
-        if (!_cloaked && !_under) form.KeepOnTop(_onTop);
+        if (!_cloaked && !_under) OnTop.Set(form.Handle, _onTop);
     }
 
     public void Dispose()
@@ -759,15 +759,6 @@ public sealed class DesktopWindow : IDisposable
             if (window != IntPtr.Zero) SetWindowPos(Handle, window, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
         }
 
-        /// <summary>Asked of Windows, not of TopMost: that one says what was wanted, and setting it activates the window.</summary>
-        public void KeepOnTop(bool on)
-        {
-            if ((GetWindowLong(Handle, -20) & 0x8) != 0 == on) return;
-            // On a busy PC Windows ignores "on top" for a window just shown, says it worked, and may go on so until "not on top" was asked.
-            SetWindowPos(Handle, -2, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
-            if (on) SetWindowPos(Handle, -1, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
-        }
-
         /// <summary>
         /// Shown without the focus. Windows gives it to every window it maximises, so a maximised one is shown as a normal one
         /// whose page has the same size, until <see cref="Settle"/>.
@@ -1107,9 +1098,6 @@ public sealed class DesktopWindow : IDisposable
 
         [DllImport("user32.dll")]
         private static extern int GetSystemMetricsForDpi(int index, uint dpi);
-
-        [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
-        private static extern int GetWindowLong(IntPtr window, int index);
 
         [DllImport("user32.dll")]
         private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
