@@ -81,7 +81,7 @@ internal sealed class ScriptedWindow : IPageWindow
     public bool Robot { get; set; }
     /// <summary>The site's security check stands before the page: no script is answered.</summary>
     public bool Check { get; set; }
-    public bool Down { get; init; }
+    public bool Down { get; set; }
     /// <summary>The options of the type field, as value and text.</summary>
     public List<(string Value, string Text)> Airframes { get; } = [];
     /// <summary>Every command's name, with a mark for one that acts.</summary>

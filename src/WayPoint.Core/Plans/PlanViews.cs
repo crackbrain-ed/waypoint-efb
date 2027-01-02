@@ -90,7 +90,7 @@ public sealed record AskView(
     /// <summary>One value is not the same on the page as in the flight: both sides, with the words around them.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskDifference? Differs { get; init; }
-    /// <summary>On the filing ask: wayPoint's own limit, after which it files by itself.</summary>
+    /// <summary>On the filing ask: wayPoint's own limit, after which it files by itself. On the booking ask: the site has a fault, and wayPoint looks for the booking again then.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? Until { get; init; }
     /// <summary>The pilot's press was answered without the new plan: it may be pressed again. Left out when false.</summary>
