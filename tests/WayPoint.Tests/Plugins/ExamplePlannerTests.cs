@@ -103,7 +103,7 @@ public sealed class ExamplePlannerTests
         {
             var (flow, _) = Pressed(plans);
             Assert.Null(flow.Picked);
-            Assert.Equal(("current", "The new plan isn't there yet", "No plan in Example Planner fits this flight's route, aircraft and time. Generate it there, then press I've generated it."),
+            Assert.Equal(("current", "The new plan isn't there yet", "No plan in Example Planner fits this flight's route, aircraft and time. Generate it there."),
                 (Make(flow).State, Make(flow).Title, Make(flow).Line));
             Assert.Null(Make(flow).Offers);
         }
@@ -115,7 +115,7 @@ public sealed class ExamplePlannerTests
         var (flow, _) = Pressed($"{Good("a")}\n{Good("b", made: 70)}");
         Assert.Null(flow.Picked);
         Assert.Equal(("current", "Two plans fit this flight"), (Make(flow).State, Make(flow).Title));
-        Assert.Equal("Keep only the one you fly in Example Planner, then press I've generated it.", Make(flow).Line);
+        Assert.Equal("Keep only the one you fly in Example Planner.", Make(flow).Line);
         // The nearer off blocks is no tie.
         Assert.Equal("b", Pressed($"{Good("a", off: 3000)}\n{Good("b")}").Flow.Picked!.RequestId);
     }

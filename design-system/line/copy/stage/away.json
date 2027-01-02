@@ -53,7 +53,7 @@
   { "says": "Connect in {client}.", "reads": "Connect in vPilot." },
   "wayPoint goes on once you are connected.",
   "Looking for your flight plan.",
-  "If it is gone, wayPoint files it again in a moment.",
+  "If it is gone, wayPoint files it again.",
   "wayPoint doesn't know if your flight plan is attached.",
   { "says": "No connection to {network}. wayPoint keeps looking.", "reads": "No connection to VATSIM. wayPoint keeps looking." },
   "Your flight plan is filed, not attached yet.",

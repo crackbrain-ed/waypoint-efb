@@ -37,7 +37,7 @@ test('F3: each ask says how it ends', () => {
     ['filing stopped', dispatchViews.failed()[0], /^Look over the form, then file it there\. wayPoint will see it\.$/], ['filed, perhaps', asks('vatsim-file-pressed', { window: 'stopped', mayBeFiled: true, open: 'Look at myVATSIM', line: "wayPoint doesn't know if the plan was filed. Look on myVATSIM first.", activity: { at: 'cantTell', since: '2026-01-10T10:00:00+00:00' } }), /^Look on myVATSIM first\. VATSIM doesn't show it yet\. wayPoint keeps looking\.$/],
     ['connect', asks('vatsim-connect'), /^wayPoint will see it\.$/],
     ['the aircraft', asks('vatsim-connect', { id: 'loadAtOrigin', line: 'Load it.' }), /wayPoint will see it\.$/],
-    ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /Press I've booked it here after that: wayPoint then reads the plan\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Choose your flight in your browser.' }), /Nothing is read until you press\.$/],
+    ['the plan by hand', asks('plan-make'), /Nothing is read until you press\.$/], ['the booking by hand', asks('vamsys-book'), /then press Create Booking\. wayPoint reads the plan once you say it is booked\.$/], ['a booking whose tip says nothing of it', asks('vamsys-book', { line: 'Choose your flight in your browser.' }), /wayPoint reads the plan once you say it is booked\.$/],
     ['the booking in the window', dispatchViews.notPressed()[0], /wayPoint will see a booking you make\.$/], ['a jumpseat', asks('vamsys-jumpseat'), /Press Done, or it closes when your booking is seen\.$/],
     ['the tracker', asks('vamsys-refresh'), /^Your booking is ready\. wayPoint can't check this\. Press Done when it shows\.$/], ['the start in the tracker', asks('vamsys-pegasus-start'), /wayPoint will see it\.$/],
     ['at the brake, seen', asks('vamsys-pegasus-amber'), /or press Done if it is tracking\. wayPoint will see it\.$/], ['the start said done', asks('vamsys-pegasus-start', { line: "Pegasus hasn't started the flight. Start it there, or press Done again to close this." }), /to close this\. wayPoint will see it\.$/],
@@ -255,7 +255,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
   for (const view of ['planNotThere', 'planNotThereOwn'] as const) {
     const [s] = dispatchViews[view](), d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", view);
-    assert.match(d.sentence!.second!, /^SimBrief still has the one made 08:00Z\. .*Generate it there( only if it is missing)?, then press I've generated it\./, view);
+    assert.match(d.sentence!.second!, /^SimBrief still has the one made 08:00Z\. .*Generate it there( only if it is missing)?\./, view);
     // B2-R1: that wayPoint does not press again stands there, and the button reads.
     assert.equal(d.sentence!.second!.includes(pressed), view === 'planNotThere');
     assert.deepEqual([d.buttons.filled!.press, d.buttons.filled!.label], ['dis.read', "I've generated it"], view);
@@ -263,7 +263,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
 
     // No answer: the reason is part of the core's line, and is not said before it too.
     Object.assign(s.flight!, { plan: null, planRead: { state: 'failed', message: 'No answer from SimBrief.' } });
-    Object.assign(current(s), { title: "The plan was not read", line: `No answer from SimBrief. ${pressed} Generate it only if it is missing, then press I've generated it.` });
+    Object.assign(current(s), { title: "The plan was not read", line: `No answer from SimBrief. ${pressed} Generate it only if it is missing.` });
     const f = now(s), all = `${f.sentence!.text} ${f.sentence!.second}`;
     assert.deepEqual([f.sentence!.text, f.sentence!.tone], ["The plan was not read.", 'failed'], view);
     assert.equal(all.split('No answer from SimBrief').length, 2, all);
@@ -279,7 +279,7 @@ test('B2: a plan that is not there yet is said first, and why it is not, once: w
 
 test('a booking the pilot has already: "I\'ve booked it" is the first link beside the main button, and a plan the sentence asks for is the main one', () => {
   const beside = (s: Snapshot) => { const { buttons: { filled, quiet }, step } = now(s); return [filled?.press, inOrder(step!.ways).on.find((w) => ['dis.read', 'dis.notBooked'].includes(w.press))?.press ?? null, quiet !== null]; };
-  const line = "If it is your booking's, press Use this plan.", offers = { requestId: 'example-2', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T07:50:00+00:00' };
+  const line = "Is it your booking's?", offers = { requestId: 'example-2', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T07:50:00+00:00' };
   for (const at of ['yours', 'closed', 'limited', 'bookingOpen', 'signedOut', 'pageChanged']) {
     const s = dispatchViews.bookYours()[0];
     current(s).activity!.at = at;
@@ -299,7 +299,7 @@ test('a booking the pilot has already: "I\'ve booked it" is the first link besid
   const [asked] = dispatchViews.planOffered();
   current(asked).title = "Is this your booking's plan?";
   assert.equal(now(asked).sentence!.text, "Is this your booking's plan?");
-  assert.match(offered.sentence!.second!, /before you stopped Dispatch at 08:01Z\. If it is your booking's, press Use this plan\./);
+  assert.match(offered.sentence!.second!, /before you stopped Dispatch at 08:01Z\. Is it your booking's\?/);
   assert.deepEqual([offered.buttons.filled!.press, offered.step!.ways.map((w) => w.press), offered.buttons.filled!.args], ['dis.usePlan', ['dis.read', 'dis.open', 'dis.skip'], { flight: 'example', requestId: 'example-2' }]);
   const own = asks('plan-make', { offers, line, stalled: true, title: 'SimBrief has an older plan' });
   assert.deepEqual([...beside(own), now(own).step!.ways.find((w) => w.press === 'dis.read')!.label], ['dis.usePlan', 'dis.read', false, "I've generated it"]);
@@ -314,7 +314,7 @@ test('a booking the pilot made, with the plan not there yet: that is said, and n
     current(s).activity!.at = at;
     const d = now(s);
     assert.equal(d.sentence!.text, "The new plan isn't there yet.", at);
-    assert.match(d.sentence!.second!, /^SimBrief still has the one made 08:00Z\. Generate it there if it is missing, then press I've booked it\./, at);
+    assert.match(d.sentence!.second!, /^SimBrief still has the one made 08:00Z\. Generate it there if it is missing\./, at);
     assert.equal(d.buttons.filled!.press, 'dis.read', at);
     assert.doesNotMatch(JSON.stringify([d.sentence, d.step]), /Create Booking|Book it/, at);
   }
