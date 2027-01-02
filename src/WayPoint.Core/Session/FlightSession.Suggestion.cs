@@ -22,12 +22,14 @@ public sealed partial class FlightSession
             _moving is { } since ? new(null, since) : _moved), Places);
     }
 
+    private (int Book, int Logbook, int Airports) OwnFlightsAt => (_bookVersion, _logbookVersion, _airportsRead);
+    private static readonly OwnFlights OwnUnread = new([], 0, 1, [], []);
+
     private (OwnFlights Own, string? Booking) OwnFlightsNow()
     {
         ReadLogbook();
-        if (_ownFlights is { } held && held.At == (_bookVersion, _logbookVersion, _airportsRead)) return (held.Own, held.Booking);
-        OwnFlights own;
-        string? booking = null;
+        if (_ownFlights is { } held && held.At == OwnFlightsAt) return (held.Own, held.Booking);
+        var (own, booking) = (OwnUnread, (string?)null);
         try
         {
             var store = _recorder.Store;
@@ -41,9 +43,8 @@ public sealed partial class FlightSession
                 if (own.Rows.Count > 0) booking = store.Load(own.Rows[^1].Flight.Id)?.State.Booking?.Number;
             }
         }
-        // Where the last flight ended is not known then. Not held: the next snapshot reads it again.
-        catch (StoreException) { return (new([], 0, 1, [], []), null); }
-        _ownFlights = ((_bookVersion, _logbookVersion, _airportsRead), own, booking);
+        catch (StoreException) { (own, booking) = (OwnUnread, null); }
+        _ownFlights = (OwnFlightsAt, own, booking);
         return (own, booking);
     }
 
@@ -56,6 +57,7 @@ public sealed partial class FlightSession
         // To about 100 m: the sim's place trembles at the stand.
         (double, double)? about = sim is { } at ? (Math.Round(at.Lat, 3), Math.Round(at.Lon, 3)) : null;
         if (_flyNext is { } held && ReferenceEquals(held.Own, own) && ReferenceEquals(held.Places, Places) && held.Sim == about) return held.View;
+        if (sim is { } here) Places.At(here.Lat, here.Lon, NearSim(here));
         var view = FlyNext.Of(own, Places, sim);
         _flyNext = (own, Places, about, view);
         return view;

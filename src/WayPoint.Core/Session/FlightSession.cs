@@ -262,7 +262,7 @@ public sealed partial class FlightSession
         {
             _lastFlownDue = false;
             try { _lastFlown = LastFlownInLogbook(); }
-            catch (StoreException) { _lastFlown = null; }
+            catch (StoreException) { (_lastFlown, _ownFlights) = (null, (OwnFlightsAt, OwnUnread, null)); }
         }
         // Its plan could not be read, and the planner may be asked again.
         if (_arrivalUnread && !_keptPlans.RestingFor(_arrivalReader) && _keptPlans.Reading is null) _arrivalDue = true;

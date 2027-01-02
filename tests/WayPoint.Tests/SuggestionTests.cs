@@ -335,7 +335,7 @@ public sealed class SuggestionSessionTests : ReportKeptSetUp
     }
 
     [Fact]
-    public void A_store_that_fails_once_is_read_again()
+    public void A_store_that_fails_is_read_again_once_the_logbook_changed()
     {
         Assert.Equal(CommandResult.Ok, FlyOn(Fly()));
         Restart();
@@ -345,6 +345,7 @@ public sealed class SuggestionSessionTests : ReportKeptSetUp
         _session = Open(store);
         Assert.Equal(SuggestedKind.None, Now!.Kind);
         fails.Fails = false;
+        _session.RemoveImported();
         Assert.Equal(Back, Flight);
     }
 
