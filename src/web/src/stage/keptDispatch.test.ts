@@ -190,6 +190,10 @@ test('off blocks: the head has the time of the plan, says that it is the plan\'s
   }
   assert.ok(both > 5, `${both}`);
   assert.equal(list(now(dispatchViews.fill()[0]), 'dis.dep')['Before the plan'], '11:00Z, your choice on Fly');
+  // A time nobody chose is not called a choice; from the booking's press on it is the booking's.
+  const says = (view: () => Snapshot, source: 'soonest' | 'booking' | 'pilot') => { const s = structuredClone(view()); s.flight!.values!.departureTime.source = source; return Object.entries(list(now(s), 'dis.dep')).map((r) => r.join(': ')); };
+  for (const [source, before, after] of [['soonest', 'Off blocks: as soon as possible', '11:00Z, as soon as possible'], ['booking', 'Read from: Your booking in vAMSYS', '11:00Z, your booking in vAMSYS'], ['pilot', 'Read from: Your choice on Fly', '11:00Z, your choice on Fly']] as const)
+    assert.deepEqual([says(() => dispatchViews.book()[0], source).includes(before), says(() => dispatchViews.fill()[0], source).includes(`Before the plan: ${after}`)], [true, true], source);
   // Before the plan it is the flight's own, without the tag.
   const own = now(dispatchViews.book()[0]).values.find((v) => v.wire === 'dis.dep')!;
   assert.deepEqual([own.figure, own.tag], ['11:00', undefined]);

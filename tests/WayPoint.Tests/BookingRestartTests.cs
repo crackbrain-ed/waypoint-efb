@@ -1353,8 +1353,9 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline) with { Soon = true, DepartureTime = "19:00" }, At(t)));
         return _session.FlightId!;
     }
+    private ValueSource? Whose(int t) => Flight(t)!.Values.DepartureTime.Source;
     private bool PressAt(string id, DateTimeOffset form, int t = 1) => Job(id) is { } job && _session.MayBook(id, job.Site, job.Values with { Departure = form }, At(t));
-    private (DateTimeOffset, string?, bool) OffBlocks(string id, int t = 2000) => (_store.Load(id)!.State.Pick!.DepartureTime, Flight(t)!.Values!.DepartureTime.Value, Job(id)!.Values.Soon);
+    private (DateTimeOffset, string?, bool) OffBlocks(string id, int t = 2000) => (_store.Load(id)!.State.Pick!.DepartureTime, Flight(t)!.Values.DepartureTime.Value, Job(id)!.Values.Soon);
 
     [Fact]
     public void Booked_for_now_the_time_of_the_form_is_the_flights_from_the_press_on()
@@ -1362,6 +1363,7 @@ public sealed class BookingRestartTests : IDisposable
         // Dispatch at 10:30:00: ten minutes from then, whatever the page had.
         var id = StartSoon(1800);
         Assert.Equal((At(2400), "2026-01-10T10:40:00Z", true), OffBlocks(id));
+        Assert.Equal(ValueSource.Soonest, Whose(1800));
         Reopen();
         Assert.Equal((At(2400), "2026-01-10T10:40:00Z", true), OffBlocks(id));
         Assert.Equal(default, Job(id)!.Values.Departure);
@@ -1373,6 +1375,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(PressAt(id, form, 1900));
         // The press it was allowed stands: the time it brought is no change of the flight.
         Assert.Null(_session.BookingOff(id, read));
+        Assert.Equal(ValueSource.Booking, Whose(1900));
         Assert.Equal((form, "2026-01-10T10:53:00Z", true), OffBlocks(id));
         Reopen();
         Assert.Equal((form, "2026-01-10T10:53:00Z", true), OffBlocks(id));
@@ -1390,8 +1393,10 @@ public sealed class BookingRestartTests : IDisposable
         broken.Fail = false;
         Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(2)));
         Assert.Equal((At(600), "2026-01-10T10:10:00Z", true), OffBlocks(id, 2));
+        Assert.Equal(ValueSource.Soonest, Whose(2));
         Assert.True(PressAt(id, At(780), 3));
         _session.BookingTakenBack(id, _session.OpenPress!.Value, BookingAt.NotPressed, At(4));
+        Assert.Equal(ValueSource.Soonest, Whose(5));
         Assert.True(PressAt(id, At(1500), 1000));
         Assert.Equal((At(1500), "2026-01-10T10:25:00Z", true), OffBlocks(id));
     }
@@ -1407,7 +1412,9 @@ public sealed class BookingRestartTests : IDisposable
         Reopen();
         Assert.DoesNotContain("Soon", System.Text.Json.JsonSerializer.Serialize(_store.Load(id)!.State.Pick));
         Assert.Equal((false, at), (Job(id)!.Values.Soon, Job(id)!.Values.Departure));
+        Assert.Equal(ValueSource.Pilot, Whose(1));
         Assert.True(Press(id, 2));
+        Assert.Equal(ValueSource.Booking, Whose(3));
         Assert.Equal(at, _store.Load(id)!.State.Pick!.DepartureTime);
     }
 

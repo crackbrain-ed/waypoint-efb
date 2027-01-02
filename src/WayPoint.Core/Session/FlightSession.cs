@@ -505,7 +505,7 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The set of a flight; one that has none stored reads as the typed airports alone.</summary>
-    private FlightValues ValuesOf(StoredFlight flight) => flight.State.Values ?? FlightValues.Resolve(flight.Start, null, null, flight.State.Pick, Scenarios.Of(flight.Start));
+    private FlightValues ValuesOf(StoredFlight flight) => flight.State.Values ?? FlightValues.Resolve(flight.Start, null, null, flight.State.Pick, Scenarios.Of(flight.Start), flight.State.Booking is { PressedAt: not null });
 
     /// <summary>
     /// The one rule for the set: an interrupted, completed or incomplete flight never changes; one that has not moved is
@@ -514,7 +514,7 @@ public sealed partial class FlightSession
     private bool SyncValues()
     {
         if (_flight is not { Status: FlightStatus.Open } flight) return false;
-        var next = FlightValues.Resolve(flight.Start, _aircraft, Plan?.Picked, flight.State.Pick, On);
+        var next = FlightValues.Resolve(flight.Start, _aircraft, Plan?.Picked, flight.State.Pick, On, flight.State.Booking is { PressedAt: not null });
         var current = ValuesOf(flight);
         var set = flight.Active ? current.Fill(next) : next;
         if (set == current) return false;

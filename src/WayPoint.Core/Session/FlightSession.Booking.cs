@@ -224,19 +224,17 @@ public sealed partial class FlightSession
         if (read.Asked != ValuesToBook() || read.Departure == default) return Held(BookingAt.NotPressed);
         if (!_presses.Add(new(AirlineId ?? "", AirlineAt.Host, read.From, read.To, now))) return Held(BookingAt.NotRecorded);
         var (before, pick) = (flight.State.Booking, flight.State.Pick!);
-        flight.State.Booking = new(now, null, null);
         // The time the form has is the flight's from here on, in the same save as the press.
-        if (read.Soon) Departs(pick with { DepartureTime = read.Departure });
+        Departs(new(now, null, null), read.Soon ? pick with { DepartureTime = read.Departure } : pick);
         _recorder.Touch();
         if (_recorder.Flush(now)) return true;
-        flight.State.Booking = before;
-        if (read.Soon) Departs(pick);
+        Departs(before, pick);
         _presses.End(now);
         return Held(BookingAt.NotRecorded);
 
-        void Departs(Aircraft.FlightPick its)
+        void Departs(BookingRecord? press, Aircraft.FlightPick its)
         {
-            flight.State.Pick = its;
+            (flight.State.Booking, flight.State.Pick) = (press, its);
             _plan?.PickIs(its);
             SyncValues();
         }
@@ -277,6 +275,7 @@ public sealed partial class FlightSession
         {
             if (flight.State.Booking is not { Again: false } record) return;
             flight.State.Booking = record with { PressedAt = null, RetryAt = now };
+            SyncValues();
             _recorder.Touch();
             _recorder.Flush(now);
         }
@@ -392,6 +391,7 @@ public sealed partial class FlightSession
         bool Recorded(BookingRecord? record)
         {
             flight.State.Booking = record;
+            SyncValues();
             _recorder.Touch();
             return _recorder.Flush(now);
         }

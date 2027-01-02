@@ -70,7 +70,7 @@ export function offBlocks(s: Snapshot): { at: string; plan: boolean; given: stri
   const own = text(live.departureTime(s)), given = own && isTime(own) ? formatTime(own) : own, planned = live.planOffBlocks(s), at = planned ? formatTime(planned) : null;
   return at ? { at, plan: true, given: given === at ? null : given } : given ? { at: given, plan: false, given: null } : null;
 }
-const sources: Record<NonNullable<FlightValue['source']>, string> = { plan: 'the plan from {planner}', booking: 'your booking in {airline}', sim: 'the sim', pilot: 'your choice on Fly' };
+const sources: Record<NonNullable<FlightValue['source']>, string> = { plan: 'the plan from {planner}', booking: 'your booking in {airline}', sim: 'the sim', pilot: 'your choice on Fly', soonest: 'as soon as possible' };
 /** Who named a value that Dispatch passes on; null while nobody is known to have. */
 export const sourceOf = (v: FlightValue | null | undefined): string | null => (v?.source ? say(sources[v.source]) : null);
 /** The same as rows of its list. */
