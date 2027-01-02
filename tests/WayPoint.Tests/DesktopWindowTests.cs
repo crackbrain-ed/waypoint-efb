@@ -596,7 +596,44 @@ public sealed class DesktopWindowTests : IDisposable
         await DesktopRig.Until(() => !DesktopRig.Topmost(handle), "not on top");
         window.KeepOnTop(true);
         await DesktopRig.Until(() => DesktopRig.Topmost(handle), "on top");
+        _rig.On(() => window.ToggleFullScreen());
+        Assert.True(DesktopRig.Topmost(handle));
+        _rig.On(() => window.ToggleFullScreen());
+        Assert.True(DesktopRig.Topmost(handle));
     }
+
+    [RuntimeFact]
+    public async Task A_window_that_Windows_took_off_the_top_comes_back_there_and_takes_no_focus()
+    {
+        await using var pages = await LocalPages.Start();
+        var window = _rig.Make(pages.Origin);
+        window.KeepOnTop(true);
+        window.Open();
+        await DesktopRig.Until(() => window.OnScreen, "shown");
+        var form = _rig.Form(window);
+        var activated = 0;
+        var other = _rig.On(() =>
+        {
+            var front = new Form { ShowInTaskbar = false };
+            UnseenWindows.Apply(front);
+            front.Show();
+            front.Activate();
+            form.Activated += (_, _) => activated++;
+            SetWindowPos(form.Handle, -2, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+            return front;
+        });
+        Assert.False(DesktopRig.Topmost(form.Handle));
+        foreach (var on in new[] { true, false, true })
+        {
+            window.KeepOnTop(on);
+            await DesktopRig.Until(() => DesktopRig.Topmost(form.Handle) == on, $"on top: {on}");
+        }
+        Assert.Equal(0, _rig.On(() => activated));
+        _rig.On(other.Dispose);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint how);
 
     /// <summary>The tests without the real browser: they run beside all others.</summary>
     public sealed class WithoutBrowser
