@@ -165,7 +165,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const way = gone ? { from, to: gone.to } : wanted && !row && noFlight && !openBooking && (cantList ? listFrom ?? wanted.from : from) === wanted.from ? { from: wanted.from, to: wanted.to } : null;
   /** What can be said of the flight that is filled in, or that the airline's whole list of today lacks it. unbooked: that no booking is open was read. */
   const fills = !!wanted && !typing.to && !openBooking, onward = snapshot.suggestion?.kind === 'plannedAirport', shown = airline ? !!row : draft !== given && !plan;
-  const back = fills && (shown || match?.at === 'notListed') ? { onward, at: shown ? 'filled' as const : 'notListed' as const, to: wanted!.to, airline: shown ? filled.current?.airline ?? null : whose, unbooked: snapshot.suggestion!.bookings === 'notOpen' } : null;
+  const back = fills && (shown || way || match?.at === 'notListed') ? { onward, at: shown ? 'filled' as const : match?.at === 'notListed' ? 'notListed' as const : 'route' as const, to: wanted!.to, airline: shown ? filled.current?.airline ?? null : whose, unbooked: snapshot.suggestion!.bookings === 'notOpen' } : null;
   const to = airline ? row?.to ?? '' : plan ? plan.to : typing.to ? typing.to.code ?? '' : route.to;
   const registration = airline ? fleetEntry?.registration ?? '' : kind === 'free' ? '' : byPlan ? planRegistration : fields.registration;
   const type = byPlan ? planType : typedType;

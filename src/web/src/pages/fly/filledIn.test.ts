@@ -509,6 +509,18 @@ test('an empty list keeps its words and has the jumpseat beside them, under the 
   }
 });
 
+test('while no flight is there to fill in, the way back is named and nothing asks where to', async () => {
+  const older = { flights: airlineLists().flights.slice(1), fleet: null };
+  for (const [lists, to, says] of [[unread, 'wayBack', 'The way back.'], [unread, 'plannedAirport', 'On to XEXB.'], [{ ...older, at: 'noAnswer' }, 'wayBack', 'The way back.'], [{ ...older, kept: true, at: 'none' }, 'wayBack', 'The way back.']] as const) {
+    const b = await openBefore(back(lists, 'vamsysVatsim', { ...way, kind: to })), what = JSON.stringify(lists).slice(0, 40);
+    assert.deepEqual([times(b, says), times(b, 'where do you want to go')], [1, 0], what);
+    assert.doesNotMatch(b.said(), /\?|Ready/, what);
+    write(b.of('fly.pick.where') as HTMLInputElement, '');
+    assert.equal(times(b, says), 0, 'taken out, it is not the way back any more');
+    b.end();
+  }
+});
+
 test('once the airport is typed, that there is no flight to it is said once', async () => {
   const b = await openBefore(inSim(noWay()));
   write(b.of('fly.pick.where') as HTMLInputElement, 'XEXB');

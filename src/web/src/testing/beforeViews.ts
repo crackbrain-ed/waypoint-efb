@@ -159,6 +159,7 @@ export const caseViews = {
   otherPlan: () => { const v = before('simbriefVatsim', { ...own, planId: 'p1' }, { plan: { id: 'p2', from: 'XEXA', to: 'XEXC', madeAt: '2026-06-10T09:40:00Z', callsign: 'XAMPLE3', aircraftIcao: 'XTWN', registration: 'XX-AAA', departs: '2026-06-10T11:20:00Z', blockMinutes: 48 }, planLook: { state: 'found', message: null, readAt: '2026-06-10T09:49:00Z' } }); return v; },
   back: () => wayBack(),
   backNone: () => wayBack({ flights: airlineLists().flights.slice(1), fleet: null }),
+  backReading: () => wayBack({ ...none, at: 'reading' }),
   backUnsent: () => told(wayBack(), { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' }),
   backJump: () => ({ ...wayBack({ flights: airlineLists().flights.slice(1), fleet: null }), press: 'fly.jumpseat.other' }),
   jump: () => away(),

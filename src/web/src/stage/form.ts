@@ -44,7 +44,7 @@ export interface FormFly {
   /** The way that would be filled in, while the airline's list has no flight to take for it. Nothing of it is sent. */
   way?: { from: string; to: string } | null;
   /** The way back, or `onward` to the planned airport, as far as wayPoint may speak of it. unbooked: it is known that no booking is open. */
-  back?: { onward: boolean; at: 'filled' | 'notListed'; to: string; airline: string | null; unbooked: boolean } | null;
+  back?: { onward: boolean; /** route: no flight to fill in yet. */ at: 'filled' | 'notListed' | 'route'; to: string; airline: string | null; unbooked: boolean } | null;
   /** Which of the airline's flights can come first, by their events, and which do. None is hidden by it. */
   chips?: readonly (readonly [EventFilter, string])[]; eventFilter?: EventFilter | null;
 }
@@ -488,6 +488,8 @@ const JUMPSEAT: FormLink = { press: 'fly.jumpseat.other', text: 'Jumpseat to ano
 function backOf(f: FormFly): StageSentence | null {
   if (!f.back || f.busy) return null;
   const { onward, at, to, airline } = f.back, whose = airline ?? airlineName(null), name = airline ?? 'Your airline';
+  // Whose flight it will be is not known yet.
+  if (at === 'route') return { tone: 'plain', icon: icons.planned, text: onward ? `On to ${to}.` : 'The way back.' };
   if (at === 'notListed') return { tone: 'plain', icon: null, text: onward ? `${name} lists no flight to ${to}.` : `${name} lists no flight back to ${to}.` };
   const text = onward ? (f.airline ? `On to ${to}, from ${whose}'s flights.` : `On to ${to}.`) : f.airline ? `The way back, from ${whose}'s flights.` : 'The way back.';
   return { tone: 'plain', icon: icons.planned, text };
@@ -535,7 +537,7 @@ export function formOf(told: FormTold): Form {
     : unknown?.why === 'short' ? plain('Type all four letters, or leave it empty.')
     : unknown ? notFound(unknown.code, unknown.why === 'none')
       : goneSaid ? goneSaid
-      : back ? { ...back, second: noneBack ? undefined : missing ? (missing === 'craft' && craftComes(s, f) ? undefined : asks(f)[missing]) : lost ? undefined : all.second }
+      : back ? { ...back, second: f.back!.at !== 'filled' ? undefined : missing ? (missing === 'craft' && craftComes(s, f) ? undefined : asks(f)[missing]) : lost ? undefined : all.second }
       // The line of the place stands under it. What became of a switch takes its room.
       : greets ? plain(greeting(name), turn && !turn.alone ? undefined : tip(s, flyLines[f.kind]))
         : f.same ? caution(say('From and To are the same airport. {planner} needs two.'))
@@ -559,7 +561,7 @@ export function formOf(told: FormTold): Form {
   // The way to another airport is there also where wayPoint can't tell where the aircraft stands.
   const row = f.airline && !needs && !lead?.holds ? jumpseatRow(s, f, told.jumpseat.opened) : null, away: FormLine[] = row?.opener && !noneBack && !row.offer && !row.field ? [{ key: 'jumpseat-other', text: [row.landed && !f.lists.view?.kept && f.leaves && f.from !== f.leaves && `${airlineOf(f)} has you at ${f.leaves}.`, row.landed && `You landed last at ${row.landed}.`].filter(Boolean).join(' '), links: [JUMPSEAT] }] : [];
   // With the airport the flight came from, or was going to. Only the press of its box moves the pilot.
-  const jump = noneBack && f.back!.unbooked && row?.ready && !row.offer ? { ...JUMPSEAT, args: { icao: f.back!.to } } : null, says = (text: string) => [sentence?.text, sentence?.second].some((t) => t?.includes(text)), backSaid = !!back && says(back.text), noneLine = empty && !!lead && !lead.holds;
+  const jump = noneBack && f.back!.unbooked && row?.ready && !row.offer ? { ...JUMPSEAT, args: { icao: f.back!.to } } : null, says = (text: string) => [sentence?.text, sentence?.second].some((t) => t?.includes(text)), backSaid = !!back && (f.back!.at === 'route' || says(back.text)), noneLine = empty && !!lead && !lead.holds;
   const way: Form['way'] = lead?.holds || (lead?.id === 'unsent' && lead.press) || f.busy ? null : needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: needs.plugin } } : none && own ? ownRoute : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: other[0] } } : null;
   // "Go to Plugins" has the place beside the sentence. Then the link stands under the boxes, as it does with the words that are there.
   const inLine = (!!back && !backSaid) || noneLine, beside = jump && !inLine && way?.press !== 'plg.toPlugins' && (backSaid || says(noneFrom)) ? jump : null, jumps = jump && !beside ? [jump] : [];
