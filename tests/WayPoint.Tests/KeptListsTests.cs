@@ -123,7 +123,64 @@ public sealed class KeptListsTests : IDisposable
         if (how == "another pilot") await e.Host.Post("/api/airline/read", new { again = true });
         else await e.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
         if (left == "") { Assert.True(await e.Pages.Clock.Until(() => Task.FromResult(Picked()), 60)); await e.Host.Round(); e.Host.Lists.Stop(); }
-        Assert.True(await e.Pages.Clock.Until(() => Task.FromResult((File.Exists(Kept) ? string.Join(' ', Airports()) : "") == left), 60), string.Join('\n', e.Host.Log));
+        Assert.True(await e.Pages.Clock.Until(async () => { await e.Host.Round(); return (File.Exists(Kept) ? string.Join(' ', Airports()) : "") == left; }, 60), string.Join('\n', e.Host.Log));
+    }
+
+    private string[] OnDisk() => [.. Directory.EnumerateFiles(Path.GetDirectoryName(Kept)!, "vamsys-lists.json*").Select(f => Path.GetFileName(f))];
+
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public async Task A_file_that_another_program_holds_is_shown_no_more_and_goes_once_it_is_let_go(bool restart)
+    {
+        await Before();
+        var e = await Evening.Open(_folder, 61);
+        try
+        {
+            using (File.Open(Kept, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                e.SignedOut = true;
+                await e.Host.Post("/api/airline/read", new { again = false });
+                Assert.True(await e.Pages.Clock.Until(() => Task.FromResult(OnDisk().Length == 2), 30));
+                if (restart)
+                {
+                    await e.DisposeAsync();
+                    e = await Evening.Open(_folder, 62);
+                }
+                await e.Host.Round();
+                var (kept, _, flights, _) = await Held(e);
+                Assert.Equal((false, 0, 2), (kept, flights, OnDisk().Length));
+            }
+            await e.Host.Round();
+            await e.Host.Round();
+            Assert.Empty(OnDisk());
+        }
+        finally { await e.DisposeAsync(); }
+    }
+
+    [Theory]
+    [InlineData(false), InlineData(true)]
+    public void While_a_file_that_is_to_go_is_held_nothing_of_it_is_given_and_the_next_list_is_kept_after_it(bool restart)
+    {
+        AirlineListsFile New() => new(_folder.Path, "vamsys", _ => { });
+        KeptList Of(string icao) => new(icao, Support.At(0), false, [new("XEXZ", icao, null, null, null, null, null, null, null, [])]);
+        string[] Left() => [.. Directory.EnumerateFiles(_folder.Path).Select(f => Path.GetFileName(f))];
+        var (file, path) = (New(), Path.Combine(_folder.Path, "vamsys-lists.json"));
+        file.Keep("airline.example", "Example Air", Of("XEXA"));
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            file.Drop();
+            if (restart) file = New();
+            Assert.Null(file.Load("airline.example", "XEXA"));
+            file.Keep("airline.example", "Sample Air", Of("XEXB"));
+            Assert.Null(file.Load("airline.example", "XEXB"));
+        }
+        file.Keep("airline.example", "Sample Air", Of("XEXB"));
+        Assert.Equal((null, "Sample Air"), (file.Load("airline.example", "XEXA"), file.Load("airline.example", "XEXB")?.Airline));
+        Assert.Equal(["vamsys-lists.json"], Left());
+        // Held by one that can't be read either: whose it is, is not known.
+        using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.None)) file.Keep("airline.example", "Example Air", null);
+        Assert.Null(file.Load("airline.example", "XEXB"));
+        Assert.Empty(Left());
     }
 
     [Fact]
