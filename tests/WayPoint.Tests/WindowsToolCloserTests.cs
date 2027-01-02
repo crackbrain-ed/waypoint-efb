@@ -87,6 +87,7 @@ public sealed class WindowsToolCloserTests : IDisposable
     [Theory]
     [InlineData("hide", LeftOpen.StillOpen)]
     [InlineData("tray", LeftOpen.NoWindow)]
+    [InlineData("planted hidden empty", LeftOpen.NoWindow)]
     public async Task What_hides_or_has_no_window_is_left_open(string mode, LeftOpen why)
     {
         var process = await Start(mode);
@@ -97,6 +98,7 @@ public sealed class WindowsToolCloserTests : IDisposable
     [Theory]
     [InlineData("tray")]
     [InlineData("asking")]
+    [InlineData("planted hidden empty")]
     public async Task What_cannot_be_asked_to_close_is_not_named_for_Windows_question(string mode)
     {
         await Start(mode);
@@ -115,9 +117,20 @@ public sealed class WindowsToolCloserTests : IDisposable
     }
 
     [Fact]
-    public async Task A_question_already_open_gets_nothing()
+    public async Task A_program_with_only_an_empty_window_is_not_brought_forward_and_not_started_again()
     {
-        var process = await Start("asking");
+        await Start("planted hidden empty");
+        var starter = new NotingStarter();
+        Assert.Equal(WayPoint.Core.Starting.FrontResult.Hidden, await new WindowsAppFront(_ => Name, starter).BringAsync(ProgramId.VPilot, default));
+        Assert.Empty(starter.Asked);
+    }
+
+    [Theory]
+    [InlineData("asking")]
+    [InlineData("planted titled question")]
+    public async Task A_question_already_open_gets_nothing(string mode)
+    {
+        var process = await Start(mode);
         var posts = 0;
         Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.Asking), await Ask(Closer(calls: Counting(() => posts++))));
         Assert.Equal((0, false), (posts, process.HasExited));
@@ -321,6 +334,7 @@ public sealed class WindowsToolCloserTests : IDisposable
     [Theory]
     [InlineData("asking", LeftOpen.Asking)]
     [InlineData("tray", LeftOpen.NoWindow)]
+    [InlineData("planted hidden empty", LeftOpen.NoWindow)]
     public async Task An_asking_or_windowless_elevated_app_gets_no_prompt(string mode, LeftOpen why)
     {
         var process = await Start(mode);
