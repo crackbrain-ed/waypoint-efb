@@ -285,6 +285,8 @@ function typeBox({ s, fly: f }: FormTold): FormBox | null {
 const SOON = 10, HALF = 30, MORE = 40;
 /** So many minutes from now, up to the next five. */
 const later = (now: string, minutes: number) => clock(soonest(new Date(Date.parse(now) + (minutes - SOON) * 60_000).toISOString()));
+/** Half an hour from now, to the nearest minute: the box then says "in 30 min" too, whatever the seconds. */
+const halfHour = (now: string) => clock(new Date(Math.ceil(Date.parse(now) / 60_000 + HALF - 0.5) * 60_000).toISOString());
 /** The time that is preset for a flight of one's own. */
 export const presetTime = (f: Pick<FormFly, 'offer'>): string | null => (f.offer ? clock(f.offer.departureTime) : null);
 /** The preset of a flight of the airline. It is no time of day: the same one typed is a time the pilot chose. */
@@ -307,8 +309,8 @@ function depBox({ s, fly: f }: FormTold): FormBox {
   const soon = later(now, SOON), value = f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm, f.airline ? f.departureAt : null), keep: true as const } : undefined;
   const row = (hhmm: string, second: string): FormOption => ({ id: hhmm, text: `${hhmm} Z`, second, find: hhmm.replace(':', '') }), box = { ...base, value, search: 'Your own time, UTC', free: 'time' } as const;
   if (f.airline) {
-    const half = later(now, HALF), scheduled = listed && clock(listed);
-    return { ...box, short: true, options: [{ ...row(soon, 'company time'), id: SOONEST, byPress: true }, ...(half === scheduled ? [] : [row(half, inWords(minutesFrom(now, half)))]), ...(scheduled ? [row(scheduled, 'scheduled')] : [])] };
+    const half = halfHour(now), scheduled = listed && clock(listed);
+    return { ...box, short: true, options: [{ ...row(soon, 'company time'), id: SOONEST, byPress: true }, ...(half === scheduled ? [] : [row(half, inWords(HALF))]), ...(scheduled ? [row(scheduled, 'scheduled')] : [])] };
   }
   const all: [string | null, string][] = [[own, 'time to prepare'], [soon, 'as soon as possible'], [later(now, MORE), 'more time to prepare']], seen = new Set<string>();
   const options = all.flatMap(([hhmm, second]) => { if (!hhmm || seen.has(hhmm)) return []; seen.add(hhmm); return [{ ...row(hhmm, second), note: until(hhmm) }]; });

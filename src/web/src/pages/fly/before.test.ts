@@ -382,6 +382,17 @@ test('a flight without an airline keeps its own menu: how long until each row, a
   b.end();
 });
 
+test('"in 30 min" is to the minute, in the menu and in the box, whatever the seconds', async () => {
+  for (const [at, half] of [['06:01:00', '06:31'], ['06:01:20', '06:31'], ['06:01:30', '06:31'], ['06:01:40', '06:32'], ['23:45:00', '00:15']]) {
+    const b = await openBefore({ ...listedAt(`2026-06-10T${at}Z`, '2026-06-11T10:00:00Z'), open: TIME });
+    assert.equal(menu(b)[1], `${half} Z in 30 min`, at);
+    b.page.click(b.options()[1]);
+    await tick();
+    assert.equal(b.value(TIME), `${half}Z in 30 min`, at);
+    b.end();
+  }
+});
+
 test('risk 8: opening the menu and choosing each of its rows asks for nothing', async () => {
   const b = await openBefore(listedAt('2026-06-10T06:00:00Z', '2026-06-10T10:00:00Z')), was = globalThis.fetch, asked: string[] = [];
   globalThis.fetch = (url, init) => { asked.push(String(url)); return was(url, init); };
