@@ -37,7 +37,7 @@ internal static class SetupAnswers
         SetupResult.BadName => Failure(400, "bad-name", $"A name has at most {WayPoint.Core.Setup.PilotName.Longest} letters, and none of < > & \" `. Nothing was changed."),
         SetupResult.SetupChanged => Failure(409, "setup-changed",
             "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
-        _ => Failure(503, "settings-unavailable", Words.SetupNotSaved),
+        _ => Failure(503, "settings-unavailable", setup.NotSaved),
     };
 
     /// <summary>By the form the network declares for its ids.</summary>

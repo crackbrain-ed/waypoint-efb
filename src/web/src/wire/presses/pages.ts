@@ -1,7 +1,7 @@
 // The presses of the other pages: Flows, Settings and the first start. Accounts and Plugins have their own file (plugins.ts). Those of the setup send the version the page
 // showed with them: the core refuses a write over a setup it has since changed.
 import {
-  backupCalls, getAppChoices, notifyCalls, postAppBrowse, postAppSkip, postSetup, resetCalls, tabletCalls, type HistoryChoice, type SetupPost,
+  backupCalls, getAppChoices, notifyCalls, postAppBrowse, postAppSkip, postLeftOffSeen, postSetup, resetCalls, tabletCalls, type HistoryChoice, type SetupPost,
 } from '../../answer.ts';
 import { SITE } from '../../oldNames.ts';
 import type { AppMoment, NotifyWhere, SetupView, WallpaperTint } from '../../state.ts';
@@ -100,6 +100,9 @@ export const pages = {
   'set.backup.on': { on: "Switch of the logbook's backup", does: 'on or off', who: 'pc', kind: 'switch', send: ({ on }: { on: boolean }) => backupCalls.turn(on) },
   'set.backup.again': { on: 'Button "Make one again"', does: 'make a backup', who: 'pc', works: 'act.backup', send: () => backupCalls.again() },
   'set.backup.leave': { on: 'Link "Close"', does: 'close the notice', who: 'pc', send: () => backupCalls.leave() },
+  'set.leftOff.show': { on: 'Link "Show the setting" at the line about a damaged settings file', does: 'go to the first one it names, and switch nothing on', who: 'pc' },
+  'set.leftOff.close': { on: 'Link "Close" at that line', does: 'end it for this damage', who: 'pc', send: () => postLeftOffSeen() },
+  'set.leftOff.list': { on: '"Which settings" at that line', does: 'open or close the list of them', who: 'all' },
   'set.backup.use': { on: 'Button "Use this backup"', does: 'put the backup in place', who: 'pc', works: 'act.backup', send: ({ at }: { at: string }) => backupCalls.use(at) },
   'set.backup.folder': { on: 'Link "Open the folder"', does: 'show the folder in Windows', who: 'pc', opens: 'yes', send: () => backupCalls.folder() },
   // Not in the map: the card "In the sim's tablet" of Settings.

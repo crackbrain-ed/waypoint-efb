@@ -34,6 +34,7 @@ export const live = {
   sessions: (s: Snapshot) => s.sessions,
   tools: (s: Snapshot) => s.tools,
   appNotices: (s: Snapshot) => s.appNotices,
+  leftOff: (s: Snapshot) => s.leftOff,
   pluginsOn: (s: Snapshot) => s.plugins?.map((p) => p.on),
   offPlugins: (s: Snapshot) => s.plugins?.filter((p) => !p.on).map((p) => p.id),
   pluginReasons: (s: Snapshot) => s.plugins?.map((p) => p.reason),

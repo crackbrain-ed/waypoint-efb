@@ -11,7 +11,7 @@ import { nameOf, say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
 import { countdownOf } from './dialogs.ts';
 import { interrupted } from './interrupted.ts';
-import { settingsUnread } from './settings.ts';
+import { ON_THE_PC as CHANGE_ON_THE_PC, settingsUnread } from './settings.ts';
 import { notSaved, UNREAD } from './trouble.ts';
 
 type Place = 'pc' | 'device';
@@ -20,7 +20,7 @@ export interface LinePress { label: string; press: string; args?: object; href?:
 /** An app that is being closed, or was left open with why. One that has closed is not told any more. */
 export interface LineApp { label: string; text: string }
 export interface AroundLine {
-  id: 'lost' | 'count' | 'gate' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update' | 'apps' | 'hand';
+  id: 'leftOff' | 'lost' | 'count' | 'gate' | 'closing' | 'app' | 'backup' | 'recorder' | 'settings' | 'crash' | 'update' | 'apps' | 'hand';
   /** Its rows in the maps. */
   wire?: string; act?: 'act.closing' | 'act.update';
   tone: 'plain' | 'caution'; icon: string;
@@ -148,6 +148,22 @@ function backup(s: Snapshot, { lost, page, place }: AroundPage): AroundLine | nu
   };
 }
 
+/** Names of several words: an "and" between two would read as one of theirs. */
+const apart = (names: string[]) => (names.length > NAMED ? listed(names) : names.join(', '));
+const DAMAGED = 'Your settings file was damaged.';
+/** On Fly and Settings, and on the first start that may come of it. What is off is the core's word; of many the rest stand in its list. */
+function leftOff(s: Snapshot, { page, place, tablet }: AroundPage): AroundLine | null {
+  const off = live.leftOff(s), here = place === 'pc' && !tablet;
+  if (off && page === 'firstRun') return { id: 'leftOff', wire: 'set.leftOff', ...caution, title: DAMAGED, actions: [] };
+  if (!off?.length || !['start', 'flight', 'settings'].includes(page)) return null;
+  const names = apart(off.map((o) => o.name));
+  return {
+    id: 'leftOff', wire: 'set.leftOff', ...caution, title: DAMAGED, body: [off.length > 1 ? `wayPoint switched these off: ${names}.` : `wayPoint switched this off: ${names}.`, !here && CHANGE_ON_THE_PC].filter(Boolean).join(' '),
+    actions: here ? [{ label: 'Show the setting', press: 'set.leftOff.show', args: off[0] }, { label: 'Close', press: 'set.leftOff.close' }] : [],
+    ...(off.length > NAMED && { apps: off.map(({ name }) => ({ label: name, text: 'Off' })) }),
+  };
+}
+
 /** On Start alone: the run before this one. */
 function crash(s: Snapshot): AroundLine | null {
   // The core offers a start exactly while no flight is open.
@@ -208,12 +224,12 @@ const NEWS: readonly PageId[] = ['flows', 'logbook', 'settings'];
  * it on its page, a debrief that is drawn takes the line away for its own (Debrief.tsx), and nothing else is of now.
  */
 export function linesOf(s: Snapshot, at: AroundPage): AroundLine[] {
-  if (at.page === 'firstRun') return at.lost ? [] : unread(s, at);
+  if (at.page === 'firstRun') return at.lost ? [] : [...unread(s, at), leftOff(s, at)].filter((l) => l !== null);
   if (at.lost) return at.page === 'flight' ? [] : lostLines(s);
   if (live.emergency(s)) return [...unread(s, at), ...recorder(s, at)];
   // One of the two: a newer wayPoint goes first. The tablet does not show that one, so there it does not stand in the way either.
   const news = () => (at.tablet ? null : update(s, at.place) ?? (at.place === 'pc' ? null : named(s))) ?? apps(s, at);
   return [
-    ...unread(s, at), countdown(s, at), hand(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, at), gate(s, at), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
+    ...unread(s, at), countdown(s, at), hand(s, at), app(s, at), backup(s, at), ...recorder(s, at), closing(s, at), gate(s, at), leftOff(s, at), ...(at.page === 'start' ? [news(), crash(s)] : NEWS.includes(at.page) && !at.tablet ? [named(s)] : []),
   ].filter((l) => l !== null);
 }

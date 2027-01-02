@@ -1805,7 +1805,7 @@ public sealed partial class FlightSession
             Recent())
         {
             AircraftLoaded = LoadedSample(now) is not null,
-            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
+            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Tracker = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, LeftOff = WayPoint.Core.Setup.LeftOff.Of(Settings, _programs, _found), Plugins = _programs.Uses(Settings), Needs = _programs.Needs(), Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Its(AirlineId)) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = unsent?.Callsign, UnsentReportFlight = unsent?.FlightId, UnsentReportTracker = UnsentTracker(unsent)?.Id, UnsentReportElsewhere = unsent?.Elsewhere == true,
             UnsentReportCount = _unsent.Count > 1 ? _unsent.Count : null, UnsentReportAt = _unsent.Count > 1 ? unsent?.At : null, UnsentReportStands = unsent is null ? null : MayGoOut(unsent, now) ? "goes" : unsent.SubmitAt is not null ? "maybe" : unsent.Stopped ? "notSent" : null, StillConnected = _stillConnected,

@@ -92,6 +92,17 @@ internal sealed class DesktopRig : IDisposable
 
     public static bool Topmost(IntPtr window) => (GetWindowLong(window, -20).ToInt64() & 8) != 0;
 
+    /// <summary>As when Windows does it by itself: the program is not told.</summary>
+    public static void Place(IntPtr window, bool onTop)
+    {
+        // Windows may ignore "on top" alone.
+        SetWindowPos(window, -2, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+        if (onTop) SetWindowPos(window, -1, 0, 0, 0, 0, 0x1 | 0x2 | 0x10);
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint how);
+
     /// <summary>As the X or Alt+F4.</summary>
     public async Task PressClose(DesktopWindow window)
     {
@@ -213,6 +224,21 @@ public sealed class DesktopWindowTests : IDisposable
         }
         static IEnumerable<Control> All(Control c) => c.Controls.Cast<Control>().SelectMany(k => All(k).Prepend(k));
         static IEnumerable<Button> Buttons(Control c) => All(c).OfType<Button>();
+    }
+
+    [RuntimeFact]
+    public async Task The_question_before_an_exit_is_on_top_though_Windows_ignored_it_at_first()
+    {
+        var form = _rig.On(() =>
+        {
+            var question = new ExitWindow(["What came after is lost."], dark: true);
+            question.VisibleChanged += (_, _) => { if (question.Visible) DesktopRig.Place(question.Handle, onTop: false); };
+            question.Show();
+            return question;
+        });
+        var handle = _rig.On(() => form.Handle);
+        await DesktopRig.Until(() => DesktopRig.Topmost(handle), "the question on top");
+        _rig.On(form.Dispose);
     }
 
     /// <summary>C2.4: a notification pressed while the first window is still loading, as after a start in the tray, opens what it is about.</summary>
@@ -596,6 +622,40 @@ public sealed class DesktopWindowTests : IDisposable
         await DesktopRig.Until(() => !DesktopRig.Topmost(handle), "not on top");
         window.KeepOnTop(true);
         await DesktopRig.Until(() => DesktopRig.Topmost(handle), "on top");
+        _rig.On(() => window.ToggleFullScreen());
+        Assert.True(DesktopRig.Topmost(handle));
+        _rig.On(() => window.ToggleFullScreen());
+        Assert.True(DesktopRig.Topmost(handle));
+    }
+
+    [RuntimeFact]
+    public async Task A_window_that_Windows_took_off_the_top_comes_back_there_and_takes_no_focus()
+    {
+        await using var pages = await LocalPages.Start();
+        var window = _rig.Make(pages.Origin);
+        window.KeepOnTop(true);
+        window.Open();
+        await DesktopRig.Until(() => window.OnScreen, "shown");
+        var form = _rig.Form(window);
+        var activated = 0;
+        var other = _rig.On(() =>
+        {
+            var front = new Form { ShowInTaskbar = false };
+            UnseenWindows.Apply(front);
+            front.Show();
+            front.Activate();
+            form.Activated += (_, _) => activated++;
+            DesktopRig.Place(form.Handle, onTop: false);
+            return front;
+        });
+        Assert.False(DesktopRig.Topmost(form.Handle));
+        foreach (var on in new[] { true, false, true })
+        {
+            window.KeepOnTop(on);
+            await DesktopRig.Until(() => DesktopRig.Topmost(form.Handle) == on, $"on top: {on}");
+        }
+        Assert.Equal(0, _rig.On(() => activated));
+        _rig.On(other.Dispose);
     }
 
     /// <summary>The tests without the real browser: they run beside all others.</summary>

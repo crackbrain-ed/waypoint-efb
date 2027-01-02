@@ -61,6 +61,10 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<AppNoticeView>? AppNotices { get; init; }
 
+    /// <summary>What a damaged settings file has left off; null once the pilot has answered, and without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<Setup.LeftOffView>? LeftOff { get; init; }
+
     /// <summary>The pilot's apps with a newer version; null while there is none, while a flight is open and with the switch off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Apps.AppUpdatesView? AppUpdates { get; init; }

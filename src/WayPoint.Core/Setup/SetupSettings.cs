@@ -32,7 +32,8 @@ public sealed record SetupSettings(
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, JsonElement>? OfPlugins = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? CallMe = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? PluginsOff = null,
-    bool CloseAdministrators = false)
+    bool CloseAdministrators = false,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? LeftOff = null)
 {
     // The values marked are a plugin's: their names are the file's from before there were plugins, and they are read and written
     // through PluginValues. What a later plugin saves is in OfPlugins, by its own name.

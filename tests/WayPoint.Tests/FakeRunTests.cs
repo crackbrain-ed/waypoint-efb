@@ -721,6 +721,13 @@ public sealed class WiringTests : IDisposable
         Only(@"System\.Windows\.Automation|AutomationElement|InvokePattern", "OwnWindows.cs");
         Assert.DoesNotMatch(@"RootElement|\.SetValue\(|SetFocus|TransformPattern|WindowPattern|SetForegroundWindow|ShowWindow|SetWindowPos|mouse_event",
             Sources().Single(s => s.Name == "OwnWindows.cs").Text);
+        // A window comes up in three files: wayPoint's own, a program's on the pilot's press, and the tracker's for wayPoint's press, which never takes the front.
+        Only(@"\bShowWindow(Async)?\(", "DesktopWindow.cs", "WindowsAppFront.cs", "WindowShown.cs");
+        var shown = Sources().Single(s => s.Name == "WindowShown.cs").Text;
+        Assert.Contains("ShowWindow(window, NoActivate)", shown);
+        Assert.Contains("NoActivate = 4;", shown);
+        Assert.Single(Regex.Matches(shown, "DllImport"));
+        Only(@"WindowShown\.", "OwnWindows.cs");
         // The firewall is only read: no rule is added or removed, and no program is run for it.
         Assert.DoesNotMatch(@"\.Rules\.(Add|Remove)|Process\.Start|\.Rules\b.*=|FirewallEnabled\[[^\]]*\]\s*=",
             Sources().Single(f => f.Name == "WindowsFirewallCheck.cs").Text);

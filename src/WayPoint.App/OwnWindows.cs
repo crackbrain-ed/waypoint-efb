@@ -14,14 +14,10 @@ namespace WayPoint.App;
 /// <param name="Offscreen">Given an element's name and what Windows says of it.</param>
 /// <param name="BeforePress">Runs between the second look and the press.</param>
 internal sealed record OwnWindowCalls(
-    Func<SafeProcessHandle, string?> PathOf, Func<SafeProcessHandle, bool?> Higher, Func<string, bool, bool> Offscreen, Action BeforePress, Action<string> Asks);
+    Func<SafeProcessHandle, string?> PathOf, Func<SafeProcessHandle, bool?> Higher, Func<string, bool, bool> Offscreen, Action BeforePress, Action<string> Asks, Action<nint> Show);
 
-/// <summary>
-/// Where the <c>window.read</c> and <c>window.press</c> of each plugin come from. All of it is about the one window of the one
-/// program its manifest declares, through UI Automation, and a button is pressed with its own action. It types nothing, sends no
-/// key or mouse, and neither shows nor moves a window. The only file that uses UI Automation. What it reads goes to the plugin
-/// whose window it is and into no log.
-/// </summary>
+// Only the one window of the program a plugin's manifest declares. It types nothing, sends no key or mouse, and neither moves nor
+// closes a window; a minimised one comes back where the core asks. What it reads goes to that plugin and into no log.
 public sealed class OwnWindows
 {
     private static readonly TimeSpan LookLimit = TimeSpan.FromSeconds(5);
@@ -41,7 +37,7 @@ public sealed class OwnWindows
         (_presses, _executable, _calls) = (presses, executable, calls ?? RealCalls);
     }
 
-    internal static OwnWindowCalls RealCalls { get; } = new(ToolProcess.PathOf, ToolProcess.Higher, (_, off) => off, () => { }, _ => { });
+    internal static OwnWindowCalls RealCalls { get; } = new(ToolProcess.PathOf, ToolProcess.Higher, (_, off) => off, () => { }, _ => { }, WindowShown.Behind);
 
     // The private use area: a program may give a button without a word nothing, or one letter of an icon font.
     private static bool Nameless(string name) => name is "" or [>= '\uE000' and <= '\uF8FF'];
@@ -58,6 +54,11 @@ public sealed class OwnWindows
         var place = _places.GetOrAdd(plugin.Id, id => new(this, id, program.Process, window));
         return service == typeof(IOwnWindowReader) ? new Reader(place) : new Presser(place);
     }
+
+    /// <summary>Brings back the one window of this plugin's program, where that is minimised. A plugin can't ask for it.</summary>
+    /// <param name="may">Asked last, right before it.</param>
+    public Task<bool> ShowAsync(string plugin, Func<bool> may, CancellationToken ct) =>
+        _places.TryGetValue(plugin, out var place) ? place.ShowAsync(may, ct) : Task.FromResult(false);
 
     private sealed class Reader(OwnPlace place) : IOwnWindowReader
     {
@@ -108,6 +109,31 @@ public sealed class OwnWindows
                 way.Not("failed");
                 return Answer.CantTell<bool>("failed");
             }
+        }
+
+        public async Task<bool> ShowAsync(Func<bool> may, CancellationToken ct)
+        {
+            ct.ThrowIfCancellationRequested();
+            // Given up for its time it must not come later, when the aircraft may be elsewhere.
+            var over = false;
+            try { return Run(() => Show(() => !Volatile.Read(ref over) && may())) is { } showing && await showing.WaitAsync(LookLimit, ct); }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+            catch (Exception) { return false; }
+            finally { Volatile.Write(ref over, true); }
+        }
+
+        // One the program took off the screen itself is left: which of its unseen windows that is, Windows does not say.
+        private bool Show(Func<bool> may)
+        {
+            var shown = false;
+            Found((program, _, listed, asking, _) =>
+            {
+                if (asking || listed is not [var window] || !ToolProcess.Minimised(window) || ToolProcess.ProcessOf(window) != program.Id || !may()) return WindowReach.TrayOnly;
+                _calls.Show(window);
+                shown = !ToolProcess.Minimised(window);
+                return WindowReach.TrayOnly;
+            });
+            return shown;
         }
 
         /// <summary>Runs on a thread of its own, which is not waited for at exit; null while an earlier call hangs.</summary>
@@ -203,8 +229,20 @@ public sealed class OwnWindows
         private static bool? Empty(AutomationElement field) => field.TryGetCurrentPattern(ValuePattern.Pattern, out var value)
             ? ((ValuePattern)value).Current.Value.Length == 0 : null;
 
-        /// <summary>Finds the one program at the right path, its one window, and reads that.</summary>
-        private Seen Read()
+        private Seen Read() => Found((program, its, listed, asking, visible) =>
+        {
+            var open = visible.Where(w => !ToolProcess.Minimised(w)).ToList();
+            // While it asks something, no window is left out.
+            var windows = asking ? open : listed.Where(open.Contains).ToList();
+            if (windows.Count == 0) return WindowReach.TrayOnly;
+            if (ToolProcess.MadeAt(its) is not { } made) return WindowReach.CantRead;
+            var (elements, known, field) = Elements(windows[0]);
+            return new(new(WindowReach.Open) { Window = $"{made:x}-{windows[0]:x}", Asks = asking || open.Count > 1, Elements = elements },
+                windows[0], program.Id, known, field);
+        });
+
+        /// <summary>Finds the one program at the right path and goes on with its windows, whether one asks, and all that are visible. Its handle is held.</summary>
+        private Seen Found(Func<Process, SafeProcessHandle, IReadOnlyList<nint>, bool, IReadOnlyList<nint>, Seen> then)
         {
             var executable = of._executable(plugin);
             var processes = Process.GetProcessesByName(processName);
@@ -234,14 +272,7 @@ public sealed class OwnWindows
                 if (_calls.Higher(its) != false) return WindowReach.Elevated;
 
                 var (listed, asking, visible) = ToolProcess.Windows(program, ToolProcess.ProcessOf);
-                var open = visible.Where(w => !ToolProcess.Minimised(w)).ToList();
-                // While it asks something, no window is left out.
-                var windows = asking ? open : listed.Where(open.Contains).ToList();
-                if (windows.Count == 0) return WindowReach.TrayOnly;
-                if (ToolProcess.MadeAt(its) is not { } made) return WindowReach.CantRead;
-                var (elements, known, field) = Elements(windows[0]);
-                return new(new(WindowReach.Open) { Window = $"{made:x}-{windows[0]:x}", Asks = asking || open.Count > 1, Elements = elements },
-                    windows[0], program.Id, known, field);
+                return then(program, its, listed, asking, visible);
             }
             finally
             {
