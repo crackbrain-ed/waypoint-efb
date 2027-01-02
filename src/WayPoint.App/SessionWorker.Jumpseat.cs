@@ -31,7 +31,9 @@ public sealed partial class SessionWorker
 
     private void WireJumpseat()
     {
-        _pressed = _plans!.JumpseatPress?.Load();
+        // An empty piece of work: what waits for that window is looked at after each.
+        if (_plans!.Jumpseat is { } window) window.Gone = () => _work.Writer.TryWrite((_, _) => { });
+        _pressed = _plans.JumpseatPress?.Load();
         ForgetJumpseat(false);
         if (_pressed is { } press) Say(_session, new(JumpseatAt.Unknown, press.Icao));
     }
@@ -175,6 +177,7 @@ public sealed partial class SessionWorker
     {
         // First: the reading that follows is refused while it counts as busy.
         _plans?.Jumpseat?.Took(ask);
+        Visit();
         var icao = ask.Icao;
         if (!over.Pressed)
         {

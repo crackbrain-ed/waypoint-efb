@@ -296,7 +296,7 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>The airline's list as after a reading that found no booking.</summary>
     internal static void JustRead(WayPoint.Core.Booking.Lists.AirlineListWindow lists, DateTimeOffset at)
     {
-        foreach (var (field, value) in new (string, object)[] { ("_at", WayPoint.Core.Booking.Lists.ListsAt.Ready), ("_readAt", at), ("_readShown", at), ("_readBegan", at) })
+        foreach (var (field, value) in new (string, object)[] { ("_past", false), ("_at", WayPoint.Core.Booking.Lists.ListsAt.Ready), ("_readAt", at), ("_readShown", at), ("_readBegan", at) })
             typeof(WayPoint.Core.Booking.Lists.AirlineListWindow).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(lists, value);
     }
 

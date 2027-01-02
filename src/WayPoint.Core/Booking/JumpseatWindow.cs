@@ -86,6 +86,9 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         }
     }
 
+    /// <summary>Told when the window left open for the pilot is gone, by them or with its browser.</summary>
+    public Action Gone { get; set; } = () => { };
+
     /// <summary>Over, and its window left open for the pilot.</summary>
     public bool Left
     {
@@ -190,6 +193,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
             _left = null;
             running.Window?.Close();
         }
+        Gone();
     }
 
     private void WindowEnded(Running running, PageEnd end)

@@ -58,7 +58,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   /** The plugins a flight of this kind needs that are switched off: what they are for is the pilot's part. */
   const out = snapshot.needs?.[scenario] ?? [];
   // Fly in front of the pilot with vAMSYS chosen, as on the last flight too: the flights come without a press. Once for each
-  // time Fly is opened, never behind another window, and the core serves a reading of the last minutes again.
+  // time Fly is opened, never behind another window, and the core serves the list it holds while that is young.
   const asked = useRef(false);
   useEffect(() => {
     if (!airline || !reads || lost || asked.current) return;
@@ -365,9 +365,11 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   };
   const flights = firstMatching(matching(ordered(lists.view?.flights ?? []), typing.to?.text ?? '', placeOf)
     .filter((f) => !eventAirport || f.to === eventAirport || (f.from ?? leaves) === eventAirport), badgesOf, eventFilter);
+  // Only the core says that it reads. Until it told what it holds the page waits, and says nothing of a reading.
+  const held = lists.view?.at ?? (snapshot.lists?.at === 'reading' ? 'reading' : 'none');
+  const waiting = !lists.view && airlineSaved && !lists.problem && held !== 'reading';
   // Asked for and not answered at all, or no longer: nothing is known to be read.
-  const held = lists.view?.at ?? (airlineSaved && !lists.problem ? 'reading' : 'none');
-  const silent = held === 'reading' && unknown;
+  const silent = (held === 'reading' || waiting) && unknown;
   const at = silent ? 'none' : held;
   const airlineOut = listed && snapshot.sessions?.vamsys === 'signedOut' || (listed && at === 'signedOut');
   /** An airport pressed in the panel: the airline's flights to and from it, else where the pilot's own route goes. Null: nothing to choose with it. */
@@ -384,7 +386,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     };
   return {
     go, lost, setup, accounts: accountsOf(setup), offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, openBooking, leaves, at, off: at === 'notInUse' ? lists.view?.off ?? null : null, airlineOut,
-    silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
+    silent, waiting, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
     from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, departure, hhmm, chosen,
     missingSlot, bar, signedOut, disabled, busy, send, sign, tell, wrong, typing, writeFrom, writeTo, open, setOpen,
     listed, cantList, out, airport, openAirline, waits,
