@@ -4,13 +4,8 @@ using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Booking.Lists;
 
-/// <summary>
-/// Reads the airline's flights, and one flight's aircraft, in one hidden window of wayPoint's own. While the pilot has to
-/// sign in, choose the airline or pass a robot check it stays open and goes on by itself. Everything read is kept in
-/// memory only, but for the flights of <see cref="ToKeep"/>, and nothing but step names is logged.
-/// </summary>
-/// <param name="source">The airline at this address; null when no plugin in use can read it there.</param>
-/// <param name="today">The flight's own day, which a replay has apart from the PC's clock.</param>
+/// <summary>Reads the airline's flights, and one flight's aircraft, in one hidden window, which stays open while the pilot has to do something there. All but <see cref="ToKeep"/> is held in memory only, and nothing but step names is logged.</summary>
+/// <param name="source">The airline at this address; null when no plugin in use can read it there.</param> <param name="today">The flight's own day, which a replay has apart from the PC's clock.</param>
 public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, Func<BookingSite, AirlineSource?> source, Action<string>? log = null,
     Func<DateTimeOffset>? today = null, Action<SessionState>? session = null)
 {
@@ -217,7 +212,6 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     }
 
     /// <summary>The list kept for where the pilot is takes the place of none, of another kept one and of one from before something happened.</summary>
-    /// <param name="nothingSince">No flight or jumpseat is known since it was read.</param>
     /// <returns>True: what is held changed, and Fly needs a reading behind it.</returns>
     public bool ShowKept(KeptList? list, bool nothingSince)
     {

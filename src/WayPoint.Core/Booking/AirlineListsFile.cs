@@ -8,10 +8,7 @@ namespace WayPoint.Core.Booking.Lists;
 /// <param name="ReadAt">By the PC's clock.</param>
 public sealed record KeptList(string Icao, DateTimeOffset ReadAt, bool Cut, IReadOnlyList<AirlineRow> Rows);
 
-/// <summary>
-/// The flights read last, by airport, from one start to the next. It never holds who the pilot is, a booking, their airlines, an
-/// aircraft, an event or a notice: only a live page may say those.
-/// </summary>
+/// <summary>The flights read last, by airport, from one start to the next. Never who the pilot is, a booking, their airlines, an aircraft, an event or a notice.</summary>
 /// <param name="airline">The airline's plugin: the file goes by its id, and its manifest declares it for the reset.</param>
 public sealed class AirlineListsFile(string folder, string airline, Action<string> log)
 {
