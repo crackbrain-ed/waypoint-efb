@@ -7,7 +7,7 @@ import type { LineMark, LineModel, LineNode, LineStretch } from './linePlace.ts'
 /** The words of the looks. The line has none of its own. */
 export const lineWords = {
   states: { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' },
-  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC online', turbulence: 'turbulence', storms: 'thunderstorms' },
+  stretches: { flownOffline: 'offline', turbulence: 'turbulence', storms: 'thunderstorms' },
   likely: 'likely',
 } as const;
 
@@ -17,9 +17,11 @@ function beside(nodes: LineNode[], at: number): [string, string] | null {
   return behind && ahead ? [behind.label, ahead.label] : null;
 }
 
+/** The dots of a part without ATC have no word on the line: who can't see them is told. */
+const NO_ATC = 'No ATC online';
 /** What is said of a stretch. One that claims nothing has nothing to say. */
 function stretchSaid(nodes: LineNode[], { from, to, kind, label }: LineStretch): string[] {
-  const said = label ?? (kind === 'aheadNoAtc' || kind === 'flownOffline' ? lineWords.stretches[kind] : null);
+  const said = label ?? (kind === 'aheadNoAtc' ? NO_ATC : kind === 'flownOffline' ? lineWords.stretches[kind] : null);
   if (!said) return [];
   const [a] = beside(nodes, from) ?? [], [, b] = beside(nodes, to) ?? [], what = said[0].toUpperCase() + said.slice(1);
   return [a && b ? `${what} between ${a} and ${b}` : what];

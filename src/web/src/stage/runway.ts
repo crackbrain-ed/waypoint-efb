@@ -69,7 +69,6 @@ export function runwayRows(s: Snapshot, page: Page, end: End): StageRow[] {
     ...(against ? [{ wire: 'more.wind.nose', label: w!.surface ? 'Wind on the runway' : 'Wind here on the runway', text: against }] : []),
     ...(from === 'plan' ? ofPlan(s).map((r) => ({ ...r, label: 'Runway read from', tag: 'plan' as const })) : []),
     ...(from === 'atis' ? [{ wire: 'more.source', label: 'Runway read from', text: `${say('{network}')}${readAt ? `, ${formatAge(readAt, live.now(s))}` : ''}` }] : []),
-    ...(runway && from === 'plan' ? [{ wire: 'more.method', label: 'How the runway is read', text: "The plan's runway: no ATIS says which is in use." }] : []),
   ];
 }
 

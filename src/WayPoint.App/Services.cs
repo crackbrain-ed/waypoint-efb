@@ -230,7 +230,7 @@ public sealed record Services(
                 _ => (false, null),
             };
             var window = new PlanWindow(host, planClock ?? TimeProvider.System, job => standIns.Planning(job.On, job.Address), log, airframes.Seen);
-            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, at => standIns.Airline(at.Start, at.Airline), log, sim.Clock.GetUtcNow, listsSeen);
+            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, at => standIns.Airline(at.Start, at.Airline), log, sim.Clock.GetUtcNow, listsSeen) { File = new(o.DataFolder, ways.Pilots.Airline ?? "airline", log) };
             var booking = new BookingWindow(host, clock, at => standIns.Airline(at.Start, at.Airline), log, sim.Clock.GetUtcNow, seen);
             var plans = new FixturePlans(Path.Combine(folder, planner), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                 unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
@@ -332,7 +332,7 @@ public sealed record Services(
                     () => WindowsSimStart.UserConfig(WindowsProgramDetector.Sim()), Msfs, log), Msfs, new WindowsCommunityPicker(o.Sim, post));
             },
             Filing = new FilingWindow(gated, TimeProvider.System, job => own.Filing(job.On, job.Address), log, told),
-            Lists = new(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, session: listsTold),
+            Lists = new(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, session: listsTold) { File = new(o.DataFolder, ways.Pilots.Airline ?? "airline", log) },
             Jumpseat = new(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, listsTold),
             AirlineEvents = new(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, session: listsTold, network: () => NamesOf(plugins)),
             NetworkEvents = member is null ? new NoNetwork() : member,

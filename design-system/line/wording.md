@@ -196,7 +196,8 @@ A new word is added here first, then used everywhere. The tests hold this first 
 | Try again | retry | repeat an act that did not work |
 | Check again | Read again | the button for a source read anew. "Was read again" stays: it says what wayPoint did |
 | Your turn | needs you | the pilot must act |
-| Press I've booked it | come back and press | the pilot was in another product |
+| once you say it is booked | press I've booked it, then I've booked it, press it again, come back and press | the pilot was in another product: the button beside it is their own word |
+| the time, or nothing | in a moment | when something comes is not known |
 | wayPoint books nothing | only looks for the booking | beside the button "Look for the booking" |
 | Forecast | expected: | what a forecast says |
 | phase | stage, stages | a part of a flight, such as the climb. Never "leg" either: a leg is a flight from one airport to the next |
@@ -205,6 +206,8 @@ These depend on the meaning, so the reviewer holds them.
 
 | Say | Never | When |
 |---|---|---|
+| company time | as soon as possible | Off blocks of an airline's flight for which nobody chose a time: the booking keeps the one the airline's form fills in |
+| scheduled | the airline's time | the hour the airline's list has for a flight |
 | not read | error, failed | a source did not answer |
 | take-off rejected | aborted, failed, RTO | a take-off roll that ended on the runway: a fact with its time, never told as a fault |
 | turned back | returned, went back | a flight that goes back to its departure: the stop on the line with its time, and how the flight ended |

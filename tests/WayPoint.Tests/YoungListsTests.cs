@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Outside;
@@ -14,9 +15,9 @@ namespace WayPoint.Tests;
 /// <summary>A list of the airline's flights that is still young serves Fly, and what ends that: its age, or anything that may have changed it.</summary>
 public sealed class YoungListsTests
 {
-    private static object Row(string to, string days, string zone = "UTC") => new
+    internal static object Row(string to, string days, string zone = "UTC", string from = "XEXA") => new
     {
-        to, from = "XEXA", flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days, zones = new[] { zone },
+        to, from, flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days, zones = new[] { zone },
     };
 
     /// <summary>Every page of the airline's site, as all of its readers see it.</summary>
@@ -32,21 +33,30 @@ public sealed class YoungListsTests
         };
     }
 
-    private sealed class Evening : IAsyncDisposable
+    internal sealed class Evening : IAsyncDisposable
     {
         public readonly ScriptedPages Pages = new();
         public readonly PumpedSource Source = new();
         public Host Host = null!;
         public volatile bool SignedOut, Booked;
+        public volatile string At = "XEXA";
+        public Action<JsonObject>? Otherwise;
 
-        public static async Task<Evening> Open()
+        public static async Task<Evening> Open(TempFolder? folder = null, double later = 0)
         {
             var e = new Evening();
-            e.Host = await Host.Start(e.Source, pages: e.Pages, booksForMe: true, windows: e.Pages.Clock);
-            await e.Host.SetUp();
-            await e.Host.Setup("airline", new { value = "airline.example" });
+            e.Pages.Clock.Advance(TimeSpan.FromMinutes(later));
+            e.Source.Hand.Advance(TimeSpan.FromMinutes(later));
+            e.Host = await Host.Start(e.Source, folder: folder, pages: e.Pages, booksForMe: true, windows: e.Pages.Clock);
+            if (later == 0) await e.Host.SetUp();
+            if (later == 0) await e.Host.Setup("airline", new { value = "airline.example" });
             await e.Pages.ForgetChecks(e.Host);
-            e.Pages.Says = a => Page(a, e.SignedOut, e.Booked, Row("XEXB", "Daily"));
+            e.Pages.Says = a =>
+            {
+                var page = JsonSerializer.SerializeToNode(Page(a, e.SignedOut, e.Booked, Row("XEXB", "Daily", from: e.At)))!.AsObject();
+                e.Otherwise?.Invoke(page);
+                return page;
+            };
             return e;
         }
 
@@ -213,7 +223,7 @@ public sealed class YoungListsTests
     }
 
     [Theory]
-    [InlineData("sign-in", "young")]
+    [InlineData("sign-in", "none yet"), InlineData("sign-in", "young")]
     [InlineData("sign-in", "61 minutes")]
     [InlineData("sign-in", "a flight ended")]
     [InlineData("jumpseat", "young")]
@@ -221,7 +231,7 @@ public sealed class YoungListsTests
     [InlineData("jumpseat", "a flight ended")]
     public async Task Fly_never_closes_a_window_of_the_pilot_and_once_it_is_closed_the_flights_are_read_once(string window, string list)
     {
-        await using var a = await JumpseatRoutesTests.Airline.Open();
+        await using var a = await JumpseatRoutesTests.Airline.Open(read: list != "none yet", setUp: true);
         if (list == "a flight ended")
         {
             await a.Host.Ok("/api/flights", new { scenario = "justFly", from = "XEXA", to = "XEXB" });
@@ -245,7 +255,7 @@ public sealed class YoungListsTests
         var before = Readings();
         for (var fly = 0; fly < 2; fly++) Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/read", new { again = false })).Item1);
         await a.Host.Round();
-        Assert.Equal((false, before), (theirs.Closed, Readings()));
+        Assert.Equal((false, before, list == "none yet" ? "none" : "ready"), (theirs.Closed, Readings(), (await a.Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString()));
         a.SignedOut = false;
         theirs.Request.Hidden!();
         await a.For(() => Task.FromResult<string?>($"{Readings() - before}"), "1");

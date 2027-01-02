@@ -29,20 +29,19 @@ test('risk 1: every station from an outline is "likely", here, next, in the list
   assert.deepEqual(next, { figure: '124.200', icon: 'atc-approach', text: 'XEXB Approach, likely in 9 min' });
   const rows = value.more.rows.filter((r) => /^\d{3}\.\d{3}/.test(r.text));
   assert.deepEqual([rows.length, rows.every((r) => /likely/.test(r.text))], [3, true]);
-  assert.match(says(d), /The station to call is only likely\./);
   const marks = d.line.marks.filter((m) => m.kind === 'sector');
   assert.deepEqual(marks.map((m) => [m.label, m.frequency, m.station, m.likely]), [['XEXB Approach', '124.200', 'approach', true], ['XEXB Tower', '122.100', 'tower', true]]);
   const far = cruise((s) => { s.flight!.atc!.next[0].minutes = null; });
   assert.match(far.atc!.next!.text, /^XEXB Approach, likely in \d+ NM$/);
 });
 
-test('the spans are the line ahead, without a gap, and a stretch where nobody is seen is in the words too (risk 5)', () => {
+test('the spans are the line ahead, without a gap, and a stretch where nobody is seen has its dots, and words only for who can\'t see them', () => {
   const d = cruise(), all = ahead(d);
   assert.deepEqual(all.map((s) => s.kind), ['aheadAtc', 'aheadNoAtc', 'aheadAtc', 'aheadUnknown']);
   assert.equal(all[0].from, d.line.aircraft.at);
   assert.equal(all.at(-1)!.to, d.line.nodes.at(-1)!.at);
   all.slice(1).forEach((s, i) => assert.equal(s.from, all[i].to));
-  assert.equal(d.picture.model.words.stretches.aheadNoAtc, 'No ATC online');
+  assert.doesNotMatch(JSON.stringify(d.picture.model), /No ATC/);
   assert.ok(d.picture.list.some((t) => /^No ATC online between /.test(t)));
   assert.ok(d.picture.list.some((t) => /^Sector ahead: XEXB Approach, 124\.200, likely/.test(t)));
 });
@@ -83,6 +82,16 @@ test('between two sectors and with nobody online, the words tell the two apart',
   const alone = cruise((s) => { none(s); Object.assign(s.flight!.atc!, { state: 'none', spans: [{ ...s.flight!.atc!.spans[1], fromNm: 0, toNm: 500, here: true }] }); s.flight!.network!.arrival.online = []; });
   assert.deepEqual([alone.atc!.value.sign, alone.atc!.value.icon, alone.atc!.next], ['No ATC online', undefined, null]);
   assert.ok(alone.atc!.value.more.rows.some((r) => r.text === 'No ATC online ahead.'));
+});
+
+test('who is online here, ahead or nowhere is shown at the top right, by the solid line and by the mark where the sector begins', () => {
+  const shown = (change: (s: Snapshot) => void) => { const d = cruise(change); return [d.atc!.value.figure ?? d.atc!.value.sign, d.atc!.next?.figure, ahead(d).map((x) => x.kind), d.line.marks.filter((m) => m.kind === 'sector').map((m) => m.frequency)]; };
+  const spans = (s: Snapshot, kinds: [number, number, boolean][]) => { const of = s.flight!.atc!, on = of.spans.find((x) => x.kind === 'station')!, no = of.spans.find((x) => x.kind === 'noneSeen')!; of.spans = kinds.map(([fromNm, toNm, there], i) => ({ ...(there ? on : no), fromNm, toNm, here: i === 0 })); };
+  const nobodyThere = (s: Snapshot) => { s.flight!.network!.arrival.online = []; };
+  assert.deepEqual(shown((s) => { nobodyThere(s); s.flight!.atc!.next = []; spans(s, [[0, 40, true], [40, 500, false]]); }), ['126.700', undefined, ['aheadAtc', 'aheadNoAtc', 'aheadUnknown'], []]);
+  const [sign, next, kinds, marks] = shown((s) => { nobodyThere(s); s.flight!.atc!.here = []; spans(s, [[0, 40, false], [40, 500, true]]); });
+  assert.deepEqual([sign, next, kinds, (marks as string[]).length], ['No ATC online here', '124.200', ['aheadNoAtc', 'aheadAtc', 'aheadUnknown'], 1]);
+  assert.deepEqual(shown((s) => { nobodyThere(s); none(s); s.flight!.atc!.state = 'none'; spans(s, [[0, 500, false]]); }), ['No ATC online', undefined, ['aheadNoAtc', 'aheadUnknown'], []]);
 });
 
 test('an offline flight has no word about ATC and no mark', () => {

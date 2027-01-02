@@ -28,7 +28,7 @@ internal static class NotifyRoutes
             if (parts.NotifyTest?.Invoke() is not { } test) return WebServer.Refused(503, "test-not-sent", "wayPoint can't send a test now. Nothing was sent.");
             return await test switch
             {
-                null => WebServer.Refused(409, "test-too-soon", "The last test was a moment ago. Press again in a few seconds."),
+                null => WebServer.Refused(409, "test-too-soon", "The last test was a moment ago. Try again in a few seconds."),
                 { Windows: false, Sim: false, WindowsOff: true } => WebServer.Refused(503, "windows-off", WindowsOff),
                 { Windows: false, Sim: false } => WebServer.Refused(503, "test-not-sent", "Windows didn't take the test. Nothing was sent."),
                 var went => Results.Json(went, Snapshot.Json),

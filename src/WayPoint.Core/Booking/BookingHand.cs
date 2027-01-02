@@ -61,23 +61,24 @@ public sealed class AirlineAirportFile(string folder, string airline, Action<str
     public const string FileEnd = "-airport.json";
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    private sealed record Stored(string Host, string Icao, DateTimeOffset At);
+    /// <param name="Moved">The last jumpseat. An earlier version passes it over.</param>
+    private sealed record Stored(string Host, string Icao, DateTimeOffset At, Insights.Moved? Moved = null);
 
     private string Path_ => Path.Combine(folder, airline + FileEnd);
 
     /// <summary>Nothing for another airline's.</summary>
-    public AirlineAirport? Load(AirlineSite? airline)
+    public (AirlineAirport Airport, Insights.Moved? Moved)? Load(AirlineSite? airline)
     {
         try
         {
             return JsonSerializer.Deserialize<Stored>(File.ReadAllText(Path_), Json) is { Icao: { Length: 4 } icao } kept
                 && icao.All(char.IsAsciiLetterUpper) && airline is not null && string.Equals(kept.Host, airline.Host, StringComparison.OrdinalIgnoreCase)
-                ? new(icao, kept.At) : null;
+                ? (new(icao, kept.At), kept.Moved is { } moved && (moved.To is null || Aircraft.KnownAirports.IsCode(moved.To)) ? moved : null) : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }
 
-    public void Save(AirlineSite? airline, AirlineAirport? airport)
+    public void Save(AirlineSite? airline, AirlineAirport? airport, Insights.Moved? moved = null)
     {
         try
         {
@@ -87,7 +88,7 @@ public sealed class AirlineAirportFile(string folder, string airline, Action<str
                 return;
             }
             Directory.CreateDirectory(folder);
-            File.WriteAllText(Path_ + ".tmp", JsonSerializer.Serialize(new Stored(airline.Host, airport.Icao, airport.At), Json));
+            File.WriteAllText(Path_ + ".tmp", JsonSerializer.Serialize(new Stored(airline.Host, airport.Icao, airport.At, moved), Json));
             File.Move(Path_ + ".tmp", Path_, true);
         }
         catch (DirectoryNotFoundException) { }

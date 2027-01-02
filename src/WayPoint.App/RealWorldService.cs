@@ -458,7 +458,7 @@ internal static class RealFlightRoutes
         RealResult.PlanUnread => Failure(503, "real-plan-unread", "This flight's plan was not read. Nothing was fetched. Try again."),
         RealResult.NoTwin => Failure(409, "real-no-twin", "There is no real flight to compare with."),
         RealResult.NoKey => Failure(409, "real-no-key", $"Add a {source.Name} key in Settings, Accounts to compare with the real flight."),
-        RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched. Try again in a moment."),
+        RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched. Try again."),
         RealResult.Ceiling => Failure(409, "real-ceiling", $"This would pass your monthly ceiling of {ceiling:N0} credits."),
         RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),
         RealResult.RateLimited => Results.Json(new { error = new { code = "real-rate-limited", message = outcome.Words ?? "The source asked wayPoint to wait. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),

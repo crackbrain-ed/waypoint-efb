@@ -93,7 +93,7 @@ const kept = [...planNames, ...vatsimNames, ...vamsysNames, ...pegasusNames, ...
 const begins = /^(wayPoint('s)? [a-z]|your airline's site opens|myVATSIM opens|(Check it|check it|correct it|set it|change the airline there|jumpseat there|open the one you want|book there|press it there|see the site)\b)|^Press No booking there only if |^Pick your flight/i;
 
 test('B2: with the name of its button taken out, no line of the core is left with half a sentence', () => {
-  const lines = new Set([...pinned.lines, ...kept.map((a) => a.line)]), own = ['Try again', "I've booked it", "I've generated it", 'Use this plan', 'No booking there', 'Done', 'Connect anyway', 'Open SimBrief', 'Open vAMSYS', 'Open Pegasus'];
+  const lines = new Set(['The form differs. Press Look at the form to check it and file it there.', ...pinned.lines, ...kept.map((a) => a.line)]), own = ['Try again', "I've booked it", "I've generated it", 'Use this plan', 'No booking there', 'Done', 'Connect anyway', 'Open SimBrief', 'Open vAMSYS', 'Open Pegasus', 'Look at the form'];
   const buttons = new Set([...pinned.buttons, ...kept.flatMap((a) => a.open ?? []), ...own]);
   let cut = 0, whole = 0;
   for (const line of lines) for (const button of buttons) {

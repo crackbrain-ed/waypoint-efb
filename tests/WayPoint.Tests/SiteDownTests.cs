@@ -183,7 +183,7 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         await Look(70, window.LookAsync);
         Assert.Equal((1, false), (_windows.Count, window.Busy));
         var ask = new PlanFlow("f1", new(Tools.VamsysOffline, "XEXA", "XEXB", _clock.Now), [], plugins: Plugins.SimBriefPlugged.Quiet) { BooksInWindow = true, Booking = _step }.Asks().Single(a => a.Id == "makePlan");
-        Assert.Equal(("vAMSYS had a fault, so wayPoint stopped and booked nothing. Press Open vAMSYS again, or book in your browser.", "Open vAMSYS again", false), (ask.Line, ask.Open, ask.CanRetry));
+        Assert.Equal(("vAMSYS had a fault, so wayPoint stopped and booked nothing. You can also book in your browser.", "Open vAMSYS again", false), (ask.Line, ask.Open, ask.CanRetry));
     }
 
     [Fact]

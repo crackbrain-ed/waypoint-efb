@@ -195,11 +195,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -218,11 +213,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "2,000 ft above the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -295,9 +285,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -317,11 +307,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -722,7 +707,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -1283,11 +1267,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -1301,11 +1280,6 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-34 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -1347,11 +1321,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -1410,9 +1379,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -1442,11 +1411,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -1858,7 +1822,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2330,11 +2293,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -2348,11 +2306,6 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-24 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -2399,11 +2352,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -2721,7 +2669,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3069,11 +3016,7 @@
      "text": "STD",
      "muted": false
     },
-    "figure": "FL250",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "figure": "FL250"
    },
    {
     "wire": "air.ias",
@@ -3150,11 +3093,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -3168,23 +3106,12 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-34 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Straight there, from where you are."
      }
     ]
    },
    "air.level": {
     "title": "Level",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
-     }
-    ]
+    "rows": []
    },
    "air.ias": {
     "title": "IAS",
@@ -3230,11 +3157,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -3582,7 +3504,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3990,11 +3911,7 @@
      "muted": false
     },
     "figure": "17,833",
-    "unit": "ft",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "ft"
    },
    {
     "wire": "air.ias",
@@ -4077,11 +3994,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -4102,11 +4014,6 @@
       "text": "Up"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter C"
@@ -4125,23 +4032,12 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Straight there, from where you are."
      }
     ]
    },
    "air.level": {
     "title": "Level",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
-     }
-    ]
+    "rows": []
    },
    "air.ias": {
     "title": "IAS",
@@ -4191,11 +4087,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -4573,7 +4464,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },

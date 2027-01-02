@@ -5,7 +5,7 @@ import type { Step, StepState, StepsWords } from '../line/StepsUnder.tsx';
 
 export const WORDS: LineWords = {
   states: { ahead: 'to come', at: 'here', done: 'done', working: 'at work', turn: 'your turn', failed: 'failed', skipped: 'skipped' },
-  stretches: { flownOffline: 'offline', aheadNoAtc: 'No ATC online', turbulence: 'turbulence', storms: 'thunderstorms' }, likely: 'likely',
+  stretches: { flownOffline: 'offline', turbulence: 'turbulence', storms: 'thunderstorms' }, likely: 'likely',
 };
 export const STEP_WORDS: StepsWords = { states: { toCome: 'to come', work: 'at work', done: 'done', turn: 'your turn', failed: 'failed', stopped: 'stopped', unknown: 'not known' }, turn: 'Your turn', all: 'All steps' };
 

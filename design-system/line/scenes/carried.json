@@ -195,8 +195,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -236,11 +236,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -253,9 +248,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -301,11 +296,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -891,7 +881,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -1457,12 +1446,12 @@
      {
       "wire": "more.sector",
       "label": "On this sector",
-      "text": "Until top of descent. SIGMETs not read in full."
+      "text": "Until top of descent."
      },
      {
       "wire": "more.sector.read",
       "label": "Real-world SIGMETs",
-      "text": "read 10:00Z"
+      "text": "Not all were read. There may be more warnings."
      },
      {
       "wire": "more.sector.points",
@@ -1473,11 +1462,6 @@
       "wire": "air.autopilot",
       "label": "Autopilot",
       "text": "On"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
      },
      {
       "wire": "more.track",
@@ -1493,11 +1477,6 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-34 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -1539,11 +1518,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -1602,9 +1576,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -1634,11 +1608,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -2056,12 +2025,6 @@
      "to": 8.104765762297152,
      "kind": "turbulence",
      "label": "turbulence"
-    },
-    {
-     "from": 7.369997658989777,
-     "to": 9.2,
-     "kind": "untold",
-     "label": "SIGMETs not read in full"
     }
    ],
    "aircraft": {
@@ -2091,7 +2054,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2103,7 +2065,6 @@
    "The aircraft is between Top of climb and Top of descent",
    "No ATC online between Top of descent and Landing",
    "Turbulence between Top of climb and Top of descent",
-   "SIGMETs not read in full between Top of climb and Landing",
    "Sector ahead: XEXB Approach, 124.200, likely, between Top of descent and Landing",
    "Sector ahead: XEXB Tower, 122.100, likely, between Top of descent and Landing",
    "Next waypoint XAAAC, 2 NM",
@@ -2590,11 +2551,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -2608,11 +2564,6 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-34 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -2654,11 +2605,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "On the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -2717,9 +2663,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -2749,11 +2695,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -3199,7 +3140,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },

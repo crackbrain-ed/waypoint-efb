@@ -528,7 +528,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -1053,7 +1052,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -1569,7 +1567,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2472,7 +2469,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3636,7 +3632,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4837,7 +4832,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -5507,8 +5501,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -5548,11 +5542,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -5565,9 +5554,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -6137,7 +6126,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -6730,8 +6718,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -6771,11 +6759,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -6788,9 +6771,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -6813,11 +6796,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    },
@@ -7367,7 +7345,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -7660,7 +7637,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "SimBrief is open in your browser, filled in.",
-   "second": "Press Generate Flight there, then press I've generated it. Nothing is read until you press.",
+   "second": "Press Generate Flight there. wayPoint reads the plan once you say it is generated.",
    "tag": "Your turn",
    "work": true
   },
@@ -7959,7 +7936,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -8147,7 +8123,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one made 08:00Z. wayPoint does not generate it again. Generate it there only if it is missing, then press I've generated it.",
+   "second": "SimBrief still has the one made 08:00Z. wayPoint does not generate it again. Generate it there only if it is missing.",
    "tag": "Your turn",
    "work": true
   },
@@ -8458,7 +8434,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -8646,7 +8621,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one made 08:00Z. Generate it there, then press I've generated it. Nothing is read until you press.",
+   "second": "SimBrief still has the one made 08:00Z. Generate it there. wayPoint reads the plan once you say it is generated.",
    "tag": "Your turn",
    "work": true
   },
@@ -8945,7 +8920,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -9132,7 +9106,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one made 08:00Z. Generate it there if it is missing, then press I've booked it.",
+   "second": "SimBrief still has the one made 08:00Z. Generate it there if it is missing.",
    "tag": "Your turn",
    "work": true
   },
@@ -9552,7 +9526,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10163,7 +10136,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10360,7 +10332,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "SimBrief has an older plan.",
-   "second": "XEXA to XEXB, made 07:50Z, before you stopped Dispatch at 08:01Z. If it is your booking's, press Use this plan.",
+   "second": "XEXA to XEXB, made 07:50Z, before you stopped Dispatch at 08:01Z. Is it your booking's?",
    "tag": "Your turn",
    "work": true
   },
@@ -10780,7 +10752,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -11397,7 +11368,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -12014,7 +11984,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -12521,7 +12490,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -12708,7 +12676,7 @@
    "tone": "failed",
    "icon": "failed",
    "words": "The page changed, so wayPoint did not press.",
-   "second": "Press Try again: wayPoint looks for a booking first. wayPoint will see a booking you make.",
+   "second": "Trying again looks for a booking first. wayPoint will see a booking you make.",
    "state": "Went wrong.",
    "work": true
   },
@@ -13134,7 +13102,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -13510,8 +13477,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -13551,11 +13518,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -13568,9 +13530,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -14145,7 +14107,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -14993,7 +14954,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -15620,7 +15580,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -16241,7 +16200,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -16868,7 +16826,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -17495,7 +17452,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -18116,7 +18072,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -18739,7 +18694,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -19366,7 +19320,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -19987,7 +19940,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -20608,7 +20560,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -21228,7 +21179,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -21855,7 +21805,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -22743,7 +22692,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -23639,7 +23587,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -24236,7 +24183,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -25105,7 +25051,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -25570,8 +25515,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -25632,11 +25577,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -26131,7 +26071,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -26901,7 +26840,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -27768,7 +27706,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -28723,7 +28660,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -29624,7 +29560,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -30561,7 +30496,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -31619,7 +31553,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -32636,7 +32569,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -33613,7 +33545,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -34312,8 +34243,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -34353,11 +34284,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -34370,9 +34296,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -34956,7 +34882,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -36122,7 +36047,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -37196,7 +37120,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -38268,7 +38191,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -38991,8 +38913,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ]
@@ -39020,11 +38942,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -39037,9 +38954,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -39062,11 +38979,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -39601,7 +39513,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -40651,7 +40562,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -41313,8 +41223,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -41354,11 +41264,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -41371,9 +41276,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -41396,11 +41301,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -41935,7 +41835,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -42945,7 +42844,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -44097,7 +43995,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -44705,8 +44602,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -45214,7 +45111,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -45618,8 +45514,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -46127,7 +46023,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -46556,8 +46451,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -47156,7 +47051,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -47588,8 +47482,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -48188,7 +48082,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -48621,8 +48514,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -49221,7 +49114,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -49690,8 +49582,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -49731,11 +49623,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -49748,9 +49635,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -49773,11 +49660,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    },
@@ -50327,7 +50209,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -50790,8 +50671,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -50831,11 +50712,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -50848,9 +50724,9 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
@@ -50873,11 +50749,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    },
@@ -51427,7 +51298,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -52133,7 +52003,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -52730,7 +52599,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -53339,7 +53207,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -53950,7 +53817,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -54147,7 +54013,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Your booking's plan isn't in SimBrief yet.",
-   "second": "Generate it on the booking's page in vAMSYS, then press Read plan again.",
+   "second": "Generate it on the booking's page in vAMSYS.",
    "tag": "Your turn",
    "work": true
   },
@@ -54554,7 +54420,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -55165,7 +55030,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -55362,7 +55226,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "Book your flight in vAMSYS.",
-   "second": "In your browser, choose your flight. Set network Offline and SimBrief on, then press Create Booking. Press I've booked it here after that: wayPoint then reads the plan.",
+   "second": "In your browser, choose your flight. Set network Offline and SimBrief on, then press Create Booking. wayPoint reads the plan once you say it is booked.",
    "tag": "Your turn",
    "work": true
   },
@@ -55717,7 +55581,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -56635,7 +56498,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },

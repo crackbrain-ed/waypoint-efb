@@ -6,8 +6,8 @@ import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, t
 import type { PcPage } from '../onThePc.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
 import {
-  callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
-  type Fields,
+  callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, HOUR, inWords, minutesFrom, nearest, normaliseDeparture, registrationOk, soonest, typeOk,
+  type AirlineDraft, type Fields,
 } from '../startFields.ts';
 import { noticesCount, CHECK_AGAIN, SITE_UNREAD, UNANSWERED } from '../phrases.ts';
 import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
@@ -33,9 +33,9 @@ export interface FormFly {
   offer: Snapshot['offer']; identity: AirlineIdentity | null; lists: { view: AirlineLists | null };
   listed: boolean; /** The list could not be read, so the pilot books. */ cantList: boolean; at: ListsAt; /** Why the airline's plugin does not work. */ off: string | null; silent: boolean; /** What the core holds was not told yet. */ waiting: boolean; openBooking: AirlineLists['open'] | null; airlineOut: boolean; leaves: string | null; airport: { icao: string } | null;
   row: FlightRow | null; fleet: FleetView | null; fleetReads: boolean; fleetRefused: string | null; fleetEntry: FleetRow | null; lastFlown: string | null;
-  madePlan: MadePlan | null; plan: MadePlan | null; otherFlight: { before: { from: string; to: string } | null } | null; byPlan: boolean; airframe: { id: string } | null; fields: Fields;
+  madePlan: MadePlan | null; plan: MadePlan | null; otherFlight: { before: { from: string; to: string } | null } | null; byPlan: boolean; airframe: { id: string } | null; fields: Fields; typed: { departure: string | null };
   callsignOf: string | null; otherAirline: string | null; offered: { icao: string; source: 'sim' | 'lastFlight' } | null; simElsewhere: (code: string | null) => string | null;
-  from: string; to: string; /** Where each came from: "typed by you". */ fromSays: string | null; toSays: string | null; same: string | null; registration: string; type: string; callsign: string; departureAt: string; hhmm: string | null;
+  from: string; to: string; /** Where each came from: "typed by you". */ fromSays: string | null; toSays: string | null; same: string | null; registration: string; type: string; callsign: string; departureAt: string; /** No time was chosen for the airline's flight. */ soon?: boolean; hhmm: string | null;
   profiles: { view: ProfilesView | null; reading: boolean; rereading: boolean; problem: string | null; again: (() => void) | null }; profileId: string; profileName: string;
   signedOut: string | null; disabled: boolean; busy: boolean; wrong: string | null; waits: { flights: string | null; profiles: string | null; plan: string | null };
   events: EventsView | null; served: Set<string>; badgesOf: (row: FlightRow) => RowBadge[];
@@ -63,7 +63,7 @@ export interface FormTold {
 }
 
 export type BoxId = 'way' | 'flight' | 'from' | 'to' | 'craft' | 'type' | 'dep' | 'call' | 'prof' | 'jump';
-export interface FormOption { id: string; text: string; second?: string; note?: string; /** The events that count for it. */ marks?: string[]; disabled?: string; group?: string; icon?: string; find?: string }
+export interface FormOption { id: string; text: string; second?: string; note?: string; /** The events that count for it. */ marks?: string[]; disabled?: string; group?: string; icon?: string; find?: string; byPress?: true }
 export interface FormBox {
   id: BoxId; label: string; press: string; wire: string; notes?: string; icon?: string;
   value?: { id?: string; text: string; second?: string; unit?: string; /** The second word is shown at every width. */ keep?: true }; placeholder: string; explain?: string; options: FormOption[];
@@ -72,6 +72,8 @@ export interface FormBox {
   first?: { label: string; ways: { id: string; text: string; name?: string; on: boolean; press: string }[] };
   /** The airports are looked for by the core. */
   airports?: true;
+  /** One line a row, in a narrow list. */
+  short?: true;
   free?: keyof typeof checks; need?: true; loading?: true; disabled?: true; empty?: string;
   failed?: { text: string; again: string; press: string };
   /** When the flights were last read, and whether they are being read now. */
@@ -139,6 +141,8 @@ export const flightsTo = (f: Pick<FormFly, 'lists'>, code: string): FlightRow[] 
 /** The airline's flights that are shown: all, or those with the airport of an event. */
 const rowsOf = (f: Pick<FormFly, 'lists' | 'eventAirport' | 'leaves'>): FlightRow[] => ordered(f.lists.view?.flights ?? []).filter((r) => !f.eventAirport || r.to === f.eventAirport || (r.from ?? f.leaves) === f.eventAirport);
 const listRead = (f: FormFly): boolean => !!f.lists.view && (f.at === 'ready' || f.lists.view.flights.length > 0);
+/** Only a list read since the start can say that a flight is not there. */
+const tellsNone = (f: FormFly): boolean => listRead(f) && !f.lists.view!.kept;
 
 const minutesOf = (text: string | null | undefined): number | null => { const m = /^(\d{1,2}):(\d\d)$/.exec(text?.trim() ?? ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 const list = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(', ') || undefined;
@@ -195,13 +199,13 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
     ...(ways.length > 0 && { first: { label: 'First', ways } }), id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
     value: f.row ? { id: flightKey(f.row), text: f.row.callsign ?? f.row.to } : undefined,
     ...(listRead(f) && { explain: `The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}.${view?.cut ? ' The list is longer than wayPoint keeps.' : ''}` }),
-    empty: listRead(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading },
+    empty: tellsNone(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading },
     // That it reads is said under the boxes, with the way to its window.
     ...(!listRead(f) && !reading && may && !shown && { failed: { text: said, again: CHECK_AGAIN, press: 'fly.lists.read' } }),
   };
 }
 /** That none of the flights has the airport of an event; null while one has, or no airport was pressed. */
-const noFlightWith = (f: FormFly): string | null => (!f.eventAirport || !listRead(f) || rowsOf(f).length ? null
+const noFlightWith = (f: FormFly): string | null => (!f.eventAirport || !tellsNone(f) || rowsOf(f).length ? null
   : f.leaves && f.leaves !== f.eventAirport ? `${airlineOf(f)} has no flight between ${f.leaves} and ${f.eventAirport}.` : `${airlineOf(f)} has no flight to or from ${f.eventAirport}.`);
 /** Which flights are listed, once an airport was pressed on the page of the events, and the ways on. */
 function withLine(s: Snapshot, f: FormFly): FormLine[] {
@@ -280,19 +284,40 @@ function typeBox({ s, fly: f }: FormTold): FormBox | null {
   };
 }
 
-const SOON = 10, MORE = 40;
+const SOON = 10, HALF = 30, MORE = 40;
 /** So many minutes from now, up to the next five. */
-const later = (now: string, minutes: number) => clock(departureFor(null, new Date(Date.parse(now) + (minutes - SOON) * 60_000).toISOString()));
-/** The time that is preset: the airline's own while it is ahead, else the one wayPoint offers. */
-export const presetTime = (f: Pick<FormFly, 'airline' | 'departureAt' | 'offer'>): string | null => (f.airline ? clock(f.departureAt) : f.offer ? clock(f.offer.departureTime) : null);
+const later = (now: string, minutes: number) => clock(soonest(new Date(Date.parse(now) + (minutes - SOON) * 60_000).toISOString()));
+/** Half an hour from now, to the nearest minute: the box then says "in 30 min" too, whatever the seconds. */
+const halfHour = (now: string) => clock(new Date(Math.ceil(Date.parse(now) / 60_000 + HALF - 0.5) * 60_000).toISOString());
+/** The time that is preset for a flight of one's own. */
+export const presetTime = (f: Pick<FormFly, 'offer'>): string | null => (f.offer ? clock(f.offer.departureTime) : null);
+/** The preset of a flight of the airline. It is no time of day: the same one typed is a time the pilot chose. */
+export const SOONEST = 'soonest';
+const aheadOf = (row: FlightRow | null, now: string) => (row?.scheduledAt && Date.parse(row.scheduledAt) > Date.parse(now) ? new Date(row.scheduledAt).toISOString() : null);
+/** What a row or a typed time means for a flight of the airline, with its day. */
+export function airlineTime(row: FlightRow | null, now: string, id: string): AirlineDraft['departure'] {
+  const listed = aheadOf(row, now);
+  if (id === SOONEST) return null;
+  if (listed && clock(listed) === id) return { at: listed, listed: true };
+  // One that is over an hour gone is the next day's.
+  const at = Date.parse(nearest(now, id)), next = Date.parse(now) - at > HOUR;
+  return { at: new Date(next ? at + 24 * HOUR : at).toISOString(), listed: false };
+}
 function depBox({ s, fly: f }: FormTold): FormBox {
-  const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', notes: 'pre.dep.options', placeholder: 'Choose' } as const, own = presetTime(f), listed = f.row?.scheduledAt;
+  const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', placeholder: 'Choose' } as const, own = presetTime(f), listed = aheadOf(f.row, now);
   if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan', keep: true }, options: [], disabled: true };
-  // The airline's time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
-  const until = (id: string) => { const m = f.airline && f.departureAt && id === own ? Math.round((Date.parse(f.departureAt) - Date.parse(now)) / 60_000) : minutesFrom(now, id); return Math.abs(m) > 720 ? undefined : inWords(m); };
-  const ahead = !!listed && Date.parse(listed) > Date.parse(now), all: [string | null, string][] = [[own, f.airline ? (ahead ? "the airline's time" : 'as soon as possible') : 'time to prepare'], [later(now, SOON), 'as soon as possible'], [later(now, MORE), 'more time to prepare']];
-  const seen = new Set<string>(), options = all.flatMap(([id, second]): FormOption[] => { if (!id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${id} Z`, second, note: until(id), find: id.replace(':', '') }]; });
-  return { ...base, value: f.hhmm ? { id: f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm), keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', explain: tip(s, 'When you leave the stand, in UTC.') };
+  // The scheduled time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
+  const until = (hhmm: string, at?: string | null) => inWords(at ? Math.round((Date.parse(at) - Date.parse(now)) / 60_000) : minutesFrom(now, hhmm));
+  // A time nobody chose moves on with the clock: minutes to it would count down and begin again.
+  const moves = f.airline ? f.soon : f.typed.departure === null, soon = later(now, SOON), value = f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: moves ? undefined : until(f.hhmm, f.airline ? f.departureAt : null), keep: true as const } : undefined;
+  const row = (hhmm: string, second: string): FormOption => ({ id: hhmm, text: `${hhmm} Z`, second, find: hhmm.replace(':', '') }), box = { ...base, value, search: 'Your own time, UTC', free: 'time', short: true } as const;
+  if (f.airline) {
+    const half = halfHour(now), scheduled = listed && clock(listed);
+    return { ...box, options: [{ ...row(soon, 'company time'), id: SOONEST, byPress: true }, ...(half === scheduled ? [] : [row(half, inWords(HALF))]), ...(scheduled ? [row(scheduled, 'scheduled')] : [])] };
+  }
+  const all: [string | null, string][] = [[own, 'time to prepare'], [soon, 'as soon as possible'], [later(now, MORE), 'more time to prepare']], seen = new Set<string>();
+  const options = all.flatMap(([hhmm, second]) => { if (!hhmm || seen.has(hhmm)) return []; seen.add(hhmm); return [row(hhmm, second)]; });
+  return { ...box, options };
 }
 
 function fromBox({ s, fly: f, place }: FormTold): FormBox {
@@ -413,7 +438,7 @@ function linesOf({ s, fly: f }: FormTold, lead: BeforeCase | null, listed: boole
 /** What an event or a controller means for the flight that is chosen, in today's words. */
 function eventLines({ s, fly: f }: FormTold): FormLine[] {
   if (!(f.airline ? f.row : f.to)) return [];
-  return passLines(f.from, f.to, f.airline ? f.row!.scheduledAt ?? live.now(s) : live.now(s), f.events, f.online, f.served).map((l, i) => ({
+  return passLines(f.from, f.to, f.airline ? f.departureAt : live.now(s), f.events, f.online, f.served).map((l, i) => ({
     key: `event-${i}`, ...(l.kind === 'atc' && { atc: true as const }), wire: 'pre.events', links: siteOf(l), text: plainly(l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words),
   }));
 }
@@ -449,7 +474,7 @@ export function formOf(told: FormTold): Form {
   const { s, fly: f, lost, asked, unknown, name } = told, off = wayOff(s, f.kind), net = f.online && netOff(s, f.kind), turn = switchOf(f), bad = turn?.tone === 'failed' || turn?.tone === 'caution';
   const needs = off ? { text: say(f.airline ? 'This flight needs {airline}, which is off.' : 'This flight needs {planner}, which is off.'), plugin: withRole(f.airline ? 'airline' : 'planner') }
     : net ? { text: say('This flight needs {network}, which is off.'), plugin: withRole('network') } : null;
-  const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), noneTo = !!asked && f.airline && !f.row && listRead(f) && flightsTo(f, asked).length === 0;
+  const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), noneTo = !!asked && f.airline && !f.row && tellsNone(f) && flightsTo(f, asked).length === 0;
   // The list was read and is empty: there is nothing to pick, wherever to.
   const empty = f.airline && f.listed && !f.row && listRead(f) && f.lists.view!.flights.length === 0;
   // Where the pilot picks the flight alone nothing of it is chosen here, also while another case is in front: Dispatch is there.

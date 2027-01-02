@@ -2,7 +2,7 @@
 // sets nothing. The core gives a setting only once it was seen to follow the aircraft; before that, and while it is old, it is "not read".
 import type { AltimeterSetting, Snapshot } from '../state.ts';
 import { live } from '../wire/select.ts';
-import { measured, row, type StageRow } from './more.ts';
+import { row, type StageRow } from './more.ts';
 import type { StageSentence } from './sentence.ts';
 import { placedNow, type Page, type StageValue } from './values.ts';
 
@@ -24,14 +24,14 @@ export function altimeterTag(s: Snapshot, page: Page): NonNullable<StageValue['t
   return { wire: 'air.alt', text, muted: false, ...(a.wrong && { tone: 'caution', icon: 'gauge', said: 'wrong now' }) };
 }
 
-/** Why nothing is read, or what the airport reports beside it and how the setting is read. */
+/** Why nothing is read, or what the airport reports beside it. */
 export function altimeterRows(s: Snapshot, page: Page): StageRow[] {
   const a = readNow(s, page);
   if (!a) return [row('more.why', 'Altimeter, not read now', placedNow(s, page).state === 'ok' ? 'It shows once wayPoint has seen the setting change in this flight. Not every aircraft passes it on.' : 'An old setting is not shown.')];
   const qnh = reported(a);
   const wrong = altimeterSentence(s, page);
   // Where a call or an ask has the sentence, what to set stands here.
-  return [...(wrong ? [row('air.wrongalt', 'Altimeter, wrong now', wrong.text)] : []), ...(qnh ? [row('air.alt', 'The nearer airport reports', `QNH ${qnh}`)] : []), measured("The sim's altimeter setting. wayPoint reads it and never sets it.", 'How the altimeter is read')];
+  return [...(wrong ? [row('air.wrongalt', 'Altimeter, wrong now', wrong.text)] : []), ...(qnh ? [row('air.alt', 'The nearer airport reports', `QNH ${qnh}`)] : [])];
 }
 
 /** In the air without a level to stand beside: what it is set to is in the list of the stage, so that nobody thinks it is watched. */
