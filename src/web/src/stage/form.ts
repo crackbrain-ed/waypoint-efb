@@ -72,6 +72,8 @@ export interface FormBox {
   first?: { label: string; ways: { id: string; text: string; name?: string; on: boolean; press: string }[] };
   /** The airports are looked for by the core. */
   airports?: true;
+  /** One line a row, in a narrow list. */
+  short?: true;
   free?: keyof typeof checks; need?: true; loading?: true; disabled?: true; empty?: string;
   failed?: { text: string; again: string; press: string };
   /** When the flights were last read, and whether they are being read now. */
@@ -280,7 +282,7 @@ function typeBox({ s, fly: f }: FormTold): FormBox | null {
   };
 }
 
-const SOON = 10, MORE = 40;
+const SOON = 10, MORE = 30;
 /** So many minutes from now, up to the next five. */
 const later = (now: string, minutes: number) => clock(soonest(new Date(Date.parse(now) + (minutes - SOON) * 60_000).toISOString()));
 /** The time that is preset for a flight of one's own. */
@@ -298,15 +300,15 @@ export function airlineTime(row: FlightRow | null, now: string, id: string): Air
   return { at: new Date(next ? at + 24 * HOUR : at).toISOString(), listed: false };
 }
 function depBox({ s, fly: f }: FormTold): FormBox {
-  const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', notes: 'pre.dep.options', placeholder: 'Choose' } as const, own = presetTime(f), listed = aheadOf(f.row, now);
+  const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', placeholder: 'Choose' } as const, own = presetTime(f), listed = aheadOf(f.row, now);
   if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan', keep: true }, options: [], disabled: true };
-  // The airline's time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
-  const until = (hhmm: string, at?: string | null) => { const m = at ? Math.round((Date.parse(at) - Date.parse(now)) / 60_000) : minutesFrom(now, hhmm); return inWords(m); };
-  const soon = later(now, SOON), more = { hhmm: later(now, MORE), second: 'more time to prepare' };
-  const all: { hhmm: string | null; second: string; at?: string | null; preset?: true }[] = f.airline ? [{ hhmm: soon, second: 'as soon as possible', preset: true }, { hhmm: listed && clock(listed), second: "the airline's time", at: listed }, more]
+  // The scheduled time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
+  const until = (hhmm: string, at?: string | null) => inWords(at ? Math.round((Date.parse(at) - Date.parse(now)) / 60_000) : minutesFrom(now, hhmm), f.soon);
+  const soon = later(now, SOON), half = later(now, MORE), scheduled = listed && clock(listed), more = { hhmm: half, second: inWords(minutesFrom(now, half)) };
+  const all: { hhmm: string | null; second: string; preset?: true }[] = f.airline ? [{ hhmm: soon, second: 'company time', preset: true }, ...(half === scheduled ? [] : [more]), { hhmm: scheduled, second: 'scheduled' }]
     : [{ hhmm: own, second: 'time to prepare' }, { hhmm: soon, second: 'as soon as possible' }, more];
-  const seen = new Set<string>(), options = all.flatMap(({ hhmm, second, at, preset }): FormOption[] => { const id = preset ? SOONEST : hhmm; if (!hhmm || !id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${hhmm} Z`, second, note: until(hhmm, at), find: hhmm.replace(':', ''), ...(preset && { byPress: preset }) }]; });
-  return { ...base, value: f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm, f.airline ? f.departureAt : null), keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', explain: tip(s, 'When you leave the stand, in UTC.') };
+  const seen = new Set<string>(), options = all.flatMap(({ hhmm, second, preset }): FormOption[] => { const id = preset ? SOONEST : hhmm; if (!hhmm || !id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${hhmm} Z`, second, find: hhmm.replace(':', ''), ...(preset && { byPress: preset }) }]; });
+  return { ...base, value: f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm, f.airline ? f.departureAt : null), keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', short: true };
 }
 
 function fromBox({ s, fly: f, place }: FormTold): FormBox {

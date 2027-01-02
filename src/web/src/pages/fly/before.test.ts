@@ -365,21 +365,42 @@ const chosenAt = (departureAt: string) => ({ departureAt, departureTime: undefin
 /** The clock goes on, and the airline's list is read again. */
 const later = async (b: Open, view: BeforeView, now: string) => { view.lists!.version = now; act(() => b.page.update({ ...view.snapshot, now, lists: { version: now, at: 'ready' } } as never)); for (let i = 0; i < 4; i++) await tick(); };
 
+const menu = (b: Open) => b.options().map((o) => o.textContent!.trim().replace(/\s+/g, ' '));
+test('the scheduled time stands in the menu only while it is ahead, and once where it is half an hour from now', async () => {
+  for (const [now, rows] of [['2026-06-10T10:00:00Z', ['10:10 Z company time', '10:30 Z in 30 min']], ['2026-06-10T09:30:00Z', ['09:40 Z company time', '10:00 Z scheduled']]] as const) {
+    const b = await openBefore({ ...listedAt(now, '2026-06-10T10:00:00Z'), open: TIME });
+    assert.deepEqual([menu(b), document.querySelector('.wl-select-box__explain')], [rows, null]);
+    b.end();
+  }
+});
+
+test('risk 8: opening the menu and choosing each of its rows asks for nothing', async () => {
+  const b = await openBefore(listedAt('2026-06-10T06:00:00Z', '2026-06-10T10:00:00Z')), was = globalThis.fetch, asked: string[] = [];
+  globalThis.fetch = (url, init) => { asked.push(String(url)); return was(url, init); };
+  try {
+    for (const [text, says] of [['06:30 Z', '06:30Z in 30 min'], ['10:00 Z', '10:00Z in 4 h'], ['06:10 Z', '06:10Z in about 10 min']]) { await b.take(TIME, text); await tick(); assert.equal(b.value(TIME), says); }
+    // The count is not blind: Dispatch is a request.
+    assert.deepEqual(asked, []);
+    b.page.click(dispatch(b));
+    await tick();
+    assert.ok(asked.includes('/api/flights'));
+  } finally { globalThis.fetch = was; b.end(); }
+});
+
 test('a flight of the airline is booked for now: that is the preset and the first row, also hours before its time, and no time is sent for it', async () => {
   const view = listedAt('2026-06-10T06:00:00Z', '2026-06-10T10:00:00Z'), b = await openBefore(view);
-  assert.equal(b.value(TIME), '06:10Z in 10 min');
+  assert.equal(b.value(TIME), '06:10Z in about 10 min');
   b.page.click(b.boxOf(TIME));
   await tick();
-  assert.deepEqual(b.options().map((o) => o.querySelector('.wl-select-box__text')!.textContent), ['06:10 Z', '10:00 Z', '06:40 Z']);
-  assert.deepEqual(['as soon as possible', "the airline's time", 'more time to prepare'].map((words, i) => b.options()[i].textContent!.includes(words)), [true, true, true]);
+  assert.deepEqual(menu(b), ['06:10 Z company time', '06:30 Z in 30 min', '10:00 Z scheduled']);
   b.page.click(b.options()[0]);
   await later(b, view, '2026-06-10T06:30:00Z');
-  assert.equal(b.value(TIME), '06:40Z in 10 min');
+  assert.equal(b.value(TIME), '06:40Z in about 10 min');
   assert.deepEqual(await sentTime(b), SOON);
   b.end();
 });
 
-test('the airline\'s time that was chosen is sent with its day, after hours, another reading of the list and over midnight', async () => {
+test('the scheduled time that was chosen is sent with its day, after hours, another reading of the list and over midnight', async () => {
   for (const [now, scheduled, then, says] of [
     ['2026-06-10T06:00:00Z', '2026-06-10T10:00:00Z', '2026-06-10T09:55:00Z', '10:00Z in 5 min'],
     ['2026-06-10T23:50:00Z', '2026-06-11T00:30:00Z', '2026-06-11T00:10:00Z', '00:30Z in 20 min'],
@@ -442,7 +463,7 @@ test('an event counts for the time that is booked: not for now, and for the airl
 });
 
 test('a chosen time that is over an hour gone is dropped, and the flight is for now again', async () => {
-  for (const [then, says, sent] of [['2026-06-10T10:59:00Z', '10:00Z 59 min ago', chosenAt('2026-06-10T10:00:00.000Z')], ['2026-06-10T11:01:00Z', '11:15Z in 14 min', SOON]] as const) {
+  for (const [then, says, sent] of [['2026-06-10T10:59:00Z', '10:00Z 59 min ago', chosenAt('2026-06-10T10:00:00.000Z')], ['2026-06-10T11:01:00Z', '11:15Z in about 14 min', SOON]] as const) {
     const view = listedAt('2026-06-10T09:30:00Z', '2026-06-10T10:00:00Z'), b = await openBefore(view);
     await b.take(TIME, '10:00 Z');
     await later(b, view, then);
@@ -452,8 +473,8 @@ test('a chosen time that is over an hour gone is dropped, and the flight is for 
   }
 });
 
-test('the airline\'s time goes with its flight, and a time of the pilot\'s own stays for the next one', async () => {
-  for (const [choose, says] of [[(b: Open) => b.take(TIME, '10:00 Z'), '06:10Z in 10 min'], [(b: Open) => b.typed(TIME, '0900'), '09:00Z in 3 h']] as const) {
+test('the scheduled time goes with its flight, and a time of the pilot\'s own stays for the next one', async () => {
+  for (const [choose, says] of [[(b: Open) => b.take(TIME, '10:00 Z'), '06:10Z in about 10 min'], [(b: Open) => b.typed(TIME, '0900'), '09:00Z in 3 h']] as const) {
     const b = await openBefore(listedAt('2026-06-10T06:00:00Z', '2026-06-10T10:00:00Z'));
     await choose(b);
     await b.take('fly.lists.aircraft', 'XAMPLE3');

@@ -103,7 +103,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
   const fromPlan = (method: string): Measure => ({ source: 'SimBrief plan', age: plan ? `Plan read ${formatTime(plan.pickedAt)}` : undefined, stale: false, method });
   /** A value Dispatch passes on, with where it came from; left out while nobody named it. */
   const passed = (key: string, label: string, icon: string, v: FlightValue | undefined, shown: string | null, line?: string): Vital[] => (!v?.value || !shown ? [] : [tile(key, label, icon, [{ text: shown }], {
-    source: { plan: 'SimBrief plan', booking: 'vAMSYS booking', sim: 'MSFS', pilot: 'Your choice on Fly', soonest: 'As soon as possible' }[v.source ?? 'pilot'], stale: false, method: 'As Dispatch passes it on.',
+    source: { plan: 'SimBrief plan', booking: 'vAMSYS booking', sim: 'MSFS', pilot: 'Your choice on Fly', soonest: 'Company time' }[v.source ?? 'pilot'], stale: false, method: 'As Dispatch passes it on.',
   }, { words: true, plan: line })]);
   const away = (iso: string) => {
     const ms = Date.parse(iso) - Date.parse(s.now);

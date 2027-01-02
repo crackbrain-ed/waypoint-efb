@@ -500,7 +500,7 @@ The lists are read when Fly is open in front of you with vAMSYS chosen (a readin
 
 Fly reads your airline's route list, and the aircraft list of the flight you pick, in wayPoint's own vAMSYS window. It reads only: it presses a page size, the next page, the flight's **Dispatch** link and the aircraft field, types nothing and books nothing. A list is kept in memory with the time it was read, for 10 minutes, never in a file or a log; **Check again** reads it anew. While you are signed out, choosing an airline or at a robot check, the card says so and its button shows the window. Booking and Dispatch end a reading.
 
-Flights that fly today come first, by time, then those of which wayPoint doesn't know the days, then the rest. A flight is booked for now: Off blocks says "as soon as possible", and the booking keeps the time vAMSYS's form fills in, about ten minutes ahead. To leave at the scheduled time while it is still ahead, or at a time of your own, choose it there; only a time you chose is typed into the form. When the list has no From column, the aircraft read brings it, and Dispatch waits for it.
+Flights that fly today come first, by time, then those of which wayPoint doesn't know the days, then the rest. A flight is booked for now: Off blocks is set to "company time", and the booking keeps the time vAMSYS's form fills in, about ten minutes ahead. To leave in half an hour, at the hour the airline has for the flight ("scheduled", while it is still ahead) or at a time of your own, choose it there; only a time you chose is typed into the form. When the list has no From column, the aircraft read brings it, and Dispatch waits for it.
 
 A page that differs reads as unreadable, never as a wrong press.
 

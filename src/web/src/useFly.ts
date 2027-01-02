@@ -144,7 +144,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const picked = kind === 'planned' && !plan ? offer?.aircraft.find((a) => a.registration === registration) : undefined;
   const otherAirline = picked && misfit(picked) ? `This livery is ${picked.airlineCode}’s. Your callsign is ${callsignOf}’s.` : null;
   const callsign = airline ? row?.callsign ?? '' : kind === 'free' ? '' : plan ? cleanCallsign(plan.callsign ?? '') : fields.callsign;
-  // The time the pilot chose for a flight of the airline. Without one, or once it is an hour gone, it leaves as soon as possible, which moves on with the clock.
+  // The time the pilot chose for a flight of the airline. Without one, or once it is an hour gone, it is company time, which moves on with the clock.
   const kept = airline ? draft.airline.departure : null, time = kept && Date.parse(snapshot.now) - Date.parse(kept.at) <= HOUR ? kept : null, departureAt = time?.at ?? soonest(snapshot.now);
   const departure = airline ? clock(departureAt) : plan?.departs ? clock(plan.departs) : fields.departure;
   const hhmm = normaliseDeparture(departure);

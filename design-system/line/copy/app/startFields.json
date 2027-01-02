@@ -1,7 +1,8 @@
 [
   "{n} min",
-  "in {words}",
   "{words} ago",
+  "in about {words}",
+  "in {words}",
   "Something else is filled in there. It stays as you left it.",
   "wayPoint doesn't know both airports.",
   "{from} to {to} is not filled in"

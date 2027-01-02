@@ -40,10 +40,10 @@ export function minutesFrom(nowIso: string, hhmm: string): number {
   return Math.round(diff);
 }
 
-export function inWords(minutes: number): string {
+export function inWords(minutes: number, about = false): string {
   const n = Math.abs(minutes);
   const words = n >= 120 ? `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ''}` : `${n} min`;
-  return minutes >= 0 ? `in ${words}` : `${words} ago`;
+  return minutes < 0 ? `${words} ago` : about ? `in about ${words}` : `in ${words}`;
 }
 
 export interface Typed {
@@ -72,7 +72,7 @@ export type RouteBy = 'typed' | 'flown' | 'event' | 'idea' | 'kept' | 'offered';
 export interface AirlineDraft {
   row: { to: string; callsign: string | null; departs: string | null } | null;
   fleet: string | null;
-  /** The instant, so that its day stays; `listed`: it is the time of that row. Null: as soon as possible. */
+  /** The instant, so that its day stays; `listed`: it is the time of that row. Null: company time. */
   departure: { at: string; listed: boolean } | null;
 }
 
@@ -224,7 +224,7 @@ export function fieldsPost(f: Fields, airline = false) {
   return airline ? post : { ...post, callsign: f.callsign };
 }
 
-/** As soon as possible: ten minutes from now up to the next five. */
+/** Company time, about what the airline's form fills in, and as soon as possible: ten minutes from now up to the next five. */
 export function soonest(now: string): string {
   const five = 5 * 60_000;
   return new Date(Math.ceil((Date.parse(now) + 10 * 60_000) / five) * five).toISOString();
