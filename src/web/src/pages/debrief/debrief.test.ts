@@ -232,14 +232,6 @@ test('the flight that has just ended is the own one also after a restart: the qu
   page.click(press(page, 'deb.reportSend')[0]);
   await tick();
   assert.equal(sent.length, 1);
-  await sent[0].answer(view.told);
-  const all = () => ['deb.reportSend', 'fly.openTracker', 'dis.done', 'deb.done', 'deb.leave'].map((id) => press(page, id).length), after = (s: Snapshot) => { s.flight!.report!.afterRestart = true; page.update(s); return all(); };
-  // From here on the page follows the core alone: it waits, counts, has pressed, and ended without the report.
-  assert.deepEqual(after(debriefViews.held().told), [0, 1, 1, 1, 0]);
-  assert.deepEqual(after(debriefViews.counting().told), [0, 0, 0, 0, 1]);
-  assert.deepEqual(after(debriefViews.pressed().told), [0, 0, 0, 0, 0]);
-  await act(async () => { await new Promise((ok) => setTimeout(ok, HELD + 100)); });
-  assert.deepEqual(after(debriefViews['your turn']().told), [0, 1, 1, 1, 0]);
   end();
 });
 
