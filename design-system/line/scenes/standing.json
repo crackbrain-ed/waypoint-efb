@@ -331,6 +331,220 @@
   },
   "clock": "10:00Z"
  },
+ "leftOff": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Your settings file was damaged. Off now: Book for me with your airline and Open wayPoint on my phone or tablet.",
+   "actions": [
+    {
+     "text": "Show the setting",
+     "press": "set.leftOff.show"
+    },
+    {
+     "text": "Close",
+     "press": "set.leftOff.close"
+    }
+   ]
+  },
+  "clock": "10:00Z"
+ },
+ "leftOff-phone": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Your settings file was damaged. Off now: Book for me with your airline and Open wayPoint on my phone or tablet. Change this on the PC.",
+   "actions": []
+  },
+  "clock": "10:00Z"
+ },
+ "leftOff-many": {
+  "banner": {
+   "tone": "caution",
+   "icon": "needs-you",
+   "text": "Your settings file was damaged. Off now: Book for me with your airline, Open wayPoint on my phone or tablet, Connect Example Client for me and 2 more.",
+   "actions": [
+    {
+     "text": "Show the setting",
+     "press": "set.leftOff.show"
+    },
+    {
+     "text": "Close",
+     "press": "set.leftOff.close"
+    },
+    {
+     "text": "Which settings",
+     "press": "set.leftOff.list",
+     "opens": true
+    }
+   ]
+  },
+  "clock": "10:00Z",
+  "opens": "set.leftOff.list",
+  "panel": {
+   "kind": "panel",
+   "title": "Your settings",
+   "inside": [
+    [
+     "div",
+     {},
+     [
+      [
+       "div",
+       {
+        "class": "wl-more-list",
+        "data-scroll": "",
+        "data-names": "true"
+       },
+       [
+        [
+         "dl",
+         {},
+         [
+          [
+           "div",
+           {
+            "class": "wl-more-list__row"
+           },
+           [
+            [
+             "dt",
+             {
+              "class": "wl-more-list__name"
+             },
+             [
+              "Book for me with your airline"
+             ]
+            ],
+            [
+             "dd",
+             {
+              "class": "wl-more-list__text",
+              "data-v": "set.leftOff"
+             },
+             [
+              "Off"
+             ]
+            ]
+           ]
+          ],
+          [
+           "div",
+           {
+            "class": "wl-more-list__row"
+           },
+           [
+            [
+             "dt",
+             {
+              "class": "wl-more-list__name"
+             },
+             [
+              "Open wayPoint on my phone or tablet"
+             ]
+            ],
+            [
+             "dd",
+             {
+              "class": "wl-more-list__text",
+              "data-v": "set.leftOff"
+             },
+             [
+              "Off"
+             ]
+            ]
+           ]
+          ],
+          [
+           "div",
+           {
+            "class": "wl-more-list__row"
+           },
+           [
+            [
+             "dt",
+             {
+              "class": "wl-more-list__name"
+             },
+             [
+              "Connect Example Client for me"
+             ]
+            ],
+            [
+             "dd",
+             {
+              "class": "wl-more-list__text",
+              "data-v": "set.leftOff"
+             },
+             [
+              "Off"
+             ]
+            ]
+           ]
+          ],
+          [
+           "div",
+           {
+            "class": "wl-more-list__row"
+           },
+           [
+            [
+             "dt",
+             {
+              "class": "wl-more-list__name"
+             },
+             [
+              "Close my apps when MSFS closes"
+             ]
+            ],
+            [
+             "dd",
+             {
+              "class": "wl-more-list__text",
+              "data-v": "set.leftOff"
+             },
+             [
+              "Off"
+             ]
+            ]
+           ]
+          ],
+          [
+           "div",
+           {
+            "class": "wl-more-list__row"
+           },
+           [
+            [
+             "dt",
+             {
+              "class": "wl-more-list__name"
+             },
+             [
+              "Start with Windows"
+             ]
+            ],
+            [
+             "dd",
+             {
+              "class": "wl-more-list__text",
+              "data-v": "set.leftOff"
+             },
+             [
+              "Off"
+             ]
+            ]
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ]
+    ]
+   ]
+  }
+ },
  "newer": {
   "banner": {
    "tone": "plain",

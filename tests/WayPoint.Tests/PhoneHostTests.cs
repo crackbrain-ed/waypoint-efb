@@ -378,6 +378,7 @@ public class PhoneHostTests
             ["/api/settings/phone/sign-out"] = "Phone and tablet access is switched on and off on the PC.",
             ["/api/setup/window"] = "Window settings are changed on the PC.",
             ["/api/setup/app-versions"] = "Whether wayPoint tells you about newer versions is changed on the PC.",
+            ["/api/setup/left-off/seen"] = "The note about your settings file is closed on the PC.",
             ["/api/setup/closing/administrator"] = "Whether wayPoint closes apps that run as administrator is changed on the PC.",
             ["/api/setup/notifications/sound"] = "The sound of the notifications is changed on the PC.",
             ["/api/setup/notifications/where"] = "Where the notifications appear is changed on the PC.",

@@ -468,6 +468,9 @@ export const backupCalls: BackupCalls = {
   folder: () => post('/api/backup/folder'),
 };
 
+/** "Close" at the line about a damaged settings file. */
+export const postLeftOffSeen = () => post<SetupView>('/api/setup/left-off/seen');
+
 /** Settings › Phone and tablet, "In the sim's tablet". `adds`, `updates` and `removes` wait for MSFS to close. */
 export interface TabletView {
   state: 'off' | 'adds' | 'updates' | 'removes' | 'added' | 'notFound' | 'foreign' | 'failed' | 'someLeft' | 'leftOut';

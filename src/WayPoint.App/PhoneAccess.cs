@@ -83,7 +83,7 @@ public sealed class PhoneAccess
             await _listener.CloseAsync();
             var again = before is null || (await _listener.StartAsync(before)).Ok;
             var told = again
-                ? "wayPoint can't save the setting. Nothing was changed."
+                ? _setup.Blocked ? _setup.NotSaved : "wayPoint can't save the setting. Nothing was changed."
                 : "wayPoint can't save the setting, and phones were disconnected.";
             if (!again) _problem = new PhoneProblem("settings-unavailable", told);
             return new PhoneAnswer(null, new PhoneRefusal(503, "settings-unavailable", told));
@@ -108,7 +108,9 @@ public sealed class PhoneAccess
             await _listener.CloseAsync();
             if (await _setup.PhoneAccessAsync(false, null) != SetupResult.Ok)
             {
-                _problem = new PhoneProblem("settings-unavailable", "Phones are disconnected, but wayPoint can't save the setting.");
+                _problem = new PhoneProblem("settings-unavailable", _setup.Blocked
+                    ? "Phones are disconnected, but wayPoint can't save the setting: it can't copy your damaged settings file."
+                    : "Phones are disconnected, but wayPoint can't save the setting.");
                 return;
             }
             _problem = null;

@@ -64,6 +64,11 @@ export function Lines({ told, lost, place, page, scenario, actions }: LinesProps
       close();
       return goTo('flows', { row: ADMINISTRATORS });
     }
+    if (press === 'set.leftOff.show') {
+      const { section, plugin } = args as { section: string; plugin?: string };
+      close();
+      return section === 'flows' ? goTo('flows', { row: 'flow-closing' }) : goTo('settings', plugin ? { plugin, ...(section === 'plugins' && { switched: true, details: true }) } : { section });
+    }
     if (press === 'fly.apps.show') {
       const to = args as { scenario: ScenarioId; app: string }, { kind, online } = switchesOf(to.scenario);
       close();
@@ -82,11 +87,11 @@ export function Lines({ told, lost, place, page, scenario, actions }: LinesProps
   };
   const pressed = (line: AroundLine): BannerAction[] => line.actions.map((a) => ({ text: a.label, press: a.press, href: a.href, busy: running.some((r) => r.id === a.press), onPress: () => void go(a) }));
   const opens = (what: 'lines' | 'apps', text: string, press: string): BannerAction => ({ text, press, opens: open === what, onPress: (from) => { opener.current = from; setOpen(what); } });
-  const apps = (line: AroundLine) => line.apps && <div data-act="act.closing"><MoreList names rows={line.apps.map((a) => ({ wire: 'close.count', ...a }))} /></div>;
+  const apps = (line: AroundLine) => line.apps && <div data-act={line.act}><MoreList names rows={line.apps.map((a) => ({ wire: line.wire, ...a }))} /></div>;
   return (
     <>
-      <Banner {...drawn(first)} actions={[...pressed(first), ...(first.apps ? [opens('apps', 'Which apps', 'line.apps')] : []), ...(rest.length ? [opens('lines', `${rest.length} more`, 'line.more')] : [])]} />
-      <Popover anchor={opener} open={open === 'apps' && !gone} onClose={close} title="Your apps" heading close="Close">{apps(first)}</Popover>
+      <Banner {...drawn(first)} actions={[...pressed(first), ...(first.apps ? [first.id === 'leftOff' ? opens('apps', 'Which settings', 'set.leftOff.list') : opens('apps', 'Which apps', 'line.apps')] : []), ...(rest.length ? [opens('lines', `${rest.length} more`, 'line.more')] : [])]} />
+      <Popover anchor={opener} open={open === 'apps' && !gone} onClose={close} title={first.id === 'leftOff' ? 'Your settings' : 'Your apps'} heading close="Close">{apps(first)}</Popover>
       <Popover anchor={opener} open={open === 'lines' && !gone} onClose={close} title="Also about wayPoint" heading close="Close">
         {rest.map((line) => <div className="wl-page-around__also" key={line.id + line.title}><Banner inPanel {...drawn(line)} actions={pressed(line)} />{apps(line)}</div>)}
       </Popover>

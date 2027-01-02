@@ -8,6 +8,8 @@ namespace WayPoint.Core.Setup;
 
 public interface ISettingsStore
 {
+    /// <summary>Nothing is saved until the damaged file there is has been copied.</summary>
+    bool Blocked => false;
     /// <summary>Empty when there is none; null when there is one that can't be read right now.</summary>
     SetupSettings? Load();
     /// <summary>False when it could not be written; nothing was changed then.</summary>
@@ -42,11 +44,12 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
 
     /// <summary>A damaged file that is nowhere but in settings.json yet.</summary>
     private string? _unkept;
+    public bool Blocked => _unkept is not null;
 
     public SetupSettings? Load()
     {
         // The switches this file says are off stay off, also when the rest of it can't be read and setup starts over.
-        IReadOnlyList<string> whenAside = [];
+        IReadOnlyList<string> whenAside = [], leftOff = [];
         var tellsVersions = true;
         var text = "";
         try
@@ -55,8 +58,8 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             try { text = File.ReadAllText(File_); }
             catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return SetupSettings.Empty; }
             _unkept = null;
-            var (mended, off, versions, lost) = Mended(text);
-            (whenAside, tellsVersions) = (off, versions);
+            var (mended, off, versions, lost, left) = Mended(text);
+            (whenAside, tellsVersions, leftOff) = (off, versions, left);
             var read = JsonSerializer.Deserialize<SetupSettings>(mended, Json);
             // An address string that no longer parses reads as none.
             if (read?.Airline is { } saved) read = read with { Airline = AirlineSite.Parse(saved.Address) };
@@ -82,7 +85,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
                     read = read with { Member = null };
                 }
                 if (lost.Count > 0) KeepBeside(text, lost);
-                return read;
+                return left.Count > 0 ? read with { LeftOff = [.. (read.LeftOff ?? []).Union(left)] } : read;
             }
             SetAside(text, "it is incomplete");
         }
@@ -93,15 +96,15 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             log($"The settings file can't be read: {e.GetType().Name}");
             return null;
         }
-        return whenAside.Aggregate(SetupSettings.Empty with { AppVersions = tellsVersions }, (s, name) => PluginNames.With(s, name, false)!);
+        return whenAside.Aggregate(SetupSettings.Empty with { AppVersions = tellsVersions, LeftOff = leftOff.Count > 0 ? leftOff : null }, (s, name) => PluginNames.With(s, name, false)!);
     }
 
     /// <summary>
     /// The file's text without what can't be read, so that it takes nothing else down and turns nothing on: a plugin's
     /// switch that is there and is no yes or no is off. One that is not there is as it always was: a file from before it had none. Then the switches that are off,
-    /// whether newer versions of the apps are told of, and the names of what was lost.
+    /// whether newer versions of the apps are told of, the names of what was lost, and by <see cref="LeftOff"/> what may be off for it alone.
     /// </summary>
-    private (byte[] Text, IReadOnlyList<string> Off, bool Versions, List<string> Lost) Mended(string text)
+    private (byte[] Text, IReadOnlyList<string> Off, bool Versions, List<string> Lost, List<string> Left) Mended(string text)
     {
         using var file = JsonDocument.Parse(text);
         if (file.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException();
@@ -134,7 +137,14 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
         lost.AddRange(switches.Where(s => Of(s) is { ValueKind: not (JsonValueKind.True or JsonValueKind.False) }));
         // What the pilot keeps wayPoint from can stand in a value that was lost: then none of it is done.
         bool Lost(params string[] properties) => lost.Contains(NoName) || properties.Any(p => lost.Contains(Named(p)));
-        void Close(string property) => texts[Named(property)] = "false";
+        // What the file itself has off is off by the pilot.
+        bool Own(string name) => Of(name) is not { ValueKind: JsonValueKind.False };
+        List<string> left = [.. lost.Where(Kept.ContainsKey), .. lost.Contains(NoName) ? Kept.Values.Where(k => k.Type == typeof(bool) && Of(k.Name) is null && k.Name != OldNames.PlanInBrowser).Select(k => k.Name) : []];
+        void Close(string property)
+        {
+            texts[Named(property)] = "false";
+            if (Own(Named(property))) left.Add(Named(property));
+        }
         if (Lost(nameof(SetupSettings.KeepOpen), nameof(SetupSettings.CloseTools))) Close(nameof(SetupSettings.CloseTools));
         if (Lost(nameof(SetupSettings.DontStart), nameof(SetupSettings.StartTools))) Close(nameof(SetupSettings.StartTools));
         if (Lost(nameof(SetupSettings.AppVersions))) Close(nameof(SetupSettings.AppVersions));
@@ -143,19 +153,37 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
         if (closed || lost.Any(switches.Contains) || Lost(nameof(SetupSettings.KeepOpen), nameof(SetupSettings.CloseTools), nameof(SetupSettings.DontStart), nameof(SetupSettings.StartTools)))
             keepsCount = false;
         if (Lost(nameof(SetupSettings.PluginsOff)))
-            texts[Named(nameof(SetupSettings.PluginsOff))] = JsonSerializer.Serialize((JsonSerializer.Deserialize<List<string?>>(
-                texts.GetValueOrDefault(Named(nameof(SetupSettings.PluginsOff)), "[]")) ?? []).OfType<string>().Union(careful?.Invoke() ?? []));
+        {
+            var pilots = (JsonSerializer.Deserialize<List<string?>>(texts.GetValueOrDefault(Named(nameof(SetupSettings.PluginsOff)), "[]")) ?? []).OfType<string>().ToList();
+            var more = (careful?.Invoke() ?? []).Except(pilots).ToList();
+            texts[Named(nameof(SetupSettings.PluginsOff))] = JsonSerializer.Serialize(pilots.Concat(more));
+            left.AddRange(more.Select(id => LeftOff.Plugin + id));
+        }
         foreach (var (own, empty) in needed.Where(v => lost.Contains(v.Key))) texts.TryAdd(own, empty);
         // When the client is disconnected can stand there.
         var stays = Lost(nameof(SetupSettings.OfPlugins)) ? Named(nameof(SetupSettings.ConnectForMe)) : null;
         List<string> off = [.. switches.Where(s => closed || s == stays || Of(s) is { ValueKind: not JsonValueKind.True })];
+
+        left.AddRange(off.Where(s => Own(s) && (Of(s) is not null || s != OldNames.PlanInBrowser)));
+        if (lost.Contains(LeftOff.Apps) && Of(LeftOff.Apps) is { ValueKind: JsonValueKind.Object } ticks && ticks.EnumerateObject().All(p => NameOf(p) is not null))
+        {
+            left.Remove(LeftOff.Apps);
+            left.AddRange(ticks.EnumerateObject().Where(p => p.Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False)).Select(p => LeftOff.App + p.Name));
+        }
+        if (lost.Contains(Named(nameof(SetupSettings.Wallpaper))) && Of(Named(nameof(SetupSettings.Wallpaper))) is var look
+            && !(look is { ValueKind: JsonValueKind.Object } parts && (!parts.TryGetProperty("plainInFlight", out var sky) || sky.ValueKind is JsonValueKind.True or JsonValueKind.False)))
+            left.Add(LeftOff.SkyOnly);
 
         using var into = new MemoryStream();
         using (var writer = new Utf8JsonWriter(into))
         {
             writer.WriteStartObject();
             // What wayPoint may spend is not guessed.
-            if (Lost() || Of(ceiling) is { } spend && !(spend.ValueKind == JsonValueKind.Number && spend.TryGetInt32(out _))) texts[ceiling] = "0";
+            if (Lost() || Of(ceiling) is { } spend && !(spend.ValueKind == JsonValueKind.Number && spend.TryGetInt32(out _)))
+            {
+                texts[ceiling] = "0";
+                if (!(Of(ceiling) is { ValueKind: JsonValueKind.Number } own && own.TryGetInt32(out var most) && most == 0)) left.Add(ceiling);
+            }
             foreach (var (name, kept) in texts.Where(t => keepsCount || !t.Key.Equals(count, StringComparison.OrdinalIgnoreCase)))
             {
                 writer.WritePropertyName(name);
@@ -165,7 +193,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             if (!keepsCount) writer.WriteNumber(count, SetupSettings.DefaultsNow);
             writer.WriteEndObject();
         }
-        return (into.ToArray(), off, !Lost() && Of(Named(nameof(SetupSettings.AppVersions))) is not { ValueKind: not JsonValueKind.True }, lost);
+        return (into.ToArray(), off, !Lost() && Of(Named(nameof(SetupSettings.AppVersions))) is not { ValueKind: not JsonValueKind.True }, lost, [.. left.Distinct()]);
     }
 
     private static readonly Type[] Groups = [typeof(NotificationSettings), typeof(WallpaperSettings), typeof(IReadOnlyDictionary<string, JsonElement>)];

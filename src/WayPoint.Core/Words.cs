@@ -5,6 +5,7 @@ public static class Words
 {
     public const string FlightFileUnread = "Your flights file was not read.";
     public const string SetupNotSaved = "wayPoint can't save your setup. Nothing was changed.";
+    public const string DamagedNotCopied = "wayPoint can't save your setup: it can't copy your damaged settings file. Nothing was changed. Restart the PC, then try again.";
     public const string NotUnderstood = "wayPoint didn't understand that. Nothing was changed.";
     public const string NoWindow = "wayPoint can't open its own window on this PC.";
 

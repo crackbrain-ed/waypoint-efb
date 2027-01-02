@@ -17,14 +17,14 @@ internal static class BackupRoutes
     private sealed record SwitchBody(bool? On);
     private sealed record UseBody(DateTimeOffset? At);
 
-    public static void Map(WebApplication app, BackupService backups)
+    public static void Map(WebApplication app, BackupService backups, Func<string> notSaved)
     {
         IResult Now() => Results.Json(backups.View(), Snapshot.Json);
         app.MapGet("/api/backup", Now);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/switch", async (HttpRequest request) =>
             await WebServer.Body<SwitchBody>(request) is not { On: { } on } ? WebServer.Refused(400, "bad-request", Words.NotUnderstood)
                 : await backups.SwitchAsync(on) ? Now()
-                : WebServer.Refused(503, "settings-unavailable", Words.SetupNotSaved)), OnThePc);
+                : WebServer.Refused(503, "settings-unavailable", notSaved())), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/again", async () => Answer(await backups.AgainAsync(), Now)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/leave", () =>
         {
