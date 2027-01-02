@@ -198,9 +198,14 @@ test('closing apps that run as administrator is a row of its own on the PC, off 
   const says = (id: string) => app(flow({ view }), id).says.filter((x) => /^It runs as administrator/.test(x)).length;
   assert.deepEqual(['x-1', 'wx', 'load'].map(says), [1, 1, 0]);
   // Left open for that very reason, it is said once.
-  const left = (why: 'refused' | 'declined') => { const s = load('start-empty'); s.closing = { state: 'left', round: 1, secondsLeft: null, tools: [{ id: 'x-1', state: 'leftOpen', why, administrator: true }] }; return app(flow({ view, s }), 'x-1'); };
+  const left = (why: 'refused' | 'declined', more: Partial<FlowTold> = {}) => { const s = load('start-empty'); s.closing = { state: 'left', round: 1, secondsLeft: null, tools: [{ id: 'x-1', state: 'leftOpen', why, administrator: true }] }; return app(flow({ view, s, ...more }), 'x-1'); };
   const heard = (why: 'refused' | 'declined') => { const { notes, says: under } = left(why); return [...notes, ...under].filter((x) => /runs as administrator/.test(x)); };
   assert.deepEqual([heard('refused'), heard('declined')], [['Still open: runs as administrator.'], ['It runs as administrator.']]);
+  // There the switch stands too, for who is at the PC. Once it is on, the app says another reason.
+  const switchOf = (why: 'refused' | 'declined', more: Partial<FlowTold> = {}) => left(why, more).rows.find((r) => r.key === 'app-x-1-administrator');
+  const { key: _, ...own } = switchOf('refused')!, { key: __, ...below } = at()!;
+  assert.deepEqual(own, below);
+  assert.deepEqual([switchOf('declined'), switchOf('refused', { place: 'device' }), switchOf('refused', { tablet: true })], [undefined, undefined, undefined]);
 });
 
 test('V1f.18: the line of the apps says how many are on and how many were found, two figures and never one out of the other', () => {

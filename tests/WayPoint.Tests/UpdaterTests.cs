@@ -416,18 +416,18 @@ public sealed class UpdaterTests
     [Fact]
     public void Why_it_waits_is_said_as_the_end_stands()
     {
-        const string There = "Press Done on Fly first.", InFlight = "In flight.";
+        const string There = "wayPoint is still finishing your flight. Try again when it has.", InFlight = "In flight.";
         var read = Read("on-stand.json");
         var flown = read with { Flight = read.Flight! with { AllOver = false } };
         Snapshot With(FlightView flight) => flown with { Flight = flight };
         Assert.Equal((InFlight, There, null), (Read("vatsim-cruise.json").WaitsFor(InFlight), flown.WaitsFor(InFlight), Empty().WaitsFor(InFlight)));
         var (away, open) = (With(flown.Flight! with { Closed = true }), flown.Flight!);
-        Assert.Equal((null, "wayPoint is still finishing your flight. Try again when it has."), (away.WaitsFor(InFlight), (away with { Finishing = true }).WaitsFor(InFlight)));
-        // A question of the end, a report after a restart and the warning of the disconnect stand in place of "Done".
+        Assert.Equal((null, There), (away.WaitsFor(InFlight), (away with { Finishing = true }).WaitsFor(InFlight)));
+        // Also while something is asked there.
         var asks = Read("vatsim-disconnect.json") with { ParkedDisconnect = new("x", "vPilot", "XAMPLE1") { At = DateTimeOffset.UnixEpoch } };
         foreach (var other in new[] { With(open with { EndQuestion = (EndQuestionView)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(EndQuestionView)) }),
             With(open with { Report = new ReportView(false, false, AfterRestart: true, null!) }), asks })
-            Assert.Equal(InFlight, other.WaitsFor(InFlight));
+            Assert.Equal(There, other.WaitsFor(InFlight));
     }
 
     /// <summary>The Start page with no flight open.</summary>

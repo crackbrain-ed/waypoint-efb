@@ -42,13 +42,11 @@ test('no scene of a flight offers a press twice, says a sentence twice, has two 
 
 test('nor does the debrief, also where it can\'t be read', () => {
   for (const [name, make] of Object.entries({ ...debriefViews, ...unreadViews })) {
-    const view = make(), t = debriefTop(view.told, view.debrief, view.own, { lost: false, asked: false, sent: false, unread: 'unread' in view ? view.unread : null, maps: activities })!;
-    const { filled, quiet, link } = t.buttons, asks = t.questions, own = view.own ? there<StageButton>([filled, quiet, link]) : [], theirs = asks?.flatMap((q) => q.presses) ?? [];
+    const view = make(), t = debriefTop(view.told, view.debrief, view.own, { lost: false, sent: false, unread: 'unread' in view ? view.unread : null, maps: activities })!;
+    const edge = t.buttons, asks = t.questions, { filled, answers = [], ways = [] } = t.note ?? {}, own = view.own ? there<StageButton>([edge.filled, edge.quiet, edge.link, filled, ...answers, ...ways]) : [], theirs = asks?.flatMap((q) => q.presses) ?? [];
     assert.deepEqual(faults(view.told, {
-      said: asks ? asks.flatMap((q) => [q.sentence.text, q.sentence.second]) : [t.sentence?.text, t.sentence?.second], steps: t.steps?.steps ?? [], presses: [...own, ...theirs], filled: (filled ? 1 : 0) + theirs.filter((b) => b.kind === 'filled').length,
+      said: asks ? asks.flatMap((q) => [q.sentence.text, q.sentence.second]) : [t.sentence?.text, t.sentence?.second], steps: t.steps?.steps ?? [], presses: [...own, ...theirs], filled: there([edge.filled, filled]).length + theirs.filter((b) => b.kind === 'filled').length,
     }), [], name);
-    // Done never stands out while something is asked of the pilot.
-    if (t.open.length && t.act && t.steps?.steps.some((x) => x.state === 'turn' || x.state === 'stopped')) assert.notEqual(filled?.press, 'deb.done', name);
   }
 });
 
@@ -285,7 +283,7 @@ test('the way back to a lost network stands exactly once, on the page or in the 
     if (!own || !told.flight?.network) continue;
     droppedOut(told);
     told.flight.away!.quiet = quiet;
-    const { ways: { menu }, buttons: { filled, quiet: second, link }, questions } = debriefTop(told, debrief, own, { lost: false, asked: false, sent: false, unread: null, maps: activities })!;
+    const { ways: { menu }, buttons: { filled, quiet: second, link }, questions } = debriefTop(told, debrief, own, { lost: false, sent: false, unread: null, maps: activities })!;
     const drawn = there([filled, second, link, ...(questions ?? []).flatMap((q) => q.presses)]).filter((b) => back.includes(b.press));
     assert.deepEqual([drawn.length, menu.filter((x) => back.includes(x.press)).map((x) => x.text)], [0, ['Reconnect']], name);
     ended++;

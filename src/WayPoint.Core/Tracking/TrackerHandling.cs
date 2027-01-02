@@ -1239,14 +1239,14 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (step == TrackerStep.Submit) _holds = false;
     }
 
-    /// <summary>The tracker's tick was taken away: a countdown, or a press not made yet, is the pilot's, as after "Leave it to me".</summary>
+    /// <summary>The tracker's tick was taken away: a countdown, or a press not made yet, is the pilot's, as after "Stop".</summary>
     public void GiveUp()
     {
         foreach (var step in Enum.GetValues<TrackerStep>())
             if (Of(step).State == State.Counting || Awaiting(step)) Leave(Of(step).Round);
     }
 
-    /// <summary>"Leave it to me" for the countdown the page showed, also while its press has not been made.</summary>
+    /// <summary>"Stop" for the countdown the page showed, also while its press has not been made.</summary>
     public bool Leave(int round)
     {
         foreach (var step in Enum.GetValues<TrackerStep>())

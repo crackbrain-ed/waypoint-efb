@@ -105,11 +105,11 @@ export const flight = {
   'going.undo': { on: 'Button "Go on to ..." in "More"', does: 'take it back', ...ofWay('undo') },
   'atc.clear': { ...ofFlight, on: 'Link "Clear" in the messages', does: 'clear the messages', send: ({ flight }: Flight) => postPlan(flight, { type: 'clearMessages' }) },
 
-  'deb.done': { ...ofFlight, on: 'Button "Done"; link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without) },
+  'deb.done': { ...ofFlight, on: 'Link "Finish without it"', does: 'close the flight', send: ({ flight, without }: Flight & { without?: boolean }) => postDone(flight, without) },
   'deb.flyOn': { ...ofFlight, on: 'Button "Fly on from here"', does: 'close, and start at this airport', send: ({ flight, disconnect }: Flight & { disconnect: boolean }) => postNext(flight, disconnect) },
   'deb.reportSend': { ...ofFlight, on: 'Button "Send it"', does: 'wayPoint presses it in the tracker', works: 'act.report', send: ({ flight }: Flight) => postPlan(flight, { type: 'reportSend' }) },
   'deb.leave': {
-    on: 'Link "Leave it to me"; "Start the flight myself"', does: "stop the tracker's countdown, or its steps while it does not run", who: 'all', snapshot: true, each: ofRound, newest: true,
+    on: 'Button "Stop" on the debrief; "Start the flight myself"', does: "stop the tracker's countdown, or its steps while it does not run", who: 'all', snapshot: true, each: ofRound, newest: true,
     // It is refused because its countdown is over, so the refusal outlives it: until another countdown, or another flight.
     over: (s: Snapshot, args: Round) => another(s, args) || (live.trackerCountdown(s) !== undefined && live.trackerRound(s) !== args.round),
     send: ({ flight, round }: Round) => postLeave(flight, round),

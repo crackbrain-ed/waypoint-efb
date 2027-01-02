@@ -30,7 +30,7 @@ test('N3.3: no source beside the pages has such a sentence; the countdowns with 
   const lines = files.flatMap((file) => readFileSync(new URL(file, import.meta.url), 'utf8').split('\n')
     .filter((line) => !/^\s*(\/\/|\/?\*|\{\/\*)/.test(line)).map((line) => ({ file, line: line.trim() })));
   assert.deepEqual(lines.filter((l) => noisy(l.line)), []);
-  // Closing the apps, a press in Pegasus, vPilot: each with its Stop, "Keep them open" or "Leave it to me".
+  // Closing the apps, a press in Pegasus, vPilot: each with its "Stop" or "Keep them open".
   const counts = lines.filter((l) => countdown.test(l.line));
   assert.deepEqual(counts.map((l) => [l.file, /count: ` in \$\{(.*?)\} s`|title: '(.*?)'|`(Wait) /.exec(l.line)?.slice(1).find(Boolean)]), [
     // The PIN wait: the pilot types again after it.

@@ -27,19 +27,8 @@ test('risk 7: every value of the debrief stands on the page', async () => {
   first.end();
 });
 
-test('Done closes the flight; with the report open it asks first and takes the focus to the question', async () => {
-  const done = await openDebrief(debriefViews.done());
-  done.page.click(press(done.page, 'deb.done')[0]);
-  await tick();
-  assert.deepEqual(done.sent.map((s) => s.url.split('/').at(-1)), ['done']);
-  done.end();
-
+test('the flight is finished without its report by the one link under what is asked', async () => {
   const { page, sent, end } = await openDebrief(debriefViews['your turn']());
-  page.click(press(page, 'deb.done')[0]);
-  await tick();
-  assert.equal(sent.length, 0, 'the question sends nothing');
-  assert.match(say(page), /^The Pegasus report for XAMPLE1 is not sent yet\./);
-  assert.ok(document.activeElement === page.find('[data-v="deb.say"]'));
   const finish = press(page, 'deb.done')[0];
   assert.equal(finish.textContent, 'Finish without it');
   page.click(finish);
@@ -48,20 +37,17 @@ test('Done closes the flight; with the report open it asks first and takes the f
   end();
 });
 
-test('a refusal because the report is open becomes the question; any other is said', async () => {
-  const { page, sent, end } = await openDebrief(debriefViews.done());
+test('a refusal is said over what is asked, which keeps its presses', async () => {
+  const { page, sent, end } = await openDebrief(debriefViews['your turn']());
   page.click(press(page, 'deb.done')[0]);
   await tick();
   await sent[0].answer(refuse('No room on the disk.', 'disk'), 409);
   assert.match(say(page), /No room on the disk\./);
-  page.click(press(page, 'deb.done')[0]);
-  await tick();
-  await sent[1].answer(refuse('The report is open.', 'report-open'), 409);
-  assert.doesNotMatch(say(page), /The report is open/);
+  assert.deepEqual(['fly.openTracker', 'dis.done', 'deb.done'].map((id) => press(page, id).length), [1, 1, 1]);
   end();
 });
 
-test('risk 5: "Leave it to me" is on the page while it counts, and carries the round', async () => {
+test('risk 5: "Stop" is on the page while it counts, and carries the round', async () => {
   const { page, sent, end } = await openDebrief(debriefViews.counting());
   assert.equal(press(page, 'deb.leave').length, 1);
   page.click(press(page, 'deb.leave')[0]);
@@ -132,7 +118,7 @@ test('a recording that can\'t be read says why, and the flight can still be clos
   const { page, end } = await openDebrief(debriefViews.done(), { debrief: () => Promise.reject(new Error('No answer.')) });
   await settle();
   assert.match(say(page), /The debrief was not read\..*No answer\./);
-  assert.equal(press(page, 'deb.done').length, 1);
+  assert.equal(press(page, 'deb.flyOn').length, 1);
   end();
 });
 
@@ -203,12 +189,19 @@ test("the pilot's own word stands in the list of the report; on a phone it asks 
   media.phone = false;
 });
 
-test('on a phone the two presses beside an unread debrief share a row, so that the last step stays above the bar', async () => {
-  media.phone = true;
-  const { page, end } = await openDebrief(unreadViews['unread, report']()), row = page.all('.wl-app-shell__pair [data-press]').map((b) => b.textContent);
-  end();
+/** Every press of the page in its place: at the right edge, in a row of a countdown, or under the words. */
+const placed = (page: Page) => page.all('.wl-app-shell__top [data-press]').filter((b) => !b.closest('.wl-app-shell__values') && b.tagName === 'BUTTON').map((b) => [b.getAttribute('data-press'), b.closest('.wl-app-shell__side') ? 'edge' : b.closest('.wl-app-shell__ask') && !b.closest('.wl-step-note') ? 'row' : b.closest('[data-v="deb.say"]') && (media.phone || !b.closest('.wl-step-note__presses')) ? 'under' : 'beside']);
+test('on a PC and on a phone every press of a state stands once, under its words or in the row of its countdown, and alone at the edge what is for the whole flight', async () => {
+  for (const phone of [false, true]) for (const [name, make] of Object.entries({ ...debriefViews, ...unreadViews })) {
+    const view = make();
+    if (!view.own) continue;
+    media.phone = phone;
+    const { page, end } = await openDebrief(view), all = placed(page), ids = all.map(([id]) => id);
+    end();
+    assert.equal(new Set(ids).size, ids.length, `${name}, phone ${phone}: ${ids}`);
+    for (const [id, place] of all) assert.equal(place, id === 'deb.flyOn' ? 'edge' : id === 'deb.leave' || id === 'dis.stop' ? 'row' : 'under', `${name}, phone ${phone}: ${id}`);
+  }
   media.phone = false;
-  assert.deepEqual(row, ['Fly on from here', 'Done']);
 });
 
 test('risk 6: a recent flight on the page before a flight opens the same page, and Back returns there', async () => {
@@ -226,7 +219,7 @@ test('risk 6: a recent flight on the page before a flight opens the same page, a
 });
 
 /** What only the flight just ended has. */
-const OWN = ['deb.flyOn', 'deb.done'];
+const OWN = ['deb.flyOn'];
 test('the flight that has just ended is the own one also after a restart: the question stands there with its presses', async () => {
   const view = debriefViews['your turn']();
   view.told.flight!.report = { canSend: true, mayBeSent: false, afterRestart: true };
@@ -238,6 +231,14 @@ test('the flight that has just ended is the own one also after a restart: the qu
   page.click(press(page, 'deb.reportSend')[0]);
   await tick();
   assert.equal(sent.length, 1);
+  await sent[0].answer(view.told);
+  assert.match(say(page), /^Sending the report in Pegasus\./);
+  assert.equal(press(page, 'deb.reportSend').length, 0);
+  // It did not go out: the core says so, and the question is back with its presses.
+  const back = structuredClone(view.told);
+  back.flight!.asks!.find((a) => a.id === 'completePegasus')!.line = 'The report was not sent.';
+  page.update(back);
+  assert.equal(press(page, 'deb.reportSend').length, 1);
   end();
 });
 
@@ -276,14 +277,15 @@ const { HELD } = await source('/src/stage/debrief/held.ts') as typeof import('..
 /** What stands in the rows, in their order: the press, or "-" where only its place is kept. */
 const places = (page: Page) => page.all('.wl-app-shell__ask').map((row) => [...row.querySelectorAll('.wl-button')].map((b) => (b.tagName === 'BUTTON' ? b.getAttribute('data-press') : '-')).join(' '));
 test('a countdown that ends leaves the place of its press empty for a moment, so that a late press meets nothing', async () => {
-  for (const [name, after, row] of [['counting', 'done', ['-']], ['disconnecting', 'done', ['-']], ['counting', 'pressed', ['-']], ['counting', 'disconnecting', ['-']], ['both', 'counting', ['deb.leave', '-']], ['both', 'disconnecting', ['-', 'dis.stop']], ['both', 'done', ['-', '-']]] as const) {
+  for (const [name, after, row] of [['counting', 'done', ['-']], ['disconnecting', 'done', ['-']], ['counting', 'pressed', ['-']], ['counting', 'your turn', ['-']], ['counting', 'disconnecting', ['-']], ['both', 'counting', ['deb.leave', '-']], ['both', 'disconnecting', ['-', 'dis.stop']], ['both', 'done', ['-', '-']]] as const) {
     const { page, sent, end } = await openDebrief(debriefViews[name]()), from = `${name} to ${after}`, was = page.all('.wl-app-shell__ask').length;
     page.update(debriefViews[after]().told);
     assert.deepEqual(places(page), row, from);
     // The words that stood there hold the height of the row, and are not read again. What the page says now stands with them.
     assert.equal(page.all('.wl-page-around__held-was[aria-hidden="true"]').length, row.filter((r) => r === '-').length, from);
     assert.ok(was <= page.all('.wl-app-shell__ask').length, from);
-    assert.equal(press(page, 'deb.done').filter((b) => b.closest('.wl-app-shell__ask')).length, 0, from);
+    // The next flight stays at the edge: it never comes where the press stood.
+    assert.deepEqual(placed(page).filter(([, place]) => place !== 'row'), [['deb.flyOn', 'edge']], from);
     for (const gone of page.all('[data-gone]')) page.click(gone);
     await tick();
     assert.equal(sent.length, 0, from);
@@ -302,7 +304,7 @@ test('a countdown that ends leaves the place of its press empty for a moment, so
 });
 test('the next round of a countdown keeps the place empty as well, and what is held goes when its time is over', async () => {
   const { slotsOf, freeAt } = await source('/src/stage/debrief/held.ts') as typeof import('../../stage/debrief/held.ts');
-  const count = (round: number) => ({ key: 'report' as const, sentence: { text: 'x' } as never, presses: [{ label: 'Leave it to me', press: 'deb.leave', args: { round }, icon: null, kind: 'quiet' as const }] }), one = count(1), two = count(2);
+  const count = (round: number) => ({ key: 'report' as const, sentence: { text: 'x' } as never, presses: [{ label: 'Stop', press: 'deb.leave', args: { round }, icon: null, kind: 'quiet' as const }] }), one = count(1), two = count(2);
   const first = slotsOf(null, [one], 0), next = slotsOf(first, [two], 5000);
   assert.deepEqual([first?.map((r) => !!r.gone), next?.map((r) => !!r.gone), freeAt(first, 0), freeAt(next, 5000)], [[false], [true], null, 5000 + HELD]);
   assert.deepEqual(slotsOf(next, [two], 5000 + HELD)?.map((r) => !!r.gone), [false]);

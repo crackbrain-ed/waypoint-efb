@@ -50,12 +50,6 @@
    "work": true
   },
   "note": {
-   "quiet": {
-    "press": "end.disconnect",
-    "label": "Disconnect vPilot now",
-    "icon": "x",
-    "disabled": false
-   },
    "answers": [
     {
      "press": "end.sendIt",
@@ -80,7 +74,14 @@
       "disabled": false
      }
     ],
-    "stop": []
+    "stop": [
+     {
+      "press": "end.disconnect",
+      "label": "Disconnect vPilot now",
+      "icon": "x",
+      "disabled": false
+     }
+    ]
    }
   },
   "lead": {
@@ -708,12 +709,6 @@
    "work": true
   },
   "note": {
-   "quiet": {
-    "press": "end.disconnect",
-    "label": "Disconnect vPilot now",
-    "icon": "x",
-    "disabled": false
-   },
    "answers": [
     {
      "press": "more.end",
@@ -732,7 +727,14 @@
       "disabled": false
      }
     ],
-    "stop": []
+    "stop": [
+     {
+      "press": "end.disconnect",
+      "label": "Disconnect vPilot now",
+      "icon": "x",
+      "disabled": false
+     }
+    ]
    }
   },
   "lead": {
@@ -2018,12 +2020,6 @@
      "work": true
     },
     "note": {
-     "quiet": {
-      "press": "end.disconnect",
-      "label": "Disconnect vPilot now",
-      "icon": "x",
-      "disabled": false
-     },
      "answers": [
       {
        "press": "end.sendIt",
@@ -2048,7 +2044,14 @@
         "disabled": false
        }
       ],
-      "stop": []
+      "stop": [
+       {
+        "press": "end.disconnect",
+        "label": "Disconnect vPilot now",
+        "icon": "x",
+        "disabled": false
+       }
+      ]
      }
     }
    }

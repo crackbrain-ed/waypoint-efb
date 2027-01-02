@@ -157,7 +157,7 @@ export const postTakeHand = () => post<Snapshot>('/api/hand');
 export const postKeepOpen = (round: number) => post<Snapshot>('/api/closing/keep', { round });
 export const postCloseNow = (round: number) => post<Snapshot>('/api/closing/now', { round });
 
-/** "Leave it to me", for the countdown that was shown. */
+/** "Stop", for the countdown that was shown. */
 export const postLeave = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/pegasus/leave`, { round });
 export const postEmergency = (flightId: string, on: boolean) => post<Snapshot>(`/api/flights/${flightId}/emergency/${on ? 'on' : 'off'}`);
 export const postStopVPilot = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stop`, { round });

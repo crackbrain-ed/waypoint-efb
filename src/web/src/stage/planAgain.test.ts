@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { passShown } from '../flyModel.ts';
 import type { Snapshot } from '../state.ts';
 import { load, names, planNames, vatsimNames } from '../testing/snapshots.ts';
+import { planGone } from '../testing/dispatchViews.ts';
 import { readAgain } from './before.ts';
 import { stageModel } from './model.ts';
 import { planFacts } from './planFacts.ts';
@@ -71,4 +72,11 @@ test('risk 2: the passengers and the flight time are the plan\'s and say so, fro
   assert.deepEqual(facts(), []);
   // Every row of the plan has its tag.
   assert.ok(planFacts(load('plan-ready')).every((r) => r.tag === 'plan'));
+});
+
+test('while it is asked about the plan that is gone, its stop alone asks: connecting comes after', () => {
+  const s = planGone(), rings = (told: Snapshot) => { const m = stageModel(told, { lost: false }); assert.ok(m.built); return m.line.nodes.filter((n) => n.state === 'turn' || n.state === 'working').map((n) => n.id); };
+  assert.deepEqual(rings(s), ['file']);
+  delete s.flight!.planGone;
+  assert.ok(rings(s).includes('connect'));
 });

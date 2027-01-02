@@ -121,13 +121,11 @@ public sealed record Snapshot(
         FlightStatus.Completed => !f.Closed && !f.AllOver,
         _ => false,
     };
-    /// <summary>Its debrief has the button "Done". The page asks the same in doneIsThere.</summary>
-    private bool DoneIsThere => Flight is { OnStand: true, EndQuestion: null, Report: not { AfterRestart: true } } && ParkedDisconnect?.At is null;
 
     /// <summary>Why an update or a reset waits; null: it need not.</summary>
     /// <param name="inFlight">What is said during the flight.</param>
-    public string? WaitsFor(string inFlight) => !FlightOpen ? null : Finishing ? "wayPoint is still finishing your flight. Try again when it has."
-        : DoneIsThere ? "Press Done on Fly first." : inFlight;
+    public string? WaitsFor(string inFlight) => !FlightOpen ? null
+        : Finishing || Flight is { OnStand: true } ? "wayPoint is still finishing your flight. Try again when it has." : inFlight;
 
     /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

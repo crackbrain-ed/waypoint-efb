@@ -1,5 +1,5 @@
 // The rows of the debrief around a countdown. When one ends, its row keeps its height for a moment and the place of its press stays empty: a
-// press that comes too late then finds nothing under it, neither "Done" nor the press of the next countdown, which comes there when the moment is over.
+// press that comes too late then finds nothing under it, neither the next flight nor the press of the next countdown, which comes there when the moment is over.
 import type { DebriefQuestion } from './debrief.ts';
 
 /** How long the place of a press stays empty, in ms. */
@@ -11,6 +11,8 @@ export interface Slot { key: string; q: DebriefQuestion | null; gone: { q: Debri
 const STOPS = ['deb.leave', 'dis.stop'];
 /** The countdown of a row, by its press and its round. */
 const countOf = (q: DebriefQuestion | null): string | null => { const stop = q?.presses.find((p) => STOPS.includes(p.press)); return stop ? `${stop.press} ${JSON.stringify(stop.args)}` : null; };
+
+export const counting = (q: DebriefQuestion): boolean => countOf(q) !== null;
 
 /** The rows as they stand now, from those that stood before. Null: nothing counts and nothing is held, so the page stands as always. Asked again with the same, it answers the same. */
 export function slotsOf(was: readonly Slot[] | null, now: readonly DebriefQuestion[], at: number): Slot[] | null {

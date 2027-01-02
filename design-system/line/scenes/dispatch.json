@@ -49971,7 +49971,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "at work"
+      "text": "to come"
      },
      {
       "wire": "dis.conn",
@@ -50025,7 +50025,7 @@
      "label": "Connect",
      "note": "vPilot",
      "time": null,
-     "state": "working",
+     "state": "ahead",
      "above": false
     },
     {
@@ -51060,7 +51060,7 @@
      {
       "wire": "dis.state",
       "label": "State",
-      "text": "at work"
+      "text": "to come"
      },
      {
       "wire": "dis.conn",
@@ -51114,7 +51114,7 @@
      "label": "Connect",
      "note": "vPilot",
      "time": null,
-     "state": "working",
+     "state": "ahead",
      "above": false
     },
     {

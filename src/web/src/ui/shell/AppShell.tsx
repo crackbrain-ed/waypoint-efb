@@ -1,4 +1,4 @@
-import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react';
+import { Children, createContext, useContext, type ReactNode } from 'react';
 import { usePhone, useShort } from '../lib/phone.ts';
 import type { Moment } from '../line/move.ts';
 import { SkyGround } from './SkyGround.tsx';
@@ -63,12 +63,6 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined; fixed?: undefined } | { stage?: undefined; children: ReactNode; /** The page itself does not scroll: a part inside it does. */ fixed?: boolean });
 
-const isLink = (p: ReactNode) => isValidElement<{ kind?: string }>(p) && p.props.kind === 'link';
-/** Three buttons leave the words beside them no room in a narrow window: there they stand under them. */
-const many = (presses: ReactNode[]) => Children.toArray(presses).filter((p) => !isLink(p)).length > 2;
-/** Two links in a row of their own stand beside each other from the left edge. */
-const links = (presses: ReactNode[]) => { const all = Children.toArray(presses); return all.length === 2 && all.every(isLink); };
-
 function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, moment, flying, network, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures), phone = usePhone(), short = useShort();
   // A phone has no height for it beside small steps, nor beside more than one press.
@@ -83,9 +77,9 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
             <div className="wl-app-shell__said">
               {sentence}
               {asks.map((a) => (
-                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} data-many={many(a.presses ?? []) || undefined} key={a.key}>
+                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} key={a.key}>
                   {a.sentence}
-                  {!!a.presses?.length && <div className="wl-app-shell__presses" data-links={links(a.presses) || undefined}>{a.presses}</div>}
+                  {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
                 </div>
               ))}
             </div>
