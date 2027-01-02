@@ -1,3 +1,4 @@
+using WayPoint.Core.Booking;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -36,10 +37,10 @@ public sealed partial class FlightSession
     {
         (_jumpseat, _moving) = (jumpseat, null);
         if (pressed is not { } at || jumpseat is null) return;
-        if (jumpseat.At == Booking.JumpseatAt.Done) _moved = new(jumpseat.Icao, at);
+        if (jumpseat.At == JumpseatAt.Done) _moved = new(jumpseat.Icao, at);
         // Settled after a restart: nobody knows whose reading it was.
-        else if (jumpseat.At == Booking.JumpseatAt.Elsewhere) _moved = new(null, at);
-        else if (jumpseat.At is not (Booking.JumpseatAt.NotDone or Booking.JumpseatAt.Refused)) _moving = at;
+        else if (jumpseat.At == JumpseatAt.Elsewhere) _moved = new(null, at);
+        else if (jumpseat.At is not (JumpseatAt.NotDone or JumpseatAt.Refused)) _moving = at;
     }
 
     /// <summary>The last jumpseat that is settled, and the press of one that is not. Neither is kept over a restart by the session.</summary>

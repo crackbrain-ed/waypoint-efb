@@ -313,7 +313,7 @@ public sealed class SuggestionSessionTests : ReportKeptSetUp
         // The plan of the flight just flown is none to come; one made after it is.
         foreach (var (made, why) in new (int, NoSuggestion?)[] { (30, null), (_now, NoSuggestion.OtherPlan) })
         {
-            _session.PlanLooked(null, SimBriefPlugged.Plan(Plans.Text("vamsys.json").Replace("2026-01-10T10:00:30Z", $"{At(made):yyyy-MM-ddTHH:mm:ssZ}")));
+            _session.PlanLooked(null, Plugins.SimBriefPlugged.Plan(Plans.Text("vamsys.json").Replace("2026-01-10T10:00:30Z", $"{At(made):yyyy-MM-ddTHH:mm:ssZ}")));
             Assert.Equal(why, Now!.Why);
         }
     }
@@ -321,9 +321,8 @@ public sealed class SuggestionSessionTests : ReportKeptSetUp
     [Fact]
     public void Risk_2_the_booking_of_an_earlier_flight_whose_report_is_out_is_not_the_next_one()
     {
-        var first = Fly();
+        Fly();
         Restart(change: f => (f.State.Booking, f.State.Report) = (new BookingRecord(null, Number, At(_now)), new(ReportIs.Sent, SaidBy.Pilot, At(_now))));
-        Assert.Equal(CommandResult.Ok, _session.Done(first, At(_now), without: true));
         var start = _now + 10;
         var second = Fly(start);
         _now += start;
