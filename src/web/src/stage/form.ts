@@ -423,7 +423,7 @@ function linesOf({ s, fly: f }: FormTold, lead: BeforeCase | null, listed: boole
 /** What an event or a controller means for the flight that is chosen, in today's words. */
 function eventLines({ s, fly: f }: FormTold): FormLine[] {
   if (!(f.airline ? f.row : f.to)) return [];
-  return passLines(f.from, f.to, f.airline ? f.row!.scheduledAt ?? live.now(s) : live.now(s), f.events, f.online, f.served).map((l, i) => ({
+  return passLines(f.from, f.to, f.airline ? f.departureAt : live.now(s), f.events, f.online, f.served).map((l, i) => ({
     key: `event-${i}`, ...(l.kind === 'atc' && { atc: true as const }), wire: 'pre.events', links: siteOf(l), text: plainly(l.kind === 'atc' ? l.words.replace(UNTIL_TOLD.network, () => calledFor('network')) : l.words),
   }));
 }

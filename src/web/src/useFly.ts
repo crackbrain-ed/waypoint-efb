@@ -144,8 +144,8 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const picked = kind === 'planned' && !plan ? offer?.aircraft.find((a) => a.registration === registration) : undefined;
   const otherAirline = picked && misfit(picked) ? `This livery is ${picked.airlineCode}’s. Your callsign is ${callsignOf}’s.` : null;
   const callsign = airline ? row?.callsign ?? '' : kind === 'free' ? '' : plan ? cleanCallsign(plan.callsign ?? '') : fields.callsign;
-  // The time the pilot chose for a flight of the airline. Without one it leaves as soon as possible, which moves on with the clock.
-  const time = airline ? draft.airline.departure : null, departureAt = time?.at ?? soonest(snapshot.now);
+  // The time the pilot chose for a flight of the airline. Without one, or once it is an hour gone, it leaves as soon as possible, which moves on with the clock.
+  const kept = airline ? draft.airline.departure : null, time = kept && Date.parse(snapshot.now) - Date.parse(kept.at) <= 3_600_000 ? kept : null, departureAt = time?.at ?? soonest(snapshot.now);
   const departure = airline ? clock(departureAt) : plan?.departs ? clock(plan.departs) : fields.departure;
   const hhmm = normaliseDeparture(departure);
   // Where From and To come from, in words: each value says it on the pass.
@@ -294,7 +294,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     }
   };
   const pickAirline = (f: FlightRow) => {
-    setAirline({ row: { to: f.to, callsign: f.callsign, departs: f.departs }, fleet: null, ...(time?.listed && !sameRow(f, draft.airline.row) && { departure: null }) });
+    setAirline({ row: { to: f.to, callsign: f.callsign, departs: f.departs }, fleet: null, ...(time?.listed && { departure: null }) });
     typedAway();
     setRefusal(null);
     // The aircraft stand on the form of an additional booking: not opened.
@@ -350,7 +350,8 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     ...reading.waits,
   };
   const served = servedAirports(lists.view?.flights ?? [], leaves, offer?.flown ?? [], offer?.plan ?? null);
-  const badgesOf = (f: FlightRow) => rowBadges(f.from ?? leaves, f.to, f.scheduledAt ?? snapshot.now, events, online, served);
+  // By the time each would be booked for: the airline's own that was chosen goes with its row.
+  const badgesOf = (f: FlightRow) => rowBadges(f.from ?? leaves, f.to, time?.listed && !sameRow(f, row) ? soonest(snapshot.now) : departureAt, events, online, served);
   const ownEvents = events?.airline.events ?? [];
   const netEvents = online ? networkFor(events, served, false) : [];
   const chips: [EventFilter, string][] = [
