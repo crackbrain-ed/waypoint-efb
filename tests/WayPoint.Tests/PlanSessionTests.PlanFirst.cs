@@ -64,8 +64,9 @@ public sealed class PlanSessionPlanFirstTests : PlanSessionSetUp
     public void Under_fifteen_minutes_it_connects_first_and_from_then_on_it_files_first(bool byChoice, int seconds)
     {
         Cruise();
-        GoOff(byChoice, seconds);
+        GoOff(byChoice, seconds - 20);
         List(null);
+        Second(20);
         if (!byChoice) Assert.Equal(seconds < Long ? "files" : "first", Away!.IfGone);
         Back();
         var first = seconds >= Long;
