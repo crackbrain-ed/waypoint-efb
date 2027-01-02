@@ -1451,7 +1451,7 @@
      {
       "wire": "more.sector.read",
       "label": "Real-world SIGMETs",
-      "text": "Not all were read. There may be more warnings. Read 10:00Z."
+      "text": "Not all were read. There may be more warnings."
      },
      {
       "wire": "more.sector.points",

@@ -234,11 +234,6 @@
     "title": "Runway",
     "rows": [
      {
-      "wire": "more.rwy.note",
-      "label": "ATIS",
-      "text": "None says which runway is in use"
-     },
-     {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
       "text": "9 kt from the right"
@@ -1188,11 +1183,6 @@
    "std.rwy": {
     "title": "Runway",
     "rows": [
-     {
-      "wire": "more.rwy.note",
-      "label": "ATIS",
-      "text": "None says which runway is in use"
-     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -2189,11 +2179,6 @@
     "title": "Runway",
     "rows": [
      {
-      "wire": "more.rwy.note",
-      "label": "ATIS",
-      "text": "None says which runway is in use"
-     },
-     {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
       "text": "10 kt from the right"
@@ -3148,11 +3133,6 @@
     "title": "Runway",
     "rows": [
      {
-      "wire": "more.rwy.note",
-      "label": "ATIS",
-      "text": "None says which runway is in use"
-     },
-     {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
       "text": "10 kt from the right"
@@ -4088,11 +4068,6 @@
    "std.rwy": {
     "title": "Runway",
     "rows": [
-     {
-      "wire": "more.rwy.note",
-      "label": "ATIS",
-      "text": "None says which runway is in use"
-     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -5038,11 +5013,6 @@
    "std.rwy": {
     "title": "Runway",
     "rows": [
-     {
-      "wire": "more.rwy.note",
-      "label": "ATIS",
-      "text": "None says which runway is in use"
-     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -14038,11 +14008,6 @@
     "title": "Runway",
     "rows": [
      {
-      "wire": "more.rwy.note",
-      "label": "ATIS",
-      "text": "None says which runway is in use"
-     },
-     {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
       "text": "10 kt from the right"
@@ -22304,11 +22269,6 @@
    "std.rwy": {
     "title": "Runway",
     "rows": [
-     {
-      "wire": "more.rwy.note",
-      "label": "ATIS",
-      "text": "None says which runway is in use"
-     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
