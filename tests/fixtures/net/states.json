@@ -829,7 +829,7 @@
     "WayPoint.Core.NetworkClient.ClientAt": { "Connected": "client.connected", "AlreadyConnected": "client.connected", "Disconnected": "client.disconnected", "SimNotReady": "client.refuses", "Failed": "client.refuses", "NoAnswer": "client.silent", "NoEvent": "client.silent", "NoFeed": "network.stale", "NotRecorded": "store.fails", "Counting": "passes", "Sent": "passes", "Stopped": "passes" },
     "WayPoint.Core.Plugins.Contracts.ClientAnswer": { "AlreadyConnected": "client.connectedOther", "SimNotReady": "client.refuses", "Failed": "client.refuses", "NotConnected": "client.disconnected", "NoAnswer": "client.silent", "Taken": "passes" },
     "WayPoint.Core.Plugins.Contracts.ClientState": { "None": "client.none", "Old": "client.old", "Disconnected": "client.disconnected", "Connected": "client.connected" },
-    "WayPoint.Core.NetworkClient.AwayStep": { "Back": "away.no", "Away": "away.off", "Taken": "client.taken", "ConnectedAs": "client.connectedOther", "Coordinate": "away.covered", "Observer": "client.observer", "CantTellAtc": "network.stale", "PlanUnread": "network.stale", "LeaveByHand": "client.none", "ConnectByHand": "client.none", "PlanWaits": "away.planGone", "PlanGone": "away.planGone", "PlanChanged": "away.planChanged", "FilingUnknown": "filing.pressed", "AskLeave": "passes", "Leaving": "passes", "Checking": "passes", "Connecting": "passes", "LookingForPlan": "passes", "PlanByHand": "passes", "Filing": "passes" },
+    "WayPoint.Core.NetworkClient.AwayStep": { "Back": "away.no", "Away": "away.off", "Taken": "client.taken", "ConnectedAs": "client.connectedOther", "Coordinate": "away.covered", "Observer": "client.observer", "CantTellAtc": "network.stale", "PlanUnread": "network.stale", "LeaveByHand": "client.none", "ConnectByHand": "client.none", "PlanWaits": "away.planGone", "PlanGone": "away.planGone", "PlanChanged": "away.planChanged", "FilingUnknown": "filing.pressed", "AskLeave": "passes", "Leaving": "passes", "Checking": "passes", "FilingFirst": "passes", "PlanNotFiled": "network.out", "Connecting": "passes", "LookingForPlan": "passes", "PlanByHand": "passes", "Filing": "passes" },
     "WayPoint.Core.NetworkClient.AwayCover": { "None": "away.off", "Station": "away.covered", "CantTell": "network.stale" },
     "WayPoint.Core.Starting.StartResult": { "AlreadyRunning": "progOther.running", "CantTell": "progOther.noStart", "Refused": "progOther.noStart", "NeedsAdmin": "progOther.admin", "NoFile": "progOther.missing", "Started": "passes" },
     "WayPoint.Core.Apps.AppStartResult": { "AlreadyRunning": "progOther.running", "StartedBySim": "progOther.withSim", "Changed": "progOther.fileChanged", "NeedsAdmin": "progOther.admin", "Missing": "progOther.missing", "Refused": "progOther.noStart", "CantTell": "progOther.noStart", "BadOptions": "progOther.noStart", "Started": "passes" },
@@ -1057,7 +1057,7 @@
     "tools[].state": ["running", "notRunning", "cantTell", "starting", "waiting", "wasRunning", "didntStart", "withSim", "planRead", "noPlan"],
     "values.*.reason": ["simOff", "notReported", "notRead", "empty", "notUsable", "noNames", "notDriven"],
     "flight.asks[].window": ["booked", "working", "stopped", "waiting", "limited"],
-    "flight.away.ifGone": ["files", "asks", "filed", "byHand"]
+    "flight.away.ifGone": ["first", "files", "asks", "filed", "byHand"]
   },
   "senders": {
     "FlightSession.View": { "sends": ["flight.atGate"], "besides": ["current", "waiting"] },

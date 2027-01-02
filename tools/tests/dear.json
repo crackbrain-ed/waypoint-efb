@@ -265,6 +265,7 @@
     "PlanGoneTests": "network",
     "PlanRaceTests": ["plan", "start"],
     "PlanSessionAwayTests": "network",
+    "PlanSessionPlanFirstTests": "network",
     "PlanSessionTests": ["network", "plan", "weather"],
     "PlanSessionUnaskedTests": "network",
     "Plugins.AddedPluginsTests": "plugins",

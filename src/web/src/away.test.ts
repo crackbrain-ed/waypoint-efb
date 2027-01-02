@@ -6,7 +6,7 @@ import { load, loadDebrief } from './testing/snapshots.ts';
 import { learn } from './tools.ts';
 import type { AwayView, Snapshot } from './state.ts';
 
-const steps = ['askLeave', 'leaving', 'leaveByHand', 'away', 'checking', 'taken', 'connectedAs', 'coordinate', 'observer', 'cantTellAtc', 'connecting', 'connectByHand',
+const steps = ['askLeave', 'leaving', 'leaveByHand', 'away', 'checking', 'taken', 'connectedAs', 'coordinate', 'observer', 'cantTellAtc', 'filingFirst', 'planNotFiled', 'connecting', 'connectByHand',
   'lookingForPlan', 'planUnread', 'planWaits', 'planChanged', 'planGone', 'planByHand', 'filing', 'filingUnknown', 'back'] as const;
 const here = { callsign: 'LOVV_CTR', frequency: '134.350' };
 

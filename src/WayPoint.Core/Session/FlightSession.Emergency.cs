@@ -47,7 +47,7 @@ public sealed partial class FlightSession
         (_overSince, _nearest) = (null, null);
         _client?.Drop();
         _handling?.StopCountdown(true);
-        (_away.PressedAt, _away.Stop, _away.Asking) = (null, null, false);
+        (_away.PressedAt, _away.Stop, _away.Asking, _away.First) = (null, null, false, null);
         if (_away.Send is not null) AwayByHand();
     }
 

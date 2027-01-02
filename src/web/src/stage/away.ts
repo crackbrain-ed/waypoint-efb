@@ -49,6 +49,7 @@ const anyway = press('away.connect', 'Connect anyway', 'headset');
 const carryOn = press('away.end', 'Go on without it', null, { again: true });
 const myself = press('dis.filingOpen', 'File it myself', 'external', { site: true });
 const fileAgain = press('away.file', 'File it again', 'refresh', { again: true });
+const connectFiled: Press = (c) => (c.away.filed ? connect(c) : filing(c) ?? anyway(c)), anywayToo: Press = (c) => (!c.away.filed && filing(c) ? anyway(c) : null);
 const mine: Press = (c) => (c.away.byHand ? myself(c) : null), carryOnMine: Press = (c) => (c.away.byHand ? carryOn(c) : null);
 /** What the core offers while it files: the pilot's own way, or its form. */
 const filing: Press = (c) => (!c.away.button ? null : c.away.button === 'File it myself' ? myself(c) : press('dis.filingOpen', c.away.button, 'external')(c));
@@ -101,7 +102,7 @@ function away(c: Case): Says {
 // ---- The small steps. The core's word alone moves them, and each name is true however the step was passed.
 
 type Name = 'leave' | 'gone' | 'look' | 'connect' | 'file' | 'plan';
-const LEAVE: Name[] = ['leave', 'gone'], BACK: Name[] = ['look', 'connect', 'plan'], FILES: Name[] = ['look', 'connect', 'file', 'plan'];
+const LEAVE: Name[] = ['leave', 'gone'], BACK: Name[] = ['look', 'connect', 'plan'], FIRST: Name[] = ['look', 'file', 'connect', 'plan'], FILES: Name[] = ['look', 'connect', 'file', 'plan'];
 const names: Record<Name, string> = { leave: 'Disconnect', gone: 'Off {network}', look: 'Look who is online', connect: 'Connect', file: 'File it again', plan: 'Check the flight plan' };
 
 /** Every step of the core. One that is not here has the core's own line. */
@@ -139,6 +140,10 @@ export const awayRows: Record<AwayStep, Row> = {
   cantTellAtc: {
     says: () => caution('unknown', "wayPoint doesn't know who is online here.", say("Look at {client}'s controller list before you connect.")), values: 'away',
     filled: connect, link: stop, at: ['look', 'unknown'],
+  },
+  filingFirst: { says: () => work(say('wayPoint files your flight plan again, then connects you to {network}.')), values: 'own', link: stop, at: ['file', 'work'] },
+  planNotFiled: {
+    says: ({ away: a }) => turn('hand', say('You are still off {network}.'), a.line ?? undefined), values: 'away', filled: connectFiled, quiet: anywayToo, link: stop, at: ['file', 'turn'],
   },
   connecting: { says: ({ away: a }) => work(`Connecting as ${a.callsign}.`), values: 'own', link: stop, at: ['connect', 'work'] },
   connectByHand: {
@@ -188,7 +193,7 @@ function rowOf(a: AwayView | null | undefined): Row | null {
 /** Every step up to where it stands is behind it. The plan is only checked once the core says that the pilot is back with it. */
 function stepsOf({ away: a }: Case, { at }: Row): SmallStep[] {
   if (!at) return [];
-  const [name, state] = at, list = LEAVE.includes(name) ? LEAVE : name === 'file' || a.filed ? FILES : BACK, here = list.indexOf(name);
+  const first = a.step === 'filingFirst' || a.step === 'planNotFiled', [name, state] = first && a.filed ? (['connect', 'turn'] as const) : at, list = LEAVE.includes(name) ? LEAVE : first ? FIRST : name === 'file' || a.filed ? FILES : BACK, here = list.indexOf(name);
   if (a.step === 'back' && !a.attached) return [];
   const asks = a.step === 'filing' && !!a.button;
   return list.map((n, i) => ({ name: say(names[n]), state: i < here ? 'done' : i > here ? 'toCome' : asks ? 'turn' : state }));

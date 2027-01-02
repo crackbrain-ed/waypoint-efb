@@ -130,8 +130,8 @@ export const activities = {
   },
   'act.back': {
     does: 'Come back', under: 'the aircraft', state: 'away', shares: true,
-    steps: [{ name: 'Callsign is free', at: ['checking'] }, { name: 'Connect', at: ['connecting'] }, { name: 'Flight plan found', at: ['lookingForPlan'] }, { name: 'File it again', at: ['filing'] }],
-    done: ['back'], yours: ['taken', 'coordinate', 'observer', 'connectByHand', 'planByHand', 'planWaits', 'planChanged'],
+    steps: [{ name: 'Callsign is free', at: ['checking'] }, { name: 'Connect', at: ['connecting'] }, { name: 'Flight plan found', at: ['lookingForPlan'] }, { name: 'File it again', at: ['filing', 'filingFirst'] }],
+    done: ['back'], yours: ['taken', 'coordinate', 'observer', 'connectByHand', 'planNotFiled', 'planByHand', 'planWaits', 'planChanged'],
     failed: ['connectedAs', 'cantTellAtc', 'planUnread', 'planGone', 'filingUnknown'], stopped: [], reads: ['live.awayStep', 'live.awayLine'], moves: { rings: 'the aircraft' },
   },
   'act.report': {
