@@ -18,11 +18,12 @@ test('the ways out stand in one order, under the words on a PC and under the but
   }
 });
 
-test('where its button stands below, it is the first under the words on a PC and on a phone, before the answers and the links', () => {
+test('where its button stands below, it is the first under the words on a PC and on a phone, before the answers, and the quiet one is there too', () => {
   for (const phone of [false, true]) {
     wide(phone);
-    const { place } = draw(h(StepNote, { ...note, below: true, answers: [press('Look there')] }, 'Not found.'));
-    assert.deepEqual(words(place, '.wl-button'), ['Find it', 'Look there', 'Look again', 'Go on without it', 'Stop']);
+    const { place } = draw(h(StepNote, { ...note, below: true, answers: [press('Look there')], quiet: press('Wait') }, 'Not found.'));
+    const answers = ['Find it', 'Look there'], outs = ['Look again', 'Go on without it', 'Stop'];
+    assert.deepEqual(words(place, '.wl-button'), phone ? [...answers, ...outs, 'Wait'] : [...answers, 'Wait', ...outs]);
     assert.equal(!!place.querySelector('.wl-step-note__presses'), phone);
   }
   wide(false);

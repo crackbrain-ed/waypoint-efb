@@ -183,20 +183,90 @@ public sealed class GuardTests
         Assert.Equal((50, 10, 3), (limits.SimLoop.TotalMilliseconds, limits.Elsewhere.TotalSeconds, limits.FailuresInARow));
     }
 
-    private static (Filled<IPlanSource> Part, ManualClock Clock, ConcurrentQueue<string> Log) Plans(Func<object?> does)
+    /// <summary>Calls that began: that one waits for its limit says nothing of it.</summary>
+    private int _began;
+
+    private (Filled<IPlanSource> Part, ManualClock Clock, ConcurrentQueue<string> Log) Plans(Func<object?> does, TimeProvider? over = null)
     {
-        var clock = new ManualClock();
-        var (registry, log) = Started([Whatever.Make(Manifested("one", PluginKind.Network), _ => does())], Patient, clock);
+        var clock = (over as NoThread)?.Inner ?? new ManualClock();
+        var (registry, log) = Started([Whatever.Make(Manifested("one", PluginKind.Network), _ =>
+        {
+            Interlocked.Increment(ref _began);
+            return does();
+        })], Patient, over ?? clock);
         return (registry.Filling<IPlanSource>().Single(), clock, log);
+    }
+
+    /// <summary>A PC that gives a call no thread: its beginning, the first to ask for the time, waits until <see cref="Free"/>.</summary>
+    private sealed class NoThread : TimeProvider
+    {
+        public readonly ManualClock Inner = new();
+        public readonly ManualResetEventSlim Free = new();
+        public override long TimestampFrequency => Inner.TimestampFrequency;
+        public override DateTimeOffset GetUtcNow() => Inner.GetUtcNow();
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) => Inner.CreateTimer(callback, state, dueTime, period);
+        public override long GetTimestamp()
+        {
+            Free.Wait();
+            return Inner.GetTimestamp();
+        }
     }
 
     private static Task<Answer<PlanFound>> Latest(Filled<IPlanSource> part, TimeSpan? within = null, CancellationToken ct = default) =>
         part.AskAsync((p, stop) => p.LatestAsync("example", stop), ct, within);
 
-    /// <summary>The wait is on the clock before it is moved.</summary>
-    private static async Task Waiting(ManualClock clock, int timers)
+    /// <summary>The wait is on the clock before it is moved, and so many calls began.</summary>
+    private async Task Waiting(ManualClock clock, int timers, int? began = null)
     {
-        while (clock.TimersCreated < timers) await Task.Delay(1);
+        for (var until = DateTime.UtcNow + Support.Hung; clock.TimersCreated < timers || Volatile.Read(ref _began) < (began ?? timers); await Task.Delay(1))
+            Assert.True(DateTime.UtcNow < until);
+    }
+
+    /// <summary>A stalled PC: no call finds a thread, more often than failures in a row are allowed.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_call_that_never_began_is_no_failure_and_is_not_made_later(bool cancelled)
+    {
+        NoThread pc = new();
+        var (part, clock, log) = Plans(() => Task.FromResult(Answer.CantTell<PlanFound>("There is no plan.")), pc);
+        var most = new PluginLimits().FailuresInARow + 1;
+        for (var i = 1; i <= most; i++)
+        {
+            using var mind = new CancellationTokenSource();
+            var asked = Latest(part, ct: mind.Token);
+            await Waiting(clock, i, 0);
+            if (cancelled)
+            {
+                mind.Cancel();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asked.WaitAsync(Support.Hung));
+            }
+            clock.Advance(TimeSpan.FromSeconds(10));
+            if (!cancelled) Assert.Equal("This PC was too busy to ask.", (await asked.WaitAsync(Support.Hung)).CantTell);
+            Assert.Equal((0L, 0L, false), Counted(part));
+        }
+        pc.Free.Set();
+        Assert.Equal("There is no plan.", (await Latest(part).WaitAsync(Support.Hung)).CantTell);
+        Assert.Equal(((1L, 0L, false), 1), (Counted(part), _began));
+        Assert.Empty(log);
+    }
+
+    [Fact]
+    public async Task A_call_that_began_late_has_its_whole_time_and_is_then_a_failure()
+    {
+        NoThread pc = new();
+        var (part, clock, _) = Plans(() => new TaskCompletionSource<Answer<PlanFound>>().Task, pc);
+        var asked = Latest(part);
+        await Waiting(clock, 1, 0);
+        clock.Advance(TimeSpan.FromSeconds(9));
+        pc.Free.Set();
+        await Waiting(clock, 1);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        await Waiting(clock, 2, 1);
+        Assert.False(asked.IsCompleted);
+        clock.Advance(TimeSpan.FromSeconds(9));
+        Assert.Equal("Example one didn't answer.", (await asked.WaitAsync(Support.Hung)).CantTell);
+        Assert.Equal((1L, 1L, false), Counted(part));
     }
 
     [Theory]
@@ -301,7 +371,7 @@ public sealed class GuardTests
         CancellationToken told = default;
         var never = new TaskCompletionSource<Answer<PlanFound>>();
         var clock = new ManualClock();
-        var (registry, log) = Started([new Cancelled(ct => { told = ct; return never.Task; })], Patient, clock);
+        var (registry, log) = Started([new Cancelled(ct => { told = ct; Interlocked.Increment(ref _began); return never.Task; })], Patient, clock);
         using var mind = new CancellationTokenSource();
         var asked = Latest(registry.Filling<IPlanSource>().Single(), ct: mind.Token);
         await Waiting(clock, 1);
@@ -313,6 +383,7 @@ public sealed class GuardTests
         Assert.Empty(log);
         // Until the time it had is over its running on is no failure; after that it is, and it is not asked again.
         var again = Latest(registry.Filling<IPlanSource>().Single());
+        await Waiting(clock, 2);
         clock.Advance(TimeSpan.FromSeconds(10));
         Assert.Equal("Example one didn't answer.", (await again).CantTell);
         Assert.Equal("Example one didn't answer.", (await Latest(registry.Filling<IPlanSource>().Single())).CantTell);

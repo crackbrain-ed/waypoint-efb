@@ -22,15 +22,16 @@ async function openBefore(...how: Parameters<typeof openPage>) {
 
 type Open = Awaited<ReturnType<typeof openBefore>>;
 const booked = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' }, registration: 'XX-AAA' };
-const side = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__side button');
+/** The presses under the words, and those at the side. */
+const side = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__said :is(.wl-score-parts, .wl-step-note__outs, .wl-step-note__presses) button, .wl-app-shell__side button');
 const labels = (b: Open) => side(b).map((e) => e.textContent!.trim());
 const text = (b: Open, at: string) => b.page.all(at).map((e) => e.textContent!.trim().replace(/\s+/g, ' ')).join(' | ');
-const words = (b: Open) => text(b, '.wl-app-shell__stage :is(.wl-greeting, .wl-sentence__words)');
+const words = (b: Open) => b.page.all('.wl-app-shell__stage :is(.wl-greeting, .wl-sentence__words)').map((e) => { const own = e.cloneNode(true) as Element; for (const x of own.querySelectorAll('.wl-score-parts, .wl-step-note__outs')) x.remove(); return own.textContent!.trim().replace(/\s+/g, ' '); }).join(' | ');
 const dispatch = (b: Open) => side(b).filter((e) => e.textContent!.trim() === 'Dispatch')[0];
 const press = async (b: Open, label: string) => { const at = b.page.all<HTMLButtonElement>('.wl-app-shell__stage button').find((e) => e.textContent!.trim() === label); assert.ok(at, `${label}: ${labels(b).join(', ')}`); b.page.click(at); await tick(); };
 const posts = (b: Open) => b.sent.filter((x) => !['/api/sessions/check', '/api/airline/read'].includes(x.url)).map((x) => [x.url, x.body]);
 /** Whether anything helps: a press at the side, one under the boxes, or the field for where to. */
-const waysOn = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-page-before__under button, .wl-where-to__field, .wl-page-before__ask button').filter((e) => !e.disabled).length;
+const waysOn = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__said button, .wl-app-shell__side button, .wl-page-before__under button, .wl-where-to__field, .wl-page-before__ask button').filter((e) => !e.disabled).length;
 const steps = (b: Open) => b.page.all('.wl-line__steps li').map((e) => e.textContent!.trim());
 
 const LISTS: ListsAt[] = ['none', 'reading', 'ready', 'signedOut', 'chooseAirline', 'robotCheck', 'unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'noticesFirst'];
@@ -277,7 +278,7 @@ test('nothing hides behind a case that holds: a booking behind a sign-in or a qu
   const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' };
   for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
     const b = await openBefore({ ...foundViews.planUnread(), lists: airlineLists({ at, open }) });
-    assert.deepEqual([b.said().includes('You have a booking, XEXA to XEXB.'), labels(b)], [true, ['Fly this booking']], at);
+    assert.deepEqual([b.said().includes('You have a booking, XEXA to XEXB.'), labels(b)], [true, ['Another flight', 'Fly this booking']], at);
     assert.ok(!dispatch(b), at);
     b.end();
   }
@@ -294,7 +295,7 @@ const kinds = (b: Open) => side(b).map((e) => [e.textContent!.trim(), /wl-button
 
 test('an unsent report: looking in its tracker is the filled button, Dispatch the quiet one that still works, and "It\'s sent" the quietest', async () => {
   const b = await openBefore(caseViews.unsent());
-  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]]);
+  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link'], ['Dispatch', 'quiet']]]);
   await press(b, 'Dispatch');
   assert.equal(b.starts().length, 1);
   b.end();
@@ -308,7 +309,7 @@ test('an unsent report: looking in its tracker is the filled button, Dispatch th
 
 test('several unsent reports: one line with their count and the newest, "It\'s sent" answers that one, and a double click no other', async () => {
   const view = caseViews.unsentSeveral(), b = await openBefore(view), now = (more: Partial<Snapshot>) => ({ ...view.snapshot, lists: { version: 'v1', at: 'ready' } as never, ...more });
-  assert.deepEqual([words(b), kinds(b)], ['Report 1 of 5 was not seen as sent: XAMPLE9, 9 Jun. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]]);
+  assert.deepEqual([words(b), kinds(b)], ['Report 1 of 5 was not seen as sent: XAMPLE9, 9 Jun. Look in Pegasus before you fly.', [['Open Pegasus', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link'], ['Dispatch', 'quiet']]]);
   const answers = () => b.sent.filter((x) => /report\/sent/.test(x.url)), clock = Date.now;
   try {
     let at = 1000;
@@ -337,20 +338,20 @@ test('after flying on, the reminder says whether Submit was pressed, and "Finish
   const pressed = 'wayPoint pressed Submit. Look in Pegasus whether it was sent.';
   for (const [unsentReportStands, says, without] of [['goes', pressed, false], ['maybe', pressed, true], ['notSent', 'It is not sent yet. Send it in Pegasus.', true]] as const) {
     const view = caseViews.unsent(), b = await openBefore({ ...view, snapshot: { ...view.snapshot, unsentReportStands } });
-    assert.deepEqual([words(b), labels(b)], [`The report for XAMPLE9 was not seen as sent. ${says}`, ['Open Pegasus', 'Dispatch', "It's sent", ...(without ? ['Finish without it'] : [])]]);
+    assert.deepEqual([words(b), labels(b)], [`The report for XAMPLE9 was not seen as sent. ${says}`, ['Open Pegasus', "It's sent", ...(without ? ['Finish without it'] : []), 'Dispatch']]);
     b.end();
   }
 });
 
 test('the report of a flight that ended elsewhere: the pilot sends it, and why', async () => {
   const b = await openBefore(caseViews.unsentElsewhere());
-  assert.deepEqual([words(b), labels(b)], ['The report for XAMPLE9 was not seen as sent. That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.', ['Open Pegasus', 'Dispatch', "It's sent", 'Finish without it']]);
+  assert.deepEqual([words(b), labels(b)], ['The report for XAMPLE9 was not seen as sent. That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.', ['Open Pegasus', "It's sent", 'Finish without it', 'Dispatch']]);
   b.end();
 });
 
 test('C3-R2: without a tracker that can be opened there is no button for it, and Dispatch stays the filled one', async () => {
   const b = await openBefore(caseViews.unsentOff());
-  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [['Dispatch', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link']]]);
+  assert.deepEqual([words(b), kinds(b)], ['The report for XAMPLE9 was not seen as sent. Look in Pegasus before you fly.', [["It's sent", 'link'], ['Finish without it', 'link'], ['Dispatch', 'filled']]]);
   assert.equal(b.page.all('[data-press="fly.openTracker"]').length, 0);
   b.end();
 });
@@ -372,7 +373,7 @@ test('an unsent report: one filled button at most, whatever stands beside it', a
   const wants: [string, BeforeView, string[][]][] = [
     ['nothing chosen', nothing(), [['Open Pegasus', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link']]],
     ['nothing chosen and an app off', switchedOff(nothing(), ['vpilot']), [['Open Pegasus', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link']]],
-    ['an app off', switchedOff(chosen(), ['vpilot']), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]],
+    ['an app off', switchedOff(chosen(), ['vpilot']), [['Open Pegasus', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link'], ['Dispatch', 'quiet']]],
   ];
   for (const [name, view, want] of wants) { const b = await openBefore(view); assert.deepEqual(kinds(b), want, name); b.end(); }
   // Without the reminder the app that is off has its words and its way.
@@ -409,7 +410,7 @@ test('a button that is named is in the view, in every case with an unsent report
   const v = caseViews.byHand();
   Object.assign(v.snapshot, { unsentReport: 'XAMPLE9', unsentReportFlight: 'example-9', unsentReportTracker: 'pegasus' });
   const b = await openBefore(v);
-  assert.deepEqual(kinds(b), [['Open Pegasus', 'filled'], ['Dispatch', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]);
+  assert.deepEqual(kinds(b), [['Open Pegasus', 'filled'], ["It's sent", 'link'], ['Finish without it', 'link'], ['Dispatch', 'quiet']]);
   await press(b, 'Dispatch');
   assert.deepEqual(b.starts(), [{ scenario: 'vamsysVatsim', from: '', to: '', asks: true }]);
   b.end();
@@ -421,7 +422,7 @@ test('the tracker that can not be opened is said, and the reminder keeps its pre
   await b.sent.find((x) => /pegasus\/open/.test(x.url))!.answer({ error: { message: "Pegasus's window is hidden: open it from its tray icon.", code: 'tool-hidden' } }, 409);
   await tick();
   assert.match(words(b), /^Pegasus's window is hidden: open it from its tray icon\./);
-  assert.deepEqual(labels(b), ['Open Pegasus', 'Dispatch', "It's sent", 'Finish without it']);
+  assert.deepEqual(labels(b), ['Open Pegasus', "It's sent", 'Finish without it', 'Dispatch']);
   b.end();
 });
 
@@ -606,7 +607,7 @@ test('a phone has every button of the wide page, the way to the tracker before D
   };
   for (const [name, view] of Object.entries({ ...caseViews, ...jumps }) as [string, () => BeforeView][]) assert.deepEqual((await shown(view(), true)).sort(), (await shown(view(), false)).sort(), name);
   for (const view of Object.values(jumps)) assert.ok((await shown(view(), true)).includes('Dispatch'));
-  assert.deepEqual((await shown(caseViews.unsentOwn(), true)).slice(0, 2), ['Open Pegasus', 'Dispatch']);
+  assert.deepEqual((await shown(caseViews.unsentOwn(), true)), ['Open Pegasus', "It's sent", 'Finish without it', 'Dispatch']);
   media.phone = true;
   const b = await openBefore(caseViews.unsentOwn()), button = dispatch(b);
   try { await press(b, 'Dispatch'); assert.ok(button.isConnected); } finally { b.end(); media.phone = false; }

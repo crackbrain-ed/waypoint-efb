@@ -424,6 +424,7 @@
     "src/pages/fly/keptDispatch.test.ts": ["page-fly", "answers"],
     "src/pages/fly/keptEvents.test.ts": "page-fly",
     "src/pages/fly/keptStart.test.ts": "page-fly",
+    "src/pages/fly/places.test.ts": "page-fly",
     "src/pages/fly/realFlight.test.ts": ["page-fly", "page-settings"],
     "src/pages/fly/stageScenes.test.ts": "page-fly",
     "src/pages/kept.test.ts": ["page-around", "page-debrief", "page-first", "page-flows", "page-fly", "page-logbook", "page-resume", "page-settings", "page-shared"],

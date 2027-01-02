@@ -53,6 +53,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -70,7 +71,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "emg.near",
@@ -385,6 +387,7 @@
    "work": false
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -402,7 +405,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "emg.near",
@@ -688,6 +692,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -719,6 +724,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -1055,6 +1061,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -1072,7 +1079,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "emg.near",
@@ -1369,6 +1377,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -1386,7 +1395,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "emg.near",
@@ -1710,6 +1720,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -1721,7 +1732,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "emg.near",
@@ -1925,6 +1937,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -1936,7 +1949,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "emg.near",
@@ -2099,6 +2113,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -2116,7 +2131,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "emg.near",

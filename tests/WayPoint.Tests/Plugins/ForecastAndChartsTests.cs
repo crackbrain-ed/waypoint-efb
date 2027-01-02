@@ -156,9 +156,11 @@ public sealed class ForecastAndChartsTests
     {
         var clock = new ManualClock();
         var done = new TaskCompletionSource<Answer<WeatherToCome>>();
-        var part = Started([Whatever.Make(Manifested("one", PluginKind.Network), _ => done.Task)], clock: clock).Registry.Filler<IForecast>()!;
+        using var began = new ManualResetEventSlim();
+        var part = Started([Whatever.Make(Manifested("one", PluginKind.Network), _ => { began.Set(); return done.Task; })], clock: clock).Registry.Filler<IForecast>()!;
         var usual = PluginOutside.Limit * IForecast.MostCalls + new PluginLimits().Elsewhere;
         var asked = part.AskAsync((p, ct) => p.ReadAsync([], Support.At(0), ct), default, outsideCalls: IForecast.MostCalls);
+        Assert.True(began.Wait(Support.Hung));
         clock.Advance(usual - TimeSpan.FromSeconds(1));
         Assert.False(asked.IsCompleted);
         clock.Advance(TimeSpan.FromSeconds(2));

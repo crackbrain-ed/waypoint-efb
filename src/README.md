@@ -192,7 +192,7 @@ The program opens its window at start. The tray icon "wayPoint" has **Open** (al
 
 `--bind` and `--port` can also be set in `appsettings.json` beside the program.
 
-Exit codes: 2 for a bad option or fixture, 3 when the port is in use.
+Exit codes: 2 for a bad option or fixture, 3 when the port is in use or Windows keeps it back. Another port is for a trial: the sim's tablet and toolbar know 9317 alone.
 
 ## The window
 
@@ -699,7 +699,7 @@ With `--speed 30` and no `--from`, the same happens after a whole flight: MSFS c
 
 Two lines of an airline flight in **Flows**, both on from the start. **Pegasus** presses Continue, Refresh, Next, Start Flight and Complete Flight in Pegasus's window in your name. **Flight report** can be switched while Pegasus is on, keeps its choice over an off and on, and presses Submit: that files your report, without a comment. In `settings.json` they are `handlePegasus` and `submitReport`. With the first off, Pegasus's window is never looked at.
 
-Each button is pressed at most once per flight, and the press is in the flight file before it is made: a restart, Resume or a switch turned off and on never presses it again. wayPoint never presses Cancel and never types. Before the flight moves it waits out any page it does not know and goes on from whichever page shows next, also when you pressed a button there yourself. On stand a page it does not know is waited for up to 60 s from On stand, then the step ends; a doubt during a countdown there, or on the summary, ends it at once. The ask you already have says in one sentence what you have to do, or that there is nothing to press; the reason is in `waypoint.log`, one line each time it changes ("Pegasus: page not known"). **Done** and **Not this time** on an ask end its step.
+Each button is pressed at most once per flight, and the press is in the flight file before it is made: a restart, Resume or a switch turned off and on never presses it again. wayPoint never presses Cancel and never types. Where only a minimised window keeps it from a press of its own, it asks Windows once for that press to bring the window back without giving it the keyboard, reads it anew and counts down in full. It does so only while the sim says that the aircraft stands on the ground and on no runway, or before the flight while MSFS is closed or in its menu. A window that stays hidden, or sits in the tray, is yours to open, and wayPoint goes on then; on the summary it waits up to 60 s for the page to show again. Before the flight moves it waits out any page it does not know and goes on from whichever page shows next, also when you pressed a button there yourself. On stand a page it does not know is waited for up to 60 s from On stand, then the step ends; a doubt during a countdown there, or on the summary, ends it at once. The ask you already have says in one sentence what you have to do, or that there is nothing to press; the reason is in `waypoint.log`, one line each time it changes ("Pegasus: page not known"). **Done** and **Not this time** on an ask end its step.
 
 | Step | When | What ends it |
 |---|---|---|
@@ -966,6 +966,7 @@ A network plugin may have `outside.http`, `page.window`, `secret` and actions on
 - Logs: `logs\waypoint.log` beside each database.
 - What was remembered of the aircraft: `aircraft.json` beside `pin.dat` (in `replay` for the fake source).
 - The window's place: `window.json` beside `settings.json`. Its browser profile: the folder `app-profile` there.
+- A value of `settings.json` that can't be read loses only itself, and the file as it was is kept as `settings.unreadable.json`. A switch for booking, filing, sending, connecting, starting or closing that can't be read is off.
 - The PIN: `pin.dat` beside `settings.json`. It is protected for your Windows account and holds a salted hash, never the PIN.
 - Your own wallpapers: the folder `wallpapers` in the data folder, two files per picture.
 - Your own aircraft profiles: the folder `profiles` in the data folder. **Reset settings** leaves the files and switches them off; **Erase everything** removes them. "Save a copy" holds them, but nothing behind a link there; a backup of the flights does not.

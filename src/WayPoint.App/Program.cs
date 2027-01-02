@@ -240,10 +240,10 @@ internal static class Program
                     Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
-            catch (IOException e)
+            catch (Exception e) when (StartFailure.OfPort(e, options.Port) is { } why)
             {
                 log.Write(e.Message);
-                return Fail(3, $"Port {options.Port} is in use. Start wayPoint with another --port.", log);
+                return Fail(3, why, log);
             }
             moments.Mark(StartMoment.ServerListening);
             if (services.Loopback is WayPoint.Core.Plugins.LocalLoopback loopback) loopback.OwnPorts = () => WebServer.BoundPorts(web, phoneListener);

@@ -44,6 +44,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [],
@@ -1305,12 +1306,7 @@
    "work": true
   },
   "note": {
-   "quiet": {
-    "press": "away.leave",
-    "label": "Step away",
-    "icon": "coffee",
-    "disabled": false
-   },
+   "below": true,
    "outs": {
     "on": [],
     "without": [],
@@ -1387,6 +1383,12 @@
    }
   ],
   "buttons": [],
+  "edge": {
+   "press": "away.leave",
+   "label": "Step away",
+   "icon": "coffee",
+   "disabled": false
+  },
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",
@@ -2416,12 +2418,7 @@
   },
   "sentence": null,
   "note": {
-   "quiet": {
-    "press": "away.leave",
-    "label": "Step away",
-    "icon": "coffee",
-    "disabled": false
-   },
+   "below": false,
    "outs": {
     "on": [],
     "without": [],
@@ -2498,6 +2495,12 @@
    }
   ],
   "buttons": [],
+  "edge": {
+   "press": "away.leave",
+   "label": "Step away",
+   "icon": "coffee",
+   "disabled": false
+  },
   "atc": {
    "wire": "atc.here",
    "label": "Example Control, likely",

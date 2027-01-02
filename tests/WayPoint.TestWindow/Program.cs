@@ -105,6 +105,11 @@ internal static class Program
             Application.Run(new Controls(args[1..]));
             return;
         }
+        if (mode == "planted")
+        {
+            Planted.Run(args[1..]);
+            return;
+        }
         if (mode == "views")
         {
             Views.Run(args[1..]);

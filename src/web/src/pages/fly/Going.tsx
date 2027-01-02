@@ -1,4 +1,4 @@
-// Whether the flight goes back or lands elsewhere: the answers beside the question, the same said unasked under "More", and the way back.
+// Whether the flight goes back or lands elsewhere: the answers under the question, the same said unasked under "More", and the way back.
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { airportNames, lookUpAirport } from '../../airports.ts';
 import { notFound } from '../../stage/form.ts';
@@ -55,11 +55,11 @@ function Where({ where, disabled, actions, onUnknown }: { where: NonNullable<Goi
   );
 }
 
-/** The sentence with its answers beside it. A press answers the question it was drawn with, whatever has come since. */
+/** The sentence with its answers under it. A press answers the question it was drawn with, whatever has come since. */
 export function Answered({ going, lost, phone, refused, actions, children }: { going: GoingQuestion; lost: boolean; phone: boolean; refused: boolean; actions: Actions; children: ReactNode }) {
   const running = useSyncExternalStore(actions.subscribe, actions.running).map((r) => r.id), sent = running.some((id) => id.startsWith('going.')), [unknown, setUnknown] = useState<StageSentence | null>(null);
   return (<>
-    <div className="wl-page-fly__ask" data-ask="going" data-many={!!going.where || refused || undefined}>
+    <div className="wl-page-fly__ask" data-ask="going">
       <div>{children}</div>
       <div className="wl-page-fly__answers" role="group" aria-label={going.words}>
         {going.where && <Where where={going.where} disabled={lost || sent} actions={actions} onUnknown={setUnknown} />}

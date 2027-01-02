@@ -26,8 +26,13 @@
   .wl-app-shell__values { order: -1; min-width: 0; }
   .wl-app-shell__ask { display: grid; grid-template-columns: minmax(calc(var(--wl-size-hit) * 7), 1fr) auto; align-items: center; gap: var(--wl-space-2) var(--wl-space-6); padding-top: var(--wl-space-2); }
   /* What stops a countdown stands right after its words. */
-  @media not (max-width: 900px) { .wl-app-shell__ask[data-one="true"] { grid-template-columns: auto minmax(min-content, 1fr); } }
+  @media not (max-width: 700px) { .wl-app-shell__ask[data-one="true"] { grid-template-columns: auto minmax(min-content, 1fr); } }
   .wl-app-shell__ask > :only-child { grid-column: 1 / -1; }
+  /* The ways under the words stay where they are when a countdown begins beside them. */
+  @media not (max-width: 700px) {
+    .wl-app-shell__ask[data-links] { grid-template-columns: minmax(0, auto) minmax(min-content, 1fr); align-items: start; }
+    .wl-app-shell__ask[data-links] > .wl-app-shell__presses { margin-top: calc(var(--wl-space-2) * -1); }
+  }
   /* The first row stands where the one sentence of a page does: nothing moves as a second comes under it. */
   .wl-app-shell__ask:first-child { padding-top: 0; }
   .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-4); }
@@ -76,6 +81,8 @@
     .wl-app-shell__boxes > :nth-child(5n + 1) { grid-column-start: auto; }
     .wl-app-shell__side--atc { flex-direction: row; justify-content: space-between; align-items: center; grid-column: 1 / -1; grid-row: auto; }
     .wl-app-shell__call { grid-auto-flow: column; align-items: baseline; }
+    /* The press beside the frequency stays under the finger when the row of answers comes. A phone has no room beside that row. */
+    @media not (max-width: 700px) { .wl-app-shell__stage[data-answers] .wl-app-shell__side--atc > :not(.wl-app-shell__call) { position: relative; top: calc((var(--wl-size-hit) + var(--wl-space-2)) * -1); } }
   }
   @media (max-width: 900px) {
     .wl-app-shell__call { grid-auto-flow: row; }
@@ -96,7 +103,10 @@
     .wl-app-shell__page[data-fixed] { padding: var(--wl-space-2) 0 0; }
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
     .wl-app-shell__stage[data-before] .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); }
+    /* A Stop that comes takes no height: it stands beside the words, which have its height already. */
+    .wl-app-shell__ask[data-steady][data-one="true"] { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
+    .wl-app-shell__ask[data-steady][data-one="true"] > .wl-app-shell__presses { grid-template-columns: auto; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
     .wl-app-shell__pair[data-one] { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
     .wl-app-shell__pair > :nth-child(3) { grid-column: 1 / -1; }
@@ -109,6 +119,8 @@
     .wl-app-shell__side:not(.wl-app-shell__side--atc) { margin-top: 0; }
     .wl-app-shell__stage[data-tight] :is(.wl-app-shell__top, .wl-app-shell__side), .wl-app-shell__stage[data-before] :is(.wl-app-shell__top, .wl-app-shell__now) { row-gap: var(--wl-space-2); }
     .wl-app-shell__foot { padding-top: 0; }
+    /* The line gives the answers under a question their row, so that the page does not scroll. */
+    .wl-app-shell__stage[data-answers] .wl-app-shell__line { min-height: calc(var(--wl-size-foot) - var(--wl-size-hit)); }
     /* On a phone the press of a note has a row of its own. */
     .wl-app-shell__notes { gap: var(--wl-space-2) var(--wl-space-8); padding-bottom: var(--wl-space-3); }
     .wl-app-shell__stage[data-tight] .wl-app-shell__foot { padding-bottom: var(--wl-size-stroke); }

@@ -261,9 +261,20 @@ public sealed class SetupService
     {
         if (_loaded) return true;
         if (_store.Load() is not { } read) return false;
-        (_held, _loaded) = (Fresh(WithNewTools(read.WithDefaults(Programs))), true);
+        (_held, _loaded) = (Fresh(LeftOff.Read(WithNewTools(read.WithDefaults(Programs)), Programs)), true);
+        // Before a restart finds no file and starts with everything on.
+        if (_store.Unsaved) _store.Save(_held.Settings);
         return true;
     }
+
+    /// <summary>Nothing is saved until the damaged file has been copied.</summary>
+    public bool Blocked => _store.Blocked;
+
+    /// <summary>What a press is told whose setting was not saved.</summary>
+    public string NotSaved => Blocked ? Words.DamagedNotCopied : Words.SetupNotSaved;
+
+    /// <summary>"Close" at the line about a damaged settings file. It switches nothing, and no setup view shows it.</summary>
+    internal Task<SetupResult> LeftOffSeenAsync() => Write(s => s with { LeftOff = null }, _ => true, unseen: true);
 
     /// <summary>Tries the settings file again if it could not be read yet.</summary>
     public void Reload()
@@ -395,7 +406,7 @@ public sealed class SetupService
             if (!TryLoad()) return SetupResult.Unavailable;
             refused = !allowed(_held.Version);
             if (refused) return SetupResult.SetupChanged;
-            var next = change(_held.Settings);
+            var next = LeftOff.Changed(_held.Settings, change(_held.Settings));
             if (!(save ?? _store.Save)(next)) return SetupResult.Unavailable;
             // One that is only no longer found has no tick in the new list, and was not taken away.
             var taken = Programs.All.Where(t => _held.Settings.Tools.GetValueOrDefault(t) && next.Tools.TryGetValue(t, out var on) && !on).ToList();

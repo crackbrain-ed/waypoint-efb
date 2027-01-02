@@ -410,6 +410,16 @@ export function flowOf(told: FlowTold): Flow {
   };
 }
 
+const DRIVES: Record<string, [step: StepId, row?: string]> = {
+  makePlan: ['plan'], book: ['book'], file: ['file'], connect: ['connect'], handle: ['report', 'flow-report-handle'], submit: ['report'], start: ['start'], close: ['start', 'flow-closing'], closeAdministrators: ['start', ADMINISTRATORS],
+};
+/** The switch that a damaged settings file has left off. Nothing where this flow does not have it: another one's is not pointed at. */
+export function switchAt(flow: Flow, id: string): { step?: StepId; app?: string; row?: string } {
+  const [step, row] = DRIVES[id] ?? [], at = flow.steps.find((one) => one.id === step);
+  if (!step) return lineAt(flow, id);
+  return !at || (row ? !at.rows.some((one) => one.key === row) : !!at.word || !!at.link) ? {} : { step, row };
+}
+
 /** Where a plugin's line is on this page: its step, and its row among the apps. */
 export function lineAt(flow: Flow, id: string): { step?: StepId; app?: string; row?: string } {
   const role = roleOf(id), step = (Object.keys(jobs) as (keyof typeof jobs)[]).find((one) => jobs[one] === role);

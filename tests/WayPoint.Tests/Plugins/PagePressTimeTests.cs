@@ -12,10 +12,11 @@ namespace WayPoint.Tests.Plugins;
 public sealed class PagePressTimeTests
 {
     /// <summary>A form whose page takes its time.</summary>
-    private sealed class SlowForm(Task page) : IOpenForm
+    private sealed class SlowForm(Task page, TaskCompletionSource began) : IOpenForm
     {
         public async Task<Answer<string>> PressAsync(CancellationToken ct)
         {
+            began.TrySetResult();
             await page.WaitAsync(ct);
             return Answer.Of("""{"done":true}""");
         }
@@ -23,20 +24,22 @@ public sealed class PagePressTimeTests
 
     private static readonly string[] Shown = ["callsign", "type", "departure", "destination", "alternate", "level", "offBlock", "route"];
 
-    private static (Task Call, IEnumerable<string> Log) Press(string which, Task page, ManualClock clock)
+    private readonly TaskCompletionSource _began = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private (Task Call, IEnumerable<string> Log) Press(string which, Task page, ManualClock clock)
     {
         if (which == "file")
         {
             var (registry, log) = TestPlugin.Started([new FilingPluginTests.Files("one")], clock: clock);
-            return (NetworkFiling.Of(registry, "one")!.FileAsync(() => true, Shown.ToDictionary(s => s, _ => "X"), new SlowForm(page), default), log);
+            return (NetworkFiling.Of(registry, "one")!.FileAsync(() => true, Shown.ToDictionary(s => s, _ => "X"), new SlowForm(page, _began), default), log);
         }
         if (which == "makePlan")
         {
             var (registry, log) = TestPlugin.Started([new PlanningPluginTests.Makes("one")], clock: clock);
             PlanField[] sent = [new("orig", "From", "XEXA", PlanningValue.From), new("dest", "To", "XEXB", PlanningValue.To)];
-            return (PlanMaking.Of(registry, "one")!.MakeAsync(() => true, sent, sent.ToDictionary(f => f.Name, f => f.Sent), new SlowForm(page), default), log);
+            return (PlanMaking.Of(registry, "one")!.MakeAsync(() => true, sent, sent.ToDictionary(f => f.Name, f => f.Sent), new SlowForm(page, _began), default), log);
         }
-        var airline = new PressingAirline { Does = (_, ct) => new PressingAirline().Press(new SlowForm(page), ct) };
+        var airline = new PressingAirline { Does = (_, ct) => new PressingAirline().Press(new SlowForm(page, _began), ct) };
         var source = airline.At(BookingSite.For(AirlineSite.Parse("airline.example")!), clock: clock)!;
         BookingLook look = new(true, 1, "/dispatch/1/2", false, false, false, [], 0, false, "XEXA", "XEXB", "X-EXMP", 0, null, "11:00", "time", ["UTC"], "Offline", true, true, 1, []);
         OnePress form = new(new object(), clock, () => true, () => true, () => Task.FromResult<PageAnswer?>(null));
@@ -72,6 +75,7 @@ public sealed class PagePressTimeTests
         var clock = new ManualClock();
         var (call, log) = Press(which, new TaskCompletionSource().Task, clock);
         for (var i = 0; i < 2000 && clock.TimersCreated == 0; i++) await Task.Delay(1);
+        await _began.Task.WaitAsync(Support.Hung);
         clock.Advance(TimeSpan.FromSeconds(10) + PluginOutside.Limit);
         await call.WaitAsync(Support.Hung);
         Assert.Contains("no answer in time", Assert.Single(log));

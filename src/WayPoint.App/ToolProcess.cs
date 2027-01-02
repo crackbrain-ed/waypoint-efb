@@ -14,6 +14,8 @@ internal static class ToolProcess
 {
     private const uint QueryLimited = 0x1000, Synchronize = 0x0010_0000, TokenQuery = 0x0008;
     private const uint Owner = 4;
+    /// <summary>Windows' web view keeps a visible, empty window of this class in the programs that use it.</summary>
+    private const string EmptyOfWindows = "Internet Explorer_Hidden";
     private const int TokenElevation = 20, TokenIntegrityLevel = 25;
     public const int ErrorInvalidParameter = 87;
 
@@ -50,23 +52,22 @@ internal static class ToolProcess
 
     public static bool Minimised(nint window) => IsIconic(window);
 
-    /// <summary>
-    /// The visible top-level windows of the process's own threads, minimised ones too, and whether it is asking
-    /// something: closing a disabled window, a window over a disabled one or a standard dialog would be an answer. A
-    /// thread that ended frees its id for another program's, so each window's own process is checked.
-    /// </summary>
-    public static (IReadOnlyList<nint> Windows, bool Asking) Windows(Process process, Func<nint, int> processOf)
+    // Windows: the visible ones, minimised too, without Windows' own empty one. Asking is judged over all: closing a disabled window, one over
+    // a disabled one or a standard dialog would be an answer. A thread's id can pass to another program, so each window's is checked.
+    public static (IReadOnlyList<nint> Windows, bool Asking, IReadOnlyList<nint> Visible) Windows(Process process, Func<nint, int> processOf)
     {
-        List<nint> found = [];
+        List<nint> found = [], visible = [];
         var asking = false;
         bool Take(nint window, nint _)
         {
             if (!IsWindowVisible(window) || processOf(window) != process.Id) return true;
-            found.Add(window);
+            visible.Add(window);
             var owner = GetWindow(window, Owner);
             var kind = new StringBuilder(64);
             _ = GetClassName(window, kind, kind.Capacity);
             asking |= !IsWindowEnabled(window) || (owner != 0 && !IsWindowEnabled(owner)) || kind.ToString() == "#32770";
+            // Only by its class: some programs take their close through a window without a size. close-helper.c holds the same rule.
+            if (!string.Equals(kind.ToString(), EmptyOfWindows, StringComparison.OrdinalIgnoreCase)) found.Add(window);
             return true;
         }
         try
@@ -75,7 +76,7 @@ internal static class ToolProcess
         }
         // The process ended while its threads were read: the wait sees it.
         catch (Exception e) when (e is InvalidOperationException or Win32Exception) { }
-        return (found, asking);
+        return (found, asking, visible);
     }
 
     /// <summary>Whether the process runs above wayPoint's own level, as an administrator's does; null when unreadable.</summary>

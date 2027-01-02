@@ -229,8 +229,7 @@ public sealed class WebViewPageHostTests : IDisposable
         await Js(window, "1");
         window.Front();
         await DesktopRig.Until(() => _ui.Run(() => window.Visible), "shown");
-        var form = _ui.Run(() => (Form)Control.FromHandle(window.Handle)!);
-        Assert.Equal((onTop, onTop), (_ui.Run(() => form.TopMost), DesktopRig.Topmost(_ui.Run(() => window.Handle))));
+        Assert.Equal(onTop, DesktopRig.Topmost(_ui.Run(() => window.Handle)));
     }
 
     [RuntimeTheory]
@@ -252,6 +251,11 @@ public sealed class WebViewPageHostTests : IDisposable
         await DesktopRig.Until(() => !_ui.Run(() => window.Visible), "hidden");
         window.Front();
         await DesktopRig.Until(() => _ui.Run(() => window.Visible && activated > 0), "brought to the front");
+        var handle = _ui.Run(() => window.Handle);
+        DesktopRig.Place(handle, !onTop);
+        Assert.Equal(!onTop, DesktopRig.Topmost(handle));
+        window.Front();
+        await DesktopRig.Until(() => DesktopRig.Topmost(handle) == onTop, $"on top: {onTop}");
     }
 
     [RuntimeTheory]

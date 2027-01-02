@@ -492,8 +492,9 @@ public static class WebServer
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit, hub);
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub, setup?.Programs ?? WayPoint.Core.Setup.ProgramList.SimOnly);
-        if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
-        if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
+        string NotSaved() => setup?.NotSaved ?? Words.SetupNotSaved;
+        if (parts.Backups is { } backups) BackupRoutes.Map(app, backups, NotSaved);
+        if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet, NotSaved);
         if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events, parts.Plugins);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
         if (parts.Plugins is not { } plugins) return;
@@ -641,7 +642,7 @@ public static class WebServer
     private sealed record LaterBody(string? Scenario);
     private sealed record LeaveBody(string? Id);
 
-    private static IResult AppRefusal(AppResult result) => result switch
+    private static IResult AppRefusal(AppResult result, SetupService? setup) => result switch
     {
         AppResult.UnknownApp => Failure(400, "unknown-app", "wayPoint doesn't know that app. Scan again."),
         AppResult.OwnRules => Failure(409, "own-rules", "wayPoint starts and closes this one by its own rules."),
@@ -656,7 +657,7 @@ public static class WebServer
         AppResult.NoDialog => Failure(503, "no-dialog", "wayPoint can't open the file window."),
         AppResult.SetupChanged => Failure(409, "setup-changed",
             "Your setup has changed since this page showed it. Nothing was saved: check it and try again."),
-        _ => Failure(503, "settings-unavailable", Words.SetupNotSaved),
+        _ => Failure(503, "settings-unavailable", setup?.NotSaved ?? Words.SetupNotSaved),
     };
 
     private static void AppRoutes(WebApplication app, AppsService apps, SessionWorker worker, SnapshotHub hub, SetupService? setup)
@@ -666,7 +667,7 @@ public static class WebServer
         PcOnlyRoute(app.MapPost("/api/apps/browse", async () =>
         {
             var (result, picked) = await apps.BrowseAsync();
-            return result == AppResult.Ok ? Results.Json(new { app = picked }, Snapshot.Json) : AppRefusal(result);
+            return result == AppResult.Ok ? Results.Json(new { app = picked }, Snapshot.Json) : AppRefusal(result, setup);
         }).WithMetadata(new OpensWindow()));
         PcOnlyRoute(app.MapPost("/api/apps/notices/{key}", async (string key, HttpRequest request) =>
             await Body<NoticeBody>(request) is { Start: { } start } ? Answer(await worker.AnswerAppAsync(key, start)) : BadRequest()));
@@ -681,7 +682,7 @@ public static class WebServer
         });
         PcOnlyRoute(app.MapPost("/api/apps/updates/skip", async (HttpRequest request) =>
             await Body<LeaveBody>(request) is not { Id: { } id } ? BadRequest()
-                : apps.Updates?.Skip(id) == true ? new SetupAnswer(setup, apps) : AppRefusal(AppResult.UnknownApp)));
+                : apps.Updates?.Skip(id) == true ? new SetupAnswer(setup, apps) : AppRefusal(AppResult.UnknownApp, setup)));
     }
 
     private static void SetupRoutes(WebApplication app, WebParts parts, SetupService setup)
@@ -698,20 +699,20 @@ public static class WebServer
             {
                 if (await Body<SwapBody>(request) is not { } body) return BadRequest();
                 var result = await apps.SwapWeatherAsync(body.To, body.Version);
-                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
+                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result, setup);
             }));
             PcOnlyRoute(app.MapPost("/api/setup/flows/move", async (HttpRequest request) =>
             {
                 if (await Body<MoveBody>(request) is not { Scenario: { } scenario, Id: { } id, Up: { } up } body) return BadRequest();
                 if (!setup.Programs.Scenarios.Has(scenario)) return Refusal(CommandResult.UnknownScenario);
                 var result = await apps.MoveAsync(scenario, id, up, body.Version);
-                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
+                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result, setup);
             }));
             PcOnlyRoute(app.MapPost("/api/setup/flows/suggested", async (HttpRequest request) =>
             {
                 if (await Body<ScanBody>(request) is not { } body) return BadRequest();
                 var result = await apps.SuggestedOrderAsync(body.Version);
-                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
+                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result, setup);
             }));
             PcOnlyRoute(app.MapPost("/api/setup/apps/app", async (HttpRequest request) =>
             {
@@ -720,13 +721,13 @@ public static class WebServer
                 var change = new AppChange(body.On, body.Moment, body.Close, body.Options);
                 if (body.Forget == true && change != new AppChange(null, null, null)) return BadRequest();
                 var result = body.Forget == true ? await apps.ForgetAsync(id, body.Version) : await apps.ChangeAsync(id, change, body.Version);
-                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
+                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result, setup);
             }));
             PcOnlyRoute(app.MapPost("/api/setup/apps/project", async (HttpRequest request) =>
             {
                 if (await Body<ProjectBody>(request) is not { Id: { } id, Project: { } project } body) return BadRequest();
                 var result = await apps.ProjectAsync(id, project, body.Version);
-                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
+                return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result, setup);
             }));
         }
         IResult Told(SetupResult result) => SetupAnswers.Told(setup, apps, result);
@@ -757,6 +758,7 @@ public static class WebServer
             if (saved == SetupResult.Ok) parts.Log?.Invoke(setup.Settings.CallMe is null ? "Setup: name cleared." : "Setup: name set.");
             return Told(saved);
         }), NameOnThePc);
+        PcOnlyRoute(app.MapPost("/api/setup/left-off/seen", async () => Told(await setup.LeftOffSeenAsync())), "The note about your settings file is closed on the PC.");
         app.MapPost("/api/setup/charts", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
                 ? Told(await setup.ChartsButtonAsync(on, body.Version)) : BadRequest());

@@ -1,7 +1,7 @@
 // The lines about wayPoint itself: what is said when, in which order, and which press goes with it.
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
-import { appsOut, asksWindows, refused, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
+import { leftOff, leftOffMany, appsOut, asksWindows, refused, crashed, changed, otherHasHand, closing, damaged, failed, leftOpen, newer, noBackup, notThrough, installing, ready, byHand, standing, start, working } from '../testing/standing.ts';
 import { debriefViews } from '../testing/debriefViews.ts';
 import { unsaved } from '../testing/missingViews.ts';
 import { wholeCatalogue } from '../testing/plugins.ts';
@@ -72,6 +72,22 @@ test('risk 2: on a phone and in the tablet an app, a backup and an update have n
   assert.deepEqual(presses({ ...failed, ...damaged }, { place: 'device' }), []);
   for (const line of told({ ...changed, ...noBackup }, { place: 'device' })) assert.match(lineText(line), /Answer on the PC\.$/);
   assert.deepEqual(told(newer, { place: 'device' }).map((l) => [l.id, l.actions]), [['update', []]]);
+});
+
+test('a damaged settings file: what is off is named by the core, on Fly and in Settings, and only the PC has the presses', () => {
+  const body = 'wayPoint switched these off: Book for me with your airline, Open wayPoint on my phone or tablet.';
+  for (const page of ['start', 'flight', 'settings'] as const) assert.deepEqual(told(leftOff, { page }).map((l) => [l.title, l.body]), [['Your settings file was damaged.', body]], page);
+  for (const page of ['flows', 'logbook', 'debrief', 'events'] as const) assert.deepEqual(ids(leftOff, { page }), [], page);
+  assert.deepEqual(presses(leftOff), [['set.leftOff.show', leftOff.leftOff![0]], ['set.leftOff.close', null]]);
+  for (const at of [{ place: 'device' }, { tablet: true }] as const) assert.deepEqual(told(leftOff, at).map((l) => [l.body, l.actions]), [[`${body} Change this on the PC.`, []]]);
+  assert.equal(told({ leftOff: [leftOff.leftOff![1]] })[0].body, 'wayPoint switched this off: Open wayPoint on my phone or tablet.');
+  // The first start that comes of it says so too, also where nothing was read of the file.
+  for (const some of [leftOff, { leftOff: [] }]) assert.deepEqual(told(some, { page: 'firstRun' }).map((l) => [l.title, l.body, l.actions]), [['Your settings file was damaged.', undefined, []]]);
+  assert.deepEqual(ids({ ...all, ...leftOff }), ['app', 'backup', 'closing', 'leftOff', 'update', 'crash']);
+  const [many] = told(leftOffMany);
+  assert.match(many.body!, / and 2 more\.$/);
+  assert.deepEqual(many.apps!.map((a) => a.label), leftOffMany.leftOff!.map((o) => o.name), 'the list has every one');
+  assert.deepEqual([ids({}), ids({ leftOff: [] }), ids(leftOff, { lost: true })], [[], [], ['lost']]);
 });
 
 test('another wayPoint has the hand: every page says so, and only the PC takes it over', () => {
@@ -277,6 +293,7 @@ function takes(s: Snapshot, { press, args = {}, href }: LinePress): boolean {
     case 'more.tonight': return !!s.flight?.atGate;
     case 'update.press': return a.press === 'later' ? u?.state === 'newer' : a.press === 'install' && (u?.state === 'ready' || (u?.state === 'newer' && !!u.inApp));
     case 'update.page': return u?.state === 'newer' && !!href;
+    case 'set.leftOff.show': case 'set.leftOff.close': return !!s.leftOff;
     case 'set.backup.again': return b?.state === 'failed';
     case 'set.backup.use': return b?.state === 'damaged' && a.at === b.at;
     case 'set.backup.leave': return ['failed', 'damaged', 'beside'].includes(b?.state ?? '');

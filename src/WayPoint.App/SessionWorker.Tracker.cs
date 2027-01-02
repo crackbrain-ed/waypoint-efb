@@ -120,6 +120,7 @@ public sealed partial class SessionWorker
             : (await Task.Run(() => plans.Watch.Running([id]), _stop.Token)).GetValueOrDefault(id);
         var look = running == false ? new(WindowReach.NotRunning) : await Look(parts, called, roles, flight);
 
+        TrackerStep? shows = null;
         var press = await Command((s, now) =>
         {
             // Asked to close meanwhile: a program on its way out reads as not running.
@@ -129,11 +130,18 @@ public sealed partial class SessionWorker
             var given = changed || !Acts ? null : s.TrackerTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
                 gone ? new(WindowReach.NotRunning) : look, logAtLook);
             LogWhy(s);
-            if (given is not { } next) return null;
+            if (given is not { } next)
+            {
+                shows = changed || !Acts ? null : s.TrackerShows();
+                return null;
+            }
             var cancel = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
             _pressing = new(next.FlightId, next.Step, flight, id, cancel);
             return ((Pressing Way, TrackerLook Seen, CancellationToken Token)?)(_pressing, next.Seen, cancel.Token);
         });
+        if (shows is { } needs)
+            await Show(parts, called, roles, needs, () => !_stop.IsCancellationRequested && ScreenSeen()
+                && SwitchedOn(plans, id, PluginActions.Of(needs).Action) && _trackerTaken == taken);
         if (press is not var (made, seen, token)) return;
 
         var name = made.Step.ToString().ToLowerInvariant();
@@ -193,6 +201,16 @@ public sealed partial class SessionWorker
         _trackerShape = (session.FlightId, shape);
         // The plugin's words are written only when they are of the core's list.
         if (LookWords.Are(look.Words)) _log?.Invoke($"{LookWords.Line(session.TrackerName)}{look.Words}");
+    }
+
+    /// <summary>What it came to is not taken over: the next look says whether the window can be read.</summary>
+    private async Task Show(HandlingParts parts, string called, FlightRoles? roles, TrackerStep step, Func<bool> may)
+    {
+        var done = "not done";
+        try { if (await parts.Window.ShowAsync(step, roles, may, _stop.Token).WaitAsync(_stop.Token)) done = "done"; }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
+        catch (Exception e) { done = e.GetType().Name; }
+        _log?.Invoke($"Bringing {called}'s window back for {step.ToString().ToLowerInvariant()}: {done}.");
     }
 
     private async Task<TrackerLook> Look(HandlingParts parts, string called, FlightRoles? roles, TrackedFlight? flight)

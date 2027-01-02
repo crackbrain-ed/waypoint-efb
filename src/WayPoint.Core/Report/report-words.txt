@@ -1,6 +1,5 @@
 ATC
 ATIS
-Accounts
 Aeronautical
 Airplanes
 Bearer
@@ -50,20 +49,17 @@ Operate
 Orchestrate
 PIN
 Panels
-Plugins
 Preparation
 Progman
 Radar
 Reconnect
 Registrations
 Reported
-Restart
 Restrictions
 Safety
 Saving
 Selection
 Simulator
-Sky
 Some
 Splash
 Store
@@ -85,6 +81,7 @@ ac
 accept
 access
 account
+accounts
 across
 active
 add
@@ -642,6 +639,7 @@ leave
 led
 left
 less
+let
 letters
 level
 levels
@@ -864,6 +862,7 @@ planning
 plans
 plausible
 plugin
+plugins
 pm
 pob
 point
@@ -952,6 +951,7 @@ reports
 required
 reset
 rest
+restart
 restarting
 restarts
 retry
@@ -1049,6 +1049,7 @@ site
 six
 skip
 skipped
+sky
 slew
 slow
 slower

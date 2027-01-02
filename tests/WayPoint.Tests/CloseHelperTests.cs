@@ -56,6 +56,14 @@ public sealed class CloseHelperTests : IDisposable
         return await parent.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20));
     }
 
+    /// <summary>The planted windows still there, by handle, once all that was posted to them is done.</summary>
+    private static async Task<Dictionary<nint, string>> Left(Process planted)
+    {
+        await planted.StandardInput.WriteLineAsync("left");
+        var line = (await planted.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20)))!;
+        return line.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => w.Split(':')).ToDictionary(w => nint.Parse(w[1]), w => w[0]);
+    }
+
     private static string List(ToClose self, params ToClose[] programs) => CloseHelperFile.Words(self, programs);
 
     [Fact]
@@ -69,18 +77,33 @@ public sealed class CloseHelperTests : IDisposable
         Assert.False(other.HasExited);
     }
 
+    /// <summary>A visible window without a size still gets the close: some programs take theirs through one.</summary>
+    [Fact]
+    public async Task Exactly_the_windows_wayPoint_lists_are_asked_by_the_helper_and_an_empty_or_hidden_one_is_not()
+    {
+        string[] seen = ["titled", "untitled", "minimised", "frameless", "tool", "owned", "alike", "flat", "thin"], unseen = ["hidden", "empty"];
+        var (process, named) = await Window("planted " + string.Join(' ', unseen.Concat(seen)));
+        var all = await Left(process);
+        Assert.Equal(seen.Order(), ToolProcess.Windows(process, ToolProcess.ProcessOf).Windows.Select(w => all[w]).Order());
+        Assert.Equal("0", await AskedByWayPoint(self => List(self, named)));
+        Assert.Equal(unseen.Order(), (await Left(process)).Values.Order());
+    }
+
     [Fact]
     public async Task A_program_whose_id_start_or_path_differs_or_that_asks_something_stays_open_and_the_rest_closes()
     {
         var (one, first) = await Window();
         var (two, second) = await Window();
         var (asking, third) = await Window("asking");
+        var (unseen, fourth) = await Window("planted titled question");
         var (last, right) = await Window();
         Assert.Equal("0", await AskedByWayPoint(self => List(self, first with { Id = second.Id }, first with { MadeAt = first.MadeAt + 1 },
-            second with { Path = second.Path + "x" }, second with { Path = second.Path[..^1] }, third, right)));
+            second with { Path = second.Path + "x" }, second with { Path = second.Path[..^1] }, third, fourth, right)));
         // Closed last, so the others had their turn before it.
         Assert.True(last.WaitForExit(20_000));
         Assert.False(one.HasExited || two.HasExited || asking.HasExited);
+        // A question counts also where its window is Windows' own empty one.
+        Assert.Equal(["question", "titled"], (await Left(unseen)).Values.Order());
     }
 
     [Fact]
