@@ -61,7 +61,8 @@ public sealed partial class SessionWorker
         else if (s.BackRead(id, seen, now)) ReadAfterBooking(id);
         _standing = null;
         // It was not read to pick a flight: no events follow it, and the next Dispatch reads for itself.
-        (_flightsRead, _listBefore) = (lists.Began, lists.ReadAt);
+        _flightsRead = lists.Began;
+        lists.Happened();
         if (!flies || !Acts) return;
         SeeAirline(s);
         if (s.LetGoForBooking(id, now) is { } scenario) Begin(s, scenario, now, () => s.StartFound(scenario, now));

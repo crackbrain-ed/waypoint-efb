@@ -10,8 +10,6 @@ namespace WayPoint.App;
 /// <summary>The look before a flight of the airline: the readings it needs, and the start that follows it.</summary>
 public sealed partial class SessionWorker
 {
-    /// <summary>The list held is from before a flight or the pilot's own visit to the airline, so it can't say that no booking is open.</summary>
-    private DateTimeOffset? _listBefore;
     /// <summary>"Open bookings" was pressed, and the look for when the pilot comes back is still to come.</summary>
     private bool _bookingsOpen;
 
@@ -64,14 +62,13 @@ public sealed partial class SessionWorker
         {
             EndBookingJob();
             // What the pilot did there wayPoint can't know.
-            _listBefore = _plans?.Lists?.ReadAt;
+            _plans?.Lists?.Happened();
         }
         _bookingsOpen = false;
         // The pilot's press on Dispatch is enough for this one reading, also without their switch for the airline.
         if (MayRead(s, out var site, forLook: true) == ListsResult.Ok && _plans!.Lists is { } lists)
         {
-            var old = lists.View.At != ListsAt.Ready || lists.ReadAt == _listBefore;
-            s.LookHeld(lists.Read(site, again || old, TakeAirlineWindow)?.At);
+            s.LookHeld(lists.Read(site, again || lists.View.At != ListsAt.Ready || ListOld, TakeAirlineWindow, within: AirlineListWindow.Kept)?.At);
         }
         SeeAirline(s);
     }
@@ -86,7 +83,7 @@ public sealed partial class SessionWorker
         }
         var view = lists.View;
         s.AirlineSeen(!(ReadsAirline || s.Looks) || AirlineOff is not null ? new(ListsAt.NotInUse, false, false, null, null, null) : new(view.At, lists.Busy, lists.Shown, view.ReadAt, view.Open, lists.Mark, lists.Held?.At)
-            { Old = _bookingJob is { FlightId: "" } || view.ReadAt == _listBefore, Whole = view is { Cut: false, From: not null } });
+            { Old = _bookingJob is { FlightId: "" } || ListOld, Aged = _visits || !lists.Trusted, Whole = view is { Cut: false, From: not null } });
     }
 
     /// <summary>After each work item: the look goes one step on.</summary>
@@ -223,7 +220,7 @@ public sealed partial class SessionWorker
     private void BackFromBookings(FlightSession s, DateTimeOffset now)
     {
         // What the pilot did there wayPoint can't know.
-        _listBefore = _plans?.Lists?.ReadAt;
+        _plans?.Lists?.Happened();
         if (_bookingsOpen && s.CanStart) LookBack(s, now);
     }
 }

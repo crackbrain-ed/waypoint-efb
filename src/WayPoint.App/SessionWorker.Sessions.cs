@@ -27,7 +27,10 @@ public sealed partial class SessionWorker
         sessions.Changed = () => _work.Writer.TryWrite((s, _) =>
         {
             var view = sessions.View();
-            if (SignInOf(PilotsAirline) is { } airline && view?.GetValueOrDefault(airline) == "signedIn") plans.Events?.SignedIn();
+            var airline = SignInOf(PilotsAirline) is { } at ? view?.GetValueOrDefault(at) : null;
+            if (airline == "signedIn") plans.Events?.SignedIn();
+            // One that reads saw it itself, and waits for the pilot there.
+            if (airline == "signedOut" && plans.Lists is { Busy: false }) Visit();
             s.SessionsSeen(view);
         });
         if (plans.Airframes is { } airframes) airframes.Changed = () => _work.Writer.TryWrite((s, _) =>
@@ -115,7 +118,11 @@ public sealed partial class SessionWorker
         }
         else
         {
-            if (airline) LeaveJumpseat();
+            if (airline)
+            {
+                LeaveJumpseat();
+                _visits = true;
+            }
             sessions.SignIn(site);
             s.SessionsSeen(sessions.View());
         }

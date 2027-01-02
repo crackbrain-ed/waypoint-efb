@@ -47,6 +47,8 @@ public sealed partial class FlightSession
     /// <summary>Finished before this run, or its end was read by an older version alone: nothing is pressed for its report before "Send it".</summary>
     private bool EndedBefore => ReportOnly || EndGoesOn || (_stoodBefore is { } id && id == _flight?.Id);
 
+    public bool ReportOpen => OpenReport() is not null;
+
     /// <summary>The report of the finished flight on screen while it is not seen as sent; null otherwise.</summary>
     private (string FlightId, string Callsign)? OpenReport()
     {

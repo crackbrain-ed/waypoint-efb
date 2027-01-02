@@ -340,7 +340,8 @@ public sealed partial class FlightSession
         var stands = LookStands(now);
         var reading = _beforeStart is not null && (stands == LookAt.Reading || AirlineReads(now));
         var rows = reading ? [] : Rows(now) ?? [];
-        var none = _airlineSeen is { At: ListsAt.Ready, Open: null } && _beforeStart?.Held is null ? _airlineSeen.ReadAt : null;
+        // A look reads for itself when it begins.
+        var none = _airlineSeen is { At: ListsAt.Ready, Open: null } && (_beforeStart is { } its ? its.Held is null : !_airlineSeen.Aged) ? _airlineSeen.ReadAt : null;
         if (_beforeStart is not { } look) return rows.Count == 0 && none is null ? null : new([], rows) { NoBooking = none };
         return new(PlacesOf(look, now), rows)
         {
