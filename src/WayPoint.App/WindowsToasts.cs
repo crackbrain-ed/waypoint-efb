@@ -353,7 +353,7 @@ internal sealed class LoggedToasts(Action<string> log) : IToastSender
 {
     public bool Show(Toast toast)
     {
-        log(toast.Kind == ToastKind.AtcMessage ? "Notification of an ATC message." : $"Notification ({toast.Kind}): {toast.Title} | {toast.Body} | {string.Join(", ", toast.Buttons.Select(b => b.Label))}");
+        log(toast.Kind == ToastKind.AtcMessage ? "Notification of an ATC message." : toast.Kind == ToastKind.PilotMessage ? "Notification of another pilot's message." : $"Notification ({toast.Kind}): {toast.Title} | {toast.Body} | {string.Join(", ", toast.Buttons.Select(b => b.Label))}");
         return true;
     }
     public void Hide(string tag) => log($"Notification taken away: {tag}");

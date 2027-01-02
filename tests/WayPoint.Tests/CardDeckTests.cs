@@ -92,7 +92,7 @@ public sealed class CardDeckTests
     {
         var stays = new Dictionary<ToastKind, int?>
         {
-            [ToastKind.AtcMessage] = 30, [ToastKind.OffNetwork] = 60, [ToastKind.WrongAltimeter] = null, [ToastKind.AtcAhead] = 15, [ToastKind.AtcOnline] = 10,
+            [ToastKind.AtcMessage] = 30, [ToastKind.PilotMessage] = 30, [ToastKind.OffNetwork] = 60, [ToastKind.WrongAltimeter] = null, [ToastKind.AtcAhead] = 15, [ToastKind.AtcOnline] = 10,
             [ToastKind.Countdown] = null, [ToastKind.NeedsYou] = 20, [ToastKind.Away] = 30, [ToastKind.FlightDone] = 20,
             [ToastKind.Landing] = 20, [ToastKind.TopOfDescent] = 15, [ToastKind.ArrivalChanged] = 20, [ToastKind.StandReady] = 15, [ToastKind.Test] = 10,
         };

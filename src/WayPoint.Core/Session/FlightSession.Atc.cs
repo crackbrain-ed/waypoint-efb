@@ -18,6 +18,7 @@ namespace WayPoint.Core.Session;
 public sealed partial class FlightSession
 {
     private readonly AtcMessages _messages = new();
+    private readonly PilotMessages _pilots = new();
     private OffNetwork _off = new();
     private string? _offAlert;
 
@@ -38,6 +39,7 @@ public sealed partial class FlightSession
         Alerts.Clear();
         ForgetAltimeter();
         _messages.Clear();
+        _pilots.Clear();
         (_off, _offAlert, _lastOnline, _lastType, _logon) = (new(), null, null, null, new());
         (_atc, _atcWatch, _atcLookedAt, _descentWatch) = (null, null, null, null);
         (_arrivalWatch, _atisStations, _standWatch) = (null, [], null);
@@ -107,6 +109,12 @@ public sealed partial class FlightSession
     /// <summary>False when there is no flight on the network to show it on, or no controller sent it. A SELCAL has no kind of sender.</summary>
     public bool MessageArrived(AtcSaid said, DateTimeOffset now)
     {
+        if (said.Kind == MessageKind.Pilot)
+        {
+            if (FlownOnNetwork is null || !TellsPilots || !_pilots.Add(said, now)) return false;
+            TellPilots(now);
+            return true;
+        }
         if (FlownOnNetwork is null || (said.Kind != MessageKind.Selcal && !OnNetwork.Calls(said.From))) return false;
         var message = _messages.Add(said, now);
         var (title, body) = AtcMessages.Told(message);
@@ -115,12 +123,34 @@ public sealed partial class FlightSession
         return true;
     }
 
+    /// <summary>A PIN is set and no screen is unlocked.</summary>
+    public Func<bool> Locked { get; set; } = () => false;
+
+    private bool TellsPilots => (Settings.Notifications ?? new()).PilotMessages;
+
+    /// <summary>In a critical phase and an emergency none is raised: it stays among those that wait, and is told after it.</summary>
+    private void TellPilots(DateTimeOffset now)
+    {
+        if (!TellsPilots)
+        {
+            _pilots.Clear();
+            Alerts.DropAll(ToastKind.PilotMessage);
+            return;
+        }
+        var locked = Locked();
+        foreach (var id in _pilots.Prune(now, locked)) Alerts.Drop(id);
+        if (RaisesNothing(now) || _pilots.Next(now, locked) is not { } next) return;
+        if (next.Before is { } before) Alerts.Drop(before);
+        Alerts.Raise(new(next.Id, ToastKind.PilotMessage, next.Title, next.Body, next.At));
+    }
+
     /// <summary>"Clear", on every device.</summary>
     public CommandResult ClearMessages(string id)
     {
         if (_flight?.Id != id) return CommandResult.NoFlight;
         _messages.Clear();
         Alerts.DropAll(ToastKind.AtcMessage);
+        Alerts.DropAll(ToastKind.PilotMessage);
         return CommandResult.Ok;
     }
 
@@ -135,6 +165,7 @@ public sealed partial class FlightSession
     private void FollowAtc(ClientState link, DateTimeOffset now)
     {
         PruneMessages(now);
+        TellPilots(now);
         if (FlownOnNetwork is not { } flight) (_off, _logon) = (new(), new());
         else
         {

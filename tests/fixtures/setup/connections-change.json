@@ -119,6 +119,7 @@
     "topOfDescent": true,
     "arrivalChanged": true,
     "standReady": true,
+    "pilotMessages": true,
     "where": "automatic"
   },
   "flows": {
