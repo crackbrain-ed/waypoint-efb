@@ -66,9 +66,16 @@ public sealed partial class FlightSession
         var handling = Handled();
         var maybe = _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly)
             || (value?.Is == ReportIs.MayBeSent && handling?.Sends != true);
-        return new(MaySendReport(now), maybe, EndedBefore,
-            _rowsUnread || Plan is not { } plan ? null : handling?.ReportHeld(Facts(plan, now, false, null, null, null), maybe));
+        var facts = Plan is { } plan ? Facts(plan, now, false, null, null, null) : null;
+        var (stands, waitsFor) = ReportGoes(now);
+        return new(MaySendReport(now), maybe, EndedBefore, _rowsUnread || facts is null ? null : handling?.ReportHeld(facts, maybe), stands, waitsFor);
     }
+
+    private (string? Stands, string? For) ReportGoes(DateTimeOffset now) =>
+        Handled() is { } handling && Plan is { } plan ? handling.ReportGoes(Facts(plan, now, false, null, null, null)) : (null, null);
+
+    /// <summary>It may be going out at this moment: nobody can say then that there is none.</summary>
+    private bool ReportGoesNow(string id, DateTimeOffset now) => HoldsFlight(id) && OpenReport() is not null && ReportGoes(now).Stands == "works";
 
     private bool MaySendReport(DateTimeOffset now) =>
         Handled() is { } handling && Plan is { } plan && handling.MaySend(Facts(plan, now, false, null, null, null));
@@ -146,6 +153,11 @@ public sealed partial class FlightSession
                 ForgetFlown();
                 if (_ended is { } ended && ended.FlightId == id) _ended = ended with { Report = flight.State.Report };
             }
+            if (_unsent.FindIndex(r => r.FlightId == id) is >= 0 and var at)
+            {
+                _unsent[at] = _unsent[at] with { SubmitAt = null, Stopped = true };
+                KeepReport();
+            }
         }
         // The report stays in doubt, which asks for more than is needed and hides nothing.
         catch (StoreException) { }
@@ -195,14 +207,19 @@ public sealed partial class FlightSession
     {
         if (OpenReport() is not { } open) return;
         if (!_rowsUnread && ReportViewOf(now) is { MayBeSent: true } && Say(_flight!, ReportIs.MayBeSent, SaidBy.WayPoint, now, tried: false)) _recorder.Flush(now, stamp: false);
-        Leave(open.FlightId, open.Callsign, false);
+        Leave(open.FlightId, open.Callsign, false, stopped: ReportGoes(now).Stands is not null && _flight!.State.Report is not { Is: ReportIs.MayBeSent });
     }
 
-    private void Leave(string id, string callsign, bool elsewhere)
+    private void Leave(string id, string callsign, bool elsewhere, bool stopped = false)
     {
         _unsent.RemoveAll(r => r.FlightId == id);
-        _unsent.Insert(0, new(id, callsign, true, elsewhere, _flight?.EndedAt) { Tracker = ReportTracker });
+        _unsent.Insert(0, new(id, callsign, true, elsewhere, _flight?.EndedAt) { Tracker = ReportTracker, SubmitAt = SubmitAt, Stopped = stopped });
     }
+
+    private DateTimeOffset? SubmitAt => _flight?.State.Report is { Is: ReportIs.MayBeSent, By: SaidBy.WayPoint, MayBeOut: true } report ? report.At : null;
+
+    /// <summary>Nobody watches it any more: until the longest time of a press is over nobody can say that there is no report.</summary>
+    private static bool MayGoOut(ReportKept reminder, DateTimeOffset now) => reminder.SubmitAt is { } at && Within(now - at, TrackerRules.TrackingWait);
 
     private string ReportTracker => On.Tracker ?? _takenForReport?.Tracker ?? "";
 
@@ -223,7 +240,7 @@ public sealed partial class FlightSession
         var open = letGo ? null : OpenReport();
         // A flight of an older flight file ends once more: its question takes the reminder's place.
         if (open is not null) _unsent.RemoveAll(r => r.FlightId == open.Value.FlightId);
-        _reports.Save(open is { } its ? [new(its.FlightId, its.Callsign, false, At: _flight!.EndedAt) { Tracker = ReportTracker }, .. _unsent] : _unsent);
+        _reports.Save(open is { } its ? [new(its.FlightId, its.Callsign, false, At: _flight!.EndedAt) { Tracker = ReportTracker, SubmitAt = SubmitAt }, .. _unsent] : _unsent);
     }
 
     /// <summary>What was kept is older than what this run left.</summary>

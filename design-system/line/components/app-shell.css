@@ -25,6 +25,11 @@
   /* Read out after the sentence, seen before it. */
   .wl-app-shell__values { order: -1; min-width: 0; }
   .wl-app-shell__ask { display: grid; grid-template-columns: minmax(calc(var(--wl-size-hit) * 7), 1fr) auto; align-items: center; gap: var(--wl-space-2) var(--wl-space-6); padding-top: var(--wl-space-2); }
+  /* What stops a countdown stands right after its words. */
+  @media not (max-width: 900px) { .wl-app-shell__ask[data-one="true"] { grid-template-columns: auto minmax(min-content, 1fr); } }
+  .wl-app-shell__ask > :only-child { grid-column: 1 / -1; }
+  /* The first row stands where the one sentence of a page does: nothing moves as a second comes under it. */
+  .wl-app-shell__ask:first-child { padding-top: 0; }
   .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-4); }
   .wl-app-shell__presses { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-2) var(--wl-space-3); }
   .wl-app-shell__pair, .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
@@ -66,16 +71,15 @@
   /* The frequency ends at the edge, however long the name over it is. */
   @media not (max-width: 1160px) { .wl-app-shell__call { justify-items: end; } }
   @media (max-width: 1160px) {
+    .wl-app-shell__ask[data-many="true"] { grid-template-columns: minmax(0, 1fr); }
     .wl-app-shell__boxes { grid-template-columns: repeat(4, minmax(calc(var(--wl-size-hit) * 2), max-content)); }
     .wl-app-shell__boxes > :nth-child(5n + 1) { grid-column-start: auto; }
     .wl-app-shell__side--atc { flex-direction: row; justify-content: space-between; align-items: center; grid-column: 1 / -1; grid-row: auto; }
     .wl-app-shell__call { grid-auto-flow: column; align-items: baseline; }
-    .wl-app-shell__ask[data-many="true"] { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 900px) {
     .wl-app-shell__call { grid-auto-flow: row; }
     .wl-app-shell__ask { grid-template-columns: minmax(0, 1fr); }
-    .wl-app-shell__ask[data-ask="unread"] { grid-template-columns: minmax(0, 1fr) auto; margin-top: var(--wl-space-3); }
     .wl-app-shell__between { position: relative; left: 0; bottom: 0; justify-self: center; margin-bottom: var(--wl-space-6); transform: none; }
     .wl-app-shell__stage[data-before] .wl-app-shell__top { column-gap: var(--wl-space-1); }
     /* A long word has no room beside the route. */
@@ -91,12 +95,11 @@
     .wl-app-shell__page { padding: var(--wl-space-4) var(--wl-space-page); }
     .wl-app-shell__page[data-fixed] { padding: var(--wl-space-2) 0 0; }
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
-    .wl-app-shell__ask[data-ask], .wl-app-shell__stage[data-before] .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); }
+    .wl-app-shell__stage[data-before] .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); }
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
     .wl-app-shell__pair[data-one] { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
     .wl-app-shell__pair > :nth-child(3) { grid-column: 1 / -1; }
-    .wl-app-shell__presses[data-links] { grid-template-columns: auto auto; justify-content: start; gap: var(--wl-space-3); }
     .wl-app-shell__side { flex-direction: column; align-items: stretch; grid-column: auto; grid-row: auto; }
     /* The press beside the frequency. */
     .wl-app-shell__side--fly { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }

@@ -520,6 +520,7 @@ public sealed class TrackerPressTests
         }
         Assert.Equal("409 report-open: The Pegasus report was not seen as sent. Nothing was changed.", await Said(CommandResult.ReportOpen, "Pegasus"));
         Assert.Equal("409 report-yours: wayPoint can't press it now. Send it in Pegasus.", await Said(CommandResult.ReportYours, "Pegasus"));
+        Assert.Equal("409 report-goes: wayPoint is sending the report in Pegasus. Nothing was changed. Try again in a moment.", await Said(CommandResult.ReportGoes, "Pegasus"));
         Assert.Equal("409 pegasus-over: That wait is over. Look in Pegasus.", await Said(CommandResult.TrackerOver, "Pegasus"));
         Assert.Equal("409 tool-not-found: wayPoint can't find Pegasus on this PC. Start it yourself.", await Said(CommandResult.ToolNotFound, "Pegasus"));
         Assert.Equal("409 tool-not-started: Pegasus didn't start. Start it yourself.", await Said(CommandResult.ToolNotStarted, "Pegasus"));

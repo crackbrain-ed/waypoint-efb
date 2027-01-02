@@ -284,7 +284,7 @@ public sealed partial class SessionWorker
     /// <summary>"It's sent", on Fly or where the finished flight asks.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> ReportSentAsync(string id) => Command((s, now) => s.ReportSent(id, now));
 
-    /// <summary>"Leave it to me", for the countdown the page showed.</summary>
+    /// <summary>"Stop", for the countdown the page showed.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> LeaveTrackerAsync(string id, int round) =>
         Command((s, _) => s.LeaveTracker(id, round));
 }

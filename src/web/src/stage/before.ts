@@ -34,6 +34,8 @@ function stateOf(s: Snapshot, id: StopId, state: ReturnType<typeof stepsOf>[numb
   if (step?.stop === id && step.look !== 'next') return step.look === 'work' ? 'working' : step.look === 'stopped' ? 'turn' : step.look;
   // Something else is asked first: what didn't start is seen all the same.
   if (id === 'start' && startFailed(s)) return 'failed';
+  // Connecting waits for the answer about the plan: one thing at a time is asked.
+  if (id === 'connect' && step?.key === 'planGone' && state !== 'done') return live.asks(s)?.some((a) => a.id === 'connect' && a.state === 'skipped') ? 'skipped' : 'ahead';
   return ({ done: 'done', off: 'skipped', working: 'working', needs: 'turn', waiting: 'ahead' } as const)[state];
 }
 /** wayPoint saw its result and did not make it. Of the apps each has its own word. */
@@ -136,7 +138,7 @@ export function beforeOf(s: Snapshot, page: Page, step: StageStep | null = stepO
   });
   const stops = Object.fromEntries(nodes.map((n): [string, StageList] => {
     const id = n.id as StopId, ends = [step, ...(step?.also ?? [])].find((x) => x?.stop === id && x.sentence?.ends)?.sentence?.second, stopped = step?.stop === id && step.look === 'stopped';
-    return [id, { title: n.label, rows: [row('dis.state', 'State', [step?.stop === id && step.stand ? step.stand : stopped ? 'stopped' : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...some('dis.state', ENDS, ends), ...over(s, id), ...factsOf(s, id, page.lost, step)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true, ...(ofpOf(s) && { ofp: ofpOf(s)! }) }) }];
+    return [id, { title: n.label, rows: [row('dis.state', 'State', [step?.stop === id && step.stand ? step.stand : stopped ? 'stopped' : id === 'connect' && n.yours && n.state === 'ahead' ? null : stands[n.state], n.yours && 'plugin off'].filter(Boolean).join(', ')), ...some('dis.state', ENDS, ends), ...over(s, id), ...factsOf(s, id, page.lost, step)], ...(id === 'plan' && live.plan(s) && { presses: again(s, page), charts: true, ...(ofpOf(s) && { ofp: ofpOf(s)! }) }) }];
   }));
   return { nodes, start: stopAt[first.stop] - AHEAD[first.stop], stops };
 }

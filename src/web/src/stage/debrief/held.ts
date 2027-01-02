@@ -1,5 +1,5 @@
 // The rows of the debrief around a countdown. When one ends, its row keeps its height for a moment and the place of its press stays empty: a
-// press that comes too late then finds nothing under it, neither "Done" nor the press of the next countdown, which comes there when the moment is over.
+// press that comes too late then finds nothing under it, neither the next flight nor the press of the next countdown, which comes there when the moment is over.
 import type { DebriefQuestion } from './debrief.ts';
 
 /** How long the place of a press stays empty, in ms. */
@@ -11,6 +11,8 @@ export interface Slot { key: string; q: DebriefQuestion | null; gone: { q: Debri
 const STOPS = ['deb.leave', 'dis.stop'];
 /** The countdown of a row, by its press and its round. */
 const countOf = (q: DebriefQuestion | null): string | null => { const stop = q?.presses.find((p) => STOPS.includes(p.press)); return stop ? `${stop.press} ${JSON.stringify(stop.args)}` : null; };
+
+export const counting = (q: DebriefQuestion): boolean => countOf(q) !== null;
 
 /** The rows as they stand now, from those that stood before. Null: nothing counts and nothing is held, so the page stands as always. Asked again with the same, it answers the same. */
 export function slotsOf(was: readonly Slot[] | null, now: readonly DebriefQuestion[], at: number): Slot[] | null {
@@ -26,12 +28,18 @@ export function slotsOf(was: readonly Slot[] | null, now: readonly DebriefQuesti
     else slots.push({ key: q.key, q, gone: null });
   }
   // A row that has ended keeps its height while a countdown under it still runs or its place is held: else that press would move away, and another come under the finger.
-  const kept: Slot[] = [];
+  // Presses that come back then stand under it: what counts there never moves from the finger.
+  const kept: Slot[] = [], back: Slot[] = [];
   for (const slot of slots.reverse()) {
     const over = slot.gone && at - slot.gone.at >= HELD, under = kept.some((k) => k.gone || countOf(k.q));
     if (over && (countOf(slot.q) || !under)) slot.gone = null;
+    else if (over && slot.q?.presses.length) {
+      back.unshift({ key: slot.key, q: slot.q, gone: null });
+      Object.assign(slot, { key: `${slot.key} ended`, q: null });
+    }
     if (slot.q || slot.gone) kept.unshift(slot);
   }
+  kept.push(...back);
   return kept.some((slot) => slot.gone || countOf(slot.q)) ? kept : null;
 }
 

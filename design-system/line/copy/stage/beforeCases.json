@@ -34,6 +34,8 @@
   "The last report was not seen as sent.",
   "Report 1 of {count} was not seen as sent: {which}.",
   "Report 1 of {count} was not seen as sent.",
+  { "says": "wayPoint pressed Submit. Look in {tracker} whether it was sent.", "reads": "wayPoint pressed Submit. Look in Pegasus whether it was sent." },
+  { "says": "It is not sent yet. Send it in {tracker}.", "reads": "It is not sent yet. Send it in Pegasus." },
   { "says": "Look in {tracker} before you fly.", "reads": "Look in Pegasus before you fly." },
   { "says": "That flight did not end at its planned airport, so wayPoint sends no report. Finish it in {tracker} yourself.", "reads": "That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself." },
   "Finish without it",

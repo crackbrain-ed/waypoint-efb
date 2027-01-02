@@ -584,6 +584,17 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             && _facts!.Look is { Completes: true } look && look.Button(TrackerStep.Complete) == ControlState.Enabled;
     }
 
+    /// <summary>"works": from the countdown of Complete until Submit has shown. "waits": nothing is pressed yet, and for what. Null: it goes only on a press.</summary>
+    public (string? Stands, string? For) ReportGoes(TrackerFacts now)
+    {
+        if (SendsReport) return ("works", null);
+        if (AwaitsSend || !MaySend(now)) return (null, null);
+        if (CompleteWords() is { } words) return ("waits", words.Line);
+        // The summary shows a moment after Complete.
+        if (Of(TrackerStep.Complete).State == State.Done) return ("works", null);
+        return ("waits", Waits(TrackerStep.Complete, _facts ?? now).Line ?? (now.BrakeSet != true ? "Waiting for your parking brake." : $"Waiting for {name}."));
+    }
+
     /// <summary>"Send it". It presses nothing itself: the steps go on, each with its own guards and countdown.</summary>
     public bool Send(TrackerFacts now)
     {
@@ -1239,14 +1250,14 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
         if (step == TrackerStep.Submit) _holds = false;
     }
 
-    /// <summary>The tracker's tick was taken away: a countdown, or a press not made yet, is the pilot's, as after "Leave it to me".</summary>
+    /// <summary>The tracker's tick was taken away: a countdown, or a press not made yet, is the pilot's, as after "Stop".</summary>
     public void GiveUp()
     {
         foreach (var step in Enum.GetValues<TrackerStep>())
             if (Of(step).State == State.Counting || Awaiting(step)) Leave(Of(step).Round);
     }
 
-    /// <summary>"Leave it to me" for the countdown the page showed, also while its press has not been made.</summary>
+    /// <summary>"Stop" for the countdown the page showed, also while its press has not been made.</summary>
     public bool Leave(int round)
     {
         foreach (var step in Enum.GetValues<TrackerStep>())

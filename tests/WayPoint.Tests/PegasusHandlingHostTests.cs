@@ -446,7 +446,7 @@ public sealed class PegasusHandlingAskHostTests
     }
 }
 
-/// <summary>A countdown needs a screen that somebody sees, and ends with Leave it to me.</summary>
+/// <summary>A countdown needs a screen that somebody sees, and ends with Stop.</summary>
 public sealed class PegasusHandlingCountdownHostTests
 {
     [Fact]

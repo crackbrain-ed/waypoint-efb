@@ -1,8 +1,10 @@
 [
   "Version",
   "It can wait until after the flight.",
-  "Press Done on Fly first.",
   "It can wait until wayPoint has finished your flight.",
+  "Your flight report is still open. Answer it on Fly first.",
+  "Your last flight still asks you something. Answer it on Fly first.",
+  "wayPoint can't save your last flight. Press Fly on from here on Fly first.",
   "Getting wayPoint {version}. It closes and starts again by itself.",
   "Version {version} is ready. {does}",
   "Restart to update.",

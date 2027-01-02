@@ -20,6 +20,12 @@ public sealed record ReportKept(string FlightId, string Callsign, bool Left,
     /// <summary>It was read for a tracker that is not here in this run.</summary>
     [JsonIgnore]
     public bool Away { get; init; }
+    /// <summary>When wayPoint pressed Submit for it: it may be sent. Null: it did not.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? SubmitAt { get; init; }
+    /// <summary>wayPoint was about to send it, and the pilot flew on before Submit.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Stopped { get; init; }
 }
 
 /// <summary>No method throws.</summary>

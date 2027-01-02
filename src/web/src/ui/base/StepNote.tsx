@@ -25,6 +25,8 @@ export interface StepNoteProps extends Omit<SentenceProps, 'under' | 'children'>
   rows?: StepRow[];
   /** Where a page has a place of its own for the button: its words there, its presses here. Left out it draws both. */
   part?: 'words' | 'presses';
+  /** The button stands under the words on a PC too, first in the row of the answers. */
+  below?: boolean;
 }
 
 const press = (kind: 'filled' | 'quiet' | 'link', { press: id, label, icon, ...p }: StepPress, small = false): ReactNode => <Button kind={kind} start={kind === 'link' && !small} beside={small} icon={icon ?? undefined} press={id} key={`${id} ${label}`} {...p}>{label}</Button>;
@@ -40,13 +42,13 @@ const PAIR = 35;
  * One state of a step: what happened or what to do, why and what comes next, one filled button at most, and the ways out as links. The button is at
  * the right on a PC, with the links under the words; on a phone it stands under the words, and the links under it.
  */
-export function StepNote({ filled, quiet, answers = [], outs = {}, rows = [], part, children = '', ...said }: StepNoteProps) {
+export function StepNote({ filled, quiet, answers = [], outs = {}, rows = [], part, below, children = '', ...said }: StepNoteProps) {
   const phone = usePhone(), links = [...(outs.on ?? []), ...(outs.without ?? []), ...(outs.stop ?? [])], ways = links.length > 0 && <span className="wl-step-note__outs">{links.map((p) => <span className="wl-step-note__out" key={`${p.press} ${p.label}`}>{press('link', p, phone)}</span>)}</span>;
   // A lone link of a note that stands whole takes the place the button would have.
-  const beside = !part && !filled && !quiet && !answers.length && links.length === 1, letters = [filled, quiet, ...links].reduce((n, p) => n + (p?.label.length ?? 0), 0) + (links[0]?.icon ? 3 : 0), pair = !answers.length && [filled, quiet, links.length === 1].filter(Boolean).length === 2 && links.length < 2 && letters <= PAIR;
+  const beside = !part && !below && !filled && !quiet && !answers.length && links.length === 1, letters = [filled, quiet, ...links].reduce((n, p) => n + (p?.label.length ?? 0), 0) + (links[0]?.icon ? 3 : 0), pair = !answers.length && [filled, quiet, links.length === 1].filter(Boolean).length === 2 && links.length < 2 && letters <= PAIR;
   // The line can begin right under them: they keep their whole height, where another row may move up to them.
   const last = phone && !pair && !(answers.length && quiet) && (part === 'presses' || !!outs.stop?.length);
-  const several = answers.map((p) => press('quiet', p)), under = phone || beside ? null : several.length ? <span className="wl-score-parts"><span className="wl-app-shell__presses">{several}</span>{ways}</span> : ways;
+  const several = answers.map((p) => press('quiet', p)), row = below && filled ? [press('filled', filled), ...several] : several, under = phone || beside ? null : row.length ? <span className="wl-score-parts"><span className="wl-app-shell__presses">{row}</span>{ways}</span> : ways;
   const words = (
     <>
       <Sentence {...said} under={under || undefined}>{children}</Sentence>
@@ -62,7 +64,7 @@ export function StepNote({ filled, quiet, answers = [], outs = {}, rows = [], pa
       )}
     </>
   );
-  const presses = (beside || hasPresses({ filled, quiet, answers, outs }, phone)) && (
+  const presses = (phone || !below) && (beside || hasPresses({ filled, quiet, answers, outs }, phone)) && (
     <div className="wl-step-note__presses" data-pair={(phone && pair) || undefined} data-last={last || undefined}>{filled && press('filled', filled)}{phone && several}{!several.length && quiet && press('quiet', quiet)}{(phone || beside) && ways}{several.length > 0 && quiet && press('quiet', quiet)}</div>
   );
   if (part) return part === 'words' ? words : presses || null;

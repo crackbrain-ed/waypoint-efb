@@ -39,11 +39,13 @@ function over(s: Snapshot): void {
   Object.assign(ask(s, 'completePegasus'), { state: 'seen', closedAt: s.now, fact: 'Pegasus sent your report', activity: undefined, window: undefined });
   s.flight!.report = undefined;
   s.pegasus = undefined;
+  s.flight!.allOver = true;
   s.flight!.asks!.push({ ...ask(s, 'completePegasus'), id: 'disconnect', title: 'Disconnect from VATSIM', line: '', fact: 'Off VATSIM' });
 }
 /** wayPoint disconnects in so many seconds. */
 function disconnecting(s: Snapshot): void {
   over(s);
+  s.flight!.allOver = undefined;
   const online = load('vatsim-disconnect').flight!;
   Object.assign(s.flight!, { network: online.network });
   Object.assign(s.flight!.values, { network: online.values.network });
@@ -120,6 +122,13 @@ export const debriefViews = {
   counting: () => ({ told: ended('pegasus-submit-countdown'), debrief: whole(), own: true }),
   pressed: () => ({ told: ended('pegasus-complete-pressed'), debrief: whole(), own: true }),
   'your turn': () => ({ told: ended('pegasus-send'), debrief: whole(), own: true }),
+  /** Told to send after a restart, and nobody can see a countdown: wayPoint's window is minimised. */
+  held: () => ({ told: ended('pegasus-complete-countdown', (s) => {
+    const waitsFor = 'wayPoint needs you: open wayPoint, or press Complete Flight in Pegasus yourself.';
+    s.pegasus = undefined;
+    Object.assign(ask(s, 'completePegasus'), { line: waitsFor, activity: { at: 'held', since: s.now } });
+    s.flight!.report = { canSend: true, mayBeSent: false, afterRestart: true, sends: 'waits', waitsFor };
+  }), debrief: whole(), own: true }),
   stopped: () => ({ told: ended('pegasus-cant-tell'), debrief: whole(), own: true }),
   disconnecting: () => ({ told: ended('pegasus-send', disconnecting), debrief: whole(), own: true }),
   'by hand': () => ({ told: ended('pegasus-send', byHand), debrief: whole(), own: true }),

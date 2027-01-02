@@ -57,7 +57,7 @@ test('the plan of a flown flight stands in its own unit, and an old answer witho
   const said = (converted?: boolean) => {
     const d = loadDebrief('example-plan'), kg = (n: number) => (converted ? n * 0.45359237 : n);
     d.plan!.fuel = { blockKg: kg(14320), burnKg: kg(6830), landingKg: kg(7490), converted: converted! };
-    const told = storedFlight(load('cruise'), d), top = debriefTop(told, d, false, { lost: false, asked: false, sent: false, unread: null, maps: activities })!;
+    const told = storedFlight(load('cruise'), d), top = debriefTop(told, d, false, { lost: false, unread: null, maps: activities })!;
     return [debriefText(d).fuel.planned.map((p) => p.value), top.values.flatMap((v) => v.more.rows).find((r) => r.wire === 'more.fuel.landing')?.text];
   };
   assert.deepEqual(said(true), [['14,320 lb', '6,830 lb', '7,490 lb'], '7,490 lb']);

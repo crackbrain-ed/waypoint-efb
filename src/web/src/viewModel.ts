@@ -230,7 +230,7 @@ function pegasusBanner(s: Snapshot | null, socketLost: boolean, leave: Leave): B
   if (!p || socketLost) return null;
   return {
     ...needsYou(TRACKER_TITLES[p.step] ?? 'Pressing a button in Pegasus', ''),
-    id: 'pegasus', count: ` in ${p.secondsLeft} s`, action: { label: 'Leave it to me', run: () => leave(p.flightId, p.round) },
+    id: 'pegasus', count: ` in ${p.secondsLeft} s`, action: { label: 'Stop', run: () => leave(p.flightId, p.round) },
   };
 }
 
