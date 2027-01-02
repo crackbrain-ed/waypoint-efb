@@ -22,23 +22,52 @@ public sealed partial class SessionWorker
     /// <summary>The pilot pressed for them, so what is held does not serve.</summary>
     private bool _eventsAgain;
 
+    private string? _here;
+    /// <summary>Fly was opened since the last flight, so a kept list that changes under it is looked behind.</summary>
+    private bool _flyAsked;
+
+    /// <summary>The flights kept for where the pilot is, until the airline is read. Never while a flight is open or looked for.</summary>
+    private void ShowKept(FlightSession s, AirlineListWindow lists)
+    {
+        if (!s.CanStart) _flyAsked = false;
+        if (lists.File is not { } file || !s.CanStart || s.Looks || _standing is not null || lists.Switching || !ReadsAirline || AirlineOff is not null || SiteOf(PilotsAirline) is not { } airline
+            || s.StandsAt(_source.Clock.GetUtcNow()) is not { } here || here == _here) return;
+        _here = here;
+        var kept = file.Load(airline.Host, here);
+        if (lists.ShowKept(kept, kept is not null && !s.HappenedSince(kept.ReadAt)) && _flyAsked && _hub.Watched) _readDue = true;
+    }
+
+    /// <summary>Signed out, or another airline: nobody knows whose the kept flights are.</summary>
+    private void DropKept()
+    {
+        _plans?.Lists?.File?.Drop();
+        _plans?.Lists?.LeaveKept();
+    }
+
     private void WireLists()
     {
-        if (_plans is not { Lists: { } lists } plans) return;
+        if (_plans is not { Lists: { } lists }) return;
+        lists.Another = () => _work.Writer.TryWrite((_, _) => DropKept());
         // The view is read on the channel, so an older one never follows a newer one.
         lists.Changed = () => _work.Writer.TryWrite((s, now) =>
         {
             StandingJobs(s, now);
-            var view = lists.View;
+            var (view, site) = (lists.View, SiteOf(PilotsAirline));
+            var anew = view is { At: ListsAt.Ready, ReadAt: not null } && _standing is null && lists.Began != _flightsRead && ReadsAirline;
+            // Before the jumpseat: the reading that settles one is no later word than it.
+            if (anew && view.From is { } icao && site is not null) AirportSeen(s, icao, site.Host, view.ReadAt!.Value);
             JumpseatRead(s, view);
             s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
-            if (view is { At: ListsAt.Ready, ReadAt: { } at } && _standing is null && lists.Began != _flightsRead && ReadsAirline)
+            if (anew)
             {
                 (_flightsRead, _eventsDue) = (lists.Began, true);
-                if (view.From is { } icao && SiteOf(PilotsAirline) is { } airline) AirportSeen(s, icao, airline.Host, at);
+                var keep = lists.ToKeep;
+                if (site is not null) lists.File?.Keep(site.Host, keep is null ? view.Airline?.Name : keep.Value.Airline, keep?.List);
             }
             ReadEvents(s);
         });
+        _stood = (_session.CanStart, _session.ReportOpen);
+        ShowKept(_session, lists);
         var first = lists.View;
         _session.ListsSeen(new(first.Version, first.At) { Airline = first.Airline });
     }
@@ -75,6 +104,7 @@ public sealed partial class SessionWorker
         var (was, now) = (_stood, _stood = (s.CanStart, s.ReportOpen));
         if ((now.Starts && !was.Starts) || (was.Report && !now.Report)) lists.Happened();
         AfterVisit();
+        ShowKept(s, lists);
         if (_readDue && !PilotThere)
         {
             _readDue = false;
@@ -134,8 +164,9 @@ public sealed partial class SessionWorker
     {
         AfterVisit();
         var result = MayRead(s, out var site);
+        _flyAsked |= !again && result == ListsResult.Ok;
         // A reading would close their window, and only the pilot's press may do that.
-        if (result == ListsResult.Ok && !again && PilotThere && _plans!.Lists!.ReadAt is not null)
+        if (result == ListsResult.Ok && !again && PilotThere)
         {
             _readDue = true;
             return (result, null);
@@ -173,6 +204,7 @@ public sealed partial class SessionWorker
         if (result != ListsResult.Ok) return result;
         LeaveAirline(s);
         _plans!.Lists!.Happened();
+        DropKept();
         _plans.Lists.Choose(site, TakeAirlineWindow);
         return result;
     });
@@ -250,6 +282,7 @@ public sealed partial class SessionWorker
         {
             session.AirlineAirportSeen(null);
             plans.AirlineAirport?.Save(airline, null);
+            DropKept();
         }
         _eventsDue = true;
     }
