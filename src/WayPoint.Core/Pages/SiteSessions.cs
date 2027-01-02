@@ -69,6 +69,12 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
         lock (_gate) return Of(site).Job is not null;
     }
 
+    /// <summary>The pilot has a window open to sign in. A check is nobody's to look at.</summary>
+    public bool Signing(string site)
+    {
+        lock (_gate) return Of(site).Job is { Signing: true };
+    }
+
     // Callers hold _gate.
     private Known Of(string site)
     {

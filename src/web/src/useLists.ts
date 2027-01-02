@@ -44,7 +44,7 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
     waits: [pressed, limited] as const,
     /** The read of a flight's aircraft that runs or was refused; null once it was answered. */
     aircraftAsked: aircraft,
-    /** vAMSYS was chosen: a reading of the last minutes serves. */
+    /** vAMSYS was chosen: a list that is still young serves. */
     chosen: () => take(calls.read(false)),
     again: () => take(calls.read(true)),
     show: () => take(calls.show()),

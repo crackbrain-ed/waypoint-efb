@@ -56,6 +56,7 @@ public sealed partial class SessionWorker
         if (!s.CanStart) return CommandResult.FlightOpen;
         if (Jumpseating) return CommandResult.Jumpseating;
         s.BookingsOpened();
+        Visit();
         // Before anything is stopped: that closes it.
         if (plans.Jumpseat is { Left: true } left && left.Show()) return CommandResult.Ok;
         var site = BookingSite.For(airline, PilotsAirline);
@@ -68,7 +69,7 @@ public sealed partial class SessionWorker
         {
             if (early?.Invoke() == true) return CommandResult.OpenedJustNow;
             // Nothing tells when that page is closed: wayPoint's own page in front again does.
-            (_listBefore, _bookingsOpen) = (plans.Lists?.ReadAt, true);
+            _bookingsOpen = true;
             plans.Opener.Open(airline.Uri);
             return CommandResult.Ok;
         }
