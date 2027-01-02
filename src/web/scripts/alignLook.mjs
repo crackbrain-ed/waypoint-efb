@@ -205,7 +205,7 @@ export function alignment(steps) {
   const stage = document.querySelector('.wl-app-shell__stage');
   if (stage && stage.scrollTop === 0 && !stage.matches('[data-below]:not([data-before])')) for (const [what, e] of [['the line', document.querySelector('.wl-line-node circle, .wl-line__start')], ['the main button', document.querySelector('.wl-app-shell__top .wl-button:not(.wl-button--quiet, .wl-button--link)')]]) {
     // On a phone the reminder of a report, its button and Dispatch come before the line: with the whole form it begins under them, and what is pressed is in the first screen.
-    if (what === 'the line' && phone && stage.matches('[data-before]') && side?.querySelector('[data-press="fly.reportSent"]') && side.querySelector('[data-press="fly.dispatch"]')) continue;
+    if (what === 'the line' && phone && stage.matches('[data-before]') && stage.querySelector('.wl-app-shell__top [data-press="fly.reportSent"]') && side?.querySelector('[data-press="fly.dispatch"]')) continue;
     if (e && shown(e) && (box(e).bottom > box(stage).bottom || box(e).top < 0)) wrong.push(`${what} is off the first screen by ${off(box(e).bottom - box(stage).bottom)} px`);
   }
 

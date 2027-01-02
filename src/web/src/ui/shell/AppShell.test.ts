@@ -36,14 +36,24 @@ test('a question with three buttons or more has them under its words in a narrow
   assert.match(styles('__ask')['grid-template-columns'], /^minmax\(calc\(var\(--wl-size-hit\) \* 7\), 1fr\) auto$/);
 });
 
-test('the press of a row stands right after its words, and under them in a narrow window', () => {
+test('the press of a row stands right after its words, on a tablet too', () => {
   const { place } = draw(h(AppShell, { ...frame, stage: { line: 'line', asks: [{ key: 'counts', name: 'counts', sentence: 'words', presses: [h('button', { key: 'x' }, 'x')] }, { key: 'none', name: 'none', sentence: 'words', presses: [] }] } }));
   assert.deepEqual([...place.querySelectorAll('.wl-app-shell__ask')].map((e) => e.querySelectorAll('.wl-app-shell__presses button').length), [1, 0]);
-  assert.equal(styles('__ask[data-one="true"]', 'not (max-width: 900px)')['grid-template-columns'], 'auto minmax(min-content, 1fr)');
+  assert.equal(styles('__ask[data-one="true"]', 'not (max-width: 700px)')['grid-template-columns'], 'auto minmax(min-content, 1fr)');
   // The first row stands where a page with one sentence has it.
   assert.equal(styles('__ask:first-child')['padding-top'], '0');
   assert.deepEqual([...place.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].map((e) => e.dataset.one), ['true', undefined]);
   assert.equal(styles('__ask', '(max-width: 900px)')['grid-template-columns'], 'minmax(0, 1fr)');
+});
+
+test('on a phone a Stop that comes stands beside words that have its height, and a countdown beside a question under the presses', () => {
+  assert.match(styles('__ask[data-steady][data-one="true"]', '(max-width: 700px)')['grid-template-columns'], /^minmax\(0, 1fr\) auto$/);
+  const row = (key: string, late: boolean) => ({ key, name: key, sentence: `${key} `, late, steady: true }), stage = { line: 'line', asks: [row('asks', false), row('counts', true)], actions: 'press ' }, { matchMedia } = window;
+  for (const phone of [false, true]) {
+    window.matchMedia = ((media: string) => ({ matches: phone, media, addEventListener() {}, removeEventListener() {} })) as never;
+    assert.match(draw(h(AppShell, { ...frame, stage })).find('main').textContent!, phone ? /asks press counts/ : /asks counts press/);
+  }
+  window.matchMedia = matchMedia;
 });
 
 test('a part without content leaves no empty band, and a page without a stage is one page', () => {

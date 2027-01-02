@@ -104,7 +104,7 @@ The parts of every page stand on the same lines. Each has its token; a page neve
 | Line | PC, 1161 and wider | PC, narrower | Tablet upright | Phone | Token |
 |---|---|---|---|---|---|
 | Left edge: header, large figure, sentence, boxes, notes, the first ring of the line, the first airport | 128 | 116 | 116 | 18 | `--wl-size-rail` + `--wl-space-page` |
-| Right edge: clock, ATC, the last stop's words, the second airport's block, and the presses for the whole flight ("Dispatch", "Stop Dispatch", "Fly on from here"). What is asked has its presses under its sentence, and what stops a countdown stands right after it. After landing the edge has no press while a question is open. One button on the page is filled: the pilot's next step | width - 40 | width - 28 | 772 | 372 | `--wl-space-page` |
+| Right edge: clock, ATC, the last stop's words, the second airport's block, and the presses for the whole flight ("Dispatch", "Stop Dispatch", "Step away", "Fly on from here") with the button of a step of Dispatch. What is asked has its presses under its sentence, and what stops a countdown stands right after it. After landing the edge has no press while a question is open. One button on the page is filled: the pilot's next step | width - 40 | width - 28 | 772 | 372 | `--wl-space-page` |
 | Width of what is read: lists, texts, forms | 900 | 900 | all | all | `--wl-size-read` |
 | From a sign to its words | 34 | 34 | 34 | 34 | `--wl-size-icon` + `--wl-space-3` |
 | From one small value to the next | 152 | 134 | 134 | a third | `--wl-size-step` |

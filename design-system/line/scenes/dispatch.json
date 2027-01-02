@@ -139,6 +139,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -150,7 +151,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -771,6 +773,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -782,7 +785,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -1286,6 +1290,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -1297,7 +1302,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -1809,6 +1815,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -1820,7 +1827,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -2953,6 +2961,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.filingOpen",
     "label": "Do the security check",
@@ -2983,7 +2992,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -4167,6 +4177,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -4178,7 +4189,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -5349,6 +5361,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [
@@ -5360,7 +5373,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -6555,6 +6569,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.connectAnyway",
     "label": "Connect anyway",
@@ -6572,7 +6587,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -7642,6 +7658,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've generated it",
@@ -7666,7 +7683,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -8128,6 +8146,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've generated it",
@@ -8164,7 +8183,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -8626,6 +8646,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've generated it",
@@ -8650,7 +8671,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -9111,6 +9133,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've booked it",
@@ -9148,7 +9171,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -9727,6 +9751,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Book it in vAMSYS",
@@ -9758,7 +9783,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -10337,6 +10363,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.usePlan",
     "label": "Use this plan",
@@ -10374,7 +10401,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -10953,6 +10981,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -10990,7 +11019,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -11569,6 +11599,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Book it for me",
@@ -11606,7 +11637,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -12184,6 +12216,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Fill in SimBrief",
@@ -12220,7 +12253,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -12681,6 +12715,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Try again",
@@ -12724,7 +12759,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -13305,6 +13341,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.connectAgain",
     "label": "Try again",
@@ -13336,7 +13373,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -14533,6 +14571,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Look for the booking",
@@ -14576,7 +14615,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -15153,6 +15193,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Look for the booking",
@@ -15202,7 +15243,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -15779,6 +15821,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -15822,7 +15865,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -16399,6 +16443,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -16448,7 +16493,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -17025,6 +17071,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -17074,7 +17121,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -17651,6 +17699,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Do the security check",
@@ -17694,7 +17743,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -18273,6 +18323,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Look for the booking",
@@ -18316,7 +18367,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -18893,6 +18945,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Look for the booking",
@@ -18942,7 +18995,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -19519,6 +19573,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -19562,7 +19617,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -20139,6 +20195,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -20182,7 +20239,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -20758,6 +20816,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Try again",
@@ -20801,7 +20860,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -21378,6 +21438,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -21427,7 +21488,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -22007,6 +22069,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.filingOpen",
     "label": "Look at the form",
@@ -22043,7 +22106,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -23172,6 +23236,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open vAMSYS again",
@@ -23209,7 +23274,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -23788,6 +23854,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open the NOTAMs",
@@ -23805,7 +23872,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -24408,6 +24476,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "fly.openTracker",
     "label": "Open Pegasus",
@@ -24432,7 +24501,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -25356,6 +25426,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "fly.openTracker",
     "label": "Open Pegasus",
@@ -25380,7 +25451,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -26451,6 +26523,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -26462,7 +26535,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -27063,6 +27137,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "fly.openTracker",
     "label": "Start it now",
@@ -27087,7 +27162,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -28011,6 +28087,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "fly.openTracker",
     "label": "Open Pegasus",
@@ -28041,7 +28118,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -28942,6 +29020,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.useAirports",
     "label": "Use the plan's airport",
@@ -28972,7 +29051,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -29847,6 +29927,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.useAirports",
       "label": "Use the plan's airport",
@@ -29871,6 +29952,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [
        {
@@ -30783,6 +30865,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.useAirports",
       "label": "Use the plan's airport",
@@ -30807,6 +30890,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [
        {
@@ -31792,6 +31876,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.useAirports",
       "label": "Use the plan's airport",
@@ -31823,6 +31908,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [
        {
@@ -32836,6 +32922,8 @@
      "work": true
     },
     "note": {
+     "below": false,
+     "counts": true,
      "quiet": {
       "press": "deb.leave",
       "label": "Stop",
@@ -32861,6 +32949,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.filingOpen",
       "label": "File it myself",
@@ -34065,6 +34154,8 @@
      "work": true
     },
     "note": {
+     "below": true,
+     "counts": true,
      "quiet": {
       "press": "deb.leave",
       "label": "Stop",
@@ -34089,6 +34180,8 @@
      "work": true
     },
     "note": {
+     "below": true,
+     "counts": true,
      "quiet": {
       "press": "dis.stop",
       "label": "Stop",
@@ -35321,6 +35414,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.filingRead",
       "label": "Look for my plan",
@@ -35345,6 +35439,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [
@@ -36529,6 +36624,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -36540,7 +36636,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -37441,6 +37538,8 @@
      "work": true
     },
     "note": {
+     "below": false,
+     "counts": true,
      "quiet": {
       "press": "deb.leave",
       "label": "Stop",
@@ -37466,6 +37565,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.filingRead",
       "label": "Look for my plan",
@@ -37490,6 +37590,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [
@@ -38686,6 +38787,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -38711,6 +38813,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -39823,6 +39926,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.filingOpen",
       "label": "Look at the form",
@@ -39873,6 +39977,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -41046,6 +41151,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -41065,7 +41171,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -42184,6 +42291,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -42195,7 +42303,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -43335,6 +43444,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -43346,7 +43456,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -44506,6 +44617,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.bookAgain",
     "label": "Book again",
@@ -44523,7 +44635,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -45424,6 +45537,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [
@@ -45435,7 +45549,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -46336,6 +46451,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.flyBooking",
     "label": "Fly this booking",
@@ -46353,7 +46469,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -47367,6 +47484,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.flyBooking",
     "label": "Fly this booking",
@@ -47384,7 +47502,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -48398,6 +48517,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.flyBooking",
     "label": "Fly this booking",
@@ -48416,7 +48536,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -49412,6 +49533,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.fileAgain",
     "label": "File it again",
@@ -49436,7 +49558,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -50508,6 +50631,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.filingOpen",
     "label": "File it myself",
@@ -50525,7 +50649,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -51594,6 +51719,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open vAMSYS",
@@ -51625,7 +51751,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -52210,6 +52337,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -52221,7 +52349,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -52798,6 +52927,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open vAMSYS",
@@ -52829,7 +52959,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -53408,6 +53539,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open vAMSYS",
@@ -53439,7 +53571,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -54018,6 +54151,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "Read plan again",
@@ -54042,7 +54176,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -54621,6 +54756,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Sign in to vAMSYS",
@@ -54652,7 +54788,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -55231,6 +55368,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've booked it",
@@ -55262,7 +55400,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -55827,6 +55966,7 @@
      "work": false
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [],
       "without": [],
@@ -55846,6 +55986,7 @@
      "work": false
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [

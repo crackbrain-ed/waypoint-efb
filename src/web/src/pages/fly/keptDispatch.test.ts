@@ -55,7 +55,8 @@ test('F14: it is the last way out of what is asked, and with several questions i
   const before = () => { const outs = stop()[0].closest('.wl-step-note__outs'); return outs && [...outs.querySelectorAll('button')].slice(0, -1).map((b) => b.textContent!.trim()); };
   for (const [phone, low] of [[false, false], [true, false], [true, true]]) for (const name of ['failed', 'notPressed', 'fill', 'three', 'count', 'failedTalks'] as const) {
     Object.assign(media, { phone, low });
-    const { end } = await openLine(dispatchViews[name]()[0]), several = document.querySelectorAll('.wl-app-shell__ask').length > 1, of = `${name}, ${phone}, ${low}`;
+    const { end } = await openLine(dispatchViews[name]()[0]), // A countdown beside the one question moves none of its presses.
+      several = document.querySelectorAll('.wl-app-shell__ask').length > 1 && name !== 'count', of = `${name}, ${phone}, ${low}`;
     assert.equal(stop().length, 1, of);
     // A low phone has no room for a row more.
     assert.equal(before() === null, several && !low, of);

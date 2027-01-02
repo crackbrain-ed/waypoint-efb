@@ -11,9 +11,9 @@ export const sizes: [number, number][] = [[360, 640]];
 export default function Scene({ view = 'back' }: { view?: string }) {
   return view === 'unknown' ? <StagePage drawn={all.elsewhere} unknown /> : <StagePage drawn={all[view]} />;
 }
-/** A phone this low scrolls. The answers stand beside the sentence and take no room of the line: without them it stands where it stood. */
+/** A phone this low scrolls. The answers stand under the sentence, each on the first screen. */
 export function check(): string[] {
-  const wrong = innerHeight <= 700 ? checkStage().filter((w) => !/^\d+ px are cut off$/.test(w)) : checkStage(), answers = document.querySelector<HTMLElement>('.wl-page-fly__answers'), top = () => document.querySelector('.wl-app-shell__line')!.getBoundingClientRect().top;
+  const wrong = innerHeight <= 700 ? checkStage().filter((w) => !/^\d+ px are cut off$/.test(w)) : checkStage(), answers = document.querySelector<HTMLElement>('.wl-page-fly__answers');
   const ideas = [...document.querySelectorAll<HTMLElement>('.wl-page-fly__answers .wl-where-to__idea')], no = document.querySelector('[data-press="going.no"]'), left = () => no!.getBoundingClientRect().left;
   // On a phone it takes some of the empty room under the weather, and none of the weather.
   const foot = document.querySelector('.wl-app-shell__foot'), room = foot && document.querySelector('.wl-page-fly__no') ? parseFloat(getComputedStyle(foot).paddingBottom) : 0, cut = wrong.findIndex((w) => /^\d+ px are cut off$/.test(w));
@@ -25,10 +25,7 @@ export function check(): string[] {
     if (Math.abs(left() - before) > 0.5) wrong.push('one airport less moves the answers');
     last.style.display = '';
   }
-  if (!answers || innerWidth <= 700) return wrong;
-  const asked = top();
-  answers.style.display = 'none';
-  if (Math.abs(top() - asked) > 0.5) wrong.push(`the answers move the line by ${asked - top()} px`);
-  answers.style.display = '';
+  const words = document.querySelector('.wl-page-fly__ask .wl-sentence__words')?.getBoundingClientRect(), its = answers?.getBoundingClientRect();
+  if (words && its && (its.top < words.bottom - 0.5 || its.bottom > document.querySelector('.wl-app-shell__stage')!.getBoundingClientRect().bottom)) wrong.push('the answers do not stand under the question, on the first screen');
   return wrong;
 }
