@@ -26,6 +26,8 @@ export interface SelectOption extends Sign {
   group?: string;
   /** Other words it is found by, which are not drawn: a name in its true spelling. */
   find?: string;
+  /** Its text typed in full is an answer of its own, and not this row. */
+  byPress?: true;
 }
 
 export interface SelectBoxProps extends Sign {
@@ -117,7 +119,7 @@ function List({ box, onClose, ...p }: SelectBoxProps & { box: RefObject<HTMLButt
   const rows = all.slice(0, MOST), waits = p.loading || (!answered && !rows.length);
   const open = all.filter((o) => o.disabled === undefined);
   // What Enter takes: what is written in full, else the first row; never a row of an older text, and nothing before a letter is typed.
-  const whole = typed && answered ? open.find((o) => plain(o.text) === typed || plain(o.id) === typed) : undefined;
+  const whole = typed && answered ? open.find((o) => !o.byPress && (plain(o.text) === typed || plain(o.id) === typed)) : undefined;
   const aim = whole ?? (typed && answered && !free ? open[0] : undefined);
 
   useEffect(() => {

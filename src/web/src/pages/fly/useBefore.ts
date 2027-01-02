@@ -5,7 +5,7 @@ import { airportNames, distanceNm, lookUpAirport } from '../../airports.ts';
 import type { EventFilter } from '../../events.ts';
 import { FormFlowContext } from '../../flowView.ts';
 import { PlacesContext } from '../../places.ts';
-import { checks, cleaned, flightOf, flightsTo, formOf, presetTime, wayOff, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
+import { airlineTime, checks, cleaned, flightOf, flightsTo, formOf, presetTime, wayOff, type BoxId, type Form, type FormLink, type FormTold, type PlaceNames } from '../../stage/form.ts';
 import { jumpseatRow, type JumpseatPick } from '../../stage/beforeCases.ts';
 import { fromSetup } from '../../stage/formLine.ts';
 import { recentOf } from '../../stage/recent.ts';
@@ -146,8 +146,8 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     fly.setPlanned({ airframe: frame, simType: null });
     fly.setTyped({ pick: frame ? null : fly.fields.entries.find((a) => a.registration === id) ?? null, another: false, registration: null, type: null, anotherType: false });
   };
-  // The time that is preset stays the preset one, so it is sent as it is and moves on with the clock.
-  const time = (hhmm: string) => { const own = hhmm === presetTime(fly) ? null : hhmm; if (fly.airline) fly.setAirline({ departure: own }); else fly.setTyped({ departure: own }); };
+  // The time that is preset stays the preset one and moves on with the clock.
+  const time = (id: string) => (fly.airline ? fly.setAirline({ departure: airlineTime(fly.row, told.now, id) }) : fly.setTyped({ departure: id === presetTime(fly) ? null : id }));
   const pickFlight = (id: string) => { const row = flightOf(fly, id); if (row) fly.pickAirline(row); };
   const from = (code: string) => (code === fly.offered?.icao ? fly.standsAgain() : fly.typeFrom(code));
   const way = (id: string) => {

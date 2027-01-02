@@ -25,7 +25,7 @@ async function listOf(view: BeforeView, open: string) {
 }
 
 test('F16: the box of off blocks says how long it is until then, in every kind of flight and on a phone too', async () => {
-  for (const phone of [false, true]) for (const [view, says] of [[before('simbriefVatsim', own), 'in 40 min'], [before('vamsysVatsim', { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' } }), 'in 13 min']] as const) {
+  for (const phone of [false, true]) for (const [view, says] of [[before('simbriefVatsim', own), 'in 40 min'], [before('vamsysVatsim', { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' } }), 'in 10 min']] as const) {
     media.phone = phone;
     const b = await openBefore(view), time = box(b, 'fly.pick.time').querySelector('.wl-select-box__second');
     assert.equal(plain(time), says);
@@ -53,7 +53,11 @@ test('risk 3: a flight of the airline counts to its own day, also with midnight 
   const at = async (now: string, scheduledAt: string) => {
     const departs = scheduledAt.slice(11, 16), booked = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs } }, view = before('vamsysVatsim', booked), lists = airlineLists();
     view.snapshot.now = now;
-    return offBlocks({ ...view, lists: { ...lists, flights: [{ ...lists.flights[0], departs, scheduledAt }] } });
+    const b = await openBefore({ ...view, lists: { ...lists, flights: [{ ...lists.flights[0], departs, scheduledAt }] } });
+    await b.take('fly.pick.time', `${departs} Z`);
+    const said = b.value('fly.pick.time');
+    b.end();
+    return said;
   };
   assert.equal(await at('2026-06-10T09:50:00Z', '2026-06-10T10:15:00Z'), '10:15Z in 25 min');
   assert.equal(await at('2026-06-10T09:50:00Z', '2026-06-11T10:15:00Z'), '10:15Z');

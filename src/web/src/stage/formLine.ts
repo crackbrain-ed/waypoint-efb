@@ -1,5 +1,6 @@
 // What stands around the form before a flight: the stops on the line, the two airports in the foot, the way between them and the light.
 import type { EventsFlight } from '../events.ts';
+import { nearest } from '../startFields.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { withRole, type Role } from '../tools.ts';
 import type { FlightKind, ScenarioId } from '../viewModel.ts';
@@ -63,18 +64,12 @@ function wayBefore(s: Snapshot, ends: Ends, minutes: number | null, off: string 
   const now = Date.parse(live.now(s)), at = off ? Date.parse(off) : now;
   return { between: ends.from && ends.to ? betweenAirports(s, ends, minutes) : null, heights: ends.from ? heightsBefore(s, ends, at, minutes === null ? null : at + minutes * 60_000) : null };
 }
-/** The next moment it is that time of day, up to half a day off either way. */
-function momentOf(s: Snapshot, hhmm: string | null): string | null {
-  if (!hhmm) return null;
-  const now = Date.parse(live.now(s)), day = 86_400_000, [h, m] = hhmm.split(':').map(Number), at = Math.floor(now / day) * day + (h * 60 + m) * 60_000, near = [at - day, at, at + day].sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0];
-  return new Date(near).toISOString();
-}
 
 /** All that stands around the form, from what is chosen in it. */
 export function aroundForm({ s, fly: f, form, apps, ends, town }: { s: Snapshot; fly: FormFly; form: Form; apps: number | null; ends: Ends; town: (code: string) => string | null }) {
   const { steps } = form, at = steps?.look, held = form.dispatch ? null : form.case?.found, book = held?.booked ? 'done' : !at || at === 'done' ? 'ahead' : at === 'stopped' ? 'turn' : at;
   // Nothing of the flight that is chosen in the form is told of the one that was found.
-  const planned = f.kind !== 'free', hhmm = held ? null : f.hhmm, off = held ? null : f.airline && f.row ? f.departureAt : momentOf(s, hhmm), type = held ? null : (f.airline ? f.fleetEntry?.typeName : f.type) || null;
+  const planned = f.kind !== 'free', hhmm = held ? null : f.hhmm, off = held ? null : f.airline && f.row ? f.departureAt : hhmm && nearest(live.now(s), hhmm), type = held ? null : (f.airline ? f.fleetEntry?.typeName : f.type) || null;
   const line = lineBefore({ s, book, kind: held ? 'airline' : f.kind, online: f.online, scenario: f.scenario, type, hhmm, planMade: held ? held.planned : !!f.plan, apps });
   return {
     // Dots run to the stop only while wayPoint is at it.

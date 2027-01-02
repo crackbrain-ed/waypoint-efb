@@ -6,8 +6,8 @@ import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, t
 import type { PcPage } from '../onThePc.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
 import {
-  callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, departureFor, inWords, minutesFrom, normaliseDeparture, registrationOk, typeOk,
-  type Fields,
+  callsignOk, cleanCallsign, cleanDeparture, cleanRegistration, clock, inWords, minutesFrom, nearest, normaliseDeparture, registrationOk, soonest, typeOk,
+  type AirlineDraft, type Fields,
 } from '../startFields.ts';
 import { noticesCount, CHECK_AGAIN, SITE_UNREAD, UNANSWERED } from '../phrases.ts';
 import type { AirlineIdentity, AirlineLists, FleetRow, FleetView, FlightRow, FlownRoute, ListsAt, MadePlan, ProfilesView, Snapshot } from '../state.ts';
@@ -35,7 +35,7 @@ export interface FormFly {
   row: FlightRow | null; fleet: FleetView | null; fleetReads: boolean; fleetRefused: string | null; fleetEntry: FleetRow | null; lastFlown: string | null;
   madePlan: MadePlan | null; plan: MadePlan | null; otherFlight: { before: { from: string; to: string } | null } | null; byPlan: boolean; airframe: { id: string } | null; fields: Fields;
   callsignOf: string | null; otherAirline: string | null; offered: { icao: string; source: 'sim' | 'lastFlight' } | null; simElsewhere: (code: string | null) => string | null;
-  from: string; to: string; /** Where each came from: "typed by you". */ fromSays: string | null; toSays: string | null; same: string | null; registration: string; type: string; callsign: string; departureAt: string; hhmm: string | null;
+  from: string; to: string; /** Where each came from: "typed by you". */ fromSays: string | null; toSays: string | null; same: string | null; registration: string; type: string; callsign: string; departureAt: string; /** No time was chosen for the airline's flight. */ soon?: boolean; hhmm: string | null;
   profiles: { view: ProfilesView | null; reading: boolean; rereading: boolean; problem: string | null; again: (() => void) | null }; profileId: string; profileName: string;
   signedOut: string | null; disabled: boolean; busy: boolean; wrong: string | null; waits: { flights: string | null; profiles: string | null; plan: string | null };
   events: EventsView | null; served: Set<string>; badgesOf: (row: FlightRow) => RowBadge[];
@@ -63,7 +63,7 @@ export interface FormTold {
 }
 
 export type BoxId = 'way' | 'flight' | 'from' | 'to' | 'craft' | 'type' | 'dep' | 'call' | 'prof' | 'jump';
-export interface FormOption { id: string; text: string; second?: string; note?: string; /** The events that count for it. */ marks?: string[]; disabled?: string; group?: string; icon?: string; find?: string }
+export interface FormOption { id: string; text: string; second?: string; note?: string; /** The events that count for it. */ marks?: string[]; disabled?: string; group?: string; icon?: string; find?: string; byPress?: true }
 export interface FormBox {
   id: BoxId; label: string; press: string; wire: string; notes?: string; icon?: string;
   value?: { id?: string; text: string; second?: string; unit?: string; /** The second word is shown at every width. */ keep?: true }; placeholder: string; explain?: string; options: FormOption[];
@@ -282,17 +282,27 @@ function typeBox({ s, fly: f }: FormTold): FormBox | null {
 
 const SOON = 10, MORE = 40;
 /** So many minutes from now, up to the next five. */
-const later = (now: string, minutes: number) => clock(departureFor(null, new Date(Date.parse(now) + (minutes - SOON) * 60_000).toISOString()));
-/** The time that is preset: the airline's own while it is ahead, else the one wayPoint offers. */
-export const presetTime = (f: Pick<FormFly, 'airline' | 'departureAt' | 'offer'>): string | null => (f.airline ? clock(f.departureAt) : f.offer ? clock(f.offer.departureTime) : null);
+const later = (now: string, minutes: number) => clock(soonest(new Date(Date.parse(now) + (minutes - SOON) * 60_000).toISOString()));
+/** The time that is preset for a flight of one's own. */
+export const presetTime = (f: Pick<FormFly, 'offer'>): string | null => (f.offer ? clock(f.offer.departureTime) : null);
+/** The preset of a flight of the airline. It is no time of day: the same one typed is a time the pilot chose. */
+export const SOONEST = 'soonest';
+const aheadOf = (row: FlightRow | null, now: string) => (row?.scheduledAt && Date.parse(row.scheduledAt) > Date.parse(now) ? new Date(row.scheduledAt).toISOString() : null);
+/** What a row or a typed time means for a flight of the airline, with its day. */
+export function airlineTime(row: FlightRow | null, now: string, id: string): AirlineDraft['departure'] {
+  const listed = aheadOf(row, now);
+  return id === SOONEST ? null : listed && clock(listed) === id ? { at: listed, listed: true } : { at: nearest(now, id), listed: false };
+}
 function depBox({ s, fly: f }: FormTold): FormBox {
-  const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', notes: 'pre.dep.options', placeholder: 'Choose' } as const, own = presetTime(f), listed = f.row?.scheduledAt;
+  const now = live.now(s), base = { id: 'dep', label: 'Off blocks', press: 'fly.pick.time', wire: 'pre.dep', notes: 'pre.dep.options', placeholder: 'Choose' } as const, own = presetTime(f), listed = aheadOf(f.row, now);
   if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan', keep: true }, options: [], disabled: true };
   // The airline's time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
-  const until = (id: string) => { const m = f.airline && f.departureAt && id === own ? Math.round((Date.parse(f.departureAt) - Date.parse(now)) / 60_000) : minutesFrom(now, id); return Math.abs(m) > 720 ? undefined : inWords(m); };
-  const ahead = !!listed && Date.parse(listed) > Date.parse(now), all: [string | null, string][] = [[own, f.airline ? (ahead ? "the airline's time" : 'as soon as possible') : 'time to prepare'], [later(now, SOON), 'as soon as possible'], [later(now, MORE), 'more time to prepare']];
-  const seen = new Set<string>(), options = all.flatMap(([id, second]): FormOption[] => { if (!id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${id} Z`, second, note: until(id), find: id.replace(':', '') }]; });
-  return { ...base, value: f.hhmm ? { id: f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm), keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', explain: tip(s, 'When you leave the stand, in UTC.') };
+  const until = (hhmm: string, at?: string | null) => { const m = at ? Math.round((Date.parse(at) - Date.parse(now)) / 60_000) : minutesFrom(now, hhmm); return m > 720 ? undefined : inWords(m); };
+  const soon = later(now, SOON), more = { hhmm: later(now, MORE), second: 'more time to prepare' };
+  const all: { hhmm: string | null; second: string; at?: string | null; preset?: true }[] = f.airline ? [{ hhmm: soon, second: 'as soon as possible', preset: true }, { hhmm: listed && clock(listed), second: "the airline's time", at: listed }, more]
+    : [{ hhmm: own, second: 'time to prepare' }, { hhmm: soon, second: 'as soon as possible' }, more];
+  const seen = new Set<string>(), options = all.flatMap(({ hhmm, second, at, preset }): FormOption[] => { const id = preset ? SOONEST : hhmm; if (!hhmm || !id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${hhmm} Z`, second, note: until(hhmm, at), find: hhmm.replace(':', ''), ...(preset && { byPress: preset }) }]; });
+  return { ...base, value: f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm, f.airline ? f.departureAt : null), keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', explain: tip(s, 'When you leave the stand, in UTC.') };
 }
 
 function fromBox({ s, fly: f, place }: FormTold): FormBox {

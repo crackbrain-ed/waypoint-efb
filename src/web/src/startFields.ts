@@ -68,11 +68,12 @@ export interface RouteDraft { from: string | null; to: string; fromBy?: RouteBy;
 /** Who gave a value of the route: the pilot, a route flown before, an idea of Insights, the flight that was cancelled, or what wayPoint suggests. */
 export type RouteBy = 'typed' | 'flown' | 'event' | 'idea' | 'kept' | 'offered';
 
-/** What was picked for an airline's flight: the row of its list, the aircraft, and a departure of the pilot's own. */
+/** What was picked for an airline's flight: the row of its list, the aircraft, and the time the pilot chose. */
 export interface AirlineDraft {
   row: { to: string; callsign: string | null; departs: string | null } | null;
   fleet: string | null;
-  departure: string | null;
+  /** The instant, so that its day stays; `listed`: it is the time of that row. Null: as soon as possible. */
+  departure: { at: string; listed: boolean } | null;
 }
 
 /** What was typed for a flight with a plan and no airline. A plan that is used is only named here: none of its values is copied. */
@@ -121,7 +122,7 @@ export function draftOf(offer?: StartOffer): StartDraft {
   const { kind } = switchesOf(kept.scenario);
   const base: StartDraft = { ...emptyDraft, scenario: kept.scenario, ...(kind === 'free' ? {} : { nets: { [kind]: isOnline(kept.scenario) } }) };
   if (kind === 'free') return { ...base, free: { from: kept.from, to: kept.to ?? '', fromBy: 'kept', toBy: 'kept' } };
-  // The airline's list gives the rest of the flight again: its departure is the list's, not a typed one.
+  // The airline's list gives the rest of the flight again. Its time is chosen anew.
   if (kind === 'airline') return { ...base, airline: { row: kept.row ?? null, fleet: kept.row ? kept.registration : null, departure: null } };
   // The plan's own values are read from the plan again, never typed in.
   if (kept.planId) return { ...base, planned: { ...emptyDraft.planned, planId: kept.planId, planFor: kept.to ? { from: kept.from, to: kept.to } : null } };
@@ -223,11 +224,15 @@ export function fieldsPost(f: Fields, airline = false) {
   return airline ? post : { ...post, callsign: f.callsign };
 }
 
-/** When a flight of the list departs: its own time while that is still ahead, else ten minutes from now up to the next five. */
-export function departureFor(scheduledAt: string | null, now: string): string {
-  const at = Date.parse(now);
-  if (scheduledAt && Date.parse(scheduledAt) > at) return new Date(Date.parse(scheduledAt)).toISOString();
+/** As soon as possible: ten minutes from now up to the next five. */
+export function soonest(now: string): string {
   const five = 5 * 60_000;
-  return new Date(Math.ceil((at + 10 * 60_000) / five) * five).toISOString();
+  return new Date(Math.ceil((Date.parse(now) + 10 * 60_000) / five) * five).toISOString();
+}
+
+/** The nearest moment it is that time of day, up to half a day off either way. */
+export function nearest(nowIso: string, hhmm: string): string {
+  const now = Date.parse(nowIso), day = 86_400_000, [h, m] = hhmm.split(':').map(Number), at = Math.floor(now / day) * day + (h * 60 + m) * 60_000;
+  return new Date([at - day, at, at + day].sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0]).toISOString();
 }
 

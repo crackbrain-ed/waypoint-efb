@@ -11,8 +11,8 @@ import { airportSays, callsignAirline, isOf, simAirport, simTells } from './flyM
 import { SITE } from './oldNames.ts';
 import type { FlightRow, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
-  callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, networkOn, normaliseDeparture,
-  registrationOk, scenarioOf, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type PlannedDraft, type StartDraft, type Typed, type TypedEnd,
+  callsignOk, cleanCallsign, cleanRegistration, clock, fieldsOf, fieldsPost, networkOn, normaliseDeparture,
+  registrationOk, scenarioOf, soonest, typeOk, type AirlineDraft, type RouteBy, type RouteDraft, type PlannedDraft, type StartDraft, type Typed, type TypedEnd,
 } from './startFields.ts';
 import { useEventsReads } from './useEventsReads.ts';
 import { useLists } from './useLists.ts';
@@ -144,8 +144,9 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const picked = kind === 'planned' && !plan ? offer?.aircraft.find((a) => a.registration === registration) : undefined;
   const otherAirline = picked && misfit(picked) ? `This livery is ${picked.airlineCode}’s. Your callsign is ${callsignOf}’s.` : null;
   const callsign = airline ? row?.callsign ?? '' : kind === 'free' ? '' : plan ? cleanCallsign(plan.callsign ?? '') : fields.callsign;
-  const departureAt = departureFor(row?.scheduledAt ?? null, snapshot.now);
-  const departure = airline ? draft.airline.departure ?? clock(departureAt) : plan?.departs ? clock(plan.departs) : fields.departure;
+  // The time the pilot chose for a flight of the airline. Without one it leaves as soon as possible, which moves on with the clock.
+  const time = airline ? draft.airline.departure : null, departureAt = time?.at ?? soonest(snapshot.now);
+  const departure = airline ? clock(departureAt) : plan?.departs ? clock(plan.departs) : fields.departure;
   const hhmm = normaliseDeparture(departure);
   // Where From and To come from, in words: each value says it on the pass.
   const stands = offered?.source === 'sim' ? 'where your aircraft stands' : 'where you landed last';
@@ -215,8 +216,8 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     if (airline) {
       return {
         ...base, registration, row: { callsign: row!.callsign, departs: row!.departs },
-        // The instant shown is the one posted; a typed time is the pilot's own.
-        ...(draft.airline.departure === null ? { departureAt } : { departureTime: hhmm! }),
+        // Only a time the pilot chose is posted, with its day.
+        ...(time ? { departureAt: time.at } : { soon: true as const }),
       };
     }
     return {
@@ -293,7 +294,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     }
   };
   const pickAirline = (f: FlightRow) => {
-    setAirline({ row: { to: f.to, callsign: f.callsign, departs: f.departs }, fleet: null });
+    setAirline({ row: { to: f.to, callsign: f.callsign, departs: f.departs }, fleet: null, ...(time?.listed && !sameRow(f, draft.airline.row) && { departure: null }) });
     typedAway();
     setRefusal(null);
     // The aircraft stand on the form of an additional booking: not opened.
@@ -385,7 +386,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   return {
     go, lost, setup, accounts: accountsOf(setup), offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, openBooking, leaves, at, off: at === 'notInUse' ? lists.view?.off ?? null : null, airlineOut,
     silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
-    from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, departure, hhmm, chosen,
+    from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, soon: airline && !time, departure, hhmm, chosen,
     missingSlot, bar, signedOut, disabled, busy, send, sign, tell, wrong, typing, writeFrom, writeTo, open, setOpen,
     listed, cantList, out, airport, openAirline, waits,
     checkPlan: () => {
