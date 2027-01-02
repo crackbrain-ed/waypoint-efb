@@ -1,4 +1,5 @@
 using WayPoint.Core.Network;
+using WayPoint.Core.Notifications;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
@@ -124,6 +125,7 @@ public sealed partial class FlightSession
         FollowAtc(link, now);
         if ((ClientTakenOff || EmergencyOn) && _away.Send is not null) AwayByHand();
         var command = AwayTurn(link, now);
+        if (_away is not { Held: true, Ready: false }) Alerts.DropAll(ToastKind.NeedsYou);
         NoteStretch(link, now);
         if (command is { } asked) return (_flight!.Id, asked);
         return HandlingTurn(now, at, screenSeen, link) ?? ParkedTurn(now, at, link);

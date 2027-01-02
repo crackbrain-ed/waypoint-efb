@@ -24,7 +24,7 @@ afterEach(() => learn(wholeCatalogue()));
 const pressed: Record<AwayStep, [filled: string | null, quiet: string | null, link: string | null]> = {
   askLeave: ['away.now', null, 'away.stay'], leaving: [null, null, null], leaveByHand: [null, null, 'away.stay'], away: ['away.back', null, null],
   checking: [null, null, 'away.cancel'], taken: ['away.back', 'away.connect', 'away.cancel'], connectedAs: ['away.connect', null, 'away.cancel'], coordinate: ['away.connect', null, 'away.cancel'],
-  observer: ['away.connect', null, 'away.cancel'], cantTellAtc: ['away.connect', null, 'away.cancel'], connecting: [null, null, 'away.cancel'], connectByHand: [null, null, 'away.cancel'],
+  observer: ['away.connect', null, 'away.cancel'], cantTellAtc: ['away.connect', null, 'away.cancel'], filingFirst: [null, null, 'away.cancel'], planNotFiled: ['away.connect', null, 'away.cancel'], connecting: [null, null, 'away.cancel'], connectByHand: [null, null, 'away.cancel'],
   lookingForPlan: [null, null, null], planUnread: [null, null, 'away.end'], planWaits: [null, null, 'away.end'], planChanged: ['away.keep', 'away.file', null], planGone: ['away.file', 'dis.filingOpen', 'away.end'],
   planByHand: ['dis.filingOpen', null, 'away.end'], filing: [null, null, null], filingUnknown: ['dis.filingOpen', null, 'away.end'], back: [null, null, null],
 };
@@ -32,7 +32,7 @@ const pressed: Record<AwayStep, [filled: string | null, quiet: string | null, li
 const goesOn: AwayStep[] = ['leaving', 'lookingForPlan', 'filing', 'back'];
 
 test('risk 1: every step and every variant gives a sentence and a way on', () => {
-  assert.equal(steps.length, 21);
+  assert.equal(steps.length, 23);
   for (const [name, s] of [...views, ...steps.map((n): [string, Snapshot] => [n, at(n)])]) {
     const m = built(s), a = s.flight!.away;
     assert.ok(m.sentence?.text, name);
@@ -161,6 +161,19 @@ test('risk 4: that the plan is filed is said only after a long time away, and wh
   for (const ifGone of ['asks', 'filed', 'byHand', null, undefined] as const) assert.equal(second({ ifGone }, 93), undefined, `${ifGone}`);
 });
 
+test('risk 3: a plan that goes first is said in one sentence, and a filing that stops says why and leaves the connect to one press', () => {
+  const said = (s: Snapshot) => { const { sentence, buttons } = built(s); return [sentence!.text, sentence!.second, ...[buttons.filled, buttons.quiet, buttons.link].map((b) => b?.label)]; };
+  assert.deepEqual(said(awayOthers.filingFirst()[0]), ['wayPoint files your flight plan again, then connects you to VATSIM.', undefined, undefined, undefined, 'Stay away']);
+  assert.deepEqual(said(at('filingFirst', { line: 'Sent.' })).slice(0, 2), ['Filing your flight plan again.', 'Sent.']);
+  const why = "wayPoint did not file: myVATSIM didn't answer. File it on the form.";
+  assert.deepEqual(said(awayOthers.planNotFiled()[0]), ['You are still off VATSIM.', why, 'Look at the form', 'Connect anyway', 'Stay away']);
+  assert.deepEqual(said(awayOthers.planFiledLate()[0]), ['You are still off VATSIM.', 'Your flight plan is filed now.', 'Connect now', undefined, 'Stay away']);
+  assert.deepEqual(said(at('planNotFiled', { unasked: true })).slice(2), ['Connect anyway', undefined, 'Stay off']);
+  const reconnect = (change: Partial<AwayView>) => built(at('away', { unasked: true, ifGone: 'first', ...change })).list.rows.find((r) => r.label === 'Reconnect')!.text;
+  assert.equal(reconnect({}), 'wayPoint files your flight plan again, then connects vPilot.');
+  assert.equal(reconnect({ noPlugin: true }), 'wayPoint files your flight plan again, then shows what to paste in vPilot.');
+});
+
 test('risk 1: an open ask stands beside the time away, and neither takes a press from the other', () => {
   for (const name of ['askedAway', 'askedLeaving', 'askedByHand'] as const) assert.equal(built(awayOthers[name]()[0]).step!.questions!.length, 2, name);
   const m = built(awayViews.asked()[0]), own = m.step!.questions!.find((q) => q.key === 'stage')!, ask = m.step!.questions!.find((q) => q.key === 'submitFiling')!;
@@ -244,7 +257,8 @@ test('the small steps are those of leaving and of coming back, and filing is one
   assert.deepEqual(read(step('leaving')), ['Disconnect: work', 'Off VATSIM: toCome']);
   assert.deepEqual(read(step('connecting')), ['Look who is online: done', 'Connect: work', 'Check the flight plan: toCome']);
   assert.deepEqual(read(step('filing')), ['Look who is online: done', 'Connect: done', 'File it again: work', 'Check the flight plan: toCome']);
-  for (const n of steps) assert.equal(read(step(n)).some((x) => x.startsWith('File it again')), n === 'filing' || n === 'filingUnknown', n);
+  for (const n of steps) assert.equal(read(step(n)).some((x) => x.startsWith('File it again')), ['filing', 'filingUnknown', 'filingFirst', 'planNotFiled'].includes(n), n);
+  assert.deepEqual(read(step('filingFirst')), ['Look who is online: done', 'File it again: work', 'Connect: toCome', 'Check the flight plan: toCome']);
 });
 
 test('E5.13: connected as another flight is a failed connect, and what the client says is said once, over the pilot\'s turn', () => {
