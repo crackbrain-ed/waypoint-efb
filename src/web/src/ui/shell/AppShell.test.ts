@@ -36,6 +36,16 @@ test('a question with three buttons or more has them under its words in a narrow
   assert.match(styles('__ask')['grid-template-columns'], /^minmax\(calc\(var\(--wl-size-hit\) \* 7\), 1fr\) auto$/);
 });
 
+test('the press of a row stands right after its words, and under them in a narrow window', () => {
+  const { place } = draw(h(AppShell, { ...frame, stage: { line: 'line', asks: [{ key: 'counts', name: 'counts', sentence: 'words', presses: [h('button', { key: 'x' }, 'x')] }, { key: 'none', name: 'none', sentence: 'words', presses: [] }] } }));
+  assert.deepEqual([...place.querySelectorAll('.wl-app-shell__ask')].map((e) => e.querySelectorAll('.wl-app-shell__presses button').length), [1, 0]);
+  assert.equal(styles('__ask[data-one="true"]', 'not (max-width: 900px)')['grid-template-columns'], 'auto minmax(min-content, 1fr)');
+  // The first row stands where a page with one sentence has it.
+  assert.equal(styles('__ask:first-child')['padding-top'], '0');
+  assert.deepEqual([...place.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].map((e) => e.dataset.one), ['true', undefined]);
+  assert.equal(styles('__ask', '(max-width: 900px)')['grid-template-columns'], 'minmax(0, 1fr)');
+});
+
 test('a part without content leaves no empty band, and a page without a stage is one page', () => {
   const { place, find, again } = draw(h(AppShell, { ...frame, stage: { line: 'line' } }));
   assert.equal(place.querySelector('.wl-app-shell__said, .wl-app-shell__values, .wl-app-shell__form, .wl-app-shell__side, .wl-app-shell__pictures, .wl-app-shell__between, .wl-app-shell__foot'), null);

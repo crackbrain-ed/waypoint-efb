@@ -36,7 +36,7 @@ const tones = { work: 'working', turn: 'turn', failed: 'failed', stopped: 'cauti
 const icons = { work: null, turn: 'hand', failed: 'failed', stopped: 'needs-you', done: null } as const;
 const told = (state: Left['state'], text: string): StageSentence => ({ tone: tones[state], icon: icons[state], text, ...(state === 'turn' && { tag: TURN }) });
 
-/** The ask as every ask is told: how it stands, what it says and its presses. The pilot's own word is named, "Done" alone is the page's. */
+/** The ask as every ask is told: how it stands, what it says and its presses. The pilot's own word is named. */
 function askedOf(s: Snapshot, lost: boolean, ask: PlanAsk, row: ActivityMap, done: string) {
   const flight = live.flightId(s)!, state = lookOf(s, ask, row), c: AskCase = { s, ask, flight, lost, works: state === 'work' }, { filled, ways } = askRows[ask.id].presses(c), says = askSays(c, askRows[ask.id], filled?.label);
   const presses = [filled, ...ways].filter((p): p is AskPress => !!p && ['dis.done', 'dis.skip'].includes(p.press)).map((p) => (p.press === 'dis.done' ? { ...p, label: done } : p));
@@ -45,6 +45,8 @@ function askedOf(s: Snapshot, lost: boolean, ask: PlanAsk, row: ActivityMap, don
 
 const titles = { complete: 'Completing your flight in {tracker}', submit: 'Sending your report in {tracker}' } as const;
 const SENT = 'Report sent';
+/** The small steps under the last stop: what is at work has its sentence already. */
+export const stepsLeft = (all: { steps: Step[]; work: boolean } | null) => { const steps = all?.steps.filter((x) => x.state !== 'work') ?? []; return all && steps.length ? { ...all, steps } : null; };
 export const MAY_BE_SENT = 'Your report may already be sent. Look in {tracker} before you press anything.';
 
 /** The tracker began to send it, and nothing shows that it went through. */
@@ -65,12 +67,11 @@ export function reportOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
     return {
       act, state: 'work', sentence: counted(say(titles[step]), count.secondsLeft), ask,
       steps: small,
-      stop: { press: 'deb.leave', label: 'Leave it to me', icon: 'hand', args: { flight: count.flightId, round: count.round }, disabled: false },
+      stop: { press: 'deb.leave', label: 'Stop', name: say('Stop: the step in {tracker}'), icon: 'stopped', args: { flight: count.flightId, round: count.round }, disabled: false },
     };
   }
-  return {
-    act, state, stop: null, ask, opens, sentence, steps: small,
-  };
+  const waitsFor = live.report(s)?.waitsFor;
+  return { act, state, stop: null, ask, opens, sentence: waitsFor ? told(state, waitsFor) : sentence, steps: small };
 }
 
 export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {

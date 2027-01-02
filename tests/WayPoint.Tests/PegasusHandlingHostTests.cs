@@ -308,16 +308,16 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal([TrackerStep.Complete, TrackerStep.Submit], on.Pressed);
     }
 
-    /// <summary>The pilot puts the flight away while a press in the tracker is not back.</summary>
+    /// <summary>The pilot flies on while a press in the tracker is not back.</summary>
     [Fact]
-    public async Task An_update_waits_for_a_press_that_is_still_out_after_Done()
+    public async Task An_update_waits_for_a_press_that_is_still_out_after_flying_on()
     {
         await using var run = await HandledRun.Start();
         run.Window.Gate = new();
         var flown = await run.Fly(() => run.Window.PressBegan.Task.IsCompleted);
         UpdaterTests.FakeSource source = new();
         await using var updater = await VPilotHostTests.Newer(run.Host, source);
-        await run.Host.Ok($"/api/flights/{flown.Id}/done", new { without = true });
+        await run.Host.Ok($"/api/flights/{flown.Id}/next", new { disconnect = false });
         // Past the time in which what a press came to may still show: only the press itself is left.
         async Task Later()
         {
@@ -494,7 +494,7 @@ public sealed class PegasusHandlingAskHostTests
     }
 }
 
-/// <summary>A countdown needs a screen that somebody sees, and ends with Leave it to me.</summary>
+/// <summary>A countdown needs a screen that somebody sees, and ends with Stop.</summary>
 public sealed class PegasusHandlingCountdownHostTests
 {
     [Fact]

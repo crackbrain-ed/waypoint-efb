@@ -172,10 +172,11 @@ export function ofLast(s: Snapshot): BeforeCase[] {
     // Of several the newest is asked for, with its day: they may have one callsign.
     const count = live.unsentReportCount(s), at = live.unsentReportAt(s), which = [unsent, at && shortDate(at)].filter(Boolean).join(', ');
     const said = count ? (which ? `Report 1 of ${count} was not seen as sent: ${which}.` : `Report 1 of ${count} was not seen as sent.`) : unsent ? `The report for ${unsent} was not seen as sent.` : 'The last report was not seen as sent.';
+    const stands = live.unsentReportStands(s), look = stands === 'notSent' ? 'It is not sent yet. Send it in {tracker}.' : stands ? 'wayPoint pressed Submit. Look in {tracker} whether it was sent.' : 'Look in {tracker} before you fly.';
     out.push({
-      id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(said, its(live.unsentReportElsewhere(s) ? 'That flight did not end at its planned airport, so wayPoint sends no report. Finish it in {tracker} yourself.' : 'Look in {tracker} before you fly.')),
+      id: 'unsent', wire: 'pre.case.unsent', holds: false, sentence: caution(said, its(live.unsentReportElsewhere(s) ? 'That flight did not end at its planned airport, so wayPoint sends no report. Finish it in {tracker} yourself.' : look)),
       // Without a tracker that can be opened Dispatch is the button. The two answers put the reminder away, so they are the quietest.
-      press: flight && tracker ? { press: 'fly.openTracker', text: its('Open {tracker}'), args: { flight } } : null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }, { press: 'fly.withoutReport', text: 'Finish without it', args: { flight } }] : [],
+      press: flight && tracker ? { press: 'fly.openTracker', text: its('Open {tracker}'), args: { flight } } : null, links: flight ? [{ press: 'fly.reportSent', text: "It's sent", args: { flight } }, ...(stands === 'goes' ? [] : [{ press: 'fly.withoutReport' as const, text: 'Finish without it', args: { flight } }])] : [],
     });
   }
   // The flight was ended with the client still connected: wayPoint disconnects it at its time, or has done it.

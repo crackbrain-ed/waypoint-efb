@@ -458,14 +458,21 @@ test('the version: a check that comes too early waits, an update is put in on th
   // V1f.19: what can wait is not looked for again in flight; where no newer one is known, it can be. After the flight both are back.
   assert.equal(!!flying.control('waypoint-version', 'update.press', 'Check now'), false);
   flying.end();
-  // At its end the one thing left to press is named, and after it the update is there.
+  // At its end it waits until nothing of it is open, and then the update is there.
   const over = { ...load('on-stand').flight!, allOver: false }, newer = { state: 'newer', version: '1.0.15', build: 1 } as const;
-  for (const [flight, finishing, says, install] of [[over, false, /is out\. Press Done on Fly first\./, false], [{ ...over, closed: true }, true, /It can wait until wayPoint has finished your flight\./, false], [{ ...over, closed: true }, false, /is out/, true],
+  for (const [flight, finishing, says, install] of [[over, false, /It can wait until wayPoint has finished your flight\./, false], [{ ...over, closed: true }, true, /It can wait until wayPoint has finished your flight\./, false], [{ ...over, closed: true }, false, /is out/, true],
     [{ ...over, allOver: true }, true, /It can wait until wayPoint has finished your flight\./, false], [{ ...over, allOver: true }, false, /is out/, true]] as const) {
-    const ended = await open({ reset: { ...resetNow(false), reason: finishing ? 'wayPoint is still finishing your flight. Try again when it has.' : 'Press Done on Fly first.' } }, { update: newer, told: { flight, finishing } });
+    const ended = await open({ reset: { ...resetNow(false), reason: 'wayPoint is still finishing your flight. Try again when it has.' } }, { update: newer, told: { flight, finishing } });
     assert.match(ended.text('waypoint-version'), says);
     assert.equal(!!ended.control('waypoint-version', 'update.press', 'Update and restart'), install);
-    assert.ok(ended.page.app.textContent!.split('Press Done on Fly first.').length <= 2, 'once on the screen');
+    ended.end();
+  }
+  // What waits for the pilot is named with its place, also a flight that can't be saved.
+  const report = { canSend: true, mayBeSent: false, afterRestart: true }, asks = load('vatsim-disconnect').flight!.asks, recorder = { ...load('on-stand').recorder, state: 'failed' as const };
+  for (const [told, says] of [[{ flight: { ...over, report } }, 'Your flight report is still open. Answer it on Fly first.'], [{ flight: { ...over, report: { ...report, sends: 'works' as const } } }, 'It can wait until wayPoint has finished your flight.'],
+    [{ flight: { ...over, asks } }, 'Your last flight still asks you something. Answer it on Fly first.'], [{ flight: over, recorder }, "wayPoint can't save your last flight. Press Fly on from here on Fly first."]] as const) {
+    const ended = await open({}, { update: newer, told });
+    assert.ok(ended.text('waypoint-version').includes(says), ended.text('waypoint-version'));
     ended.end();
   }
   for (const [state, build, newBuild, says] of [['installing', 4, true, /Getting wayPoint 1\.0\.22 build 4\./], ['ready', 4, true, /Version 1\.0\.22 build 4 is ready\./],

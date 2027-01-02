@@ -245,9 +245,9 @@ const saysState = (n: LineStop) => n.state === 'turn' || (n.state === 'failed' &
 export const lastLine = (n: LineStop, { states }: LineWords) => (n.state === 'skipped' ? states.skipped : (n.time && n.note ? `${n.time}, ${n.note}` : n.time ?? n.note) ?? (saysState(n) ? states[n.state] : ''));
 /** The stops without the note that a row under the line has as its name. */
 export const besideRows = <N extends { note?: string | null }>(nodes: readonly N[], rows: readonly { name: string }[] = []): N[] => nodes.map((n) => (rows.some((r) => r.name === n.note) ? { ...n, note: null } : n));
-/** The stops of a flight that is over, and the one its small steps hang from. A phone has no room for both beside the aircraft at the end: there the landing has its words over the line, and the steps their place under On blocks. */
+/** The stops of a flight that is over, and the one its small steps hang from: On blocks. On a phone they need the room of the landing's words, which stand over the line there. */
 export const endOfLine = <N extends { id: string; above?: boolean }>(nodes: readonly N[], phone: boolean): { nodes: readonly N[]; hangs: string } =>
-  (phone && nodes.some((n) => n.id === 'on') ? { nodes: nodes.map((n) => (n.id === 'ld' ? { ...n, above: true } : n)), hangs: 'on' } : { nodes, hangs: 'ld' });
+  (!nodes.some((n) => n.id === 'on') ? { nodes, hangs: 'ld' } : { nodes: phone ? nodes.map((n) => (n.id === 'ld' ? { ...n, above: true } : n)) : nodes, hangs: 'on' });
 /** The place the steps hang from, and how far under it they begin: clear of the stop's words, or of the aircraft. */
 const hangsAt = (p: LinePicture, now: Drawn, h: Hanging, more: number) => { const stop = p.nodes.find((n) => n.id === h.under); return { at: stop ? stop.at : now.at, below: (stop && (!stop.above || now.part === 'leg') ? 72 : 36) + more }; };
 

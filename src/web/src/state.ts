@@ -1281,6 +1281,8 @@ export interface Snapshot {
   unsentReportCount?: number;
   /** When the newest of several ended; absent when unknown. */
   unsentReportAt?: string;
+  /** `goes`: wayPoint pressed Submit a moment ago. `maybe`: what came of it is not known. `notSent`: it stopped before Submit. */
+  unsentReportStands?: 'goes' | 'maybe' | 'notSent';
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** The disconnect after parking: `at` while its warning stands, `doneAt` once it was made. `flightId` goes with its presses. */
@@ -1384,8 +1386,9 @@ export interface Snapshot {
     disconnectsOnNext?: boolean;
     /** The Pegasus report of a finished flight, while it was not seen as sent. `canSend`: wayPoint presses it, or would on
      *  "Send it". `mayBeSent`: whether it went through can't be seen. `afterRestart`: nothing is pressed before "Send it".
-     *  `held`: the core's sentence on why it sends nothing of a flight that did not end as planned. */
-    report?: { canSend: boolean; mayBeSent: boolean; afterRestart: boolean; held?: string };
+     *  `held`: the core's sentence on why it sends nothing of a flight that did not end as planned. `sends`: wayPoint was told to
+     *  send it and is at it, or waits for what `waitsFor` says; without it nothing goes before a press. */
+    report?: { canSend: boolean; mayBeSent: boolean; afterRestart: boolean; held?: string; sends?: 'works' | 'waits'; waitsFor?: string };
     staticId?: string | null;
     /** What Open SimBrief passes on, slot by slot. */
     values?: FlightValues;

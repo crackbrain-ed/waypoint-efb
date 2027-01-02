@@ -162,7 +162,7 @@ public class PhoneHostTests
         ["POST /api/events/read"] = "Check again for VATSIM's events, in the panel a phone shows too",
         ["POST /api/simbrief/profiles/read"] = "Check again for SimBrief's profiles, beside the list a phone shows too",
         ["POST /api/airline/events/read"] = "Check again for the airline's events, as the flights are read from a phone",
-        ["POST /api/flights/{id}/report/send"] = "Send it on the debrief, which a phone shows too, like Leave it to me; it presses by the rules of the handling alone",
+        ["POST /api/flights/{id}/report/send"] = "Send it on the debrief, which a phone shows too, like Stop; it presses by the rules of the handling alone",
         ["POST /api/flights/{id}/report/sent"] = "It's sent on Fly's reminder, which a phone shows too; it only ends that line",
         ["POST /api/airline/notices"] = "Open the NOTAMs on Fly, which a phone shows too; it shows the airline's window on the PC and does nothing in it",
         ["POST /api/airline/jumpseat"] = "The press stands in Fly's row, which a phone shows too, like Dispatch; it works in a window on the PC",

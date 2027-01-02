@@ -249,6 +249,10 @@ function stepOf(id: Exclude<StepId, 'start'>, told: FlowTold, lines: readonly Fl
   }
 }
 
+/** The switch for apps that run as administrator. It is the PC's alone. */
+const closesAdministrators = (view: SetupView, key = ADMINISTRATORS): SettingRow => ({ key, label: 'Also close apps that run as administrator', note: 'Windows asks you once each time.',
+  control: { kind: 'switch', press: 'flows.closing.administrator', args: {}, name: 'Also close apps that run as administrator', on: setup.closesAdministrators(view) === true } });
+
 /** The apps in the order they start, then those that were found and are off. */
 function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
   const { s, view, place, tablet, lost } = told, starting = setup.starting(view), closing = setup.closing(view), groups = setup.apps(view) ?? [], canChange = place === 'pc' && !tablet && setup.appsHere(view) === true;
@@ -346,7 +350,7 @@ function appsOf(told: FlowTold, lines: readonly FlowLine[]): FlowApp[] {
     // The core says of an app of the pilot's own when it stands on the wrong side of the sim.
     const wrongSide = line.group && line.place && /MSFS/.test(line.does) ? [ended(line.does)] : [];
     const says = why === AS_ADMINISTRATOR ? app.says.filter((said) => said !== RUNS_AS_ADMINISTRATOR) : app.says;
-    return { ...app, says, part: partOf[side], notes: [...wrongSide, ...(line.trouble && line.trouble !== line.does ? [ended(line.trouble)] : []), ...(why ? [`Still open: ${why}.`] : [])] };
+    return { ...app, says, part: partOf[side], rows: why === AS_ADMINISTRATOR && place === 'pc' && !tablet ? [closesAdministrators(view, `app-${line.id}-administrator`), ...app.rows] : app.rows, notes: [...wrongSide, ...(line.trouble && line.trouble !== line.does ? [ended(line.trouble)] : []), ...(why ? [`Still open: ${why}.`] : [])] };
   });
   const there = new Set(listed.map((l) => l.id)), off = [...rowOf.values()].filter((a) => !a.tool && !a.on && !there.has(a.id)).map((a): FlowApp => ({ ...mine(a), part: partOf.off }));
   // The word stands over the first of its part alone.
@@ -367,8 +371,7 @@ function underApps(told: FlowTold, lines: readonly FlowLine[]): { says: string[]
   // An app of the pilot's own list goes by its own switch alone. The core's own tools go by both, and theirs is not shown while this one is off.
   const byItself = all.some((a) => a.on && !a.tool) ? 'Off: apps from your own list still close by their own switch.' : undefined;
   const rows: SettingRow[] = [{ key: 'flow-closing', label: 'Close my apps when MSFS closes', note: byItself, control: { kind: 'switch', press: 'flows.closing', args: {}, name: 'Close my apps when MSFS closes', on: closing.on } },
-    ...(place === 'pc' ? [{ key: ADMINISTRATORS, label: 'Also close apps that run as administrator', note: 'Windows asks you once each time.',
-      control: { kind: 'switch', press: 'flows.closing.administrator', args: {}, name: 'Also close apps that run as administrator', on: setup.closesAdministrators(view) === true } }] satisfies SettingRow[] : [])];
+    ...(place === 'pc' ? [closesAdministrators(view)] : [])];
   if (!orders) return { says, rows };
   if (place !== 'pc' || !setup.appsHere(view)) return { says: [...says, 'The start order can be changed only on the PC.'], rows };
   return { says, rows: [...rows, {

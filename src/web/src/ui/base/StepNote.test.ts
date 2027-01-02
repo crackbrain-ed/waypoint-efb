@@ -18,6 +18,16 @@ test('the ways out stand in one order, under the words on a PC and under the but
   }
 });
 
+test('where its button stands below, it is the first under the words on a PC and on a phone, before the answers and the links', () => {
+  for (const phone of [false, true]) {
+    wide(phone);
+    const { place } = draw(h(StepNote, { ...note, below: true, answers: [press('Look there')] }, 'Not found.'));
+    assert.deepEqual(words(place, '.wl-button'), ['Find it', 'Look there', 'Look again', 'Go on without it', 'Stop']);
+    assert.equal(!!place.querySelector('.wl-step-note__presses'), phone);
+  }
+  wide(false);
+});
+
 test('a screen reader hears the state, the cause and the buttons, and a press goes out once', () => {
   let sent = 0;
   const { place, find } = draw(h(StepNote, { ...note, filled: press('Find it', () => { sent += 1; }) }, 'Not found.'));

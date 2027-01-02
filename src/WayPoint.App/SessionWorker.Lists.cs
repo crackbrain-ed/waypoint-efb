@@ -445,6 +445,7 @@ internal static class CommandAnswers
         CommandResult.ClosingOver => Failure(409, "closing-over", "That wait is over. Nothing was changed."),
         CommandResult.ReportOpen => Failure(409, "report-open", $"The {tracker ?? "flight"} report was not seen as sent. Nothing was changed."),
         CommandResult.ReportYours => Failure(409, "report-yours", $"wayPoint can't press it now. Send it in {tracker ?? "your tracker"}."),
+        CommandResult.ReportGoes => Failure(409, "report-goes", $"wayPoint is sending the report in {tracker ?? "your tracker"}. Nothing was changed."),
         CommandResult.TrackerOver => Failure(409, WayPoint.Plugins.ProgramNames.CountdownOver, $"That wait is over. Look in {tracker ?? "your tracker"}."),
         CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
         CommandResult.GoingOver => Failure(409, "going-over", "That no longer applies. Look at the flight page."),

@@ -328,7 +328,7 @@ public sealed partial class FlightSession
 
     // The start asks are the run's, not the plan's: they work on a free flight too.
     public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => AnswersStanding(id, ask) ? GoOnUnbooked(id, now) : ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask)
-        ? AnswerStart(id, AskedFor(ask), done: false, now) : ask == AskId.TrackerComplete && !_rowsUnread ? AnswerReport(id, ReportIs.None, now) : TrackerSaid(id)?.Of(ask) is { NotRunning: true }
+        ? AnswerStart(id, AskedFor(ask), done: false, now) : ask == AskId.TrackerComplete && !_rowsUnread ? ReportGoesNow(id, now) && Handled() is { Sends: true } its && !its.Awaiting(Plugins.Contracts.TrackerStep.Submit) ? CommandResult.ReportGoes : AnswerReport(id, ReportIs.None, now) : TrackerSaid(id)?.Of(ask) is { NotRunning: true }
         ? WithoutTracker(id, ask, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
 
     /// <summary>"Go on without" the tracker is said of the program: neither of its asks before the flight comes again.</summary>

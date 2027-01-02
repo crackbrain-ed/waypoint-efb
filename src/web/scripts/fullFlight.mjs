@@ -177,7 +177,7 @@ try {
   await until('away', `document.querySelector('.wl-away-mark')`, 30);
   await picture('5-away');
   await press('back again', by('away.back'), 10);
-  await until('on the stand, the report open', found(by('deb.done'), ''), 300);
+  await until('on the stand, the report open', found(by('deb.flyOn'), ''), 300);
   await picture('6-landed');
   await until('the report sent and the network left', `['Report sent', 'Off '].every((name) => [...document.querySelectorAll('.wl-steps-under__step[data-state="done"]')].some((e) => e.textContent.includes(name)))`, 120);
   await picture('7-report');
@@ -185,7 +185,7 @@ try {
   await picture('8-closing');
   await until('the closing over', `!/Closing/.test(document.querySelector('.wl-banner [role="status"]')?.textContent ?? '')`, 120);
   await picture('9-debrief');
-  await press('Done', by('deb.done'), 10);
+  await press('Fly on from here', by('deb.flyOn'), 10);
   over = true;
   await until('the first screen again', `document.querySelector('.wl-where-to__field')`, 20);
   await sleep(3000);
