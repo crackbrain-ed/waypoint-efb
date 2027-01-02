@@ -1,3 +1,4 @@
+using WayPoint.Core.Booking;
 using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -31,7 +32,20 @@ public sealed partial class FlightSession
     private Booking.JumpseatView? _jumpseat;
 
     /// <summary>What is said of the jumpseat. It is no part of a flight.</summary>
-    public void JumpseatSeen(Booking.JumpseatView? jumpseat) => _jumpseat = jumpseat;
+    /// <param name="pressed">When it was pressed. Null: nothing was, or it is known that it did nothing.</param>
+    public void JumpseatSeen(Booking.JumpseatView? jumpseat, DateTimeOffset? pressed = null)
+    {
+        (_jumpseat, _moving) = (jumpseat, null);
+        if (pressed is not { } at || jumpseat is null) return;
+        if (jumpseat.At == JumpseatAt.Done) _moved = new(jumpseat.Icao, at);
+        // Settled after a restart: nobody knows whose reading it was.
+        else if (jumpseat.At == JumpseatAt.Elsewhere) _moved = new(null, at);
+        else if (jumpseat.At is not (JumpseatAt.NotDone or JumpseatAt.Refused)) _moving = at;
+    }
+
+    /// <summary>The last jumpseat that is settled, and the press of one that is not. Neither is kept over a restart by the session.</summary>
+    private Insights.Moved? _moved;
+    private DateTimeOffset? _moving;
 
     /// <summary>The open notices of the pilot's apps. They are no part of a flight.</summary>
     public void AppsSeen(IReadOnlyList<AppNoticeView> notices)

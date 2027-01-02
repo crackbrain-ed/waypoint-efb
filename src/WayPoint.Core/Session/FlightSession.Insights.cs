@@ -69,9 +69,13 @@ public sealed partial class FlightSession
             return new(Code(plan?.Origin.Icao, flight.Start?.From), to, type,
                 plan is { Times: { EstOn: { } on, EstIn: { } stand } } && stand > on ? (stand - on).TotalMinutes : null, flight.Start?.At ?? flight.StartedAt);
         }
+        return UnflownPlan(rows) is { } made ? new(KnownAirports.IsCode(made.From) ? made.From : null, made.To, made.AircraftIcao) : null;
+    }
+
+    private PlanOffer? UnflownPlan(IReadOnlyList<BookRow> rows)
+    {
         var last = rows.Count == 0 ? null : rows[^1].Flight;
-        return _latestPlan is { } made && KnownAirports.IsCode(made.To) && !(made.MadeAt <= (last?.OnBlocks ?? last?.Landed ?? last?.At))
-            ? new(KnownAirports.IsCode(made.From) ? made.From : null, made.To, made.AircraftIcao) : null;
+        return _latestPlan is { } made && KnownAirports.IsCode(made.To) && !(made.MadeAt <= (last?.OnBlocks ?? last?.Landed ?? last?.At)) ? made : null;
     }
 
     private readonly Dictionary<string, ApproachRecord?> _approaches = [];

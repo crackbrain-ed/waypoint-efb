@@ -291,6 +291,17 @@
       "on": true
     }
   ],
+  "suggestion": {
+    "kind": "none",
+    "from": null,
+    "to": null,
+    "why": "noFlight",
+    "bookings": "notKnown",
+    "scenario": null,
+    "airline": null,
+    "registration": null,
+    "aircraftType": null
+  },
   "sessions": {
     "simbrief": "signedOut"
   }
