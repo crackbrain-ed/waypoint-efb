@@ -120,6 +120,97 @@ public sealed class SetupTests : IDisposable
         Assert.DoesNotContain(log, line => line.Contains("example-pilot"));
     }
 
+    private const string Half = "\"Example \\ud800\"";
+
+    /// <summary>Nothing else goes with it, and every other value is as it was.</summary>
+    [Theory]
+    [InlineData("callMe", Half)]
+    [InlineData("phoneAddress", Half)]
+    [InlineData("lastScenario", Half)]
+    [InlineData("simBrief", $"{{\"kind\":\"username\",\"value\":{Half}}}")]
+    [InlineData("vatsim", "{\"value\":\"two words\"}")]
+    [InlineData("airline", "7")]
+    [InlineData("scenarios", "null")]
+    [InlineData("keepAwake", "\"x\"")]
+    [InlineData("apps", "{}")]
+    [InlineData("wallpaper", $"{{\"tint\":{Half}}}")]
+    [InlineData("ofPlugins", $"{{\"exampleId\":{Half}}}")]
+    public void A_value_that_cannot_be_read_loses_only_itself_and_the_file_is_kept_beside(string name, string value)
+    {
+        List<string> log = [];
+        var store = new JsonSettingsStore(_folder.Path, log.Add);
+        Assert.True(store.Save(Plans.Setup with
+        {
+            MakePlan = true, Member = new("9000001"), Airline = AirlineSite.Parse("airline.example"), CallMe = "Captain", Scenarios = ["justFly"], KeepOnTop = true,
+            PhoneAccess = true, PhoneAddress = "192.168.0.20", Notifications = new(Landing: false), Defaults = SetupSettings.DefaultsNow,
+        }));
+        var good = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(store.Load()))!.AsObject();
+        var damaged = Damage(name, value);
+        var read = store.Load()!;
+        Assert.Contains($"({name})", Assert.Single(log));
+        Assert.DoesNotContain("Example", log[0]);
+        Assert.Equal(damaged, File.ReadAllText(Path.Combine(_folder.Path, "settings.unreadable.json")));
+        var now = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(read))!.AsObject();
+        Assert.All(good.Where(v => !v.Key.Equals(name, StringComparison.OrdinalIgnoreCase)), v => Assert.Equal(v.Value?.ToJsonString(), now[v.Key]?.ToJsonString()));
+        // It can be saved, and is then whole.
+        Assert.True(store.Save(read));
+        Assert.NotNull(store.Load());
+        Assert.Single(log);
+    }
+
+    /// <summary>settings.json with this value in the place of one of its own, or beside them.</summary>
+    private string Damage(string name, string value)
+    {
+        var path = Path.Combine(_folder.Path, "settings.json");
+        var file = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        file.Remove(name);
+        var text = $"{{\"{name}\":{value},{file.ToJsonString()[1..]}";
+        File.WriteAllText(path, text);
+        return text;
+    }
+
+    /// <summary>What keeps wayPoint from something ends closed or off when it is lost.</summary>
+    [Theory]
+    [InlineData("pluginsOff", $"[{Half}]")]
+    [InlineData("tools", "7")]
+    [InlineData("bookFor\\ud800", "false")]
+    [InlineData("tools", "{\"pegasus\":\"x\",\"gsx\":true}")]
+    [InlineData("keepOpen", $"[\"gsx\",{Half}]")]
+    [InlineData("dontStart", "\"gsx\"")]
+    [InlineData("startTools", "\"false\"")]
+    [InlineData("ofPlugins", "7")]
+    [InlineData("phoneAccess", "\"false\"")]
+    [InlineData("closeAdministrators", "1")]
+    public void A_lost_value_that_guards_something_ends_closed(string name, string value)
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.True(store.Save(SetupSettings.Empty with { Stored = true, PhoneAccess = true, CloseAdministrators = true }));
+        Damage(name, value);
+        var read = store.Load()!.WithDefaults(Support.Programs);
+        Assert.True(read.Stored);
+        var all = name is "pluginsOff" || value == "7" && name == "tools" || name.Contains("ud800");
+        Assert.Equal((!all, !all, !all, !all, !all), (read.MakePlan, read.BookForMe, read.FileForMe, read.HandleTracker, read.SubmitReport));
+        Assert.Equal(!all && name != "ofPlugins", read.ConnectForMe);
+        Assert.Equal(name != "keepOpen" && !name.Contains("ud800"), read.CloseTools);
+        Assert.Equal(name is not ("dontStart" or "startTools") && !name.Contains("ud800"), read.StartTools);
+        Assert.Equal((name != "phoneAccess", name != "closeAdministrators"), (read.PhoneAccess, read.CloseAdministrators));
+        if (name == "tools" && !all) Assert.Equal((false, true), (read.Tools["pegasus"], read.Tools["gsx"]));
+        if (name == "keepOpen") Assert.Equal(["gsx"], read.KeepOpen);
+    }
+
+    [Fact]
+    public void Of_apps_and_notifications_the_one_that_cannot_be_read_goes_alone()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.True(store.Save(Plans.Setup));
+        const string app = """{"id":"x-1","name":"Example","path":"C:\\Invented\\example.exe","sha256":"ab","on":true,"moment":"onStart","close":true}""";
+        Damage("apps", $"[{app},{app.Replace("Example", "\\udc00")}]");
+        Damage("notifications", """{"landing":false,"countdown":"no","needsYou":false}""");
+        var read = store.Load()!;
+        Assert.Equal("Example", Assert.Single(read.Apps!).Name);
+        Assert.Equal(new NotificationSettings(Landing: false, NeedsYou: false), read.Notifications);
+    }
+
     [Fact]
     public void A_folder_that_cannot_be_written_is_a_refusal_not_an_error()
     {
