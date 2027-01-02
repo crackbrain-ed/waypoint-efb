@@ -218,7 +218,8 @@ public sealed class GuardTests
     /// <summary>The wait is on the clock before it is moved, and so many calls began.</summary>
     private async Task Waiting(ManualClock clock, int timers, int? began = null)
     {
-        while (clock.TimersCreated < timers || Volatile.Read(ref _began) < (began ?? timers)) await Task.Delay(1);
+        for (var until = DateTime.UtcNow + Support.Hung; clock.TimersCreated < timers || Volatile.Read(ref _began) < (began ?? timers); await Task.Delay(1))
+            Assert.True(DateTime.UtcNow < until);
     }
 
     /// <summary>A stalled PC: no call finds a thread, more often than failures in a row are allowed.</summary>

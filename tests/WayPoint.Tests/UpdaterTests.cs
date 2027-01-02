@@ -284,7 +284,6 @@ public sealed class UpdaterTests
         rig.Source.Moved!(true);
         await Due(60);
         Assert.Equal((UpdateState.Newer, true, 0, 0), (rig.Updater.View.State, rig.Updater.View.Failed, rig.Source.Applied, rig.Exits));
-
         rig.Source.Held = null;
         Assert.True((await rig.Look(Build("1.0.7", 1))) is { InApp: true, Prompt: true, Failed: false });
         Assert.Equal(1, rig.Source.Downloads);
@@ -292,7 +291,6 @@ public sealed class UpdaterTests
         await Until(() => rig.Exits == 1);
     }
 
-    /// <summary>Velopack's own progress is silent for minutes on a slow line.</summary>
     [Fact]
     public async Task Each_part_of_a_file_that_is_written_is_told()
     {
