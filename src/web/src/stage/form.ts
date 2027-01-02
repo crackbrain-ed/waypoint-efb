@@ -1,7 +1,7 @@
 // The form before a flight: its boxes and their lists, the one thing that is missing, the sentence and what stands under the boxes. What a
 // choice does and what Dispatch sends is worked out in useFly.ts; here is only what is shown of it.
 import { ordered, withinHour } from '../airlineRows.ts';
-import { airlineSays, dayWords, FLEET, fleetGroups, hoursWords, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
+import { airlineSays, dayWords, FLEET, fleetGroups, hoursWords, listedBy, ownGroups, planElsewhere, planMeta, readWords, rowAirline } from '../flyModel.ts';
 import { firstMatching, matchesFilter, passLines, rowBadges, type EventFilter, type EventsView, type RowBadge } from '../events.ts';
 import type { PcPage } from '../onThePc.ts';
 import { SITE, UNTIL_TOLD } from '../oldNames.ts';
@@ -202,7 +202,7 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
     value: f.row ? { id: flightKey(f.row), text: f.row.callsign ?? f.row.to } : undefined,
     // From a kept list its time alone says what it is.
     ...(listRead(f) && !view?.kept && { explain: `The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}.${view?.cut ? ' The list is longer than wayPoint keeps.' : ''}` }),
-    empty: tellsNone(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading, ...(view?.kept && { kept: true as const }), ...(f.at === 'ready' && !view?.kept && !view?.cut && { whole: true as const }), from: f.leaves, airline: f.identity?.name ?? view?.keptAirline },
+    empty: tellsNone(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading, ...(view?.kept && { kept: true as const }), ...(f.at === 'ready' && !view?.kept && !view?.cut && { whole: true as const }), from: f.leaves, airline: listedBy(view, f.identity) ?? undefined },
     // That it reads is said under the boxes, with the way to its window.
     ...(!listRead(f) && !reading && may && !shown && { failed: { text: said, again: CHECK_AGAIN, press: 'fly.lists.read' } }),
   };

@@ -8,7 +8,7 @@ import { barFor } from './barModel.ts';
 import { PlacesContext } from './places.ts';
 import { current, firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
 import { fillIn, leavesOf, matchOf, blank, stillOf, wantedOf, type Seen } from './fillIn.ts';
-import { airlineFrom, callsignAirline, isOf, simAirport, simNear, simTells } from './flyModel.ts';
+import { airlineFrom, callsignAirline, isOf, listedBy, simAirport, simNear, simTells } from './flyModel.ts';
 import { SITE } from './oldNames.ts';
 import type { FlightRow, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
@@ -65,8 +65,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   // What wayPoint fills in is only shown: it follows what the core says until the pilot changes something or presses Dispatch. Then the form holds it.
   const suggested = wantedOf(snapshot.suggestion), wanted = blank(given) && !eventAirport ? suggested : null, filled = useRef<{ route: string; airline: string | null; row: Key } | null>(null);
   const wantedRoute = wanted && `${wanted.from} ${wanted.to}`, was = filled.current;
-  /** Whose the flights listed are. */
-  const whose = identity?.name ?? lists.view?.keptAirline ?? null, stays = was?.route === wantedRoute && (!whose || was?.airline === whose);
+  const whose = listedBy(lists.view, identity), stays = was?.route === wantedRoute && (!whose || was?.airline === whose);
   const match = wanted && airline && listed ? matchOf(wanted, lists.view, snapshot.now, stays ? was!.row : null) : null;
   if (match?.row) filled.current = { route: wantedRoute!, airline: whose ?? (stays ? was!.airline : null), row: match.row };
   // The flight in the box, the pilot's or the one filled in, whatever list comes behind it.

@@ -203,6 +203,7 @@ test('risk 3: an open list goes to that of another airport at once, and only a w
   assert.deepEqual(rows(keptOpen(under, list('XEXD', ['XAMPLE4']))), [['XAMPLE4', undefined]]);
   const two = list('XEXA', ['XAMPLE9'], { kept: true, keptAirline: 'Example Two' });
   assert.ok(keptOpen(kept, { ...two, reading: { ...two.reading!, airline: 'Example Two' } }).options[0].text === 'XAMPLE9', 'of another airline none stays');
+  assert.equal(list('XEXA', ['XAMPLE1'], { kept: true, keptAirline: 'Example Two' }).reading!.airline, 'Example Two', 'also once the airline of now is known');
 });
 
 test('the aircraft of a flight that the list there does not have: when they come, and a press that helps', () => {

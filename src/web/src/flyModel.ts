@@ -44,6 +44,9 @@ export const airportSays = (at: string) => `Your airport in vAMSYS, read ${short
 export const airlineFrom = (name: string, read: boolean, kept: string | null, airport: { icao: string; at: string } | null) =>
   (read ? `where ${name} has you` : airport && (!kept || airport.icao === kept) ? airportSays(airport.at) : null);
 
+/** Whose the flights of a list are. The airline of now can be known before the kept list of another one is gone. */
+export const listedBy = (view: { kept?: boolean; keptAirline?: string } | null | undefined, identity: AirlineIdentity | null | undefined) => (view?.kept ? view.keptAirline : null) ?? identity?.name ?? null;
+
 /** The airline's name as it is shown: never a guess. */
 export const airlineName = (identity: AirlineIdentity | null | undefined) => identity?.name ?? 'your airline';
 
