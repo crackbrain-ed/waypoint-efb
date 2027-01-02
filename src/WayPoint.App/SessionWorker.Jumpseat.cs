@@ -175,6 +175,7 @@ public sealed partial class SessionWorker
     {
         // First: the reading that follows is refused while it counts as busy.
         _plans?.Jumpseat?.Took(ask);
+        Visit();
         var icao = ask.Icao;
         if (!over.Pressed)
         {

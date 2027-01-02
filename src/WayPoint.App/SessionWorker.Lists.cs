@@ -43,6 +43,37 @@ public sealed partial class SessionWorker
         _session.ListsSeen(new(first.Version, first.At) { Airline = first.Airline });
     }
 
+    /// <summary>How the flight and its report stood after the last work item.</summary>
+    private (bool Starts, bool Report) _stood;
+    /// <summary>The pilot is at the airline, or was: the list is old once no window of theirs stands there, for a reading would close it.</summary>
+    private bool _visits;
+
+    private bool ListOld => _visits || _plans?.Lists?.Old == true;
+
+    private void Visit()
+    {
+        _visits = true;
+        AfterVisit();
+    }
+
+    private void AfterVisit()
+    {
+        if (!_visits || SignInOpen || _plans!.Jumpseat?.Left == true) return;
+        _visits = false;
+        _plans.Lists?.Happened();
+    }
+
+    /// <summary>After each work item: a flight that is over, or its report, changes what the airline lists, and midnight which of it flies today.</summary>
+    private void SeeLists(FlightSession s)
+    {
+        if (_plans?.Lists is not { } lists) return;
+        var (was, now) = (_stood, _stood = (s.CanStart, s.ReportOpen));
+        if ((now.Starts && !was.Starts) || (was.Report && !now.Report)) lists.Happened();
+        AfterVisit();
+        var view = lists.View;
+        s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
+    }
+
     public AirlineListsView? ListsView => _plans?.Lists?.View.With(AirlineOff);
 
     /// <summary>The airline whose lists, events and jumpseat the pilot has: also while a flight of another is open.</summary>
@@ -82,6 +113,7 @@ public sealed partial class SessionWorker
     {
         StopSignIn(PilotsAirline);
         LeaveJumpseat();
+        AfterVisit();
         if (_plans!.Events is not { HasWindow: true } events) return;
         // Read after this one instead.
         (_eventsDue, _eventsAgain) = (true, events.Stop());
@@ -90,6 +122,7 @@ public sealed partial class SessionWorker
     /// <returns>Held: why they can't be read again now and from when they can. With none read yet the view says it.</returns>
     public Task<(ListsResult Result, OutsideHold? Held)> ReadListsAsync(bool again) => Command<(ListsResult, OutsideHold?)>((s, _) =>
     {
+        AfterVisit();
         var result = MayRead(s, out var site);
         // A jumpseat is done only once a reading says where it went: that one always may, and so may one its words ask the pilot for.
         var needed = _pressed is not null || _jumpseat?.At is JumpseatAt.Refused or JumpseatAt.Unknown or JumpseatAt.Several or JumpseatAt.BookingOpen
@@ -123,7 +156,8 @@ public sealed partial class SessionWorker
         var result = MayRead(s, out var site);
         if (result != ListsResult.Ok) return result;
         LeaveAirline(s);
-        _plans!.Lists!.Choose(site, TakeAirlineWindow);
+        _plans!.Lists!.Happened();
+        _plans.Lists.Choose(site, TakeAirlineWindow);
         return result;
     });
 

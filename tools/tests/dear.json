@@ -363,7 +363,8 @@
     "WindowWatchingTests": "start",
     "WindowsPegasusWindowTests": "pegasus",
     "WindowsToolCloserTests": "start",
-    "WindowsToolStarterTests": "start"
+    "WindowsToolStarterTests": "start",
+    "YoungListsTests": ["plan", "start"]
   },
   "page": {
     "../../tools/example-services/markup.test.mjs": ["plugins", "page-shared"],

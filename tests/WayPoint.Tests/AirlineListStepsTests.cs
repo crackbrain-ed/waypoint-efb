@@ -155,7 +155,7 @@ public sealed class AirlineListStepsTests
         Assert.Single(reading.Pages.Opened);
         await reading.Read(again: true);
         Assert.Equal(2, reading.Pages.Opened.Count);
-        reading.Clock.Now += AirlineListWindow.Kept;
+        reading.Clock.Now += AirlineListWindow.Young;
         await reading.Read();
         Assert.Equal(3, reading.Pages.Opened.Count);
     }
@@ -241,7 +241,7 @@ public sealed class AirlineListStepsTests
         Assert.Equal((ListsAt.Ready, (DateTimeOffset?)day), (lists.View.At, lists.View.ReadAt));
         lists.Read(reading.Site, again: false);
         Assert.Single(pages.Opened);
-        reading.Clock.Now += AirlineListWindow.Kept;
+        reading.Clock.Now += AirlineListWindow.Young;
         lists.Read(reading.Site, again: false);
         Assert.Equal(2, pages.Opened.Count);
     }
