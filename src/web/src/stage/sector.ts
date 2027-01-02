@@ -12,11 +12,11 @@ import type { Page } from './values.ts';
 
 const icons: Record<string, string> = { storm: 'weather-storm', turbulence: 'turbulence' };
 
-/** When the warnings were read, and that not all of them were: without it those shown would pass for all there are. */
+/** When the warnings were read, or that not all of them were: without it those shown would pass for all there are. */
 function readRow(s: Snapshot, page: Page, planned: boolean): StageRow[] {
   const part = live.sectorRead(s) === 'part', at = live.sectorReadAt(s), time = at && formatTime(at);
   if (page.lost || !planned || !(part || time)) return [];
-  return [{ wire: 'more.sector.read', label: 'Real-world SIGMETs', text: part ? ['Not all were read. There may be more warnings.', time && `Read ${time}.`].filter(Boolean).join(' ') : `read ${time}` }];
+  return [{ wire: 'more.sector.read', label: 'Real-world SIGMETs', text: part ? 'Not all were read. There may be more warnings.' : `read ${time}` }];
 }
 
 export function sectorRows(s: Snapshot, page: Page): StageRow[] {

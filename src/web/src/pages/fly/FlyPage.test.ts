@@ -44,7 +44,7 @@ test('the lists of cruise: each value of today that has no place on the screen i
   const stage = readable(page, 'air.togo');
   assert.equal(panel()!.querySelector('h2')!.textContent, 'Cruise');
   assert.match(stage['To go'], /^in about \d+ (h|min)/);
-  assert.match(stage.Autopilot, /^(On|Off|Not seen on yet in this flight\..*|This aircraft doesn't report its autopilot\.)$/);
+  assert.match(stage.Autopilot, /^(On|Off|Not seen on yet in this flight\. It is off, or this aircraft doesn't report it\.|This aircraft doesn't report its autopilot\.)$/);
   assert.match(stage['Track, true'], /^\d{3}°$/);
   assert.match(stage['In the air'], /\d/);
   assert.match(stage['OAT'], /\d+ °C/);

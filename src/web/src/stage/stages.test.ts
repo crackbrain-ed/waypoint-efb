@@ -151,7 +151,7 @@ test('a runway that only the plan names is tagged so in a list too', () => {
   const why = (view: View, change?: (s: Snapshot) => void) => at(view, change).values.find((v) => v.wire === 'std.rwy' || v.wire === 'air.run')!.more.rows.flatMap((r) => (/^(Runway read from|ATIS)$/.test(r.label) ? [`${r.label}: ${r.text.split(',')[0]}`] : []));
   const source = (view: View) => at(view).values.find((v) => v.wire === 'std.rwy' || v.wire === 'air.run')!.more.rows.find((r) => r.label === 'Runway read from')!.tag;
   assert.deepEqual([source('stand'), source('approach')], ['plan', undefined]);
-  assert.deepEqual([why('stand'), why('approach')], [['ATIS: None says which runway is in use', 'Runway read from: SimBrief'], ['ATIS: Letter K', 'Runway read from: VATSIM']]);
+  assert.deepEqual([why('stand'), why('approach')], [['Runway read from: SimBrief'], ['ATIS: Letter K', 'Runway read from: VATSIM']]);
   assert.deepEqual(why('approach', (x) => { x.flight!.network!.arrival.atis.state = 'none'; }), ['ATIS: No ATIS online', 'Runway read from: SimBrief']);
 });
 
@@ -177,6 +177,8 @@ test('loaded, each service has its value; one not read has the plan\'s, marked s
   assert.deepEqual(rows('unread', 'From the plan'), [['SimBrief', undefined], ['SimBrief', undefined], undefined]);
   assert.deepEqual(explained('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: null, fuelPlanKg: null })), Array(3).fill(undefined), 'without a figure nothing explains one');
   assert.deepEqual(rows('unread', 'State'), Array(3).fill(['Done', undefined]));
+  // The plan's stands there in the taxi in too, and says why.
+  assert.deepEqual(at('taxiIn').values.find((v) => v.wire === 'txi.fuel')!.more.rows.filter((r) => r.wire === 'more.why').map((r) => [r.label, r.text]), [['Fuel on board, not known', "The sim's fuel may not be the aircraft's own."]]);
   // A flight without passengers misses no count.
   const empty = (more: object) => drawn('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: 0 }, more))[0], how = empty({}).more.rows.find((r) => r.wire === 'more.why');
   assert.deepEqual([empty({}).figure, empty({}).unit, empty({}).tag?.text, how], ['0', undefined, 'plan', undefined]);

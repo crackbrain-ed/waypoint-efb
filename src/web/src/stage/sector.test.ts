@@ -35,11 +35,11 @@ test('risk 1: what was not read or is over is said in the list and on the line, 
     const s = cruise({ read, warnings: [] }, name);
     s.flight!.warning = null;
     assert.deepEqual(text(s, 'more.sector'), [`Until top of ${name.endsWith('climb') ? 'climb' : 'descent'}. ${says}`.trim()], `${name} ${read}`);
-    assert.equal(rows(s).some((r) => r.label === 'Real-world SIGMETs' && r.text.startsWith('Not all were read. There may be more warnings.')), read === 'part', `${name} ${read}`);
+    assert.equal(rows(s).some((r) => r.label === 'Real-world SIGMETs' && r.text === 'Not all were read. There may be more warnings.'), read === 'part', `${name} ${read}`);
     assert.deepEqual(word(s), line, `${name} ${read}`);
     assert.equal(/\bno thunderstorm/i.test(JSON.stringify(rows(s))), read === 'whole');
   }
-  assert.deepEqual(text(cruise({ read: 'part' }), 'more.sector.read'), ['Not all were read. There may be more warnings. Read 10:00Z.']);
+  assert.deepEqual(text(cruise({ read: 'part' }), 'more.sector.read'), ['Not all were read. There may be more warnings.']);
   assert.deepEqual(text(cruise({ read: 'part', readAt: null }), 'more.sector.read'), ['Not all were read. There may be more warnings.']);
 });
 

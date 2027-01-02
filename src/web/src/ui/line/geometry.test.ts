@@ -376,7 +376,7 @@ test('on the narrowest phone the words of a short stretch between two stops lie 
 test('on a low phone the words of a short stretch between the aircraft and the landing stand clear of the names of the stops, or are left out', () => {
   const p = JSON.parse(readFileSync(new URL('../../../../../design-system/line/scenes/stages.json', import.meta.url), 'utf8')).warned.line as LinePicture;
   for (const width of [360, 375, 390]) for (const height of [118, 121, 124, 180]) {
-    const { all } = laid(p, { width, height, edge: 18 }), words = [...all.stretches.values()]; assert.ok(words.length || height < 180, `${width}`);
+    const { all } = laid(p, { width, height, edge: 18 }), words = [...all.stretches.values()]; assert.ok(height < 180 || words.some((w) => w.text === 'turbulence'), `${width}`); assert.ok(words.every((w) => w.text === 'turbulence'), `${width}x${height}`);
     for (const w of words) for (const s of all.stops) { const box = { left: w.x - wide(w.text) / 2, right: w.x + wide(w.text) / 2, top: w.y - 12, bottom: w.y + 5 }, name = wordsOf(s); assert.ok(!name || !meet(box, name), `"${w.text}" is over "${s.stop.label}" at ${width}x${height}`); }
   }
   // With more height all of them have their names but the taxi.

@@ -3,7 +3,6 @@
   "From where you were at {time}",
   "Real-world SIGMETs",
   "Not all were read. There may be more warnings.",
-  "Read {time}.",
   "Further on",
   { "says": "SIGMETs not read", "from": "sectorWeather.ts" },
   { "says": "SIGMETs not known: those read are over", "from": "sectorWeather.ts" },

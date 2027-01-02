@@ -37,7 +37,7 @@ function today(s: Snapshot, lost: boolean): Item[] {
     ]),
     ...(!sector ? [] : [
       ...sector.lines.map((l): Item => ({ key: l.strong ? 'sector warning' : 'sector said', text: `${l.strong ?? ''}${l.text}`, read: true, whole })),
-      ...(sector.until ? [{ key: 'sector until', text: sector.until, read: true, whole } as const] : []), ...(sector.foot ? [{ key: 'sector read', text: sector.foot, read: true, whole: s.flight?.sector?.read !== 'part' || undefined } as const] : []), ...(sector.more ? [{ key: 'sector more', text: sector.more, read: true, whole } as const] : []),
+      ...(sector.until ? [{ key: 'sector until', text: sector.until, read: true, whole } as const] : []), ...(sector.foot ? [{ key: 'sector read', text: s.flight?.sector?.read === 'part' ? 'Real-world SIGMETs Not all were read. There may be more warnings.' : sector.foot, read: true, whole } as const] : []), ...(sector.more ? [{ key: 'sector more', text: sector.more, read: true, whole } as const] : []),
       ...sector.rows.filter((r) => r.key.startsWith('plan')).map((r): Item => ({ key: 'sector wind', text: `${r.label} ${r.value || 'not on the plan'}`, read: true, whole, ...(r.state === 'plan' && { plan: true }) })),
     ]),
     ...leg.values.flatMap((v): Item[] => [
@@ -220,6 +220,7 @@ test('the stage\'s list goes with the large value, and stays where no value is l
     ['To go', []], ['Level', []], ['IAS', []], ['Ground speed', []], ['Wind', []],
     ['Fuel, plan', ['From the plan']], ['Landing', []],
   ]);
+  assert.deepEqual(whole.values.find((v) => v.wire === 'air.fuel')!.more.rows.filter((r) => r.wire === 'more.why'), [{ wire: 'more.why', label: 'Fuel on board, not known', text: "The sim's fuel may not be the aircraft's own." }]);
 
   s.flight!.place = { cantTell: 'The aircraft is more than 50 NM from the planned route.' };
   const off = stageModel(s, { lost: false });
