@@ -1,9 +1,7 @@
 using System.Runtime.InteropServices;
 
-/// <summary>
-/// Bare windows off the screen, each named by what it is like, which Windows itself closes when they are asked to. Each line
-/// on the input is answered with the windows that are left.
-/// </summary>
+// Bare windows off the screen, each named by what it is like; asked to close, Windows itself closes them. Each line on the
+// input is answered with the windows that are left.
 internal static class Planted
 {
     private const uint Popup = 0x8000_0000, Framed = 0x00CF_0000, ToolWindow = 0x80;

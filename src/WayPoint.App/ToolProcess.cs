@@ -52,12 +52,8 @@ internal static class ToolProcess
 
     public static bool Minimised(nint window) => IsIconic(window);
 
-    /// <summary>
-    /// The visible top-level windows of the process's own threads, minimised ones too, without Windows' own empty one, and
-    /// whether it is asking something, judged over every visible one, that one too: closing a disabled window, a
-    /// window over a disabled one or a standard dialog would be an answer. A thread that ended frees its id for another
-    /// program's, so each window's own process is checked.
-    /// </summary>
+    // Windows: the visible ones, minimised too, without Windows' own empty one. Asking is judged over all: closing a disabled window, one over
+    // a disabled one or a standard dialog would be an answer. A thread's id can pass to another program, so each window's is checked.
     public static (IReadOnlyList<nint> Windows, bool Asking, IReadOnlyList<nint> Visible) Windows(Process process, Func<nint, int> processOf)
     {
         List<nint> found = [], visible = [];
