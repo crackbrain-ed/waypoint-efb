@@ -78,7 +78,6 @@ export interface DebriefTop {
   open: NonNullable<Left['ask']>[];
 }
 
-/** The presses of a sentence by the place they have under it. */
 export function noteOfAll(presses: DebriefQuestion['presses']): NonNullable<DebriefTop['note']> {
   const of = (kind: 'filled' | 'quiet' | 'link') => presses.filter((b) => b.kind === kind);
   return { filled: of('filled')[0] ?? null, answers: of('quiet'), ways: of('link') };
