@@ -14,7 +14,7 @@ public sealed partial class FlightSession
     public void HandCame(DateTimeOffset now) => HandCameAt = now;
 
     /// <summary>The flight held came from a Dispatch, not from the sim alone.</summary>
-    public bool DispatchedHere => _flight is { Start: not null } flight && !PageOnly(flight);
+    public bool DispatchedHere => _flight is { Start: not null } flight && (EndGoesOn || !PageOnly(flight));
 
     public bool OwnFlight => DispatchedHere && FlightUnderWay;
 }

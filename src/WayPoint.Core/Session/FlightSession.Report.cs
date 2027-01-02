@@ -275,7 +275,7 @@ public sealed partial class FlightSession
         if (goesOn)
         {
             // Put away before: only what was closing goes on, and Fly stays as it is.
-            if (flight.State.Ended is { OnStand: false }) _doneId = flight.Id;
+            if (flight.State.Ended is { OnStand: false } or { OverAt: not null }) _doneId = flight.Id;
             if (flight.State.Ended is { Apps: not null }) _loadedSinceEnd = true;
         }
         _detector = Stages.StageDetector.Restore(flight.State.Detector, _stageRules);

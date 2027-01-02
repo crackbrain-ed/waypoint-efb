@@ -93,7 +93,7 @@ public sealed partial class FlightSession
     private void KeepEnd(DateTimeOffset at)
     {
         if (_rowsUnread || Plan?.Picked is null || _flight is not { Status: FlightStatus.Completed or FlightStatus.Open, State.End: { KindBy: not SaidBy.Pilot, FinalBy: not SaidBy.Pilot } end } flight
-            || flight.Id == _doneId || IsOver(flight) || ParkedEnd(flight, end.LandedOn) is not { } now || now == end) return;
+            || flight.Id == _doneId || ParkedEnd(flight, end.LandedOn) is not { } now || now == end) return;
         if (flight.Status == FlightStatus.Open) Park(flight, now, at);
         else flight.State.End = now;
         _recorder.Touch();

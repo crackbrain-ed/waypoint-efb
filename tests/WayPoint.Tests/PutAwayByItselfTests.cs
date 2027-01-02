@@ -289,6 +289,79 @@ public sealed class PutAwayByItselfTests : EndRunsSetUp
         Assert.False(Kept.Ended!.OnStand);
     }
 
+    /// <summary>The same as after "Done": what wayPoint started is closed once, and nothing of the others.</summary>
+    [Theory]
+    [InlineData("by itself", 0, true), InlineData("by itself", 0, false), InlineData("by itself", 3, true), InlineData("by itself, nothing started", 0, true)]
+    [InlineData("Done", 0, true), InlineData("Done", 0, false), InlineData("Done", 3, true)]
+    public void What_wayPoint_started_is_closed_after_a_restart_too(string how, int hours, bool closes)
+    {
+        _setup = _setup with { CloseTools = closes };
+        RunKept run = new("abc", new(4711, 638_700_000_000, @"C:\Example\tool.exe"));
+        RunKept[] started = how.EndsWith("started", StringComparison.Ordinal) ? [] : [run];
+        void Closing(AppsAt at) => _session.ClosingSeen(null, kept: new(at, ["abc"]));
+        Land(Tools.SimBriefOffline);
+        Assert.Empty(_session.TakeRuns());
+        PutAway();
+        _session.KeepRuns(started, _now);
+        if (how == "Done") Assert.Equal(CommandResult.Ok, _session.Done(_id, _now));
+        _session.Shutdown(_now);
+        _now = _now.AddHours(hours);
+        _store.Dispose();
+        _store = QuickStore.Open(_folder.Db);
+        _session = Open();
+        _session.Handle(new SimConnected(_now, "Example sim"));
+        Look(2, Nothing);
+        Assert.Equal(started, _session.TakeRuns());
+        if (started.Length == 0) return;
+        _session.KeepRuns(started, _now);
+        Assert.Null(_session.TakeAppsLeft(_now));
+        if (how != "Done") PageStands();
+        // MSFS closes, and a restart cuts the round.
+        _session.Handle(new SimClosed(_now));
+        Closing(AppsAt.Open);
+        Again(sim: false);
+        Assert.Equal(["abc"], _session.TakeAppsLeft(_now)!);
+        Assert.Equal(started, _session.TakeRuns());
+        Closing(AppsAt.Closed);
+        _session.KeepRuns([], _now);
+        Again(sim: false);
+        Assert.Null(_session.TakeAppsLeft(_now));
+        Assert.Empty(_session.TakeRuns());
+        if (how != "Done") PageStands();
+    }
+
+    [Fact]
+    public void After_a_restart_its_page_goes_when_MSFS_was_started_again()
+    {
+        Land(Tools.SimBriefOffline);
+        PutAway();
+        _session.Shutdown(_now);
+        var file = _store.Load(_id)!;
+        file.State.SimStartedAt = _now.AddHours(-4);
+        _store.Save(new(file, [], [], []));
+        _session = Open();
+        _session.Handle(new SimConnected(_now, "Example sim") { StartedAt = _now });
+        Look(3, Nothing);
+        Assert.NotEqual(_id, Id);
+    }
+
+    [Theory, InlineData("the tracker starts again"), InlineData("the aircraft is slewed away")]
+    public void What_comes_after_it_was_put_away_changes_nothing_of_how_it_ended(string what)
+    {
+        Land();
+        _client = Off;
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(_id, _now));
+        PutAway();
+        var (end, marks) = (Kept.End, Kept.ReportMarks);
+        Assert.True(end!.Final);
+        if (what.StartsWith("the tracker", StringComparison.Ordinal)) Log(TrackerSign.TrackingStarted);
+        else _last = _last with { Slew = true, Latitude = _last.Latitude + 1 };
+        Look(3, Nothing);
+        _session.Shutdown(_now);
+        Assert.Equal(end, Kept.End);
+        if (what.StartsWith("the tracker", StringComparison.Ordinal)) Assert.Equal(marks, Kept.ReportMarks);
+    }
+
     [Theory, InlineData("Done"), InlineData("Fly on"), InlineData("a planned flight")]
     public void What_the_pilot_did_first_stands(string what)
     {

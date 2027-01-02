@@ -13,7 +13,7 @@ public sealed partial class FlightSession
 
     private static bool IsOver(StoredFlight flight) => RecordingOver(flight) && flight.State.Ended is { OnStand: true, OverAt: not null };
 
-    /// <summary>Put away before this run and here for its page: nothing of it goes on.</summary>
+    /// <summary>Put away before this run and here for its page: of its end only the closing of apps may go on.</summary>
     private bool PageOnly(StoredFlight flight) => flight.Id == _doneId && IsOver(flight);
 
     /// <summary>Written once. Only a report that is asked about after all opens the flight anew.</summary>

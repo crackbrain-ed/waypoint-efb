@@ -63,7 +63,7 @@ public sealed partial class FlightSession
     /// <summary>What the round of closing says of the flight that ended before it.</summary>
     private void KeepApps(ClosingKept? said, DateTimeOffset now)
     {
-        if (said is null || _rowsUnread || _flight is not { } flight || PageOnly(flight) || !(RecordingOver(flight) || StaysOpen(flight))) return;
+        if (said is null || _rowsUnread || _flight is not { } flight || (PageOnly(flight) && !EndGoesOn) || !(RecordingOver(flight) || StaysOpen(flight))) return;
         var was = flight.State.Ended?.Apps;
         if (said.Is == was?.Is && (was is null || (was.Asked.SequenceEqual(said.Asked) && (was.Left ?? []).SequenceEqual(said.Left)))) return;
         flight.State.Ended = (flight.State.Ended ?? new(false)) with { Apps = said.Is is { } state ? new(state, was?.Is == state ? was.At : now, said.Asked) { Left = said.Left.Count > 0 ? said.Left : null } : null };
@@ -99,20 +99,20 @@ public sealed partial class FlightSession
     public void KeepRuns(IReadOnlyList<RunKept> runs, DateTimeOffset now)
     {
         // Those of the run before are read first.
-        if (!_runsTaken || _rowsUnread || _flight is not { } flight || PageOnly(flight) || !RecordingOver(flight) || (flight.State.Ended?.Runs ?? []).SequenceEqual(runs)) return;
+        if (!_runsTaken || _rowsUnread || _flight is not { } flight || (PageOnly(flight) && !EndGoesOn) || !RecordingOver(flight) || (flight.State.Ended?.Runs ?? []).SequenceEqual(runs)) return;
         flight.State.Ended = (flight.State.Ended ?? new(false)) with { Runs = runs.Count > 0 ? runs : null };
         _recorder.Touch();
         _recorder.Flush(now, stamp: false);
     }
 
     private static bool OpenLeft(EndKept end, DateTimeOffset now) =>
-        end is { OnStand: false, Apps: { Is: AppsAt.Closed, Left.Count: > 0 } apps } && Within(now - apps.At, EndGoesOnFor);
+        end is { OnStand: false } or { OverAt: not null } && end.Apps is { Is: AppsAt.Closed, Left.Count: > 0 } apps && Within(now - apps.At, EndGoesOnFor);
 
     private static bool ClosingLeft(EndKept end, DateTimeOffset now) => end.Apps is { Is: AppsAt.Open } apps && Within(now - apps.At, ClosingGoesOnFor);
 
     /// <summary>Something of its end is still to be made or looked at.</summary>
     private bool EndLeft(StoredFlight flight, DateTimeOffset now) => flight.State.Ended is { } end && (ClosingLeft(end, now) || OpenLeft(end, now)
-        || end is { OnStand: false, Runs.Count: > 0 } || (end.OnStand && Within(now - (flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt), EndGoesOnFor)
+        || (end is { OnStand: false } or { OverAt: not null } && end.Runs is { Count: > 0 }) || (end.OnStand && Within(now - (flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt), EndGoesOnFor)
             && (end.OverAt is null || (end.Apps is null && Settings.CloseTools))));
 
     private bool ClientLeft(StoredFlight flight) => Scenarios.Of(flight.Start) is { Online: true, Client: { } client }
