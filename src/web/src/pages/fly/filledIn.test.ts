@@ -429,9 +429,17 @@ test('who picked the flight is said once, by the name of the airline whose list 
 });
 
 test('on to the planned airport, or with a booking, nothing is called the way back', async () => {
-  const on = await openBefore(back({}, 'vamsysVatsim', { ...way, kind: 'plannedAirport' }));
-  assert.equal(times(on, "On to XEXB, from Example Air's flights."), 1);
-  on.end();
+  const onward = { ...way, kind: 'plannedAirport' } as const, unsure = { ...onward, bookings: 'notKnown' } as const;
+  for (const [view, says, there] of [
+    [back({}, 'vamsysVatsim', onward), "On to XEXB, from Example Air's flights.", 0], [back({}, 'simbriefOffline', onward), 'On to XEXB.', 0], [back({}, 'justFly', onward), 'On to XEXB.', 0],
+    [inSim(noWay({}, onward)), 'Example Air lists no flight to XEXB.', 1], [landed(noWay({}, unsure)), 'Example Air lists no flight to XEXB.', 0], [inSim(noWay({ cut: true }, onward)), 'lists no flight', null],
+  ] as const) {
+    const on = await openBefore(view);
+    if (there === null) assert.equal(times(on, says), 0);
+    else assert.deepEqual([times(on, says), on.page.all(`.wl-page-before__ask [data-press="${JUMP}"]`).length, links(on).length], [1, there, there], says);
+    if (there) { on.page.click(on.of(JUMP)); await tick(); assert.equal(on.of('fly.jumpseat').textContent, 'Jumpseat to XEXB'); }
+    on.end();
+  }
   for (const view of [back({}, 'vamsysVatsim', { ...way, kind: 'plannedAirport' }), noWay({}, { ...way, kind: 'plannedAirport' }), suggests(foundViews.noPlan(), { ...way, kind: 'booking', bookings: 'one' })]) {
     const b = await openBefore(view);
     assert.doesNotMatch(stage(b), /way back|flight back/i);

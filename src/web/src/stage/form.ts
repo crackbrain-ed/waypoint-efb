@@ -43,8 +43,8 @@ export interface FormFly {
   eventAirport?: string | null;
   /** The way that would be filled in, while the airline's list has no flight to take for it. Nothing of it is sent. */
   way?: { from: string; to: string } | null;
-  /** The way back, or on to the planned airport, as far as wayPoint may speak of it. unbooked: it is known that no booking is open. */
-  back?: { at: 'filled' | 'onward' | 'notListed'; to: string; airline: string | null; unbooked: boolean } | null;
+  /** The way back, or `onward` to the planned airport, as far as wayPoint may speak of it. unbooked: it is known that no booking is open. */
+  back?: { onward: boolean; at: 'filled' | 'notListed'; to: string; airline: string | null; unbooked: boolean } | null;
   /** Which of the airline's flights can come first, by their events, and which do. None is hidden by it. */
   chips?: readonly (readonly [EventFilter, string])[]; eventFilter?: EventFilter | null;
 }
@@ -483,12 +483,13 @@ function switchOf(f: FormFly): { text: string; tone: 'plain' | 'working' | 'fail
 }
 
 const JUMPSEAT: FormLink = { press: 'fly.jumpseat.other', text: 'Jumpseat to another airport' };
-/** Who chose the flight that is filled in, for the pilot did not; or that the airline has none for the way back. */
+/** Who chose the flight that is filled in, for the pilot did not; or that the airline has none for it. */
 function backOf(f: FormFly): StageSentence | null {
   if (!f.back || f.busy) return null;
-  const { at, to, airline } = f.back, whose = airline ?? airlineName(null);
-  if (at === 'notListed') return { tone: 'plain', icon: null, text: `${airline ?? 'Your airline'} lists no flight back to ${to}.` };
-  return { tone: 'plain', icon: icons.planned, text: at === 'onward' ? `On to ${to}, from ${whose}'s flights.` : f.airline ? `The way back, from ${whose}'s flights.` : 'The way back.' };
+  const { onward, at, to, airline } = f.back, whose = airline ?? airlineName(null), name = airline ?? 'Your airline';
+  if (at === 'notListed') return { tone: 'plain', icon: null, text: onward ? `${name} lists no flight to ${to}.` : `${name} lists no flight back to ${to}.` };
+  const text = onward ? (f.airline ? `On to ${to}, from ${whose}'s flights.` : `On to ${to}.`) : f.airline ? `The way back, from ${whose}'s flights.` : 'The way back.';
+  return { tone: 'plain', icon: icons.planned, text };
 }
 /** The aircraft of that flight still come by themselves: asked for only now, the sentence would be read aloud twice. */
 const craftComes = (s: Snapshot, f: FormFly): boolean => f.fleetReads || (!f.fleet && !f.fleetRefused && f.at === 'ready' && readable(s, f));
@@ -513,8 +514,8 @@ export function formOf(told: FormTold): Form {
   const lead = !next || needs || (next.holds ? f.busy : noneTo || unknown || f.same || (empty && next.id === 'stillConnected')) ? null : next, none = noneTo || (empty && !lead), rest = cases.filter((c) => c !== lead && !(c.holds && f.busy)), alone = !!lead && (lead.holds || !!lead.bare || cases.some((c) => c.id === 'byHand'));
   const missing = off || alone ? (lead?.id === 'unknownWay' ? 'way' : null) : empty ? null : missingOf(f), first = !f.to && !alone;
   const goneSaid: StageSentence | null = f.gone && !empty ? { tone: 'caution', icon: 'needs-you', text: `${airlineOf(f)} no longer lists ${f.gone.callsign ?? 'your flight'}.`, second: 'Choose another flight.' } : null;
-  // An airport that was typed, and an empty list, have their own words for it.
-  const back = empty || noneTo ? null : backOf(f), noneBack = !noneTo && !f.busy && f.back?.at === 'notListed';
+  // An empty list has its own words for it.
+  const back = empty ? null : backOf(f), noneBack = !f.busy && f.back?.at === 'notListed';
   const greets = first && !goneSaid && !back && !lead && !f.busy && !lost && !f.wrong && !needs && !none && !unknown && !bad && !f.same && (missing === null || missing === 'flight' || missing === 'to');
   const own = !wayOff(s, 'planned') && f.accounts.planner, noneFrom = `${airlineOf(f)} has no flight${f.leaves ? ` from ${f.leaves}` : ''}${noneTo ? ` to ${asked}` : ''}.`;
   // An airport of an event that was pressed goes with it.
@@ -556,7 +557,7 @@ export function formOf(told: FormTold): Form {
   const route = lead?.route ?? booked?.route ?? { from: f.from || null, to: f.to || (lead && UNREAD.includes(lead.id) && f.way?.to) || null }, far = jumpseatStep(s, f, told.act), steps = far && (lead?.id === 'jumpseat' || (far.look === 'done' && f.at === 'reading')) ? far : null;
   // The way to another airport is there also where wayPoint can't tell where the aircraft stands.
   const row = f.airline && !needs && !lead?.holds ? jumpseatRow(s, f, told.jumpseat.opened) : null, away: FormLine[] = row?.opener && !noneBack && !row.offer && !row.field ? [{ key: 'jumpseat-other', text: [row.landed && !f.lists.view?.kept && f.leaves && f.from !== f.leaves && `${airlineOf(f)} has you at ${f.leaves}.`, row.landed && `You landed last at ${row.landed}.`].filter(Boolean).join(' '), links: [JUMPSEAT] }] : [];
-  // With the airport the flight came from. Only the press of its box moves the pilot.
+  // With the airport the flight came from, or was going to. Only the press of its box moves the pilot.
   const jump = noneBack && f.back!.unbooked && row?.ready && !row.offer ? { ...JUMPSEAT, args: { icao: f.back!.to } } : null, says = (text: string) => [sentence?.text, sentence?.second].some((t) => t?.includes(text)), backSaid = !!back && says(back.text), noneLine = empty && !!lead && !lead.holds;
   const way: Form['way'] = lead?.holds || (lead?.id === 'unsent' && lead.press) || f.busy ? null : needs ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: needs.plugin } } : none && own ? ownRoute : other.length ? { press: 'plg.toPlugins', text: 'Go to Plugins', args: { plugin: other[0] } } : null;
   // "Go to Plugins" has the place beside the sentence. Then the link stands under the boxes, as it does with the words that are there.

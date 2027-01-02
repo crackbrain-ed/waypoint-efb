@@ -168,6 +168,8 @@
   "The way back.",
   "The way back, from {whose}'s flights.",
   "On to {to}, from {whose}'s flights.",
+  "On to {to}.",
+  "{name} lists no flight to {to}.",
   "{airlinename} lists no flight back to {airport}.",
   "your flight",
   "They come once the flights from {from} are read.",
