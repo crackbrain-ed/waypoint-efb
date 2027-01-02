@@ -257,6 +257,9 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
     /// <summary>Submit is pressed, and its time to show in the log and the window is not over.</summary>
     public bool Sends => Of(TrackerStep.Submit).State == State.Pressed;
 
+    /// <summary>Until then the pilot's word still takes the press back.</summary>
+    public bool SubmitMade => Sends && !Awaiting(TrackerStep.Submit);
+
     /// <summary>Complete or Submit is under way: its countdown, its press or the look that follows. Each has a limit of its own.</summary>
     public bool SendsReport => new[] { TrackerStep.Complete, TrackerStep.Submit }.Any(s => Of(s).State is State.Counting or State.Pressed);
 
