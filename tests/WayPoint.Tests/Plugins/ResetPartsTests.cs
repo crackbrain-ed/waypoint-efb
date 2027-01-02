@@ -63,9 +63,12 @@ public sealed class ResetPartsTests : IDisposable
         Fill();
         string[] strays = ["x.dat", "other.dat", "x-profiles.json", "x-airframes.json", "y-airport.json", "y-lists.json", "vamsys-airport.json.txt"];
         foreach (var stray in strays) File.WriteAllText(At(stray), "{}");
+        // A crash while the flights were kept.
+        const string half = "vamsys-lists.json.tmp";
+        File.WriteAllText(At(half), "{}");
         var done = new WayPoint.Core.Reset.FolderReset(_data.Path, plugins).Run(ResetKind.Settings);
         Assert.Empty(done.Failed);
-        Assert.Equal(Of1012, done.Removed.Order(StringComparer.Ordinal));
+        Assert.Equal(Of1012.Append(half).Order(StringComparer.Ordinal), done.Removed.Order(StringComparer.Ordinal));
         Assert.Equal(Kept.Concat(strays).Order(StringComparer.Ordinal), Left());
         Assert.Empty(done.Unread);
         Assert.Empty(done.Left);

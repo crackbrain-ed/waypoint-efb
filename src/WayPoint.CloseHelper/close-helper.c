@@ -99,17 +99,19 @@ static int called_by_waypoint(u32 id, u64 start) {
 }
 
 static int __stdcall note(handle window, u64 unused) {
-    static const wide dialog[] = L"#32770";
-    wide kind[16];
-    u32 process = 0;
+    static const wide dialog[] = L"#32770", empty[] = L"Internet Explorer_Hidden";
+    wide kind[32];
+    u32 process = 0, length;
     handle owner;
     (void)unused;
     GetWindowThreadProcessId(window, &process);
     if (process != seen.process || !IsWindowVisible(window)) return 1;
     owner = GetWindow(window, OWNER);
+    length = (u32)GetClassNameW(window, kind, sizeof kind / sizeof *kind);
     if (!IsWindowEnabled(window) || (owner && !IsWindowEnabled(owner))
-        || same(kind, (u32)GetClassNameW(window, kind, 16), dialog, sizeof dialog / sizeof *dialog - 1)) seen.asking = 1;
-    if (seen.count < WINDOWS) seen.list[seen.count++] = window;
+        || same(kind, length, dialog, sizeof dialog / sizeof *dialog - 1)) seen.asking = 1;
+    // ToolProcess.cs holds the same rule.
+    if (!same(kind, length, empty, sizeof empty / sizeof *empty - 1) && seen.count < WINDOWS) seen.list[seen.count++] = window;
     return 1;
 }
 

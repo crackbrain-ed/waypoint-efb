@@ -516,6 +516,6 @@ internal sealed class NoUpdate : IUpdateSource
 {
     public bool Installed => false;
     public Task<string?> FindAsync(CancellationToken ct) => Task.FromResult<string?>(null);
-    public Task DownloadAsync(CancellationToken ct) => Task.CompletedTask;
+    public Task DownloadAsync(Action<bool> moved, CancellationToken ct) => Task.CompletedTask;
     public void Apply() { }
 }

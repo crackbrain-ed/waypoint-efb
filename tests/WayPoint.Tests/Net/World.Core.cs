@@ -69,6 +69,6 @@ internal sealed class PcHand(World world, string core) : IToastSender, ICardSend
 
     public bool Installed => true;
     public Task<string?> FindAsync(CancellationToken ct) => Task.FromResult(world.Is("waypoint", "updateReady") ? Newer : null);
-    public Task DownloadAsync(CancellationToken ct) => Task.CompletedTask;
+    public Task DownloadAsync(Action<bool> moved, CancellationToken ct) => Task.CompletedTask;
     public void Apply() => world.Ledger.Add(core, Act.Update, "pc", Newer);
 }

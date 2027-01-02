@@ -52,7 +52,7 @@ function Box({ box: now, held }: { box: FormBox; held: Held }) {
   });
   const { airports, free, search, again, failed, notes, wire, id, first, reading, ...drawn } = box, fails = failed && { ...failed, onAgain: () => held.again(box) };
   return (
-    <SelectBox {...drawn} onOpen={setOpened} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: held.first }} onPick={(to) => held.pick(box, to)} failed={fails}
+    <SelectBox {...drawn} onOpen={(open) => { setOpened(open); if (open) held.opened(box); }} words={WORDS} wire={{ value: wire, notes, marks: 'pre.events' }} first={first && { ...first, onPress: held.first }} onPick={(to) => held.pick(box, to)} failed={fails}
       search={search ? { hint: search, ...(airports && { onSearch: held.airports, failed: 'The airports were not read.', press: 'fly.airports.find' }) } : undefined}
       free={free && { check: held.checks[free], onTake: (text) => held.take(box, text) }} again={again && { said: again.text, text: again.link, name: again.name, press: again.press, onAgain: () => { asked.current = { at, ran: false }; held.again(box); } }} />
   );
