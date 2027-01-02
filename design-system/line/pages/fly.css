@@ -1,8 +1,8 @@
 /* The page of a flight. */
 @layer wl-pages {
-  /* The answers beside the question: its row is no higher for them. */
-  .wl-page-fly__ask, .wl-page-fly__answers { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-3); }
-  .wl-page-fly__answers { margin-block: calc(var(--wl-space-2) * -1); }
+  .wl-page-fly__ask { display: grid; row-gap: var(--wl-space-2); }
+  /* Under the words, past their sign. */
+  .wl-page-fly__answers { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-3); padding-left: calc(var(--wl-size-icon) + var(--wl-space-3)); }
   .wl-page-fly__no { margin-top: var(--wl-space-2); }
-  @media (max-width: 700px) { .wl-page-fly__no { margin: 0 0 calc(var(--wl-space-2) * -1); } .wl-page-fly__ask[data-many] { grid-auto-flow: row; row-gap: var(--wl-space-2); } .wl-page-fly__ask[data-many] > .wl-page-fly__answers { margin: 0; } }
+  @media (max-width: 700px) { .wl-page-fly__no { margin: 0 0 calc(var(--wl-space-2) * -1); } .wl-page-fly__answers { padding-left: 0; } }
 }

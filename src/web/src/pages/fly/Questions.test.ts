@@ -47,7 +47,7 @@ function online() {
   const hosts: [string, HTMLElement, HTMLElement | null][] = groups.length
     ? groups.map((g) => [g.dataset.ask!, g, g]) : [['one', document.querySelector<HTMLElement>('.wl-app-shell__said')!, document.querySelector<HTMLElement>('.wl-app-shell__side')]];
   for (const [key, said, host] of hosts) {
-    const sentence = said.querySelector('.wl-sentence')!, links = all(sentence, '.wl-step-note__outs'), words = plain(links.reduce((text, l) => text.replace(l.textContent!, ''), sentence.textContent!));
+    const sentence = said.querySelector('.wl-sentence')!, links = all(sentence, '.wl-step-note__outs, .wl-score-parts'), words = plain(links.reduce((text, l) => text.replace(l.textContent!, ''), sentence.textContent!));
     const presses = [...new Set([...(host ? all(host, 'button') : []), ...links.flatMap((l) => all(l, 'button'))])].filter((x) => !x.matches('[data-press="dis.values"], [data-press="report.open"], [data-press^="more."]') && (groups.length > 0 || !x.dataset.press?.startsWith('atc.'))).map(label);
     seen[key] = { words, presses: sorted(presses), copies: [host, said].some((x) => x?.querySelector('[data-press="dis.values"]')) };
   }

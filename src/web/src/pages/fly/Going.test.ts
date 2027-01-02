@@ -81,13 +81,13 @@ test('while an answer is on its way no other one goes out', async () => {
   end();
 });
 
-test('a refused answer stands in one block with the question, beside its answers', async () => {
+test('a refused answer stands in one block with the question, over its answers', async () => {
   const { page, sent, end } = await openLine(asked('back'));
   page.click(button(page, 'going.yes'));
   await tick();
   await sent[0].answer({ error: { code: 'going-over', message: 'That no longer applies. Look at the flight page.' } }, 409);
   const [words, answers, ...more] = page.find('.wl-page-fly__ask').children;
-  assert.deepEqual([words.querySelectorAll('.wl-sentence').length, answers.className, more.length, page.find('.wl-page-fly__ask').hasAttribute('data-many')], [2, 'wl-page-fly__answers', 0, true]);
+  assert.deepEqual([words.querySelectorAll('.wl-sentence').length, answers.className, more.length], [2, 'wl-page-fly__answers', 0]);
   end();
 });
 

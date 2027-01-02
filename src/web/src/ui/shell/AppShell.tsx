@@ -11,7 +11,7 @@ export interface Stage {
   /** The one sentence. It stands under the values and is read out before them. */
   sentence?: ReactNode;
   /** Where more than one stands at once: each with its own presses beside it, and under it in a narrow window. `sentence` is over them then. */
-  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]}[];
+  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]; /** Under both. */ outs?: ReactNode }[];
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
   /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
@@ -80,6 +80,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
                 <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} key={a.key}>
                   {a.sentence}
                   {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
+                  {a.outs && <div className="wl-app-shell__outs">{a.outs}</div>}
                 </div>
               ))}
             </div>

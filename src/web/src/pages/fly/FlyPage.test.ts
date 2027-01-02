@@ -423,7 +423,7 @@ test('a call: rings leave the aircraft, not in still mode, and Clear sends once 
 
 test('risk 4: the lost connection stands in the sentence and beside the callsign, and Reconnect asks the core once', async () => {
   const { page, sent, end } = await openLine(stageViews.atc.dropped()[0]);
-  assert.deepEqual([page.find('.wl-sentence').dataset.tone, said(page)], ['caution', 'You are off VATSIM.']);
+  assert.deepEqual([page.find('.wl-sentence').dataset.tone, said(page)], ['caution', 'You are off VATSIM.Reconnect']);
   assert.match(page.find('.wl-net-state').outerHTML, /data-state="lost"/);
   page.click(page.button('Reconnect'));
   await tick();

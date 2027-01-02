@@ -16,16 +16,12 @@
   .wl-page-before__set + .wl-page-before__line[data-linked="after"], .wl-page-before__line[data-linked="after"] + .wl-page-before__line[data-linked="after"], .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="alone"] { margin-top: var(--wl-space-6); }
   .wl-page-before__line[data-linked="alone"] + .wl-page-before__line[data-linked="after"] { margin-top: var(--wl-space-1); }
   /* Beside a wide route the answers take two rows. */
-  .wl-page-before__links[data-answers] { display: block; text-align: right; white-space: normal; }
-  .wl-page-before__links[data-answers] > [data-press] { white-space: nowrap; }
-  .wl-page-before__links[data-answers] > :last-child { margin-left: var(--wl-space-3); }
   @media (max-width: 1160px) {
     .wl-page-before__under[data-beside], .wl-page-before__under + .wl-page-before__line { grid-column: 1 / -1; margin-top: 0; }
     .wl-page-before__under + .wl-page-before__line { margin-top: calc(var(--wl-space-3) * -1); }
   }
   @media (max-width: 900px) {
     .wl-page-before__net { grid-column: span 2; justify-items: stretch; }
-    .wl-page-before__links[data-answers] { display: grid; justify-items: end; gap: 0; }
   }
   @media (max-width: 700px) {
     /* Dispatch is in the first screen. */
@@ -33,7 +29,6 @@
     .wl-page-before__set, .wl-page-before__line:not([data-linked="alone"]), .wl-page-before__line[data-row], .wl-page-before__way[data-wide="true"], .wl-page-before__line[data-tone] .wl-page-before__links { grid-column: 1 / -1; }
     .wl-page-before__line { font: var(--wl-type-label); }
     .wl-page-before__links { margin-block: calc(var(--wl-space-2) * -1); }
-    .wl-page-before__links[data-answers] { display: flex; }
     .wl-page-before__line[data-row] .wl-page-before__links { display: block; flex: 1; min-width: 0; white-space: normal; }
     .wl-page-before__line[data-row] .wl-page-before__links > [data-press] { margin-right: var(--wl-space-3); vertical-align: top; white-space: nowrap; }
     .wl-page-before__line[data-row] .wl-page-before__links > :last-child { margin-right: 0; }

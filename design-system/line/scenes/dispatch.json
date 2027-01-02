@@ -139,6 +139,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -771,6 +772,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -1286,6 +1288,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -1809,6 +1812,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -2953,6 +2957,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.filingOpen",
     "label": "Do the security check",
@@ -4167,6 +4172,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -5349,6 +5355,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [
@@ -6555,6 +6562,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.connectAnyway",
     "label": "Connect anyway",
@@ -7642,6 +7650,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've generated it",
@@ -8128,6 +8137,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've generated it",
@@ -8626,6 +8636,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've generated it",
@@ -9111,6 +9122,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've booked it",
@@ -9727,6 +9739,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Book it in vAMSYS",
@@ -10337,6 +10350,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.usePlan",
     "label": "Use this plan",
@@ -10953,6 +10967,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -11569,6 +11584,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Book it for me",
@@ -12184,6 +12200,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Fill in SimBrief",
@@ -12681,6 +12698,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Try again",
@@ -13305,6 +13323,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.connectAgain",
     "label": "Try again",
@@ -14533,6 +14552,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Look for the booking",
@@ -15153,6 +15173,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Look for the booking",
@@ -15779,6 +15800,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -16399,6 +16421,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -17025,6 +17048,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -17651,6 +17675,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Do the security check",
@@ -18273,6 +18298,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Look for the booking",
@@ -18893,6 +18919,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Look for the booking",
@@ -19519,6 +19546,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -20139,6 +20167,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -20758,6 +20787,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.retry",
     "label": "Try again",
@@ -21378,6 +21408,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Look at vAMSYS",
@@ -22007,6 +22038,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.filingOpen",
     "label": "Look at the form",
@@ -23172,6 +23204,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open vAMSYS again",
@@ -23788,6 +23821,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open the NOTAMs",
@@ -24408,6 +24442,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "fly.openTracker",
     "label": "Open Pegasus",
@@ -25356,6 +25391,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "fly.openTracker",
     "label": "Open Pegasus",
@@ -26451,6 +26487,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -27063,6 +27100,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "fly.openTracker",
     "label": "Start it now",
@@ -28011,6 +28049,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "fly.openTracker",
     "label": "Open Pegasus",
@@ -28942,6 +28981,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.useAirports",
     "label": "Use the plan's airport",
@@ -29847,6 +29887,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.useAirports",
       "label": "Use the plan's airport",
@@ -29871,6 +29912,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [
        {
@@ -30783,6 +30825,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.useAirports",
       "label": "Use the plan's airport",
@@ -30807,6 +30850,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [
        {
@@ -31792,6 +31836,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.useAirports",
       "label": "Use the plan's airport",
@@ -31823,6 +31868,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [
        {
@@ -32836,6 +32882,8 @@
      "work": true
     },
     "note": {
+     "below": false,
+     "counts": true,
      "quiet": {
       "press": "deb.leave",
       "label": "Stop",
@@ -32861,6 +32909,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.filingOpen",
       "label": "File it myself",
@@ -34065,6 +34114,8 @@
      "work": true
     },
     "note": {
+     "below": true,
+     "counts": true,
      "quiet": {
       "press": "deb.leave",
       "label": "Stop",
@@ -34089,6 +34140,8 @@
      "work": true
     },
     "note": {
+     "below": true,
+     "counts": true,
      "quiet": {
       "press": "dis.stop",
       "label": "Stop",
@@ -35321,6 +35374,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.filingRead",
       "label": "Look for my plan",
@@ -35345,6 +35399,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [
@@ -36529,6 +36584,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -37441,6 +37497,8 @@
      "work": true
     },
     "note": {
+     "below": false,
+     "counts": true,
      "quiet": {
       "press": "deb.leave",
       "label": "Stop",
@@ -37466,6 +37524,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.filingRead",
       "label": "Look for my plan",
@@ -37490,6 +37549,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [
@@ -38686,6 +38746,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -38711,6 +38772,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -39823,6 +39885,7 @@
      "work": true
     },
     "note": {
+     "below": false,
      "filled": {
       "press": "dis.filingOpen",
       "label": "Look at the form",
@@ -39873,6 +39936,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -41046,6 +41110,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -42184,6 +42249,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -43335,6 +43401,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -44506,6 +44573,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.bookAgain",
     "label": "Book again",
@@ -45424,6 +45492,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [
@@ -46336,6 +46405,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.flyBooking",
     "label": "Fly this booking",
@@ -47367,6 +47437,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.flyBooking",
     "label": "Fly this booking",
@@ -48398,6 +48469,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.flyBooking",
     "label": "Fly this booking",
@@ -49412,6 +49484,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.fileAgain",
     "label": "File it again",
@@ -50508,6 +50581,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.filingOpen",
     "label": "File it myself",
@@ -51594,6 +51668,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open vAMSYS",
@@ -52210,6 +52285,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "outs": {
     "on": [],
     "without": [
@@ -52798,6 +52874,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open vAMSYS",
@@ -53408,6 +53485,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Open vAMSYS",
@@ -54018,6 +54096,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "Read plan again",
@@ -54621,6 +54700,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.open",
     "label": "Sign in to vAMSYS",
@@ -55231,6 +55311,7 @@
    "work": true
   },
   "note": {
+   "below": false,
    "filled": {
     "press": "dis.read",
     "label": "I've booked it",
@@ -55827,6 +55908,7 @@
      "work": false
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [],
       "without": [],
@@ -55846,6 +55928,7 @@
      "work": false
     },
     "note": {
+     "below": false,
      "outs": {
       "on": [],
       "without": [

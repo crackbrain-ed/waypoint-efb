@@ -50,6 +50,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "answers": [
     {
      "press": "end.sendIt",
@@ -709,6 +710,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "answers": [
     {
      "press": "more.end",
@@ -1341,6 +1343,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -2002,6 +2005,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [],
       "without": [],
@@ -2020,6 +2024,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "answers": [
       {
        "press": "end.sendIt",
@@ -2692,6 +2697,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "answers": [
       {
        "press": "end.sendIt",
@@ -2730,6 +2736,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "filled": {
       "press": "end.stay",
       "label": "Stay connected",
@@ -3386,6 +3393,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "filled": {
       "press": "fly.openTracker",
       "label": "Open Pegasus",
@@ -3422,6 +3430,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [],
       "without": [],

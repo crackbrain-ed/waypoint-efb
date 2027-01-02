@@ -20,7 +20,7 @@ import { stepOf, stepsOf, words, type SmallStep, type StageStep } from './step.t
 import type { Page, StageValue } from './values.ts';
 
 /** One of several that stand at once: its sentence, and the presses that answer it. */
-export interface StageQuestion { key: string; sentence: StageSentence; filled: AskPress | null; quiet: AskPress | null; /** Several that weigh the same: buttons under the words. */ answers?: AskPress[]; ways: AskPress[]; copies: Copy[]; wrong: boolean }
+export interface StageQuestion { key: string; sentence: StageSentence; filled: AskPress | null; quiet: AskPress | null; /** Several that weigh the same: buttons under the words. */ answers?: AskPress[]; ways: AskPress[]; copies: Copy[]; wrong: boolean; /** A step of Dispatch: its button stands at the right edge. */ edge?: true }
 
 /** What the page draws of a step beside its sentence. */
 export interface StageAsk {
@@ -40,6 +40,9 @@ export interface StageAsk {
   copies: Copy[];
   /** It went wrong: a report can be written. */
   wrong: boolean;
+  edge?: true;
+  /** What it is called among several. */
+  key?: string;
   /** Where more than one stands at once: all of them, the first in front. Their presses are here and nowhere else. */
   questions?: StageQuestion[];
 }
@@ -138,13 +141,16 @@ function listed<T extends Pick<StageStep, 'sentence'>>(d: StageDrawing, step: T)
   return { ...step, sentence };
 }
 
+/** That the booking or the plan is gone is asked of the flight, and is no step of Dispatch. */
+const edgeOf = (d: StageDrawing, { key }: StageStep): { edge?: true } => (d.stop !== undefined && key !== 'standing' && key !== 'planGone' ? { edge: true } : {});
+
 /** One button. The others are links under the words. */
 function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, last: number | null): StageDrawing {
   const step = its && { ...listed(d, its), ...(its.also && { also: its.also.map((x) => listed(d, x)) }) };
   const here = d.line.aircraft.at, whole = { ...d, route: here < 0 ? routeOf(s, step) : null };
   if (!step) return whole;
   // What a time away is at goes on beside the ask: its steps stand where the ask has none, its values to copy are with its own sentence.
-  const off = d.step, own = asked(step, page, last, here), mine = off && !own.steps.length ? { ...own, act: off.act, steps: off.steps, work: off.work, moves: off.moves } : own, said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
+  const off = d.step, own = { ...asked(step, page, last, here), key: step.key, ...edgeOf(d, step) }, mine = off && !own.steps.length ? { ...own, act: off.act, steps: off.steps, work: off.work, moves: off.moves } : own, said = step.sentence && withPause(s, page, step.sentence), beside = step.also ?? [], { filled, quiet, link } = d.buttons;
   // What the stage says or asks stands beside the step, not only what is more urgent. Only a line that asks nothing gives way, and in flight not to the apps.
   const answers = [step.filled, step.quiet, ...step.ways, ...step.copies].some((x) => x !== null), asks = !!off || !!step.aside || (here >= 0 && step.act === 'act.start') || !!filled || !!link || (!!d.sentence && !['working', 'plain'].includes(d.sentence.tone));
   // Without the core the step stands under that, with the time it was read.
@@ -153,7 +159,7 @@ function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, la
     const questions = [step, ...beside].flatMap((x, i): StageQuestion[] => {
       // The pause is said once.
       const sentence = i === 0 && !both ? said : x.sentence;
-      return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.ways, copies: x.copies, wrong: !!x.wrong || x.look === 'failed' }] : [];
+      return sentence ? [{ key: x.key, sentence, filled: x.filled, quiet: x.quiet, ways: x.ways, copies: x.copies, wrong: !!x.wrong || x.look === 'failed', ...edgeOf(d, x) }] : [];
     });
     if (both) {
       const stage = d.sentence!, less = page.lost || step.aside ? 0 : questions.findIndex((q) => asUrgent(stage, q.sentence));
@@ -172,7 +178,7 @@ function led(s: Snapshot, page: Page, d: StageDrawing, its: StageStep | null, la
 export function withCall(d: StageDrawing): StageDrawing {
   const { over, step, sentence, buttons: { filled, quiet, link } } = d;
   if (!over || !sentence) return d;
-  const all = [...(step?.questions ?? [{ key: 'stage', sentence, filled, quiet, answers: step?.answers, ways: [...(link ? [link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong }])];
+  const all = [...(step?.questions ?? [{ key: 'stage', sentence, filled, quiet, answers: step?.answers, ways: [...(link ? [link] : []), ...(step?.ways ?? [])], copies: step?.copies ?? [], wrong: !!step?.wrong, ...(step?.edge && { edge: true as const }) }])];
   for (const one of over) {
     const less = all.findIndex((q) => asUrgent(one.sentence, q.sentence));
     all.splice(less < 0 ? all.length : less, 0, one);

@@ -50,6 +50,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.now",
     "label": "Leave VATSIM",
@@ -1122,6 +1123,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -2177,6 +2179,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.back",
     "label": "I'm back",
@@ -3240,6 +3243,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.back",
     "label": "I'm back",
@@ -4346,6 +4350,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -5454,6 +5459,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.back",
     "label": "Look again",
@@ -6567,6 +6573,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.connect",
     "label": "Connect now",
@@ -7675,6 +7682,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.connect",
     "label": "Connect now",
@@ -8779,6 +8787,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.connect",
     "label": "Connect now",
@@ -9891,6 +9900,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -11001,6 +11011,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [
      {
@@ -12114,6 +12125,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [],
@@ -13214,6 +13226,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.keep",
     "label": "Keep this plan",
@@ -14326,6 +14339,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.file",
     "label": "File it again",
@@ -15452,6 +15466,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "dis.filingOpen",
     "label": "Look at the form",
@@ -16571,6 +16586,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [],
@@ -17687,6 +17703,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -17710,6 +17727,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "outs": {
       "on": [
        {
@@ -18768,6 +18786,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.back",
     "label": "I'm back",
@@ -19762,6 +19781,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "filled": {
       "press": "dis.filingOpen",
       "label": "File it myself",
@@ -19791,6 +19811,7 @@
      "work": true
     },
     "note": {
+     "below": true,
      "quiet": {
       "press": "away.connect",
       "label": "Connect anyway",
@@ -20872,6 +20893,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "quiet": {
     "press": "away.back",
     "label": "Reconnect",
@@ -21939,6 +21961,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "quiet": {
     "press": "away.back",
     "label": "Reconnect",
@@ -23002,6 +23025,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "net.reconnect",
     "label": "Reconnect",
@@ -24075,6 +24099,7 @@
    "work": true
   },
   "note": {
+   "below": true,
    "outs": {
     "on": [],
     "without": [],
@@ -25115,6 +25140,7 @@
    "work": false
   },
   "note": {
+   "below": true,
    "filled": {
     "press": "away.back",
     "label": "I'm back",

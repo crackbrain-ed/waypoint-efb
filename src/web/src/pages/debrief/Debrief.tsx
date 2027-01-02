@@ -9,8 +9,8 @@ import { endOf } from '../../flightEnd.ts';
 import { CHECK_AGAIN } from '../../phrases.ts';
 import { reportStands, stepsLeft } from '../../stage/debrief/report.ts';
 import { belowOf, headings, muted, readAt } from '../../stage/debrief/below.ts';
-import { debriefTop, noteOfAll, type DebriefTop } from '../../stage/debrief/debrief.ts';
-import { counting, freeAt, slotsOf, type Slot } from '../../stage/debrief/held.ts';
+import { debriefTop, noteOfAll, type DebriefQuestion, type DebriefTop } from '../../stage/debrief/debrief.ts';
+import { counting, type Slot as Held } from '../../stage/debrief/held.ts';
 import { measured } from '../../stage/insights/measured.ts';
 import { seenTimes } from '../../stage/debrief/path.ts';
 import { legTo } from '../../stage/leg.ts';
@@ -38,12 +38,14 @@ import { useEndFix } from './useEndFix.tsx';
 import { useLineDrawing } from '../aircraftDrawing.ts';
 import { Head, HeadLines } from '../Frame.tsx';
 import { useAround } from '../fly/airports.tsx';
+import { useSlots } from '../useSlots.ts';
 import { stepWords } from '../fly/steps.ts';
 import { inOrder } from '../../stage/stepNote.ts';
 import { useNames } from '../logbook/useNames.ts';
 import type { PageProps } from '../registry.ts';
 import { drawSentence, sentenceProps, useMore, useNet, useOuts, valueProps } from '../stageParts.tsx';
 
+type Slot = Held<DebriefQuestion>;
 export const BACK = 'Back';
 /** Every press of this page whose refusal is said in the place of its sentence. */
 const PRESSED: readonly SentId[] = ['deb.done', 'deb.flyOn', 'deb.reportSend', 'deb.leave', 'dis.stop', 'dis.done', 'dis.skip', 'fly.openTracker', 'fly.reportSent', 'fly.withoutReport', 'end.sendIt', 'end.noReport', 'end.later', 'end.stay', 'end.disconnect', 'deb.mute', 'deb.compare'];
@@ -92,12 +94,6 @@ function useRefused(actions: Actions) {
   return useSyncExternalStore(actions.subscribe, () => PRESSED.map((id) => ({ refusal: actions.refusal(id) })).find(({ refusal }) => refusal)?.refusal ?? null);
 }
 
-/** The rows around a countdown, and for a moment after it: the page then draws them in the places they had. */
-function useSlots(rows: DebriefTop['rows']): Slot[] | null {
-  const was = useRef<Slot[] | null>(null), [, again] = useState(0), at = Date.now(), slots = was.current = slotsOf(was.current, rows, at), free = freeAt(slots, at);
-  useEffect(() => { if (free === null) return; const timer = setTimeout(() => again((n) => n + 1), Math.max(0, free - Date.now())); return () => clearTimeout(timer); }, [free]);
-  return slots;
-}
 
 function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debrief, top, again, onSent }: PageProps & Omit<DebriefProps, keyof PageProps> & {
   debrief: Recorded | null; top: DebriefTop; again: () => void; onSent: () => void;
