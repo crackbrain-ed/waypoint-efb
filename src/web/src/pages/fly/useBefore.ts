@@ -14,7 +14,7 @@ import { BookContext } from '../../book.ts';
 import { ASK, SITE } from '../../oldNames.ts';
 import { neverByItself } from '../../startFields.ts';
 import { answered, done, noStart, StartContext } from '../../startView.ts';
-import type { SetupView } from '../../state.ts';
+import type { FlightRow, SetupView } from '../../state.ts';
 import { accountsOf, useFly } from '../../useFly.ts';
 import { scenarioFor, type FlightKind } from '../../viewModel.ts';
 import type { SelectOption } from '../../ui/form/SelectBox.tsx';
@@ -120,10 +120,16 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   useEffect(() => {
     if (!opensList || !fly.lists.view) return undefined;
     // After the page has given the focus to its heading.
-    const timer = window.setTimeout(() => { setOpensList(false); if (fly.flights.length) boxAt('fly.lists.aircraft')?.click(); });
+    const timer = window.setTimeout(() => { setOpensList(false); if (fly.flights.length && !document.querySelector('.wl-select-box__panel')) boxAt('fly.lists.aircraft')?.click(); });
     return () => window.clearTimeout(timer);
   }, [opensList, !!fly.lists.view]);
   useEffect(() => () => { if (between) between.wanted.current = null; }, []);
+  // The flight in the box is gone from a newer list: the list opens, once for each.
+  const stood = useRef(false);
+  useEffect(() => {
+    if (fly.row) stood.current = true;
+    else if (stood.current && !fly.busy) { stood.current = false; if (fly.gone) setOpensList(true); }
+  }, [fly.row, fly.gone, fly.busy]);
 
   // After a choice the focus goes to the box that is missing now, else it stays at the one that was pressed.
   const next = useRef<{ press: string; opens?: true } | null>(null);
@@ -148,7 +154,9 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   };
   // The time that is preset stays the preset one and moves on with the clock.
   const time = (id: string) => (fly.airline ? fly.setAirline({ departure: airlineTime(fly.row, told.now, id) }) : fly.setTyped({ departure: id === presetTime(fly) ? null : id }));
-  const pickFlight = (id: string) => { const row = flightOf(fly, id); if (row) fly.pickAirline(row); };
+  // The rows of the open list stay while another kept list comes under it, and each can still be chosen.
+  const openRows = useRef<FlightRow[]>([]), idOf = (r: FlightRow) => JSON.stringify([r.to, r.callsign, r.departs]);
+  const pickFlight = (id: string) => { const row = flightOf(fly, id) ?? openRows.current.find((r) => idOf(r) === id); if (row) fly.pickAirline(row); };
   const from = (code: string) => (code === fly.offered?.icao ? fly.standsAgain() : fly.typeFrom(code));
   const way = (id: string) => {
     setKept(EMPTY);
@@ -190,8 +198,9 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     }
     if (!fly.airline) { next.current = { press: 'fly.pick.to' }; return flown ? fly.pickFlown(code) : fly.typeTo(code); }
     put('known');
-    if (rows.length === 1) { next.current = { press: 'fly.lists.aircraft' }; pickFlight(JSON.stringify([rows[0].to, rows[0].callsign, rows[0].departs])); }
-    else if (rows.length > 1) next.current = { press: 'fly.lists.aircraft', opens: true };
+    // A flight from another airport than that of From is the pilot's to choose, by its row.
+    if (rows.length === 1 && (!fly.from || (rows[0].from ?? fly.leaves) === fly.from)) { next.current = { press: 'fly.lists.aircraft' }; pickFlight(idOf(rows[0])); }
+    else if (rows.length) next.current = { press: 'fly.lists.aircraft', opens: true };
   };
   const airports = async (typed: string): Promise<SelectOption[]> => {
     const out = await press('fly.airports.find', { typed });
@@ -200,7 +209,8 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
   };
   const again = (box: Form['boxes'][number]) => {
     if (box.id === 'prof') fly.profiles.again?.();
-    else if (box.id === 'craft') { if (fly.row) fly.lists.aircraft(fly.row); }
+    else if (box.id === 'craft' && !fly.offList) { if (fly.row) fly.lists.aircraft(fly.row); }
+    else if (box.failed?.leaves) setOpensList(true);
     else fly.lists.again();
   };
   const mayAnswer = useOneReport();
@@ -222,13 +232,13 @@ export function useBefore({ told, lost, place: here, actions }: Pick<PageProps, 
     'fly.reportSent': ({ flight }) => answer('fly.reportSent', flight), 'fly.withoutReport': ({ flight }) => answer('fly.withoutReport', flight),
     'fly.lists.all': () => fly.setEventAirport(null), 'evt.site': ({ page }) => { if (page) void outside('evt.site', { page }); },
     // An own route begins where the aircraft stands, unless the airport was typed for the airline's own.
-    'fly.ownRoute': ({ icao }) => { fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, fly.leaves); } fly.setPlanned({ ...(asked && { to: asked, toBy: typed.text ? 'typed' as const : 'suggested' as const }), planId: null, ...(fly.leaves && { from: fly.leaves === fly.offered?.icao || (!asked && fly.simElsewhere(fly.leaves)) ? null : fly.leaves, fromBy: 'typed' as const }) }); },
+    'fly.ownRoute': ({ icao }) => { const leaves = fly.from || fly.leaves; fly.pickScenario(scenarioFor('planned', fly.netOf('planned'))); if (icao) { fly.setEventAirport(null); return fly.flyToEvent(icao, leaves); } fly.setPlanned({ ...(asked && { to: asked, toBy: typed.text ? 'typed' as const : 'suggested' as const }), planId: null, ...(leaves && { from: leaves === fly.offered?.icao || (!asked && fly.simElsewhere(leaves)) ? null : leaves, fromBy: 'typed' as const }) }); },
   };
   return {
     /** Over the flights: pressed again it is off. */
     first: (id: string) => (id === 'airport' ? fly.setEventAirport(null) : fly.setEventFilter(fly.eventFilter === id ? null : id as EventFilter)),
     form, fly, checks, apps, looking, names, asking, recent: recentOf(told, (code) => names(code).town), open: (id: string) => book?.open(id), pick, take, where, airports, again,
-    typed: (text: string) => { fly.hold(); setKept({ text, at: 'short', kind: fly.kind }); }, opened: (box: Form['boxes'][number]) => { if (box.id === 'craft') fly.openCraft(); }, network: (id: string) => { if ((id === 'online') !== fly.online) leave(); fly.pickScenario(scenarioFor(fly.kind, id === 'online')); }, // While a Dispatch runs nothing else of this page is sent. The Logbook only opens.
+    typed: (text: string) => { fly.hold(); setKept({ text, at: 'short', kind: fly.kind }); }, opened: (box: Form['boxes'][number]) => { if (box.id === 'craft') fly.openCraft(); else if (box.id === 'flight') openRows.current = (fly.lists.view?.flights ?? []).map((r) => ({ ...r, from: r.from ?? fly.leaves })); }, network: (id: string) => { if ((id === 'online') !== fly.online) leave(); fly.pickScenario(scenarioFor(fly.kind, id === 'online')); }, // While a Dispatch runs nothing else of this page is sent. The Logbook only opens.
     press: ({ press: id, args = {} }: FormLink) => { if ((!fly.busy && !(its && (lost || asking))) || id === 'fly.recent.all') presses[id]?.(args); },
     /** Quiet, it opens the box that is missing. Else it sends the form as it is shown, once. */
     dispatch: () => { if (form.dispatch?.opens) document.querySelector<HTMLElement>(NEED)?.click(); else if (form.dispatch && !form.dispatch.disabled) void send(); },

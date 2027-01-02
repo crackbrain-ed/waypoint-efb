@@ -7,8 +7,8 @@ import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
 import { PlacesContext } from './places.ts';
 import { current, firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
-import { fillIn, matchOf, blank, wantedOf } from './fillIn.ts';
-import { airlineFrom, callsignAirline, isOf, simAirport, simTells } from './flyModel.ts';
+import { fillIn, leavesOf, matchOf, blank, stillOf, wantedOf, type Seen } from './fillIn.ts';
+import { airlineFrom, callsignAirline, isOf, listedBy, simAirport, simNear, simTells } from './flyModel.ts';
 import { SITE } from './oldNames.ts';
 import type { FlightRow, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
@@ -64,10 +64,15 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const [eventAirport, setEventAirport] = useState<string | null>(null);
   // What wayPoint fills in is only shown: it follows what the core says until the pilot changes something or presses Dispatch. Then the form holds it.
   const suggested = wantedOf(snapshot.suggestion), wanted = blank(given) && !eventAirport ? suggested : null, filled = useRef<{ route: string; airline: string | null; row: Key } | null>(null);
-  const wantedRoute = wanted && `${wanted.from} ${wanted.to}`, was = filled.current, stays = was?.route === wantedRoute && (!was?.airline || !identity?.name || was.airline === identity.name);
+  const wantedRoute = wanted && `${wanted.from} ${wanted.to}`, was = filled.current;
+  const whose = listedBy(lists.view, identity), stays = was?.route === wantedRoute && (!whose || was?.airline === whose);
   const match = wanted && airline && listed ? matchOf(wanted, lists.view, snapshot.now, stays ? was!.row : null) : null;
-  if (match?.row) filled.current = { route: wantedRoute!, airline: identity?.name ?? (stays ? was!.airline : null), row: match.row };
-  const draft = wanted ? fillIn(given, kind, wanted, match?.row ?? null, offered?.icao ?? null) : given;
+  if (match?.row) filled.current = { route: wantedRoute!, airline: whose ?? (stays ? was!.airline : null), row: match.row };
+  // The flight in the box, the pilot's or the one filled in, whatever list comes behind it.
+  const seen = useRef<Seen | null>(null), key: Key | null = !airline ? null : given.airline.row ?? match?.row ?? (match && stays ? was!.row : null);
+  const had = match?.row ? null : [seen.current, given.airline.seen].find((s) => sameRow(s?.row, key)), still = stillOf(key, had, lists.view, whose);
+  if (still.at === 'listed') seen.current = { row: { ...still.row, from: still.row.from ?? leavesOf(lists.view) }, airline: whose ?? had?.airline ?? null };
+  const draft = wanted ? fillIn(given, kind, wanted, still.row, offered?.icao ?? null) : given;
   /** The plugins a flight of this kind needs that are switched off: what they are for is the pilot's part. */
   const out = snapshot.needs?.[scenario] ?? [];
   // Fly in front of the pilot with vAMSYS chosen, as on the last flight too: the flights come without a press. Once for each
@@ -90,8 +95,9 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   }, []);
 
   /** Every change of the flight begins with what is shown. From then on nothing is filled in any more. */
-  const edit = (next: (now: StartDraft) => StartDraft) => change((now) => next(blank(now) ? { ...now, [kind]: { ...draft[kind] } } : now));
-  const hold = () => { if (blank(given)) edit((now) => now); };
+  const edit = (next: (now: StartDraft) => StartDraft) => change((now) => next(blank(now) ? { ...now, [kind]: { ...draft[kind], ...(airline && { seen: seen.current }) } } : now));
+  /** What is shown stands as the pilot's own from now on. A flight that is gone was said, and goes. */
+  const hold = () => { if (blank(given)) edit((now) => now); else if (gone) setAirline({ row: null, fleet: null }); };
   // Each scenario's own part of the draft: nothing here writes into another's.
   const setAirline = (patch: Partial<AirlineDraft>) => edit((now) => ({ ...now, airline: { ...now.airline, ...patch } }));
   const setPlanned = (patch: Partial<PlannedDraft>) => edit((now) => ({ ...now, planned: { ...now.planned, ...patch } }));
@@ -108,8 +114,10 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
 
   // The airline's flight, its aircraft and when it departs.
   // While another one is typed on the pass, none is.
-  const row = airline && !typing.to ? lists.view?.flights.find((f) => sameRow(f, draft.airline.row)) ?? null : null;
-  const fleet = row && lists.view?.fleet && sameRow(lists.view.fleet.flight, row) ? lists.view.fleet : null;
+  const row = typing.to ? null : still.row, gone = still.at === 'gone' && !typing.to ? key : null;
+  /** The list that is there can't be asked for its aircraft. */
+  const offList = !!row && still.at === 'stays';
+  const fleet = row && !offList && lists.view?.fleet && sameRow(lists.view.fleet.flight, row) ? lists.view.fleet : null;
   const lastFlown = offer?.lastFlown ?? null;
   // A reading the core told of, before it stopped answering.
   const unknown = lost || lists.unanswered;
@@ -146,14 +154,15 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const listFrom = lists.view?.from ?? null;
   /** A booking open in vAMSYS when the flights were read: each of them would be an additional one, which wayPoint never makes. */
   const openBooking = (airline && listed && lists.view?.open) || null;
-  /** The code the flights listed leave from; with an open booking that is not where the pilot was read last. */
-  const leaves = openBooking ? openBooking.listCode ?? listFrom : listFrom;
+  const leaves = openBooking ? leavesOf(lists.view) : listFrom;
+  /** Where the pilot is as wayPoint knows it. The airline's list may leave from another airport, which never takes its place. */
+  const here = snapshot.suggestion?.kind === 'booking' || (listFrom && simNear(snapshot).includes(listFrom)) ? null : snapshot.suggestion?.from ?? null;
   const rowFrom = row ? row.from ?? fleet?.from ?? null : null;
   const airport = airline ? snapshot.airlineAirport ?? null : null;
-  const from = airline ? (openBooking ? row?.from ?? leaves : row ? rowFrom ?? listFrom : listed ? listFrom ?? suggested?.from ?? airport?.icao : null) ?? '' : plan ? plan.from : typing.from ? typing.from.code ?? '' : route.from ?? offered?.icao ?? '';
+  const from = airline ? (openBooking ? row?.from ?? leaves : row ? rowFrom ?? listFrom : listed ? here ?? listFrom ?? airport?.icao : null) ?? '' : plan ? plan.from : typing.from ? typing.from.code ?? '' : route.from ?? offered?.icao ?? '';
   /** The way that would be filled in, while the airline's list has no flight to take for it. */
   const noFlight = airline && (cantList || match?.at === 'unread' || match?.at === 'otherDay');
-  const way = wanted && noFlight && !openBooking && (cantList ? listFrom ?? wanted.from : from) === wanted.from ? { from: wanted.from, to: wanted.to } : null;
+  const way = gone ? { from, to: gone.to } : wanted && !row && noFlight && !openBooking && (cantList ? listFrom ?? wanted.from : from) === wanted.from ? { from: wanted.from, to: wanted.to } : null;
   const to = airline ? row?.to ?? '' : plan ? plan.to : typing.to ? typing.to.code ?? '' : route.to;
   const registration = airline ? fleetEntry?.registration ?? '' : kind === 'free' ? '' : byPlan ? planRegistration : fields.registration;
   const type = byPlan ? planType : typedType;
@@ -312,11 +321,11 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     }
   };
   const pickAirline = (f: FlightRow) => {
-    setAirline({ row: { to: f.to, callsign: f.callsign, departs: f.departs }, fleet: null, ...(time?.listed && { departure: null }) });
+    setAirline({ row: { to: f.to, callsign: f.callsign, departs: f.departs }, seen: { row: { ...f, from: f.from ?? leaves }, airline: whose }, fleet: null, ...(time?.listed && { departure: null }) });
     typedAway();
     setRefusal(null);
     // The aircraft stand on the form of an additional booking: not opened.
-    if (!openBooking) lists.aircraft(f);
+    if (!openBooking && lists.view?.flights.some((r) => sameRow(r, f))) lists.aircraft(f);
   };
   const dropAirline = () => {
     setAirline({ row: null, fleet: null });
@@ -336,7 +345,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   };
 
   /** Where that reading did not come, it is read once the box of the aircraft is opened: that is the pilot's press. */
-  const openCraft = () => { if (row && !fleet && !asking && sameRow(row, filled.current?.row)) lists.aircraft(row); };
+  const openCraft = () => { if (row && !offList && !fleet && !asking && sameRow(row, filled.current?.row)) lists.aircraft(row); };
 
   const wrong = refusal ?? (airline ? lists.problem ?? fleetRefused : null);
 
@@ -398,13 +407,17 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   // list that was read, and only while the airline's site asks nothing of the pilot.
   const free = lists.answered && at === 'ready' && !lists.view?.kept && !lists.view?.limit && !waits.flights && !airlineOut && snapshot.sessions?.vamsys !== 'checking'
     && (!snapshot.jumpseat || ['done', 'alreadyThere'].includes(snapshot.jumpseat.at)) && !lost && !busy;
-  const due = match?.row && free && !openBooking && !fleet && !asking ? JSON.stringify([match.row.to, match.row.callsign, match.row.departs]) : null, came = useRef(new Set<string>());
+  // Those of a flight the pilot chose were there, and went with the list they were read from: once for each newer list.
+  const craftOf = useRef<Key | null>(null);
+  if (row && (fleet?.at === 'ready' || fleet?.at === 'reading')) craftOf.current = row;
+  const renew = !!given.airline.row && still.at === 'listed' && sameRow(craftOf.current, row) && (!fleet || fleet.at === 'none');
+  const due = row && free && !openBooking && !asking && (renew || (match?.row && !fleet)) ? JSON.stringify([row.to, row.callsign, row.departs, renew && lists.view?.readAt]) : null, came = useRef(new Set<string>());
   useEffect(() => {
     if (!due) return;
     const read = () => {
       if (came.current.has(due) || !inFront()) return;
       came.current.add(due);
-      lists.aircraft(match!.row!, true);
+      lists.aircraft(row!, true);
     };
     read();
     window.addEventListener('focus', read);
@@ -424,7 +437,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     };
   return {
     go, lost, setup, accounts: accountsOf(setup), offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, openBooking, leaves, at, off: at === 'notInUse' ? lists.view?.off ?? null : null, airlineOut,
-    silent, waiting, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
+    silent, waiting, row, gone, offList, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
     from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, soon: airline && !time, departure, hhmm, chosen,
     missingSlot, bar, signedOut, disabled, busy, send, sign, tell, wrong, typing, writeFrom, writeTo, open, setOpen,
     listed, cantList, out, airport, openAirline, waits,

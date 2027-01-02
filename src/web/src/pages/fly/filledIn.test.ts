@@ -188,6 +188,8 @@ test('another airline takes its own flight for the way, or none, and never one o
 const CRAFTS = '/api/airline/aircraft', loads = (b: Open) => b.asked().filter((u) => u === CRAFTS).length;
 /** The list each opening of Fly asks for is answered, as the core does: with the list it holds while that is young. */
 async function read(b: Open, view: BeforeView) { for (const x of b.sent.filter((s) => s.url === '/api/airline/read')) await x.answer(structuredClone(view.lists)); await tick(); }
+/** The aircraft asked for are answered with the list the core holds by now. */
+async function aircraft(b: Open, view: BeforeView) { for (const x of b.sent.filter((s) => s.url === CRAFTS)) await x.answer(structuredClone(view.lists)); await tick(); }
 const facing = (on: boolean) => Object.defineProperty(document, 'hasFocus', { value: () => on, configurable: true });
 const front = async () => { act(() => { window.dispatchEvent(new window.Event('focus')); }); await tick(); };
 /** Fly as it stands in front of the pilot, with its list answered. */
@@ -267,5 +269,143 @@ test('bookings that were not read, and a kept list, are never said to be no book
   assert.doesNotMatch(stage(b), /no booking/i);
   await press(b);
   assert.deepEqual(b.starts().map((s) => s.asks), [true]);
+  b.end();
+});
+
+const kept: Partial<AirlineLists> = { at: 'none', kept: true, fleet: null, keptAirline: 'Example Air', airline: { name: null, from: null, choices: null } as never };
+const notBack: Suggestion = { ...none, from: 'XEXA', why: 'noWayBack' };
+/** What the airline lists once it is read: it has the pilot at XEXD. */
+const there = () => airlineLists({ from: 'XEXD', fleet: null, flights: [{ ...airlineLists().flights[1], from: 'XEXD', callsign: 'XAMPLE4', departs: '10:40' }] });
+const title = (b: Open) => stage(b).match(/XEX. to (XEX.)?/)?.[0].trim(), times = (_: Open, text: string) => [...document.body.querySelectorAll('*')].filter((e) => !e.closest('.wl-said')).flatMap((e) => [...e.childNodes]).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').split(text).length - 1, panel = () => document.querySelector('.wl-select-box__panel');
+const inSim = (view: BeforeView) => { Object.assign(view.snapshot.sim, { state: 'running', flightLoaded: true, mainMenu: false }); return view; };
+const landed = (view: BeforeView) => { view.snapshot.offer!.from = { icao: 'XEXA', source: 'lastFlight' } as never; Object.assign(view.snapshot.sim, { state: 'off', flightLoaded: false }); return view; };
+
+test('risk 3: a list that comes from another airport leaves From and a chosen flight as they are, and says once where the airline has the pilot', async () => {
+  for (const [where, said] of [[inSim, 'Example Air has you at XEXD, your aircraft is at XEXA.'], [landed, 'Example Air has you at XEXD. You landed last at XEXA.']] as const) for (const suggestion of [notBack, way]) {
+    const view = where(back(kept, 'vamsysVatsim', suggestion)), b = await openBefore(view);
+    assert.equal(times(b, 'has you at'), 0, 'a kept list says nothing of where the pilot is');
+    await b.take(FLIGHT, 'XAMPLE3');
+    await tells(b, view, 'v2', { lists: there() });
+    assert.deepEqual([b.value(FLIGHT), title(b)], ['XAMPLE3', 'XEXA to XEXC']);
+    assert.deepEqual([times(b, said), times(b, 'has you at'), times(b, 'no longer')], [1, 1, 0], said);
+    assert.ok(!panel());
+    await press(b);
+    assert.deepEqual(b.starts(), [], 'without its aircraft nothing starts');
+    await aircraft(b, view);
+    const before = b.asked().length;
+    b.page.click(b.boxOf(CRAFT));
+    await tick();
+    assert.match(panel()!.textContent!, /They come once the flights from XEXA are read\. ?Check again/);
+    assert.equal(b.asked().length, before, 'opened, it asks for nothing');
+    b.page.click(panel()!.querySelector<HTMLElement>('[data-press="fly.lists.read"]')!);
+    await tick();
+    assert.deepEqual(b.sent.at(-1)!.body, { again: true });
+    b.end();
+    const open = where(back(kept, 'vamsysVatsim', suggestion)), c = await openBefore(open);
+    await tells(c, open, 'v2', { lists: there() });
+    assert.match(title(c)!, /^XEXA to/);
+    assert.equal(times(c, 'has you at'), 1);
+    assert.equal(c.page.all('.wl-where-to__idea').length, 0, 'no airport is flown to from here');
+    c.end();
+  }
+});
+
+test('risk 3: an airport typed for where to stays, and a flight from another airport is taken by its own row alone', async () => {
+  const view = inSim(back(kept, 'vamsysVatsim', notBack)), b = await openBefore(view), field = () => b.of('fly.pick.where') as HTMLInputElement;
+  write(field(), 'XE');
+  await tells(b, view, 'v2', { lists: there() });
+  assert.equal(field().value, 'XE');
+  write(field(), 'XEXC');
+  for (let i = 0; i < 5; i++) await tick();
+  assert.deepEqual([b.value(FLIGHT), field().value], ['Choose', 'XEXC']);
+  assert.ok(panel(), 'its rows stand there');
+  b.end();
+});
+
+test('a flight that is gone from its airport is said once, its list opens once, and no other takes its place', async () => {
+  for (const [flight, suggestion] of [['XAMPLE3', notBack], ['XAMPLE1', way]] as const) {
+    const view = back(kept, 'vamsysVatsim', suggestion), b = await openBefore(view), said = `Example Air no longer lists ${flight}.`, lists = airlineLists({ fleet: null, flights: airlineLists().flights.filter((f) => f.callsign !== flight) });
+    if (suggestion === notBack) await b.take(FLIGHT, flight);
+    await tells(b, view, 'v2', { lists: { ...lists, kept: true, at: 'none' } });
+    assert.deepEqual([b.value(FLIGHT), times(b, 'no longer')], [flight, 0], 'a kept list says of none that it is gone');
+    await tells(b, view, 'v3', { lists });
+    assert.deepEqual([b.value(FLIGHT), times(b, said), times(b, 'Choose another flight.')], ['Choose', 1, 1]);
+    assert.ok(panel(), 'the list is open');
+    b.page.key('Escape');
+    await tells(b, view, 'v4', { lists });
+    assert.ok(!panel(), 'and not again');
+    const field = b.of('fly.pick.where') as HTMLInputElement;
+    assert.equal(field.value, flight === 'XAMPLE3' ? 'XEXC' : 'XEXB', 'where to stays');
+    await press(b);
+    assert.deepEqual(b.starts(), []);
+    write(field, '');
+    assert.deepEqual([field.value, times(b, said)], ['', 0]);
+    b.end();
+  }
+});
+
+test('the aircraft the pilot chose stands there again after a newer list, read once for it', async () => {
+  const fleet = airlineLists().fleet!, view = back({ fleet }, 'vamsysVatsim', notBack), b = await inFront(view);
+  await b.take(FLIGHT, 'XAMPLE1');
+  await b.sent.find((x) => x.url === CRAFTS)!.answer(structuredClone(view.lists));
+  await b.take(CRAFT, 'XX-AAC');
+  const late = airlineLists({ readAt: '2026-06-10T09:50:00Z', fleet: { ...fleet, at: 'none', readAt: null, aircraft: [] } as never });
+  await tells(b, view, 'v2', { lists: late });
+  assert.equal(loads(b), 2);
+  await front();
+  assert.equal(loads(b), 2, 'once for each list');
+  await b.sent.filter((x) => x.url === CRAFTS)[1].answer(airlineLists({ version: 'v3' }));
+  assert.deepEqual([...shown(b), loads(b)], ['XAMPLE1', 'XX-AAC', 2]);
+  await tells(b, view, 'v4', { lists: { ...late, readAt: '2026-06-10T09:55:00Z' } });
+  assert.equal(loads(b), 3, 'and again for the next one');
+  b.end();
+});
+
+test('while the site is down or at its limit a kept list stays, with its time and the reason', async () => {
+  for (const [more, why] of [[{ at: 'noAnswer' }, /vAMSYS didn't answer\. These are the flights from before\./], [{ at: 'limited', limit: 'vAMSYS has a fault. wayPoint tries again at 10:05Z.', limitSeconds: 600 }, /vAMSYS has a fault\..*These are the flights from before\./], [{ at: 'reading' }, /Reading your flights/]] as [object, RegExp][]) {
+    const b = await openBefore({ ...back({ ...kept, ...more }, 'vamsysVatsim', notBack), open: FLIGHT });
+    assert.match(document.body.textContent!, why);
+    assert.equal(b.options().length, 4);
+    assert.match(panel()!.textContent!, /Read 09:48Z\./);
+    assert.doesNotMatch(panel()!.textContent!, /lists/);
+    b.page.click(b.options().find((o) => o.textContent!.includes('XAMPLE3'))!);
+    await tick();
+    assert.equal(b.value(FLIGHT), 'XAMPLE3');
+    b.end();
+  }
+});
+
+test('risk 3: a list of another airport that comes while the kept one is open can be chosen from at once', async () => {
+  const view = Object.assign(inSim(back(kept, 'vamsysVatsim', notBack)), { open: FLIGHT }), b = await openBefore(view);
+  await tells(b, view, 'v2', { lists: there() });
+  assert.match(panel()!.textContent!, /The flights Example Air lists from XEXD\./);
+  assert.doesNotMatch(panel()!.textContent!, /no longer listed/);
+  b.page.click(b.options()[0]);
+  await tick();
+  assert.deepEqual([b.value(FLIGHT), title(b)], ['XAMPLE4', 'XEXD to XEXC']);
+  b.end();
+});
+
+test('a flight of one airline never stays under another', async () => {
+  for (const keptAirline of ['Example Air', undefined]) for (const suggestion of [notBack, way]) {
+    const view = back({ ...kept, keptAirline }, 'vamsysVatsim', suggestion), b = await openBefore(view);
+    if (suggestion === notBack) await b.take(FLIGHT, 'XAMPLE3');
+    await tells(b, view, 'v2', { lists: { ...there(), airline: { name: 'Example Two', from: 'select', choices: 2 } } });
+    assert.equal(b.value(FLIGHT), 'Choose', `${keptAirline}`);
+    b.end();
+  }
+});
+
+test("after the pilot's own jumpseat the aircraft's box leads to the flights from there", async () => {
+  const view = back(kept, 'vamsysVatsim', notBack), b = await openBefore(view);
+  await b.take(FLIGHT, 'XAMPLE3');
+  view.snapshot.jumpseat = { at: 'done', icao: 'XEXD' };
+  await tells(b, view, 'v2', { lists: there(), suggestion: { ...notBack, from: 'XEXD' } });
+  await aircraft(b, view);
+  b.page.click(b.boxOf(CRAFT));
+  await tick();
+  b.page.click([...panel()!.querySelectorAll<HTMLElement>('button')].find((x) => x.textContent === 'Choose another flight')!);
+  for (let i = 0; i < 5; i++) await tick();
+  assert.match(panel()!.textContent!, /XAMPLE4/);
   b.end();
 });

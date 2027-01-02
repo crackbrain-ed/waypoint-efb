@@ -163,7 +163,8 @@ public class FolderReset(string folder, IEnumerable<Func<IPlugin>> builtIn) : ID
         var failed = new List<string>();
         if (!Directory.Exists(folder)) return new(kind, removed, failed);
         IEnumerable<string> parts = kind == ResetKind.Settings
-            ? SettingsParts
+            // And what a crash left of the flights kept.
+            ? [.. SettingsParts, .. SettingsParts.Where(f => f.EndsWith(Booking.Lists.AirlineListsFile.FileEnd, StringComparison.Ordinal)).Select(f => f + ".tmp")]
             : Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).OfType<string>()
                 .Where(n => !n.Equals(ReplayFolder, StringComparison.OrdinalIgnoreCase) && n != Marker).ToList();
         foreach (var name in parts)

@@ -641,6 +641,8 @@ export interface AirlineLists {
   off?: string | null;
   /** Kept from before, and not read since: these flights are offered, and nothing is said of one that is not among them, nor of where the pilot is. */
   kept?: boolean;
+  /** With it: whose flights they are. It is no word on the airline the pilot has now. */
+  keptAirline?: string;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
   /** A booking is open in vAMSYS: its route when known, and where the flights listed now leave from. The name is vAMSYS's text. */
   open?: { from: string | null; to: string | null; listName: string | null; listCode: string | null };
