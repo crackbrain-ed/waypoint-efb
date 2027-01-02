@@ -13,6 +13,15 @@ public sealed record ProgramBuild(Version Number, int Build) : IComparable<Progr
     public static ProgramBuild Own(Version? number, string? fileVersion) => new(
         new(number?.Major ?? 0, number?.Minor ?? 0, Math.Max(number?.Build ?? 0, 0)),
         Version.TryParse(fileVersion, out var file) ? Math.Max(file.Revision, 0) : 0);
+
+    /// <summary>By the number of a package (tools/release/pack.ps1): the patch times 100, plus the build. Null for any other.</summary>
+    public static ProgramBuild? OfPackage(string package)
+    {
+        if (!LatestFile.Number().IsMatch(package)) return null;
+        var number = Version.Parse(package);
+        var (patch, build) = Math.DivRem(number.Build, 100);
+        return build == 0 ? null : new(new(number.Major, number.Minor, patch), build);
+    }
 }
 
 /// <summary>Where the published version is read; null when there was no answer or it was not understood.</summary>
@@ -37,7 +46,7 @@ public sealed partial class LatestFile(HttpClient http, string version, Action<s
     public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(10);
 
     [GeneratedRegex(@"^[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z")]
-    private static partial Regex Number();
+    internal static partial Regex Number();
 
     /// <summary>GitHub's own hosts, over https and nothing else.</summary>
     public static bool Allowed(Uri address) => address is { IsAbsoluteUri: true, Scheme: "https", IsDefaultPort: true, UserInfo: "" }

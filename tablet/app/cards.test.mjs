@@ -57,6 +57,7 @@ test('the object the sim gets, key for key, for every kind; its colour, its grou
     assert.ok(header.includes(`rgba(${ground},0.68)`) && header.includes(`solid ${ink};`) && header.includes(`base64,${icons[look]})`), look);
   }
   assert.deepEqual(Object.keys(LOOKS).filter((l) => LOOKS[l][1] === 'red'), ['offNetwork', 'wrongAltimeter']);
+  assert.deepEqual(LOOKS.pilotMessage, ['user', 'grey'], 'another pilot is not taken for ATC');
   assert.deepEqual(LOOKS.connected, ['plug', 'green'], 'on the network again is good news');
 });
 

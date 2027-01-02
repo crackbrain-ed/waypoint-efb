@@ -109,6 +109,7 @@ internal sealed class Host : IAsyncDisposable
         services.Pages.MayShow = () => Lock.AnyUnlocked;
         _hub = hub;
         _worker.ScreenSeen = () => (hub.Watched && Lock.AnyUnlocked) || hub.DeviceWatched;
+        _worker.Locked = () => !Lock.AnyUnlocked;
         var realStore = new WorkerRealStore(_worker, TimeProvider.System);
         Keys = new MemoryKeys(null);
         var calls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, Keys, realStore, () => setup.Loaded ? setup.Settings.CreditCeiling : null, TimeProvider.System, Note);

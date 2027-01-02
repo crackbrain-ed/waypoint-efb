@@ -42,6 +42,7 @@
   "notifications.landing: yes or no",
   "notifications.needsYou: yes or no",
   "notifications.offVatsim: yes or no",
+  "notifications.pilotMessages: yes or no",
   "notifications.sound: yes or no",
   "notifications.standReady: yes or no",
   "notifications.topOfDescent: yes or no",

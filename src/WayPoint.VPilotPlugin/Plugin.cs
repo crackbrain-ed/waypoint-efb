@@ -62,8 +62,12 @@ namespace WayPoint.VPilotPlugin
                         _connectedAs = null;
                         link.State(VPilotProtocol.Disconnected);
                     };
-                    // Only what a controller sends this pilot. Everything else is dropped here and never leaves vPilot.
-                    broker.PrivateMessageReceived += (_, e) => link.Say(VPilotProtocol.Private(e.From, e.Message));
+                    // Only what is sent to this pilot. Everything else is dropped here and never leaves vPilot.
+                    broker.PrivateMessageReceived += (_, e) =>
+                    {
+                        link.Say(VPilotProtocol.Private(e.From, e.Message));
+                        link.Say(VPilotProtocol.Pilot(e.From, e.Message), VPilotProtocol.Pilots);
+                    };
                     broker.RadioMessageReceived += (_, e) => link.Say(VPilotProtocol.Radio(_connectedAs, e.Frequencies, e.From, e.Message));
                     broker.SelcalAlertReceived += (_, e) => link.Say(VPilotProtocol.Selcal(e.Frequencies, e.From));
                     broker.SessionEnded += (_, __) => link.Dispose();

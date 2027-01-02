@@ -116,18 +116,21 @@ export function AppView({ snapshot: last, lost, lists, debrief, setup, wallpaper
   });
 
   // An alert is told once and on every page, as alertToast says it: the first of those new in a snapshot. What is there as the
-  // page opens is not, nor what came while locked: the Windows notification told that.
+  // page opens is not, nor what came while locked, which Windows told. Another pilot's has no title while locked: it comes again with its words.
   const { toast, show: showToast, hide: hideToast } = useToast();
-  const alerted = useRef<Set<string> | null>(null);
+  const alerted = useRef<Set<string> | null>(null), beforeLock = useRef<Set<string> | null>(null);
   useEffect(() => {
     if (lock.locked) {
+      beforeLock.current = alerted.current ?? beforeLock.current ?? new Set();
       alerted.current = null;
       hideToast();
       return;
     }
     if (!snapshot) return;
-    const fresh = (snapshot.flight?.alerts ?? []).map((a) => ({ ...a, key: `${snapshot.flight!.id} ${a.id}` })).filter((a) => !alerted.current?.has(a.key));
-    if (alerted.current && fresh[0]) showToast(alertToast(fresh[0]));
+    const fresh = (snapshot.flight?.alerts ?? []).map((a) => ({ ...a, key: `${snapshot.flight!.id} ${a.id}` })).filter((a) => a.title && !alerted.current?.has(a.key));
+    const tell = alerted.current ? fresh[0] : beforeLock.current && fresh.find((a) => a.kind === 'pilotMessage' && !beforeLock.current!.has(a.key));
+    if (tell) showToast(alertToast(tell));
+    beforeLock.current = null;
     alerted.current ??= new Set();
     for (const a of fresh) alerted.current.add(a.key);
   }, [snapshot, lock.locked]);
