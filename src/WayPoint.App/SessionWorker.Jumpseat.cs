@@ -31,7 +31,9 @@ public sealed partial class SessionWorker
 
     private void WireJumpseat()
     {
-        _pressed = _plans!.JumpseatPress?.Load();
+        // An empty piece of work: what waits for that window is looked at after each.
+        if (_plans!.Jumpseat is { } window) window.Gone = () => _work.Writer.TryWrite((_, _) => { });
+        _pressed = _plans.JumpseatPress?.Load();
         ForgetJumpseat(false);
         if (_pressed is { } press) Say(_session, new(JumpseatAt.Unknown, press.Icao));
     }

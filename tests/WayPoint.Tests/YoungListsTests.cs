@@ -212,20 +212,89 @@ public sealed class YoungListsTests
         await a.Until("done");
     }
 
-    [Fact]
-    public async Task A_window_left_with_the_pilot_at_the_airline_is_not_closed_by_Fly_and_its_end_is_followed_by_one_reading()
+    [Theory]
+    [InlineData("sign-in", "young")]
+    [InlineData("sign-in", "61 minutes")]
+    [InlineData("sign-in", "a flight ended")]
+    [InlineData("jumpseat", "young")]
+    [InlineData("jumpseat", "61 minutes")]
+    [InlineData("jumpseat", "a flight ended")]
+    public async Task Fly_never_closes_a_window_of_the_pilot_and_once_it_is_closed_the_flights_are_read_once(string window, string list)
     {
         await using var a = await JumpseatRoutesTests.Airline.Open();
+        if (list == "a flight ended")
+        {
+            await a.Host.Ok("/api/flights", new { scenario = "justFly", from = "XEXA", to = "XEXB" });
+            await a.Host.Round();
+            await a.Host.Ok($"/api/flights/{a.Host.Latest.Flight!.Id}/cancel");
+        }
+        if (window == "sign-in")
+        {
+            a.SignedOut = true;
+            await a.Host.Ok("/api/sessions/vamsys/sign-in");
+        }
+        else
+        {
+            a.Known = false;
+            await a.Begin();
+            await a.Until("unknownPage");
+        }
+        var theirs = a.Pages.Window;
+        if (list == "61 minutes") a.Pages.Clock.Advance(TimeSpan.FromMinutes(61));
+        int Readings() => a.Pages.Windows.Count(w => w.Request.OnlyTurnsPages);
+        var before = Readings();
+        for (var fly = 0; fly < 2; fly++) Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/read", new { again = false })).Item1);
+        await a.Host.Round();
+        Assert.Equal((false, before), (theirs.Closed, Readings()));
+        a.SignedOut = false;
+        theirs.Request.Hidden!();
+        await a.For(() => Task.FromResult<string?>($"{Readings() - before}"), "1");
+        await a.Ready();
+        await a.Host.Post("/api/airline/read", new { again = false });
+        await a.Host.Round();
+        Assert.Equal(before + 1, Readings());
+    }
+
+    [Fact]
+    public async Task With_the_pilot_in_the_window_a_jumpseat_left_Dispatch_reads_first_and_no_word_says_that_no_booking_is_open()
+    {
+        await using var a = await JumpseatRoutesTests.Airline.Open();
+        static bool None(JsonElement state) => state.TryGetProperty("found", out var found) && found.TryGetProperty("noBooking", out _);
+        Assert.True(None(await a.Host.State()));
         a.Known = false;
         await a.Begin();
         await a.Until("unknownPage");
+        var state = await a.Host.State();
+        Assert.Equal((false, "notKnown"), (None(state), FoundHostTests.Site.Bookings(state)));
         var windows = a.Pages.Windows.Count;
-        await a.Host.Post("/api/airline/read", new { again = false });
-        Assert.Equal((false, windows), (a.Windows[0].Closed, a.Pages.Windows.Count));
-        a.Windows[0].Request.Hidden!();
-        await a.Host.Post("/api/airline/read", new { again = false });
-        Assert.Equal(windows + 1, a.Pages.Windows.Count);
-        await a.Ready();
+        await a.Host.Ok("/api/flights", FoundHostTests.Dispatch);
+        state = await a.Host.State();
+        Assert.Equal((true, windows + 1, false, false), (a.Windows[0].Closed, a.Pages.Windows.Count, None(state), FoundHostTests.Site.Flies(state)));
+    }
+
+    [Fact]
+    public async Task With_the_pilot_at_the_sign_in_nothing_is_known_of_an_open_booking()
+    {
+        await using var e = await Evening.Open();
+        e.Booked = true;
+        await e.Fly();
+        Assert.Equal("one", FoundHostTests.Site.Bookings(await e.Host.State()));
+        await e.Host.Ok("/api/sessions/vamsys/sign-in");
+        Assert.Equal("notKnown", FoundHostTests.Site.Bookings(await e.Host.State()));
+    }
+
+    [Fact]
+    public async Task What_happens_while_the_flights_are_read_is_followed_by_one_more_reading()
+    {
+        await using var e = await Evening.Open();
+        await e.Host.Post("/api/airline/read", new { again = false });
+        Assert.True(e.Host.Lists.Busy);
+        e.Host.Lists.Happened();
+        await e.Settle();
+        Assert.Equal(1, e.Readings);
+        await e.Fly();
+        await e.Fly();
+        Assert.Equal(2, e.Readings);
     }
 
     /// <summary>The pilot books on the website meanwhile.</summary>
