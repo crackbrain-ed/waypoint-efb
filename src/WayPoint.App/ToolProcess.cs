@@ -53,10 +53,10 @@ internal static class ToolProcess
     public static bool Minimised(nint window) => IsIconic(window);
 
     /// <summary>
-    /// The top-level windows of the process's own threads that the pilot can see, minimised ones too, and whether it is asking
-    /// something, judged over every visible one, the empty ones too: closing a disabled window, a window over a disabled one or
-    /// a standard dialog would be an answer. A thread that ended frees its id for another program's, so each window's own
-    /// process is checked.
+    /// The visible top-level windows of the process's own threads, minimised ones too, without Windows' own empty one, and
+    /// whether it is asking something, judged over every visible one, that one too: closing a disabled window, a
+    /// window over a disabled one or a standard dialog would be an answer. A thread that ended frees its id for another
+    /// program's, so each window's own process is checked.
     /// </summary>
     public static (IReadOnlyList<nint> Windows, bool Asking, IReadOnlyList<nint> Visible) Windows(Process process, Func<nint, int> processOf)
     {
@@ -70,7 +70,8 @@ internal static class ToolProcess
             var kind = new StringBuilder(64);
             _ = GetClassName(window, kind, kind.Capacity);
             asking |= !IsWindowEnabled(window) || (owner != 0 && !IsWindowEnabled(owner)) || kind.ToString() == "#32770";
-            if (CanBeSeen(window, kind.ToString())) found.Add(window);
+            // Only by its class: some programs take their close through a window without a size. close-helper.c holds the same rule.
+            if (!string.Equals(kind.ToString(), EmptyOfWindows, StringComparison.OrdinalIgnoreCase)) found.Add(window);
             return true;
         }
         try
@@ -81,10 +82,6 @@ internal static class ToolProcess
         catch (Exception e) when (e is InvalidOperationException or Win32Exception) { }
         return (found, asking, visible);
     }
-
-    // The same rule stands in close-helper.c. A minimised window has the size of its title bar.
-    private static bool CanBeSeen(nint window, string kind) => !string.Equals(kind, EmptyOfWindows, StringComparison.OrdinalIgnoreCase)
-        && GetWindowRect(window, out var at) && at.Right > at.Left && at.Bottom > at.Top;
 
     /// <summary>Whether the process runs above wayPoint's own level, as an administrator's does; null when unreadable.</summary>
     public static bool? Higher(SafeProcessHandle handle)
@@ -132,12 +129,6 @@ internal static class ToolProcess
 
     private delegate bool EachWindow(nint window, nint state);
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Edges
-    {
-        public int Left, Top, Right, Bottom;
-    }
-
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern SafeProcessHandle OpenProcess(uint access, bool inherit, int id);
 
@@ -179,9 +170,6 @@ internal static class ToolProcess
 
     [DllImport("user32.dll")]
     private static extern bool IsIconic(nint window);
-
-    [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(nint window, out Edges at);
 
     [DllImport("user32.dll")]
     private static extern nint GetWindow(nint window, uint relation);

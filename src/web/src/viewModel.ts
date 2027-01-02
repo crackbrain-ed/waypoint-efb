@@ -154,7 +154,7 @@ export const leftOpenReasons: Record<LeftOpen, string> = {
   reportUnproven: "its log doesn't show that the report went through",
   [TRACKER_CANT_TELL]: "its log doesn't show whether the flight was reported",
   stillOpen: "didn't close",
-  noWindow: 'has no window to close, only its tray icon; close it there',
+  noWindow: 'has no window to close; look for its tray icon and close it there',
   asking: 'is asking you something',
   otherPlace: 'runs from another folder',
   noPath: "wayPoint doesn't know where it is installed",

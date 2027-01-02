@@ -8,7 +8,7 @@ internal static class Planted
 {
     private const uint Popup = 0x8000_0000, Framed = 0x00CF_0000, ToolWindow = 0x80;
     private const int ShownQuietly = 4, MinimisedQuietly = 7;
-    private const string Plain = "wayPoint test plain", EmptyOfWindows = "Internet Explorer_Hidden", Dialog = "#32770";
+    private const string Plain = "wayPoint test plain", EmptyOfWindows = "Internet Explorer_Hidden";
 
     private static readonly nint Self = NativeLibrary.GetMainProgramHandle();
 
@@ -45,15 +45,16 @@ internal static class Planted
             "untitled" => (Plain, "", Framed, 200, 100),
             "frameless" => (Plain, "Example", Popup, 200, 100),
             "alike" => (EmptyOfWindows + "2", "", Popup, 200, 100),
-            "empty" => (EmptyOfWindows, "", Popup, 200, 100),
+            "empty" or "question" => (EmptyOfWindows, "", Popup, 200, 100),
             "flat" => (Plain, "Example", Popup, 200, 0),
             "thin" => (Plain, "Example", Popup, 0, 100),
-            "question" => (Dialog, "", Popup, 0, 0),
             _ => throw new ArgumentException(name),
         };
         var window = CreateWindow(name == "tool" ? ToolWindow : 0, like.Kind, like.Title, like.Style, -20000, -20000, like.Width, like.Height,
             name == "owned" ? Show("hidden") : 0, 0, Self, 0);
         if (window == 0) throw new InvalidOperationException(name);
+        // As a window under an open question is.
+        if (name == "question") EnableWindow(window, false);
         if (name != "hidden") ShowWindow(window, name is "minimised" or "frameless" ? MinimisedQuietly : ShownQuietly);
         return window;
     }
@@ -83,6 +84,9 @@ internal static class Planted
 
     [DllImport("user32.dll")]
     private static extern bool ShowWindow(nint window, int command);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnableWindow(nint window, bool on);
 
     [DllImport("user32.dll")]
     private static extern bool IsWindow(nint window);

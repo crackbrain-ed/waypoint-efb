@@ -77,10 +77,11 @@ public sealed class CloseHelperTests : IDisposable
         Assert.False(other.HasExited);
     }
 
+    /// <summary>A visible window without a size still gets the close: some programs take theirs through one.</summary>
     [Fact]
     public async Task Exactly_the_windows_wayPoint_lists_are_asked_by_the_helper_and_an_empty_or_hidden_one_is_not()
     {
-        string[] seen = ["titled", "untitled", "minimised", "frameless", "tool", "owned", "alike"], unseen = ["hidden", "empty", "flat", "thin"];
+        string[] seen = ["titled", "untitled", "minimised", "frameless", "tool", "owned", "alike", "flat", "thin"], unseen = ["hidden", "empty"];
         var (process, named) = await Window("planted " + string.Join(' ', unseen.Concat(seen)));
         var all = await Left(process);
         Assert.Equal(seen.Order(), ToolProcess.Windows(process, ToolProcess.ProcessOf).Windows.Select(w => all[w]).Order());
@@ -101,7 +102,7 @@ public sealed class CloseHelperTests : IDisposable
         // Closed last, so the others had their turn before it.
         Assert.True(last.WaitForExit(20_000));
         Assert.False(one.HasExited || two.HasExited || asking.HasExited);
-        // A question counts also where its window has no size.
+        // A question counts also where its window is Windows' own empty one.
         Assert.Equal(["question", "titled"], (await Left(unseen)).Values.Order());
     }
 
@@ -178,7 +179,7 @@ public sealed class CloseHelperTests : IDisposable
             File.ReadAllText(Path.Combine(root, "src", "WayPoint.App", "CloseHelperFile.cs")));
         // No kill in the helper, no task, no service, no other program: these are all its calls.
         Assert.Equal(["CloseHandle", "CompareStringOrdinal", "EnumWindows", "ExitProcess", "GetClassNameW", "GetCommandLineW", "GetCurrentProcess", "GetProcessTimes",
-            "GetWindow", "GetWindowRect", "GetWindowThreadProcessId", "IsWindowEnabled", "IsWindowVisible", "NtQueryInformationProcess", "OpenProcess", "PostMessageW",
+            "GetWindow", "GetWindowThreadProcessId", "IsWindowEnabled", "IsWindowVisible", "NtQueryInformationProcess", "OpenProcess", "PostMessageW",
             "QueryFullProcessImageNameW", "SetDefaultDllDirectories", "WaitForSingleObject"],
             Regex.Matches(File.ReadAllText(Path.Combine(root, "src", "WayPoint.CloseHelper", "close-helper.c")), @"(?m)^API\([^)]+\) (\w+)").Select(m => m.Groups[1].Value).Order(StringComparer.Ordinal));
     }
