@@ -101,6 +101,7 @@ public sealed partial class SessionWorker
     private void SeeLists(FlightSession s)
     {
         if (_plans?.Lists is not { } lists) return;
+        lists.File?.DropOwed();
         var (was, now) = (_stood, _stood = (s.CanStart, s.ReportOpen));
         if ((now.Starts && !was.Starts) || (was.Report && !now.Report)) lists.Happened();
         AfterVisit();
