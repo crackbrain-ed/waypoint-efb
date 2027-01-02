@@ -464,7 +464,7 @@
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "on time"
+      "text": "1 min late"
      },
      {
       "wire": "line.stop.more",
@@ -499,7 +499,7 @@
      {
       "wire": "line.stop.more",
       "label": "Difference",
-      "text": "on time"
+      "text": "1 min late"
      }
     ]
    }
@@ -1217,7 +1217,7 @@
      "muted": false,
      "text": "XEXB"
     },
-    "figure": "about 10:42",
+    "figure": "about 10:43",
     "unit": "Z"
    }
   ],
@@ -1579,7 +1579,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:42Z"
+      "text": "10:43Z"
      },
      {
       "wire": "line.stop.more",
@@ -1614,7 +1614,7 @@
      {
       "wire": "line.stop.more",
       "label": "Estimate",
-      "text": "10:46Z"
+      "text": "10:47Z"
      },
      {
       "wire": "line.stop.more",
@@ -1713,7 +1713,7 @@
      "label": "On blocks",
      "above": false,
      "note": null,
-     "time": "about 10:46Z",
+     "time": "about 10:47Z",
      "state": "ahead"
     }
    ],
@@ -2157,12 +2157,12 @@
      "times": {
       "kind": "about",
       "local": {
-       "time": "08:42",
+       "time": "08:43",
        "word": "local"
       },
-      "zulu": "10:42Z",
+      "zulu": "10:43Z",
       "note": "landing, day",
-      "said": "Local about 08:42, about 10:42 UTC, landing, day"
+      "said": "Local about 08:43, about 10:43 UTC, landing, day"
      },
      "first": true,
      "city": "off",
