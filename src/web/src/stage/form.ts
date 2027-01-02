@@ -308,7 +308,8 @@ function depBox({ s, fly: f }: FormTold): FormBox {
   if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan', keep: true }, options: [], disabled: true };
   // The scheduled time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
   const until = (hhmm: string, at?: string | null) => inWords(at ? Math.round((Date.parse(at) - Date.parse(now)) / 60_000) : minutesFrom(now, hhmm));
-  const soon = later(now, SOON), value = f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: f.soon ? undefined : until(f.hhmm, f.airline ? f.departureAt : null), keep: true as const } : undefined;
+  // A time nobody chose moves on with the clock: minutes to it would count down and begin again.
+  const moves = f.airline ? f.soon : f.typed.departure === null, soon = later(now, SOON), value = f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: moves ? undefined : until(f.hhmm, f.airline ? f.departureAt : null), keep: true as const } : undefined;
   const row = (hhmm: string, second: string): FormOption => ({ id: hhmm, text: `${hhmm} Z`, second, find: hhmm.replace(':', '') }), box = { ...base, value, search: 'Your own time, UTC', free: 'time', short: true } as const;
   if (f.airline) {
     const half = halfHour(now), scheduled = listed && clock(listed);

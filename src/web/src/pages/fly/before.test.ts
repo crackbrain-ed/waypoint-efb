@@ -374,6 +374,29 @@ test('the scheduled time stands in the menu only while it is ahead, and once whe
   }
 });
 
+test('no word counts down to a time that moves on with the clock, in the box or in the menu, and a chosen time counts', async () => {
+  const mine = ['time to prepare', 'as soon as possible'];
+  for (const [view, rows, pick] of [[listedAt('2026-06-10T09:50:00Z', '2026-06-10T13:00:00Z'), ['company time', 'in 30 min', 'scheduled'], '13:00 Z'], [before('simbriefVatsim', { ...own, departureTime: null }), mine, '10:05 Z']] as const) {
+    const b = await openBefore(view), at = (now: string, departureTime: string) => { act(() => b.page.update({ ...view.snapshot, now, offer: { ...view.snapshot.offer, departureTime } } as never)); return tick(); };
+    // At 09:52 the time of the offer has not moved yet.
+    for (const [now, offered, words] of [['09:50', '10:30', rows], ['09:52', '10:30', rows === mine ? [...mine, 'more time to prepare'] : rows], ['09:54', '10:35', rows], ['09:56', '10:40', rows]] as const) {
+      await at(`2026-06-10T${now}:00Z`, `2026-06-10T${offered}:00Z`);
+      assert.match(b.value(TIME), /^\d\d:\d\dZ$/, now);
+      b.page.click(b.boxOf(TIME));
+      await tick();
+      assert.deepEqual(menu(b).map((text) => text.slice('00:00 Z '.length)), words, now);
+      act(() => document.querySelector('.wl-select-box__typed')!.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+      await tick();
+    }
+    await at('2026-06-10T09:54:00Z', '2026-06-10T10:35:00Z');
+    await b.take(TIME, pick);
+    const first = b.value(TIME);
+    await at('2026-06-10T09:57:00Z', '2026-06-10T10:40:00Z');
+    assert.deepEqual([first, b.value(TIME)], rows === mine ? ['10:05Z in 11 min', '10:05Z in 8 min'] : ['13:00Z in 3 h 6 min', '13:00Z in 3 h 3 min']);
+    b.end();
+  }
+});
+
 test('a flight without an airline has the small menu too, with its own rows', async () => {
   const b = await openBefore({ ...before('simbriefVatsim', own), open: TIME });
   assert.deepEqual(menu(b), ['10:30 Z time to prepare', '10:00 Z as soon as possible']);
