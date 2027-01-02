@@ -97,7 +97,9 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
     /// <summary>As the program goes on after a fault while somebody looks.</summary>
     private Task ListsByThemselves(int seconds) => Look(seconds, () =>
     {
-        if (_lists.FaultOver(out _)) _lists.Read(_site, again: true, quiet: true);
+        if (!_lists.FaultOver(out var flight)) return _lists.LookAsync();
+        if (flight is null) _lists.Read(_site, again: true, quiet: true);
+        else _lists.ReadAircraft(_site, flight);
         return _lists.LookAsync();
     });
 
@@ -240,6 +242,21 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
         else Assert.Equal((2, ListsAt.Ready), (_windows.Count, _lists.View.At));
     }
 
+    [Fact]
+    public async Task After_a_fault_on_a_flights_aircraft_they_are_read_again_once_by_themselves_though_the_flights_were_read()
+    {
+        _down = false;
+        _lists.Read(_site, again: true);
+        await Lists(10);
+        _down = true;
+        _lists.ReadAircraft(_site, new("XEXB", null, null));
+        await Lists(1);
+        Assert.Equal((ListsAt.Ready, ListsAt.Limited, 2), (_lists.View.At, _lists.View.Fleet!.At, _windows.Count));
+        _down = false;
+        await ListsByThemselves(3600);
+        Assert.Equal((3, false), (_windows.Count, _lists.View.Fleet!.At == ListsAt.Limited));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -263,22 +280,28 @@ public sealed class SiteDownTests : IPageWindowHost, IBookingJobTold
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task An_error_page_the_gate_holds_back_is_opened_anew_once_the_gate_opens_and_not_under_the_pilots_hands(bool left)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public async Task An_error_page_the_gate_holds_back_is_opened_anew_once_the_gate_opens_and_not_under_the_pilots_hands(bool left, bool books)
     {
         var start = new Uri(Center + "routes");
         SiteSessions sessions = new(_gate, _clock, _ => new("Sign in", start, new([start]), "", """{"do":"look"}""", _ => Task.FromResult<(SessionState?, bool)>((SessionState.SignedOut, false))));
+        BookingWindow booking = new(_gate, _clock, VamsysPages.At);
+        if (books) _page = address => Page(address, false);
+        Func<Task> look = books ? booking.LookAsync : () => sessions.LookAsync("airline");
         Others(turns: 45);
-        sessions.SignIn("airline");
-        await Look(1, () => sessions.LookAsync("airline"));
+        if (books) booking.Book(new("f1", _site, BookingValues.None, false, this) { ByHand = true });
+        else sessions.SignIn("airline");
+        await Look(1, look);
         Others();
-        await Look(600, () => sessions.LookAsync("airline"));
+        await Look(600, look);
         Assert.Equal(0, _windows[^1].Goes);
         _down = false;
         // By themselves, and they type from here on.
         if (left) _windows[^1].Go(start);
-        await Look(3600, () => sessions.LookAsync("airline"));
+        await Look(3600, look);
         Assert.Equal((1, start, false), (_windows[^1].Goes, _windows[^1].Address, _windows[^1].Closed));
     }
 

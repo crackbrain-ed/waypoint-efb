@@ -37,6 +37,7 @@ public sealed class BookingBackTests
     [InlineData("robotCheck", ListsAt.RobotCheck)]
     [InlineData("noticesFirst", ListsAt.NoticesFirst)]
     [InlineData("down", ListsAt.SiteDown)]
+    [InlineData("its page is down", ListsAt.SiteDown)]
     public async Task Risk_1_and_2_one_look_closes_the_step_only_for_this_flight_s_booking(string what, ListsAt? why)
     {
         using var folder = new TempFolder();
@@ -46,7 +47,7 @@ public sealed class BookingBackTests
         Assert.Equal(new BackView(false, null, null, false), Ask(e).Back);
         (e.Booked, e.To) = (what is not ("none" or "signedOut" or "robotCheck" or "noticesFirst"), what == "other airports" ? "XEXC" : "XEXB");
         if (what == "another airline") e.Pilot = "EXB0001";
-        if (why is ListsAt.SignedOut or ListsAt.RobotCheck or ListsAt.NoticesFirst) e.Case = what;
+        if (why is ListsAt.SignedOut or ListsAt.RobotCheck or ListsAt.NoticesFirst || what == "its page is down") e.Case = what;
         e.Pages.Down = what == "down";
         await Back(e);
         Assert.Equal(("working", true, true), (Ask(e).Window, Ask(e).Back!.Looks, Ask(e).Back!.Since is not null));
