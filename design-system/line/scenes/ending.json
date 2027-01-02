@@ -168,11 +168,6 @@
       "text": "Position 3 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
       "text": "2,900 kg",
@@ -195,11 +190,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
-     },
-     {
-      "wire": "more.method",
       "label": "Beside other apps",
       "text": "Your airline's tracker may show a different figure: it measures in its own way."
      }
@@ -213,11 +203,6 @@
       "label": "Air time",
       "text": "35 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the take-off to the landing, as wayPoint saw them."
      }
     ]
    },
@@ -229,11 +214,6 @@
       "label": "Block time",
       "text": "44 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
      }
     ]
    },
@@ -607,7 +587,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -832,11 +811,6 @@
       "text": "Position 3 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
       "text": "2,900 kg",
@@ -859,11 +833,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
-     },
-     {
-      "wire": "more.method",
       "label": "Beside other apps",
       "text": "Your airline's tracker may show a different figure: it measures in its own way."
      }
@@ -877,11 +846,6 @@
       "label": "Air time",
       "text": "35 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the take-off to the landing, as wayPoint saw them."
      }
     ]
    },
@@ -893,11 +857,6 @@
       "label": "Block time",
       "text": "44 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
      }
     ]
    }
@@ -1261,7 +1220,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -1493,11 +1451,6 @@
       "text": "Position 3 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
       "text": "2,900 kg",
@@ -1520,11 +1473,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
-     },
-     {
-      "wire": "more.method",
       "label": "Beside other apps",
       "text": "Your airline's tracker may show a different figure: it measures in its own way."
      }
@@ -1538,11 +1486,6 @@
       "label": "Air time",
       "text": "35 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the take-off to the landing, as wayPoint saw them."
      }
     ]
    },
@@ -1554,11 +1497,6 @@
       "label": "Block time",
       "text": "44 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
      }
     ]
    },
@@ -1932,7 +1870,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2201,11 +2138,6 @@
       "text": "Position 3 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
       "text": "2,900 kg",
@@ -2228,11 +2160,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
-     },
-     {
-      "wire": "more.method",
       "label": "Beside other apps",
       "text": "Your airline's tracker may show a different figure: it measures in its own way."
      }
@@ -2246,11 +2173,6 @@
       "label": "Air time",
       "text": "35 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the take-off to the landing, as wayPoint saw them."
      }
     ]
    },
@@ -2262,11 +2184,6 @@
       "label": "Block time",
       "text": "44 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
      }
     ]
    },
@@ -2640,7 +2557,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2917,11 +2833,6 @@
       "text": "Position 3 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
       "text": "2,900 kg",
@@ -2944,11 +2855,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
-     },
-     {
-      "wire": "more.method",
       "label": "Beside other apps",
       "text": "Your airline's tracker may show a different figure: it measures in its own way."
      }
@@ -2962,11 +2868,6 @@
       "label": "Air time",
       "text": "35 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the take-off to the landing, as wayPoint saw them."
      }
     ]
    },
@@ -2978,11 +2879,6 @@
       "label": "Block time",
       "text": "44 min",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "From the first movement to the stop at the stand, as wayPoint saw them."
      }
     ]
    },
@@ -3356,7 +3252,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3626,7 +3521,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },

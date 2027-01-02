@@ -60,6 +60,7 @@
   "more.rwy.note",
   "more.source",
   "more.taxi",
+  "more.why",
   "more.wind.nose",
   "out.charts.show",
   "out.ofp.show",
@@ -149,8 +150,8 @@
   "": []
  },
  "scenes": {
-  "pc": 844,
-  "device": 914,
+  "pc": 843,
+  "device": 913,
   "book": 0
  }
 }

@@ -14,7 +14,7 @@ export default function Scene({ view }: { view?: string }) {
     return (
       <div className="g-states">
         <State name="long words">
-          <Panel><MoreList title="Fuel" rows={[{ label: 'Read from', text: 'the plan at the last waypoint passed, because the aircraft does not report its own figure' }, { label: 'How it is measured', text: "The plan's fuel at the last waypoint passed." }]} /></Panel>
+          <Panel><MoreList title="Fuel" rows={[{ label: 'Read from', text: 'the plan at the last waypoint passed, because the aircraft does not report its own figure' }, { label: 'Fuel on board, not known', text: "The sim's fuel may not be the aircraft's own." }]} /></Panel>
         </State>
         <State name="all steps, scrolling inside"><Panel height={240}><MoreList title="Plan" rows={STEPS.map((label, i) => ({ label, text: i < 6 ? 'done' : i === 6 ? 'at work' : undefined }))} /></Panel></State>
       </div>
@@ -23,7 +23,7 @@ export default function Scene({ view }: { view?: string }) {
   return (
     <div className="g-states">
       <State name="the facts behind a value"><Panel><MoreList title="Fuel" rows={[{ label: 'Planned', text: '5,900 kg', tag: 'plan' }, { label: 'On board', text: '3,180 kg' }, { label: 'Read from', text: 'the sim, 4 s ago' }]} /></Panel></State>
-      <State name="under a heading"><Panel><MoreList title="At the stand" rows={[{ label: 'Wind here', text: '250° 8 kt' }, { head: true, label: 'From the plan', text: 'Example, read 10:00Z' }, { label: 'Air time', text: '35 min' }, { label: 'Alternate', text: 'XEXC' }, { head: true, label: 'About this time' }, { label: 'How it is measured', text: 'It is a time of the plan and no slot.' }]} /></Panel></State>
+      <State name="under a heading"><Panel><MoreList title="At the stand" rows={[{ label: 'Wind here', text: '250° 8 kt' }, { head: true, label: 'From the plan', text: 'Example, read 10:00Z' }, { label: 'Air time', text: '35 min' }, { label: 'Alternate', text: 'XEXC' }, { head: true, label: 'About this time' }, { label: 'Off blocks', text: 'It is a time of the plan and no slot.' }]} /></Panel></State>
       <State name="with presses"><Panel><MoreList title="Plan" rows={[{ label: 'Alternate', text: 'XEXC' }]} actions={<><Button kind="quiet" {...press}>Read it again</Button><Button kind="link" {...press}>Open the page</Button></>} /></Panel></State>
     </div>
   );
