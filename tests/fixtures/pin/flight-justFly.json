@@ -480,6 +480,7 @@
             "rows": [],
             "foot": "Recorded flight"
           },
+          "allOver": true,
           "alerts": [
             {
               "id": "landing:1768041860000",
@@ -569,6 +570,7 @@
           "flown": [],
           "plan": null
         },
+        "suggestion": {"kind":"none","from":null,"to":null,"why":"placeUnknown","bookings":"notKnown","scenario":null,"airline":null,"registration":null,"aircraftType":null},
         "steps": [{"step":"recording","state":"done","since":"2026-01-10T10:47:15+00:00","outs":[],"once":false}]
       }
     }

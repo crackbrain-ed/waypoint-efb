@@ -31,7 +31,7 @@ public sealed partial class FlightSession
             var (tracker, report) = _flight is null or { Start: null, Active: false } ? (_ended?.Tracker, _ended?.Report)
                 : Finished ? (On.Tracker, _flight.State.Report) : default;
             // What the log says of a flight still held is proven by its own counts. After a restart they are gone, and the file's word stands.
-            if (!EndGoesOn && _flight is { } held && RecordingOver(held) && report is { By: SaidBy.TrackerLog }) return null;
+            if (_flight is { } held && RecordingOver(held) && !EndGoesOn && (PageOnly(held) || report is { By: SaidBy.TrackerLog })) return null;
             return tracker is not null && report is { Is: ReportIs.Sent or ReportIs.None } ? (tracker, report) : null;
         }
     }

@@ -172,7 +172,7 @@ public sealed partial class FlightSession
     /// <summary>A failed read-back is tried again every few seconds, so later rows are stored after all.</summary>
     private void RetryReadBack(DateTimeOffset now)
     {
-        if (!_rowsUnread || _flight is not { } flight || _flight.Id == _doneId) return;
+        if (!_rowsUnread || _flight is not { } flight || (flight.Id == _doneId && !PageOnly(flight))) return;
         if (_readBackTriedAt is { } tried && now >= tried && now - tried < PickUpRetry) return;
         _readBackTriedAt = now;
         if (_recorder.Failed && !_recorder.Flush(now)) return;

@@ -826,11 +826,10 @@ public sealed class AppsHostTests
         Assert.Empty(pc.Pc.Asked);
     }
 
-    /// <summary>After Done an update may restart wayPoint while MSFS still runs.</summary>
+    /// <summary>Once the flight is put away an update may restart wayPoint while MSFS still runs.</summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task What_wayPoint_started_is_closed_after_a_restart_too_and_another_program_with_its_number_is_not(bool another)
+    [InlineData(false, true), InlineData(true, true), InlineData(false, false), InlineData(true, false)]
+    public async Task What_wayPoint_started_is_closed_after_a_restart_too_and_another_program_with_its_number_is_not(bool another, bool done)
     {
         using var folder = new TempFolder();
         var (pc, tools, source) = (new InventedPc(), new Tooling(), new PumpedSource());
@@ -843,7 +842,8 @@ public sealed class AppsHostTests
             var id = (await host.Ok("/api/flights", Calls.Free)).GetProperty("flight").GetProperty("id").GetString();
             await Turn(host, pc);
             await Fly(host, source);
-            await host.Ok($"/api/flights/{id}/done");
+            if (done) await host.Ok($"/api/flights/{id}/done");
+            for (var i = 0; i < 500 && !(done || host.Latest.Flight!.AllOver); i++) await Task.Delay(10);
             await host.PollClosing();
             // The sim still runs, and an update need not wait for it.
             Assert.False(host.Latest.FlightOpen);

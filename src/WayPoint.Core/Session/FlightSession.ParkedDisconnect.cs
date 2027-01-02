@@ -33,7 +33,7 @@ public sealed partial class FlightSession
     /// <summary>What was ended and let go still stands there: an aircraft that is only seen in the sim is no other flight yet.</summary>
     private bool LeftStands => _left is { SentAt: null } && _flight is null or { Start: null, Active: false };
 
-    private bool HasEnded(StoredFlight flight) => RecordingOver(flight) ? !_loadedSinceEnd && !(ReportOnly && !EndGoesOn) && !(EndGoesOn && _standUnseen)
+    private bool HasEnded(StoredFlight flight) => RecordingOver(flight) ? !_loadedSinceEnd && !PageOnly(flight) && !(ReportOnly && !EndGoesOn) && !(EndGoesOn && _standUnseen)
         : StaysOpen(flight) && !_elsewhereNow;
 
     /// <summary>The flight whose time may run now, and whether it waits. Null: it begins anew.</summary>

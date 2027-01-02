@@ -50,8 +50,8 @@ public sealed partial class FlightSession
     private bool _bookWhole;
     private IReadOnlyCollection<LogbookFlight> BookTold => _bookWhole ? [.. _book.Values.Where(f => !EndJudge.WasStopped(f.Judged))] : [];
 
-    /// <summary>The held flight until Done: its rows can still change, so it is never kept.</summary>
-    private string? OpenToChange => _flight is { Status: FlightStatus.Completed } f && f.Id != _doneId ? f.Id : null;
+    /// <summary>The held flight until it is put away: its rows can still change, so it is never kept.</summary>
+    private string? OpenToChange => _flight is { Status: FlightStatus.Completed } f && f.Id != _doneId && !IsOver(f) ? f.Id : null;
 
     /// <summary>What the book does by itself next. Read: it lacks flights, or has not looked since one may have come.</summary>
     public BookTurn BookNext => !NothingRecorded ? BookTurn.Later : !_bookListed || _toRead.Count > 0 ? BookTurn.Read : BookTurn.Work;
