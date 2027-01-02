@@ -376,7 +376,7 @@ test('while the site is down or at its limit a kept list stays, with its time an
 });
 
 test('risk 3: a list of another airport that comes while the kept one is open can be chosen from at once', async () => {
-  const view = inSim(back(kept, 'vamsysVatsim', notBack)), b = await openBefore({ ...view, open: FLIGHT });
+  const view = Object.assign(inSim(back(kept, 'vamsysVatsim', notBack)), { open: FLIGHT }), b = await openBefore(view);
   await tells(b, view, 'v2', { lists: there() });
   assert.match(panel()!.textContent!, /The flights Example Air lists from XEXD\./);
   assert.doesNotMatch(panel()!.textContent!, /no longer listed/);
