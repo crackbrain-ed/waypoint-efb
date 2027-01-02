@@ -24,12 +24,12 @@ async function listOf(view: BeforeView, open: string) {
   return said;
 }
 
-test('F16: the box of off blocks says how long it is until then, in every kind of flight and on a phone too', async () => {
-  for (const phone of [false, true]) for (const [view, says] of [[before('simbriefVatsim', own), 'in 40 min'], [before('vamsysVatsim', { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' } }), 'in about 10 min']] as const) {
+test('F16: the box of off blocks says how long it is until then, on a phone too, and only the time while company time is set', async () => {
+  for (const phone of [false, true]) for (const [view, says] of [[before('simbriefVatsim', own), 'in 40 min'], [before('vamsysVatsim', { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' } }), '']] as const) {
     media.phone = phone;
     const b = await openBefore(view), time = box(b, 'fly.pick.time').querySelector('.wl-select-box__second');
     assert.equal(plain(time), says);
-    assert.ok(time!.hasAttribute('data-keep'), 'no width takes it away');
+    assert.equal(time?.hasAttribute('data-keep') ?? false, says !== '', 'no width takes it away');
     b.end();
   }
 });
@@ -103,7 +103,7 @@ test('F12 and risk 4: the tips of the callsign and of the routes flown before st
   assert.equal((await listOf(online, 'fly.pick.call')).explain, 'Filled into SimBrief and handed over for vPilot. Remembered.');
   assert.equal((await listOf(offline, 'fly.pick.call')).explain, 'Optional. Filled into SimBrief. Remembered.');
   assert.equal((await listOf(where, 'fly.pick.to')).explain, 'Where you flew before from XEXA, or any airport you type.');
-  for (const [view, open] of [[online, 'fly.pick.call'], [where, 'fly.pick.to'], [online, 'fly.pick.time'], [online, 'fly.pick.profile'], [before('vamsysVatsim'), 'fly.pick.way']] as const) {
+  for (const [view, open] of [[online, 'fly.pick.call'], [where, 'fly.pick.to'], [online, 'fly.pick.profile'], [before('vamsysVatsim'), 'fly.pick.way']] as const) {
     assert.notEqual((await listOf(tips(view, true), open)).explain, '', open);
     assert.equal((await listOf(tips(view, false), open)).explain, '', open);
   }

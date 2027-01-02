@@ -52,9 +52,8 @@ public static partial class FormTime
 
     private static readonly TimeSpan LateBy = TimeSpan.FromHours(1), Overnight = TimeSpan.FromHours(12), Ahead = TimeSpan.FromHours(24);
 
-    /// <summary>The instant of the time the form itself shows. One without a day is the next such time, from an hour ago on.</summary>
-    /// <param name="unclear">It is a time, but its day is not known or is not one to leave on now.</param>
-    /// <returns>Null: unclear, or nothing that reads as a time.</returns>
+    /// <summary>The instant of the time the form itself shows; one without a day is the next such time, from an hour ago on.</summary>
+    /// <returns>Null: it does not read as a time, or (<paramref name="unclear"/>) its day is not known or not one to leave on now.</returns>
     public static DateTimeOffset? Own(string shown, string kind, TimeSpan offset, DateTimeOffset now, out bool unclear)
     {
         unclear = false;
