@@ -222,10 +222,11 @@ test('the word "offline" stands at its own part, and no word of a stretch touche
   }
 });
 
-test('a stretch that was given words has them, whatever its look', () => {
-  const p = STAGES.cruise.model, said = (label: string | null) => p.stretches.flatMap((s, i) => (s.kind === 'aheadNoAtc' || s.kind === 'aheadUnknown' ? [[...laid({ ...p, stretches: p.stretches.map((x, k) => (k === i ? { ...x, label } : x)) }, ROOMS[4]).all.stretches.values()].some((w) => w.text === 'not recorded')] : []));
-  assert.ok(said('not recorded').length > 0 && said('not recorded').includes(true), 'such as a part without a track');
-  assert.ok(!said(null).includes(true));
+test('a part without a track has the words it was given, and the same dots without any say nothing', () => {
+  const p = STAGES.cruise.model, said = (kind: 'aheadUnknown' | 'aheadNoAtc', label: string | null) => [...laid({ ...p, stretches: p.stretches.map((x) => (x.kind === 'aheadNoAtc' ? { ...x, kind, label } : x)) }, ROOMS[4]).all.stretches.values()].map((w) => w.text);
+  assert.ok(p.stretches.some((x) => x.kind === 'aheadNoAtc'));
+  assert.ok(said('aheadUnknown', 'not recorded').includes('not recorded'));
+  assert.deepEqual([said('aheadUnknown', null), said('aheadNoAtc', null)].map((all) => all.filter((w) => w !== 'turbulence')), [[], []]);
 });
 
 test('the words of a warning and of time offline stand; only over the steps on a phone a warning may be its wave alone', () => {
