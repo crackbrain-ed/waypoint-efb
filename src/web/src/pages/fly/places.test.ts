@@ -4,8 +4,10 @@ import { after, afterEach, test } from 'node:test';
 import type { Snapshot } from '../../state.ts';
 import type { StageButton } from '../../stage/model.ts';
 import { stageViews } from '../../testing/stageViews.ts';
-import { act, close, media, source } from '../../testing/dom.ts';
+import { act, close, document, media, source } from '../../testing/dom.ts';
 import { load, openLine, tick } from '../../testing/aroundViews.ts';
+import { caseViews } from '../../testing/beforeViews.ts';
+import { openBefore } from '../../testing/openBefore.ts';
 import { activities } from '../../wire/activities.ts';
 import { NOT_ON_A_PHONE } from './steps.ts';
 
@@ -17,6 +19,7 @@ const { HELD } = await source('/src/stage/debrief/held.ts') as typeof import('..
 type Page = Awaited<ReturnType<typeof openLine>>['page'];
 const STOPS = ['deb.leave', 'dis.stop'], every = Object.entries(stageViews).flatMap(([scene, views]) => Object.entries(views).map(([name, view]) => [`${scene} ${name}`, view as () => [Snapshot, boolean]] as const));
 const idOf = (b: { press: string; args: object }) => `${b.press} ${JSON.stringify(b.args)}`;
+const FILLED = '.wl-button:not(.wl-button--quiet, .wl-button--link)', ENDS = ['more.cancel', 'more.end', 'more.tonight'];
 /** What the stage has to press, with the question it belongs to. */
 function offered(told: Snapshot, lost: boolean) {
   const m = stageModel(flown(told), { lost, acts: activities });
@@ -41,28 +44,87 @@ test('risk 2, 3: in every stage each press stands once in its place and one butt
     media.phone = on === 'phone';
     media.width = on === 'pc' ? Infinity : on === 'narrow' ? 800 : 390;
     const [s, lost] = view(), { m, all } = offered(s, lost), { page, end } = await openLine(s, { lost }), drawn = page.all<HTMLElement>(DRAWN), at = `${name}, ${on}`;
-    assert.ok(drawn.filter((b) => b.matches('.wl-button:not(.wl-button--quiet, .wl-button--link)')).length <= 1, `${at}: ${drawn.map((b) => b.dataset.press)}`);
+    assert.ok(drawn.filter((b) => b.matches(FILLED)).length <= 1, `${at}: ${drawn.map((b) => b.dataset.press)}`);
     for (const { key, press, stops } of all) {
       if (on === 'phone' && (NOT_ON_A_PHONE as readonly string[]).includes(press)) continue;
       const its = drawn.filter((b) => b.dataset.press === press), wants = all.filter((b) => b.press === press).length;
       assert.equal(its.length, wants, `${at}: ${press}`);
       const place = press === 'away.leave' ? 'edge' : stops ? 'row' : m.stop === undefined || key === 'planGone' || key === 'standing' ? 'under' : null;
+      // A step of Dispatch has its button at the edge, or beside its words where several are asked. Its links stand under the words, on a phone with the button.
+      const button = its[0]?.matches('.wl-button--link') === false, of = place ? [place] : button ? ['edge', 'beside'] : on === 'phone' ? ['edge', 'under'] : ['under', 'edge'];
+      if (m.stop !== undefined && !place && button) { const asks = (m.step?.questions ?? []).filter((q) => !(q.key === 'tracker' && q.quiet)).length; of.splice(0, 2, on === 'phone' && asks > 1 ? 'under' : asks > 1 ? 'beside' : 'edge'); }
+      if (!place && m.sentence) for (const b of its) { assert.ok(of.includes(placeOf(b)), `${at}: ${press} ${placeOf(b)}, not ${of}`); seen.dispatch = (seen.dispatch ?? 0) + 1; }
       if (place && (m.sentence || m.step?.questions)) for (const b of its) { assert.equal(placeOf(b), place, `${at}: ${press}`); seen[place] = (seen[place] ?? 0) + 1; }
     }
+    // The way to stop it all is there once wherever the stage has one.
+    assert.equal(page.all('.wl-app-shell__top [data-press]').filter((b) => ENDS.includes(b.getAttribute('data-press')!)).length, m.stop ? 1 : 0, `${at}: Stop Dispatch`);
     end();
   }
-  for (const place of ['edge', 'row', 'under']) assert.ok(seen[place] > 5, `${place}: ${seen[place]}`);
+  for (const place of ['edge', 'row', 'under', 'dispatch']) assert.ok(seen[place] > 5, `${place}: ${seen[place]}`);
+});
+
+test('before a flight what the last one left has its presses under its words, and Dispatch stands at the edge', async () => {
+  let under = 0;
+  for (const phone of [false, true]) for (const name of ['unsent', 'unsentSeveral', 'unsentElsewhere', 'unsentOff', 'unsentOwn', 'parked', 'connected'] as const) {
+    media.phone = phone;
+    const b = await openBefore(caseViews[name]()), drawn = b.page.all<HTMLElement>('.wl-app-shell__top :is(.wl-app-shell__said, .wl-app-shell__side) [data-press]'), ids = drawn.map((e) => e.dataset.press!), at = `${name}, phone ${phone}: ${ids}`;
+    assert.equal(new Set(ids).size, ids.length, at);
+    assert.ok(drawn.filter((e) => e.matches(FILLED)).length <= 1, at);
+    const its = name === 'parked' ? 2 : name === 'connected' ? 0 : name === 'unsentOff' ? 2 : 3, left = drawn.filter((e) => placeOf(e) === 'under');
+    assert.equal(left.length, its, at);
+    assert.ok(drawn.filter((e) => !left.includes(e)).every((e) => placeOf(e) === 'edge'), at);
+    assert.equal(drawn.filter((e) => e.textContent === 'Dispatch' && placeOf(e) === 'edge').length, 1, at);
+    under += left.length;
+    b.end();
+  }
+  assert.ok(under > 20, `${under}`);
+});
+
+const through = (counts: boolean): Snapshot => { const [s] = stageViews.starting.through() as [Snapshot, boolean]; if (counts) s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 }; return s; };
+test('a countdown that comes and goes leaves every press of Dispatch where it stands, and the focus on it', async () => {
+  const cases: [string, () => Snapshot, () => Snapshot][] = [
+    ['beside one question', () => load('vatsim-submit'), () => stageViews.dispatch.count()[0]], ['beside two', () => load('vatsim-differs'), () => stageViews.dispatch.three()[0]],
+    ['alone', () => through(false), () => through(true)], ['of the question itself', () => load('vatsim-connect'), () => load('vatsim-connect-countdown')],
+  ];
+  const own = (page: Page) => new Map(page.all<HTMLElement>(DRAWN).filter((b) => b.textContent !== 'Stop' && !/^atc\./.test(b.dataset.press!)).map((b) => [b.dataset.press!, b]));
+  for (const phone of [false, true]) for (const [name, calm, counts] of cases) for (const press of ['more.cancel', 'dis.skip']) {
+    media.phone = phone;
+    const { page, sent, end } = await openLine(calm()), was = own(page), places = new Map([...was].map(([id, b]) => [id, placeOf(b)])), at = `${name}, phone ${phone}, ${press}`;
+    const held = was.get(press);
+    act(() => held?.focus());
+    const same = (when: string, all: boolean) => {
+      const now = own(page), both = [...was].filter(([id]) => now.has(id));
+      assert.ok(now.has('more.cancel'), `${at}, ${when}`);
+      if (all) assert.deepEqual([...now.keys()], [...was.keys()], `${at}, ${when}`);
+      for (const [id, b] of both) { assert.equal(placeOf(now.get(id)!), places.get(id), `${at}, ${when}: ${id}`); assert.ok(now.get(id) === b, `${at}, ${when}: ${id} is put there anew`); }
+      if (held && now.has(press)) assert.ok(document.activeElement === held, `${at}, ${when}: the focus`);
+    };
+    const alone = name !== 'of the question itself';
+    page.update(counts());
+    await tick();
+    assert.ok(page.all('.wl-app-shell__ask > .wl-app-shell__presses button').length === 1, at);
+    same('it counts', alone);
+    page.update(calm());
+    await tick();
+    assert.equal(page.all('[data-gone]').length, 1, at);
+    same('it has ended', alone);
+    await act(async () => { await new Promise((ok) => setTimeout(ok, HELD + 100)); });
+    assert.equal(page.all('[data-gone]').length, 0, at);
+    same('its place is free', alone);
+    assert.equal(sent.length, 0, at);
+    end();
+  }
 });
 
 /** The rows, each with its buttons, or "-" where only the place of one is kept. */
 const rows = (page: Page) => page.all('.wl-app-shell__ask').map((row) => [...row.querySelectorAll(':scope > .wl-app-shell__presses > *')].map((b) => (b.hasAttribute('data-gone') ? '-' : b.getAttribute('data-press'))).join(' '));
 const late = { count: () => load('vatsim-submit'), counts: () => load('vatsim-connect-countdown'), three: () => load('vatsim-differs') };
 test('risk 1: a Stop that ends leaves its place empty for two seconds, and no other press comes there', async () => {
-  const alone = (ends: boolean): Snapshot => { const [s] = stageViews.starting.through() as [Snapshot, boolean]; if (!ends) s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 }; return s; };
-  const cases: [string, () => Snapshot, () => Snapshot][] = [...Object.entries(late).map(([name, then]): [string, () => Snapshot, () => Snapshot] => [name, () => stageViews.dispatch[name as keyof typeof late]()[0], then]), ['alone', () => alone(false), () => alone(true)], ['alone, then asked', () => alone(false), () => load('vatsim-submit')]];
+
+  const cases: [string, () => Snapshot, () => Snapshot][] = [...Object.entries(late).map(([name, then]): [string, () => Snapshot, () => Snapshot] => [name, () => stageViews.dispatch[name as keyof typeof late]()[0], then]), ['alone', () => through(true), () => through(false)], ['alone, then asked', () => through(true), () => load('vatsim-submit')], ['to connect', () => load('vatsim-connect-countdown'), () => load('vatsim-connect')]];
   for (const phone of [false, true]) for (const [name, first, then] of cases) {
     media.phone = phone;
-    const { page, sent, end } = await openLine(first()), was = rows(page), at = `${name}, phone ${phone}`, i = was.indexOf('deb.leave');
+    const { page, sent, end } = await openLine(first()), was = rows(page), at = `${name}, phone ${phone}`, i = was.indexOf(name === 'to connect' ? 'dis.stop' : 'deb.leave');
     assert.ok(i >= 0, `${at}: ${was}`);
     page.update(then());
     await tick();
@@ -74,7 +136,7 @@ test('risk 1: a Stop that ends leaves its place empty for two seconds, and no ot
     page.update(then());
     assert.deepEqual(rows(page), held, at);
     await act(async () => { await new Promise((ok) => setTimeout(ok, HELD + 100)); });
-    assert.equal(page.all('[data-gone]').length, name === 'counts' ? 1 : 0, at);
+    assert.equal(page.all('[data-gone]').length, 0, at);
     end();
   }
 });

@@ -1442,7 +1442,8 @@
     "report": {
       "canSend": true,
       "mayBeSent": false,
-      "afterRestart": false
+      "afterRestart": false,
+      "sends": "works"
     },
     "values": {
       "departure": {

@@ -584,6 +584,20 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             && _facts!.Look is { Completes: true } look && look.Button(TrackerStep.Complete) == ControlState.Enabled;
     }
 
+    /// <summary>
+    /// wayPoint was told to send the report and is at it. "works": from the countdown of Complete until Submit has shown. "waits": nothing
+    /// is pressed yet, and for what. Null: it goes only on a press.
+    /// </summary>
+    public (string? Stands, string? For) ReportGoes(TrackerFacts now)
+    {
+        if (SendsReport) return ("works", null);
+        if (AwaitsSend || !MaySend(now)) return (null, null);
+        if (CompleteWords() is { } words) return ("waits", words.Line);
+        // The summary shows a moment after Complete.
+        if (Of(TrackerStep.Complete).State == State.Done) return ("works", null);
+        return ("waits", Waits(TrackerStep.Complete, _facts ?? now).Line ?? (now.BrakeSet != true ? "Waiting for your parking brake." : $"Waiting for {name}."));
+    }
+
     /// <summary>"Send it". It presses nothing itself: the steps go on, each with its own guards and countdown.</summary>
     public bool Send(TrackerFacts now)
     {

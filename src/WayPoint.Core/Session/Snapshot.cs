@@ -124,8 +124,16 @@ public sealed record Snapshot(
 
     /// <summary>Why an update or a reset waits; null: it need not.</summary>
     /// <param name="inFlight">What is said during the flight.</param>
-    public string? WaitsFor(string inFlight) => !FlightOpen ? null
-        : Finishing || Flight is { OnStand: true } ? "wayPoint is still finishing your flight. Try again when it has." : inFlight;
+    public string? WaitsFor(string inFlight) => !FlightOpen ? null : Finishing ? StillFinishing : Flight switch
+    {
+        not { OnStand: true } => inFlight,
+        { EndQuestion: null, Report: { Sends: not "works" } } => "Your flight report is still open. Answer it on Fly, then try again.",
+        { } f when f.EndQuestion is not null || f.Asks.Any(a => a is { State: "current", Countdown: null, Window: not "working" }) => "Your last flight still asks you something. Answer it on Fly, then try again.",
+        // It is never put away by itself then.
+        _ when Recorder.State == RecorderState.Failed => "wayPoint can't save your last flight. Press Fly on from here on Fly, then try again.",
+        _ => StillFinishing,
+    };
+    private const string StillFinishing = "wayPoint is still finishing your flight. Try again when it has.";
 
     /// <summary>What was found before a flight of the airline: a booking open, its plan, a flight not over; null while nothing was looked at.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -257,8 +265,11 @@ public sealed record StageView(FlightStage? Id, DateTimeOffset? Since, string? R
 /// <param name="MayBeSent">Whether it went through can't be seen.</param>
 /// <param name="AfterRestart">The flight was finished before wayPoint started: nothing is pressed before "Send it".</param>
 /// <param name="Held">The sentence for the pilot where the end of the flight allows no report; null otherwise.</param>
+/// <param name="Sends">wayPoint was told to send it and is at it: works, or waits for what WaitsFor says. Null: it goes only on a press.</param>
 public sealed record ReportView(bool CanSend, bool MayBeSent, bool AfterRestart,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Held = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Held = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Sends = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? WaitsFor = null);
 
 public sealed record FlightView(
     string Id, FlightStatus Status, DateTimeOffset StartedAt, DateTimeOffset? EndedAt,

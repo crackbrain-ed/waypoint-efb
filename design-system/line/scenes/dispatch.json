@@ -151,7 +151,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -784,7 +785,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -1300,7 +1302,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -1824,7 +1827,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -2988,7 +2992,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -4184,7 +4189,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -5367,7 +5373,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -6580,7 +6587,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -7675,7 +7683,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -8174,7 +8183,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -8661,7 +8671,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -9160,7 +9171,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -9771,7 +9783,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -10388,7 +10401,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -11005,7 +11019,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -11622,7 +11637,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -12237,7 +12253,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -12742,7 +12759,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -13355,7 +13373,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -14596,7 +14615,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -15223,7 +15243,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -15844,7 +15865,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -16471,7 +16493,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -17098,7 +17121,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -17719,7 +17743,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -18342,7 +18367,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -18969,7 +18995,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -19590,7 +19617,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -20211,7 +20239,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -20831,7 +20860,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -21458,7 +21488,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -22075,7 +22106,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -23242,7 +23274,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -23839,7 +23872,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -24467,7 +24501,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -25416,7 +25451,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -26499,7 +26535,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -27125,7 +27162,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -28080,7 +28118,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -29012,7 +29051,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -36596,7 +36636,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -41130,7 +41171,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -42261,7 +42303,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -43413,7 +43456,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -44591,7 +44635,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -45504,7 +45549,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -46423,7 +46469,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -47455,7 +47502,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -48488,7 +48536,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -49509,7 +49558,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -50599,7 +50649,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "std.off",
@@ -51700,7 +51751,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -52297,7 +52349,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -52906,7 +52959,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -53517,7 +53571,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -54121,7 +54176,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -54732,7 +54788,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -55343,7 +55400,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,

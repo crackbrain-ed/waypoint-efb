@@ -70,13 +70,9 @@ export function reportOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
       stop: { press: 'deb.leave', label: 'Stop', name: say('Stop: the step in {tracker}'), icon: 'stopped', args: { flight: count.flightId, round: count.round }, disabled: false },
     };
   }
-  return {
-    act, state, stop: null, ask, opens, sentence, steps: small,
-  };
+  const waitsFor = live.report(s)?.waitsFor;
+  return { act, state, stop: null, ask, opens, sentence: waitsFor ? told(state, waitsFor) : sentence, steps: small };
 }
-
-/** How the core tells of the report now. After "Send it" the page waits until this is another. */
-export const reportStands = (s: Snapshot): string => { const ask = openAsk(s, ASK.complete); return JSON.stringify([ask?.line, ask?.window, ask?.activity?.at]); };
 
 export function disconnectOf(s: Snapshot, lost: boolean, maps: Maps): Left | null {
   const act = 'act.disconnect', open = openAsk(s, 'disconnect'), off = say('Off {network}'), callsign = callsignOf(s), name = callsign ? `Disconnecting ${callsign}` : 'Disconnecting';

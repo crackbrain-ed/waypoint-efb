@@ -22,9 +22,8 @@ async function openBefore(...how: Parameters<typeof openPage>) {
 
 type Open = Awaited<ReturnType<typeof openBefore>>;
 const booked = { to: 'XEXB', row: { to: 'XEXB', callsign: 'XAMPLE1', departs: '10:03' }, registration: 'XX-AAA' };
-/** The presses at the side, and before them those of the last flight, which stand under its words. */
-const LEFT = '.wl-app-shell__said :is(.wl-score-parts, .wl-step-note__outs, .wl-step-note__presses) button';
-const side = (b: Open) => b.page.all<HTMLButtonElement>(`${b.page.all(`${LEFT}[data-press="fly.reportSent"]`).length ? `${LEFT}, ` : ''}.wl-app-shell__side button`);
+/** The presses under the words, and those at the side. */
+const side = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__said :is(.wl-score-parts, .wl-step-note__outs, .wl-step-note__presses) button, .wl-app-shell__side button');
 const labels = (b: Open) => side(b).map((e) => e.textContent!.trim());
 const text = (b: Open, at: string) => b.page.all(at).map((e) => e.textContent!.trim().replace(/\s+/g, ' ')).join(' | ');
 const words = (b: Open) => b.page.all('.wl-app-shell__stage :is(.wl-greeting, .wl-sentence__words)').map((e) => { const own = e.cloneNode(true) as Element; for (const x of own.querySelectorAll('.wl-score-parts, .wl-step-note__outs')) x.remove(); return own.textContent!.trim().replace(/\s+/g, ' '); }).join(' | ');
@@ -32,7 +31,7 @@ const dispatch = (b: Open) => side(b).filter((e) => e.textContent!.trim() === 'D
 const press = async (b: Open, label: string) => { const at = b.page.all<HTMLButtonElement>('.wl-app-shell__stage button').find((e) => e.textContent!.trim() === label); assert.ok(at, `${label}: ${labels(b).join(', ')}`); b.page.click(at); await tick(); };
 const posts = (b: Open) => b.sent.filter((x) => !['/api/sessions/check', '/api/airline/read'].includes(x.url)).map((x) => [x.url, x.body]);
 /** Whether anything helps: a press at the side, one under the boxes, or the field for where to. */
-const waysOn = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__side button, .wl-page-before__under button, .wl-where-to__field, .wl-page-before__ask button').filter((e) => !e.disabled).length;
+const waysOn = (b: Open) => b.page.all<HTMLButtonElement>('.wl-app-shell__said button, .wl-app-shell__side button, .wl-page-before__under button, .wl-where-to__field, .wl-page-before__ask button').filter((e) => !e.disabled).length;
 const steps = (b: Open) => b.page.all('.wl-line__steps li').map((e) => e.textContent!.trim());
 
 const LISTS: ListsAt[] = ['none', 'reading', 'ready', 'signedOut', 'chooseAirline', 'robotCheck', 'unreadable', 'noAnswer', 'noWindow', 'limited', 'notInUse', 'noticesFirst'];
@@ -279,7 +278,7 @@ test('nothing hides behind a case that holds: a booking behind a sign-in or a qu
   const open = { from: 'XEXA', to: 'XEXB', listName: null, listCode: 'XEXB' };
   for (const at of ['signedOut', 'robotCheck', 'chooseAirline'] as const) {
     const b = await openBefore({ ...foundViews.planUnread(), lists: airlineLists({ at, open }) });
-    assert.deepEqual([b.said().includes('You have a booking, XEXA to XEXB.'), labels(b)], [true, ['Fly this booking']], at);
+    assert.deepEqual([b.said().includes('You have a booking, XEXA to XEXB.'), labels(b)], [true, ['Another flight', 'Fly this booking']], at);
     assert.ok(!dispatch(b), at);
     b.end();
   }

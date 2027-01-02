@@ -426,7 +426,7 @@ const f6 = () => act(() => { document.dispatchEvent(new window.KeyboardEvent('ke
 const passed = (ms = 420) => act(() => new Promise<void>((ok) => setTimeout(ok, ms)));
 /** The buttons that answer what is asked, the main one of the first question before the links. */
 const answers = (page: Page) => {
-  const all = page.all<HTMLButtonElement>('.wl-app-shell__stage :is(.wl-app-shell__side, .wl-app-shell__ask, .wl-step-note__outs) button').filter((b) => !/^(more|atc)\./.test(b.dataset.press!)), its = all[0]?.closest('.wl-app-shell__ask'), main = all.find((b) => (!its || its.contains(b)) && !b.matches('.wl-button--link'));
+  const all = page.all<HTMLButtonElement>('.wl-app-shell__stage :is(.wl-app-shell__side, .wl-app-shell__ask, .wl-step-note__outs) button').filter((b) => !/^(more|atc)\./.test(b.dataset.press!)), its = all[0]?.closest('.wl-app-shell__ask'), button = (b: Element) => !b.matches('.wl-button--link'), main = all.find((b) => (!its || its.contains(b)) && button(b)) ?? all.find(button);
   return main ? [main, ...all.filter((b) => b !== main)] : all;
 };
 const asking = () => load('vatsim-differs'), calm = (): Snapshot => load('vatsim-cruise');

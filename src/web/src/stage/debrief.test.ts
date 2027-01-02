@@ -20,7 +20,7 @@ import { pictureOf } from './picture.ts';
 import { drawnOf, endOfLine, layoutOf, viewOf } from '../ui/line/geometry.ts';
 import { netOf } from './net.ts';
 
-const quiet: Asked = { lost: false, sent: false, unread: null, maps };
+const quiet: Asked = { lost: false, unread: null, maps };
 const top = (told: Snapshot | Name, more: Partial<Asked> = {}, d: Debrief | null = whole(), own = true, offline?: LineStretch[]) => debriefTop(typeof told === 'string' ? load(told) : told, d, own, { ...quiet, ...more }, offline)!;
 const steps = (t: ReturnType<typeof top>) => t.steps?.steps.map((s) => `${s.name}: ${s.state}`) ?? null;
 const presses = (t: ReturnType<typeof top>) => Object.values(t.buttons).filter((b) => b !== null).map((b) => b.press);
@@ -48,14 +48,14 @@ const noted = ({ note }: ReturnType<typeof top>) => (note ? [...(note.filled ? [
 test('in every state after the landing each thing asked has its presses under it, one button at most is filled, and the pilot can end the flight', () => {
   const ENDS = ['deb.flyOn', 'deb.done', 'end.noReport', 'more.end', 'end.stay'];
   let states = 0;
-  for (const [name, make] of Object.entries({ ...debriefViews, ...unreadViews })) for (const afterRestart of [false, true]) for (const canSend of [false, true]) for (const mayBeSent of [false, true]) for (const sent of [false, true]) for (const also of ['', 'parked', 'not saved']) {
+  for (const [name, make] of Object.entries({ ...debriefViews, ...unreadViews })) for (const afterRestart of [false, true]) for (const canSend of [false, true]) for (const mayBeSent of [false, true]) for (const sends of canSend ? [undefined, 'works', 'waits'] as const : [undefined]) for (const also of ['', 'parked', 'not saved']) {
     const view = make(), s = view.told, report = s.flight?.report;
-    if (!view.own || (!report && (afterRestart || canSend || mayBeSent || sent))) continue;
-    if (report) Object.assign(report, { afterRestart, canSend, mayBeSent });
+    if (!view.own || (!report && (afterRestart || canSend || mayBeSent))) continue;
+    if (report) Object.assign(report, { afterRestart, canSend, mayBeSent, sends, waitsFor: sends === 'waits' ? 'Waiting for Pegasus.' : undefined });
     if (also === 'parked') parked(s);
     if (also === 'not saved') broken(s);
-    const t = top(s, { sent, unread: 'unread' in view ? view.unread : null }, view.debrief), edge = Object.values(t.buttons).filter((b) => b !== null), its = under(t), at = [name, { afterRestart, canSend, mayBeSent, sent }, also].map((x) => JSON.stringify(x)).join(' ');
-    const filled = [t.buttons.filled, t.note?.filled, ...(t.questions ?? []).flatMap((q) => q.presses.filter((p) => p.kind === 'filled'))].filter((b) => b != null), asks = !!t.questions?.some((q) => q.key === 'question') || (!!t.ending && !t.ending.folded) || (!!report?.afterRestart && !(canSend && sent) && !t.ending);
+    const t = top(s, { unread: 'unread' in view ? view.unread : null }, view.debrief), edge = Object.values(t.buttons).filter((b) => b !== null), its = under(t), at = [name, { afterRestart, canSend, mayBeSent, sends }, also].map((x) => JSON.stringify(x)).join(' ');
+    const filled = [t.buttons.filled, t.note?.filled, ...(t.questions ?? []).flatMap((q) => q.presses.filter((p) => p.kind === 'filled'))].filter((b) => b != null), asks = !!t.questions?.some((q) => q.key === 'question') || (!!t.ending && !t.ending.folded) || (!!report?.afterRestart && !sends && !t.ending);
     assert.ok(filled.length <= 1, `${at}: ${filled.map((b) => b.label)}`);
     assert.deepEqual(edge.map((b) => b.press), asks ? [] : ['deb.flyOn'], at);
     assert.ok([...edge, ...its].some((b) => ENDS.includes(b.press)) || its.some((b) => b.press === 'dis.skip'), `${at}: no way to end it`);
@@ -66,8 +66,10 @@ test('in every state after the landing each thing asked has its presses under it
     const counts = [s.pegasus && live.trackerCountdown(s) && !s.flight!.endQuestion ? 'deb.leave' : null, s.flight!.asks?.some((a) => a.id === 'disconnect' && a.countdown) && !s.flight!.endQuestion ? 'dis.stop' : null].filter((x) => x !== null);
     assert.deepEqual(its.filter((b) => b.label === 'Stop').map((b) => b.press), counts, at);
     // The report that waits for the pilot has the way to the tracker, and both words about it.
-    if (t.steps?.steps.some((x) => x.name === 'Submit in Pegasus' && x.state === 'turn') && !(canSend && sent)) for (const press of ['fly.openTracker', 'deb.done', ...(canSend ? ['deb.reportSend'] : []), ...(mayBeSent || !canSend ? ['dis.done'] : [])])
-      assert.ok(its.some((b) => b.press === press) || (press === 'fly.openTracker' && asks && canSend), `${at}: ${press}`);
+    if (t.steps?.steps.some((x) => x.name === 'Submit in Pegasus' && x.state === 'turn') && sends !== 'works') for (const press of ['fly.openTracker', 'deb.done', ...(report?.afterRestart && canSend && !sends ? ['deb.reportSend'] : []), ...(mayBeSent || !canSend || sends ? ['dis.done'] : [])])
+      assert.ok(its.some((b) => b.press === press) || (press === 'fly.openTracker' && asks && canSend && !sends), `${at}: ${press}`);
+    // Once it is told to send there is nothing to send again, and while it may be going out nobody says that there is none.
+    if (sends && !t.ending) for (const press of ['deb.reportSend', ...(sends === 'works' ? ['deb.done', 'dis.done', 'fly.openTracker'] : [])]) assert.ok(![...its, ...t.open.flatMap((o) => o.presses)].some((b) => b.press === press && (b.args as { ask?: string }).ask !== 'disconnect'), `${at}: ${press}`);
     states++;
   }
   assert.ok(states > 150, `${states} states`);
@@ -146,7 +148,7 @@ const asked = (t: ReturnType<typeof top>) => t.questions?.map((q) => [q.key, ...
 
 test('risk 5: the press that stops a countdown stands there while it counts, with its round, and also while the question is asked', () => {
   const s = load('pegasus-submit-countdown'), count = live.trackerCountdown(s)!, alone = top(s), again = structuredClone(s);
-  again.flight!.report!.afterRestart = true;
+  Object.assign(again.flight!.report!, { afterRestart: true, sends: undefined });
   const both = top(again);
   assert.deepEqual([asked(alone), alone.sentence, presses(alone)], [[['report', 'quiet deb.leave']], null, ['deb.flyOn']], 'beside its sentence, and nowhere else');
   assert.deepEqual(asked(both), [['report', 'quiet deb.leave'], ['question', both.questions![1].presses[0].press === 'deb.reportSend' ? 'filled deb.reportSend' : 'filled fly.openTracker', ...(s.flight!.report!.canSend ? [] : ['link dis.done']), 'link deb.done']]);
@@ -168,13 +170,28 @@ test('risk 5: the report and the disconnect that count at once have a press each
   assert.deepEqual(presses(t), ['deb.flyOn']);
 });
 
-test('a report that waits for the pilot stands beside a disconnect that counts', () => {
-  const s = debriefViews.both().told, a = asks(s, 'completePegasus');
-  Object.assign(a, { window: undefined, activity: undefined });
+test('a report that waits for the pilot stands beside a disconnect that counts, which comes last', () => {
+  const s = debriefViews.both().told, held = debriefViews.held().told;
+  Object.assign(asks(s, 'completePegasus'), asks(held, 'completePegasus'));
+  s.flight!.report = held.flight!.report;
   s.pegasus = undefined;
   const t = top(s);
-  assert.deepEqual(asked(t), [['disconnect', 'quiet dis.stop'], ['rest', 'filled fly.openTracker', 'quiet deb.reportSend', 'link deb.done']]);
+  assert.deepEqual(asked(t)!.filter(([key]) => key !== 'also'), [['rest', 'filled fly.openTracker', 'link dis.done', 'link deb.done'], ['disconnect', 'quiet dis.stop']]);
+  assert.equal(asked(t)!.at(-1)![0], 'disconnect');
   assert.deepEqual(presses(t), ['deb.flyOn']);
+});
+
+test('whether the report is being sent is the word of the core, also after a restart: it works, waits for something, or ended unsent', () => {
+  const after = (view: keyof typeof debriefViews, more: object = {}) => { const s = debriefViews[view]().told; Object.assign(s.flight!.report!, { afterRestart: true }, more); return top(s); };
+  const has = (t: ReturnType<typeof top>) => under(t).map((b) => b.label);
+  assert.deepEqual(has(after('counting')), ['Stop']);
+  assert.deepEqual(has(after('pressed')), []);
+  const held = after('held'), said = held.questions?.find((q) => q.key === 'rest')?.sentence ?? held.sentence!;
+  assert.deepEqual([said.text, has(held)], ['wayPoint needs you: open wayPoint, or press Complete Flight in Pegasus yourself.', ['Open Pegasus', "It's sent", 'Finish without it']]);
+  // Stopped after "Send it", and a Submit that nothing proves.
+  assert.deepEqual(has(after('your turn')), ['Open Pegasus', "It's sent", 'Finish without it']);
+  assert.deepEqual(has(after('stopped')), ['Open Pegasus', "It's sent", 'Finish without it']);
+  assert.deepEqual(has(after('your turn', { canSend: true })), ['Send it', 'Finish without it']);
 });
 
 const broken = (s: Snapshot) => { s.recorder = { ...s.recorder, state: 'failed' }; return s; };

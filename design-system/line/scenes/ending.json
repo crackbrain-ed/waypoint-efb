@@ -83,7 +83,8 @@
       "disabled": false
      }
     ]
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "deb.land",
@@ -737,7 +738,8 @@
       "disabled": false
      }
     ]
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "deb.land",
@@ -1369,7 +1371,8 @@
       "disabled": false
      }
     ]
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "deb.land",

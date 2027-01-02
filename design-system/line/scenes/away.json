@@ -67,7 +67,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "atc.here",
@@ -1134,7 +1135,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -2190,7 +2192,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "away.need",
@@ -3254,7 +3257,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "away.need",
@@ -4361,7 +4365,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -5482,7 +5487,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "away.need",
@@ -6590,7 +6596,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "away.need",
@@ -7699,7 +7706,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "atc.here",
@@ -8804,7 +8812,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "away.need",
@@ -9911,7 +9920,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -11029,7 +11039,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "away.need",
@@ -12130,7 +12141,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -13243,7 +13255,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -14362,7 +14375,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -15483,7 +15497,8 @@
     ],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -16591,7 +16606,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -18797,7 +18813,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.tod",
@@ -20904,7 +20921,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -21972,7 +21990,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.togo",
@@ -25151,7 +25170,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "wire": "air.level",

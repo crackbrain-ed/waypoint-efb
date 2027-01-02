@@ -7,12 +7,11 @@ import { document } from '../dom.ts';
 /** The one where the real track can still be fetched. */
 const compare = (): DebriefView => ({ ...debriefViews.done(), debrief: whole((d) => { Object.assign(d.real!, { source: 'fr24', profile: null, lines: [], compare: { state: 'available', credits: 8 } }); }) });
 /** wayPoint can send the report itself, and asks about it after a restart. */
-const canSend = (): DebriefView => { const view = debriefViews['your turn'](); view.told.flight!.report!.canSend = true; return view; };
-const restarted = (): DebriefView => { const view = canSend(); view.told.flight!.report!.afterRestart = true; return view; };
+const restarted = (): DebriefView => { const view = debriefViews['your turn'](); Object.assign(view.told.flight!.report!, { canSend: true, afterRestart: true }); return view; };
 
 export default async function debrief(): Promise<Scene[]> {
   const scenes: Scene[] = [];
-  for (const place of ['pc', 'device'] as const) for (const [name, view] of Object.entries({ ...debriefViews, compare, canSend, restarted, unread: unreadViews.unread })) {
+  for (const place of ['pc', 'device'] as const) for (const [name, view] of Object.entries({ ...debriefViews, compare, restarted, unread: unreadViews.unread })) {
     const { page, end } = await openDebrief(view(), { lock: { here: place } }), add = (what: string) => scenes.push({ name: `debrief, ${name}, ${what} on ${place}`, place, markup: document.body.outerHTML });
     add('whole');
     // What is one press away: the list of each value, and the menu of a note.

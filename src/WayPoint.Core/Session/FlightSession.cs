@@ -16,7 +16,7 @@ public enum CommandResult
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, EndAsked, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff, PluginOff, FilingOff,
-    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
+    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, ReportGoes, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
     PlanUnread, OpenedJustNow, UnknownAnswer, AnswerNotYet, UnknownType, UnknownCount, UnknownSet, UnknownChoice, OtherHasHand, HandBusy, HandSilent, NoEmergency, HeldByEmergency, GoingOver, AnswerFirst,
 }
 
@@ -544,6 +544,7 @@ public sealed partial class FlightSession
         // A flight completed a moment ago may not have been judged yet.
         JudgeOnStand(now);
         if (!without && OpenReport() is not null) return CommandResult.ReportOpen;
+        if (without && ReportGoesNow(id, now)) return CommandResult.ReportGoes;
         if (without) AnswerReport(id, ReportIs.None, now);
         PutDown(flight, now);
         return CommandResult.Ok;

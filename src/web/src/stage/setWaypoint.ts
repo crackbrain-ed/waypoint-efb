@@ -23,7 +23,15 @@ export interface WaypointTold {
 }
 
 /** Why an update and a reset wait for a flight; null: they need not. */
-export const updateWaits = (s: Snapshot): string | null => (!flightOpen(s) ? null : finishing(s) || overOnStand(s) ? 'It can wait until wayPoint has finished your flight.' : 'It can wait until after the flight.');
+export const updateWaits = (s: Snapshot): string | null => (!flightOpen(s) ? null : finishing(s) ? FINISHING : overOnStand(s) ? atItsEnd(s) : 'It can wait until after the flight.');
+const FINISHING = 'It can wait until wayPoint has finished your flight.';
+/** What is the pilot's is named with its place. The core says the same (Snapshot.WaitsFor). */
+function atItsEnd(s: Snapshot): string {
+  const report = live.report(s), question = live.endQuestion(s);
+  if (!question && report && report.sends !== 'works') return 'Your flight report is still open. Answer it on Fly first.';
+  if (question || live.asks(s)?.some((a) => a.state === 'current' && !a.countdown && a.window !== 'working')) return 'Your last flight still asks you something. Answer it on Fly first.';
+  return s.recorder.state === 'failed' ? "wayPoint can't save your last flight. Press Fly on from here on Fly first." : FINISHING;
+}
 
 /** During a flight an update waits: the row tells of it and has no press that puts it in. */
 function versionRow({ s, where, early }: WaypointTold): SettingRow {

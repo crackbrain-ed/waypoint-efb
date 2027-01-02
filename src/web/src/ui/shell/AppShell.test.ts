@@ -28,10 +28,21 @@ test('the values are seen first and the sentence is read first; the form, the fr
   assert.equal(css.match(/[ {]order:/g)!.length, 1);
 });
 
+test('a question with three buttons or more has them under its words in a narrow window, and beside presses the words keep room', () => {
+  const buttons = (n: number, kind?: string) => Array.from({ length: n }, (_, i) => h('button', { kind, key: `${kind}${i}` } as object, 'x')), ask = (key: string, presses: unknown[]) => ({ key, name: key, sentence: 'words', presses });
+  const { place } = draw(h(AppShell, { ...frame, stage: { line: 'line', asks: [ask('three', buttons(3)), ask('two', [...buttons(2), ...buttons(1, 'link')]), ask('none', [])] } }));
+  assert.deepEqual([...place.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].map((e) => e.dataset.many), ['true', undefined, undefined]);
+  assert.equal(styles('__ask[data-many="true"]', '(max-width: 1160px)')['grid-template-columns'], 'minmax(0, 1fr)');
+  assert.match(styles('__ask')['grid-template-columns'], /^minmax\(calc\(var\(--wl-size-hit\) \* 7\), 1fr\) auto$/);
+});
+
 test('the press of a row stands right after its words, and under them in a narrow window', () => {
   const { place } = draw(h(AppShell, { ...frame, stage: { line: 'line', asks: [{ key: 'counts', name: 'counts', sentence: 'words', presses: [h('button', { key: 'x' }, 'x')] }, { key: 'none', name: 'none', sentence: 'words', presses: [] }] } }));
   assert.deepEqual([...place.querySelectorAll('.wl-app-shell__ask')].map((e) => e.querySelectorAll('.wl-app-shell__presses button').length), [1, 0]);
-  assert.equal(styles('__ask')['grid-template-columns'], 'auto minmax(min-content, 1fr)');
+  assert.equal(styles('__ask[data-one="true"]', 'not (max-width: 900px)')['grid-template-columns'], 'auto minmax(min-content, 1fr)');
+  // The first row stands where a page with one sentence has it.
+  assert.equal(styles('__ask:first-child')['padding-top'], '0');
+  assert.deepEqual([...place.querySelectorAll<HTMLElement>('.wl-app-shell__ask')].map((e) => e.dataset.one), ['true', undefined]);
   assert.equal(styles('__ask', '(max-width: 900px)')['grid-template-columns'], 'minmax(0, 1fr)');
 });
 

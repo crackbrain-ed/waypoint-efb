@@ -24,11 +24,19 @@
   .wl-app-shell__side--fly, .wl-app-shell__call--fly { align-content: start; min-height: var(--wl-size-call); }
   /* Read out after the sentence, seen before it. */
   .wl-app-shell__values { order: -1; min-width: 0; }
+  .wl-app-shell__ask { display: grid; grid-template-columns: minmax(calc(var(--wl-size-hit) * 7), 1fr) auto; align-items: center; gap: var(--wl-space-2) var(--wl-space-6); padding-top: var(--wl-space-2); }
   /* What stops a countdown stands right after its words. */
-  .wl-app-shell__ask { display: grid; grid-template-columns: auto minmax(min-content, 1fr); align-items: center; gap: var(--wl-space-2) var(--wl-space-6); padding-top: var(--wl-space-2); }
+  @media not (max-width: 900px) { .wl-app-shell__ask[data-one="true"] { grid-template-columns: auto minmax(min-content, 1fr); } }
   .wl-app-shell__ask > :only-child { grid-column: 1 / -1; }
   /* Under the words, past their sign. */
   .wl-app-shell__outs { grid-column: 1 / -1; padding-left: calc(var(--wl-size-icon) + var(--wl-space-3)); }
+  /* The ways under the words stay where they are when a countdown begins beside them. */
+  @media not (max-width: 700px) {
+    .wl-app-shell__ask[data-links] { grid-template-columns: minmax(0, auto) minmax(min-content, 1fr); align-items: start; }
+    .wl-app-shell__ask[data-links] > .wl-app-shell__presses { margin-top: calc(var(--wl-space-2) * -1); }
+  }
+  /* The first row stands where the one sentence of a page does: nothing moves as a second comes under it. */
+  .wl-app-shell__ask:first-child { padding-top: 0; }
   .wl-app-shell__ask + .wl-app-shell__ask { margin-top: var(--wl-space-4); }
   .wl-app-shell__presses { display: grid; grid-auto-flow: column; justify-content: start; align-items: center; gap: var(--wl-space-2) var(--wl-space-3); }
   .wl-app-shell__pair, .wl-app-shell__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--wl-space-3); }
@@ -70,6 +78,7 @@
   /* The frequency ends at the edge, however long the name over it is. */
   @media not (max-width: 1160px) { .wl-app-shell__call { justify-items: end; } }
   @media (max-width: 1160px) {
+    .wl-app-shell__ask[data-many="true"] { grid-template-columns: minmax(0, 1fr); }
     .wl-app-shell__boxes { grid-template-columns: repeat(4, minmax(calc(var(--wl-size-hit) * 2), max-content)); }
     .wl-app-shell__boxes > :nth-child(5n + 1) { grid-column-start: auto; }
     .wl-app-shell__side--atc { flex-direction: row; justify-content: space-between; align-items: center; grid-column: 1 / -1; grid-row: auto; }

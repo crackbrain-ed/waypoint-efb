@@ -30,7 +30,7 @@ export function useAsked(asks: string, presses: ReadonlySet<string>): void {
       if (event.key !== 'F6') return;
       const free = [...document.querySelectorAll<HTMLButtonElement>('main button[data-press]')].filter((b) => one(b) === b && !b.disabled), its = free[0]?.closest('.wl-app-shell__ask');
       // The links stand before the main button on a PC, and that one is what is asked.
-      const first = free.find((b) => (!its || its.contains(b)) && !b.matches('.wl-button--link')) ?? free[0];
+      const button = (b: HTMLElement) => !b.matches('.wl-button--link'), first = free.find((b) => (!its || its.contains(b)) && button(b)) ?? free.find(button) ?? free[0];
       if (!first || first.closest('[inert]')) return;
       event.preventDefault();
       if (one(document.activeElement)) return back();

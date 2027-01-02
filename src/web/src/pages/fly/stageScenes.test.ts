@@ -53,7 +53,7 @@ function dataOf(scene: string, [told, lost, modes = {}]: [Snapshot, boolean, Mod
     ...(m.step && { act: m.step.act ?? undefined, steps: { wide: under(false), ...(JSON.stringify(under('small')) !== JSON.stringify(under(false)) && { small: under('small') }), phone: under(true) }, moves: m.step.moves && { ...m.step.moves, work: m.step.work } }), ...(m.route !== null && { route: m.route }),
     ...(m.apps && { apps: m.apps }), title: m.list.title, ...(isFlying(m.stage) && !m.step && !m.bare && { flying: true }), places, header: { callsign: callsign ?? undefined, from, to, free: free ?? undefined, meta, clock, old: lost }, net: { state, text, short, old: stale || undefined, work: !stale },
     ...(sign && { sign: { icon: sign.icon, text: sign.text, tone: sign.tone } }), sentence: sentence && said(sentence), ...(m.going && { going: { words: m.going.words, presses: m.going.presses.map(({ press, label }) => ({ press, label })), ...(m.going.where && { where: { ...m.going.where, args: undefined }, typed: 'XQQQ', unknown: said(unknownHere('XQQQ', true)) }) } }),
-    ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: notesDrawn[0] }),
+    ...(m.step?.questions ? { questions: m.step.questions.map((q, i) => ({ key: q.key, sentence: said(q.sentence), note: notesDrawn[i] })) } : { note: { ...notesDrawn[0], ...(m.step && sentence && !m.going && { asked: true }) } }),
     lead: props.find((x) => x.lead)?.p, values: props.filter((x) => !x.lead).map((x) => x.p),
     buttons: m.step?.questions ? (['quiet', 'link'] as const).flatMap((kind) => drawn(kind, buttons[kind])) : [],
     ...(halt && { stop: one(halt) }), ...(awayOf(asked) && { edge: one(awayOf(asked)!) }),

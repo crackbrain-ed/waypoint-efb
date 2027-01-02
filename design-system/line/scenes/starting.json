@@ -167,7 +167,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -1284,7 +1285,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -2416,7 +2418,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -3493,7 +3496,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -3965,7 +3969,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -5219,7 +5224,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -6484,7 +6490,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -7712,7 +7719,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -8164,7 +8172,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -8646,7 +8655,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -9777,7 +9787,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -10896,7 +10907,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -11968,7 +11980,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -12472,7 +12485,8 @@
     "on": [],
     "without": [],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -12842,7 +12856,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,
@@ -14815,7 +14830,8 @@
      }
     ],
     "stop": []
-   }
+   },
+   "asked": true
   },
   "lead": {
    "word": true,

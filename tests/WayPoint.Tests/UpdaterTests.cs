@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using WayPoint.App;
 using WayPoint.Core.Notifications;
+using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Updates;
@@ -423,11 +424,14 @@ public sealed class UpdaterTests
         Assert.Equal((InFlight, There, null), (Read("vatsim-cruise.json").WaitsFor(InFlight), flown.WaitsFor(InFlight), Empty().WaitsFor(InFlight)));
         var (away, open) = (With(flown.Flight! with { Closed = true }), flown.Flight!);
         Assert.Equal((null, There), (away.WaitsFor(InFlight), (away with { Finishing = true }).WaitsFor(InFlight)));
-        // Also while something is asked there.
+        // What waits for the pilot is named, and where: nothing else would end it.
+        const string Asks = "Your last flight still asks you something. Answer it on Fly, then try again.", Report = "Your flight report is still open. Answer it on Fly, then try again.";
         var asks = Read("vatsim-disconnect.json") with { ParkedDisconnect = new("x", "vPilot", "XAMPLE1") { At = DateTimeOffset.UnixEpoch } };
-        foreach (var other in new[] { With(open with { EndQuestion = (EndQuestionView)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(EndQuestionView)) }),
-            With(open with { Report = new ReportView(false, false, AfterRestart: true, null!) }), asks })
-            Assert.Equal(There, other.WaitsFor(InFlight));
+        foreach (var (said, other) in new[] { (Asks, With(open with { EndQuestion = (EndQuestionView)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(EndQuestionView)) })),
+            (Report, With(open with { Report = new ReportView(false, false, AfterRestart: true) })), (Report, With(open with { Report = new ReportView(true, false, AfterRestart: true, Sends: "waits") })), (Asks, asks),
+            (There, With(open with { Report = new ReportView(true, false, AfterRestart: true, Sends: "works") })),
+            ("wayPoint can't save your last flight. Press Fly on from here on Fly, then try again.", flown with { Recorder = flown.Recorder with { State = RecorderState.Failed } }) })
+            Assert.Equal(said, other.WaitsFor(InFlight));
     }
 
     /// <summary>The Start page with no flight open.</summary>
