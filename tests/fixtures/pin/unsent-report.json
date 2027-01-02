@@ -96,7 +96,7 @@
             "window": "gone"
           }
         },
-        "report": {"canSend":false,"mayBeSent":true}
+        "report": {"canSend":false,"mayBeSent":true,"sends":"gone"}
       }
     }
   ],

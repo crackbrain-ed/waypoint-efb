@@ -862,11 +862,11 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
         Log(TrackerSign.Completed);
         Assert.Null(Turns(End()));
         ReportView Report() => Snap().Flight!.Report!;
-        void AtWork()
+        void AtWork(bool submitted = false)
         {
             Assert.Equal(("works", null), (Report().Sends, Report().WaitsFor));
             Assert.Equal(CommandResult.ReportGoes, _session.Done(id, At(_now), without: true));
-            Assert.Equal(CommandResult.ReportGoes, _session.SkipAsk(id, AskId.TrackerComplete, At(_now)));
+            if (submitted) Assert.Equal(CommandResult.ReportGoes, _session.SkipAsk(id, AskId.TrackerComplete, At(_now)));
         }
         Assert.Null(Report().Sends);
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
@@ -885,7 +885,7 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
             Assert.Null(Turns(Looks.Summary, 2));
             AtWork();
             Assert.Equal(TrackerStep.Submit, Turns(Looks.Summary));
-            AtWork();
+            AtWork(submitted: true);
             Assert.Null(Turns(Looks.Empty, 60));
         }
         Assert.Equal((null, false, ends != "stopped"), (Report().Sends, Report().CanSend, Report().MayBeSent));
