@@ -118,7 +118,7 @@ public sealed record Snapshot(
     {
         FlightStatus.Open => f.Active || f.Start is not null,
         FlightStatus.Interrupted => true,
-        FlightStatus.Completed => !f.Closed,
+        FlightStatus.Completed => !f.Closed && !f.AllOver,
         _ => false,
     };
     /// <summary>Its debrief has the button "Done". The page asks the same in doneIsThere.</summary>
@@ -133,7 +133,7 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public FoundView? Found { get; init; }
 
-    /// <summary>The one flight to fill in next, or why there is none; null while a flight is open or its debrief stands.</summary>
+    /// <summary>The one flight to fill in next, or why there is none; null while a flight is open or not put away yet.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Insights.SuggestionView? Suggestion { get; init; }
 
@@ -358,8 +358,11 @@ public sealed record FlightView(
     /// <summary>When wayPoint started again in the middle of this flight's end, which goes on. Null otherwise.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? StartedAgainAt { get; init; }
-    /// <summary>Finished and not put away: what is asked at the stand can be answered.</summary>
+    /// <summary>Finished, and its page stands: what is asked at the stand can be answered.</summary>
     [JsonIgnore] public bool OnStand => Status == FlightStatus.Completed && !Closed;
+    /// <summary>Nothing of it is open any more: wayPoint put it away, and only its page stays. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool AllOver { get; init; }
     /// <summary>The flight is over, and its report is still open. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool EndOpen { get; init; }

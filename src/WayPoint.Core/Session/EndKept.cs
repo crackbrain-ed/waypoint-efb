@@ -18,7 +18,7 @@ public sealed record LeftKept(string Id, string Why, bool Administrator, bool Ap
 /// <summary>A run of one of the pilot's own apps that wayPoint started and is to close once MSFS has closed.</summary>
 public sealed record RunKept(string Id, Apps.AppRun Run);
 
-/// <param name="OnStand">Finished, and the pilot has not put it away.</param>
+/// <param name="OnStand">Finished, and its page still stands: the pilot did not fly on, and no other flight began.</param>
 /// <param name="Apps">Null while MSFS has not closed since.</param>
 public sealed record EndKept(bool OnStand, AppsKept? Apps = null)
 {
@@ -27,4 +27,6 @@ public sealed record EndKept(bool OnStand, AppsKept? Apps = null)
     /// <summary>The time after parking was over, and the disconnect was asked for. Written before it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DateTimeOffset? TimerAt { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public IReadOnlyList<RunKept>? Runs { get; init; }
+    /// <summary>Nothing of it was open any more, and wayPoint put it away by itself.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public DateTimeOffset? OverAt { get; init; }
 }
