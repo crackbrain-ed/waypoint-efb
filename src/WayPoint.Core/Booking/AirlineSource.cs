@@ -33,7 +33,11 @@ public sealed record PressPlace(string Title, string Script);
 /// <param name="Held">With Limited: whose limit it is, and until when.</param>
 public sealed record AirlineRead<T>(ListsAt At, T? Value = null, OutsideHold? Held = null) where T : class;
 
-public sealed record CalledFlights(string From, IReadOnlyList<FlightRow> Rows, bool Cut);
+/// <param name="Rows">Without a day: <see cref="On"/> says which fly then.</param>
+public sealed record CalledFlights(string From, IReadOnlyList<FlightRow> Rows, bool Cut)
+{
+    public IReadOnlyList<FlightRow> On(DateTimeOffset day) => [.. Rows.Select(r => r with { Today = r.ScheduledAt is { } at ? at.UtcDateTime.Date == day.UtcDateTime.Date : null })];
+}
 
 /// <summary>
 /// The airline as its plugin reads it: from pages, in a window the core opens, or by calls. The core decides what is read, when and
@@ -151,20 +155,19 @@ public sealed partial class AirlineSource(Filled<IAirline> airline, Filled<IAirl
     }
 
     /// <summary>The flights from where the airline has the pilot.</summary>
-    /// <param name="day">The flight's own day.</param>
-    public async Task<AirlineRead<CalledFlights>> FlightsAsync(DateTimeOffset day, CancellationToken ct)
+    public async Task<AirlineRead<CalledFlights>> FlightsAsync(CancellationToken ct)
     {
         var place = await Ask((p, stop) => p.PlaceAsync(stop), at => Code(at), ct);
         if (place.Value is not { } from) return new(place.At, Held: place.Held);
         return await Ask((p, stop) => p.FlightsAsync(from, stop), flights => Some(flights, f => f is { AircraftTypes: not null } && IsCode(f.To) && f.From == from) is { } read
-            ? new CalledFlights(from, [.. read.Take(ListText.MostFlights).Select(f => Row(f, day))], read.Count > ListText.MostFlights) : null, ct);
+            ? new CalledFlights(from, [.. read.Take(ListText.MostFlights).Select(Row)], read.Count > ListText.MostFlights) : null, ct);
     }
 
     /// <summary>Those that can be read; null when there are some and none can.</summary>
     private static List<T>? Some<T>(ImmutableList<T> all, Func<T, bool> read) => all.Where(read).ToList() is { } some && (some.Count > 0 || all.Count == 0) ? some : null;
 
-    private static FlightRow Row(AirlineFlight f, DateTimeOffset day) => new(f.To, f.From, Maybe(f.Callsign), null, [.. f.AircraftTypes.OfType<string>().Take(AirlineLimits.MostTypes).Select(Text)],
-        f.DepartsAt?.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture), null, null, null, f.DepartsAt is { } at ? at.UtcDateTime.Date == day.UtcDateTime.Date : null, f.DepartsAt?.ToUniversalTime());
+    private static FlightRow Row(AirlineFlight f) => new(f.To, f.From, Maybe(f.Callsign), null, [.. f.AircraftTypes.OfType<string>().Take(AirlineLimits.MostTypes).Select(Text)],
+        f.DepartsAt?.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture), null, null, null, null, f.DepartsAt?.ToUniversalTime());
 
     /// <summary>The aircraft of one of these flights.</summary>
     public Task<AirlineRead<ImmutableList<AirlineAircraft>>> AircraftAsync(FlightRow of, CancellationToken ct) =>

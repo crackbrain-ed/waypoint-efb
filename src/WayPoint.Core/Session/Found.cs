@@ -95,6 +95,8 @@ public sealed record AirlineSeen(ListsAt At, bool Busy, bool Shown, DateTimeOffs
 {
     /// <summary>Read before a flight, or before the pilot's own visit to the airline.</summary>
     public bool Old { get; init; }
+    /// <summary>It is old, or was read longer ago than a look before a flight trusts: it does not show that no booking is open.</summary>
+    public bool Aged { get; init; }
     /// <summary>The list was read to its end, its airport with it: only then can it show that no booking is open.</summary>
     public bool Whole { get; init; }
 }

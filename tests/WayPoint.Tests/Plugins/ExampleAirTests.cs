@@ -44,6 +44,7 @@ public sealed class ExampleAirTests
         public readonly PluginRegistry Plugins;
         public readonly AirlineListWindow Lists;
         public readonly AirlineEventsWindow Events;
+        public DateTimeOffset Day = new(2020, 1, 2, 8, 0, 0, TimeSpan.Zero);
 
         public Air(Func<IReadOnlyCollection<string>>? network = null)
         {
@@ -52,7 +53,7 @@ public sealed class ExampleAirTests
             Func<IPlugin>[] all = [() => new ExampleAir()];
             registry = Plugins = Registries.Start(all, Log.Enqueue, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
                 PluginOutside.Through(new HttpClient(Outside), new(all.Select(p => p().Manifest)), "1.2").WithKeys(_ => SecretKey.Parse(AirlineKeyTests.Token)), pages), scenarios: Registries.With(airline: "exampleair"));
-            Lists = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, () => new(2020, 1, 2, 8, 0, 0, TimeSpan.Zero));
+            Lists = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, () => Day);
             Events = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, network: network ?? (() => ["Example Net"]));
         }
 
@@ -81,6 +82,10 @@ public sealed class ExampleAirTests
         Assert.Equal(["XTWN", "XJET"], row.Types);
         // Without a time nothing of the day is said.
         Assert.Equal((null, null), (view.Flights[1].Departs, view.Flights[1].Today));
+        // The next day it is the same flight, of yesterday.
+        air.Day = air.Day.AddDays(1);
+        Assert.Equal((row.ScheduledAt, false, null), (air.Lists.View.Flights[0].ScheduledAt, air.Lists.View.Flights[0].Today, air.Lists.View.Flights[1].Today));
+        air.Day = air.Day.AddDays(-1);
 
         air.Lists.ReadAircraft(Site, new(row.To, row.Callsign, row.Departs));
         await Air.Until(() => !air.Lists.Busy);

@@ -81,6 +81,6 @@ public static class Suggestion
         // While it is read again the last reading counts.
         if (facts.Airline is not { At: ListsAt.Ready or ListsAt.Reading, Old: false, ReadAt: { } read } seen
             || read <= EndOf(last)) return BookingsKnown.NotKnown;
-        return seen.Open is null ? seen.Whole ? BookingsKnown.NotOpen : BookingsKnown.NotKnown : facts.Flown ? BookingsKnown.MoreMayBeOpen : BookingsKnown.One;
+        return seen.Open is null ? seen is { Whole: true, Aged: false } ? BookingsKnown.NotOpen : BookingsKnown.NotKnown : facts.Flown ? BookingsKnown.MoreMayBeOpen : BookingsKnown.One;
     }
 }

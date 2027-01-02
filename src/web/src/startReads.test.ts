@@ -21,3 +21,16 @@ test('the lists are looked at first, then read once, then the events', async () 
   assert.deepEqual(sent.map((s) => s.url).filter((u) => u.startsWith('/api/airline/')), ['/api/airline/read'], 'and the reading is asked for once');
   end();
 });
+
+test('the page says that the flights are read only when the core reads them', async () => {
+  for (const at of [undefined, 'ready', 'reading'] as const) {
+    const snapshot = load('start-empty');
+    snapshot.setup = { ...snapshot.setup, airline: 'saved', bookForMe: true, featured: 'vamsysVatsim' };
+    if (at) Object.assign(snapshot, { lists: { version: 'v1', at } });
+    const { end } = await openLine(snapshot, { lists: { view: () => new Promise<never>(() => {}) } });
+    await tick();
+    const said = document.body.textContent!;
+    assert.deepEqual([/Reading your flights/.test(said), /Check the flights again|Not read yet/.test(said)], [at === 'reading', false], at);
+    end();
+  }
+});

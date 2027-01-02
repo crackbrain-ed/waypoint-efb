@@ -329,7 +329,8 @@
     "WallpaperTests": "start",
     "WebServerTests": "flight",
     "WindowPressTakenBackTests": ["network", "plan"],
-    "WindowsElevatedCloseTests": "start"
+    "WindowsElevatedCloseTests": "start",
+    "YoungListsTests": ["plan", "start"]
   },
   "desktop": {
     "AirlineListsWholeWayTests": "plan",
