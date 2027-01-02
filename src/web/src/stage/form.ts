@@ -282,7 +282,7 @@ function typeBox({ s, fly: f }: FormTold): FormBox | null {
   };
 }
 
-const SOON = 10, MORE = 30;
+const SOON = 10, HALF = 30, MORE = 40;
 /** So many minutes from now, up to the next five. */
 const later = (now: string, minutes: number) => clock(soonest(new Date(Date.parse(now) + (minutes - SOON) * 60_000).toISOString()));
 /** The time that is preset for a flight of one's own. */
@@ -304,11 +304,15 @@ function depBox({ s, fly: f }: FormTold): FormBox {
   if (f.plan?.departs) return { ...base, value: { id: f.hhmm!, text: f.hhmm!, unit: 'Z', second: 'plan', keep: true }, options: [], disabled: true };
   // The scheduled time has its day: a clock alone would call tomorrow's 10:15 "in 25 min".
   const until = (hhmm: string, at?: string | null) => inWords(at ? Math.round((Date.parse(at) - Date.parse(now)) / 60_000) : minutesFrom(now, hhmm), f.soon);
-  const soon = later(now, SOON), half = later(now, MORE), scheduled = listed && clock(listed), more = { hhmm: half, second: inWords(minutesFrom(now, half)) };
-  const all: { hhmm: string | null; second: string; preset?: true }[] = f.airline ? [{ hhmm: soon, second: 'company time', preset: true }, ...(half === scheduled ? [] : [more]), { hhmm: scheduled, second: 'scheduled' }]
-    : [{ hhmm: own, second: 'time to prepare' }, { hhmm: soon, second: 'as soon as possible' }, more];
-  const seen = new Set<string>(), options = all.flatMap(({ hhmm, second, preset }): FormOption[] => { const id = preset ? SOONEST : hhmm; if (!hhmm || !id || seen.has(id)) return []; seen.add(id); return [{ id, text: `${hhmm} Z`, second, find: hhmm.replace(':', ''), ...(preset && { byPress: preset }) }]; });
-  return { ...base, value: f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm, f.airline ? f.departureAt : null), keep: true } : undefined, options, search: 'Your own time, UTC', free: 'time', short: true };
+  const soon = later(now, SOON), value = f.hhmm ? { id: f.soon ? SOONEST : f.hhmm, text: f.hhmm, unit: 'Z', second: until(f.hhmm, f.airline ? f.departureAt : null), keep: true as const } : undefined;
+  const row = (hhmm: string, second: string): FormOption => ({ id: hhmm, text: `${hhmm} Z`, second, find: hhmm.replace(':', '') }), box = { ...base, value, search: 'Your own time, UTC', free: 'time' } as const;
+  if (f.airline) {
+    const half = later(now, HALF), scheduled = listed && clock(listed);
+    return { ...box, short: true, options: [{ ...row(soon, 'company time'), id: SOONEST, byPress: true }, ...(half === scheduled ? [] : [row(half, inWords(minutesFrom(now, half)))]), ...(scheduled ? [row(scheduled, 'scheduled')] : [])] };
+  }
+  const all: [string | null, string][] = [[own, 'time to prepare'], [soon, 'as soon as possible'], [later(now, MORE), 'more time to prepare']], seen = new Set<string>();
+  const options = all.flatMap(([hhmm, second]) => { if (!hhmm || seen.has(hhmm)) return []; seen.add(hhmm); return [{ ...row(hhmm, second), note: until(hhmm) }]; });
+  return { ...box, notes: 'pre.dep.options', options, explain: tip(s, 'When you leave the stand, in UTC.') };
 }
 
 function fromBox({ s, fly: f, place }: FormTold): FormBox {

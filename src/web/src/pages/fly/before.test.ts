@@ -374,6 +374,14 @@ test('the scheduled time stands in the menu only while it is ahead, and once whe
   }
 });
 
+test('a flight without an airline keeps its own menu: how long until each row, and what the time is', async () => {
+  const b = await openBefore({ ...before('simbriefVatsim', own), open: TIME });
+  assert.deepEqual(menu(b), ['10:30 Z time to prepare in 40 min', '10:00 Z as soon as possible in 10 min']);
+  assert.equal(document.querySelector('.wl-select-box__explain')!.textContent, 'When you leave the stand, in UTC.');
+  assert.equal(document.querySelector('.wl-select-box__panel--short'), null);
+  b.end();
+});
+
 test('risk 8: opening the menu and choosing each of its rows asks for nothing', async () => {
   const b = await openBefore(listedAt('2026-06-10T06:00:00Z', '2026-06-10T10:00:00Z')), was = globalThis.fetch, asked: string[] = [];
   globalThis.fetch = (url, init) => { asked.push(String(url)); return was(url, init); };

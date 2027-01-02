@@ -103,7 +103,7 @@ test('F12 and risk 4: the tips of the callsign and of the routes flown before st
   assert.equal((await listOf(online, 'fly.pick.call')).explain, 'Filled into SimBrief and handed over for vPilot. Remembered.');
   assert.equal((await listOf(offline, 'fly.pick.call')).explain, 'Optional. Filled into SimBrief. Remembered.');
   assert.equal((await listOf(where, 'fly.pick.to')).explain, 'Where you flew before from XEXA, or any airport you type.');
-  for (const [view, open] of [[online, 'fly.pick.call'], [where, 'fly.pick.to'], [online, 'fly.pick.profile'], [before('vamsysVatsim'), 'fly.pick.way']] as const) {
+  for (const [view, open] of [[online, 'fly.pick.call'], [where, 'fly.pick.to'], [online, 'fly.pick.time'], [online, 'fly.pick.profile'], [before('vamsysVatsim'), 'fly.pick.way']] as const) {
     assert.notEqual((await listOf(tips(view, true), open)).explain, '', open);
     assert.equal((await listOf(tips(view, false), open)).explain, '', open);
   }
