@@ -158,9 +158,8 @@ public sealed class SetupTests : IDisposable
     private string Damage(string name, string value)
     {
         var path = Path.Combine(_folder.Path, "settings.json");
-        var file = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
-        file.Remove(name);
-        var text = $"{{\"{name}\":{value},{file.ToJsonString()[1..]}";
+        // The last of two counts. Not by way of a parser: none writes half a character that is there already.
+        var text = $"{File.ReadAllText(path).TrimEnd()[..^1]},\"{name}\":{value}}}";
         File.WriteAllText(path, text);
         return text;
     }
@@ -201,7 +200,7 @@ public sealed class SetupTests : IDisposable
         var store = new JsonSettingsStore(_folder.Path, _ => { });
         foreach (var (name, defaults) in new[] { ("keepOpen", 3), ("closeTools", 3), ("dontStart", 0), ("startTools", 0), ("bookForMe", 2) })
         {
-            store.Save(SetupSettings.Unread with { Stored = true, Defaults = defaults });
+            store.Save(SetupSettings.Unread with { Stored = true, StartTools = false, Defaults = defaults });
             Damage(name, "7");
             var read = store.Load()!.WithDefaults(Support.Programs);
             Assert.Equal((name, true, false, false, false), (name, read.Stored, read.CloseTools, read.StartTools, read.BookForMe));

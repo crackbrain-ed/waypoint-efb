@@ -311,6 +311,7 @@ public sealed class UpdaterTests
         rig.Source.Held = new();
         rig.Install();
         await Until(() => rig.Source.Downloads == 1);
+        rig.Source.Moved!(false);
         Assert.Equal((UpdateState.Installing, 1), ((await rig.Look(Build("1.0.8", 1), asked: true)).State, rig.Latest.Reads));
         rig.Flight = true;
         rig.Source.Held.SetResult();
