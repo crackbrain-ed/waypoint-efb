@@ -71,7 +71,7 @@ public sealed class FlightReportTests : ReportKeptSetUp
             Assert.Equal((ReportIs.None, SaidBy.Pilot, false), (Value(id).Is, Value(id).By, Value(id).MayBeOut));
             Assert.Null(Snap().UnsentReport);
             Assert.Null(Snap().Flight?.Report);
-            Assert.Equal(i == 0 ? "skipped" : null, Snap().Flight?.Asks.SingleOrDefault(a => a.Id == "completePegasus")?.State);
+            Assert.Equal(i == 0 || press == "Not this time" ? "skipped" : null, Snap().Flight?.Asks.SingleOrDefault(a => a.Id == "completePegasus")?.State);
             Assert.False(File.Exists(Kept));
             Assert.Equal(CommandResult.AskClosed, _session.ReportSent(id, At(_now)));
             if (i == 0) Restart();
