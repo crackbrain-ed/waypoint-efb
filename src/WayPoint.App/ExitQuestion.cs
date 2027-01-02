@@ -114,4 +114,11 @@ internal sealed class ExitWindow : Form
         base.OnHandleCreated(e);
         DesktopWindow.DarkFrame(Handle, _dark);
     }
+
+    /// <summary>Else it could stand behind a wayPoint kept on top: TopMost may be ignored for a window just shown.</summary>
+    protected override void OnShown(EventArgs e)
+    {
+        OnTop.Set(Handle, true);
+        base.OnShown(e);
+    }
 }
