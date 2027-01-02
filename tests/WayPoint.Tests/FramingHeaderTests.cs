@@ -28,7 +28,7 @@ public sealed class FramingHeaderTests
     {
         public bool Installed => false;
         public Task<string?> FindAsync(CancellationToken ct) => Task.FromResult<string?>(null);
-        public Task DownloadAsync(CancellationToken ct) => Task.CompletedTask;
+        public Task DownloadAsync(Action<bool> moved, CancellationToken ct) => Task.CompletedTask;
         public void Apply() { }
         public Task<ProgramBuild?> ReadAsync(CancellationToken ct) => Task.FromResult<ProgramBuild?>(null);
     }
