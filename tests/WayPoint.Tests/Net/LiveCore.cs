@@ -131,7 +131,7 @@ internal sealed class LiveCore : IAsyncDisposable
         var planning = new PlanWindow(gated, byHand, job => own.Planning(job.On, job.Address), Note, airframes.Seen);
         var booking = new BookingWindow(gated, byHand, At, Note, clock.GetUtcNow, Told);
         var filing = new FilingWindow(gated, byHand, job => own.Filing(job.On, job.Address), Note, Told);
-        var lists = new AirlineListWindow(gated, byHand, At, Note, clock.GetUtcNow, Airlines) { Airports = airports };
+        var lists = new AirlineListWindow(gated, byHand, At, Note, clock.GetUtcNow, Airlines) { Airports = airports, File = new(folder, pilots.Airline!, Note) };
         var jumpseat = new JumpseatWindow(gated, byHand, At, Note, Airlines);
         var events = new AirlineEventsWindow(gated, byHand, At, Note, clock.GetUtcNow, Airlines, () => plugins.Find(pilots.Network!) is { } net && plugins.FactsOf(net) is { } facts ? facts.Names : []);
         var sites = BuiltIn.All.Select(p => p().Manifest.SignIn?.Site).OfType<string>().Distinct().ToList();

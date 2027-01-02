@@ -35,6 +35,9 @@ public sealed record SuggestionFacts(FlyNextView Next, OwnFlights Own, AirlineSe
 /// <summary>Which flight to fill in after the last one: a booking open from here, on to the planned airport after a diversion, else the way back. No clock and no I/O.</summary>
 public static class Suggestion
 {
+    /// <summary>Where the pilot is: where a jumpseat since took them, else where the aircraft stands. Null: not known.</summary>
+    public static string? Here(SuggestionFacts facts) => MovedSince(facts, facts.Own.Rows is [.., var last] ? last : null) is { } moved ? moved.To : facts.Next.Stand.Code;
+
     public static SuggestionView Of(SuggestionFacts facts, PlacesFlown places)
     {
         var (next, own) = (facts.Next, facts.Own);

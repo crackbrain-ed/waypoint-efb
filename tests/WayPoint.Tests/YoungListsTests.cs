@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Outside;
@@ -14,9 +15,9 @@ namespace WayPoint.Tests;
 /// <summary>A list of the airline's flights that is still young serves Fly, and what ends that: its age, or anything that may have changed it.</summary>
 public sealed class YoungListsTests
 {
-    private static object Row(string to, string days, string zone = "UTC") => new
+    internal static object Row(string to, string days, string zone = "UTC", string from = "XEXA") => new
     {
-        to, from = "XEXA", flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days, zones = new[] { zone },
+        to, from, flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days, zones = new[] { zone },
     };
 
     /// <summary>Every page of the airline's site, as all of its readers see it.</summary>
@@ -32,21 +33,35 @@ public sealed class YoungListsTests
         };
     }
 
-    private sealed class Evening : IAsyncDisposable
+    internal sealed class Evening : IAsyncDisposable
     {
         public readonly ScriptedPages Pages = new();
         public readonly PumpedSource Source = new();
         public Host Host = null!;
         public volatile bool SignedOut, Booked;
+        /// <summary>Where the airline has the pilot, and what its pages say otherwise.</summary>
+        public volatile string At = "XEXA";
+        public Action<JsonObject>? Otherwise;
 
-        public static async Task<Evening> Open()
+        /// <param name="later">Minutes after the start of the first evening in this folder, whose setup stays.</param>
+        public static async Task<Evening> Open(TempFolder? folder = null, double later = 0)
         {
             var e = new Evening();
-            e.Host = await Host.Start(e.Source, pages: e.Pages, booksForMe: true, windows: e.Pages.Clock);
-            await e.Host.SetUp();
-            await e.Host.Setup("airline", new { value = "airline.example" });
+            e.Pages.Clock.Advance(TimeSpan.FromMinutes(later));
+            e.Source.Hand.Advance(TimeSpan.FromMinutes(later));
+            e.Host = await Host.Start(e.Source, folder: folder, pages: e.Pages, booksForMe: true, windows: e.Pages.Clock);
+            if (later == 0)
+            {
+                await e.Host.SetUp();
+                await e.Host.Setup("airline", new { value = "airline.example" });
+            }
             await e.Pages.ForgetChecks(e.Host);
-            e.Pages.Says = a => Page(a, e.SignedOut, e.Booked, Row("XEXB", "Daily"));
+            e.Pages.Says = a =>
+            {
+                var page = JsonSerializer.SerializeToNode(Page(a, e.SignedOut, e.Booked, Row("XEXB", "Daily", from: e.At)))!.AsObject();
+                e.Otherwise?.Invoke(page);
+                return page;
+            };
             return e;
         }
 

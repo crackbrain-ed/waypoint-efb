@@ -91,11 +91,13 @@ test('while the airline is being switched its sentence is a wait beside the ring
 
 const row = (callsign: string, departs: string | null, more: Partial<FlightRow> = {}): FlightRow => ({ to: 'XEXB', from: 'XEXA', callsign, operator: null, types: ['XTWN'], departs, arrives: null, duration: '0:40', days: 'Daily', today: true, scheduledAt: departs && `2026-06-10T${departs}:00Z`, ...more });
 const craft = (registration: string, typeName: string | null = 'XTWN', bookedByAnother = false): FleetRow => ({ registration, typeName, bookedByAnother });
+let last: ReturnType<typeof formOf>;
+const formAt = (told: FormTold) => (last = formOf(told));
 /** A box of a flight of the airline. */
 const boxOf = (id: 'flight' | 'craft', { now, flights = [row('XAMPLE1', '10:03')], fleet = [], sim = [entry('XX-AAA', 'XTWN')], scan = 'read', lastFlown = null, asked = null, ...more }: { now?: string; flights?: FlightRow[]; fleet?: FleetRow[]; sim?: object[]; scan?: string; lastFlown?: string | null; asked?: string | null } & Record<string, unknown> = {}): FormBox => {
   const s = told(now);
   Object.assign(s.offer!, { aircraft: sim, scan });
-  return formOf({
+  return formAt({
     s, lost: false, name: null, asked, typed: '', unknown: null, place: () => ({ line: null, town: 'Exampleton (Old Town, North)', find: '' }), far: () => 240, jumpseat: { opened: false, to: '' }, act: {},
     fly: {
       ...(fly as object), kind: 'airline', airline: true, scenario: 'vamsysOffline', accounts: { airline: true, planner: true, inBrowser: false, generates: false }, waits: {}, profiles: { view: null }, fields: {}, served: new Set(), badgesOf: () => [], simElsewhere: () => null,
@@ -104,6 +106,16 @@ const boxOf = (id: 'flight' | 'craft', { now, flights = [row('XAMPLE1', '10:03')
     },
   } as unknown as FormTold).boxes.find((b) => b.id === id)!;
 };
+
+test('flights kept from before are offered, and no sentence says that a flight or the pilot is not there', () => {
+  const view = (kept?: true) => ({ view: { at: 'none', readAt: '2026-06-10T09:00:00Z', from: 'XEXA', cut: false, flights: [row('XAMPLE1', '10:03')], kept } });
+  const flight = (kept?: true, more = {}) => boxOf('flight', { at: 'none', lists: view(kept), ...more });
+  assert.deepEqual([flight(true).options.length, flight(true).again?.text], [1, 'Read 09:00Z.']);
+  assert.deepEqual([flight(true, { eventAirport: 'XEXD' }).empty, flight(undefined, { eventAirport: 'XEXD' }).empty], ['Not read yet.', 'Example Air has no flight between XEXA and XEXD.']);
+  const said = (kept?: true) => { boxOf('flight', { at: 'none', lists: view(kept), row: null, to: '', asked: 'XEXC' }); return last.sentence?.text; };
+  assert.equal(said(), 'Example Air has no flight from XEXA to XEXC.');
+  assert.doesNotMatch(said(true) ?? '', /no flight/);
+});
 const shown = (box: FormBox) => box.options.map((o) => [o.group, o.text, o.disabled ?? o.note]);
 
 test('risk 1: an aircraft booked by another pilot is never among those that can be taken, whatever else is known of it', () => {

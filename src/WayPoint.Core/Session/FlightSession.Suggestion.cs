@@ -18,8 +18,29 @@ public sealed partial class FlightSession
     {
         if (!CanStart || OpenToChange is not null) return null;
         var (own, booking) = OwnFlightsNow();
-        return Suggestion.Of(new(FlyNextNow(own, now), own, _airlineSeen, OpenIsFlown(own, booking), Looks || UnflownPlan(own.Rows) is not null,
-            _moving is { } since ? new(null, since) : _moved), Places);
+        return Suggestion.Of(new(FlyNextNow(own, now), own, _airlineSeen, OpenIsFlown(own, booking), Looks || UnflownPlan(own.Rows) is not null, MovedNow), Places);
+    }
+
+    private Moved? MovedNow => _moving is { } since ? new(null, since) : _moved;
+
+    /// <summary>The airport the next flight leaves from, for the flights kept for it. Null: not known, or a flight is open.</summary>
+    public string? StandsAt(DateTimeOffset now)
+    {
+        if (!CanStart) return null;
+        var (own, _) = OwnFlightsNow();
+        var next = FlyNextNow(own, now);
+        if (Suggestion.Here(new(next, own, null, false, false, MovedNow)) is { } here) return here;
+        if (MovedNow is not null) return null;
+        // Where the last flight ended is known before the whole logbook is read. With no flight the airline's word is all there is.
+        return next.Stand.Reason switch { "reading" => _arrival, "noFlight" => _airlineAirport?.Icao, _ => null };
+    }
+
+    /// <summary>A flight ended or was cancelled after it, or the pilot took a jumpseat.</summary>
+    public bool HappenedSince(DateTimeOffset at)
+    {
+        if (MovedNow?.At > at) return true;
+        try { return _recorder.Store.LoadNewest(_source, 5).Any(f => (f.EndedAt ?? f.StartedAt) > at) || _recorder.Store.LoadCancelled().Any(c => c.At > at); }
+        catch (StoreException) { return true; }
     }
 
     private (int Book, int Logbook, int Airports) OwnFlightsAt => (_bookVersion, _logbookVersion, _airportsRead);

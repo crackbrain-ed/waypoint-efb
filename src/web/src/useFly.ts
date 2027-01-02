@@ -150,7 +150,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   // Where From and To come from, in words: each value says it on the pass.
   const stands = offered?.source === 'sim' ? 'where your aircraft stands' : 'where you landed last';
   const says: Record<RouteBy, string> = { typed: 'typed by you', flown: 'from a flight before', event: 'from the event you chose', idea: 'from Fly next in the Logbook', kept: 'from the flight you cancelled', offered: stands };
-  const fromSays = openBooking ? 'from the list in vAMSYS' : airline && (!listed || (!row && !listFrom)) ? (airport ? airportSays(airport.at) : null) : airline ? `where ${identity?.name ?? 'your airline'} has you` : plan ? 'from your plan' : from === '' ? null
+  const fromSays = openBooking ? 'from the list in vAMSYS' : airline && (!listed || lists.view?.kept || (!row && !listFrom)) ? (airport && (!lists.view?.kept || airport.icao === listFrom) ? airportSays(airport.at) : null) : airline ? `where ${identity?.name ?? 'your airline'} has you` : plan ? 'from your plan' : from === '' ? null
     : says[typing.from ? 'typed' : route.from === null ? 'offered' : route.fromBy ?? 'typed'];
   const toSays = airline ? (row ? 'from the flight you chose' : null) : plan ? 'from your plan' : to === '' ? null : says[typing.to ? 'typed' : route.toBy ?? 'typed'];
   // The airline has the pilot at one airport, MSFS at another: said only while the sim says where the aircraft really is.

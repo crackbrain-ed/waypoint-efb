@@ -329,7 +329,8 @@
     "WebServerTests": "flight",
     "WindowPressTakenBackTests": ["network", "plan"],
     "WindowsElevatedCloseTests": "start",
-    "YoungListsTests": ["plan", "start"]
+    "YoungListsTests": ["plan", "start"],
+    "KeptListsTests": ["plan", "start"]
   },
   "desktop": {
     "AirlineListsWholeWayTests": "plan",

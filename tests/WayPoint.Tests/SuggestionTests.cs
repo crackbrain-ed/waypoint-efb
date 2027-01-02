@@ -295,6 +295,14 @@ public sealed class SuggestionSessionTests : ReportKeptSetUp
         _session.JumpseatSeen(null);
         Assert.Equal((NoSuggestion.NoWayBack, "XEXC"), (Now!.Why, Now.From));
         NothingIsDone();
+        // The worker hands it back after a restart: the old way back is not suggested.
+        var moved = _session.LastMoved;
+        Restart();
+        Assert.Equal((Back, "XEXB"), (Flight, _session.StandsAt(At(_now))));
+        _session.MovedBefore(moved);
+        Assert.Equal((NoSuggestion.NoWayBack, "XEXC", "XEXC"), (Now!.Why, Now.From, _session.StandsAt(At(_now))));
+        Seat(JumpseatAt.Unknown);
+        Assert.Null(_session.StandsAt(At(_now)));
     }
 
     [Fact]
