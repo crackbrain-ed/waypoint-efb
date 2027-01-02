@@ -7660,7 +7660,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "SimBrief is open in your browser, filled in.",
-   "second": "Press Generate Flight there. Nothing is read until you press.",
+   "second": "Press Generate Flight there. wayPoint reads the plan once you say it is generated.",
    "tag": "Your turn",
    "work": true
   },
@@ -8646,7 +8646,7 @@
    "tone": "turn",
    "icon": "hand",
    "words": "The new plan isn't there yet.",
-   "second": "SimBrief still has the one made 08:00Z. Generate it there. Nothing is read until you press.",
+   "second": "SimBrief still has the one made 08:00Z. Generate it there. wayPoint reads the plan once you say it is generated.",
    "tag": "Your turn",
    "work": true
   },

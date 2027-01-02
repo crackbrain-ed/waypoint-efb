@@ -175,7 +175,7 @@ public sealed class SwitchedOffWordsTests
                 Assert.Equal((null, null, null), (ask.Window, ask.Open, ask.Differs));
                 lines.Add(ask.Line);
             }
-        Assert.Equal(["SimBrief is switched off, so wayPoint reads no plan. Generate your own."], lines.Distinct());
+        Assert.Equal(["SimBrief is switched off, so wayPoint reads no plan. Generate your own. wayPoint goes on once you say it is generated."], lines.Distinct());
         foreach (var at in Enum.GetValues<BookingAt>().Cast<BookingAt?>().Append(null))
             foreach (var (window, pressed) in new[] { (false, false), (true, false), (true, true) })
             {
@@ -197,7 +197,7 @@ public sealed class SwitchedOffWordsTests
         flow.Read(new PlanAnswer.NoAnswer("timeout"), Support.T0);
         Assert.Contains("again", Ask(flow).Line);
         flow.PlannerOff = true;
-        Assert.Equal((false, "SimBrief is switched off, so wayPoint reads no plan. Generate your own."), (Ask(flow).Stalled, Ask(flow).Line));
+        Assert.Equal((false, "SimBrief is switched off, so wayPoint reads no plan. Generate your own. wayPoint goes on once you say it is generated."), (Ask(flow).Stalled, Ask(flow).Line));
     }
 
     /// <summary>The press already made is still waited for, and said so.</summary>

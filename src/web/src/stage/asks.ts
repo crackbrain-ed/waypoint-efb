@@ -88,13 +88,15 @@ function backSays({ ask }: AskCase): { text: string; second?: string } | null {
   if (byHand) return { text: `${ask.title}.`, second: [said, ask.line].filter(Boolean).join(' ') };
   return said ? { text: said, second: ask.line } : null;
 }
+/** Whether the plan that is there is this flight's; an older core asks for the press instead. */
+const asksIfIts = ({ title, line }: PlanAsk): boolean => /\bIs (it|this) [^.?]+\?|\bpress Use this plan\b/.test(`${title} ${line}`);
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
-  // Where the core asks whether the plan that is there is the flight's, it is the main button; else it stands with the other ways.
-  const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && /\bIs (it|this) [^.?]+\?/.test(`${ask.title} ${ask.line}`);
+  // Where the core asks for the plan that is there, it is the main button; else it stands with the other ways.
+  const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && asksIfIts(ask);
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}),
-    late = !!ask.reads && /^Booked\b/.test(ask.title) && !pluginOff(s, 'plan'), read = late ? readPress(c) : press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
+    late = /^Booked\b/.test(ask.title) && !pluginOff(s, 'plan'), read = late ? readPress(c) : press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // Nothing there goes on before they are read: no way round them is offered but leaving the booking out.
   if (airline && ask.activity?.at === 'noticesFirst') return { filled: open, ways: [skips] };
   // The pilot has looked: the word that ends a press nobody can tell the end of.
@@ -293,7 +295,13 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (/\bpress Done\b/i.test(ask.line) && (ask.id !== ASK.start || unseen(ask))) return null;
   if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';
   if (ask.id === 'makePlan') {
-    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint (reads it again when you press|(reads|goes on) .*once you say)|reads no plan/.test(ask.line) ? null : 'Nothing is read until you press.';
+    if (!ask.window) {
+      if (live.active(s) || live.planReadAt(s) === 'checking' || /once you say/.test(ask.line)) return null;
+      // Only where the pilot's own word is the main button: it is what wayPoint waits for.
+      if (ask.open || asksIfIts(ask)) return 'Nothing is read until you press.';
+      if (!isAirline(scenario(s))) return 'wayPoint reads the plan once you say it is generated.';
+      return pluginOff(s, 'plan') ? 'wayPoint goes on once you say it is booked.' : 'wayPoint reads the plan once you say it is booked.';
+    }
     const at = ask.activity?.at;
     return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint will see a booking you make.' : null;
   }

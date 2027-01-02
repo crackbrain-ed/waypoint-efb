@@ -192,7 +192,7 @@ public sealed class ExampleWithoutTests
         NotRead(flown.Lists, "flights");
         Assert.Null(flown.Lists["from"]);
         Assert.Empty(flown.Events["airline"]!["events"]!.AsArray());
-        Assert.Equal([Book, "makePlan: The plan was not read / No answer from Example Planner. wayPoint reads it again when you press."], flown.Asks);
+        Assert.Equal([Book, "makePlan: The plan was not read / No answer from Example Planner. wayPoint reads it again once you say it is booked."], flown.Asks);
         foreach (var state in flown.At.Values)
         {
             Assert.Null(state["flight"]!["plan"]);

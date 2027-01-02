@@ -76,7 +76,7 @@ export const dispatchViews = {
   // Someone else flies with the callsign.
   taken: () => [after('vatsim-connect', 0, (s, ask) => { Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', anyway: true, line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.' }); toldFor(s, ask, 'callsignTaken'); }), false],
   // Without a window of wayPoint the page is in the pilot's browser.
-  inBrowser: () => [rests('plan-window-working', 'inBrowser', "SimBrief is open in your browser, filled in. Press Generate Flight there.", { title: 'Generate the plan', window: undefined }), false],
+  inBrowser: () => [rests('plan-window-working', 'inBrowser', "SimBrief is open in your browser, filled in. Press Generate Flight there. wayPoint reads the plan once you say it is generated.", { title: 'Generate the plan', window: undefined }), false],
   // The pilot said that it is made, and it is not there: without the browser runtime, after a press of wayPoint's, and in the pilot's own browser.
   planNotThere: () => [rests('plan-window-working', 'noRuntime', NOT_THERE.replace(' Generate it there', ' wayPoint does not generate it again. Generate it there only if it is missing'), { title: "The new plan isn't there yet", stalled: true }), false],
   planNotThereOwn: () => [rests('plan-window-working', 'inBrowser', NOT_THERE, { title: "The new plan isn't there yet", stalled: true, window: undefined }), false],

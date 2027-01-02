@@ -103,7 +103,7 @@ public sealed partial class PlanFlow
             MakingAt.PageChanged => $"wayPoint doesn't know the page {planner} shows. {generate}, then press I've generated it.",
             // The plan is being read, or it was not there: that is said, not where to make it.
             MakingAt.NoRuntime when _read == "checking" || NotThere => line,
-            MakingAt.NoRuntime => $"{Core.Words.NoWindow} {planner} is open in your browser, filled in. Press {button} there.",
+            MakingAt.NoRuntime => $"{Core.Words.NoWindow} {planner} is open in your browser, filled in. Press {button} there. wayPoint reads the plan {OnceMade}.",
             MakingAt.NoAnswer => $"{planner} didn't answer. If the plan is missing there, generate it, then press I've generated it.",
             MakingAt.Closed => $"{planner}'s page is closed.",
             MakingAt.Limited when PressMade => $"{step.Shown} {MayBeThere} Generate it only if it is missing.",

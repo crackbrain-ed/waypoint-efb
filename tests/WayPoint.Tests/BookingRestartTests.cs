@@ -605,7 +605,7 @@ public sealed class BookingRestartTests : IDisposable
         Assert.DoesNotContain(_log, l => l.Contains("example") || l.Contains("XEX"));
     }
 
-    private const string NotYet = "wayPoint reads it again when you press.";
+    private const string NotYet = "wayPoint reads it again once you say it is booked.";
 
     /// <summary>
     /// The pilot booked and says so: the ask reads the plan or says that it is not there, at every step no job of wayPoint's is at. It

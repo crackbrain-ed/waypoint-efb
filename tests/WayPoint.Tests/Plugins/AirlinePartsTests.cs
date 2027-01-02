@@ -227,7 +227,7 @@ public sealed class AirlinePartsTests
             var flow = new PlanFlow(Id, Start, [], Pick, plugins: SimBriefPlugged.Quiet) { Booking = step, BooksInWindow = window, BookPressed = used };
             return flow.Asks().Single(a => a.Id == "makePlan").Line!;
         }
-        Assert.Equal("wayPoint can't book in vAMSYS now. It opened vAMSYS in your browser. Press Create Booking there.",
+        Assert.Equal("wayPoint can't book in vAMSYS now. It opened vAMSYS in your browser. Press Create Booking there. wayPoint reads the plan once you say it is booked.",
             Said(new(BookingAt.NoRuntime) { NoPart = true }));
         Assert.Equal("wayPoint did not press Create Booking. Press it on the form, or press Try again.", Said(new(BookingAt.NotPressed) { NoPart = true }));
         // A press may have booked: nothing invites another.

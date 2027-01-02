@@ -65,9 +65,10 @@ test('the check finds each of them', () => {
 });
 
 /** Every ask of the booking and the plan, as the core sends it (PinnedAskPressesTests). */
-const asked = (JSON.parse(readFileSync(new URL('../../../../tests/fixtures/pin/ask-presses.json', import.meta.url), 'utf8')) as { asks: { airline: boolean; plannerOff: boolean; read: string; message: string | null; at: string | null; ask: Partial<PlanAsk> }[] }).asks;
-test('in every state of the booking and the plan a sentence names only buttons that are there, and not the filled one', () => {
+const asked = (JSON.parse(readFileSync(new URL('../../../../tests/fixtures/pin/plan-asks.json', import.meta.url), 'utf8')) as { airline: boolean; plannerOff: boolean; read: string; message: string | null; at: string | null; ask: Partial<PlanAsk> }[]);
+test('in every state of the booking and the plan the right button is filled, and a sentence names only buttons that are there, and not that one', () => {
   const wrong = new Set<string>();
+  let full = 0;
   for (const { airline, plannerOff, read, message, at, ask } of asked) {
     const s = load(airline ? 'vamsys-window-stopped' : 'plan-window-working'), f = s.flight!, its = f.asks!.find((a) => a.state === 'current')!;
     f.asks = [{ id: 'makePlan', state: 'current', raisedAt: its.raisedAt, kind: 'seen', ...(at && { activity: { at, since: s.now } }), ...ask } as PlanAsk];
@@ -75,10 +76,17 @@ test('in every state of the booking and the plan a sentence names only buttons t
     f.planRead = { ...f.planRead!, state: read, message } as typeof f.planRead;
     if (plannerOff) s.plugins = s.plugins!.map((p) => (p.id === withRole('planner') ? { ...p, on: false } : p));
     const m = model(s) as Built, seen = seenOf(m), said = seen.said.filter(Boolean).join(' '), filled = m.buttons.filled ?? m.step?.questions?.find((q) => q.filled)?.filled;
+    const mine = !!ask.offers && `${ask.title} ${ask.line}`.includes('?'), late = ask.title!.startsWith('Booked') && at === 'noPlanYet' && !plannerOff;
+    const want = mine ? 'Use this plan' : ask.open ?? (at === 'noticesFirst' ? 'Open vAMSYS' : airline && ask.canRetry ? 'Try again' : late ? 'Read plan again' : airline ? "I've booked it" : "I've generated it");
+    if (filled && (filled.press === 'dis.retry' ? 'Try again' : filled.label) !== want) wrong.add(`fills "${filled.label}", not "${want}": ${said}`);
+    if (filled) full++;
+    if ((said.match(/once you say|Nothing is read until/g) ?? []).length > 1) wrong.add(`tells twice what it waits for: ${said}`);
+    const own = said.includes('once you say') && !ask.line!.includes('once you say');
+    if (own && !/^I've /.test(want) || plannerOff && /wayPoint reads (the plan|it) once/.test(said)) wrong.add(`waits for a word that is not asked for: ${said}`);
     for (const fault of faults(s, { ...seen, copies: [] })) wrong.add(`${fault} | ${said}`);
     if (filled && new RegExp(`\\b[Pp]ress ${filled.label}\\b`).test(said)) wrong.add(`names its filled button: ${said} [${filled.label}]`);
   }
-  assert.ok(asked.length > 100, `${asked.length} asks`);
+  assert.ok(full > 500, `${full} filled of ${asked.length} asks`);
   assert.deepEqual([...wrong], []);
 });
 
@@ -102,6 +110,12 @@ test('a sentence that tells what a press does names the button that does it', ()
 });
 
 // ---- V1-R1: what a state lost it can still do
+
+test('an older core asks for the press of the plan that is there: it is filled too', () => {
+  const [s] = stageViews.dispatch.planOffered();
+  Object.assign(s.flight!.asks!.find((a) => a.state === 'current')!, { line: "XEXA to XEXB, made 07:50Z. If it is your booking's, press Use this plan." });
+  assert.equal((model(s) as Built).buttons.filled?.label, 'Use this plan');
+});
 
 /** What the pilot does in another program, with nothing here to press for it: by the ask, the sim's own having none in the state. A booking that is gone where wayPoint does not book has the link alone. */
 const elsewhere = (s: Snapshot): boolean => { if (s.flight!.bookingStanding?.asks) return s.flight!.bookingStanding.presses.every((p) => p === 'goOn'); const ask = s.flight!.asks!.find((a) => a.state === 'current'); return !ask || ask.id === 'loadAtOrigin' || (ask.id === 'connect' && !ask.canRetry && !ask.anyway) || (ask.id === 'submitFiling' && !s.flight!.network?.filing.canOpen); };
@@ -165,7 +179,7 @@ test('V1-R1: the tracker\'s turn has the way there and the pilot\'s own word', (
   }
 });
 
-test('V1-R1: after "I\'ve booked it" it is not offered again, another look or the booking after one stands, and the plan can be read again; where the line asks for it, it stays', () => {
+test('V1-R1: after "I\'ve booked it" it is not offered again, another look or the booking after one stands, and the plan can be read again; where nothing else can be pressed, it stays', () => {
   const BOOKED = "I've booked it", all = (s: Snapshot) => { const m = model(s) as Built; return { filled: m.buttons.filled, labels: seenOf(m).presses.map((b) => b.label), reads: seenOf(m).presses.filter((b) => b.press === 'dis.read').map((b) => b.label) }; };
   // What the core says after that press (PlanFlow.Booking.cs, SaidWords and LookWords): its state, its line, its button, and whether "Try again" is taken.
   const LOOK = 'Look at vAMSYS';
@@ -193,7 +207,7 @@ test('V1-R1: after "I\'ve booked it" it is not offered again, another look or th
     assert.ok(!filled!.disabled && labels.includes('Skip booking'), at);
     assert.deepEqual(faults(s, seenOf(model(s) as Built)), [], at);
   }
-  // Asked for once more, or the only way on: it stays.
+  // The only way on: it stays.
   const [without] = stageViews.dispatch.bookedSaid(), its = without.flight!.asks!.find((a) => a.state === 'current')!;
   Object.assign(its, { line: 'You said it is booked. wayPoint goes on once you say it again.' }); delete its.open;
   assert.equal(all(without).filled?.label, BOOKED);

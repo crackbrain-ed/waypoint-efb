@@ -117,7 +117,15 @@ public sealed class PinnedAskPressesTests
         PinnedFile.Check("ask-presses", new JsonObject
         {
             ["lines"] = new JsonArray(_lines.Select(l => (JsonNode)l).ToArray()), ["buttons"] = new JsonArray(_buttons.Select(b => (JsonNode)b).ToArray()),
-            ["asks"] = new JsonArray(_asks.Values.Select(a => JsonNode.Parse(a)).ToArray()),
         });
+    }
+
+    /// <summary>One ask a line: onceOnly.test.ts draws each.</summary>
+    [Fact]
+    public void Every_ask_of_the_booking_and_the_plan()
+    {
+        Making();
+        Booking();
+        PinnedFile.Check("plan-asks", new JsonArray(_asks.Values.Select(a => JsonNode.Parse(a)).ToArray()), width: int.MaxValue);
     }
 }
