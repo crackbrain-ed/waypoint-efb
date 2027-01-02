@@ -66,11 +66,8 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   ];
 }
 
-/**
- * "I've booked it" was pressed, and wayPoint looks for that booking: only then do these titles stand without an open press. It is not offered
- * a second time where another look, or the booking after one, is the way on: the plan can be read again there, as a look at a site wayPoint
- * can't read never does it. Where a booking is open there it stays: then only the plan is missing.
- */
+// After "I've booked it" wayPoint looks for that booking: only then do these titles stand without an open press. Another look is the way on,
+// so the word is not offered twice; where a booking is open there only the plan is missing, and it stays.
 const saidBooked = (ask: PlanAsk): boolean =>
   !!ask.mayBeBooked && !ask.openPress && /^(Check|Looking for) your booking\b/.test(ask.title) && ask.activity?.at !== 'alreadyBooked' && !!(ask.open || ask.canRetry);
 
