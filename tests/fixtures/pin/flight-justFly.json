@@ -480,6 +480,7 @@
             "rows": [],
             "foot": "Recorded flight"
           },
+          "allOver": true,
           "alerts": [
             {
               "id": "landing:1768041860000",

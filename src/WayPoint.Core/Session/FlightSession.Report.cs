@@ -245,7 +245,7 @@ public sealed partial class FlightSession
     /// <summary>
     /// After a start: the newest completed flight comes back when its report was left open, for the report only. When
     /// another flight is held, or it can't be read or ended too long ago, the reminder on Fly is what is left. So it is of every other.
-    /// It comes back too while another step of its end is left, for that one.
+    /// It comes back too while another step of its end is left, for that one. Once it is over its page alone comes back.
     /// </summary>
     private void TakeUpReport(DateTimeOffset now)
     {
@@ -256,8 +256,9 @@ public sealed partial class FlightSession
         // An aircraft that only stands in the sim is no flight yet.
         var newest = _flight is null or { Status: FlightStatus.Open, Active: false, Start: null } ? Newest() : null;
         var kept = newest is null || now - (newest.EndedAt ?? newest.LastSavedAt ?? newest.StartedAt) > ReportAskedFor ? null : all.Find(k => k is { Left: false, Away: false } && k.FlightId == newest.Id);
-        var goesOn = newest is not null && all.All(k => k == kept || k.FlightId != newest.Id || (k.Left && newest.State.Ended is { OnStand: false })) && EndLeft(newest, kept is not null, now);
-        if (newest is not { } flight || (kept is null && !goesOn))
+        var goesOn = newest is not null && all.All(k => k == kept || k.FlightId != newest.Id || (k.Left && newest.State.Ended is { OnStand: false })) && EndLeft(newest, now);
+        var page = !goesOn && newest is not null && kept is null && IsOver(newest);
+        if (newest is not { } flight || (kept is null && !goesOn && !page))
         {
             Remind(all);
             return;
@@ -270,9 +271,10 @@ public sealed partial class FlightSession
             LetGo();
         }
         _takenForReport = kept;
-        (_goesOn, _standUnseen) = (goesOn ? (flight.Id, now) : null, goesOn);
+        (_goesOn, _standUnseen) = (goesOn ? (flight.Id, now) : null, goesOn || page);
         _recorder.Begin(flight, saved, stored: true);
         _flight = flight;
+        if (page) _doneId = flight.Id;
         if (goesOn)
         {
             // Put away before: only what was closing goes on, and Fly stays as it is.
@@ -290,7 +292,7 @@ public sealed partial class FlightSession
     /// <summary>The flight taken up for its report goes when the report was answered, or seen as sent, just before the end.</summary>
     private bool LeaveAnswered()
     {
-        if (!ReportOnly || OpenReport() is not null || (EndGoesOn && EndLeft(_flight!, report: false, _goesOn!.Value.At))) return false;
+        if (!ReportOnly || OpenReport() is not null || (EndGoesOn && EndLeft(_flight!, _goesOn!.Value.At))) return false;
         _recorder.Release();
         LetGo();
         _takenForReport = null;

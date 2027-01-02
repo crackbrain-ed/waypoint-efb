@@ -372,12 +372,12 @@ public sealed partial class FlightSession
         || (_flight is { Status: FlightStatus.Open } open && (open.Start is not null || open.Active)));
 
     /// <summary>
-    /// The end of wayPoint would cut something of a flight: one is open or interrupted, or completed and not done yet, or the client is
+    /// The end of wayPoint would cut something of a flight: one is open or interrupted, or completed and not put away yet, or the client is
     /// still being disconnected for the last one. An old report on Start is none of these: it is kept over a restart.
     /// </summary>
     public bool FlightUnderWay => HoldsOpen || _flownOff is not null;
 
-    private bool HoldsOpen => !CanStart || (_flight is { } flight && OnStand(flight));
+    private bool HoldsOpen => !CanStart || (_flight is { } flight && OnStand(flight) && !IsOver(flight));
 
     private bool _endAtWork;
 
@@ -1350,6 +1350,7 @@ public sealed partial class FlightSession
         LookAtArrival(now);
         LookAtStand(now);
         KeepBriefing(now);
+        SeeOver(now);
         KeepReport();
         // A flight that has landed needs no sim to be finished.
         if (_pickingUp && (_sample is not null || _flight!.State.Stopped)
@@ -1945,8 +1946,9 @@ public sealed partial class FlightSession
         var emergency = EmergencyOf(flight, now);
         var quiet = emergency is not null || flight is { Status: FlightStatus.Open, Active: true } && RaisesNothing(now);
         var view = new FlightView(flight.Id, flight.Status, flight.StartedAt, flight.EndedAt, entries, interruption,
-            Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
+            Judged(figures.View(flight), flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId && !IsOver(flight))
         {
+            AllOver = IsOver(flight),
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s) : [],
             BookingStanding = StandingNow(flight, now), PlanGone = PlanGoneNow(flight), CanCancel = CanCancel(StateAt(now)), AtGate = AtGateNow(StateAt(now)),

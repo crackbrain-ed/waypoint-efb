@@ -1774,6 +1774,7 @@
       "gsx",
       "any2gsx"
     ],
+    "allOver": true,
     "alerts": [
       {
         "id": "landing:1768041860000",

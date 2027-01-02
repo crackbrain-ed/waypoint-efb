@@ -1311,6 +1311,8 @@ export interface Snapshot {
     endQuestion?: EndQuestion;
     /** When wayPoint started again in the middle of this flight's end, which goes on. */
     startedAgainAt?: string;
+    /** Nothing of it is open any more: wayPoint put it away, and its page stays until the pilot flies on or the next flight begins. */
+    allOver?: boolean;
     /** The flight is over, and its report is still open. */
     endOpen?: boolean;
     /** What is to be told now, the first first. */

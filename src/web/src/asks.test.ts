@@ -4,6 +4,7 @@ import { askQueue } from './asks.ts';
 import { atEachEnd } from './testing/ends.ts';
 import { flightOpen, overOnStand } from './flightEnd.ts';
 import { load } from './testing/snapshots.ts';
+import type { Snapshot } from './state.ts';
 
 const ids = (items: { id: string }[]) => items.map((i) => i.id);
 
@@ -62,12 +63,15 @@ test('the asks of the stand come once the flight is over, and go with Done', () 
   }
 });
 
-test('a flight is open until its "Done", one that only stands in the sim is not, and what still runs at its end is', () => {
+test('a flight is open until it is put away, one that only stands in the sim is not, and what still runs at its end is', () => {
   const s = load('vatsim-disconnect'), at = { goesOn: true, interrupted: true, parkedElsewhere: true, reportOpen: true, ended: true, putAway: false, incomplete: false };
   assert.deepEqual(atEachEnd(s, flightOpen), at);
   assert.deepEqual(atEachEnd({ ...s, flight: { ...s.flight!, start: null, active: false } }, flightOpen), { ...at, goesOn: false, parkedElsewhere: false });
   assert.deepEqual(Object.values(atEachEnd({ ...s, finishing: true }, flightOpen)), Object.values(at).map(() => true));
   assert.equal(flightOpen({ ...s, flight: null }), false);
+  // Put away by wayPoint: its page stands, and nothing waits for its end any more.
+  const over = { ...s, flight: { ...s.flight!, status: 'completed', closed: false, allOver: true } } as Snapshot;
+  assert.deepEqual([flightOpen(over), flightOpen({ ...over, finishing: true }), overOnStand(over)], [false, true, true]);
 });
 
 test('a countdown beats an ask that was brought forward', () => {

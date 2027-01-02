@@ -20,10 +20,10 @@ export const parkedAtEnd = isOneOf('parkedElsewhere', 'reportOpen', 'ended', 'pu
 /** It is over and Done was not pressed: what is asked at the stand can be answered. */
 export const overOnStand = isOneOf('reportOpen', 'ended');
 
-/** Done was pressed, and something of the end still goes on. */
+/** The flight was put away, and something of the end still goes on. */
 export const finishing = (s: Snapshot): boolean => !!s.finishing;
 /** A restart of wayPoint would cut something of a flight: what waits for its end waits on. The core asks the same (Snapshot.FlightOpen). */
-export const flightOpen = (s: Snapshot): boolean => finishing(s) || overOnStand(s) || endOf(s) === 'interrupted' || (stillOpen(s) && !!(s.flight!.start || s.flight!.active));
+export const flightOpen = (s: Snapshot): boolean => finishing(s) || (overOnStand(s) && !s.flight!.allOver) || endOf(s) === 'interrupted' || (stillOpen(s) && !!(s.flight!.start || s.flight!.active));
 /** As the pages are that show no flight: one that was put away is none to them. */
 export const withoutPutAway = (s: Snapshot): Snapshot => (endOf(s) === 'putAway' ? { ...s, flight: null } : s);
 

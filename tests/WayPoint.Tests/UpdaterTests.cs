@@ -345,12 +345,14 @@ public sealed class UpdaterTests
         Assert.Equal("wayPoint 1.0.6 build 3 is out", Assert.Single(ToastRules.Wanted(Empty() with { Update = new(UpdateState.Newer, "1.0.6", 3, NewBuild: true, Prompt: true) })).Title);
         Assert.Empty(ToastRules.Wanted(Empty() with { Update = Out with { Prompt = false } }));
         Assert.Empty(ToastRules.Wanted(Empty() with { Update = new(UpdateState.Latest) }));
-        // A flight is open until its "Done", and then until its end has run.
+        // A flight is open until it is put away, and then until its end has run.
         var flown = Read("on-stand.json");
         Assert.False(flown.Flight!.Closed);
         Snapshot At(bool closed, bool finishing) => flown with { Update = Out, Finishing = finishing, Flight = flown.Flight with { Closed = closed } };
         Assert.Equal([true, true, false], new[] { At(false, false), At(true, true), At(true, false) }.Select(s => s.FlightOpen));
         Assert.Equal([false, false, true], new[] { At(false, false), At(true, true), At(true, false) }.Select(s => ToastRules.Wanted(s).Any(t => t.Kind == ToastKind.Update)));
+
+        Assert.Equal([false, true], new[] { false, true }.Select(f => (At(false, f) with { Flight = flown.Flight with { AllOver = true } }).FlightOpen));
 
         var rules = new ToastRules();
         Assert.Empty(rules.Look(Empty(), new(), false));

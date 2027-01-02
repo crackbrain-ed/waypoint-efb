@@ -1510,6 +1510,7 @@
       "foot": "Recorded flight"
     },
     "flow": [],
+    "allOver": true,
     "alerts": [
       {
         "id": "landing:1768041860000",
