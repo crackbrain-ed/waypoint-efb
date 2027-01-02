@@ -22,7 +22,9 @@ public sealed partial class SessionWorker
         _airframesKept = plans.Airframes?.Load(PilotsPlannerName) ?? [];
         plans.Airframes?.Seen(_airframesKept);
         _session.AirframesSeen(_airframesKept);
-        _session.AirlineAirportSeen(plans.AirlineAirport?.Load(SiteOf(PilotsAirline)));
+        var saved = plans.AirlineAirport?.Load(SiteOf(PilotsAirline));
+        _session.AirlineAirportSeen(saved?.Airport);
+        _session.MovedBefore(saved?.Moved);
         // The view is read on the channel, so an older one never follows a newer one.
         sessions.Changed = () => _work.Writer.TryWrite((s, _) =>
         {
@@ -31,6 +33,7 @@ public sealed partial class SessionWorker
             if (airline == "signedIn") plans.Events?.SignedIn();
             // One that reads saw it itself, and waits for the pilot there.
             if (airline == "signedOut" && plans.Lists is { Busy: false }) Visit();
+            if (airline == "signedOut") DropKept();
             s.SessionsSeen(view);
         });
         if (plans.Airframes is { } airframes) airframes.Changed = () => _work.Writer.TryWrite((s, _) =>
@@ -159,6 +162,7 @@ public sealed partial class SessionWorker
         {
             _session.AirlineAirportSeen(null);
             plans.AirlineAirport?.Save(null, null);
+            DropKept();
         }
         // Switched off: a reading under way is not the pilot's wish any more.
         if (!ReadsAirline && ((plans.Lists?.Busy == true && !_session.Looks) || plans.Events?.Busy == true || _eventsDue)) StopReading();

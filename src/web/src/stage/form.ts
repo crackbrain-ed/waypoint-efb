@@ -141,6 +141,8 @@ export const flightsTo = (f: Pick<FormFly, 'lists'>, code: string): FlightRow[] 
 /** The airline's flights that are shown: all, or those with the airport of an event. */
 const rowsOf = (f: Pick<FormFly, 'lists' | 'eventAirport' | 'leaves'>): FlightRow[] => ordered(f.lists.view?.flights ?? []).filter((r) => !f.eventAirport || r.to === f.eventAirport || (r.from ?? f.leaves) === f.eventAirport);
 const listRead = (f: FormFly): boolean => !!f.lists.view && (f.at === 'ready' || f.lists.view.flights.length > 0);
+/** Only a list read since the start can say that a flight is not there. */
+const tellsNone = (f: FormFly): boolean => listRead(f) && !f.lists.view!.kept;
 
 const minutesOf = (text: string | null | undefined): number | null => { const m = /^(\d{1,2}):(\d\d)$/.exec(text?.trim() ?? ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 const list = (...parts: (string | null | undefined | false)[]) => parts.filter(Boolean).join(', ') || undefined;
@@ -197,13 +199,13 @@ function flightBox({ s, fly: f, asked, place, far }: FormTold, shown: boolean): 
     ...(ways.length > 0 && { first: { label: 'First', ways } }), id: 'flight', label: 'Flight', press: 'fly.lists.aircraft', wire: 'pre.flight', notes: 'pre.flight.dist', placeholder: 'Choose', options, search: 'Airport or callsign',
     value: f.row ? { id: flightKey(f.row), text: f.row.callsign ?? f.row.to } : undefined,
     ...(listRead(f) && { explain: `The flights ${airlineOf(f)} lists${f.leaves ? ` from ${f.leaves}` : ''}.${view?.cut ? ' The list is longer than wayPoint keeps.' : ''}` }),
-    empty: listRead(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading },
+    empty: tellsNone(f) ? noFlightWith(f) ?? `${airlineOf(f)} lists no flight from here.` : said, again, reading: { at: view?.readAt ?? null, runs: reading },
     // That it reads is said under the boxes, with the way to its window.
     ...(!listRead(f) && !reading && may && !shown && { failed: { text: said, again: CHECK_AGAIN, press: 'fly.lists.read' } }),
   };
 }
 /** That none of the flights has the airport of an event; null while one has, or no airport was pressed. */
-const noFlightWith = (f: FormFly): string | null => (!f.eventAirport || !listRead(f) || rowsOf(f).length ? null
+const noFlightWith = (f: FormFly): string | null => (!f.eventAirport || !tellsNone(f) || rowsOf(f).length ? null
   : f.leaves && f.leaves !== f.eventAirport ? `${airlineOf(f)} has no flight between ${f.leaves} and ${f.eventAirport}.` : `${airlineOf(f)} has no flight to or from ${f.eventAirport}.`);
 /** Which flights are listed, once an airport was pressed on the page of the events, and the ways on. */
 function withLine(s: Snapshot, f: FormFly): FormLine[] {
@@ -471,7 +473,7 @@ export function formOf(told: FormTold): Form {
   const { s, fly: f, lost, asked, unknown, name } = told, off = wayOff(s, f.kind), net = f.online && netOff(s, f.kind), turn = switchOf(f), bad = turn?.tone === 'failed' || turn?.tone === 'caution';
   const needs = off ? { text: say(f.airline ? 'This flight needs {airline}, which is off.' : 'This flight needs {planner}, which is off.'), plugin: withRole(f.airline ? 'airline' : 'planner') }
     : net ? { text: say('This flight needs {network}, which is off.'), plugin: withRole('network') } : null;
-  const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), noneTo = !!asked && f.airline && !f.row && listRead(f) && flightsTo(f, asked).length === 0;
+  const other = needs ? [] : (live.needs(s)?.[f.scenario] ?? []), noneTo = !!asked && f.airline && !f.row && tellsNone(f) && flightsTo(f, asked).length === 0;
   // The list was read and is empty: there is nothing to pick, wherever to.
   const empty = f.airline && f.listed && !f.row && listRead(f) && f.lists.view!.flights.length === 0;
   // Where the pilot picks the flight alone nothing of it is chosen here, also while another case is in front: Dispatch is there.

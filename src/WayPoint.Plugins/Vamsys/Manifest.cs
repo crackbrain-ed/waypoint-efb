@@ -29,8 +29,8 @@ public sealed partial class VamsysPlugin : IPlugin
             "Fly for several airlines? Paste any one. Once you are signed in, wayPoint lists them in Settings, Accounts, and on Fly.",
         ], "Can't find it? The airline list shows only after sign-in. Your airline's Discord or website links its vAMSYS page.")
             { Link = "https://vamsys.io/select", Words = "vamsys.io/select" },
-        // The airport its page had the pilot at.
-        SetupFiles = ["vamsys-airport.json"],
+        // The airport its page had the pilot at, and the flights it listed.
+        SetupFiles = ["vamsys-airport.json", "vamsys-lists.json"],
         Routes =
         [
             new("site", RouteMethod.Post, "/api/setup/airline"),

@@ -97,7 +97,7 @@ public sealed partial class SessionWorker
             || !string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase)) return;
         AirlineAirport airport = new(icao, now);
         session.AirlineAirportSeen(airport);
-        plans.AirlineAirport?.Save(airline, airport);
+        plans.AirlineAirport?.Save(airline, airport, session.LastMoved);
     }
 
     /// <summary>"Try again": the old window goes, and the new job looks for a booking before it does anything. With an open press it only looks.</summary>

@@ -181,8 +181,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 _work.Writer.TryWrite((s, now) => s.SwitchedOff(off, now));
             };
             WireSessions();
-            WireLists();
+            // A jumpseat that is not settled says first that nobody knows where the pilot is.
             WireJumpseat();
+            WireLists();
         }
         FirstHand();
         _hub.Publish(session.Snapshot(source.Clock.GetUtcNow()));
