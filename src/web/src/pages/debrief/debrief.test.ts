@@ -218,6 +218,7 @@ test('risk 6: a recent flight on the page before a flight opens the same page, a
   end();
 });
 
+const { HELD } = await source('/src/stage/debrief/held.ts') as typeof import('../../stage/debrief/held.ts');
 /** What only the flight just ended has. */
 const OWN = ['deb.flyOn'];
 test('the flight that has just ended is the own one also after a restart: the question stands there with its presses', async () => {
@@ -232,13 +233,13 @@ test('the flight that has just ended is the own one also after a restart: the qu
   await tick();
   assert.equal(sent.length, 1);
   await sent[0].answer(view.told);
-  assert.match(say(page), /^Sending the report in Pegasus\./);
-  assert.equal(press(page, 'deb.reportSend').length, 0);
-  // It did not go out: the core says so, and the question is back with its presses.
-  const back = structuredClone(view.told);
-  back.flight!.asks!.find((a) => a.id === 'completePegasus')!.line = 'The report was not sent.';
-  page.update(back);
-  assert.equal(press(page, 'deb.reportSend').length, 1);
+  const all = () => ['deb.reportSend', 'fly.openTracker', 'dis.done', 'deb.done', 'deb.leave'].map((id) => press(page, id).length), after = (s: Snapshot) => { s.flight!.report!.afterRestart = true; page.update(s); return all(); };
+  // From here on the page follows the core alone: it waits, counts, has pressed, and ended without the report.
+  assert.deepEqual(after(debriefViews.held().told), [0, 1, 1, 1, 0]);
+  assert.deepEqual(after(debriefViews.counting().told), [0, 0, 0, 0, 1]);
+  assert.deepEqual(after(debriefViews.pressed().told), [0, 0, 0, 0, 0]);
+  await act(async () => { await new Promise((ok) => setTimeout(ok, HELD + 100)); });
+  assert.deepEqual(after(debriefViews['your turn']().told), [0, 1, 1, 1, 0]);
   end();
 });
 
@@ -273,7 +274,6 @@ test('risk 5: two countdowns at once stand with a press each, and each sends its
   }
 });
 
-const { HELD } = await source('/src/stage/debrief/held.ts') as typeof import('../../stage/debrief/held.ts');
 /** What stands in the rows, in their order: the press, or "-" where only its place is kept. */
 const places = (page: Page) => page.all('.wl-app-shell__ask').map((row) => [...row.querySelectorAll('.wl-button')].map((b) => (b.tagName === 'BUTTON' ? b.getAttribute('data-press') : '-')).join(' '));
 test('a countdown that ends leaves the place of its press empty for a moment, so that a late press meets nothing', async () => {
@@ -299,6 +299,27 @@ test('a countdown that ends leaves the place of its press empty for a moment, so
     assert.equal(press(page, 'dis.stop').length, after === 'disconnecting' ? 1 : 0, from);
     page.update(debriefViews.done().told);
     if (over) assert.deepEqual(places(page), ['-', '-'], from);
+    end();
+  }
+});
+/** The rows of the page with their presses, by what each says. */
+const stood = (page: Page) => page.all('.wl-app-shell__said > *').map((row) => [row.textContent!.replace(/\d+ s\./, '# s.'), ...[...row.querySelectorAll('[data-press]')].map((b) => b.getAttribute('data-press'))]);
+test('nothing of a report that waits moves when the countdown of the disconnect beside it begins and ends', async () => {
+  for (const view of ['held', 'your turn'] as const) for (const afterRestart of [false, true]) {
+    const before = debriefViews[view](), told = before.told;
+    told.flight!.report!.afterRestart = afterRestart;
+    const during = structuredClone(told), both = debriefViews.both().told;
+    during.flight!.asks!.push(both.flight!.asks!.find((a) => a.id === 'disconnect')!);
+    const { page, end } = await openDebrief(before), at = `${view}, ${afterRestart}`, was = stood(page);
+    assert.ok(was.flat().includes('fly.openTracker'), at);
+    const same = (now: ReturnType<typeof stood>) => assert.deepEqual(now.slice(0, was.length), was, at);
+    page.update(during);
+    same(stood(page));
+    assert.deepEqual([stood(page).length, stood(page).at(-1)!.at(-1)], [was.length + 1, 'dis.stop'], at);
+    page.update(told);
+    same(stood(page));
+    await act(async () => { await new Promise((ok) => setTimeout(ok, HELD + 100)); });
+    assert.deepEqual(stood(page), was, at);
     end();
   }
 });

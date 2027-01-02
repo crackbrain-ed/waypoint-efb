@@ -122,6 +122,13 @@ export const debriefViews = {
   counting: () => ({ told: ended('pegasus-submit-countdown'), debrief: whole(), own: true }),
   pressed: () => ({ told: ended('pegasus-complete-pressed'), debrief: whole(), own: true }),
   'your turn': () => ({ told: ended('pegasus-send'), debrief: whole(), own: true }),
+  /** Told to send after a restart, and nobody can see a countdown: wayPoint's window is minimised. */
+  held: () => ({ told: ended('pegasus-complete-countdown', (s) => {
+    const waitsFor = 'wayPoint needs you: open wayPoint, or press Complete Flight in Pegasus yourself.';
+    s.pegasus = undefined;
+    Object.assign(ask(s, 'completePegasus'), { line: waitsFor, activity: { at: 'held', since: s.now } });
+    s.flight!.report = { canSend: true, mayBeSent: false, afterRestart: true, sends: 'waits', waitsFor };
+  }), debrief: whole(), own: true }),
   stopped: () => ({ told: ended('pegasus-cant-tell'), debrief: whole(), own: true }),
   disconnecting: () => ({ told: ended('pegasus-send', disconnecting), debrief: whole(), own: true }),
   'by hand': () => ({ told: ended('pegasus-send', byHand), debrief: whole(), own: true }),

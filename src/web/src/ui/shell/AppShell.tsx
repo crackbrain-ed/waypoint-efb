@@ -1,4 +1,4 @@
-import { Children, createContext, useContext, type ReactNode } from 'react';
+import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react';
 import { usePhone, useShort } from '../lib/phone.ts';
 import type { Moment } from '../line/move.ts';
 import { SkyGround } from './SkyGround.tsx';
@@ -63,6 +63,9 @@ export type AppShellProps = {
   sky?: ReactNode;
 } & ({ stage: Stage; children?: undefined; fixed?: undefined } | { stage?: undefined; children: ReactNode; /** The page itself does not scroll: a part inside it does. */ fixed?: boolean });
 
+/** Three buttons leave the words beside them no room in a narrow window: there they stand under them. */
+const many = (presses: ReactNode[]) => Children.toArray(presses).filter((p) => !(isValidElement<{ kind?: string }>(p) && p.props.kind === 'link')).length > 2;
+
 function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions, boxes, set, line, moment, flying, network, before, long, foot, notes = [], between, tight, free, pictures, below } }: { title: ReactNode; stage: Stage }) {
   const footed = Boolean(foot || between || pictures), phone = usePhone(), short = useShort();
   // A phone has no height for it beside small steps, nor beside more than one press.
@@ -77,7 +80,7 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
             <div className="wl-app-shell__said">
               {sentence}
               {asks.map((a) => (
-                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} key={a.key}>
+                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.key} data-one={a.presses?.length === 1 || undefined} data-many={many(a.presses ?? []) || undefined} key={a.key}>
                   {a.sentence}
                   {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
                 </div>

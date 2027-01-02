@@ -66,9 +66,16 @@ public sealed partial class FlightSession
         var handling = Handled();
         var maybe = _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly)
             || (value?.Is == ReportIs.MayBeSent && handling?.Sends != true);
-        return new(MaySendReport(now), maybe, EndedBefore,
-            _rowsUnread || Plan is not { } plan ? null : handling?.ReportHeld(Facts(plan, now, false, null, null, null), maybe));
+        var facts = Plan is { } plan ? Facts(plan, now, false, null, null, null) : null;
+        var (stands, waitsFor) = ReportGoes(now);
+        return new(MaySendReport(now), maybe, EndedBefore, _rowsUnread || facts is null ? null : handling?.ReportHeld(facts, maybe), stands, waitsFor);
     }
+
+    private (string? Stands, string? For) ReportGoes(DateTimeOffset now) =>
+        Handled() is { } handling && Plan is { } plan ? handling.ReportGoes(Facts(plan, now, false, null, null, null)) : (null, null);
+
+    /// <summary>It may be going out at this moment: nobody can say then that there is none.</summary>
+    private bool ReportGoesNow(string id, DateTimeOffset now) => HoldsFlight(id) && OpenReport() is not null && ReportGoes(now).Stands == "works";
 
     private bool MaySendReport(DateTimeOffset now) =>
         Handled() is { } handling && Plan is { } plan && handling.MaySend(Facts(plan, now, false, null, null, null));

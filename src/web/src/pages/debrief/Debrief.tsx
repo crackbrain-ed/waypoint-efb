@@ -7,7 +7,7 @@ import type { StageSentence } from '../../stage/sentence.ts';
 import { approachWords } from '../../approachWords.ts';
 import { endOf } from '../../flightEnd.ts';
 import { CHECK_AGAIN } from '../../phrases.ts';
-import { reportStands, stepsLeft } from '../../stage/debrief/report.ts';
+import { stepsLeft } from '../../stage/debrief/report.ts';
 import { belowOf, headings, muted, readAt } from '../../stage/debrief/below.ts';
 import { debriefTop, noteOfAll, type DebriefTop } from '../../stage/debrief/debrief.ts';
 import { counting, freeAt, slotsOf, type Slot } from '../../stage/debrief/held.ts';
@@ -67,12 +67,12 @@ export const wholly = (p: ValueProps): ValueProps => (p.under ? { ...p, under: {
 
 export interface DebriefProps extends PageProps { from: OpenDebrief; flight: string; own: boolean }
 export function Debrief({ from, flight, own, ...page }: DebriefProps) {
-  const { told, lost } = page, { debrief, error, again } = useRecorded(flight, from.load, own ? `${endOf(told)}` : ''), [sentAt, setSentAt] = useState<string | null>(null), sent = sentAt !== null && sentAt === reportStands(told);
+  const { told, lost } = page, { debrief, error, again } = useRecorded(flight, from.load, own ? `${endOf(told)}` : '');
   // The names in its sentences come with the catalogue, after the first picture.
-  const names = useTools(), top = useMemo(() => debriefTop(told, debrief, own, { lost, sent, unread: error, maps }, debrief ? offlineAt(debrief.aways ?? [], seenTimes(debrief)) : []), [told, debrief, own, lost, sent, error, names]);
+  const names = useTools(), top = useMemo(() => debriefTop(told, debrief, own, { lost, unread: error, maps }, debrief ? offlineAt(debrief.aways ?? [], seenTimes(debrief)) : []), [told, debrief, own, lost, error, names]);
   // From a list there is nothing to show before it is read.
   if (!top) return <Unread {...page} error={error} from={from} again={again} />;
-  return <Drawn {...page} from={from} flight={flight} own={own} debrief={debrief} top={top} again={again} onSent={() => setSentAt(reportStands(told))} />;
+  return <Drawn {...page} from={from} flight={flight} own={own} debrief={debrief} top={top} again={again} />;
 }
 
 /** Without the core the line over the head says why it can't be read. */
@@ -99,8 +99,8 @@ function useSlots(rows: DebriefTop['rows']): Slot[] | null {
   return slots;
 }
 
-function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debrief, top, again, onSent }: PageProps & Omit<DebriefProps, keyof PageProps> & {
-  debrief: Recorded | null; top: DebriefTop; again: () => void; onSent: () => void;
+function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debrief, top, again }: PageProps & Omit<DebriefProps, keyof PageProps> & {
+  debrief: Recorded | null; top: DebriefTop; again: () => void;
 }) {
   const slots = useSlots(top.rows), { values, picture, ways, buttons } = top, { sentence, questions, note } = slots ? { questions: top.rows, sentence: top.ending && top.sentence, note: top.ending } : top, now = nowOf(top.told), show = useContext(ToastContext), refused = useRefused(actions), running = useSyncExternalStore(actions.subscribe, actions.running);
   const send = actions.press as (id: SentId, args: unknown) => ReturnType<Actions['press']>, busy = (id: string) => running.some((r) => r.id === id);
@@ -115,7 +115,6 @@ function Drawn({ told, lost, place, actions, still, nav, from, flight, own, debr
       if (went.end !== 'done') return;
       if (id === 'deb.done') from.close();
       if (id === 'deb.flyOn') from.flyOn();
-      if (id === 'deb.reportSend') onSent();
     } finally { at.current = false; }
   };
   const button = (b: StageButton, kind: 'filled' | 'quiet' | 'link') => <Button kind={kind} icon={b.icon ?? undefined} press={b.press} disabled={b.disabled} busy={busy(b.press)} onPress={() => void press(b)} key={`${kind} ${b.press}`}>{b.label}</Button>;

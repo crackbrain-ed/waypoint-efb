@@ -850,6 +850,48 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
         Assert.Equal(submitted ? 2 : 1, _presses);
     }
 
+    /// <summary>Told as a fact after "Send it": it is at work, or waits for what it says. There is no "no report" while it may be going out.</summary>
+    [Theory]
+    [InlineData("stopped")]
+    [InlineData("submitted, not proven")]
+    public void After_Send_it_the_report_says_if_it_is_being_sent(string ends)
+    {
+        var id = Fly();
+        Restart();
+        SimAgain();
+        Log(TrackerSign.Completed);
+        Assert.Null(Turns(End()));
+        ReportView Report() => Snap().Flight!.Report!;
+        void AtWork()
+        {
+            Assert.Equal(("works", null), (Report().Sends, Report().WaitsFor));
+            Assert.Equal(CommandResult.ReportGoes, _session.Done(id, At(_now), without: true));
+            Assert.Equal(CommandResult.ReportGoes, _session.SkipAsk(id, AskId.TrackerComplete, At(_now)));
+        }
+        Assert.Null(Report().Sends);
+        Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
+        Assert.Equal(("waits", "Waiting for Pegasus."), (Report().Sends, Report().WaitsFor));
+        // wayPoint's window is minimised: nobody could stop a countdown.
+        Second();
+        Assert.Null(_session.TrackerTurn(At(_now), TimeSpan.FromSeconds(_now), false, true, End().Told(), _session.TrackerLogNow()));
+        Assert.Equal(("waits", "wayPoint needs you: open wayPoint, or press Complete Flight in Pegasus yourself."), (Report().Sends, Report().WaitsFor));
+        Assert.Null(Turns(End(), 2));
+        AtWork();
+        if (ends == "stopped") Assert.Equal(CommandResult.Ok, _session.LeaveTracker(id, Snap().Tracker!.Round));
+        else
+        {
+            Assert.Equal(TrackerStep.Complete, Turns(End()));
+            AtWork();
+            Assert.Null(Turns(Looks.Summary, 2));
+            AtWork();
+            Assert.Equal(TrackerStep.Submit, Turns(Looks.Summary));
+            AtWork();
+            Assert.Null(Turns(Looks.Empty, 60));
+        }
+        Assert.Equal((null, false, ends != "stopped"), (Report().Sends, Report().CanSend, Report().MayBeSent));
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+    }
+
     [Fact]
     public void In_the_same_run_Send_it_leaves_what_is_under_way_and_ends_with_Leave_it_to_me()
     {
@@ -857,7 +899,7 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
         Log(TrackerSign.Completed);
         Assert.Null(Turns(End(), 2));
         var round = Snap().Tracker!.Round;
-        Assert.Equal(new ReportView(true, false, false), Snap().Flight!.Report);
+        Assert.Equal(new ReportView(true, false, false, Sends: "works"), Snap().Flight!.Report);
         Assert.Equal(CommandResult.NoFlight, _session.SendReport("other", At(_now)));
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
         Assert.Equal((round, 0), (Snap().Tracker!.Round, _presses));

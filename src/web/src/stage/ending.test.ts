@@ -15,7 +15,7 @@ import { inOrder } from './stepNote.ts';
 const HOLDS = 'Until you answer, nothing is sent, closed or disconnected.';
 const drawn = (s: Snapshot, lost = false): StageDrawing => { const m = stageModel(s, { lost, acts: maps }); assert.ok(m.built); return m; };
 const over = (more: Partial<EndQuestion> = {}, change: (s: Snapshot) => void = () => {}): Snapshot => { const s = debriefViews['your turn']().told; ending(more)(s); change(s); return s; };
-const top = (s: Snapshot, more: Partial<Asked> = {}): DebriefTop => debriefTop(s, whole(), true, { lost: false, sent: false, unread: null, maps, ...more })!;
+const top = (s: Snapshot, more: Partial<Asked> = {}): DebriefTop => debriefTop(s, whole(), true, { lost: false, unread: null, maps, ...more })!;
 const names = (all: readonly ({ label: string } | null | undefined)[]) => all.flatMap((b) => (b ? [b.label] : []));
 
 test('each reason is one sentence of its own before the question, the drawn one where it landed elsewhere', () => {
@@ -59,10 +59,10 @@ test('risk 1: the question stands in full beside each other sentence of the page
   }
   const ended: Record<string, [(s: Snapshot) => void, Partial<Asked>]> = {
     'not saved': [(s) => { s.recorder = { ...s.recorder, state: 'failed' }; }, {}], unread: [() => {}, { unread: 'No answer.' }], 'after a restart': [(s) => { s.flight!.report!.afterRestart = true; }, {}],
-    'the pilot sent it': [(s) => { s.flight!.report!.canSend = true; }, { sent: true }],
+    'the pilot sent it': [(s) => { Object.assign(s.flight!.report!, { canSend: true, sends: 'works' }); }, {}],
   };
   for (const [name, [change, more]] of Object.entries(ended)) {
-    const s = over({}, change), t = debriefTop(s, more.unread ? null : whole(), true, { lost: false, sent: false, unread: null, maps, ...more })!;
+    const s = over({}, change), t = debriefTop(s, more.unread ? null : whole(), true, { lost: false, unread: null, maps, ...more })!;
     assert.deepEqual([t.sentence!.text, t.sentence!.second], ['Pegasus started tracking after off blocks. Send the report?', HOLDS], name);
     assert.ok(!(t.questions ?? []).some((q) => q.presses.some((b) => /report|sent/i.test(b.label))), name);
   }
@@ -72,7 +72,7 @@ test('risk 1: the question stands in full beside each other sentence of the page
 test('after "Send it" it waits for the report, and one that may be out is looked at first', () => {
   const waits = { sendItAt: '2026-01-10T10:50:00Z', canDisconnect: false }, t = top(over(waits));
   assert.deepEqual([t.sentence!.text, t.sentence!.second, t.sentence!.tag], ['Waiting for your Submit in Pegasus.', undefined, 'Your turn']);
-  assert.deepEqual([names([t.ending!.filled]), names(t.ending!.ways), t.ending!.answers], [['Open Pegasus'], ["It's sent", 'No report'], []]);
+  assert.deepEqual([names([t.ending!.filled]), names(t.ending!.ways), t.ending!.answers, names(Object.values(t.buttons))], [['Open Pegasus'], ["It's sent", 'No report'], [], []]);
   const maybe = (s: Snapshot) => { s.flight!.report!.mayBeSent = true; }, look = 'Your report may already be sent. Look in Pegasus before you press anything.';
   assert.equal(top(over(waits, maybe)).sentence!.text, look);
   assert.equal(top(over({}, maybe)).sentence!.second, `${look} ${HOLDS}`);
@@ -111,14 +111,14 @@ test('the warning leads the debrief, and what else asks, went wrong or counts st
   assert.deepEqual(at(warned(debriefViews['your turn'])), [['rest', [['Open Pegasus', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]]]);
   assert.deepEqual(at(warned(debriefViews.counting)).map(([key]) => key), ['report']);
   assert.deepEqual(at(warned(debriefViews['your turn'], (s) => { s.flight!.report!.afterRestart = true; })), [['question', [['Open Pegasus', 'quiet'], ["It's sent", 'link'], ['Finish without it', 'link']]]]);
-  assert.equal(debriefTop(parked(debriefViews.done().told), whole(), true, { lost: true, sent: false, unread: null, maps })!.ending, null, 'without the core nothing can be stopped');
+  assert.equal(debriefTop(parked(debriefViews.done().told), whole(), true, { lost: true, unread: null, maps })!.ending, null, 'without the core nothing can be stopped');
 });
 
 test('once it is done one sentence says so, over what was found and under what still asks', () => {
   const done = 'wayPoint disconnected vPilot at 11:17Z.', found = top(debriefViews.done().told).sentence!.text;
   const t = top(parked(debriefViews.done().told, true)), asks = top(parked(debriefViews['your turn']().told, true));
   assert.deepEqual([t.sentence!.text, t.sentence!.second, names(Object.values(t.buttons))], [done, found, ['Fly on from here']]);
-  assert.ok(asks.sentence!.second!.endsWith(done), asks.sentence!.second);
+  assert.deepEqual(asks.questions!.map((q) => q.sentence.text).slice(1), [done], 'in a row of its own, under the presses of the report');
   assert.equal(drawn(parked(elsewhere(), true)).sentence!.second, 'Until you answer, nothing is sent or closed. wayPoint disconnected vPilot at 11:19Z.');
 });
 

@@ -40,7 +40,7 @@ const nameOf = (code?: string | null) => airportLine(airportNames.get(code));
 function dataOf(view: DebriefView | UnreadView) {
   // The page has the plan as it was flown.
   const { debrief: d, own } = view, told = flown(view.told);
-  const top = debriefTop(told, d, own, { lost: false, sent: false, unread: 'unread' in view ? view.unread : null, maps }, d ? offlineAt(d.aways ?? [], seenTimes(d)) : [])!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
+  const top = debriefTop(told, d, own, { lost: false, unread: 'unread' in view ? view.unread : null, maps }, d ? offlineAt(d.aways ?? [], seenTimes(d)) : [])!, { callsign, from, to, free, meta, clock } = headOf({ ...top.told, now: told.now });
   const props = top.values.map((v) => ({ lead: v.lead, p: { ...wholly(valueProps(v, top.told.now, false)), more: v.more.rows.length ? { press: 'more.value', open: false } : undefined } }));
   const { sentence, net: { state, text, short, stale }, picture } = top, ends = endsOf(top.told, null, null), { heights, ...light } = lightOf(top.told, 'onStand', top.line, ends);
   const buttons = own ? (['filled', 'quiet', 'link'] as const).flatMap((kind) => { const b = top.buttons[kind]; return b ? [{ kind, icon: b.icon ?? undefined, label: b.label, press: b.press, disabled: b.disabled }] : []; }) : [{ kind: 'quiet', icon: 'chevron-left', label: BACK, press: 'deb.back', disabled: false }];
