@@ -9,6 +9,11 @@ namespace WayPoint.Core.Booking;
 public sealed record BookingValues(string From, string To, string Registration, string? Callsign, DateTimeOffset Departure, string Network,
     Lists.RowKey? Row = null)
 {
+    /// <summary>No time was chosen: the form keeps its own. <see cref="Departure"/> is empty until the press, and then the time the form has.</summary>
+    public bool Soon { get; init; }
+    /// <summary>What the flight asked for, without the time read from the form.</summary>
+    public BookingValues Asked => Soon ? this with { Departure = default } : this;
+
     /// <summary>The pilot picks the flight on the airline's own page: nothing is known of it before.</summary>
     public static BookingValues None { get; } = new("", "", "", null, default, "");
 }
@@ -45,6 +50,36 @@ public static partial class FormTime
         return found;
     }
 
+    private static readonly TimeSpan LateBy = TimeSpan.FromHours(1), Overnight = TimeSpan.FromHours(12), Ahead = TimeSpan.FromHours(24);
+
+    /// <summary>The instant of the time the form itself shows. One without a day is the next such time, from an hour ago on.</summary>
+    /// <param name="unclear">It is a time, but its day is not known or is not one to leave on now.</param>
+    /// <returns>Null: unclear, or nothing that reads as a time.</returns>
+    public static DateTimeOffset? Own(string shown, string kind, TimeSpan offset, DateTimeOffset now, out bool unclear)
+    {
+        unclear = false;
+        var local = now.ToOffset(offset).DateTime;
+        if (kind is "time" or "text" && DateTime.TryParseExact(shown, Clocks, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at))
+        {
+            at = local.Date.AddDays(-1) + at.TimeOfDay;
+            while (at < local - LateBy) at = at.AddDays(1);
+            unclear = at.Date > local.Date && at > local + Overnight;
+        }
+        else if (DateTime.TryParseExact(shown, Dated(kind), CultureInfo.InvariantCulture, DateTimeStyles.None, out at))
+            unclear = at < local - LateBy || at > local + Ahead;
+        else return null;
+        return unclear ? null : new DateTimeOffset(at.AddSeconds(-at.Second), offset).ToUniversalTime();
+    }
+
+    private static readonly string[] Clocks = ["HH:mm", "HH:mm:ss"];
+
+    private static string[] Dated(string kind) => kind switch
+    {
+        "datetime-local" => [LocalFormat, LocalFormat + ":ss"],
+        "text" => [TextFormat],
+        _ => [],
+    };
+
     private static bool Today(DateTimeOffset departure, TimeSpan offset, DateTimeOffset now) =>
         departure.ToOffset(offset).Date == now.ToOffset(offset).Date;
 
@@ -64,17 +99,10 @@ public static partial class FormTime
     /// <summary>Whether the field shows the departure, to the minute. A time without a day counts for today only.</summary>
     public static bool Same(string shown, string kind, TimeSpan offset, DateTimeOffset departure, DateTimeOffset now)
     {
-        string[] clock = ["HH:mm", "HH:mm:ss"];
-        string[] dated = kind switch
-        {
-            "datetime-local" => [LocalFormat, LocalFormat + ":ss"],
-            "text" => [TextFormat],
-            _ => [],
-        };
         var local = departure.ToOffset(offset);
-        if (kind is "time" or "text" && DateTime.TryParseExact(shown, clock, CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
+        if (kind is "time" or "text" && DateTime.TryParseExact(shown, Clocks, CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
             return Today(departure, offset, now) && (time.Hour, time.Minute) == (local.Hour, local.Minute);
-        return DateTime.TryParseExact(shown, dated, CultureInfo.InvariantCulture, DateTimeStyles.None, out var at)
+        return DateTime.TryParseExact(shown, Dated(kind), CultureInfo.InvariantCulture, DateTimeStyles.None, out var at)
             && (at.Date, at.Hour, at.Minute) == (local.Date, local.Hour, local.Minute);
     }
 }

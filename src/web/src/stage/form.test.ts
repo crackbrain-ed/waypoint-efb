@@ -28,6 +28,11 @@ test('how many apps start is said, and not when it is not known', () => {
   assert.deepEqual([null, 0, 1, 4].map(note), ['your apps', 'no apps', '1 app', '4 apps']);
 });
 
+test('off blocks on the line says "about" while nobody chose the time, and not with the time of a plan', () => {
+  const note = (more: object) => aroundForm({ s: told(), fly: { ...(fly as object), ...more } as never, form: form(), apps: null, ends: { from: null, to: null } as never, town: () => null }).line.nodes.find((n) => n.id === 'off')!.note;
+  assert.deepEqual([{ soon: true }, { soon: false }, { soon: true, plan: {} }].map(note), ['about 00:10Z', '00:10Z', '00:10Z']);
+});
+
 test('the remembered type draws the aircraft of the line, and the head does not say it', () => {
   const { type, line, head } = aroundForm({ s: told(), fly: { ...(fly as object), kind: 'free' } as never, form: form({ from: null, to: null }), apps: null, ends: { from: null, to: null } as never, town: () => null });
   assert.deepEqual([type, line.aircraft?.type, head], ['XTWN', 'XTWN', { callsign: null, from: null, to: null, free: null, meta: '' }]);

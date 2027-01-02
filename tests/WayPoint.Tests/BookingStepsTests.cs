@@ -215,6 +215,58 @@ public sealed class BookingStepsTests
         Assert.Equal((BookingAt.NoAircraft, 0), (d.At, d.Presses));
     }
 
+    private static BookingValues Soon => Values() with { Departure = default, Soon = true };
+    private static DateTimeOffset Pressed(Driver d) => Assert.Single(d.Asked.OfType<BookingNext.Press>()).Values.Departure;
+
+    /// <summary>The looks begin at 10:00 UTC. The form's own time may be hours ahead, or in another zone: nothing is typed over it.</summary>
+    [Theory]
+    [InlineData("10:08", "time", "UTC", 8)]
+    [InlineData("18:30", "time", "UTC", 510)]
+    [InlineData("12:08", "time", "UTC+2", 8)]
+    [InlineData("2026-01-11T00:30", "datetime-local", "UTC", 870)]
+    public void Without_a_chosen_time_the_form_keeps_its_own_and_it_is_the_one_booked(string shown, string kind, string zone, int minutes)
+    {
+        var d = new Driver(Soon).Show(Form, Filled(Soon) with { Time = shown, TimeKind = kind, Zones = [zone] }, 30);
+        Assert.Empty(d.Acts);
+        Assert.Equal(At(minutes * 60), Pressed(d));
+    }
+
+    [Fact]
+    public void An_empty_time_gets_ten_minutes_from_then_and_not_from_the_start()
+    {
+        var empty = Filled(Soon) with { Time = "" };
+        // Half an hour before the sign-in and the form.
+        var d = new Driver(Soon).Show("https://vamsys.io/login", Blank with { SignIn = true }, 1800).Show(Routes, List).Show(Form, empty, 4);
+        Assert.Equal(["dispatch", "time"], d.Acts);
+        Assert.Contains("\"10:40\"", d.Asked.OfType<BookingNext.Act>().Last().Command);
+        d.Show(Form, empty with { Time = "10:40" }, 10);
+        Assert.Equal((2, At(2400)), (d.Acts.Count(), Pressed(d)));
+    }
+
+    [Theory]
+    // It stays empty, or what it shows is no time: typed once, then the pilot's.
+    [InlineData("", BookingAt.Differs, 1)]
+    [InlineData("ten past", BookingAt.Differs, 1)]
+    // A time that is gone, without a day.
+    [InlineData("08:00", BookingAt.DayUnclear, 0)]
+    [InlineData(null, BookingAt.Missing, 0)]
+    public void Without_a_time_to_book_it_stops_and_presses_nothing(string? shown, BookingAt at, int acts)
+    {
+        var d = new Driver(Soon).Show(Form, Filled(Soon) with { Time = shown }, 40);
+        Assert.Equal((at, acts, 0), (d.At, d.Acts.Count(), d.Presses));
+    }
+
+    [Fact]
+    public void A_chosen_time_is_typed_with_its_day_over_the_forms_own()
+    {
+        var v = Values() with { Departure = At(14.5 * 3600) };
+        var form = Filled(v) with { Time = "2026-01-10T10:10", TimeKind = "datetime-local" };
+        var d = new Driver(v).Show(Form, form, 4);
+        Assert.Contains("\"2026-01-11T00:30\"", d.Asked.OfType<BookingNext.Act>().Single().Command);
+        d.Show(Form, form with { Time = "2026-01-11T00:30" }, 10);
+        Assert.Equal(v.Departure, Pressed(d));
+    }
+
     [Fact]
     public void A_time_that_jumps_back_is_a_stop_and_not_a_second_try()
     {

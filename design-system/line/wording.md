@@ -206,6 +206,8 @@ These depend on the meaning, so the reviewer holds them.
 
 | Say | Never | When |
 |---|---|---|
+| company time | as soon as possible | Off blocks of an airline's flight for which nobody chose a time: the booking keeps the one the airline's form fills in |
+| scheduled | the airline's time | the hour the airline's list has for a flight |
 | not read | error, failed | a source did not answer |
 | take-off rejected | aborted, failed, RTO | a take-off roll that ended on the runway: a fact with its time, never told as a fault |
 | turned back | returned, went back | a flight that goes back to its departure: the stop on the line with its time, and how the flight ended |
