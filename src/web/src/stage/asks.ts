@@ -66,13 +66,10 @@ function bookingCopies(s: Snapshot, ask: PlanAsk): Copy[] {
   ];
 }
 
-/**
- * "I've booked it" was pressed, and wayPoint looks for that booking: only then do these titles stand without an open press. It is not offered
- * a second time where another look, or the booking after one, is the way on: the plan can be read again there, as a look at a site wayPoint
- * can't read never does it. Where the line asks for it once more it stays, and where a booking is open there: then only the plan is missing.
- */
+// After "I've booked it" wayPoint looks for that booking: only then do these titles stand without an open press. Another look is the way on,
+// so the word is not offered twice; where a booking is open there only the plan is missing, and it stays.
 const saidBooked = (ask: PlanAsk): boolean =>
-  !!ask.mayBeBooked && !ask.openPress && /^(Check|Looking for) your booking\b/.test(ask.title) && ask.activity?.at !== 'alreadyBooked' && !!(ask.open || ask.canRetry) && !/\bpress (I've booked|it again)\b/i.test(ask.line);
+  !!ask.mayBeBooked && !ask.openPress && /^(Check|Looking for) your booking\b/.test(ask.title) && ask.activity?.at !== 'alreadyBooked' && !!(ask.open || ask.canRetry);
 
 /** The core's own word for the one button that makes wayPoint book. */
 const BOOK = 'Book it for me';
@@ -91,13 +88,15 @@ function backSays({ ask }: AskCase): { text: string; second?: string } | null {
   if (byHand) return { text: `${ask.title}.`, second: [said, ask.line].filter(Boolean).join(' ') };
   return said ? { text: said, second: ask.line } : null;
 }
+/** Whether the plan that is there is this flight's; an older core asks for the press instead. */
+const asksIfIts = ({ title, line }: PlanAsk): boolean => /\bIs (it|this) [^.?]+\?|\bpress Use this plan\b/.test(`${title} ${line}`);
 const makePlan = (c: AskCase): AskPresses => {
   const { s, ask } = c, airline = isAirline(scenario(s)), skips = skip(c, airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan');
   if (c.works || live.planReadAt(s) === 'checking') return { ways: [skips] };
-  // Where the sentence asks for the plan that is there, it is the main button; else it stands with the other ways.
-  const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && /\bpress Use this plan\b/i.test(ask.line);
+  // Where the core asks for the plan that is there, it is the main button; else it stands with the other ways.
+  const use = ask.offers ? press(c, 'dis.usePlan', 'Use this plan', 'check', { requestId: ask.offers.requestId }) : null, told = !!use && asksIfIts(ask);
   const open = press(c, 'dis.open', ask.open ?? say(airline ? 'Open {airline}' : 'Open {planner}'), 'external', ask.open === BOOK ? { book: true } : {}),
-    late = /\bpress Read plan again\b/i.test(ask.line), read = late ? readPress(c) : press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
+    late = /^Booked\b/.test(ask.title) && !pluginOff(s, 'plan'), read = late ? readPress(c) : press(c, 'dis.read', airline ? "I've booked it" : "I've generated it", 'check');
   // Nothing there goes on before they are read: no way round them is offered but leaving the booking out.
   if (airline && ask.activity?.at === 'noticesFirst') return { filled: open, ways: [skips] };
   // The pilot has looked: the word that ends a press nobody can tell the end of.
@@ -266,7 +265,7 @@ export function askSays(c: AskCase, row: AskRow, label: string | undefined): { t
   if (ask.differs) return { text: ask.differs.said, second: ask.differs.then };
   if (own) return own;
   const line = unpressed(ask.line, label).replace(/^wayPoint needs you: (.)/, (_, c: string) => c.toUpperCase());
-  if (notThere(c)) return { text: /[.?]$/.test(ask.title) ? ask.title : `${ask.title}.`, second: line };
+  if (notThere(c) || ask.title.endsWith('?')) return { text: /[.?]$/.test(ask.title) ? ask.title : `${ask.title}.`, second: line };
   if (ask.amber) return { text: 'Parking brake released.', second: line };
   if (ask.anyway !== undefined) return { text: `${ask.title}.`, second: line };
   if (line && !TITLED.test(ask.line) && (ask.window || ask.activity || ask.said)) return { text: line };
@@ -296,7 +295,13 @@ export function closes({ s, ask, lost, works }: AskCase): string | null {
   if (/\bpress Done\b/i.test(ask.line) && (ask.id !== ASK.start || unseen(ask))) return null;
   if (ask.id === 'jumpseat') return 'Press Done, or it closes when your booking is seen.';
   if (ask.id === 'makePlan') {
-    if (!ask.window) return live.active(s) || live.planReadAt(s) === 'checking' || /wayPoint (then reads the plan|reads it again when you press)/.test(ask.line) ? null : 'Nothing is read until you press.';
+    if (!ask.window) {
+      if (live.active(s) || live.planReadAt(s) === 'checking' || /once you say/.test(ask.line)) return null;
+      // Only where the pilot's own word is the main button: it is what wayPoint waits for.
+      if (ask.open || asksIfIts(ask)) return 'Nothing is read until you press.';
+      if (!isAirline(scenario(s))) return 'wayPoint reads the plan once you say it is generated.';
+      return pluginOff(s, 'plan') ? 'wayPoint goes on once you say it is booked.' : 'wayPoint reads the plan once you say it is booked.';
+    }
     const at = ask.activity?.at;
     return ask.window === 'stopped' && isAirline(scenario(s)) && at && !NO_PAGE.includes(at) && !BOOKS.includes(at) && !ask.mayBeBooked ? 'wayPoint will see a booking you make.' : null;
   }

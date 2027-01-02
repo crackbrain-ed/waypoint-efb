@@ -68,6 +68,10 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     /// <summary>The airline's name as read; its Name is null when it can't be told.</summary>
     public AirlineIdentity Airline { get; init; } = AirlineIdentity.Unknown;
 
+    /// <summary>The flights were kept from before. They only offer: that a flight, or a booking, is not there only a live list may say.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Kept { get; init; }
+
     /// <summary>Null: the menu showed none when the flights were read.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public OpenBooking? Open { get; init; }

@@ -51,12 +51,11 @@ function moreLine(s: SectorWeather): string | null {
   return `${s.more} ${named ? 'more ' : ''}waypoint${s.more === 1 ? '' : 's'} before ${gates[s.gate]}${named ? '' : ', no wind on the plan'}`;
 }
 
-/** What is said beside the warnings, or in their place. "None" only when all of them were read. */
+/** What is said beside the warnings, or in their place. "None" only when all of them were read; that not all were has its own row (stage/sector.ts). */
 function readLine(s: SectorWeather): string | null {
   if (s.read === 'none') return 'SIGMETs not read';
   if (s.read === 'over') return "SIGMETs not known: those read are over";
-  if (s.read === 'part') return 'SIGMETs not read in full';
-  return s.warnings.length ? null : 'No thunderstorm or turbulence SIGMETs on this stretch';
+  return s.warnings.length || s.read === 'part' ? null : 'No thunderstorm or turbulence SIGMETs on this stretch';
 }
 
 /** `sector` null: not placed on the planned route. `lost`: nobody sees that a warning has ended, so none is shown. */

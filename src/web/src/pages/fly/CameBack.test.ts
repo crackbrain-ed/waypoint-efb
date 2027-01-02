@@ -20,7 +20,7 @@ test('the airline is the button while the pilot books, and while it looks nothin
   for (const [s, wantFilled, wantLinks, words] of [
     [byHand(), ['Open vAMSYS'], ["I've booked it", 'Values to copy', 'Skip booking', 'Stop Dispatch'], 'Book your flight in vAMSYS. Set network VATSIM and SimBrief on, then press Create Booking. When you come back, wayPoint looks for your booking.'],
     [looksBack(), [], ['Skip booking', 'Stop Dispatch'], 'Looking for your booking.'],
-    [dispatchViews.planLate()[0], ['Read plan again'], ['Open vAMSYS', 'Skip the plan', 'Stop Dispatch'], "Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS, then press Read plan again."],
+    [dispatchViews.planLate()[0], ['Read plan again'], ['Open vAMSYS', 'Skip the plan', 'Stop Dispatch'], "Your booking's plan isn't in SimBrief yet. Generate it on the booking's page in vAMSYS."],
   ] as const) {
     const { end } = await openLine(s);
     assert.deepEqual([filled(), links()], [wantFilled, wantLinks], words);
@@ -50,7 +50,7 @@ test('a booking that may be from before the flight is no "no booking", and "I\'v
 
 test('a read of the plan that failed says why once, and the button is the one its words name', async () => {
   const s = dispatchViews.planLate()[0], ask = s.flight!.asks!.find((a) => a.id === 'makePlan')!;
-  ask.line = "No answer from SimBrief. Press Read plan again.";
+  ask.line = "No answer from SimBrief.";
   s.flight!.planRead = { ...s.flight!.planRead!, state: 'failed', message: 'No answer from SimBrief.' };
   const { end } = await openLine(s);
   assert.equal(said().split('No answer from SimBrief.').length, 2, said());

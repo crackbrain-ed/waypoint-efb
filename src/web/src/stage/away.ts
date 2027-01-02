@@ -149,7 +149,7 @@ export const awayRows: Record<AwayStep, Row> = {
   connectByHand: {
     says: ({ away: a }) => turn('hand', say('Connect in {client}.'), a.line ?? 'wayPoint goes on once you are connected.'), values: 'away', link: stop, copies: true, at: ['connect', 'turn'],
   },
-  lookingForPlan: { says: (c) => work('Looking for your flight plan.', c.away.ifGone === 'files' && long(c) ? 'If it is gone, wayPoint files it again in a moment.' : undefined), values: 'own', filled: mine, link: carryOnMine, at: ['plan', 'work'] },
+  lookingForPlan: { says: (c) => work('Looking for your flight plan.', c.away.ifGone === 'files' && long(c) ? 'If it is gone, wayPoint files it again.' : undefined), values: 'own', filled: mine, link: carryOnMine, at: ['plan', 'work'] },
   planUnread: { says: () => caution('unknown', "wayPoint doesn't know if your flight plan is attached.", say('No connection to {network}. wayPoint keeps looking.')), values: 'own', filled: mine, link: carryOn, at: ['plan', 'unknown'] },
   planWaits: { says: () => caution('pending', 'Your flight plan is filed, not attached yet.', 'wayPoint keeps looking.'), values: 'own', filled: mine, link: carryOn, at: ['plan', 'work'] },
   planChanged: {
