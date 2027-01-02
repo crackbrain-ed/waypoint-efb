@@ -116,7 +116,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         }
         else _session.Handle(what == "in the menu" ? new SimFlightLoaded(At(18), true, false) : new SimSampled(At(18), what switch
         {
-            "moving" => still with { GroundSpeedKt = 5 }, "not on the ground" => still with { OnGround = false }, _ => still,
+            "moving" => still with { GroundSpeedKt = 1.5 }, "not on the ground" => still with { OnGround = false }, _ => still,
         }));
         if (what == "silent") _turns = 60;
         TrackerStep? expected = shows ? TrackerStep.Refresh : null;
