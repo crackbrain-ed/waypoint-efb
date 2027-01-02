@@ -29,15 +29,15 @@ public sealed class AtcAhead
     private readonly IReadOnlyList<RoutePoint>? _route;
     private readonly PlanSummary? _plan;
     private readonly (double Lat, double Lon)? _at;
-    private readonly double? _speedKt, _simRate;
-    private readonly bool _beforeTakeOff, _descending;
+    private readonly double? _speedKt, _simRate, _takeOffKt;
+    private readonly bool _beforeTakeOff;
 
     /// <param name="areas">Where the network has sectors at all. Without them a stretch with nobody online is unknown.</param>
     /// <param name="airportAt">Where an airport lies, by its ICAO code: an approach without an outline is near it.</param>
     public AtcAhead(IReadOnlyList<Station> stations, PlanSummary? plan, double? lat, double? lon, double? groundSpeedKt, bool beforeTakeOff,
-        IReadOnlyList<Outline>? areas = null, Func<string, (double Lat, double Lon)?>? airportAt = null, double? simRate = null, bool descending = false)
+        IReadOnlyList<Outline>? areas = null, Func<string, (double Lat, double Lon)?>? airportAt = null, double? simRate = null, double? takeOffKt = null)
     {
-        (_plan, _speedKt, _simRate, _beforeTakeOff, _descending, Stations) = (plan, groundSpeedKt, simRate, beforeTakeOff, descending, stations);
+        (_plan, _speedKt, _simRate, _beforeTakeOff, _takeOffKt, Stations) = (plan, groundSpeedKt, simRate, beforeTakeOff, takeOffKt, stations);
         if (lat is not { } y || lon is not { } x)
         {
             View = AtcAheadView.CantTell(PlanRoute.NoPosition);
@@ -73,7 +73,7 @@ public sealed class AtcAhead
     internal int Asked { get; }
 
     private double? Minutes(double nm) => _beforeTakeOff || _plan is null ? PlanRoute.Minutes(nm, _speedKt, _simRate)
-        : PlanRoute.MinutesAhead(_plan, _at?.Lat, _at?.Lon, nm, _speedKt, _simRate, _descending);
+        : PlanRoute.MinutesAhead(_plan, _at?.Lat, _at?.Lon, nm, _speedKt, _simRate, _takeOffKt);
 
     private double? Entry(Station station)
     {

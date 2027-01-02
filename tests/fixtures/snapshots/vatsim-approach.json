@@ -1442,12 +1442,12 @@
       "next": {
         "ident": "XEXB",
         "distanceNm": 5.601312844270325,
-        "minutes": 1.846473294888376
+        "minutes": 2.0517499053857073
       },
       "lastIdent": "XEXB",
       "toGoNm": 5.601312844270325,
-      "toGoMinutes": 1.846473294888376,
-      "landingAbout": "2026-01-10T10:44:30.7883976\u002B00:00",
+      "toGoMinutes": 2.0517499053857073,
+      "landingAbout": "2026-01-10T10:44:43.1049943\u002B00:00",
       "todNm": null,
       "todMinutes": null,
       "todAbout": null,
@@ -1460,7 +1460,7 @@
         {
           "ident": "XEXB",
           "distanceNm": 5.601312844270325,
-          "minutes": 1.846473294888376,
+          "minutes": 2.0517499053857073,
           "altitudeFt": null
         }
       ]

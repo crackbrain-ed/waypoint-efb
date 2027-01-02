@@ -445,7 +445,6 @@
         "blockFuelKg": null,
         "takeoffFuelKg": null,
         "landingFuelKg": null,
-        "tripFuelKg": null,
         "paxCount": null,
         "converted": false,
         "times": {"offBlocks":"2026-01-10T10:05:00+00:00","takeOff":null,"topOfClimb":null,"topOfDescent":null,"landing":null,"onBlocks":null},
@@ -453,6 +452,7 @@
           {"ident":"<img src=x onerror=alert(1)>","lat":-35,"lon":-24,"altitudeFt":25000,"minutesFromTakeOff":10},
           {"ident":"XAAAC","lat":-35,"lon":-22,"altitudeFt":25000,"minutesFromTakeOff":20}
         ],
+        "tripFuelKg": null,
         "originRunway": "<img src=x onerror=alert(1)>",
         "destinationRunway": "<img src=x onerror=alert(1)>"
       },
@@ -842,7 +842,6 @@
         "blockFuelKg": null,
         "takeoffFuelKg": null,
         "landingFuelKg": null,
-        "tripFuelKg": null,
         "paxCount": null,
         "converted": false,
         "times": {"offBlocks":"2026-01-10T10:05:00+00:00","takeOff":null,"topOfClimb":null,"topOfDescent":null,"landing":null,"onBlocks":null},
@@ -850,6 +849,7 @@
           {"ident":"<img src=x onerror=alert(1)>","lat":-35,"lon":-24,"altitudeFt":25000,"minutesFromTakeOff":10},
           {"ident":"XAAAC","lat":-35,"lon":-22,"altitudeFt":25000,"minutesFromTakeOff":20}
         ],
+        "tripFuelKg": null,
         "originRunway": "<img src=x onerror=alert(1)>",
         "destinationRunway": "<img src=x onerror=alert(1)>"
       },
@@ -860,7 +860,7 @@
         "latest": {"requestId":"<img src=x onerror=alert(1)>","madeAt":"2026-01-10T10:00:10+00:00","from":"XEXA","to":"XEXB","verdict":"tonights"}
       },
       "place": {
-        "next": {"ident":"<img src=x onerror=alert(1)>","distanceNm":11.740125936342864,"minutes":1.9580306125815485},
+        "next": {"ident":"<img src=x onerror=alert(1)>","distanceNm":11.740125936342864,"minutes":2.387074829931955},
         "lastIdent": "XEXB",
         "toGoNm": 161.00643292113685,
         "toGoMinutes": 26.85282306097204,
@@ -874,9 +874,9 @@
         "plannedLevelFt": null,
         "planFuelHereKg": null,
         "upcoming": [
-          {"ident":"<img src=x onerror=alert(1)>","distanceNm":11.740125936342864,"minutes":1.9580306125815485,"altitudeFt":25000},
-          {"ident":"XAAAC","distanceNm":110.10301515756495,"minutes":11.958030612581549,"altitudeFt":25000},
-          {"ident":"XEXB","distanceNm":161.00643292113685,"minutes":26.423778843621633,"altitudeFt":null}
+          {"ident":"<img src=x onerror=alert(1)>","distanceNm":11.740125936342864,"minutes":2.387074829931955,"altitudeFt":25000},
+          {"ident":"XAAAC","distanceNm":110.10301515756495,"minutes":12.387074829931954,"altitudeFt":25000},
+          {"ident":"XEXB","distanceNm":161.00643292113685,"minutes":26.85282306097204,"altitudeFt":null}
         ]
       },
       "asks": [
@@ -1204,7 +1204,6 @@
         "blockFuelKg": null,
         "takeoffFuelKg": null,
         "landingFuelKg": null,
-        "tripFuelKg": null,
         "paxCount": null,
         "converted": false,
         "times": {"offBlocks":"2026-01-10T10:05:00+00:00","takeOff":null,"topOfClimb":null,"topOfDescent":null,"landing":null,"onBlocks":null},
@@ -1212,6 +1211,7 @@
           {"ident":"<img src=x onerror=alert(1)>","lat":-35,"lon":-24,"altitudeFt":25000,"minutesFromTakeOff":10},
           {"ident":"XAAAC","lat":-35,"lon":-22,"altitudeFt":25000,"minutesFromTakeOff":20}
         ],
+        "tripFuelKg": null,
         "originRunway": "<img src=x onerror=alert(1)>",
         "destinationRunway": "<img src=x onerror=alert(1)>"
       },
@@ -1589,7 +1589,6 @@
         "blockFuelKg": null,
         "takeoffFuelKg": null,
         "landingFuelKg": null,
-        "tripFuelKg": null,
         "paxCount": null,
         "converted": false,
         "times": {"offBlocks":"2026-01-10T10:05:00+00:00","takeOff":null,"topOfClimb":null,"topOfDescent":null,"landing":null,"onBlocks":null},
@@ -1597,6 +1596,7 @@
           {"ident":"<img src=x onerror=alert(1)>","lat":-35,"lon":-24,"altitudeFt":25000,"minutesFromTakeOff":10},
           {"ident":"XAAAC","lat":-35,"lon":-22,"altitudeFt":25000,"minutesFromTakeOff":20}
         ],
+        "tripFuelKg": null,
         "originRunway": "<img src=x onerror=alert(1)>",
         "destinationRunway": "<img src=x onerror=alert(1)>"
       },
@@ -2006,7 +2006,6 @@
     "id": "{flight}",
     "aircraft": "Example Twinjet",
     "source": "replay",
-    "end": {"seen":{"kind":"arrived","airport":"XEXB","report":null,"reportBy":null},"to":"XEXB","reportToo":false},
     "startedAt": "2026-01-10T10:00:05+00:00",
     "endedAt": "2026-01-10T10:47:10+00:00",
     "start": {"scenario":"exampleFlight","from":"XEXA","to":"XEXB","at":"2026-01-10T10:00:03+00:00"},
@@ -2233,6 +2232,7 @@
       ],
       "gaps": []
     },
+    "end": {"seen":{"kind":"arrived","airport":"XEXB","report":null,"reportBy":null},"to":"XEXB","reportToo":false},
     "plan": {
       "times": {"offBlocks":"2026-01-10T10:05:00+00:00","takeOff":null,"topOfClimb":null,"topOfDescent":null,"landing":null,"onBlocks":null},
       "durations": {"taxiOutMin":null,"airMin":null,"taxiInMin":null,"blockMin":null},
@@ -2559,7 +2559,6 @@
         "id": "{flight}",
         "aircraft": "Example Twinjet",
         "source": "replay",
-        "end": {"seen":{"kind":"arrived","airport":"XEXB","report":null,"reportBy":null},"to":"XEXB","reportToo":false},
         "startedAt": "2026-01-10T10:00:05+00:00",
         "endedAt": "2026-01-10T10:47:10+00:00",
         "start": {"scenario":"exampleFlight","from":"XEXA","to":"XEXB","at":"2026-01-10T10:00:03+00:00"},
@@ -2786,6 +2785,7 @@
           ],
           "gaps": []
         },
+        "end": {"seen":{"kind":"arrived","airport":"XEXB","report":null,"reportBy":null},"to":"XEXB","reportToo":false},
         "plan": {
           "times": {"offBlocks":"2026-01-10T10:05:00+00:00","takeOff":null,"topOfClimb":null,"topOfDescent":null,"landing":null,"onBlocks":null},
           "durations": {"taxiOutMin":null,"airMin":null,"taxiInMin":null,"blockMin":null},

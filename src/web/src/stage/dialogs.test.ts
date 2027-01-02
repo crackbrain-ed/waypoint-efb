@@ -74,7 +74,7 @@ test('the record has each stage ahead when the line expects it: the plan\'s befo
   assert.deepEqual(ahead('vatsim-ready', '10:01'), ['Off blocks, plan 10:03Z', 'Take-off, plan 10:08Z', 'Top of climb, plan 10:20Z', 'Top of descent, plan 10:28Z', 'Landing, plan 10:43Z', 'On blocks, plan 10:47Z']);
   assert.deepEqual(ahead('vatsim-ready', '10:33'), ['Off blocks, plan 10:03Z', 'Take-off, about 10:38Z', 'Top of climb, about 10:50Z', 'Top of descent, about 10:58Z', 'Landing, about 11:13Z', 'On blocks, about 11:17Z']);
   assert.deepEqual(ahead('vatsim-taxi-out', '10:34', '10:33'), ['Take-off, about 10:38Z', 'Top of climb, about 10:50Z', 'Top of descent, about 10:58Z', 'Landing, about 11:13Z', 'On blocks, about 11:17Z']);
-  assert.deepEqual(ahead('vatsim-cruise', '10:24'), ['Top of descent, about 10:28Z', 'Landing, about 10:42Z', 'On blocks, about 10:46Z']);
+  assert.deepEqual(ahead('vatsim-cruise', '10:24'), ['Top of descent, about 10:28Z', 'Landing, about 10:43Z', 'On blocks, about 10:47Z']);
 });
 
 test('the list of asks says which quiet it is', () => {
