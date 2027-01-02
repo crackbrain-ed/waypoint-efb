@@ -1055,7 +1055,7 @@ export interface AwayStretch {
 /** One message of a controller (WayPoint.Core/NetworkClient/AtcMessages.cs). */
 export interface AtcMessage { n: number; kind: 'private' | 'radio' | 'selcal'; from: string; frequency?: string; at: string; text?: string }
 
-export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | null; reason: string | null }
+export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | 'soonest' | null; reason: string | null }
 
 export interface FlightValues {
   departure: FlightValue; destination: FlightValue; aircraftType: FlightValue; registration: FlightValue; airline: FlightValue;

@@ -39,6 +39,32 @@ public sealed class FormTimeTests
         Assert.Equal("2026-01-11T00:00", FormTime.ToType(Departure, "datetime-local", TimeSpan.FromHours(13), At(0)));
     }
 
+    /// <summary>Now is a minute of 10 January in UTC; expected is the day and time in UTC, "unclear", or nothing where no time can be read.</summary>
+    [Theory]
+    [InlineData("10:10", "time", 0, "10:00", "10 10:10")]
+    [InlineData("12:10", "time", 120, "10:00", "10 10:10")]
+    [InlineData("2026-01-10T10:10", "datetime-local", 0, "10:00", "10 10:10")]
+    [InlineData("2026-01-11 00:05", "text", 0, "23:55", "11 00:05")]
+    // Over midnight without a day, on either side of it, also in the form's own zone.
+    [InlineData("00:05", "time", 0, "23:55", "11 00:05")]
+    [InlineData("23:50", "time", 0, "00:02", "9 23:50")]
+    [InlineData("00:05", "time", 120, "21:55", "10 22:05")]
+    // Hours ahead is the form's word; gone for hours, or days away, is no time to leave at.
+    [InlineData("23:30", "time", 0, "06:00", "10 23:30")]
+    [InlineData("08:00", "time", 0, "10:00", "unclear")]
+    [InlineData("2026-01-10T08:00", "datetime-local", 0, "10:00", "unclear")]
+    [InlineData("2026-01-12T10:10", "datetime-local", 0, "10:00", "unclear")]
+    [InlineData("0001-01-01T00:00", "datetime-local", 120, "10:00", "unclear")]
+    [InlineData("", "time", 0, "10:00", null)]
+    [InlineData("T", "datetime-local", 0, "10:00", null)]
+    [InlineData("10.10", "text", 0, "10:00", null)]
+    [InlineData("10:10", "number", 0, "10:00", null)]
+    public void The_forms_own_time_has_its_day(string shown, string kind, int zone, string now, string? expected)
+    {
+        var at = FormTime.Own(shown, kind, TimeSpan.FromMinutes(zone), DateTimeOffset.Parse($"2026-01-10T{now}:00Z"), out var unclear);
+        Assert.Equal(expected, unclear ? "unclear" : at?.ToString("d HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
     [Theory]
     [InlineData("11:00", "time", true)]
     [InlineData("11:00:00", "time", true)]
