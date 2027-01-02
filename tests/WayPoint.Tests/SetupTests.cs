@@ -309,8 +309,8 @@ public sealed class SetupTests : IDisposable
         foreach (var read in new[] { Service(store).Settings, Service(Careful()).Settings })
         {
             Assert.Equal((false, false, false, false, false, true, 500), (read.Stored, read.BookForMe, read.CloseTools, read.MakePlan, read.AppVersions, read.StartTools, read.CreditCeiling));
-            Assert.Equal(["adsblol", "fr24", "simbrief", "vamsys", "vatsim"], read.PluginsOff!.Order(StringComparer.Ordinal));
-            Assert.Equal(6, Named(read).Count);
+            Assert.Equal(["fr24", "simbrief", "vamsys", "vatsim"], read.PluginsOff!.Order(StringComparer.Ordinal));
+            Assert.Equal(5, Named(read).Count);
             Assert.DoesNotContain(Named(read), n => n.Row is "book" or "close");
         }
     }

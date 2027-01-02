@@ -56,7 +56,7 @@ test('Take over here asks the core, and what it refuses stands in the line', asy
 test('Close at the line about a damaged file is sent once, and a refusal stands in the line, which stays', async () => {
   const { find, press, sent, end } = await openStanding({ told: start(leftOff) }), says = 'wayPoint can\'t save your setup: it can\'t keep your damaged settings file. Nothing was changed. Check for a full disk or a write-protected file, then try again.';
   await press('set.leftOff.close');
-  assert.deepEqual(sent.map((s) => [s.url, s.body]), [['/api/setup/left-off/seen', undefined]]);
+  assert.deepEqual(sent.map((s) => [s.url, s.body]), [['/api/setup/left-off/seen', null]]);
   await sent[0].answer({ error: { code: 'settings-unavailable', message: says } }, 503);
   assert.ok(find('.wl-banner').textContent!.includes(says));
   assert.ok(find('[data-press="set.leftOff.close"]'));

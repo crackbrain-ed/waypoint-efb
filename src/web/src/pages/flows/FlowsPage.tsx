@@ -42,7 +42,7 @@ export default function FlowsPage(props: PageProps) {
     if (!(opening?.line || opening?.app || opening?.row || opening?.leftOff) || !flow) return;
     const { step, app, row }: ReturnType<typeof lineAt> = opening.leftOff ? switchAt(flow, opening.leftOff) : opening.row ? { step: 'start', row: opening.row } : opening.app ? appAt(flow, opening.app) : lineAt(flow, opening.line!);
     setOpen({ step: step ?? null, app: app ?? null });
-    apps.focus([...(app ? [opener(app)] : []), ...(row ? [`#${row}`] : []), ...(step ? [...(opening.leftOff ? [`[data-step="${step}"] [data-press="flows.switch"]`] : []), `[data-step="${step}"]>[aria-expanded]`] : []), ...(opening.leftOff ? [] : ['[data-press="flows.kind"]'])], true);
+    apps.focus([...(app ? [opener(app)] : []), ...(row ? [`#${row}`] : []), ...(step ? [...(opening.leftOff ? [`[data-step="${step}"]>span>[data-press="flows.switch"]`] : []), `[data-step="${step}"]>[aria-expanded]`] : []), ...(opening.leftOff ? [] : ['[data-press="flows.kind"]'])], true);
     onOpened();
   });
 
