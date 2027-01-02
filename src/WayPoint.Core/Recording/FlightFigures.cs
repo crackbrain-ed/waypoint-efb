@@ -1,3 +1,4 @@
+using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
@@ -52,6 +53,9 @@ public sealed class FlightFigures
     /// <summary>Where the recording began. Null when it began in the air, or can't be read.</summary>
     internal (double Lat, double Lon)? BeganOnGroundAt { get; private set; }
 
+    /// <summary>Over the ground, where the aircraft last left it. Null when that was not seen.</summary>
+    internal double? TakeOffKt { get; private set; }
+
     private TrackRow? _last;
     private TrackRow? _lastConfirmed;
 
@@ -105,6 +109,8 @@ public sealed class FlightFigures
         _recent.Enqueue(row);
         while (_recent.Count > RecentRows) _recent.Dequeue();
         AddToProfile(row);
+        if (_last is { Sample.OnGround: true } before && row.Sample is { OnGround: false, Slew: not true, GroundSpeedKt: >= PlanRoute.SlowKt and var speed }
+            && (row.At - before.At).TotalSeconds <= GapSeconds) TakeOffKt = speed;
         _last = row;
         LastFuelKg = row.Sample.FuelKg ?? LastFuelKg;
         if (row.Segment == 0) _lastConfirmed = row;
