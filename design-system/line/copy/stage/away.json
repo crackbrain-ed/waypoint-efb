@@ -48,6 +48,7 @@
   "When {what} agrees, press Connect now. wayPoint ends the observer connection and connects your flight.",
   "wayPoint doesn't know who is online here.",
   { "says": "Look at {client}'s controller list before you connect.", "reads": "Look at vPilot's controller list before you connect." },
+  { "says": "wayPoint files your flight plan again, then connects you to {network}.", "reads": "wayPoint files your flight plan again, then connects you to VATSIM." },
   "Connecting as {what}.",
   { "says": "Connect in {client}.", "reads": "Connect in vPilot." },
   "wayPoint goes on once you are connected.",

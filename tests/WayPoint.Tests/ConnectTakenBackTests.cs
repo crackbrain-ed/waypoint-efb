@@ -85,12 +85,13 @@ public sealed class ConnectTakenBackTests
     }
 
     /// <summary>No page here can change the picked plan, so it is set directly.</summary>
-    internal static bool ReplacePlan(FlightSession session)
+    internal static bool ReplacePlan(FlightSession session, string? callsign = null)
     {
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic;
         var plan = typeof(FlightSession).GetField("_plan", Any)!.GetValue(session)!;
         var field = plan.GetType().GetField("_picked", Any)!;
-        field.SetValue(plan, (PlanSummary)field.GetValue(plan)! with { RequestId = "another" });
+        var was = (PlanSummary)field.GetValue(plan)!;
+        field.SetValue(plan, was with { RequestId = "another", Callsign = callsign ?? was.Callsign });
         return true;
     }
 

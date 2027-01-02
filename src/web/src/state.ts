@@ -951,7 +951,7 @@ export interface Starting {
 /** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
 export interface FlightAlert {
   id: string; kind: 'atcMessage' | 'offVatsim' | 'wrongAltimeter' | 'away' | 'atcAhead' | 'atcOnline'
-    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady'; title: string; body: string; at: string;
+    | 'landing' | 'topOfDescent' | 'arrivalChanged' | 'standReady' | 'needsYou'; title: string; body: string; at: string;
 }
 
 /** The altimeter setting and what is to be set instead (WayPoint.Core/Sim/AltimeterRule.cs). */
@@ -998,7 +998,7 @@ export interface AwayAtc { callsign: string; frequency: string }
 
 /** Where a time away from VATSIM stands (AwayView in WayPoint.Core/Session/FlightSession.Away.cs). */
 export interface AwayView {
-  step: 'askLeave' | 'leaving' | 'leaveByHand' | 'away' | 'checking' | 'taken' | 'connectedAs' | 'coordinate' | 'observer' | 'cantTellAtc' | 'connecting' | 'connectByHand'
+  step: 'askLeave' | 'leaving' | 'leaveByHand' | 'away' | 'checking' | 'taken' | 'connectedAs' | 'coordinate' | 'observer' | 'cantTellAtc' | 'filingFirst' | 'planNotFiled' | 'connecting' | 'connectByHand'
     | 'lookingForPlan' | 'planUnread' | 'planWaits' | 'planChanged' | 'planGone' | 'planByHand' | 'filing' | 'filingUnknown' | 'back';
   since: string; offline: boolean; callsign: string; type: string | null;
   here: AwayAtc | null; online: AwayAtc[] | null; observer: string | null; squawk: string | null;
@@ -1017,9 +1017,9 @@ export interface AwayView {
   sinceUnknown?: boolean;
   /** The plan from before is the filing, not what the connection showed. */
   seenFiled?: boolean;
-  /** What becomes of a plan that is not there: of Reconnect, and while it is looked for only `files`. */
-  ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
-  /** Back, with the plan wayPoint filed on this return attached. */
+  /** What becomes of a plan that is not there: of Reconnect, and while it is looked for only `files`. `first`: filed before the connect. */
+  ifGone?: 'first' | 'files' | 'asks' | 'filed' | 'byHand' | null;
+  /** Back, with the plan wayPoint filed on this return attached; before the connect, the plan is in the network's list. */
   filed?: boolean;
   /** Back, with a plan on the pilot's own connection. */
   attached?: boolean;

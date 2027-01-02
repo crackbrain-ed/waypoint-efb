@@ -69,7 +69,8 @@ function unaskedBar(away: AwayView, airline: string | false, net: string): AwayB
   };
   return {
     title: away.sinceUnknown ? `Off ${net}. wayPoint doesn't know since when. It was not watching.` : off,
-    line: sentences(unsaved, "wayPoint doesn't know why the connection ended.", ...(away.noPlugin
+    line: sentences(unsaved, "wayPoint doesn't know why the connection ended.", ...(away.ifGone === 'first' ? [away.noPlugin && away.why, away.noPlugin ? `Reconnect files your flight plan again, then shows ${TO_PASTE}`
+      : `Reconnect files your flight plan again, then connects you as ${away.callsign}.`] : away.noPlugin
       ? [away.why, `Reconnect checks who is online, then shows ${TO_PASTE}`]
       : [`Reconnect connects vPilot as ${away.callsign} and looks for your flight plan.`,
         away.ifGone && ifGone[away.ifGone]]), airline),
@@ -126,6 +127,11 @@ export function awayBar(s: Snapshot): AwayBar | null {
     case 'cantTellAtc': return {
       title: "wayPoint doesn't know who is online here", line: "Look at vPilot's controller list before you connect.", main: connectNow, others: stayAway,
     };
+    case 'filingFirst': return { title: 'Filing your flight plan again', line: away.line ?? `wayPoint connects you to ${net} once it is filed.`, others: stayAway, waits: true };
+    case 'planNotFiled': {
+      const way = away.filed || !away.button ? undefined : away.button === MYSELF ? myself : { ...look, words: away.button };
+      return { title: `You are still off ${net}`, line: away.line ?? '', main: way ?? press(away.filed ? 'Connect now' : 'Connect anyway', 'connect'), others: [...(way ? [press('Connect anyway', 'connect')] : []), ...stayAway] };
+    }
     case 'connecting': return { title: `Connecting as ${away.callsign}`, line: 'wayPoint asked vPilot to connect.', others: stayAway, waits: true };
     case 'connectByHand': return {
       title: 'Connect in vPilot', line: away.line ?? 'wayPoint goes on once you are connected.', copies: [['Callsign', away.callsign], ['Type', away.type]],
