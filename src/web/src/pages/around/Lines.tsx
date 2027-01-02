@@ -6,6 +6,7 @@ import type { PageId } from '../../page.ts';
 import { PlacesContext } from '../../places.ts';
 import { ADMINISTRATORS } from '../../stage/flows.ts';
 import { lineText, linesOf, type AroundLine, type LinePress } from '../../stage/around.ts';
+import type { LeftOff } from '../../state.ts';
 import { useTools } from '../../tools.ts';
 import { ReportContext } from '../../useReport.ts';
 import { ToastContext } from '../../useToast.ts';
@@ -65,9 +66,9 @@ export function Lines({ told, lost, place, page, scenario, actions }: LinesProps
       return goTo('flows', { row: ADMINISTRATORS });
     }
     if (press === 'set.leftOff.show') {
-      const { section, plugin } = args as { section: string; plugin?: string };
+      const { section, plugin, row } = args as LeftOff;
       close();
-      return section === 'flows' ? goTo('flows', { row: 'flow-closing' }) : goTo('settings', plugin ? { plugin, ...(section === 'plugins' && { switched: true, details: true }) } : { section });
+      return section === 'flows' ? goTo('flows', { leftOff: row }) : goTo('settings', plugin ? { plugin, ...(section === 'plugins' && { switched: true }) } : { section });
     }
     if (press === 'fly.apps.show') {
       const to = args as { scenario: ScenarioId; app: string }, { kind, online } = switchesOf(to.scenario);

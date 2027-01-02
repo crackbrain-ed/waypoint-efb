@@ -24,10 +24,10 @@ export const appsOut = (many: number, flow = 'justFly'): Partial<Snapshot> => {
     .map(([name, installed, newest], n) => ({ id: `own.${n + 1}`, name: `Example ${name}`, installed, newest, told: false }));
   return { appUpdates: { apps, flows: { [flow]: apps.map((a) => a.id) } } };
 };
-const off = (name: string, section: string, plugin?: string) => ({ name, section, ...(plugin && { plugin }) });
-/** What a damaged settings file has left off: two switches of a plugin and one of the phone's, and so many that the rest stand in a list. */
-export const leftOff: Partial<Snapshot> = { leftOff: [off('Book for me with your airline', 'plugins', 'airline'), off('Open wayPoint on my phone or tablet', 'phone')] };
-export const leftOffMany: Partial<Snapshot> = { leftOff: [...leftOff.leftOff!, off('Connect Example Client for me', 'plugins', 'chat'), off('Close my apps when MSFS closes', 'flows'), off('Start with Windows', 'window')] };
+const off = (name: string, section: string, plugin?: string, row?: string) => ({ name, section, ...(plugin && { plugin }), ...(row && { row }) });
+/** What a damaged settings file has left off: a switch of a plugin and the phone's, and so many that the rest stand in a list. */
+export const leftOff: Partial<Snapshot> = { leftOff: [off('Book for me with your airline', 'flows', 'airline', 'book'), off('Open wayPoint on my phone or tablet', 'phone')] };
+export const leftOffMany: Partial<Snapshot> = { leftOff: [...leftOff.leftOff!, off('Connect Example Client for me', 'flows', 'chat', 'connect'), off('Close my apps when MSFS closes', 'flows', undefined, 'close'), off('Start with Windows', 'window')] };
 export const otherHasHand = { hand: 'other' } as Partial<Snapshot>;
 export const crashed = { crashedLastTime: true } as unknown as Partial<Snapshot>;
 

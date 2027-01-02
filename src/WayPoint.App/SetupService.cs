@@ -262,6 +262,8 @@ public sealed class SetupService
         if (_loaded) return true;
         if (_store.Load() is not { } read) return false;
         (_held, _loaded) = (Fresh(LeftOff.Read(WithNewTools(read.WithDefaults(Programs)), Programs)), true);
+        // Before a restart finds no file and starts with everything on.
+        if (_store.Unsaved) _store.Save(_held.Settings);
         return true;
     }
 

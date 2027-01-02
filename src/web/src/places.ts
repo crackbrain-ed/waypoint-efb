@@ -10,14 +10,14 @@ export interface OpenOnArrival {
   section?: string;
   /** Its row in Plugins, also where it has one in Accounts: it is off, and is switched on there. */
   switched?: boolean;
-  /** With its details open. */
-  details?: boolean;
   /** In Flows: the line that takes the focus; `back` where the pilot comes back to the press they left by. */
   line?: string; back?: boolean;
   /** In Flows: the app whose row opens in "Start your apps". */
   app?: string;
   /** In Flows: this row under the apps. */
   row?: string;
+  /** In Flows: the switch that a damaged settings file has left off. */
+  leftOff?: string;
 }
 /** Goes to one of the four places from any page's nav rail; null is Fly. */
 export const PlacesContext = createContext<(page: OwnPage | null, then?: OpenOnArrival) => void>(() => {});

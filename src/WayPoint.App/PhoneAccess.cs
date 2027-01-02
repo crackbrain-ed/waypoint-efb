@@ -109,7 +109,7 @@ public sealed class PhoneAccess
             if (await _setup.PhoneAccessAsync(false, null) != SetupResult.Ok)
             {
                 _problem = new PhoneProblem("settings-unavailable", _setup.Blocked
-                    ? "Phones are disconnected, but wayPoint can't save the setting: it can't copy your damaged settings file."
+                    ? "Phones are disconnected, but wayPoint can't save the setting. Check for a full disk or a write-protected file, then try again."
                     : "Phones are disconnected, but wayPoint can't save the setting.");
                 return;
             }

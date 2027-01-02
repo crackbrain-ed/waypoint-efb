@@ -45,7 +45,6 @@ export function useRows({ page: { told: s, lost, place, actions }, held }: Group
     if (sectionFor(opening, rows) !== group) return;
     looked.current = plugin;
     if (opening.refused) setRefused(plugin);
-    if (opening.details) setOpen((now) => new Set(now).add(keyOf(plugin)));
     show(plugin, opening.refused);
     onOpened();
   });

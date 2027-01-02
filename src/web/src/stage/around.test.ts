@@ -75,11 +75,15 @@ test('risk 2: on a phone and in the tablet an app, a backup and an update have n
 });
 
 test('a damaged settings file: what is off is named by the core, on Fly and in Settings, and only the PC has the presses', () => {
-  const body = 'Off now: Book for me with your airline and Open wayPoint on my phone or tablet.';
+  const body = 'wayPoint switched these off: Book for me with your airline, Open wayPoint on my phone or tablet.';
   for (const page of ['start', 'flight', 'settings'] as const) assert.deepEqual(told(leftOff, { page }).map((l) => [l.title, l.body]), [['Your settings file was damaged.', body]], page);
   for (const page of ['flows', 'logbook', 'debrief', 'events'] as const) assert.deepEqual(ids(leftOff, { page }), [], page);
   assert.deepEqual(presses(leftOff), [['set.leftOff.show', leftOff.leftOff![0]], ['set.leftOff.close', null]]);
   for (const at of [{ place: 'device' }, { tablet: true }] as const) assert.deepEqual(told(leftOff, at).map((l) => [l.body, l.actions]), [[`${body} Change this on the PC.`, []]]);
+  assert.equal(told({ leftOff: [leftOff.leftOff![1]] })[0].body, 'wayPoint switched this off: Open wayPoint on my phone or tablet.');
+  // The first start that comes of it says so too, also where nothing was read of the file.
+  for (const some of [leftOff, { leftOff: [] }]) assert.deepEqual(told(some, { page: 'firstRun' }).map((l) => [l.title, l.body, l.actions]), [['Your settings file was damaged.', undefined, []]]);
+  assert.deepEqual(ids({ ...all, ...leftOff }), ['app', 'backup', 'closing', 'leftOff', 'update', 'crash']);
   const [many] = told(leftOffMany);
   assert.match(many.body!, / and 2 more\.$/);
   assert.deepEqual(many.apps!.map((a) => a.label), leftOffMany.leftOff!.map((o) => o.name), 'the list has every one');

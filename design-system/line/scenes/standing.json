@@ -335,7 +335,7 @@
   "banner": {
    "tone": "caution",
    "icon": "needs-you",
-   "text": "Your settings file was damaged. Off now: Book for me with your airline and Open wayPoint on my phone or tablet.",
+   "text": "Your settings file was damaged. wayPoint switched these off: Book for me with your airline, Open wayPoint on my phone or tablet.",
    "actions": [
     {
      "text": "Show the setting",
@@ -353,7 +353,7 @@
   "banner": {
    "tone": "caution",
    "icon": "needs-you",
-   "text": "Your settings file was damaged. Off now: Book for me with your airline and Open wayPoint on my phone or tablet. Change this on the PC.",
+   "text": "Your settings file was damaged. wayPoint switched these off: Book for me with your airline, Open wayPoint on my phone or tablet. Change this on the PC.",
    "actions": []
   },
   "clock": "10:00Z"
@@ -362,7 +362,7 @@
   "banner": {
    "tone": "caution",
    "icon": "needs-you",
-   "text": "Your settings file was damaged. Off now: Book for me with your airline, Open wayPoint on my phone or tablet, Connect Example Client for me and 2 more.",
+   "text": "Your settings file was damaged. wayPoint switched these off: Book for me with your airline, Open wayPoint on my phone or tablet, Connect Example Client for me and 2 more.",
    "actions": [
     {
      "text": "Show the setting",

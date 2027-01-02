@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using WayPoint.Core.Apps;
@@ -10,6 +11,8 @@ public interface ISettingsStore
 {
     /// <summary>Nothing is saved until the damaged file there is has been copied.</summary>
     bool Blocked => false;
+    /// <summary>The file was set aside whole, and what it had off is nowhere but in what Load gave.</summary>
+    bool Unsaved => false;
     /// <summary>Empty when there is none; null when there is one that can't be read right now.</summary>
     SetupSettings? Load();
     /// <summary>False when it could not be written; nothing was changed then.</summary>
@@ -46,20 +49,23 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
     private string? _unkept;
     public bool Blocked => _unkept is not null;
 
+    /// <summary>What setup starts over with, until it is saved: the next reader finds no file.</summary>
+    private SetupSettings? _startsOver;
+    public bool Unsaved => _startsOver is not null;
+
     public SetupSettings? Load()
     {
-        // The switches this file says are off stay off, also when the rest of it can't be read and setup starts over.
-        IReadOnlyList<string> whenAside = [], leftOff = [];
-        var tellsVersions = true;
+        byte[]? known = null;
+        List<string> leftOff = [];
         var text = "";
         try
         {
             // Not File.Exists: it answers "no" for a file it may not look at.
             try { text = File.ReadAllText(File_); }
-            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return SetupSettings.Empty; }
-            _unkept = null;
-            var (mended, off, versions, lost, left) = Mended(text);
-            (whenAside, tellsVersions, leftOff) = (off, versions, left);
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return _startsOver ?? SetupSettings.Empty; }
+            (_unkept, _startsOver) = (null, null);
+            var (mended, lost, left) = Mended(text);
+            (known, leftOff) = (mended, left);
             var read = JsonSerializer.Deserialize<SetupSettings>(mended, Json);
             // An address string that no longer parses reads as none.
             if (read?.Airline is { } saved) read = read with { Airline = AirlineSite.Parse(saved.Address) };
@@ -96,15 +102,43 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             log($"The settings file can't be read: {e.GetType().Name}");
             return null;
         }
-        return whenAside.Aggregate(SetupSettings.Empty with { AppVersions = tellsVersions, LeftOff = leftOff.Count > 0 ? leftOff : null }, (s, name) => PluginNames.With(s, name, false)!);
+        _startsOver = known is null ? null : StartsOver(known, leftOff);
+        return _startsOver ?? SetupSettings.Empty with { LeftOff = [] };
     }
+
+    /// <summary>A first start with what the file has off still off, and its limit of credits. Null when it has nothing off.</summary>
+    private SetupSettings? StartsOver(byte[] known, List<string> left)
+    {
+        var (next, sources, ceiling) = (JsonSerializer.SerializeToNode(SetupSettings.Empty, Json)!.AsObject(), Named(nameof(SetupSettings.PluginsOff)), Named(nameof(SetupSettings.CreditCeiling)));
+        var off = false;
+        using var file = JsonDocument.Parse(known);
+        foreach (var p in file.RootElement.EnumerateObject())
+        {
+            if (!Kept.TryGetValue(p.Name, out var own)) continue;
+            if (own.Name == Named(nameof(SetupSettings.LeftOff)) && p.Value.ValueKind == JsonValueKind.Array) left = [.. left.Union(p.Value.Deserialize<List<string>>() ?? [])];
+            var was = next[own.Name]?.GetValueKind();
+            if (!(own.Name == sources ? p.Value.ValueKind == JsonValueKind.Array : own.Name == ceiling || (was == JsonValueKind.True && p.Value.ValueKind == JsonValueKind.False))) continue;
+            off |= p.Value.GetRawText() != next[own.Name]?.ToJsonString();
+            next[own.Name] = JsonNode.Parse(p.Value.GetRawText());
+        }
+        if (!off && left.Count == 0) return null;
+        // The file is not whole: that it names no source as off says nothing.
+        if (next[sources] is null && careful?.Invoke().ToList() is { Count: > 0 } closed)
+        {
+            next[sources] = JsonSerializer.SerializeToNode(closed);
+            left = [.. left, .. closed.Select(id => LeftOff.Plugin + id)];
+        }
+        return next.Deserialize<SetupSettings>(Json)! with { LeftOff = left.Count > 0 ? left : null };
+    }
+
+    private static string Named(string property) => OldNames.Of(typeof(SetupSettings).GetProperty(property)!);
 
     /// <summary>
     /// The file's text without what can't be read, so that it takes nothing else down and turns nothing on: a plugin's
-    /// switch that is there and is no yes or no is off. One that is not there is as it always was: a file from before it had none. Then the switches that are off,
-    /// whether newer versions of the apps are told of, the names of what was lost, and by <see cref="LeftOff"/> what may be off for it alone.
+    /// switch that is there and is no yes or no is off. One that is not there is as it always was: a file from before it had none. Then
+    /// the names of what was lost, and by <see cref="LeftOff"/> what may be off for it alone.
     /// </summary>
-    private (byte[] Text, IReadOnlyList<string> Off, bool Versions, List<string> Lost, List<string> Left) Mended(string text)
+    private (byte[] Text, List<string> Lost, List<string> Left) Mended(string text)
     {
         using var file = JsonDocument.Parse(text);
         if (file.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException();
@@ -115,7 +149,6 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             if (NameOf(p) is { } name) all[name] = (name, p.Value);
             else lost.Add(NoName);
         JsonElement? Of(string name) => all.TryGetValue(name, out var p) ? p.Value : null;
-        static string Named(string property) => OldNames.Of(typeof(SetupSettings).GetProperty(property)!);
 
         // The two came with the count of defaults: a file that has one of the three had them all.
         string[] together = [Named(nameof(SetupSettings.FileForMe)), Named(nameof(SetupSettings.ConnectForMe))];
@@ -193,7 +226,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             if (!keepsCount) writer.WriteNumber(count, SetupSettings.DefaultsNow);
             writer.WriteEndObject();
         }
-        return (into.ToArray(), off, !Lost() && Of(Named(nameof(SetupSettings.AppVersions))) is not { ValueKind: not JsonValueKind.True }, lost, [.. left.Distinct()]);
+        return (into.ToArray(), lost, [.. left.Distinct()]);
     }
 
     private static readonly Type[] Groups = [typeof(NotificationSettings), typeof(WallpaperSettings), typeof(IReadOnlyDictionary<string, JsonElement>)];
@@ -276,6 +309,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             Directory.CreateDirectory(folder);
             File.WriteAllText(temp, JsonSerializer.Serialize(settings, Json));
             File.Move(temp, File_, true);
+            _startsOver = null;
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

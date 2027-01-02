@@ -785,7 +785,7 @@ export interface AppsView {
 }
 
 /** A switch that a damaged settings file has left off: its name, and where it stands. */
-export interface LeftOff { name: string; section: string; plugin?: string }
+export interface LeftOff { name: string; section: string; plugin?: string; /** In Flows: which switch. */ row?: string }
 /** A changed file to ask about, or a start that failed. */
 export interface AppNotice {
   key: string; id: string; name: string; kind: 'changed' | 'failed';
@@ -1440,7 +1440,7 @@ export interface Snapshot {
   needs?: Record<string, string[]>;
   /** What is said or asked about the pilot's apps, oldest first. */
   appNotices?: AppNotice[];
-  /** Absent once the pilot has answered. */
+  /** Absent once the pilot has answered. None: nothing could be read of the file. */
   leftOff?: LeftOff[];
   /** What was found before a flight of the airline; absent while nothing was looked at. */
   found?: Found;

@@ -72,7 +72,7 @@ const WAYS: Record<string, [opens: OpenOnArrival, section: string][]> = {
   "App.tsx: go('settings', { plugin: withRole('network') })": [[{ plugin: 'live' }, 'accounts']],
   "App.tsx: hop('settings', open.plugin)": [[{ plugin: 'live' }, 'accounts'], [{ plugin: 'gone' }, 'plugins']],
   "useFly.ts: go('settings', { plugin: 'vamsys' })": [[{ plugin: 'site' }, 'accounts']],
-  "pages/around/Lines.tsx: goTo('settings', plugin ? { plugin, ...(section === 'plugins' && { switched: true, details: true }) } : { section })": [[{ plugin: 'live' }, 'accounts'], [{ plugin: 'live', switched: true, details: true }, 'plugins'], [{ section: 'phone' }, 'phone']],
+  "pages/around/Lines.tsx: goTo('settings', plugin ? { plugin, ...(section === 'plugins' && { switched: true }) } : { section })": [[{ plugin: 'live' }, 'accounts'], [{ plugin: 'live', switched: true }, 'plugins'], [{ section: 'phone' }, 'phone']],
   "pages/flows/useApps.tsx: go('settings', plugin ? { plugin, switched } : undefined)": [[{ plugin: 'plans', switched: false }, 'accounts'], [{ plugin: 'live', switched: true }, 'plugins']],
   "pages/fly/Dispatch.tsx: go('settings', { plugin: b.args.plugin as string })": [[{ plugin: 'live' }, 'accounts'], [{ plugin: 'load' }, 'plugins']],
   "pages/fly/More.tsx: go('settings', { plugin: withRole('realFlights'), refused: true })": [[{ plugin: 'real', refused: true }, 'accounts']],
@@ -157,7 +157,7 @@ test('after a press in the list the focus is on the name of the section, and aft
 test('"Show the setting" about a damaged file opens the place of what is off, and sends nothing', async () => {
   const snapshot = load('start-empty'), holds = core(loadSetup('vamsys-done'), invented());
   for (const [leftOff, section, shows] of [
-    [{ name: 'Example switch', section: 'plugins', plugin: 'plans' }, 'Plugins', '[aria-expanded="true"][data-press="plg.details"]'], [{ name: 'Example switch', section: 'accounts', plugin: 'plans' }, 'Accounts', '#account-plans'],
+    [{ name: 'Example switch', section: 'plugins', plugin: 'plans' }, 'Plugins', '#plugin-plans'], [{ name: 'Example switch', section: 'accounts', plugin: 'plans' }, 'Accounts', '#account-plans'],
     [{ name: 'Example switch', section: 'phone' }, 'Phone and tablet', '#phone-on'],
   ] as const) {
     const { page, sent, end } = await openSettings({ snapshot: { ...snapshot, leftOff: [leftOff] }, holds });
