@@ -209,6 +209,7 @@ internal static class Program
             // A countdown needs a page somebody could stop it on: a window off the screen is none.
             // A phone that is signed in and connected is a screen too, whatever the PC's own screen does.
             worker.ScreenSeen = () => (hub.Watched && pin.AnyUnlocked) || hub.DeviceWatched;
+            worker.Locked = () => !pin.AnyUnlocked;
             var cards = new SimCards(() => hub.Latest.AircraftLoaded, () => !pin.AnyUnlocked, TimeProvider.System);
             // Made later, with the window: until then there is nobody to send a test.
             ToastService? toasts = null;

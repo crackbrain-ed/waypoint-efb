@@ -119,16 +119,16 @@ public sealed class ToastRules
         var emergency = _looked && snapshot.Flight?.Emergency is not null;
         var now = Wanted(snapshot).Where(t => !emergency || t.Kind == ToastKind.AtcMessage).ToList();
         var changes = new List<ToastChange>();
-        if (locked && now.Where(t => HasWords(t.Kind, t.Tag) && Allowed(t.Kind, on)).ToList() is { Count: > 0 } messages)
+        if (locked && now.Where(t => Waits(t.Kind, t.Body) && Allowed(t.Kind, on)).ToList() is { Count: > 0 } messages)
         {
             var count = new Toast(LockedMessages, messages[0].Kind, OpenAsks.MessagesWaiting(messages.Count), messages.Count == 1 ? "Unlock wayPoint to read it." : "Unlock wayPoint to read them.",
                 [new("Open wayPoint", ToastPress.OpenAction)]);
             now.Insert(0, count);
-            // Told again for each new message, and a controller's not once more after the unlock: the page has it. A pilot's stands nowhere else.
-            if (messages.Count(m => !_told.Contains(m.Tag) && _told.Add(m.Kind == ToastKind.PilotMessage ? $"{m.Tag} locked" : m.Tag)) > 0) _told.Remove(LockedMessages);
+            // Told again for each new message, and a controller's not once more after the unlock: the page has it. A pilot's comes again with its words.
+            if (messages.Count(m => _told.Add(m.Tag)) > 0) _told.Remove(LockedMessages);
             else _told.Add(LockedMessages);
         }
-        if (locked) now.RemoveAll(t => HasWords(t.Kind, t.Tag));
+        now.RemoveAll(t => locked ? HasWords(t.Kind, t.Tag) : t.Kind == ToastKind.PilotMessage && Waits(t.Kind, t.Body));
         var idle = snapshot.Flight is not { } flight ? [] : flight.Asks.Where(a => _looked ? Rests(a) : a.State == "current" && Rests(a)).Select(a => NeedsTag(flight, a)).ToList();
         if (emergency) { }
         else if (_looked) _foundOpen.IntersectWith(idle);
@@ -175,6 +175,9 @@ public sealed class ToastRules
     }
 
     public static bool IsMessage(ToastKind kind) => kind is ToastKind.AtcMessage or ToastKind.PilotMessage;
+
+    /// <summary>On the lock: each of a controller, and of pilots those without words, which came while locked.</summary>
+    public static bool Waits(ToastKind kind, string body) => kind == ToastKind.AtcMessage || kind == ToastKind.PilotMessage && body.Length == 0;
 
     /// <summary>A controller's or a pilot's own words, which nobody gets while wayPoint is locked. The number of messages is none.</summary>
     public static bool HasWords(ToastKind kind, string tag) => IsMessage(kind) && tag != LockedMessages;

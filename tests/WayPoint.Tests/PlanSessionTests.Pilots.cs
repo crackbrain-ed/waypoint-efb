@@ -107,6 +107,69 @@ public sealed partial class PlanSessionTests
     }
 
     [Fact]
+    public void Two_texts_of_one_pilot_within_a_minute_are_two_notifications_a_minute_apart()
+    {
+        Online();
+        Writes("WPT102", "first");
+        Passes(30);
+        Writes("WPT102", "newest");
+        Passes(29);
+        Assert.Equal("first", Assert.Single(Written()).Body);
+        Passes(1);
+        Assert.Equal("newest", Assert.Single(Written()).Body);
+    }
+
+    [Fact]
+    public void Locked_they_are_counted_without_words_and_after_the_unlock_each_is_told_the_oldest_first()
+    {
+        var id = Online();
+        int Waiting() => WayPoint.Core.Lock.OpenAsks.Messages(_session.Snapshot(At(_t)));
+        Writes("WPT101", "read");
+        Passes(20);
+        _session.Locked = () => true;
+        Assert.Equal(0, Waiting());
+        var at = At(_t).UtcDateTime;
+        for (var i = 2; i <= 12; i++)
+        {
+            Writes($"WPT{100 + i}", $"text {i}");
+            Passes(20);
+        }
+        Passes(700);
+        Writes("WPT105", "newest");
+        Passes(1);
+        Assert.Equal(10, Waiting());
+        Assert.All(Written(), a => Assert.Equal(("", ""), (a.Title, a.Body)));
+        _session.Locked = () => false;
+        List<(int At, string Title, string Body)> told = [];
+        for (var i = 0; i < 300; i++)
+        {
+            Passes(1);
+            foreach (var a in Written().Where(a => a.Body.Length > 0 && !told.Exists(t => t.Title == a.Title))) told.Add((i, a.Title, a.Body));
+            // What is not told yet stays through "Clear", which takes the others.
+            if (i == 30) Assert.Equal((CommandResult.Ok, 0), (_session.ClearMessages(id), Written().Count));
+        }
+        string Came(int i) => $"WPT{100 + i} at {at.AddSeconds((i - 2) * 20):HH:mm}Z";
+        Assert.Equal([.. new[] { 3, 4, 6, 7, 8, 9, 10, 11, 12 }.Select((n, i) => (i * 20, Came(n), $"text {n}")), (180, told[^1].Title, "newest")], told);
+        Assert.StartsWith("WPT105 at ", told[^1].Title);
+        Assert.Equal(0, Waiting());
+    }
+
+    [Fact]
+    public void With_another_flight_the_texts_are_gone()
+    {
+        var id = Online();
+        _session.Locked = () => true;
+        Writes("WPT102", "counted");
+        Writes("WPT103", "waits");
+        Assert.Equal(CommandResult.Ok, _session.End(id, At(_t)));
+        Assert.Equal(CommandResult.Ok, _session.Start(OnVatsim, At(_t)));
+        _session.Locked = () => false;
+        Assert.True(Writes("WPT104", "now"));
+        Passes(120);
+        Assert.Equal("now", Assert.Single(Written()).Body);
+    }
+
+    [Fact]
     public void Switched_off_nothing_is_told_and_nothing_is_kept()
     {
         Online();

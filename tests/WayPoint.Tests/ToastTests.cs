@@ -543,19 +543,29 @@ public class ToastTests
     [Fact]
     public void Locked_a_pilot_s_message_is_only_counted_and_after_the_unlock_it_is_told_once()
     {
-        var pilots = Alert("pilot:1", ToastKind.PilotMessage, "WPT102", "secretwords");
+        var (counted, pilots) = (Alert("pilot:1", ToastKind.PilotMessage, "", ""), Alert("pilot:2", ToastKind.PilotMessage, "WPT102", "secretwords"));
         var (rules, sent) = Started(Quiet());
         // With the switch for ATC off it still counts, and only it.
         var on = AllOn with { AtcMessages = false };
-        for (var i = 0; i < 2; i++) Apply(rules.Look(Alerted(pilots, Alert("msg:1", ToastKind.AtcMessage)), on, false, locked: true), sent);
+        for (var i = 0; i < 2; i++) Apply(rules.Look(Alerted(counted, Alert("msg:1", ToastKind.AtcMessage)), on, false, locked: true), sent);
         Assert.Equal((ToastKind.PilotMessage, "1 message is waiting", "Unlock wayPoint to read it."), (Assert.Single(sent.Shown).Kind, sent.Shown[0].Title, sent.Shown[0].Body));
+        Apply(rules.Look(Alerted(counted), on, false), sent);
+        Assert.Single(sent.Shown);
         for (var i = 0; i < 2; i++) Apply(rules.Look(Alerted(pilots), on, false), sent);
         Assert.Equal(["1 message is waiting", "WPT102"], sent.Shown.Select(t => t.Title));
         Assert.Equal([ToastRules.LockedMessages], sent.Hidden);
-        // What was read before the lock is not told again after it.
+        // What was read before the lock is neither counted nor told again after it.
         Apply(rules.Look(Alerted(pilots), on, false, locked: true), sent);
         Apply(rules.Look(Alerted(pilots), on, false), sent);
         Assert.Equal(2, sent.Shown.Count);
+    }
+
+    [Fact]
+    public void The_log_of_a_test_run_holds_no_words_of_a_message()
+    {
+        List<string> log = [];
+        foreach (var kind in new[] { ToastKind.AtcMessage, ToastKind.PilotMessage }) new LoggedToasts(log.Add).Show(new("alert-1", kind, "WPT102", "secretwords", []));
+        Assert.Equal(["Notification of an ATC message.", "Notification of another pilot's message."], log);
     }
 
     [Fact]

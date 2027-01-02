@@ -11,8 +11,8 @@ namespace WayPoint.Core.Lock;
 /// <summary>What waits for the pilot, and how much of it. What wayPoint is at itself, or waits for, is none.</summary>
 public static class OpenAsks
 {
-    /// <summary>How many messages controllers and pilots sent. All a locked screen is told of them.</summary>
-    public static int Messages(Snapshot s) => s.Flight?.Alerts?.Count(a => Notifications.ToastRules.IsMessage(a.Kind)) ?? 0;
+    /// <summary>How many messages controllers sent, and pilots while locked. All a locked screen is told of them.</summary>
+    public static int Messages(Snapshot s) => s.Flight?.Alerts?.Count(a => Notifications.ToastRules.Waits(a.Kind, a.Body)) ?? 0;
 
     public static string MessagesWaiting(int count) => count == 1 ? "1 message is waiting" : $"{count} messages are waiting";
 

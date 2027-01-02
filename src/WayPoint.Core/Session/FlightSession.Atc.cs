@@ -122,6 +122,9 @@ public sealed partial class FlightSession
         return true;
     }
 
+    /// <summary>A PIN is set and no screen is unlocked.</summary>
+    public Func<bool> Locked { get; set; } = () => false;
+
     private bool TellsPilots => (Settings.Notifications ?? new()).PilotMessages;
 
     /// <summary>In a critical phase and an emergency none is raised: it stays among those that wait, and is told after it.</summary>
@@ -133,8 +136,9 @@ public sealed partial class FlightSession
             Alerts.DropAll(ToastKind.PilotMessage);
             return;
         }
-        foreach (var id in _pilots.Prune(now)) Alerts.Drop(id);
-        if (RaisesNothing(now) || _pilots.Next(now) is not { } next) return;
+        var locked = Locked();
+        foreach (var id in _pilots.Prune(now, locked)) Alerts.Drop(id);
+        if (RaisesNothing(now) || _pilots.Next(now, locked) is not { } next) return;
         if (next.Before is { } before) Alerts.Drop(before);
         Alerts.Raise(new(next.Id, ToastKind.PilotMessage, next.Title, next.Body, next.At));
     }
@@ -145,6 +149,7 @@ public sealed partial class FlightSession
         if (_flight?.Id != id) return CommandResult.NoFlight;
         _messages.Clear();
         Alerts.DropAll(ToastKind.AtcMessage);
+        Alerts.DropAll(ToastKind.PilotMessage);
         return CommandResult.Ok;
     }
 

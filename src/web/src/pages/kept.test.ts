@@ -80,14 +80,14 @@ test('risk R1: never on the lock, and not again after it', async () => {
 });
 
 test("another pilot's message that came while locked is told after it, and one read before the lock is not", async () => {
-  const pilots = (id: string, body: string): FlightAlert => ({ ...alert(id, 'WPT102'), kind: 'pilotMessage', body }), { page, end } = await openLine(alerted(), { lock: { pinSet: true } }), read = pilots('a', 'read'), came = pilots('b', '<b>came</b>');
+  const pilots = (id: string, body: string): FlightAlert => ({ ...alert(id, 'WPT102'), kind: 'pilotMessage', body }), { page, end } = await openLine(alerted(), { lock: { pinSet: true } }), read = pilots('a', 'read'), came = pilots('b', '<b>came</b>'), counted = { ...pilots('c', ''), title: '' };
   page.update(alerted(read));
   assert.equal(toast(), 'WPT102 read');
   for (const [all, says] of [[[read], null], [[came, read], 'WPT102 <b>came</b>']] as const) {
     page.update(null, false, shut);
-    page.update(alerted(...all), false, shut);
+    page.update(alerted(counted, ...all), false, shut);
     assert.ok(!document.body.textContent!.includes('WPT102'));
-    page.update(alerted(...all), false, open);
+    page.update(alerted(counted, ...all), false, open);
     await tick();
     assert.equal(toast(), says);
   }
