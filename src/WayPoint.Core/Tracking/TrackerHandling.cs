@@ -584,10 +584,7 @@ public sealed class TrackerHandling(string flightId, string name, IReadOnlySet<T
             && _facts!.Look is { Completes: true } look && look.Button(TrackerStep.Complete) == ControlState.Enabled;
     }
 
-    /// <summary>
-    /// wayPoint was told to send the report and is at it. "works": from the countdown of Complete until Submit has shown. "waits": nothing
-    /// is pressed yet, and for what. Null: it goes only on a press.
-    /// </summary>
+    /// <summary>"works": from the countdown of Complete until Submit has shown. "waits": nothing is pressed yet, and for what. Null: it goes only on a press.</summary>
     public (string? Stands, string? For) ReportGoes(TrackerFacts now)
     {
         if (SendsReport) return ("works", null);

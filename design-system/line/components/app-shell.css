@@ -104,7 +104,11 @@
     .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); padding-top: var(--wl-space-2); }
     .wl-app-shell__stage[data-before] .wl-app-shell__top { grid-template-columns: minmax(0, 1fr); }
     .wl-app-shell__outs { padding-left: 0; }
+    /* A Stop that comes takes no height: it stands beside the words, which have its height already. */
+    .wl-app-shell__ask[data-steady] { row-gap: var(--wl-space-3); }
+    .wl-app-shell__ask[data-steady][data-one="true"] { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
     .wl-app-shell__presses { grid-template-columns: repeat(auto-fit, minmax(calc(var(--wl-size-hit) * 3), max-content)); grid-auto-flow: row; justify-items: start; }
+    .wl-app-shell__ask[data-steady][data-one="true"] > .wl-app-shell__presses { grid-template-columns: auto; }
     .wl-app-shell__pair { display: grid; grid-template-columns: auto auto; align-items: stretch; gap: var(--wl-space-2); }
     .wl-app-shell__pair[data-one] { grid-template-columns: minmax(0, 1fr); gap: var(--wl-space-3); }
     .wl-app-shell__pair > :nth-child(3) { grid-column: 1 / -1; }

@@ -334,6 +334,15 @@ test('several unsent reports: one line with their count and the newest, "It\'s s
   b.end();
 });
 
+test('after flying on, the reminder says whether Submit was pressed, and "Finish without it" waits until the press is over', async () => {
+  const pressed = 'wayPoint pressed Submit. Look in Pegasus whether it was sent.';
+  for (const [unsentReportStands, says, without] of [['goes', pressed, false], ['maybe', pressed, true], ['notSent', 'It is not sent yet. Send it in Pegasus.', true]] as const) {
+    const view = caseViews.unsent(), b = await openBefore({ ...view, snapshot: { ...view.snapshot, unsentReportStands } });
+    assert.deepEqual([words(b), labels(b)], [`The report for XAMPLE9 was not seen as sent. ${says}`, ['Open Pegasus', 'Dispatch', "It's sent", ...(without ? ['Finish without it'] : [])]]);
+    b.end();
+  }
+});
+
 test('the report of a flight that ended elsewhere: the pilot sends it, and why', async () => {
   const b = await openBefore(caseViews.unsentElsewhere());
   assert.deepEqual([words(b), labels(b)], ['The report for XAMPLE9 was not seen as sent. That flight did not end at its planned airport, so wayPoint sends no report. Finish it in Pegasus yourself.', ['Open Pegasus', "It's sent", 'Finish without it', 'Dispatch']]);

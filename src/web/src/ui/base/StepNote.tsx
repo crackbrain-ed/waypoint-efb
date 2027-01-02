@@ -27,6 +27,8 @@ export interface StepNoteProps extends Omit<SentenceProps, 'under' | 'children'>
   part?: 'words' | 'row' | 'presses';
   /** The button stands under the words on a PC too, first in the row of the answers. */
   below?: boolean;
+  /** On a phone its words have the height of a button, for the one that may come beside them. */
+  steady?: boolean;
 }
 
 const press = (kind: 'filled' | 'quiet' | 'link', { press: id, label, icon, ...p }: StepPress, small = false): ReactNode => <Button kind={kind} start={kind === 'link' && !small} beside={small} icon={icon ?? undefined} press={id} key={`${id} ${label}`} {...p}>{label}</Button>;
@@ -46,7 +48,7 @@ const PAIR = 35;
  * One state of a step: what happened or what to do, why and what comes next, one filled button at most, and the ways out as links. The button is at
  * the right on a PC, with the links under the words; on a phone it stands under the words, and the links under it.
  */
-export function StepNote({ filled, quiet, answers = [], outs = {}, rows = [], part, below, children = '', ...said }: StepNoteProps) {
+export function StepNote({ filled, quiet, answers = [], outs = {}, rows = [], part, below, steady, children = '', ...said }: StepNoteProps) {
   const phone = usePhone(), links = inTurn(outs), ways = waysOf(links, phone);
   // A lone link of a note that stands whole takes the place the button would have.
   const beside = !part && !below && !filled && !quiet && !answers.length && links.length === 1, letters = [filled, quiet, ...links].reduce((n, p) => n + (p?.label.length ?? 0), 0) + (links[0]?.icon ? 3 : 0), pair = !answers.length && [filled, quiet, links.length === 1].filter(Boolean).length === 2 && links.length < 2 && letters <= PAIR;
@@ -73,7 +75,7 @@ export function StepNote({ filled, quiet, answers = [], outs = {}, rows = [], pa
   );
   if (part === 'words') return words;
   if (part === 'presses') return presses || null;
-  return <div className={part ? undefined : 'wl-step-note'}><div>{words}</div>{presses}</div>;
+  return <div className={part ? undefined : 'wl-step-note'}><div className={steady ? 'wl-step-note__said' : undefined}>{words}</div>{presses}</div>;
 }
 
 export type Note = Pick<StepNoteProps, 'filled' | 'quiet' | 'answers' | 'outs' | 'below'>;
@@ -81,21 +83,23 @@ export interface Ask {
   key: string; id?: string; alone: boolean; said: SentenceProps | null; note: Note;
   /** Its presses stand with it. Left out the page has them at its edge, but for the links under the words. */
   whole: boolean;
+  /** A countdown beside the question: on a phone it stands under the presses of that one. */
+  late?: boolean;
   /** Its quiet press stops a countdown. */
   counts: boolean;
   /** The countdown that stood here and has ended: its words and the place of its press are kept empty. */
   gone?: { said: ReactNode; press: StepPress } | null;
 }
-export interface AskRow { key: string; id?: string; alone: boolean; name: string; sentence: ReactNode; presses?: ReactNode[]; outs?: ReactNode; links: boolean }
+export interface AskRow { key: string; id?: string; alone: boolean; name: string; sentence: ReactNode; presses?: ReactNode[]; outs?: ReactNode; links: boolean; late?: boolean; steady: true }
 /** One row of what is asked. What stops a countdown stands right after its words; nothing else moves when it begins or ends. */
 export function useAskRow() {
   const phone = usePhone();
-  return ({ key, id, alone, said, note, whole, counts, gone }: Ask): AskRow => {
+  return ({ key, id, alone, said, note, whole, late, counts, gone }: Ask): AskRow => {
     const { filled, quiet, answers, outs = {}, below } = note, ways = inTurn(outs), apart = phone && whole && (counts || !!gone);
     const its: Note = { below, outs: apart ? {} : outs, ...(!gone && { answers, ...(whole && { filled, ...(!counts && { quiet }) }) }) };
-    const words = said && <StepNote {...said} {...its} part={whole && (phone || below || its.filled || its.quiet) ? undefined : 'row'} />;
+    const words = said && <StepNote {...said} {...its} steady part={whole && (phone || below || its.filled || its.quiet) ? undefined : 'row'} />;
     return {
-      key, id, alone, name: said?.children ?? '', links: !phone && ways.length > 0, outs: said && apart ? waysOf(ways, phone) : undefined,
+      key, id, alone, late, steady: true, name: said?.children ?? '', links: !phone && ways.length > 0, outs: said && apart ? waysOf(ways, phone) : undefined,
       sentence: <div className={gone ? 'wl-page-around__held' : undefined}>{gone && <div className="wl-page-around__held-was" aria-hidden="true">{gone.said}</div>}<div className={gone ? 'wl-page-around__held-now' : undefined}>{words}</div></div>,
       presses: gone ? [<Button key="gone" kind="quiet" icon={gone.press.icon ?? undefined} press={gone.press.press} onPress={() => {}} gone>{gone.press.label}</Button>] : counts && quiet ? [press('quiet', quiet)] : undefined,
     };

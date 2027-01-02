@@ -302,6 +302,16 @@ test('a countdown that ends leaves the place of its press empty for a moment, so
     end();
   }
 });
+test('the presses of a report whose countdown ended come back after the moment, under the disconnect that still counts', async () => {
+  const both = debriefViews.both(), { page, end } = await openDebrief(both), now = debriefViews.held().told;
+  now.flight!.asks!.push(both.told.flight!.asks!.find((a) => a.id === 'disconnect')!);
+  page.update(now);
+  assert.deepEqual(places(page), ['-', 'dis.stop']);
+  await act(async () => { await new Promise((ok) => setTimeout(ok, HELD + 100)); });
+  page.update(now);
+  assert.deepEqual(places(page), ['-', 'dis.stop', 'fly.openTracker dis.done deb.done']);
+  end();
+});
 /** The rows of the page with their presses, by what each says. */
 const stood = (page: Page) => page.all('.wl-app-shell__said > *').map((row) => [row.textContent!.replace(/\d+ s\./, '# s.'), ...[...row.querySelectorAll('[data-press]')].map((b) => b.getAttribute('data-press'))]);
 test('nothing of a report that waits moves when the countdown of the disconnect beside it begins and ends', async () => {

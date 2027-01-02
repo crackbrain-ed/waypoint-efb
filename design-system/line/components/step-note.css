@@ -9,6 +9,7 @@
   @media (max-width: 900px) { .wl-step-note { grid-template-columns: minmax(0, 1fr); } .wl-step-note__presses { justify-items: start; } }
   @media (max-width: 700px) {
     .wl-step-note__presses { justify-items: stretch; }
+    .wl-step-note__said { min-height: var(--wl-size-hit); }
     .wl-step-note__outs { margin-block: calc(var(--wl-space-2) * -1); }
     .wl-step-note__presses[data-last] > .wl-step-note__outs { margin-bottom: 0; }
     .wl-step-note__out > [data-press] { margin: 0; }

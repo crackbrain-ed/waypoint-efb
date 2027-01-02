@@ -28,12 +28,18 @@ export function slotsOf<Q extends Counts>(was: readonly Slot<Q>[] | null, now: r
     else slots.push({ key: q.key, q, gone: null });
   }
   // A row that has ended keeps its height while a countdown under it still runs or its place is held: else that press would move away, and another come under the finger.
-  const kept: Slot<Q>[] = [];
+  // Presses that come back then stand under it: what counts there never moves from the finger.
+  const kept: Slot<Q>[] = [], back: Slot<Q>[] = [];
   for (const slot of slots.reverse()) {
     const over = slot.gone && at - slot.gone.at >= HELD, under = kept.some((k) => k.gone || countOf(k.q));
     if (over && (countOf(slot.q) || !under)) slot.gone = null;
+    else if (over && slot.q?.presses.length) {
+      back.unshift({ key: slot.key, q: slot.q, gone: null });
+      Object.assign(slot, { key: `${slot.key} ended`, q: null });
+    }
     if (slot.q || slot.gone) kept.unshift(slot);
   }
+  kept.push(...back);
   return kept.some((slot) => slot.gone || countOf(slot.q)) ? kept : null;
 }
 

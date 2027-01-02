@@ -892,6 +892,29 @@ public sealed class ReportKeptRestartTests : ReportKeptSetUp
         Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
     }
 
+    /// <summary>"Fly on from here" ends the flight at any time. Its reminder knows if Submit was pressed, also after a restart.</summary>
+    [Theory]
+    [InlineData("counting", "notSent")]
+    [InlineData("submitted", "maybe")]
+    [InlineData("taken back", "notSent")]
+    public void Flying_on_while_the_report_is_sent_leaves_a_reminder_that_knows_of_Submit(string at, string stands)
+    {
+        var id = Fly();
+        Log(TrackerSign.Completed);
+        Assert.Null(Turns(End(), 2));
+        if (at != "counting") Assert.Equal((TrackerStep.Complete, TrackerStep.Submit), (Turns(End()), Turns(Looks.Summary)));
+        Assert.Equal(CommandResult.Ok, FlyOn(id));
+        if (at != "counting") Assert.Equal(("goes", CommandResult.ReportGoes), (Snap().UnsentReportStands, _session.Done(id, At(_now), without: true)));
+        if (at == "taken back") _session.TrackerAnswered(id, TrackerStep.Submit, new(PressResult.NotPressed), TimeSpan.FromSeconds(_now));
+        else if (at == "submitted") for (var i = 0; i < 61; i++) Second();
+        Assert.Equal((id, stands), (Snap().UnsentReportFlight, Snap().UnsentReportStands));
+        Assert.Null(Turns(End()));
+        Restart();
+        Assert.Equal((id, stands), (Snap().UnsentReportFlight, Snap().UnsentReportStands));
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Null(Snap().UnsentReportStands);
+    }
+
     [Fact]
     public void In_the_same_run_Send_it_leaves_what_is_under_way_and_ends_with_Leave_it_to_me()
     {

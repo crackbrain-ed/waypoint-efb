@@ -91,7 +91,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   // Nothing is sent before its question is answered.
   const ends = haltOf(stop), halt: StepPress[] = ends && here(ends) ? [{ press: ends.press, label: ends.label, icon: ends.icon, onPress: () => onEnding(stop!) }] : [];
   // One that stands alone keeps its name here, so that it stays in its row when what stood beside it ends.
-  const rows = useInPlace(asked.flatMap(({ key: of, quiet }, i) => { const said = step?.questions ? step.questions[i].sentence : sentence; return said ? [{ key: many ? of : step?.key ?? 'stage', presses: quiet ? [quiet] : [], i, said }] : []; }));
+  const rows = useInPlace(asked.flatMap(({ key: of, quiet, filled, answers: equal, below }, i) => { const said = step?.questions ? step.questions[i].sentence : sentence; return said ? [{ key: many ? of : step?.key ?? 'stage', presses: [quiet, ...(below ? [filled, ...equal] : [])].filter((b) => b !== null), i, said }] : []; }));
   // A countdown beside one question leaves all its presses where they stand.
   const base = rows.filter((q) => !(many && ownRow(q.key, counting(q)))), several = base.length > 1, lone = base[0]?.i ?? 0, end = base.at(-1)?.i ?? 0;
   // With several questions it has a row of its own under them all, away from the press that clears one. A low phone has no room for that row: there it is the last way out of the last one.
@@ -102,7 +102,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   });
   const slots = useSlots(rows), inRows = (!!slots || (!!step && rows.length > 0)) && !going, stand = slots ?? rows.map((q) => ({ key: q.key, q, gone: null })), ids = useRowIds(stand.map((x) => x.key)), row = useAskRow();
   const questions = inRows ? stand.map(({ key, q, gone }, n) => row({
-    key, id: ids[n], alone: stand.length === 1, said: q && sentenceProps(q.said, lost, phone && (many || !!atc)), note: q ? notes[q.i] : {}, whole: !!q && (several || !!notes[q.i].below), counts: !!q && counting(q),
+    key, id: ids[n], alone: stand.length === 1, said: q && sentenceProps(q.said, lost, phone && (many || !!atc)), note: q ? notes[q.i] : {}, whole: !!q && (several || !!notes[q.i].below), counts: !!q && counting(q), late: stand.length > 1 && ownRow(key, !!gone || (!!q && counting(q))),
     gone: gone && { said: drawSentence(gone.q.said, true), press: own(gone.q.presses[0], key) },
   })) : undefined;
   const links = (all: StepPress[]) => all.map(({ press: id, label, icon, ...p }) => <Button key={id} kind="link" start icon={icon ?? undefined} press={id} {...p}>{label}</Button>);

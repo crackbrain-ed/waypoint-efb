@@ -11,7 +11,7 @@ export interface Stage {
   /** The one sentence. It stands under the values and is read out before them. */
   sentence?: ReactNode;
   /** Where more than one stands at once: each with its own presses beside it, and under it in a narrow window. `sentence` is over them then. */
-  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]; /** Under both. */ outs?: ReactNode; /** Links stand under the words. */ links?: boolean; /** The same for a question that takes the place of another. */ id?: string; /** The one sentence of the page. */ alone?: boolean }[];
+  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]; /** Under both. */ outs?: ReactNode; /** Links stand under the words. */ links?: boolean; /** The same for a question that takes the place of another. */ id?: string; /** The one sentence of the page. */ alone?: boolean; /** On a phone a button that comes stands beside the words. */ steady?: boolean; /** On a phone it stands under the presses, so that it moves none of them. */ late?: boolean }[];
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
   /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
@@ -70,6 +70,13 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
   const footed = Boolean(foot || between || pictures), phone = usePhone(), short = useShort();
   // A phone has no height for it beside small steps, nor beside more than one press.
   const fly = flying && !short && !(phone && (tight || Children.count(actions) > 1 || (actions && !atc && !network))), call = atc || (fly && network);
+  const under = (a: (typeof asks)[number]) => phone && !!a.late, late = asks.filter(under), row = (a: (typeof asks)[number]) => (
+    <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.alone ? undefined : a.key} data-links={(a.links && !!a.presses?.length) || undefined} data-steady={a.steady || undefined} data-one={a.presses?.length === 1 || undefined} data-many={many(a.presses ?? []) || undefined} key={a.id ?? a.key}>
+      {a.sentence}
+      {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
+      {a.outs && <div className="wl-app-shell__outs">{a.outs}</div>}
+    </div>
+  );
   return (
     <main className="wl-app-shell__stage" data-before={before || undefined} data-long={long || undefined} data-tight={tight || undefined} data-foot={footed ? undefined : 'none'} data-below={below ? true : undefined} data-free={free ? true : undefined}>
       {pictures && <div className="wl-app-shell__pictures" aria-hidden="true">{pictures}</div>}
@@ -79,19 +86,14 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
           {(sentence || asks.length > 0) && (
             <div className="wl-app-shell__said">
               {sentence}
-              {asks.map((a) => (
-                <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.alone ? undefined : a.key} data-links={(a.links && !!a.presses?.length) || undefined} data-one={a.presses?.length === 1 || undefined} data-many={many(a.presses ?? []) || undefined} key={a.id ?? a.key}>
-                  {a.sentence}
-                  {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
-                  {a.outs && <div className="wl-app-shell__outs">{a.outs}</div>}
-                </div>
-              ))}
+              {asks.filter((a) => !under(a)).map(row)}
             </div>
           )}
           {values && <div className="wl-app-shell__values">{values}</div>}
         </Words>
         {boxes && <div className="wl-app-shell__boxes" data-align="left">{boxes}{set}</div>}
         {(call || actions) && <div className={`wl-app-shell__side${call ? ' wl-app-shell__side--atc' : ''}${call && fly ? ' wl-app-shell__side--fly' : ''}`} data-align="right">{call && <div className={`wl-app-shell__call${fly ? ' wl-app-shell__call--fly' : ''}`}>{atc}{next}</div>}{actions}</div>}
+        {late.length > 0 && <div>{late.map(row)}</div>}
       </div>
       <div className="wl-app-shell__line">{line}</div>
       {free && <div className="wl-app-shell__free">{free}</div>}

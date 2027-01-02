@@ -87,11 +87,11 @@ test('NOTAMs to read at the booking: one button opens them, and the ways round a
   end();
 });
 
-test('on a phone the presses stand under the words one after another: the filled button, then the ways out, Stop Dispatch last', async () => {
+test('on a phone the presses of Dispatch stand under the words one after another: the filled button, then the ways out, Stop Dispatch last', async () => {
   for (const [name, view] of Object.entries(dispatchViews)) {
     media.phone = true;
     const [s, lost] = view(), { end } = await openLine(s, { lost });
-    const presses = [...document.querySelectorAll('.wl-app-shell__said .wl-step-note__presses .wl-button, .wl-app-shell__side .wl-button, .wl-app-shell__ask .wl-button')].map((b) => b.textContent!.trim()), stop = presses.indexOf('Stop Dispatch');
+    const presses = [...document.querySelectorAll('.wl-app-shell__said .wl-step-note__presses .wl-button, .wl-app-shell__side .wl-button, .wl-app-shell__ask .wl-button')].map((b) => b.textContent!.trim()).filter((b) => b !== 'Stop'), stop = presses.indexOf('Stop Dispatch');
     assert.ok(stop < 0 || stop === presses.length - 1, `${name}: ${presses}`);
     if (['refresh', 'startThere', 'otherFlight'].includes(name)) assert.deepEqual(presses.slice(0, 2), ['Open Pegasus', 'Done'], name);
     end();

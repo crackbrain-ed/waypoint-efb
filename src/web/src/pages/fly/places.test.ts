@@ -93,6 +93,9 @@ test('a countdown that comes and goes leaves every press of Dispatch where it st
     const held = was.get(press);
     act(() => held?.focus());
     const same = (when: string, all: boolean) => {
+      // Nothing of Dispatch moves for the Stop on a phone: it stands beside words that have its height, or under all of them.
+      for (const stop of phone ? page.all('.wl-app-shell__ask > .wl-app-shell__presses > *') : []) assert.ok(stop.closest('.wl-app-shell__said') ? stop.closest('[data-steady][data-one]')?.querySelector('.wl-step-note__said') : [...own(page).values()].every((b) => b.compareDocumentPosition(stop) & 4), `${at}, ${when}: the Stop takes a row over them`);
+      if (phone) assert.ok(page.all('.wl-app-shell__ask .wl-sentence').every((e) => e.closest('.wl-step-note__said, .wl-page-around__held-was')), `${at}, ${when}: the height`);
       const now = own(page), both = [...was].filter(([id]) => now.has(id));
       assert.ok(now.has('more.cancel'), `${at}, ${when}`);
       if (all) assert.deepEqual([...now.keys()], [...was.keys()], `${at}, ${when}`);

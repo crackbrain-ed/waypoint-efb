@@ -99,6 +99,9 @@ public sealed record Snapshot(
     /// <summary>When the newest of several ended: they may have one callsign. Null when unknown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? UnsentReportAt { get; init; }
+    /// <summary>goes: wayPoint pressed Submit a moment ago. maybe: what came of it is not known. notSent: it stopped before Submit. Null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? UnsentReportStands { get; init; }
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
