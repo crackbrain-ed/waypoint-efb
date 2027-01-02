@@ -43,7 +43,7 @@ const cases: Record<Name, [string, [string, unknown][]]> = {
   endThere: ['End the flight in Pegasus first. wayPoint presses nothing there.', [['Look again', LOOK]]],
   out: ["You're signed out of vAMSYS, so your bookings were not read.", [['Sign in', SIGN], ['Fly without the airline', LEAVE], ['Look again', LOOK]]],
   unread: ["wayPoint doesn't know if you have a booking.", [['Look again', LOOK], ['Go on', ON]]],
-  unreadLimit: ["wayPoint doesn't know if you have a booking. wayPoint can look again at 10:04Z.", [['Look again', LOOK], ['Go on', ON]]],
+  unreadLimit: ["wayPoint doesn't know if you have a booking. wayPoint has read your flights often enough for now. Ask again at 10:05Z.", [['Look again', LOOK], ['Go on', ON]]],
   unreadAsks: ["wayPoint doesn't know if you have a booking.", [['Look again', LOOK], ['Sign in', SIGN], ['Go on', ON]]],
   unreadNotices: ['vAMSYS has 3 NOTAMs you must read first. Read them there.', [['Open the NOTAMs', ['/api/airline/notices', null]], ['Look again', LOOK], ['Go on', ON]]],
   unreadOff: ["wayPoint doesn't know if you have a booking.", [['Go on', ON], ['Open bookings', OPEN]]],
