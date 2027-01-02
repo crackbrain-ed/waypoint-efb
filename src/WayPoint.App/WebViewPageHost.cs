@@ -512,7 +512,12 @@ public sealed class WebViewPageHost : IPageWindowHost
             if (behind)
             {
                 // TopMost would activate it.
-                if ((GetWindowLong(form.Handle, ExtendedStyle) & OnTopStyle) != 0 != top) SetWindowPos(form.Handle, top ? -1 : -2, 0, 0, 0, 0, SamePlace | NotActive);
+                if ((GetWindowLong(form.Handle, ExtendedStyle) & OnTopStyle) != 0 != top)
+                {
+                    // Windows now and then ignores "on top" for a window just shown, says it worked, and goes on ignoring it until "not on top" was asked.
+                    SetWindowPos(form.Handle, -2, 0, 0, 0, 0, SamePlace | NotActive);
+                    if (top) SetWindowPos(form.Handle, -1, 0, 0, 0, 0, SamePlace | NotActive);
+                }
             }
             else if (form.TopMost != top) form.TopMost = top;
             if (front || !shown)
