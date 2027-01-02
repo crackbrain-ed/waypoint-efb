@@ -509,6 +509,9 @@ public class PhoneHostTests
         var result = await own.StartAsync(new IPEndPoint(IPAddress.Loopback, port));
         Assert.False(result.Ok);
         Assert.Contains("another program uses port", result.Message);
+        // The PC's own page comes up on the same server.
+        await using var page = WebServer.BuildPhone(new(null!, null!, TimeSpan.Zero, "none", host.Lock), new IPEndPoint(IPAddress.Loopback, port));
+        Assert.Contains("another program uses port", StartFailure.OfPort(await Assert.ThrowsAnyAsync<Exception>(() => page.StartAsync()), port));
         Assert.NotEmpty(pc);
     }
 

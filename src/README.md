@@ -192,7 +192,7 @@ The program opens its window at start. The tray icon "wayPoint" has **Open** (al
 
 `--bind` and `--port` can also be set in `appsettings.json` beside the program.
 
-Exit codes: 2 for a bad option or fixture, 3 when the port is in use.
+Exit codes: 2 for a bad option or fixture, 3 when the port is in use or Windows keeps it back. Another port is for a trial: the sim's tablet and toolbar know 9317 alone.
 
 ## The window
 
