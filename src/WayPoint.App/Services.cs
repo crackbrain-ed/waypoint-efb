@@ -312,7 +312,7 @@ public sealed record Services(
             real, new PlanWindow(gated, TimeProvider.System, job => own.Planning(job.On, job.Address), log, airframes.Seen),
             new BookingWindow(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, session: told),
             processes, starter,
-            new PluginTrackerWindow(presses), checks)
+            new PluginTrackerWindow(presses, show: windows.ShowAsync), checks)
         {
             Profiles = new(reads, o.DataFolder, planner, TimeProvider.System, log, calls, reads.Site),
             Airframes = airframes, AirlineAirport = new(o.DataFolder, ways.Pilots.Airline ?? "airline", log), JumpseatPress = new(o.DataFolder, log),

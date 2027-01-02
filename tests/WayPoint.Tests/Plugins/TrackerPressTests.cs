@@ -430,6 +430,25 @@ public sealed class TrackerPressTests
         Assert.Equal(["SubmitAsync"], done);
     }
 
+    [Fact]
+    public async Task Only_the_window_of_the_flights_tracker_is_brought_back_and_only_for_a_press_that_is_switched_on()
+    {
+        var rig = new Rig();
+        List<string> asked = [];
+        var core = new PluginTrackerWindow(rig.Window.Presses, show: (plugin, may, _) =>
+        {
+            asked.Add(plugin);
+            return Task.FromResult(may());
+        }) { Allowed = action => action == Capability.TrackerComplete };
+        Assert.False(await core.ShowAsync(TrackerStep.Submit, rig.Roles, () => true, default));
+        Assert.False(await core.ShowAsync(TrackerStep.Complete, null, () => true, default));
+        Assert.False(await core.ShowAsync(TrackerStep.Complete, new(rig.Registry), () => true, default));
+        Assert.Empty(asked);
+        Assert.True(await core.ShowAsync(TrackerStep.Complete, rig.Roles, () => true, default));
+        Assert.Equal(["pegasus"], asked);
+        Assert.Empty(rig.Window.Made);
+    }
+
     // The whole program: the worker, the real path to the plugin, and the script behind the window.
 
     /// <summary>The script's window behind the plugin, as the worker has it in a real run.</summary>
