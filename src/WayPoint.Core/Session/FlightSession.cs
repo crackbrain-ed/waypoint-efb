@@ -372,10 +372,8 @@ public sealed partial class FlightSession
     public bool CanStart => !(_flight is { Status: FlightStatus.Interrupted }
         || (_flight is { Status: FlightStatus.Open } open && (open.Start is not null || open.Active)));
 
-    /// <summary>
-    /// The end of wayPoint would cut something of a flight: one is open or interrupted, or completed and not put away yet, or the client is
-    /// still being disconnected for the last one. An old report on Start is none of these: it is kept over a restart.
-    /// </summary>
+    /// <summary>The end of wayPoint would cut something of a flight: one is not put away yet, or the client is still being disconnected for the last one.
+    /// An old report on Start is none of these: it is kept over a restart.</summary>
     public bool FlightUnderWay => HoldsOpen || _flownOff is not null;
 
     private bool HoldsOpen => !CanStart || (_flight is { } flight && OnStand(flight) && !IsOver(flight));

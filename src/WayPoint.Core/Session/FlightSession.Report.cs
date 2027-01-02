@@ -242,11 +242,8 @@ public sealed partial class FlightSession
         }
     }
 
-    /// <summary>
-    /// After a start: the newest completed flight comes back when its report was left open, for the report only. When
-    /// another flight is held, or it can't be read or ended too long ago, the reminder on Fly is what is left. So it is of every other.
-    /// It comes back too while another step of its end is left, for that one. Once it is over its page alone comes back.
-    /// </summary>
+    /// <summary>After a start the newest completed flight comes back for its open report, for a step of its end that is left, or for its page alone once it is over.
+    /// Of every other flight, and where it can't be read or ended too long ago, the reminder on Fly is what is left.</summary>
     private void TakeUpReport(DateTimeOffset now)
     {
         _reportUnread = _recorder.Store is ReopeningStore { IsOpen: false };

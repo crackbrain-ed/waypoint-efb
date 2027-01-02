@@ -348,7 +348,7 @@ public sealed class UpdaterTests
         // A flight is open until it is put away, and then until its end has run.
         var flown = Read("on-stand.json");
         Assert.False(flown.Flight!.Closed);
-        Snapshot At(bool closed, bool finishing) => flown with { Update = Out, Finishing = finishing, Flight = flown.Flight with { Closed = closed } };
+        Snapshot At(bool closed, bool finishing) => flown with { Update = Out, Finishing = finishing, Flight = flown.Flight with { Closed = closed, AllOver = false } };
         Assert.Equal([true, true, false], new[] { At(false, false), At(true, true), At(true, false) }.Select(s => s.FlightOpen));
         Assert.Equal([false, false, true], new[] { At(false, false), At(true, true), At(true, false) }.Select(s => ToastRules.Wanted(s).Any(t => t.Kind == ToastKind.Update)));
 
@@ -416,7 +416,8 @@ public sealed class UpdaterTests
     public void Why_it_waits_is_said_as_the_end_stands()
     {
         const string There = "Press Done on Fly first.", InFlight = "In flight.";
-        var flown = Read("on-stand.json");
+        var read = Read("on-stand.json");
+        var flown = read with { Flight = read.Flight! with { AllOver = false } };
         Snapshot With(FlightView flight) => flown with { Flight = flight };
         Assert.Equal((InFlight, There, null), (Read("vatsim-cruise.json").WaitsFor(InFlight), flown.WaitsFor(InFlight), Empty().WaitsFor(InFlight)));
         var (away, open) = (With(flown.Flight! with { Closed = true }), flown.Flight!);
