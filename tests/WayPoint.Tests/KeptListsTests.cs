@@ -105,8 +105,7 @@ public sealed class KeptListsTests : IDisposable
         else await e.Host.Post("/api/airline/read", new { again = false });
         Assert.True(await e.Pages.Clock.Until(() => Task.FromResult(!File.Exists(Kept)), 30));
         await e.Host.Round();
-        var (kept, _, flights, _) = await Held(e);
-        Assert.Equal((false, 0), (kept, flights));
+        Assert.StartsWith("(False, , 0,", $"{await Held(e)}");
     }
 
     [Theory]
@@ -118,7 +117,7 @@ public sealed class KeptListsTests : IDisposable
         Assert.Equal(["XEXA"], Airports());
         e.At = "XEXC";
         bool Picked() => e.Pages.Windows.Any(w => JumpseatRoutesTests.Airline.Count(w, "pick!") > 0);
-        e.Otherwise = page => (page["done"], page["pilot"]) = (true, how == "another pilot" || Picked() ? "EXB0001" : "EXA0000");
+        e.Otherwise = page => (page["done"], page["pilot"]) = (true, how == "another pilot" ? "EXC0002" : Picked() ? "EXB0001" : "EXA0000");
         if (how == "another pilot") await e.Host.Post("/api/airline/read", new { again = true });
         else await e.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
         if (left == "") { Assert.True(await e.Pages.Clock.Until(() => Task.FromResult(Picked()), 60)); await e.Host.Round(); e.Host.Lists.Stop(); }
