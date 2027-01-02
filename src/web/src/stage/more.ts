@@ -30,8 +30,10 @@ export const planWeight = (s: Snapshot, kg: number | null | undefined) => (kg ==
 /** The same as the figure of a value. */
 export const planFigure = (s: Snapshot, kg: number) => { const { text, unit } = weight(kg, live.planConverted(s)); return { figure: text, unit }; };
 export const from = (source: string, when: string | null): StageRow => row('more.source', 'Read from', when ? `${source}, ${when}` : source);
-export const measured = (text: string, label = 'How it is measured'): StageRow => row('more.method', label, text);
-export const aboutTime = (text: string): StageRow => ({ ...measured(text), about: true });
+/** What a time of the plan is not. */
+export const aboutTime = (label: string, text: string): StageRow => ({ ...row('more.method', label, text), about: true });
+/** Why the plan's fuel stands there, or none. */
+export const fuelNotKnown = (): StageRow => row('more.why', 'Fuel on board, not known', FUEL_UNPROVEN);
 
 type Read = { at: string | null; good: { state: string } };
 /** Where a value is from is said only while it is old, with the time it was read. */
@@ -43,10 +45,10 @@ const ofSim = (s: Snapshot, page: Page, ...all: Read[]): StageRow[] => { const r
 const old = (s: Snapshot, page: Page) => page.lost || live.sim(s) !== 'running';
 const ofPlace = (s: Snapshot, page: Page): StageRow[] => fromOld(s, live.goingTo(s) ? "the sim's position" : "the planned route and the sim's position", live.simReadAt(s), old(s, page) && !saidAbove(s, page, live.simReadAt(s)));
 
-/** The facts behind each value: what belongs to it, how it is worked out, and when it was read if that is old. */
+/** The facts behind each value: what belongs to it, why it is not known, and when it was read if that is old. */
 export const ownList = {
   toGo: (s: Snapshot, page: Page): StageList => ({
-    title: 'To go', rows: [...ofPlace(s, page), measured(live.goingTo(s) ? 'Straight there, from where you are.' : 'Along the planned route, from where you are.')],
+    title: 'To go', rows: ofPlace(s, page),
   }),
   level: (s: Snapshot, page: Page, read: Read, down: boolean): StageList => ({
     title: 'Level', rows: [...againstPlan(s, page), ...planRow('air.level.plan', 'Plan here', levelText(live.plannedLevel(s))), ...planRow('more.cruise', 'Cruise level', !down && levelText(live.plan(s)?.initialAltitudeFt)), ...altimeterRows(s, page), ...ofSim(s, page, read)],
@@ -62,8 +64,6 @@ export const ownList = {
       row(wire, 'Direction, true', degreesText(deg.n)),
       ...(track === null || old(s, page) || kt.good.state === 'stale' || deg.good.state === 'stale' ? [] : [row('more.wind.nose', 'Against the track', noseWords(deg.n, kt.n, track))]),
       ...ofSim(s, page, deg, kt),
-      // On the ground it is not the wind of the airport's report.
-      ...(wire === 'txo.wind' ? [measured('The wind the sim has at the aircraft.')] : []),
     ],
   }),
   fuel: (s: Snapshot, unread: boolean): StageList => {
@@ -73,7 +73,7 @@ export const ownList = {
         ...planRow('more.fuel.landing', 'Landing fuel', planWeight(s, landing)),
         ...(unread ? [row('more.why', 'Not read now', live.toGo(s) == null ? notPlaced(s) : 'Not on the plan.')] : []),
         ...ofPlan(s),
-        measured(`The plan's fuel at the last waypoint passed. ${FUEL_UNPROVEN}`),
+        fuelNotKnown(),
       ],
     };
   },
@@ -111,10 +111,10 @@ function autopilot(s: Snapshot, page: Page): StageRow[] {
   const v = live.autopilot(s), on = v && v.state !== 'unavailable' && typeof v.value === 'boolean' ? v.value : null;
   // A 0 was read, and nothing in this flight showed that the aircraft drives it: its meaning is not known.
   if (on === null && v?.reason === 'notDriven') {
-    return [row('air.autopilot', 'Autopilot', 'Not seen on yet in this flight.'), measured("The sim's switch reads 0. That can mean off, or that this aircraft doesn't report it.", 'How the autopilot is read')];
+    return [row('air.autopilot', 'Autopilot', "Not seen on yet in this flight. It is off, or this aircraft doesn't report it.")];
   }
   if (on === null) return [row('air.autopilot', 'Autopilot', "This aircraft doesn't report its autopilot.")];
-  return [simRow(s, page, 'air.autopilot', 'Autopilot', on ? 'On' : 'Off', v), measured("The sim's autopilot switch. Off is said only once it was on in this flight.", 'How the autopilot is read')];
+  return [simRow(s, page, 'air.autopilot', 'Autopilot', on ? 'On' : 'Off', v)];
 }
 
 const number = (v: Value | undefined): number | null => (v && v.state !== 'unavailable' && typeof v.value === 'number' && Number.isFinite(v.value) ? v.value : null);
@@ -134,7 +134,7 @@ export function flaps(s: Snapshot, page: Page, untilUp = false): StageRow[] {
   const v = live.flaps(s), at = number(v), text = flapsText(at, told(live.flapName(s)), told(live.flapPositions(s)));
   if (untilUp && at === 0) return [];
   if (text === null) return [row('more.why', 'Flaps, not read now', whyNot(s, v))];
-  return [simRow(s, page, 'air.flaps', 'Flaps', text, v), measured('The position of the flap lever, read from the sim. Not the flaps themselves.', 'How the flaps are read')];
+  return [simRow(s, page, 'air.flaps', 'Flaps', text, v)];
 }
 
 /** Until when a time that is still running is told. It stands where the sim stands: one that runs on would say more than was read. */

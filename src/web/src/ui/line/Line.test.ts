@@ -294,9 +294,10 @@ for (const [name, stage] of Object.entries(STAGES)) {
   });
 }
 
-test('risk 7: a part with no ATC and one that was flown offline have their words; one that is not known does not say "none"', () => {
-  const words = (name: string) => draw(line(STAGES[name].model)).find('svg').textContent!;
-  assert.match(words('cruise'), /No ATC online/);
+test('risk 7: a part flown offline has its word; one without ATC has its dots and no word, and one that is not known has neither', () => {
+  const words = (name: string) => draw(line(STAGES[name].model)).find('svg').textContent!, { place, find } = draw(line(STAGES.cruise.model));
+  assert.ok(place.querySelector('.wl-line__path--none') && place.querySelector('.wl-line__path--ahead'));
+  assert.doesNotMatch(find('svg').textContent!, /No ATC/);
   assert.match(words('away'), /offline/);
   assert.doesNotMatch(words('offline'), /No ATC/);
 });

@@ -64,12 +64,11 @@ export function runwayRows(s: Snapshot, page: Page, end: End): StageRow[] {
   const approach = end === 'to' && from === 'atis' && report ? approachWords(report) : null, { readAt, letter } = airport(s, end)?.atis ?? {};
   const against = w && heading !== null ? [...new Set([Math.round(alongKt(w.fromDeg, w.kt, heading)) ? noseWords(w.fromDeg, w.kt, heading) : null, againstRunway(w, heading)])].filter(Boolean).join(', ') : null;
   return [
-    ...(note ? [{ wire: 'more.rwy.note', label: 'ATIS', text: from !== 'atis' ? note : letter ? `Letter ${letter}` : 'It names the runway' }] : []),
+    ...(note || from === 'plan' ? [{ wire: 'more.rwy.note', label: 'ATIS', text: from !== 'atis' ? note || 'None says which runway is in use' : letter ? `Letter ${letter}` : 'It names the runway' }] : []),
     ...(approach ? [{ wire: 'more.rwy.note', label: 'Approach', text: approach }] : []),
     ...(against ? [{ wire: 'more.wind.nose', label: w!.surface ? 'Wind on the runway' : 'Wind here on the runway', text: against }] : []),
     ...(from === 'plan' ? ofPlan(s).map((r) => ({ ...r, label: 'Runway read from', tag: 'plan' as const })) : []),
     ...(from === 'atis' ? [{ wire: 'more.source', label: 'Runway read from', text: `${say('{network}')}${readAt ? `, ${formatAge(readAt, live.now(s))}` : ''}` }] : []),
-    ...(runway && from === 'plan' ? [{ wire: 'more.method', label: 'How the runway is read', text: "The plan's runway: no ATIS says which is in use." }] : []),
   ];
 }
 

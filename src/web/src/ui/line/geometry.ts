@@ -23,7 +23,7 @@ export interface LineStop {
   press?: { id: string; open?: boolean; run: (from: HTMLElement, crowd: readonly string[]) => void };
 }
 /** The looks that share their shape with another, or warn: they always have a word. */
-export type ToldStretch = 'flownOffline' | 'aheadNoAtc' | 'turbulence' | 'storms';
+export type ToldStretch = 'flownOffline' | 'turbulence' | 'storms';
 /** The words of the looks. The line has none of its own. */
 export interface LineWords {
   /** Read out for every stop; drawn as the last line of one that failed, waits for the pilot or was skipped and has no other. */
@@ -653,8 +653,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
       tries.push({ x, y: v.y(placeOf(x)) + dy, text, anchor: 'middle' });
     }
     const clear = tries.filter((t) => !solid.some((b) => meet(b, boxOf(t))));
-    // While away the dotted line alone says that nobody is online, where the word has no room beside the place to be back by or the small steps.
-    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? (leg || (hanging && isWarning(s.kind)) || ((hanging || p.away) && s.kind === 'aheadNoAtc') || s.kind === 'untold' ? null : clear[0] ?? tries[0]);
+    const at = clear.find((t) => free(boxOf(t)) && !crossed(boxOf(t))) ?? clear.find((t) => free(boxOf(t))) ?? (leg || (hanging && isWarning(s.kind)) || s.kind === 'untold' ? null : clear[0] ?? tries[0]);
     if (!at) return;
     taken.push(boxOf(at));
     stretches.set(i, at);
@@ -682,7 +681,7 @@ export function layoutOf(p: LinePicture, now: Drawn, v: View, hanging: Hanging |
   p.left?.nodes.forEach((n) => place({ n, r: 0, faint: true }));
   const plan = !!p.left && (!p.left.fades || stops.some((s) => s.faint)) && p.left.nodes.every((n) => n.id !== 'left-ld' || n.at > p.camera.to || stops.some((s) => s.stop.id === n.id));
   placeSigns();
-  for (const kind of ['aheadNoAtc', 'aheadAtc', 'aheadUnknown', 'flown', 'flownOffline', 'untold']) p.stretches.forEach((s, i) => { if (s.kind === kind) say(i); });
+  for (const kind of ['flownOffline', 'untold']) p.stretches.forEach((s, i) => { if (s.kind === kind) say(i); });
 
   const sectors: PlacedSector[] = [];
   for (const mark of p.marks.filter((m) => m.kind === 'sector' && m.at > now.at).sort((a, b) => a.at - b.at)) {

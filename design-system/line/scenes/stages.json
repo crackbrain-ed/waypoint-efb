@@ -177,8 +177,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -212,11 +212,6 @@
       "wire": "std.fuel",
       "label": "State",
       "text": "Refuelling"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -229,15 +224,20 @@
       "text": "Loading"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
    "std.rwy": {
     "title": "Runway",
     "rows": [
+     {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "None says which runway is in use"
+     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -249,11 +249,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -703,7 +698,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -1132,8 +1126,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Minutes after the plan's off blocks. A plan time, not a slot.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot.",
       "about": true
      }
     ],
@@ -1173,11 +1167,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -1190,15 +1179,20 @@
       "text": "Loading"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
    "std.rwy": {
     "title": "Runway",
     "rows": [
+     {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "None says which runway is in use"
+     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -1210,11 +1204,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -1714,7 +1703,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -2138,8 +2126,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -2179,11 +2167,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -2196,15 +2179,20 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
    "std.rwy": {
     "title": "Runway",
     "rows": [
+     {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "None says which runway is in use"
+     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -2216,11 +2204,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -2670,7 +2653,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -3092,8 +3074,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -3125,9 +3107,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's passengers. No count was read."
+      "wire": "more.why",
+      "label": "Passengers on board, not known",
+      "text": "No count was read."
      }
     ]
    },
@@ -3146,9 +3128,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's block fuel. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -3166,6 +3148,11 @@
     "title": "Runway",
     "rows": [
      {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "None says which runway is in use"
+     },
+     {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
       "text": "10 kt from the right"
@@ -3176,11 +3163,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -3630,7 +3612,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4056,8 +4037,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -4108,6 +4089,11 @@
     "title": "Runway",
     "rows": [
      {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "None says which runway is in use"
+     },
+     {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
       "text": "9 kt from the right"
@@ -4118,11 +4104,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -4572,7 +4553,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -4996,8 +4976,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -5037,11 +5017,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -5054,15 +5029,20 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
    "std.rwy": {
     "title": "Runway",
     "rows": [
+     {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "None says which runway is in use"
+     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -5074,11 +5054,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -5528,7 +5503,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -5932,11 +5906,6 @@
       "text": "Position 2 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter C"
@@ -5985,11 +5954,6 @@
       "wire": "txo.wind",
       "label": "Direction, true",
       "text": "255°"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -6000,11 +5964,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -6066,11 +6025,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -6472,7 +6426,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -6955,11 +6908,6 @@
       "text": "Position 2 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter C"
@@ -7008,11 +6956,6 @@
       "wire": "txo.wind",
       "label": "Direction, true",
       "text": "255°"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -7023,11 +6966,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -7089,11 +7027,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -7495,7 +7428,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -7998,11 +7930,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -8021,11 +7948,6 @@
       "wire": "more.level.off",
       "label": "Against the plan",
       "text": "2,000 ft above the plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -8098,9 +8020,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -8130,11 +8052,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -8563,7 +8480,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -9067,11 +8983,6 @@
       "text": "Position 2 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter C"
@@ -9120,11 +9031,6 @@
       "wire": "txo.wind",
       "label": "Direction, true",
       "text": "255°"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -9135,11 +9041,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -9201,11 +9102,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -9607,7 +9503,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -10090,11 +9985,6 @@
       "text": "Position 2 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter C"
@@ -10143,11 +10033,6 @@
       "wire": "txo.wind",
       "label": "Direction, true",
       "text": "255°"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -10158,11 +10043,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -10224,11 +10104,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -10630,7 +10505,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -11113,11 +10987,6 @@
       "text": "Position 2 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
       "text": "8 kt from the right"
@@ -11156,11 +11025,6 @@
       "wire": "txo.wind",
       "label": "Direction, true",
       "text": "255°"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -11171,11 +11035,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -11237,11 +11096,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -11643,7 +11497,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -12126,11 +11979,6 @@
       "text": "Position 2 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter C"
@@ -12179,11 +12027,6 @@
       "wire": "txo.wind",
       "label": "Direction, true",
       "text": "255°"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -12194,11 +12037,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -12260,11 +12098,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -12546,7 +12379,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -13121,11 +12953,6 @@
       "text": "Position 2 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
       "text": "8 kt from the right"
@@ -13164,11 +12991,6 @@
       "wire": "txo.wind",
       "label": "Direction, true",
       "text": "255°"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The wind the sim has at the aircraft."
      }
     ]
    },
@@ -13179,11 +13001,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -13245,11 +13062,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -13662,7 +13474,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -14164,8 +13975,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -14205,11 +14016,6 @@
       "label": "On the plan",
       "text": "6,500 kg",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -14222,15 +14028,20 @@
       "text": "Done"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
    "std.rwy": {
     "title": "Runway",
     "rows": [
+     {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "None says which runway is in use"
+     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -14242,11 +14053,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -14611,7 +14417,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -15111,11 +14916,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -15136,11 +14936,6 @@
       "text": "Up"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter K"
@@ -15159,11 +14954,6 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -15206,11 +14996,6 @@
       "label": "Plan here",
       "text": "16,175 ft",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -15267,11 +15052,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -15682,7 +15462,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -16099,11 +15878,7 @@
      "muted": false
     },
     "figure": "2,167",
-    "unit": "ft",
-    "more": {
-     "press": "more.value",
-     "open": false
-    }
+    "unit": "ft"
    },
    {
     "wire": "air.ias",
@@ -16190,11 +15965,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -16213,11 +15983,6 @@
       "wire": "air.flaps",
       "label": "Flaps",
       "text": "Position 3 of 5"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
      },
      {
       "wire": "more.rwy.note",
@@ -16240,11 +16005,6 @@
       "text": "VATSIM, just now"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
-     },
-     {
       "head": true,
       "label": "From the plan",
       "wire": "more.planRead",
@@ -16264,13 +16024,7 @@
    },
    "air.level": {
     "title": "Level",
-    "rows": [
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
-     }
-    ]
+    "rows": []
    },
    "air.ias": {
     "title": "IAS",
@@ -16331,11 +16085,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -16707,7 +16456,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -17211,11 +16959,6 @@
       "text": "Position 3 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.fuel.trip",
       "label": "Trip fuel",
       "text": "2,900 kg",
@@ -17226,12 +16969,6 @@
       "label": "From the plan",
       "text": "SimBrief, read 10:00Z",
       "source": true
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The time of the landing and the plan's time for the taxi.",
-      "about": true
      }
     ]
    },
@@ -17259,11 +16996,6 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Rate, pitch and bank are the sim's values at main wheel contact. G is the highest reading from just before contact to 2 seconds after it."
-     },
-     {
-      "wire": "more.method",
       "label": "Beside other apps",
       "text": "Your airline's tracker may show a different figure: it measures in its own way."
      }
@@ -17279,9 +17011,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the landing. The sim's figure may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -17307,11 +17039,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -17690,7 +17417,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -18172,11 +17898,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -18197,11 +17918,6 @@
       "text": "Up"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "more.rwy.note",
       "label": "ATIS",
       "text": "Letter K"
@@ -18220,11 +17936,6 @@
       "wire": "more.source",
       "label": "Runway read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -18267,11 +17978,6 @@
       "label": "Plan here",
       "text": "16,175 ft",
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -18328,11 +18034,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -18749,7 +18450,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -19281,11 +18981,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -19314,11 +19009,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -19391,9 +19081,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -19423,11 +19113,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -19856,7 +19541,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -20393,11 +20077,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -20411,11 +20090,6 @@
       "wire": "more.oat",
       "label": "OAT",
       "text": "-34 °C"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Along the planned route, from where you are."
      },
      {
       "head": true,
@@ -20467,11 +20141,6 @@
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 29.85"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      },
      {
       "head": true,
@@ -20530,9 +20199,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -20562,11 +20231,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -21013,7 +20677,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -21506,11 +21169,6 @@
       "text": "On"
      },
      {
-      "wire": "more.method",
-      "label": "How the autopilot is read",
-      "text": "The sim's autopilot switch. Off is said only once it was on in this flight."
-     },
-     {
       "wire": "more.track",
       "label": "Track, true",
       "text": "090°"
@@ -21531,19 +21189,9 @@
       "text": "Position 3 of 5"
      },
      {
-      "wire": "more.method",
-      "label": "How the flaps are read",
-      "text": "The position of the flap lever, read from the sim. Not the flaps themselves."
-     },
-     {
       "wire": "air.alt",
       "label": "The nearer airport reports",
       "text": "QNH 1013"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the altimeter is read",
-      "text": "The sim's altimeter setting. wayPoint reads it and never sets it."
      }
     ]
    },
@@ -21590,9 +21238,9 @@
       "source": true
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The plan's fuel at the last waypoint passed. The sim's fuel may not be the aircraft's own."
+      "wire": "more.why",
+      "label": "Fuel on board, not known",
+      "text": "The sim's fuel may not be the aircraft's own."
      }
     ]
    },
@@ -21612,11 +21260,6 @@
       "wire": "more.source",
       "label": "Read from",
       "text": "VATSIM, just now"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Worked out from the sectors on the map. The station to call is only likely."
      }
     ]
    }
@@ -22017,7 +21660,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },
@@ -22606,8 +22248,8 @@
      },
      {
       "wire": "more.method",
-      "label": "How it is measured",
-      "text": "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.",
+      "label": "Off blocks",
+      "text": "A plan time, not a slot: nothing happens by itself at zero.",
       "about": true
      }
     ],
@@ -22641,11 +22283,6 @@
       "wire": "std.fuel",
       "label": "State",
       "text": "Refuelling"
-     },
-     {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "The sim's fuel, which rose with the refuelling."
      }
     ]
    },
@@ -22658,15 +22295,20 @@
       "text": "Loading"
      },
      {
-      "wire": "more.method",
-      "label": "How it is measured",
-      "text": "A percentage: nothing gives the weight."
+      "wire": "more.why",
+      "label": "Cargo weight, not known",
+      "text": "Only a percentage is read."
      }
     ]
    },
    "std.rwy": {
     "title": "Runway",
     "rows": [
+     {
+      "wire": "more.rwy.note",
+      "label": "ATIS",
+      "text": "None says which runway is in use"
+     },
      {
       "wire": "more.wind.nose",
       "label": "Wind on the runway",
@@ -22678,11 +22320,6 @@
       "text": "SimBrief, read 10:00Z",
       "source": true,
       "tag": "plan"
-     },
-     {
-      "wire": "more.method",
-      "label": "How the runway is read",
-      "text": "The plan's runway: no ATIS says which is in use."
      }
     ]
    }
@@ -23132,7 +22769,6 @@
     },
     "stretches": {
      "flownOffline": "offline",
-     "aheadNoAtc": "No ATC online",
      "turbulence": "turbulence",
      "storms": "thunderstorms"
     },

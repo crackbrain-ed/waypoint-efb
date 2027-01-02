@@ -5,7 +5,7 @@ import type { AtcMessage, AtcRow, Snapshot } from '../state.ts';
 import { formatNumber, formatTime } from '../wire/format.ts';
 import { say } from '../wire/names.ts';
 import { live } from '../wire/select.ts';
-import { from, measured, row, type StageList, type StageRow } from './more.ts';
+import { from, row, type StageList, type StageRow } from './more.ts';
 import { readText } from './old.ts';
 import { silent, type StageSentence } from './sentence.ts';
 import type { Page, StageValue } from './values.ts';
@@ -119,7 +119,6 @@ function listOf(s: Snapshot, page: Page, shown: boolean, { all, main, airport, o
     ...(live.atc(s) === 'cantTell' ? [row('atc.none', 'Next ATC', ['not known', why].filter(Boolean).join('. '))] : aheadIsEmpty(s, page) ? [row('atc.none', 'Next ATC', 'No ATC online ahead.')] : []),
     ...(unplaced.length ? [row('more.why', 'Near you, not placed', `${unplaced.join(', ')}.`)] : []),
     from(say('{network}'), readText(at, live.now(s), false)),
-    ...(all.some((x) => x.wire !== 'txi.freq') ? [measured('Worked out from the sectors on the map. The station to call is only likely.')] : []),
   ];
 }
 

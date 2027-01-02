@@ -148,10 +148,11 @@ test('off the plan\'s route the runway stands by itself with the wind against it
 test('a runway that only the plan names is tagged so in a list too', () => {
   const s = stageViews.stages.stand()[0], rows = runwayAside(s, here, 'from');
   assert.deepEqual([rows[0].text, rows[0].tag], ['16', 'plan']);
-  const why = (view: View) => at(view).values.find((v) => v.wire === 'std.rwy' || v.wire === 'air.run')!.more.rows.flatMap((r) => (/^(Runway read from|How the runway is read)$/.test(r.label) ? [r.label] : []));
+  const why = (view: View, change?: (s: Snapshot) => void) => at(view, change).values.find((v) => v.wire === 'std.rwy' || v.wire === 'air.run')!.more.rows.flatMap((r) => (/^(Runway read from|ATIS)$/.test(r.label) ? [`${r.label}: ${r.text.split(',')[0]}`] : []));
   const source = (view: View) => at(view).values.find((v) => v.wire === 'std.rwy' || v.wire === 'air.run')!.more.rows.find((r) => r.label === 'Runway read from')!.tag;
   assert.deepEqual([source('stand'), source('approach')], ['plan', undefined]);
-  assert.deepEqual([why('stand'), why('approach')], [['Runway read from', 'How the runway is read'], ['Runway read from']], 'one an ATIS names needs no more');
+  assert.deepEqual([why('stand'), why('approach')], [['ATIS: None says which runway is in use', 'Runway read from: SimBrief'], ['ATIS: Letter K', 'Runway read from: VATSIM']]);
+  assert.deepEqual(why('approach', (x) => { x.flight!.network!.arrival.atis.state = 'none'; }), ['ATIS: No ATIS online', 'Runway read from: SimBrief']);
 });
 
 test('the limit the word of the G goes by is in the list, with its source', () => {
@@ -169,15 +170,16 @@ test('loaded, each service has its value; one not read has the plan\'s, marked s
   assert.deepEqual(shown('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: null, fuelPlanKg: null })), [['On board', 'no reading', undefined], ['Fuel', 'no reading', undefined], ['Cargo', 'no reading', undefined]]);
   const rows = (view: View, label: string) => drawn(view).map((v) => v.more.rows.find((r) => r.label === label)).map((r) => r && [r.text.split(',')[0], r.tag]);
   assert.deepEqual(rows('loaded', 'State'), Array(3).fill(['Done', undefined]));
-  const explained = (view: View, change?: (s: Snapshot) => void) => drawn(view, change).map((v) => v.more.rows.find((r) => r.wire === 'more.method')?.text);
+  const explained = (view: View, change?: (s: Snapshot) => void) => drawn(view, change).map((v) => v.more.rows.find((r) => r.wire === 'more.why')?.text);
   assert.deepEqual(rows('loaded', 'Read from'), Array(3).fill(undefined));
-  assert.deepEqual(explained('loaded'), [undefined, "The sim's fuel, which rose with the refuelling.", 'A percentage: nothing gives the weight.']);
+  assert.deepEqual(explained('loaded'), [undefined, undefined, 'Only a percentage is read.']);
+  assert.deepEqual(explained('unread'), ['No count was read.', "The sim's fuel may not be the aircraft's own.", undefined]);
   assert.deepEqual(rows('unread', 'From the plan'), [['SimBrief', undefined], ['SimBrief', undefined], undefined]);
   assert.deepEqual(explained('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: null, fuelPlanKg: null })), Array(3).fill(undefined), 'without a figure nothing explains one');
   assert.deepEqual(rows('unread', 'State'), Array(3).fill(['Done', undefined]));
   // A flight without passengers misses no count.
-  const empty = (more: object) => drawn('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: 0 }, more))[0], how = empty({}).more.rows.find((r) => r.label === 'How it is measured')!.text;
-  assert.deepEqual([empty({}).figure, empty({}).unit, empty({}).tag?.text, how], ['0', undefined, 'plan', "The plan's passengers."]);
+  const empty = (more: object) => drawn('unread', (s) => Object.assign(s.flight!.loading!, { paxPlanned: 0 }, more))[0], how = empty({}).more.rows.find((r) => r.wire === 'more.why');
+  assert.deepEqual([empty({}).figure, empty({}).unit, empty({}).tag?.text, how], ['0', undefined, 'plan', undefined]);
   const runs = empty({ boarded: 0, boarding: { state: 'running', words: 'Boarding' } });
   assert.deepEqual([runs.figure, runs.unit, runs.tag], ['0', undefined, undefined]);
   // The plan's does not grow old with the sim.
@@ -586,6 +588,7 @@ test('in every list of every stage a plan value stands under the plan\'s heading
       let head: string | null = null;
       for (const r of drawn) {
         if ('head' in r) { head = r.label; continue; }
+        assert.doesNotMatch(r.label, /^How .*\b(is|are) (read|measured)$/, `${list.title} of ${view}`);
         const why = `${r.label}: ${r.text}, in ${list.title} of ${view}`, own = list.rows.find((x) => x.label === r.label && x.text === r.text)!;
         if (head === 'From the plan') { under++; assert.ok(own.tag === 'plan' && !r.tag, why); } else assert.equal(r.tag, own.tag, why);
         if (PLANS.test(r.wire) && own.wire !== 'more.planStatus') assert.ok(head === 'From the plan' || r.tag === 'plan', why);
@@ -598,11 +601,11 @@ test('in every list of every stage a plan value stands under the plan\'s heading
   assert.ok(under > 20, `${under}`);
 });
 
-test('at the stand the plan is named once over its rows, and what explains the time stands under its own heading', () => {
+test('at the stand the plan is named once over its rows, and what the time is not stands under its own heading', () => {
   const d = at('stand'), drawn = inParts(lead(d)!.more.rows, d.planSource), heads = drawn.filter((r) => 'head' in r);
   assert.deepEqual(heads.map((r) => [r.label, r.text]), [['From the plan', 'SimBrief, read 10:00Z'], ['About this time', undefined]]);
   assert.equal(drawn.filter((r) => /read 10:00Z/.test(r.text ?? '')).length, 1);
-  assert.ok(drawn.at(-2) === heads[1] && drawn.at(-1)!.label === 'How it is measured');
+  assert.ok(drawn.at(-2) === heads[1] && /not a slot: nothing happens by itself at zero\.$/.test(drawn.at(-1)!.text!));
   assert.deepEqual(inParts([{ wire: 'a', label: 'A', text: '1' }, { wire: 'b', label: 'B', text: '2', tag: 'plan' }], d.planSource).map((r) => 'tag' in r && r.tag), [false, 'plan'], 'one alone keeps its tag');
 });
 

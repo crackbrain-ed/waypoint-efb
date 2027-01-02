@@ -12,6 +12,13 @@ import type { Page } from './values.ts';
 
 const icons: Record<string, string> = { storm: 'weather-storm', turbulence: 'turbulence' };
 
+/** When the warnings were read, and that not all of them were: without it those shown would pass for all there are. */
+function readRow(s: Snapshot, page: Page, planned: boolean): StageRow[] {
+  const part = live.sectorRead(s) === 'part', at = live.sectorReadAt(s), time = at && formatTime(at);
+  if (page.lost || !planned || !(part || time)) return [];
+  return [{ wire: 'more.sector.read', label: 'Real-world SIGMETs', text: part ? ['Not all were read. There may be more warnings.', time && `Read ${time}.`].filter(Boolean).join(' ') : `read ${time}` }];
+}
+
 export function sectorRows(s: Snapshot, page: Page): StageRow[] {
   if (live.status(s) !== 'open') return [];
   const planned = !!live.plan(s) && hasPlan(live.start(s)?.scenario), sector = planned ? live.sector(s) ?? null : 'noPlan';
@@ -22,15 +29,15 @@ export function sectorRows(s: Snapshot, page: Page): StageRow[] {
   return [
     ...card.lines.flatMap((l): StageRow[] => (l.strong ? [{ wire: 'more.sector.warning', label: l.strong, text: l.text.trim(), iconSaid: 'caution', icon: icons[l.icon] }] : [])),
     { wire: 'more.sector', label: 'On this sector', text: said.map((t) => `${t}.`).join(' ') },
-    ...(card.foot ? [{ wire: 'more.sector.read', label: 'Real-world SIGMETs', text: `read ${formatTime(live.sectorReadAt(s)!)}` }] : []),
+    ...readRow(s, page, planned),
     ...card.rows.map((r): StageRow => ({ wire: 'more.sector.wind', label: r.label, text: r.value || 'not on the plan', ...(r.state === 'plan' && { tag: 'plan' }) })),
     ...(card.more ? [{ wire: 'more.sector.points', label: 'Further on', text: card.more }] : []),
   ];
 }
 
-const untold = { none: 'SIGMETs not read', part: 'SIGMETs not read in full', over: "SIGMETs not known" } as const;
-/** The same on the line, up to the gate, where not all of them were read. Of what was read whole nothing is said there. */
+const untold = { none: 'SIGMETs not read', over: 'SIGMETs not known' } as const;
+/** On the line, up to the gate, where nothing is known of them. That a part was not read stands in the list alone. */
 export function untoldStretch(s: Snapshot, from: number, gate: number): LineStretch[] {
   const read = live.sectorRead(s);
-  return read && read !== 'whole' && gate > from ? [{ from, to: gate, kind: 'untold', label: untold[read] }] : [];
+  return read && read !== 'whole' && read !== 'part' && gate > from ? [{ from, to: gate, kind: 'untold', label: untold[read] }] : [];
 }

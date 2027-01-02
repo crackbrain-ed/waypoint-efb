@@ -3,7 +3,6 @@
 import { noOffBlockTime } from '../flightBand.ts';
 import { runwayDeg, services, type Service } from '../openLeg.ts';
 import type { Snapshot } from '../state.ts';
-import { FUEL_UNPROVEN } from '../plan.ts';
 import { noseWords } from '../weatherWords.ts';
 import { hasPlan } from '../viewModel.ts';
 import { degreesText, formatNumber } from '../wire/format.ts';
@@ -15,7 +14,7 @@ import { AT_STAND } from './linePlace.ts';
 import { untilOffBlocks } from './minutes.ts';
 import type { StageDrawing } from './model.ts';
 import { planFacts } from './planFacts.ts';
-import { aboutTime, fromOld, measured, ofPlan, row, saidAbove, simRow, type StageList, type StageRow } from './more.ts';
+import { aboutTime, fromOld, fuelNotKnown, ofPlan, row, saidAbove, simRow, type StageList, type StageRow } from './more.ts';
 import { inUse, planTag, reportAt, runway, runwayAside, windAt } from './runway.ts';
 import type { StageSentence } from './sentence.ts';
 import { throughSays } from './starting.ts';
@@ -27,21 +26,21 @@ const shown = {
   cargo: { wire: 'std.cargo', label: 'Cargo', icon: 'briefcase' },
 } as const;
 
-/** What explains the figure. The passengers the handling counts need nothing. */
-function method(s: Snapshot, id: Service['id'], { now, planned }: NonNullable<Service['count']>): string | null {
-  if (id === 'cargo') return 'A percentage: nothing gives the weight.';
-  if (id === 'boarding') return planned ? `The plan's passengers.${now === '0' ? '' : ' No count was read.'}` : null;
-  return planned ? `The plan's block fuel. ${FUEL_UNPROVEN}` : "The sim's fuel, which rose with the refuelling.";
+/** What is not known of it, and why. A flight without passengers misses no count. */
+function notKnown(id: Service['id'], { now, planned }: NonNullable<Service['count']>): StageRow[] {
+  if (id === 'cargo') return [row('more.why', 'Cargo weight, not known', 'Only a percentage is read.')];
+  if (!planned) return [];
+  return id === 'fuel' ? [fuelNotKnown()] : now === '0' ? [] : [row('more.why', 'Passengers on board, not known', 'No count was read.')];
 }
 
 /** Loaded, the fuel is what is on board alone; the plan's stands in its list. */
 const saysWhole = ({ id, state }: Pick<Service, 'id' | 'state'>) => !(id === 'fuel' && state === 'done');
 /** How much is loaded, of how much; while it runs without a count, its state as a word. */
 function service(s: Snapshot, page: Page, { id, state, word, count }: Service): StageValue {
-  const drawn = shown[id], good = placedNow(s, page), planned = count?.planned, ofWhole = saysWhole({ id, state }), how = count && method(s, id, count);
+  const drawn = shown[id], good = placedNow(s, page), planned = count?.planned, ofWhole = saysWhole({ id, state });
   const more: StageList = { title: drawn.label, rows: [
     row(drawn.wire, 'State', word), ...(count?.plan && !ofWhole ? [{ ...row(drawn.wire, 'On the plan', [count.plan, count.unit].filter(Boolean).join(' ')), tag: 'plan' as const }] : []),
-    ...(planned ? ofPlan(s) : fromOld(s, id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? good.at : null, good.state === 'stale' && !saidAbove(s, page, good.at))), ...(how ? [measured(how)] : []),
+    ...(planned ? ofPlan(s) : fromOld(s, id === 'fuel' && count ? 'the sim' : say('{handling}'), good.state === 'stale' ? good.at : null, good.state === 'stale' && !saidAbove(s, page, good.at))), ...(count ? notKnown(id, count) : []),
   ] };
   if (state === 'cantTell' || (state === 'done' && !count)) return { ...drawn, figure: null, state: 'sign', sign: 'no reading', more };
   if (!count) return { ...drawn, figure: word, ...good, more };
@@ -50,7 +49,7 @@ function service(s: Snapshot, page: Page, { id, state, word, count }: Service): 
   return id === 'fuel' ? { ...value, label: 'Fuel, plan', state: 'ok' } : { ...value, tag: planTag('plan', drawn.wire), state: 'ok' };
 }
 
-const LATE = "Minutes after the plan's off blocks. A plan time, not a slot.", COUNTDOWN = "Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero.";
+const LATE = 'A plan time, not a slot.', COUNTDOWN = 'A plan time, not a slot: nothing happens by itself at zero.';
 
 /** What runs, before the plan's off blocks and after it. */
 const running = {
@@ -91,14 +90,14 @@ function windHere(s: Snapshot, page: Page): StageRow[] {
   const w = windAt(s, page, 'from'), deg = reading(live.windFrom(s), page), kt = reading(live.windSpeed(s), page), report = reportAt(s, 'from'), heading = runwayDeg(inUse(s, 'from').runway);
   if (!deg || !kt || (report && report.windKt !== null)) return [];
   const against = w && heading !== null ? noseWords(w.fromDeg, w.kt, heading) : null;
-  return [simRow(s, page, 'more.wind.sim', 'Wind here', [degreesText(deg.n), `${formatNumber(kt.n)} kt`, against].filter(Boolean).join(', '), live.windSpeed(s)), measured('The wind the sim has at the aircraft, not at the ground.', 'How the wind is read')];
+  return [simRow(s, page, 'more.wind.sim', 'Wind here', [degreesText(deg.n), `${formatNumber(kt.n)} kt`, against].filter(Boolean).join(', '), live.windSpeed(s))];
 }
 
 export function prepare(s: Snapshot, page: Page): StageDrawing {
   const loaded = live.sim(s) !== 'off' && live.simHasFlight(s), all = loaded ? services(s) : [], use = runway(s, page), planned = !!live.plan(s), untimed = planned && !live.planOffBlocks(s), of = (id: Service['id']) => { const x = all.find((y) => y.id === id); return x ? service(s, page, x) : null; };
   // "10 of 120" on the page has the plan's figure already.
   const onTop = new Set(all.flatMap((x) => { const whole = x.count?.planned ? x.count.now : saysWhole(x) && x.count?.plan; return whole ? [[whole, x.count!.unit].filter(Boolean).join(' ')] : []; }));
-  const off = untilOffBlocks(s, page, (late) => ({ title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [aboutTime(late ? LATE : COUNTDOWN)])] })), late = !!off?.under;
+  const off = untilOffBlocks(s, page, (late) => ({ title: 'Off blocks', rows: [...ofPlan(s), ...(live.showTips(s) === false ? [] : [aboutTime('Off blocks', late ? LATE : COUNTDOWN)])] })), late = !!off?.under;
   const list: StageList = { title: 'On stand', rows: [...(untimed ? [row('more.why', 'Off blocks', noOffBlockTime)] : []), ...(use ? [] : runwayAside(s, page, 'from')), ...windHere(s, page), ...planFacts(s).filter((r) => !(['more.pax', 'more.fuel.block'].includes(r.wire) && onTop.has(r.text)))], ...readAgain(s, page) };
   // While the booking is in question only that stands there: the loading goes on, and its figures come back with the answer.
   const asks = !!live.standing(s)?.asks;
