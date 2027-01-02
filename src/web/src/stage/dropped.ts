@@ -50,7 +50,7 @@ export function droppedRows(s: Snapshot): StageRow[] {
   return [
     row('atc.lost', say('Off {network}'), a?.sinceUnknown || !since ? "wayPoint doesn't know since when. It was not watching." : `since ${formatTime(since)}`),
     row('atc.lost', 'Why', ["wayPoint doesn't know why the connection ended.", a?.noPlugin && a.why].filter(Boolean).join(' ')),
-    ...(a ? [row('atc.lost', 'Reconnect', a.noPlugin ? say('wayPoint checks who is online, then shows what to paste in {client}.')
+    ...(a ? [row('atc.lost', 'Reconnect', a.ifGone === 'first' ? say(a.noPlugin ? 'wayPoint files your flight plan again, then shows what to paste in {client}.' : 'wayPoint files your flight plan again, then connects {client}.') : a.noPlugin ? say('wayPoint checks who is online, then shows what to paste in {client}.')
       : [say('wayPoint connects {client} again and looks for your flight plan.'), a.ifGone && ifGone[a.ifGone]].filter(Boolean).join(' '))] : []),
     ...(isAirline(live.start(s)?.scenario) ? [row('atc.lost', 'Your airline', say('It may not count time off {network}.'))] : []),
   ];

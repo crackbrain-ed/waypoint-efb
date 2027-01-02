@@ -61,6 +61,12 @@ public sealed record AwayRecord(
     public string? PlanId { get; init; }
     /// <summary>"Stay off" came after the connect went out: it may still come.</summary>
     public bool ConnectMayCome { get; init; }
+    /// <summary>Two lists in a row showed the pilot connected without a plan before this end.</summary>
+    public bool PlanGone { get; init; }
+    /// <summary>The network's list had the plan before the connect.</summary>
+    public bool Listed { get; init; }
+    /// <summary>The filing before the connect stopped, and the pilot was told: none goes by itself any more.</summary>
+    public bool NotFiled { get; init; }
 
     /// <summary>When the connection that ended had begun, by the network's clock. Null when that is not known.</summary>
     public DateTimeOffset? SeenSince { get; init; }
@@ -78,6 +84,8 @@ public enum AwayStep
     AskLeave, Leaving, LeaveByHand, Away,
     // After "I'm back", before anything is sent.
     Checking, Taken, ConnectedAs, Coordinate, Observer, CantTellAtc,
+    // The plan goes first.
+    FilingFirst, PlanNotFiled,
     Connecting, ConnectByHand,
     // Connected.
     LookingForPlan, PlanUnread, PlanWaits, PlanChanged, PlanGone, PlanByHand, Filing, FilingUnknown,
@@ -95,7 +103,7 @@ public enum AwayStep
 public sealed record AwayPlanFacts(
     bool Known, bool WaitedLong, AwayPlan? Attached, bool MissingTwice, bool Prefiled, AwayPlan? Seen, bool SeenDiffered,
     bool Keep = false, bool Files = false, bool ByHand = false, AwayPlan? Over = null, bool CanFile = true, TimeSpan? SinceFiled = null,
-    bool AskFirst = false);
+    bool AskFirst = false, bool Listed = false);
 
 /// <summary>The decisions of "Step away" and "I'm back". Pure.</summary>
 public static class AwayRule
@@ -104,6 +112,13 @@ public static class AwayRule
     public static readonly TimeSpan BackShown = TimeSpan.FromMinutes(2);
     /// <summary>The network's data still shows the connection before for a while. An entry is believed after it, or when its logon proves it new.</summary>
     public static readonly TimeSpan FeedLag = TimeSpan.FromMinutes(2);
+
+    /// <summary>After so long off, a network may have let go of the plan.</summary>
+    public static readonly TimeSpan PlanKept = TimeSpan.FromMinutes(15);
+
+    /// <summary>The plan is filed before the connect, so that nobody is under a controller without one.</summary>
+    /// <param name="off">Null when it is not known.</param>
+    public static bool PlanFirst(TimeSpan? off, bool gone) => gone || off >= PlanKept;
 
     /// <summary>Both by the network's clock, never by this PC's. A time that is missing proves nothing.</summary>
     public static bool IsNewer(DateTimeOffset? logon, DateTimeOffset? before) => logon > before;
@@ -132,18 +147,20 @@ public static class AwayRule
     public static AwayStep AfterConnect(AwayPlanFacts f)
     {
         // Pressed, or still to be pressed. Nothing is sent by this: the one press is judged again before it is made.
-        AwayStep? filing = f.SinceFiled is { } since ? since < new FilingLimits().Confirm ? AwayStep.Filing : AwayStep.FilingUnknown
-            : f.Files && f.CanFile && !f.ByHand ? AwayStep.Filing : null;
+        var waits = f.SinceFiled is not null && !f.Listed;
+        AwayStep? filing = waits ? f.SinceFiled < new FilingLimits().Confirm ? AwayStep.Filing : AwayStep.FilingUnknown
+            : f.SinceFiled is null && f.Files && f.CanFile && !f.ByHand ? AwayStep.Filing : null;
         if (!f.Known) return filing ?? (f.WaitedLong ? AwayStep.PlanUnread : AwayStep.LookingForPlan);
         if (f.Attached is { } plan)
         {
             if (f.Over is { } over && plan.Same(over)) return filing ?? (f.Keep || f.Seen is null ? AwayStep.Back : AwayStep.PlanChanged);
             return f.SinceFiled is not null || f.ByHand || f.Keep || f.Seen is not { } seen || plan.Same(seen) ? AwayStep.Back : AwayStep.PlanChanged;
         }
-        if (f.SinceFiled is not null) return filing!.Value;
+        if (waits) return filing!.Value;
         if (f.Prefiled) return AwayStep.PlanWaits;
         if (filing is not null) return AwayStep.Filing;
         if (!f.MissingTwice || f.ByHand) return AwayStep.LookingForPlan;
+        if (f.SinceFiled is not null) return AwayStep.FilingUnknown;
         return !f.CanFile ? AwayStep.PlanByHand : f.SeenDiffered || f.AskFirst ? AwayStep.PlanGone : AwayStep.Filing;
     }
 }

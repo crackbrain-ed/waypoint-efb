@@ -77,7 +77,7 @@ const unseen: Partial<Record<ActivityId, string[]>> = {
   'act.jumpseat': ['working', 'reading'],
   'act.read': ['checking'],
   'act.leave': ['leaving'],
-  'act.back': ['checking', 'connecting', 'lookingForPlan', 'filing'],
+  'act.back': ['checking', 'connecting', 'lookingForPlan', 'filing', 'filingFirst'],
   'act.closing': ['closing'],
   'act.sessions': ['checking'],
   'act.switch': ['working'],

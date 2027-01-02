@@ -24,7 +24,7 @@ const twice = <T>(all: T[]): T[] => [...new Set(all.filter((x, i) => all.indexOf
 const AWAY: Record<string, (a: AwayView, b: StageButton) => boolean> = {
   'away.back': (a, b) => a.step === 'away' || (a.step === 'taken' && b.first === 'away.cancel' && !a.unasked), 'net.reconnect': (a) => a.step === 'away',
   'away.now': (a) => a.step === 'askLeave', 'away.stay': (a) => ['askLeave', 'leaveByHand'].includes(a.step) || (a.step === 'away' && !!a.unasked),
-  'away.connect': (a) => ['taken', 'connectedAs', 'coordinate', 'observer', 'cantTellAtc'].includes(a.step), 'away.cancel': (a) => ['checking', 'taken', 'connectedAs', 'coordinate', 'observer', 'cantTellAtc', 'connecting', 'connectByHand'].includes(a.step),
+  'away.connect': (a) => ['planNotFiled', 'taken', 'connectedAs', 'coordinate', 'observer', 'cantTellAtc'].includes(a.step), 'away.cancel': (a) => ['filingFirst', 'planNotFiled', 'checking', 'taken', 'connectedAs', 'coordinate', 'observer', 'cantTellAtc', 'connecting', 'connectByHand'].includes(a.step),
   'away.keep': (a) => a.step === 'planChanged', 'away.file': (a) => !a.byHand && ['planChanged', 'planGone'].includes(a.step),
   'away.end': (a) => ['lookingForPlan', 'planUnread', 'planWaits', 'planChanged', 'planGone', 'planByHand', 'filing', 'filingUnknown'].includes(a.step),
 };
