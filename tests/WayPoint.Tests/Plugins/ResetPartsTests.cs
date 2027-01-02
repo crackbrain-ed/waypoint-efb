@@ -16,7 +16,7 @@ public sealed class ResetPartsTests : IDisposable
     private static readonly string[] Of1012 =
     [
         "app-profile", "app-projects.json", "app-versions-told.json", "devices.dat", "fr24.dat", "jumpseat.json", "keys", "pin.dat", "settings.json", "settings.unreadable.json", "simbrief-airframes.json",
-        "simbrief-profiles.json", "vamsys-airport.json", "wallpapers", "window-profile", "window.json",
+        "simbrief-profiles.json", "vamsys-airport.json", "vamsys-lists.json", "wallpapers", "window-profile", "window.json",
     ];
 
     /// <summary>What stays when the settings are reset.</summary>
@@ -61,7 +61,7 @@ public sealed class ResetPartsTests : IDisposable
         };
         if (how == "refused") Assert.All(Registries.Start(plugins, _ => { }).All, p => Assert.NotNull(p.Failed));
         Fill();
-        string[] strays = ["x.dat", "other.dat", "x-profiles.json", "x-airframes.json", "y-airport.json", "vamsys-airport.json.txt"];
+        string[] strays = ["x.dat", "other.dat", "x-profiles.json", "x-airframes.json", "y-airport.json", "y-lists.json", "vamsys-airport.json.txt"];
         foreach (var stray in strays) File.WriteAllText(At(stray), "{}");
         var done = new WayPoint.Core.Reset.FolderReset(_data.Path, plugins).Run(ResetKind.Settings);
         Assert.Empty(done.Failed);
@@ -85,7 +85,7 @@ public sealed class ResetPartsTests : IDisposable
         Func<IPlugin>[] plugins = [.. BuiltIn.All.Select(make => (Func<IPlugin>)(() => Instead(make())))];
         Fill();
         File.WriteAllText(At("Private note.dat"), "{}");
-        string[] left = ["fr24.dat", "simbrief-airframes.json", "simbrief-profiles.json", "vamsys-airport.json"];
+        string[] left = ["fr24.dat", "simbrief-airframes.json", "simbrief-profiles.json", "vamsys-airport.json", "vamsys-lists.json"];
         var reset = new WayPoint.Core.Reset.FolderReset(_data.Path, plugins);
         // The sheet tells it before the press, and only where they stay.
         var told = Assert.Single(reset.Outline(ResetKind.Settings).Stays, l => l.StartsWith("Files of a plugin that can't be read now. One may be a saved key: "));
@@ -180,7 +180,7 @@ public sealed class ResetPartsTests : IDisposable
     {
         var registry = Registries.Start(BuiltIn.All, _ => { });
         foreach (var plugin in registry.All)
-            Assert.Equal(plugin.Plugin switch { IAirline => [plugin.Id + "-airport.json"], IPlanSource => [plugin.Id + "-profiles.json", plugin.Id + "-airframes.json"], _ => ImmutableList<string>.Empty },
+            Assert.Equal(plugin.Plugin switch { IAirline => [plugin.Id + "-airport.json", plugin.Id + "-lists.json"], IPlanSource => [plugin.Id + "-profiles.json", plugin.Id + "-airframes.json"], _ => ImmutableList<string>.Empty },
                 plugin.Manifest!.SetupFiles);
     }
 

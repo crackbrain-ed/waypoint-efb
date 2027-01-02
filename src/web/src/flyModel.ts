@@ -40,6 +40,10 @@ export function readWords(readAt: string, now: string): { words: string; old: bo
 /** "Your airport in vAMSYS, read 19 Dec 08:10Z". */
 export const airportSays = (at: string) => `Your airport in vAMSYS, read ${shortDate(at)} ${clock(at)}Z`;
 
+/** Where From comes from, for the airline. Kept flights don't say where the airline has the pilot now. */
+export const airlineFrom = (name: string, read: boolean, kept: string | null, airport: { icao: string; at: string } | null) =>
+  (read ? `where ${name} has you` : airport && (!kept || airport.icao === kept) ? airportSays(airport.at) : null);
+
 /** The airline's name as it is shown: never a guess. */
 export const airlineName = (identity: AirlineIdentity | null | undefined) => identity?.name ?? 'your airline';
 
