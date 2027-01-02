@@ -1,0 +1,175 @@
+// After a flight the page before the next one fills in the way back: what stands there, what is sent, and that nothing of the pilot's is written over.
+import assert from 'node:assert/strict';
+import { after, afterEach, test } from 'node:test';
+import type { AirlineLists, Suggestion } from '../../state.ts';
+import { airlineLists, before, foundViews, type BeforeView } from '../../testing/beforeViews.ts';
+import { act, close } from '../../testing/dom.ts';
+import { tick } from '../../testing/line.ts';
+import { openBefore as opened, write } from '../../testing/openBefore.ts';
+
+after(close);
+type Open = Awaited<ReturnType<typeof opened>>;
+let left: (() => void) | null = null;
+afterEach(() => left?.());
+async function openBefore(view: BeforeView): Promise<Open> {
+  const b = await opened(view), end = left = () => { if (left === end) left = null; b.end(); };
+  return { ...b, end };
+}
+const way: Suggestion = { kind: 'wayBack', from: 'XEXA', to: 'XEXB', why: null, bookings: 'notOpen', scenario: 'vamsysVatsim', airline: 'XEA', registration: 'XX-AAA', aircraftType: 'XTWN' };
+const none: Suggestion = { ...way, kind: 'none', from: null, to: null, why: 'placeUnknown' };
+const suggests = (view: BeforeView, suggestion: Suggestion = way): BeforeView => { view.snapshot.suggestion = suggestion; return view; };
+/** The aircraft flown last is XX-AAA. */
+const back = (lists: Partial<AirlineLists> = {}, scenario: Parameters<typeof before>[0] = 'vamsysVatsim', suggestion = way, lastFlown = 'XX-AAA') => suggests({ ...before(scenario, null, { lastFlown }), lists: airlineLists(lists) }, suggestion);
+const unread: Partial<AirlineLists> = { at: 'reading', readAt: null, from: null, flights: [], fleet: null };
+/** The core tells more: another list, another suggestion. */
+async function tells(b: Open, view: BeforeView, version: string, { lists = view.lists, suggestion = view.snapshot.suggestion }: { lists?: AirlineLists; suggestion?: Suggestion } = {}) {
+  view.lists = { ...lists!, version };
+  act(() => b.page.update({ ...view.snapshot, suggestion, found: undefined, lists: { version, at: view.lists!.at } } as never));
+  for (let i = 0; i < 5; i++) await tick();
+}
+const FLIGHT = 'fly.lists.aircraft', CRAFT = 'fly.pick.craft';
+const shown = (b: Open) => [b.value(FLIGHT), b.value(CRAFT).slice(0, 6)], stage = (b: Open) => b.page.find('.wl-app-shell__stage').textContent!;
+const press = async (b: Open) => { for (const go of b.page.all<HTMLButtonElement>('[data-press="fly.dispatch"]')) b.page.click(go); await tick(); };
+/** What went out beside the look at the sign-ins and the list every opening of Fly reads. */
+const more = (b: Open) => b.asked().filter((u) => !['/api/sessions/check', '/api/airline/read'].includes(u));
+
+test('the way back stands there with its flight and the same aircraft, nothing is sent for it, and Dispatch sends what is shown', async () => {
+  const b = await openBefore(back());
+  assert.deepEqual([...shown(b), b.value('fly.pick.time')], ['XAMPLE1', 'XX-AAA', '10:00Z in about 10 min']);
+  assert.deepEqual(more(b), []);
+  await press(b);
+  assert.deepEqual(b.starts(), [{ scenario: 'vamsysVatsim', from: 'XEXA', to: 'XEXB', asks: true, registration: 'XX-AAA', row: { callsign: 'XAMPLE1', departs: '10:03' }, soon: true }]);
+  b.end();
+});
+
+test('without an airline the two airports and the same aircraft stand there', async () => {
+  for (const scenario of ['simbriefOffline', 'justFly'] as const) {
+    const b = await openBefore(back({}, scenario));
+    assert.deepEqual([b.value('fly.pick.from'), b.value('fly.pick.to')], ['XEXA', 'XEXB'], scenario);
+    assert.doesNotMatch(b.page.find('.wl-page-before__under').textContent!, /typed by you/);
+    assert.deepEqual(more(b), []);
+    await press(b);
+    const [{ from, to, registration }] = b.starts();
+    assert.deepEqual([from, to, registration], ['XEXA', 'XEXB', scenario === 'justFly' ? undefined : 'XX-AAA'], scenario);
+    b.end();
+  }
+});
+
+test('risk 2: an open booking from here goes by "Fly this booking" alone, and after "Another flight" nothing is filled in', async () => {
+  for (const suggestion of [{ ...way, kind: 'booking', bookings: 'one' } as const, way]) {
+    const view = suggests(foundViews.noPlan(), suggestion), b = await openBefore(view);
+    assert.match(stage(b), /You have a booking, XEXA to XEXB\./);
+    assert.equal(b.page.all('[data-press="fly.dispatch"], [data-press="fly.missing"]').length, 0);
+    b.page.click(b.of('found.fly'));
+    await tick();
+    assert.deepEqual(more(b), ['/api/found/fly']);
+    b.end();
+  }
+  const view = suggests(foundViews.noPlan(), { ...way, kind: 'booking', bookings: 'one' }), b = await openBefore(view);
+  b.page.click(b.of('found.other'));
+  await tick();
+  await tells(b, view, 'v2', { lists: airlineLists(), suggestion: { ...way, bookings: 'notKnown' } });
+  assert.equal(b.value(FLIGHT), 'Choose');
+  assert.deepEqual(b.starts(), []);
+  b.end();
+});
+
+test('risk 5: a list that comes late fills the form, and never over what was typed or taken out', async () => {
+  for (const typed of [null, 'XEX', '']) {
+    const view = back(unread), b = await openBefore(view), field = () => b.of('fly.pick.where') as HTMLInputElement;
+    assert.equal(field().value, 'XEXB', 'while it is read the airport stands there');
+    assert.doesNotMatch(stage(b), /no flight/);
+    if (typed !== null) write(field(), typed);
+    assert.match(b.page.find('.wl-where-to__route').textContent!, /^XEXA to/);
+    await tells(b, view, 'v2', { lists: airlineLists() });
+    assert.equal(b.value(FLIGHT), typed === null ? 'XAMPLE1' : 'Choose', `${typed}`);
+    if (typed !== null) assert.equal(field().value, typed);
+    b.end();
+  }
+});
+
+test('risk 5: a suggestion that comes late, or changes, leaves each choice of the pilot as it is', async () => {
+  for (const [box, take, flight, craft] of [[FLIGHT, 'XAMPLE3', 'XAMPLE3', 'Readin'], [CRAFT, 'XX-AAC', 'XAMPLE1', 'XX-AAC'], ['fly.pick.time', '10:20 Z', 'XAMPLE1', 'XX-AAA']]) {
+    const view = back(), b = await openBefore(view);
+    await b.take(box, take);
+    for (const [version, suggestion] of [['v2', { ...way, to: 'XEXC' }], ['v3', none], ['v4', way]] as const) {
+      await tells(b, view, version, { suggestion });
+      assert.deepEqual(shown(b), [flight, craft], `${box}, ${version}`);
+    }
+    b.end();
+  }
+  const view = back({}, 'simbriefOffline', none), b = await openBefore(view);
+  write(b.of('fly.pick.where') as HTMLInputElement, 'XE');
+  await tells(b, view, 'v2', { suggestion: way });
+  assert.equal((b.of('fly.pick.where') as HTMLInputElement).value, 'XE');
+  b.end();
+});
+
+test('a form nobody touched goes with the suggestion: an aircraft that was moved leaves no old flight there', async () => {
+  const view = back(), b = await openBefore(view);
+  await tells(b, view, 'v2', { suggestion: none });
+  assert.equal(b.value(FLIGHT), 'Choose');
+  await tells(b, view, 'v3', { suggestion: { ...way, to: 'XEXC' } });
+  assert.equal(b.value(FLIGHT), 'XAMPLE3');
+  b.end();
+});
+
+test('a suggestion that changes once Dispatch was pressed changes neither what was sent nor the form', async () => {
+  const view = back(), b = await openBefore(view);
+  await press(b);
+  await tells(b, view, 'v2', { suggestion: none });
+  await press(b);
+  assert.deepEqual(b.starts().map((s) => s.to), ['XEXB']);
+  await b.sent.find((x) => x.url === '/api/flights')!.answer({ error: { message: 'Not now.', code: 'x' } }, 409);
+  await tells(b, view, 'v3', { suggestion: { ...way, to: 'XEXC' } });
+  assert.equal(b.value(FLIGHT), 'XAMPLE1');
+  b.end();
+});
+
+test('a flight that is gone from the list can not be sent, and no other takes its place', async () => {
+  const view = back(), b = await openBefore(view), [first, ...rest] = airlineLists().flights;
+  assert.equal(b.value(FLIGHT), 'XAMPLE1');
+  await tells(b, view, 'v2', { lists: airlineLists({ flights: [{ ...first, callsign: 'XAMPLE9' }, ...rest] }) });
+  assert.equal(b.value(FLIGHT), 'Choose');
+  await press(b);
+  assert.deepEqual(b.starts(), []);
+  b.end();
+});
+
+test('risk 4: no flight there fills none in, and a list that was not read is never said to have none', async () => {
+  const other = await openBefore(back({ flights: airlineLists().flights.slice(1) }));
+  assert.deepEqual([other.value(FLIGHT), (other.of('fly.pick.where') as HTMLInputElement).value], ['Choose', '']);
+  other.end();
+  const out = await openBefore(back({ ...unread, at: 'signedOut' }));
+  assert.match(stage(out), /XEXA to XEXB/);
+  assert.match(stage(out), /You're signed out of vAMSYS\./);
+  assert.doesNotMatch(stage(out), /no flight/);
+  out.end();
+});
+
+test('risk 7: an aircraft the airline does not offer for that flight is not filled in', async () => {
+  for (const last of ['XX-AAB', 'XX-ZZZ']) {
+    const b = await openBefore(back({}, 'vamsysVatsim', { ...way, registration: last }, last));
+    assert.deepEqual(shown(b), ['XAMPLE1', 'Choose'], last);
+    await press(b);
+    assert.deepEqual(b.starts(), [], last);
+    b.end();
+  }
+});
+
+test('the aircraft of the flight are read once their box is opened, and not before', async () => {
+  const b = await openBefore(back({ fleet: null }));
+  assert.deepEqual([...shown(b), ...more(b)], ['XAMPLE1', 'Choose']);
+  for (let i = 0; i < 3; i++) { b.page.click(b.boxOf(CRAFT)); await tick(); }
+  assert.deepEqual(more(b), ['/api/airline/aircraft']);
+  b.end();
+});
+
+test('bookings that were not read, and a kept list, are never said to be no booking, and Dispatch asks the core to look', async () => {
+  const b = await openBefore(back({ kept: true, at: 'none' }, 'vamsysVatsim', { ...way, bookings: 'notKnown' }));
+  assert.deepEqual(shown(b), ['XAMPLE1', 'XX-AAA']);
+  assert.doesNotMatch(stage(b), /no booking/i);
+  await press(b);
+  assert.deepEqual(b.starts().map((s) => s.asks), [true]);
+  b.end();
+});

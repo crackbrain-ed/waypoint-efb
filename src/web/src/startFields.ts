@@ -66,7 +66,7 @@ export interface TypedEnd { text: string; code: string | null }
 
 export interface RouteDraft { from: string | null; to: string; fromBy?: RouteBy; toBy?: RouteBy }
 /** Who gave a value of the route: the pilot, a route flown before, an idea of Insights, the flight that was cancelled, or what wayPoint suggests. */
-export type RouteBy = 'typed' | 'flown' | 'event' | 'idea' | 'kept' | 'offered';
+export type RouteBy = 'typed' | 'flown' | 'event' | 'idea' | 'kept' | 'offered' | 'suggested';
 
 /** What was picked for an airline's flight: the row of its list, the aircraft, and the time the pilot chose. */
 export interface AirlineDraft {
