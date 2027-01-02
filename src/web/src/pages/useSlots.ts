@@ -11,7 +11,7 @@ export function useInPlace<Q extends Counts>(rows: readonly Q[]): readonly Q[] {
 /** An id for each row. A question that takes the place of another has that one's, so a button that both have keeps the focus. */
 export function useRowIds(keys: readonly string[]): string[] {
   const was = useRef(new Map<string, string>()), count = useRef(0), now = new Map<string, string>(), free = [...was.current].filter(([key]) => !keys.includes(key)).map(([, id]) => id);
-  for (const key of keys) now.set(key, was.current.get(key) ?? free.shift() ?? `row ${count.current++}`);
+  for (const key of keys) now.set(key, was.current.get(key) ?? free.shift() ?? `${count.current++}`);
   was.current = now;
   return [...now.values()];
 }

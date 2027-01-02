@@ -30,13 +30,13 @@ async function moving(page, address, views, sizes, errors, css = '') {
     await openGallery(page, address, { scene, view, theme: 'dark', still: '' }, errors);
     if (css) await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), { textContent: ${JSON.stringify(css)} }))`);
     for (const [width, height] of sizes) {
-      // Three answers have a row of their own on a phone.
-      if (view === 'elsewhere' && width <= 700) continue;
       await page.size(width, height, width <= 700);
       await page.evaluate('new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); }).then(() => true)');
       const { at, down } = await page.evaluate(placesNow);
       if (down > 0) moves.push([`in flight the page scrolls by ${down} px`, `${view} ${width}x${height}`]);
       for (const [name, place] of Object.entries(at)) {
+        // The answers have a row of their own under the question: what is below makes room for it.
+        if (scene === 'going' && name !== 'the sentence') continue;
         const key = `${name} ${width}x${height}`, held = first.get(key) ?? first.set(key, { place, view }).get(key);
         if (held.place !== place) moves.push([`${name} moves in flight`, `${view} ${width}x${height}: ${place}, in ${held.view} ${held.place}`]);
       }

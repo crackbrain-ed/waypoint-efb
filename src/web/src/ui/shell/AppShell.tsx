@@ -11,7 +11,7 @@ export interface Stage {
   /** The one sentence. It stands under the values and is read out before them. */
   sentence?: ReactNode;
   /** Where more than one stands at once: each with its own presses beside it, and under it in a narrow window. `sentence` is over them then. */
-  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]; /** Under both. */ outs?: ReactNode; /** Links stand under the words. */ links?: boolean; /** The same for a question that takes the place of another. */ id?: string; /** The one sentence of the page. */ alone?: boolean; /** On a phone a button that comes stands beside the words. */ steady?: boolean; /** On a phone it stands under the presses, so that it moves none of them. */ late?: boolean }[];
+  asks?: { key: string; name: string; sentence: ReactNode; presses?: ReactNode[]; /** Links stand under the words. */ links?: boolean; /** The same for a question that takes the place of another. */ id?: string; /** The one sentence of the page. */ alone?: boolean; /** On a phone a button that comes stands beside the words. */ steady?: boolean; /** On a phone it stands under the presses, so that it moves none of them. */ late?: boolean }[];
   /** The frequency to call: at the right, and in a narrow window a row of its own under the sentence. */
   atc?: ReactNode;
   /** The frequency after it: under the call, and beside it where the row of the frequency has room for both. */
@@ -74,7 +74,6 @@ function Bands({ title, stage: { values, sentence, asks = [], atc, next, actions
     <div className="wl-app-shell__ask" role="group" aria-label={a.name} data-ask={a.alone ? undefined : a.key} data-links={(a.links && !!a.presses?.length) || undefined} data-steady={a.steady || undefined} data-one={a.presses?.length === 1 || undefined} data-many={many(a.presses ?? []) || undefined} key={a.id ?? a.key}>
       {a.sentence}
       {!!a.presses?.length && <div className="wl-app-shell__presses">{a.presses}</div>}
-      {a.outs && <div className="wl-app-shell__outs">{a.outs}</div>}
     </div>
   );
   return (

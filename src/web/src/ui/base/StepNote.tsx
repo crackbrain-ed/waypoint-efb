@@ -90,16 +90,16 @@ export interface Ask {
   /** The countdown that stood here and has ended: its words and the place of its press are kept empty. */
   gone?: { said: ReactNode; press: StepPress } | null;
 }
-export interface AskRow { key: string; id?: string; alone: boolean; name: string; sentence: ReactNode; presses?: ReactNode[]; outs?: ReactNode; links: boolean; late?: boolean; steady: true }
+export interface AskRow { key: string; id?: string; alone: boolean; name: string; sentence: ReactNode; presses?: ReactNode[]; links: boolean; late?: boolean; steady: true }
 /** One row of what is asked. What stops a countdown stands right after its words; nothing else moves when it begins or ends. */
 export function useAskRow() {
   const phone = usePhone();
   return ({ key, id, alone, said, note, whole, late, counts, gone }: Ask): AskRow => {
-    const { filled, quiet, answers, outs = {}, below } = note, ways = inTurn(outs), apart = phone && whole && (counts || !!gone);
-    const its: Note = { below, outs: apart ? {} : outs, ...(!gone && { answers, ...(whole && { filled, ...(!counts && { quiet }) }) }) };
+    const { filled, quiet, answers, outs = {}, below } = note;
+    const its: Note = { below, outs, ...(!gone && { answers, ...(whole && { filled, ...(!counts && { quiet }) }) }) };
     const words = said && <StepNote {...said} {...its} steady part={whole && (phone || below || its.filled || its.quiet) ? undefined : 'row'} />;
     return {
-      key, id, alone, late, steady: true, name: said?.children ?? '', links: !phone && ways.length > 0, outs: said && apart ? waysOf(ways, phone) : undefined,
+      key, id, alone, late, steady: true, name: said?.children ?? '', links: !phone && inTurn(outs).length > 0,
       sentence: <div className={gone ? 'wl-page-around__held' : undefined}>{gone && <div className="wl-page-around__held-was" aria-hidden="true">{gone.said}</div>}<div className={gone ? 'wl-page-around__held-now' : undefined}>{words}</div></div>,
       presses: gone ? [<Button key="gone" kind="quiet" icon={gone.press.icon ?? undefined} press={gone.press.press} onPress={() => {}} gone>{gone.press.label}</Button>] : counts && quiet ? [press('quiet', quiet)] : undefined,
     };

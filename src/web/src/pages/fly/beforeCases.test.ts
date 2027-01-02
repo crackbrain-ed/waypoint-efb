@@ -338,7 +338,7 @@ test('after flying on, the reminder says whether Submit was pressed, and "Finish
   const pressed = 'wayPoint pressed Submit. Look in Pegasus whether it was sent.';
   for (const [unsentReportStands, says, without] of [['goes', pressed, false], ['maybe', pressed, true], ['notSent', 'It is not sent yet. Send it in Pegasus.', true]] as const) {
     const view = caseViews.unsent(), b = await openBefore({ ...view, snapshot: { ...view.snapshot, unsentReportStands } });
-    assert.deepEqual([words(b), labels(b)], [`The report for XAMPLE9 was not seen as sent. ${says}`, ['Open Pegasus', 'Dispatch', "It's sent", ...(without ? ['Finish without it'] : [])]]);
+    assert.deepEqual([words(b), labels(b)], [`The report for XAMPLE9 was not seen as sent. ${says}`, ['Open Pegasus', "It's sent", ...(without ? ['Finish without it'] : []), 'Dispatch']]);
     b.end();
   }
 });

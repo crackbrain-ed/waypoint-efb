@@ -102,7 +102,7 @@ export function useDispatch({ sentence, buttons, step, atc, stop, going, ways: {
   });
   const slots = useSlots(rows), inRows = (!!slots || (!!step && rows.length > 0)) && !going, stand = slots ?? rows.map((q) => ({ key: q.key, q, gone: null })), ids = useRowIds(stand.map((x) => x.key)), row = useAskRow();
   const questions = inRows ? stand.map(({ key, q, gone }, n) => row({
-    key, id: ids[n], alone: stand.length === 1, said: q && sentenceProps(q.said, lost, phone && (many || !!atc)), note: q ? notes[q.i] : {}, whole: !!q && (several || !!notes[q.i].below), counts: !!q && counting(q), late: stand.length > 1 && ownRow(key, !!gone || (!!q && counting(q))),
+    key, id: ids[n], alone: stand.length === 1, said: q && sentenceProps(q.said, lost, phone && (many || !!atc)), note: q ? notes[q.i] : {}, whole: !!q && (several || !!notes[q.i].below), counts: !!q && counting(q), late: stand.length > 1 && ownRow(gone?.q.key ?? key, !!gone || (!!q && counting(q))),
     gone: gone && { said: drawSentence(gone.q.said, true), press: own(gone.q.presses[0], key) },
   })) : undefined;
   const links = (all: StepPress[]) => all.map(({ press: id, label, icon, ...p }) => <Button key={id} kind="link" start icon={icon ?? undefined} press={id} {...p}>{label}</Button>);

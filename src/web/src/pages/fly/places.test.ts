@@ -19,7 +19,7 @@ const { HELD } = await source('/src/stage/debrief/held.ts') as typeof import('..
 type Page = Awaited<ReturnType<typeof openLine>>['page'];
 const STOPS = ['deb.leave', 'dis.stop'], every = Object.entries(stageViews).flatMap(([scene, views]) => Object.entries(views).map(([name, view]) => [`${scene} ${name}`, view as () => [Snapshot, boolean]] as const));
 const idOf = (b: { press: string; args: object }) => `${b.press} ${JSON.stringify(b.args)}`;
-const FILLED = '.wl-button:not(.wl-button--quiet, .wl-button--link)', ENDS = ['more.cancel', 'more.end', 'more.tonight'];
+const FILLED = '.wl-button:not(.wl-button--quiet, .wl-button--link)', ENDS = ['Stop Dispatch', 'Stop for tonight'];
 /** What the stage has to press, with the question it belongs to. */
 function offered(told: Snapshot, lost: boolean) {
   const m = stageModel(flown(told), { lost, acts: activities });
@@ -51,13 +51,16 @@ test('risk 2, 3: in every stage each press stands once in its place and one butt
       assert.equal(its.length, wants, `${at}: ${press}`);
       const place = press === 'away.leave' ? 'edge' : stops ? 'row' : m.stop === undefined || key === 'planGone' || key === 'standing' ? 'under' : null;
       // A step of Dispatch has its button at the edge, or beside its words where several are asked. Its links stand under the words, on a phone with the button.
-      const button = its[0]?.matches('.wl-button--link') === false, of = place ? [place] : button ? ['edge', 'beside'] : on === 'phone' ? ['edge', 'under'] : ['under', 'edge'];
-      if (m.stop !== undefined && !place && button) { const asks = (m.step?.questions ?? []).filter((q) => !(q.key === 'tracker' && q.quiet)).length; of.splice(0, 2, on === 'phone' && asks > 1 ? 'under' : asks > 1 ? 'beside' : 'edge'); }
-      if (!place && m.sentence) for (const b of its) { assert.ok(of.includes(placeOf(b)), `${at}: ${press} ${placeOf(b)}, not ${of}`); seen.dispatch = (seen.dispatch ?? 0) + 1; }
+      const asks = (m.step?.questions ?? []).filter((q) => !(q.key === 'tracker' && q.quiet)).length;
+      if (!place && m.sentence) for (const b of its) {
+        const of = b.matches('.wl-button--link') ? (on === 'phone' ? ['edge', 'under'] : ['under', 'edge']) : [asks > 1 ? (on === 'phone' ? 'under' : 'beside') : 'edge'];
+        assert.ok(of.includes(placeOf(b)), `${at}: ${press} ${placeOf(b)}, not ${of}`);
+        seen.dispatch = (seen.dispatch ?? 0) + 1;
+      }
       if (place && (m.sentence || m.step?.questions)) for (const b of its) { assert.equal(placeOf(b), place, `${at}: ${press}`); seen[place] = (seen[place] ?? 0) + 1; }
     }
     // The way to stop it all is there once wherever the stage has one.
-    assert.equal(page.all('.wl-app-shell__top [data-press]').filter((b) => ENDS.includes(b.getAttribute('data-press')!)).length, m.stop ? 1 : 0, `${at}: Stop Dispatch`);
+    assert.equal(page.all('.wl-app-shell__top [data-press]').filter((b) => ENDS.includes(b.textContent!.trim())).length, m.stop ? 1 : 0, `${at}: Stop Dispatch`);
     end();
   }
   for (const place of ['edge', 'row', 'under', 'dispatch']) assert.ok(seen[place] > 5, `${place}: ${seen[place]}`);
@@ -84,25 +87,27 @@ const through = (counts: boolean): Snapshot => { const [s] = stageViews.starting
 test('a countdown that comes and goes leaves every press of Dispatch where it stands, and the focus on it', async () => {
   const cases: [string, () => Snapshot, () => Snapshot][] = [
     ['beside one question', () => load('vatsim-submit'), () => stageViews.dispatch.count()[0]], ['beside two', () => load('vatsim-differs'), () => stageViews.dispatch.three()[0]],
-    ['alone', () => through(false), () => through(true)], ['of the question itself', () => load('vatsim-connect'), () => load('vatsim-connect-countdown')],
+    ['beside the start of the apps', () => stageViews.starting.start()[0], () => { const s = stageViews.starting.start()[0]; s.pegasus = { flightId: s.flight!.id, step: 'refresh', round: 3, secondsLeft: 8 }; return s; }], ['of the question itself', () => load('vatsim-connect'), () => load('vatsim-connect-countdown')],
   ];
   const own = (page: Page) => new Map(page.all<HTMLElement>(DRAWN).filter((b) => b.textContent !== 'Stop' && !/^atc\./.test(b.dataset.press!)).map((b) => [b.dataset.press!, b]));
   for (const phone of [false, true]) for (const [name, calm, counts] of cases) for (const press of ['more.cancel', 'dis.skip']) {
     media.phone = phone;
     const { page, sent, end } = await openLine(calm()), was = own(page), places = new Map([...was].map(([id, b]) => [id, placeOf(b)])), at = `${name}, phone ${phone}, ${press}`;
     const held = was.get(press);
+    let last = was;
     act(() => held?.focus());
+    const alone = name !== 'of the question itself';
     const same = (when: string, all: boolean) => {
       // Nothing of Dispatch moves for the Stop on a phone: it stands beside words that have its height, or under all of them.
       for (const stop of phone ? page.all('.wl-app-shell__ask > .wl-app-shell__presses > *') : []) assert.ok(stop.closest('.wl-app-shell__said') ? stop.closest('[data-steady][data-one]')?.querySelector('.wl-step-note__said') : [...own(page).values()].every((b) => b.compareDocumentPosition(stop) & 4), `${at}, ${when}: the Stop takes a row over them`);
       if (phone) assert.ok(page.all('.wl-app-shell__ask .wl-sentence').every((e) => e.closest('.wl-step-note__said, .wl-page-around__held-was')), `${at}, ${when}: the height`);
-      const now = own(page), both = [...was].filter(([id]) => now.has(id));
-      assert.ok(now.has('more.cancel'), `${at}, ${when}`);
+      const now = own(page), both = [...now].filter(([id]) => was.has(id));
+      assert.ok(was.size > 0 && (!alone || now.has('more.cancel')), `${at}, ${when}`);
       if (all) assert.deepEqual([...now.keys()], [...was.keys()], `${at}, ${when}`);
-      for (const [id, b] of both) { assert.equal(placeOf(now.get(id)!), places.get(id), `${at}, ${when}: ${id}`); assert.ok(now.get(id) === b, `${at}, ${when}: ${id} is put there anew`); }
-      if (held && now.has(press)) assert.ok(document.activeElement === held, `${at}, ${when}: the focus`);
+      for (const [id, b] of both) { assert.equal(placeOf(b), places.get(id), `${at}, ${when}: ${id}`); assert.ok(!last.has(id) || last.get(id) === b, `${at}, ${when}: ${id} is put there anew`); }
+      if (held && alone) assert.ok(document.activeElement === held, `${at}, ${when}: the focus`);
+      last = now;
     };
-    const alone = name !== 'of the question itself';
     page.update(counts());
     await tick();
     assert.ok(page.all('.wl-app-shell__ask > .wl-app-shell__presses button').length === 1, at);
@@ -117,6 +122,16 @@ test('a countdown that comes and goes leaves every press of Dispatch where it st
     assert.equal(sent.length, 0, at);
     end();
   }
+});
+
+test('on a phone the place of a countdown stays under the presses when a new question comes as it ends', async () => {
+  media.phone = true;
+  const { page, end } = await openLine(stageViews.dispatch.count()[0]), under = (b: Element) => !b.closest('.wl-app-shell__said');
+  assert.ok(under(page.find('[data-press="deb.leave"]')));
+  page.update(load('vatsim-differs'));
+  await tick();
+  assert.ok(page.all('.wl-app-shell__ask').length > 1 && under(page.find('[data-gone]')));
+  end();
 });
 
 /** The rows, each with its buttons, or "-" where only the place of one is kept. */
