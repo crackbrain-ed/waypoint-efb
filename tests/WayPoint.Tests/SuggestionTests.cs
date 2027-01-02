@@ -1,4 +1,5 @@
 using WayPoint.Core.Airports;
+using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Network;
@@ -24,8 +25,8 @@ public sealed class SuggestionTests
 
     private static OpenBooking Booked(string? from, string? to) => new(from, to, null, null);
 
-    private static SuggestionView Of(OwnFlights own, AirlineSeen? seen = null, (double Lat, double Lon)? sim = null, bool flown = false, bool plan = false) =>
-        Suggestion.Of(new(FlyNext.Of(own, GoBook.Known(), sim), own, seen, flown, plan), GoBook.Known());
+    private static SuggestionView Of(OwnFlights own, AirlineSeen? seen = null, (double Lat, double Lon)? sim = null, bool flown = false, bool plan = false, Moved? moved = null) =>
+        Suggestion.Of(new(FlyNext.Of(own, GoBook.Known(), sim), own, seen, flown, plan, moved), GoBook.Known());
 
     private static SuggestionView Of(BookRow last, AirlineSeen? seen = null, (double Lat, double Lon)? sim = null) => Of(GoBook.Own(last), seen, sim);
 
@@ -74,6 +75,9 @@ public sealed class SuggestionTests
     {
         Assert.Equal(BookingsKnown.NotOpen, Of(Last(), Seen()).Bookings);
         Assert.Equal(BookingsKnown.One, Of(Last(), Seen(Booked("XEXB", "XEXD"))).Bookings);
+        // Read on the flight, before it stood at its stand, it says nothing of now.
+        foreach (var open0 in new[] { null, Booked("XEXB", "XEXD") })
+            Assert.Equal(BookingsKnown.NotKnown, Of(Last(), Seen(open0) with { ReadAt = Last().Flight.Landed!.Value.AddMinutes(1) }).Bookings);
         // While it is read again the last reading counts.
         Assert.Equal(BookingsKnown.One, Of(Last(), Seen(Booked("XEXB", "XEXD"), ListsAt.Reading)).Bookings);
         var open = Booked("XEXB", "XEXD");
@@ -113,6 +117,28 @@ public sealed class SuggestionTests
         // A booking counts from the place of the sim too.
         Assert.Equal((SuggestedKind.Booking, "XEXC", "XEXD"), Flight(Of(own, Seen(Booked("XEXC", "XEXD")), GoBook.Sim("XEXC"))));
         None(NoSuggestion.PlaceUnknown, null, Of(own, Seen(Booked("XEXB", "XEXD")), (10, 10)));
+    }
+
+    [Fact]
+    public void Risk_3_after_a_jumpseat_the_old_place_gives_nothing()
+    {
+        Moved To(string? to, double day = 2) => new(to, Books.Day0.AddDays(day));
+        var own = GoBook.Own(Last());
+        foreach (var sim in new (double, double)?[] { null, GoBook.Sim("XEXB") })
+        {
+            None(NoSuggestion.NoWayBack, "XEXC", Of(own, sim: sim, moved: To("XEXC")));
+            None(NoSuggestion.PlaceUnknown, null, Of(own, sim: sim, moved: To(null)));
+        }
+        None(NoSuggestion.NoWayBack, "XEXB", Of(GoBook.Own(Last(ended: GoBook.At("XEXC"))), moved: To("XEXB")));
+        Assert.Equal((SuggestedKind.Booking, "XEXC", "XEXD"), Flight(Of(own, Seen(Booked("XEXC", "XEXD")), moved: To("XEXC"))));
+        None(NoSuggestion.BookingElsewhere, null, Of(own, Seen(Booked("XEXB", "XEXD")), moved: To("XEXC")));
+        // Back where the flight ended, or flown after it: the way back stands.
+        foreach (var moved in new[] { To("XEXB"), To("XEXC", 1), To(null, 1) }) Assert.Equal((SuggestedKind.WayBack, "XEXB", "XEXA"), Flight(Of(own, moved: moved)));
+        // Something that can't be read may have come after it.
+        None(NoSuggestion.PlaceUnknown, null, Of(own with { Unfinished = [Books.Day0.AddDays(3)] }, moved: To("XEXC")));
+        None(NoSuggestion.PlaceUnknown, null, Of(GoBook.Own(Last() with { UnreadableAfter = true }) with { Unreadable = 1 }, moved: To("XEXC")));
+        None(NoSuggestion.PlaceUnknown, null, Of(new OwnFlights([], 0, 1, [], []), moved: To("XEXC")));
+        None(NoSuggestion.Reading, null, Of(new OwnFlights([], 3, 0, [], []), moved: To("XEXC")));
     }
 
     [Fact]
@@ -240,6 +266,87 @@ public sealed class SuggestionSessionTests : ReportKeptSetUp
         _session.Handle(new SimClosed(At(++_now)));
         Assert.Equal((NoSuggestion.NoWayBack, "XEXC"), (Now!.Why, Now.From));
         NothingIsDone();
+    }
+
+    [Fact]
+    public void Risk_3_a_jumpseat_pressed_since_takes_the_old_place_away_until_it_is_known_to_have_done_nothing()
+    {
+        void Seat(JumpseatAt at, bool pressed = true) => _session.JumpseatSeen(new(at, "XEXC"), pressed ? At(_now) : null);
+        Assert.Equal(CommandResult.Ok, FlyOn(Fly()));
+        ++_now;
+        Seat(JumpseatAt.Working, pressed: false);
+        Assert.Equal(Back, Flight);
+        foreach (var unsure in new[] { JumpseatAt.Reading, JumpseatAt.Unknown, JumpseatAt.NoAirport })
+        {
+            Seat(unsure);
+            Assert.Equal((NoSuggestion.PlaceUnknown, null), (Now!.Why, Now.From));
+        }
+        Seat(JumpseatAt.NotDone);
+        Assert.Equal(Back, Flight);
+        // One whose result is not known is said again by its file after a restart, and a reading then does not settle it.
+        Restart();
+        foreach (var at in new[] { JumpseatAt.Unknown, JumpseatAt.Elsewhere })
+        {
+            Seat(at);
+            Assert.Equal((NoSuggestion.PlaceUnknown, null), (Now!.Why, Now.From));
+        }
+        Seat(JumpseatAt.Done);
+        // Its words go with the next reading, and the pilot is there still.
+        _session.JumpseatSeen(null);
+        Assert.Equal((NoSuggestion.NoWayBack, "XEXC"), (Now!.Why, Now.From));
+        NothingIsDone();
+    }
+
+    [Fact]
+    public void While_Dispatch_looks_and_with_a_plan_not_flown_nothing_but_the_booking_is_filled_in()
+    {
+        Assert.Equal(CommandResult.Ok, FlyOn(Fly()));
+        ++_now;
+        List(null, null);
+        _session.LookFirst(Plans.Start(Tools.VamsysOffline), At(_now));
+        Assert.Equal((NoSuggestion.OtherPlan, BookingsKnown.NotOpen), (Now!.Why, Now.Bookings));
+        List("XEXB", "XEXC", "900002");
+        Assert.Equal((SuggestedKind.Booking, "XEXB", "XEXC"), Flight);
+        List(null, null);
+        _session.LeaveLook();
+        Assert.Equal(Back, Flight);
+        // The plan of the flight just flown is none to come; one made after it is.
+        foreach (var (made, why) in new (int, NoSuggestion?)[] { (30, null), (_now, NoSuggestion.OtherPlan) })
+        {
+            _session.PlanLooked(null, SimBriefPlugged.Plan(Plans.Text("vamsys.json").Replace("2026-01-10T10:00:30Z", $"{At(made):yyyy-MM-ddTHH:mm:ssZ}")));
+            Assert.Equal(why, Now!.Why);
+        }
+    }
+
+    [Fact]
+    public void Risk_2_the_booking_of_an_earlier_flight_whose_report_is_out_is_not_the_next_one()
+    {
+        var first = Fly();
+        Restart(change: f => (f.State.Booking, f.State.Report) = (new BookingRecord(null, Number, At(_now)), new(ReportIs.Sent, SaidBy.Pilot, At(_now))));
+        Assert.Equal(CommandResult.Ok, _session.Done(first, At(_now), without: true));
+        var start = _now + 10;
+        var second = Fly(start);
+        _now += start;
+        Assert.Equal(CommandResult.Ok, _session.Done(second, At(_now), without: true));
+        ++_now;
+        List("XEXB", "XEXC", "900002");
+        Assert.Equal((SuggestedKind.Booking, "XEXB", "XEXC"), Flight);
+        List("XEXB", "XEXC");
+        Assert.Equal((Back, BookingsKnown.MoreMayBeOpen), (Flight, Now!.Bookings));
+    }
+
+    [Fact]
+    public void A_store_that_fails_once_is_read_again()
+    {
+        Assert.Equal(CommandResult.Ok, FlyOn(Fly()));
+        Restart();
+        var store = System.Reflection.DispatchProxy.Create<IFlightStore, FilingStopTests.Unreadable>();
+        var fails = (FilingStopTests.Unreadable)store;
+        (fails.Inner, fails.What) = (_store, nameof(IFlightStore.LoadImported));
+        _session = Open(store);
+        Assert.Equal(SuggestedKind.None, Now!.Kind);
+        fails.Fails = false;
+        Assert.Equal(Back, Flight);
     }
 
     [Fact]

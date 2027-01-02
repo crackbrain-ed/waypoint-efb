@@ -18,7 +18,8 @@ public sealed partial class FlightSession
     {
         if (!CanStart || OpenToChange is not null) return null;
         var (own, booking) = OwnFlightsNow();
-        return Suggestion.Of(new(FlyNextNow(own, now), own, _airlineSeen, OpenIsFlown(own, booking), UnflownPlan(own.Rows) is not null), Places);
+        return Suggestion.Of(new(FlyNextNow(own, now), own, _airlineSeen, OpenIsFlown(own, booking), Looks || UnflownPlan(own.Rows) is not null,
+            _moving is { } since ? new(null, since) : _moved), Places);
     }
 
     private (OwnFlights Own, string? Booking) OwnFlightsNow()
@@ -40,8 +41,8 @@ public sealed partial class FlightSession
                 if (own.Rows.Count > 0) booking = store.Load(own.Rows[^1].Flight.Id)?.State.Booking?.Number;
             }
         }
-        // One flight that can't be read: where the last one ended is not known then.
-        catch (StoreException) { own = new([], 0, 1, [], []); }
+        // Where the last flight ended is not known then. Not held: the next snapshot reads it again.
+        catch (StoreException) { return (new([], 0, 1, [], []), null); }
         _ownFlights = ((_bookVersion, _logbookVersion, _airportsRead), own, booking);
         return (own, booking);
     }

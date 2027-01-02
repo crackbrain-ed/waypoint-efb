@@ -1186,7 +1186,7 @@ export interface Found {
 export interface Suggestion {
   kind: 'none' | 'booking' | 'wayBack' | 'plannedAirport'; from: string | null; to: string | null;
   why: 'reading' | 'noFlight' | 'placeUnknown' | 'noWayBack' | 'bookingElsewhere' | 'bookingUnread' | 'otherPlan' | null;
-  /** "notOpen" alone says that no booking is open. */
+  /** "otherPlan" also while a look goes on. "notOpen" alone says that no booking is open. */
   bookings: 'notKnown' | 'notOpen' | 'one' | 'moreMayBeOpen';
   /** How the last flight was flown; all null with a booking. `airline` is the code of its callsign. */
   scenario: ScenarioId | null; airline: string | null; registration: string | null; aircraftType: string | null;

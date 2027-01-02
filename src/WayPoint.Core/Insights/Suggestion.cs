@@ -25,9 +25,12 @@ public sealed record SuggestionView(SuggestedKind Kind, string? From, string? To
     public string? AircraftType { get; init; }
 }
 
+/// <summary>A jumpseat since. To null: pressed, and nobody knows where the pilot is now.</summary>
+public sealed record Moved(string? To, DateTimeOffset At);
+
 /// <param name="Flown">The open booking is that of a flight already flown.</param>
-/// <param name="OtherPlan">A plan is made already, and not flown.</param>
-public sealed record SuggestionFacts(FlyNextView Next, OwnFlights Own, AirlineSeen? Airline, bool Flown, bool OtherPlan);
+/// <param name="OtherPlan">A plan is made already and not flown, or a look goes on for a flight that was pressed.</param>
+public sealed record SuggestionFacts(FlyNextView Next, OwnFlights Own, AirlineSeen? Airline, bool Flown, bool OtherPlan, Moved? Moved = null);
 
 /// <summary>Which flight to fill in after the last one: a booking open from here, on to the planned airport after a diversion, else the way back. No clock and no I/O.</summary>
 public static class Suggestion
@@ -39,8 +42,9 @@ public static class Suggestion
         var bookings = BookingsOf(facts, last);
         SuggestionView None(NoSuggestion why, string? from = null) => new(SuggestedKind.None, from, null, why, bookings);
 
-        if (next.Stand.Code is not { } at)
-            return None(next.Stand.Reason switch { "reading" => NoSuggestion.Reading, "noFlight" => NoSuggestion.NoFlight, _ => NoSuggestion.PlaceUnknown });
+        var moved = MovedSince(facts, last);
+        if ((moved is null ? next.Stand.Code : moved.To) is not { } at)
+            return None(moved is not null ? NoSuggestion.PlaceUnknown : next.Stand.Reason switch { "reading" => NoSuggestion.Reading, "noFlight" => NoSuggestion.NoFlight, _ => NoSuggestion.PlaceUnknown });
         if (bookings == BookingsKnown.One)
             return facts.Airline!.Open is not { From: { } from, To: { } to } ? None(NoSuggestion.BookingUnread)
                 : places.Same(from, at) ? new(SuggestedKind.Booking, from, to, null, bookings) : None(NoSuggestion.BookingElsewhere);
@@ -62,11 +66,21 @@ public static class Suggestion
         return next.Offers.FirstOrDefault(o => o.Kind == FlyNext.Way) is { } way ? On(SuggestedKind.WayBack, way.To) : None(NoSuggestion.NoWayBack, at);
     }
 
+    private static DateTimeOffset? EndOf(BookRow? last) => last?.Flight is { } flown ? flown.OnBlocks ?? flown.Landed ?? flown.At : null;
+
+    /// <summary>The jumpseat, where nothing was flown after it. With a flight that can't be read nobody knows which came last.</summary>
+    private static Moved? MovedSince(SuggestionFacts facts, BookRow? last)
+    {
+        var own = facts.Own;
+        if (facts.Moved is not { } moved || moved.At <= EndOf(last) || own.ToCome > 0 || own.Unfinished.Any(u => u > moved.At)) return null;
+        return (last is null ? own.Unreadable > 0 : last.UnreadableAfter) ? moved with { To = null } : moved;
+    }
+
     private static BookingsKnown BookingsOf(SuggestionFacts facts, BookRow? last)
     {
         // While it is read again the last reading counts.
         if (facts.Airline is not { At: ListsAt.Ready or ListsAt.Reading, Old: false, ReadAt: { } read } seen
-            || read <= (last?.Flight is { } flown ? flown.OnBlocks ?? flown.Landed ?? flown.At : null)) return BookingsKnown.NotKnown;
+            || read <= EndOf(last)) return BookingsKnown.NotKnown;
         return seen.Open is null ? seen.Whole ? BookingsKnown.NotOpen : BookingsKnown.NotKnown : facts.Flown ? BookingsKnown.MoreMayBeOpen : BookingsKnown.One;
     }
 }

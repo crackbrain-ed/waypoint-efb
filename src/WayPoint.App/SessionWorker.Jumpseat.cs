@@ -36,7 +36,7 @@ public sealed partial class SessionWorker
         if (_pressed is { } press) Say(_session, new(JumpseatAt.Unknown, press.Icao));
     }
 
-    private void Say(FlightSession session, JumpseatView? view) => session.JumpseatSeen(_jumpseat = view);
+    private void Say(FlightSession session, JumpseatView? view, DateTimeOffset? pressed = null) => session.JumpseatSeen(_jumpseat = view, pressed ?? _pressed?.At);
 
     /// <summary>The result is known, or the airline is another one.</summary>
     private void DropPress()
@@ -215,7 +215,7 @@ public sealed partial class SessionWorker
             return;
         }
         if (!string.Equals(SiteOf(PilotsAirline)?.Host, press.Host, StringComparison.OrdinalIgnoreCase)) return;
-        if (view.At == ListsAt.Ready && _plans!.Lists!.Began != _readBefore) Say(session, Result(session, press, view.From));
+        if (view.At == ListsAt.Ready && _plans!.Lists!.Began != _readBefore) Say(session, Result(session, press, view.From), press.At);
         else if (view.At == ListsAt.Reading) Say(session, _jumpseat is { At: JumpseatAt.NoAnswer } said ? said : new(JumpseatAt.Reading, press.Icao));
         else Say(session, new(view.At switch
         {

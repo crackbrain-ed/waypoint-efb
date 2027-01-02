@@ -170,6 +170,8 @@ public sealed class FoundHostTests
         site.Booked = false;
         bookings.Request.Hidden!();
         await site.Until(s => Site.Question(s) is null && s.TryGetProperty("found", out var found) && found.TryGetProperty("noBooking", out _));
+        // The list named no airport, so it does not show that none is open.
+        Assert.Equal("notKnown", Site.Bookings(await site.Host.State()));
         Assert.False(Site.Flies(await site.Host.State()));
         var windows = site.Looks.Count;
         await site.Host.Ok("/api/found/back");
